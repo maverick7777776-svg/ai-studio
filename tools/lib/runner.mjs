@@ -1,7 +1,7 @@
 // 流程執行器：派工、名額上限、每日用量、守門。
 import fs from 'node:fs';
 import path from 'node:path';
-import { p, readJSON, writeJSON, writeText, loadConfig, loadRoles, loadProject, loadWorkflow, resolveProjectPath, today } from './core.mjs';
+import { p, readJSON, writeJSON, writeText, loadConfig, loadRoles, loadProject, loadWorkflow, resolveProjectPath, today, arbiterFor } from './core.mjs';
 import { spawnSync } from 'node:child_process';
 import { mood, pick, logEntry, logDecision, suspension, recordError, bonusRuns, submitProposal, modelFor } from './life.mjs';
 import { collect, verify, runTests, summarize, renderMarkdown } from './inventory.mjs';
@@ -118,10 +118,13 @@ export function loadApprovals() {
 
 export function gateCheck(action, projectId, config = loadConfig()) {
   if (!config.approvalRequired.includes(action)) return { allowed: true, reason: `${action} 不在紅線清單` };
-  const ok = loadApprovals().find((a) => a.action === action && a.project === projectId && a.state === '有效' && a.by === '老闆');
+  // 只認 Quan（owner）本人的同意；城舵公是 AI 老闆，它的授權不算
+  const approvers = config.owner?.approvers || ['Quan'];
+  const owner = config.owner?.name || 'Quan';
+  const ok = loadApprovals().find((a) => a.action === action && a.project === projectId && a.state === '有效' && approvers.includes(a.by));
   return ok
-    ? { allowed: true, reason: `找到老闆 ${ok.date} 的同意（${ok.scope}）`, approval: ok }
-    : { allowed: false, reason: `「${action}」需要老闆明確同意，memory/approvals.md 沒有有效紀錄` };
+    ? { allowed: true, reason: `找到 ${ok.by} ${ok.date} 的同意（${ok.scope}）`, approval: ok }
+    : { allowed: false, reason: `「${action}」會進主河，需要 ${owner} 明確同意，memory/approvals.md 沒有有效紀錄` };
 }
 
 // ---------- 動作 ----------
@@ -182,9 +185,12 @@ const ACTIONS = {
   },
   'gatekeeper.check': (ctx, step) => {
     const g = gateCheck(step.params?.action, ctx.project.id, ctx.config);
+    // 異議要留紀錄：蓋印前先看完這次所有異議
+    const seen = ctx.opinions.filter((o) => o.stance && o.stance !== 'agree');
+    const seenNote = seen.length ? `蓋印前看過 ${seen.length} 則異議：${seen.map((o) => `${o.name}（${(o.reasons || [])[0] || '未附理由'}）`).join('；')}` : '蓋印前看過：這次沒有異議';
     return g.allowed
-      ? { status: 'done', message: `放行：${g.reason}`, stance: 'agree', reasons: [g.reason] }
-      : { status: 'waiting', message: `擋下：${g.reason}`, stop: true, stance: 'veto', reasons: [g.reason] };
+      ? { status: 'done', message: `放行：${g.reason}`, stance: 'agree', reasons: [g.reason, seenNote], dissentsSeen: seen.length }
+      : { status: 'waiting', message: `擋下：${g.reason}`, stop: true, stance: 'veto', reasons: [g.reason, seenNote], dissentsSeen: seen.length };
   },
 };
 
@@ -311,7 +317,7 @@ function reviewLoop(ctx, step, role, res, roles) {
       res.output ? `成果內容：\n${String(res.output).slice(0, 20000)}` : '', `理由：${(res.reasons || []).join('；')}`, '',
       '請以上級身分審稿。可以接受（stance=agree）或退回修改（stance=dissent，reasons 寫要改什麼）。最後一段輸出回覆格式的 JSON。',
     ].join('\n');
-    const v = askAgent(boss, brief, config, { complexity: boss.complexity });
+    const v = askAgent(boss, brief, config, { complexity: boss.reviewComplexity || boss.complexity });
     if (!v || v.stance === 'agree' || v.status === 'error') return { res, revisions, verdict: v, boss };
     if (revisions >= (config.review?.maxRevisions ?? 2)) return { res, revisions, verdict: v, boss, gaveUp: true };
     revisions++;
@@ -330,7 +336,14 @@ export function runWorkflow(workflowId, projectId, opts = {}) {
   const run = { id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`, workflow: wf.id, projectId,
     startedAt: new Date().toISOString(), status: 'working', steps: [] };
   const finish = (status, message) => {
-    run.dissents = run.steps.filter((x) => x.stance && x.stance !== 'agree').map((x) => ({ role: x.role, stance: x.stance, reasons: x.reasons }));
+    // 異議留紀錄，並標出由誰裁決（部門內→主管；跨部門→城舵公；紅線→Quan）
+    const allRoles = loadRoles();
+    run.dissents = run.steps.map((x, i) => ({ x, prev: run.steps.slice(0, i).reverse().find((y) => y.role !== x.role) }))
+      .filter(({ x }) => x.stance && x.stance !== 'agree')
+      .map(({ x, prev }) => {
+        const a = arbiterFor(x.role, prev?.role || x.role, allRoles, config, x.stance === 'veto' ? x.gateAction : null);
+        return { role: x.role, stance: x.stance, reasons: x.reasons, against: prev?.role || null, arbiter: a.by, arbiterName: a.name, why: a.why };
+      });
     run.status = status; run.message = message; run.endedAt = new Date().toISOString(); saveRun(run); return run; };
 
   let repo = null;
@@ -411,6 +424,7 @@ export function runWorkflow(workflowId, projectId, opts = {}) {
       const opinion = { role: step.role, name: role.name, step: step.id, stance: res.stance, reasons: res.reasons || [], by: res.by };
       ctx.opinions.push(opinion);
       if (res.output) ctx.outputs.push({ role: step.role, name: role.name, step: step.id, output: res.output });
+      if (step.params?.action) rec.gateAction = step.params.action;
       Object.assign(rec, { status: res.status, message: res.message, stance: res.stance, reasons: res.reasons || [], by: res.by, model: res.model, proposal: res.proposal, endedAt: new Date().toISOString() });
       // 日記：每一步都記；有判斷的記決策
       logEntry(role, { did: `${project.name}／${wf.name}：${res.message}`, mood: rec.mood,
@@ -427,7 +441,7 @@ export function runWorkflow(workflowId, projectId, opts = {}) {
       if (res.stance === 'veto') {
         logDecision({ id: 'company', name: role.name }, {
           title: `否決：${project.name} 的 ${step.params?.action || step.action}`, context: `${wf.name}`, problem: '紅線動作可以執行嗎',
-          options: ['放行', '否決'], decision: '否決，流程停在等待', reasons: res.reasons, expected: '老闆在 memory/approvals.md 留下同意後重跑', confidence: '高',
+          options: ['放行', '否決'], decision: '否決，流程停在等待', reasons: res.reasons, expected: `${config.owner?.name || 'Quan'} 明確同意、秘書抄進 memory/approvals.md 後重跑`, confidence: '高',
         }, config, { company: true });
       }
       appendRoleMemory(role, `${today(config.timezone)} ${project.name}／${wf.name}：${STANCE[res.stance] || res.stance}，${res.message}`);

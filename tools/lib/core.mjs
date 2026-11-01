@@ -126,7 +126,53 @@ export function validateRole(r, all, config) {
   if (r.engine !== 'human') {
     need(e, w, r.permissions?.pushMain === false && r.permissions?.deploy === false, 'AI 角色不得有 pushMain／deploy 權限');
   }
+  // 部門與本命職業（有設定部門時才檢查，舊格式仍可讀）
+  if (config.departments?.length) {
+    need(e, w, config.departments.some((d) => d.id === r.department), `department 必須是 ${config.departments.map((d) => d.id).join('／')}`);
+    need(e, w, typeof r.post === 'string' && r.post, '缺 post（崗位）');
+  }
+  // 獨立思維的四個欄位：先問、最重視、何時說不、常跟誰爭
+  if (r.mind?.asks !== undefined || config.departments?.length) {
+    for (const k of ['asks', 'values', 'saysNoWhen']) need(e, w, typeof r.mind?.[k] === 'string' && r.mind[k], `mind.${k} 必填`);
+    need(e, w, Array.isArray(r.mind?.arguesWith) && r.mind.arguesWith.length > 0, 'mind.arguesWith 至少一位');
+    for (const a of r.mind?.arguesWith || []) need(e, w, all.some((x) => x.id === a) && a !== r.id, `mind.arguesWith 指向不存在的角色：${a}`);
+  }
   return e;
+}
+
+/** 部門檢查：每個部門的主管存在、屬於該部門，且是主管（或老闆）；員工向自己部門的主管回報。 */
+export function validateDepartments(roles, config) {
+  const e = [];
+  const byId = new Map(roles.map((r) => [r.id, r]));
+  for (const d of config.departments || []) {
+    const h = byId.get(d.head);
+    need(e, `studio.config.json departments.${d.id}`, h && h.department === d.id && ['boss', 'manager'].includes(h.level), `部門主管 ${d.head} 必須存在、屬於${d.name}且是主管`);
+  }
+  for (const r of roles.filter((x) => x.level === 'staff' && x.department)) {
+    const head = (config.departments || []).find((d) => d.id === r.department)?.head;
+    need(e, `roles/${r.id}.json`, r.reportsTo === head, `員工要向自己部門的主管（${head}）回報`);
+  }
+  return e;
+}
+
+/**
+ * 誰來裁決：部門內由主管；跨部門由城舵公（老闆）；會進主河的（上線、交付、花錢、簽約）由 Quan。
+ * @returns {{ by: string, name: string, why: string }}
+ */
+export function arbiterFor(roleA, roleB, roles, config, action = null) {
+  const owner = config.owner?.name || 'Quan';
+  if (action && (config.arbitration?.mainRiverActions || config.approvalRequired || []).includes(action)) {
+    return { by: 'owner', name: owner, why: `「${action}」會進主河，由 ${owner} 最後決定` };
+  }
+  const boss = roles.find((r) => r.level === 'boss');
+  const a = roles.find((r) => r.id === roleA);
+  const b = roles.find((r) => r.id === roleB);
+  if (a?.department && a.department === b?.department) {
+    const d = (config.departments || []).find((x) => x.id === a.department);
+    const head = roles.find((r) => r.id === d?.head);
+    if (head && head.id !== a.id && head.id !== b.id) return { by: head.id, name: head.name, why: `同在${d.name}，由部門主管裁決` };
+  }
+  return { by: boss?.id || 'boss', name: boss?.name || '老闆', why: '跨部門（或牽涉部門主管本人），由城舵公裁決' };
 }
 
 export function validateRoleTree(roles) {
@@ -185,6 +231,7 @@ export function validateAll() {
   const roles = loadRoles();
   for (const r of roles) errors.push(...validateRole(r, roles, config));
   errors.push(...validateRoleTree(roles));
+  errors.push(...validateDepartments(roles, config));
   const reg = loadRegistry();
   const ids = new Set();
   for (const entry of reg.projects) {

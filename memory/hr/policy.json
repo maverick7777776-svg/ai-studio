@@ -1,0 +1,172 @@
+{
+  "version": "0.1",
+  "approvedBy": "Quan",
+  "approvedAt": "2026-11-01",
+  "source": "workflows/hr-policy.md",
+  "jurisdiction": "TW",
+  "legal_basis": [
+    "勞動基準法",
+    "勞工保險條例",
+    "全民健康保險法",
+    "勞工退休金條例",
+    "就業保險法"
+  ],
+  "studio_rules_override": true,
+  "time_scale": {
+    "studio_month_days": 7,
+    "studio_year_weeks": 12
+  },
+  "boss": {
+    "autonomous": [
+      "weekly_review",
+      "performance",
+      "bonus_promotion",
+      "dismissal",
+      "layoff",
+      "severance"
+    ],
+    "escalate_to_quan": [
+      "push_main",
+      "deploy",
+      "delete",
+      "payment",
+      "raise_daily_cap",
+      "raise_concurrency_cap",
+      "change_core_policy",
+      "external_contract",
+      "legal_or_security_incident",
+      "cash_reserve_used",
+      "boss_two_quarters_below_C"
+    ],
+    "learning_share_of_daily_quota": 0.05,
+    "self_assessment_weeks": 12,
+    "kpi_weights": {
+      "north_star": 0.35,
+      "decision_quality": 0.25,
+      "team_performance": 0.2,
+      "cash_discipline": 0.1,
+      "unnecessary_asks": 0.1
+    }
+  },
+  "kpi_weights": {
+    "completion": 0.35,
+    "error": 0.25,
+    "rework": 0.2,
+    "efficiency": 0.1,
+    "independent_judgment": 0.1
+  },
+  "grade_cutoffs": {
+    "A": 90,
+    "B": 75,
+    "C": 60
+  },
+  "forced_ranking": false,
+  "pip": {
+    "quota_cut": 0.2,
+    "weeks_per_stage": 2
+  },
+  "bonus": {
+    "quarter_weeks": 3,
+    "A": 0.15,
+    "B": 0.05,
+    "year_end_factor": {
+      "A": 1.5,
+      "B": 1.0,
+      "C": 0.5,
+      "D": 0
+    }
+  },
+  "insurance": {
+    "labor_rate": 0.125,
+    "labor_split": {
+      "worker": 0.2,
+      "employer": 0.7,
+      "gov": 0.1
+    },
+    "health_rate": 0.0517,
+    "health_split": {
+      "worker": 0.3,
+      "employer": 0.6,
+      "gov": 0.1
+    },
+    "unemployment_rate": 0.01,
+    "pension_employer": 0.06,
+    "personal_total_default": 0.0425,
+    "company_pool_share": 0.1,
+    "pool_split": {
+      "labor": 0.47,
+      "health": 0.17,
+      "pension": 0.32,
+      "unemployment": 0.04
+    },
+    "unverified": [
+      "unemployment_rate",
+      "pension_employer"
+    ]
+  },
+  "cash_reserve_share": 0.1,
+  "overtime": {
+    "first_two_hours_rate": 1.3333,
+    "after_rate": 1.6667,
+    "holiday_rate": 2.0,
+    "daily_total_max": 1.5,
+    "period_max": 0.26
+  },
+  "leave": {
+    "rest_days_per_week": 2,
+    "annual_leave_days": [
+      [
+        0.5,
+        3
+      ],
+      [
+        1,
+        7
+      ],
+      [
+        2,
+        10
+      ],
+      [
+        3,
+        14
+      ],
+      [
+        5,
+        15
+      ],
+      [
+        10,
+        16
+      ]
+    ],
+    "annual_leave_extra_per_year_after_10": 1,
+    "annual_leave_max": 30,
+    "sick_after_consecutive_errors": 3
+  },
+  "severance": {
+    "unit": "one_day_quota",
+    "per_year_units": 0.5,
+    "max_units": 6,
+    "notice_days": [
+      {
+        "min_weeks": 3,
+        "days": 2
+      },
+      {
+        "min_weeks": 12,
+        "days": 5
+      },
+      {
+        "min_weeks": 36,
+        "days": 7
+      }
+    ],
+    "rehire_priority_weeks": 6
+  },
+  "meeting_budget": {
+    "standup": 0.02,
+    "self_review": 0.05,
+    "weekly_total_of_studio_cap": 0.1
+  }
+}

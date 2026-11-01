@@ -181,19 +181,27 @@ th{color:var(--muted);font-weight:500}
   }
 
   function org(){
-    var tiers = [['boss'], ['secretary','manager'], ['staff']];
-    $('org').innerHTML = tiers.map(function(t){
-      var rs = D.roles.filter(function(r){ return t.indexOf(r.level) >= 0; });
+    // 依部門分組（老闆直屬在最上面）；沒有部門設定時退回依階級分層
+    var depts = (D.config.departments && D.config.departments.length) ? D.config.departments : null;
+    var groups = depts ? depts.map(function(d){
+      var rs = D.roles.filter(function(r){ return r.department === d.id; });
+      rs.sort(function(a, b){ return (a.id === d.head ? -1 : 0) - (b.id === d.head ? -1 : 0); });
+      return { label: d.name + '・主管 ' + ((D.roles.find(function(x){ return x.id === d.head; })||{}).name || d.head), rs: rs };
+    }) : [['boss'], ['secretary','manager'], ['staff']].map(function(t){
+      return { label: t.map(function(x){ return LV[x]; }).join('・'), rs: D.roles.filter(function(r){ return t.indexOf(r.level) >= 0; }) };
+    });
+    $('org').innerHTML = groups.map(function(g){
+      var rs = g.rs;
       if (!rs.length) return '';
-      return '<div class="tier"><div class="tier-label">' + t.map(function(x){ return LV[x]; }).join('・') + '</div>' + rs.map(function(r){
+      return '<div class="tier"><div class="tier-label">' + esc(g.label) + '</div>' + rs.map(function(r){
         var st = r.state || {status:'waiting'};
         var eng = (D.config.engines[r.engine] || {}).label || r.engine;
         return '<div class="desk ' + (r.level === 'boss' ? 'boss ' : '') + (openDesk[r.id] ? 'open' : '') + '" tabindex="0" role="button" aria-expanded="' + !!openDesk[r.id] + '" data-role="' + esc(r.id) + '">' +
-          '<div class="top"><span><span class="nm">' + esc(r.name) + '</span> <span class="eng">' + esc(eng) + '</span></span><span>' + chip(st.status) + stance(st.stance) + '</span></div>' +
+          '<div class="top"><span><span class="nm">' + esc(r.name) + '</span> <span class="eng">' + esc(r.post || '') + (r.post ? '・' : '') + esc(eng) + '</span></span><span>' + chip(st.status) + stance(st.stance) + '</span></div>' +
           (st.mood && st.mood.text ? '<div class="mood m-' + esc(st.mood.kind) + '">' + esc(st.mood.text) + '</div>' : '') +
           '<div class="msg" title="' + esc(st.message) + '">' + esc(st.message || '') + '</div>' +
           (st.reasons && st.reasons.length && st.stance !== 'agree' ? '<div class="msg" style="color:var(--amber)">' + esc(st.reasons[0]) + '</div>' : '') +
-          '<div class="persona"><div><b>個性</b> ' + esc(r.persona.personality) + '</div><div><b>語氣</b> ' + esc(r.persona.tone) + '</div><div><b>決策</b> ' + esc(r.persona.decisionStyle) + '</div>' +
+          '<div class="persona">' + (r.motto ? '<div style="color:var(--gold)">' + esc(r.motto) + '</div>' : '') + (r.ability ? '<div><b>能力</b> ' + esc(r.ability.name) + '：' + esc(r.ability.desc) + '（代價：' + esc(r.ability.cost) + '）</div>' : '') + (r.mind ? '<div><b>先問</b> ' + esc(r.mind.asks) + '　<b>說不</b> ' + esc(r.mind.saysNoWhen) + '</div>' : '') + '<div><b>個性</b> ' + esc(r.persona.personality) + '</div><div><b>語氣</b> ' + esc(r.persona.tone) + '</div><div><b>決策</b> ' + esc(r.persona.decisionStyle) + '</div>' +
           '<div><b>模型</b> ' + esc(((D.office.models || {})[r.complexity] || {}).label || '—') + (D.office.points[r.id] ? '　<b>積分</b> ' + D.office.points[r.id] : '') + (D.office.bonus[r.id] ? '　<b>獎勵</b> 每日 +' + D.office.bonus[r.id] + ' 次' : '') + '</div>' +
           '<div style="margin-top:6px"><b>職責</b> ' + esc((r.duties||[]).join('；')) + '</div>' +
           (r.reportsTo ? '<div><b>回報</b> ' + esc((D.roles.find(function(x){ return x.id === r.reportsTo; })||{}).name || r.reportsTo) + '</div>' : '') + '</div></div>';

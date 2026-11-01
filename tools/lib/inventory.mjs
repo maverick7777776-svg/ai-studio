@@ -152,7 +152,7 @@ export function verify(repo, project, head, branchInfo) {
     }
   }
   for (const b of branchInfo.branches || []) {
-    if (b.ahead === 0) findings.push({ severity: 'low', kind: 'merged-branch', message: `分支 ${b.name} 沒有 main 以外的提交（已合併或空分支），可考慮刪除（刪除需老闆同意）` });
+    if (b.ahead === 0) findings.push({ severity: 'low', kind: 'merged-branch', message: `分支 ${b.name} 沒有 main 以外的提交（已合併或空分支），可考慮刪除（刪除需 Quan 同意）` });
     else if (b.ahead > 0 && b.behind > 20) findings.push({ severity: 'medium', kind: 'diverged-branch', message: `分支 ${b.name} 有 ${b.ahead} 個未合併提交，但落後 main ${b.behind} 個，合併前需要先更新` });
     if (b.error) findings.push({ severity: 'low', kind: 'branch-unknown', message: `分支 ${b.name} 無法比對：${b.error}` });
   }

@@ -128,7 +128,7 @@
         "file": "AGENTS.md",
         "pattern": "push 會自動部署；一般已驗證的小幅更新不須重複詢問",
         "severity": "high",
-        "message": "專案 AGENTS.md 允許小幅更新直接推 main（＝部署），比工作室總規則寬鬆；工作室執行時以總規則為準（推 main／部署須老闆明確同意）。"
+        "message": "專案 AGENTS.md 允許小幅更新直接推 main（＝部署），比工作室總規則寬鬆；工作室執行時以總規則為準（推 main／部署須 Quan 明確同意）。"
       },
       {
         "file": "docs/handover/FEATURE_STATUS.md",
