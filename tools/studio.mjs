@@ -10,6 +10,8 @@ import { loadProject } from './lib/core.mjs';
 import { buildDashboard, collectDashboardData } from './lib/dashboard.mjs';
 import { submitProposal, listProposals, runContest, contestDue, dueReviews, roleJournalPath, companyJournalPath } from './lib/life.mjs';
 import { askAgent } from './lib/runner.mjs';
+import { kpiFor, writeWeekly, standup, escalation, isoWeek, loadPolicy } from './lib/hr.mjs';
+import { arbiterFor } from './lib/core.mjs';
 
 const [cmd, ...rest] = process.argv.slice(2);
 const flags = {};
@@ -48,7 +50,7 @@ function cmdRegister() {
   const project = {
     id, name: flags.name, summary: flags.summary || '',
     repo: { github: flags.github, defaultBranch: flags.branch || 'main', localPathEnv: `STUDIO_PATH_${id.toUpperCase().replace(/-/g, '_')}` },
-    redLines: ['推 main 與部署需老闆明確同意'],
+    redLines: ['推 main 與部署需 Quan 明確同意'],
     inventory: { sources: [], branches: { enabled: true, ignore: [] }, recentCommits: 10, freshness: [], policyChecks: [] },
     tests: [],
   };
@@ -100,7 +102,7 @@ function cmdTake() {
   if (reg.projects.some((x) => x.id === id)) die(`項目 ${id} 已經登記過了`);
   const roles = loadRoles();
   if (flags.assignee && !roles.some((r) => r.id === flags.assignee)) die(`沒有角色 ${flags.assignee}`);
-  const item = { id, name: flags.name, kind, brief: String(flags.brief), assignee: flags.assignee || 'builder', redLines: ['推 main、部署、刪除、付費需老闆明確同意'] };
+  const item = { id, name: flags.name, kind, brief: String(flags.brief), assignee: flags.assignee || 'builder', redLines: ['推 main、部署、刪除、付費需 Quan 明確同意'] };
   const entry = { id, name: flags.name, kind, config: `projects/${id}/project.json`, tags: flags.tags ? String(flags.tags).split(',') : [kind], registeredAt: today() };
   const errors = validateProject(item, entry);
   if (errors.length) die(errors.join('\n'));
@@ -248,7 +250,12 @@ const HELP = `AI 虛擬工作室
   gate <動作> <專案>               守門員檢查（push-main、deploy…）
   dashboard                        重新產生 dashboard/index.html
   serve [--port 4321]              開本機看板（即時更新）
-  verify [--with-tests] [--agents] 全部驗證，並自動更新文件與看板`;
+  verify [--with-tests] [--agents] 全部驗證，並自動更新文件與看板
+  kpi [--week 2026-W44]            本週各角色 KPI 與等級（從任務紀錄自動算）
+  weekly [--week 2026-W44]         產生週會紅黃綠燈名單 memory/weekly/，並記進人事檔
+  standup [--date 2026-11-02]      產生每日站會 memory/standup/（每位角色 3 行）
+  escalate <事件>                  這件事要不要呈報 Quan（push-main、layoff…）
+  arbiter <角色A> <角色B> [--action push-main]  兩個角色爭執時由誰裁決`;
 
 switch (cmd) {
   case 'validate': if (!cmdValidate()) process.exitCode = 1; break;
@@ -267,5 +274,23 @@ switch (cmd) {
   case 'dashboard': console.log(`✓ 已產生 ${path.relative(ROOT, buildDashboard())}`); break;
   case 'serve': cmdServe(); break;
   case 'verify': cmdVerify(); break;
+  case 'kpi': {
+    const week = flags.week || isoWeek(today());
+    const policy = loadPolicy();
+    console.log(`KPI ${week}（等級線 A≥${policy.grade_cutoffs.A}、B≥${policy.grade_cutoffs.B}、C≥${policy.grade_cutoffs.C}）`);
+    for (const r of loadRoles()) {
+      const k = kpiFor(r.id, week, { policy });
+      console.log(`  ${r.name.padEnd(6, '　')} 派工 ${k.assigned}、完成 ${k.done}、錯誤 ${k.errors}、被退回 ${k.reworked}  分數 ${k.score ?? '—'}  等級 ${k.grade ?? '—'}`);
+    }
+    break;
+  }
+  case 'weekly': { const { file, review } = writeWeekly(flags.week || isoWeek(today())); console.log(`✓ ${path.relative(ROOT, file)}（北極星 ${review.northStar}）`); break; }
+  case 'standup': { const { file } = standup(flags.date || today()); console.log(`✓ ${path.relative(ROOT, file)}`); break; }
+  case 'escalate': { if (!args[0]) die('用法：studio escalate <事件>'); const e = escalation(args[0]); console.log(`${e.escalate ? '呈報 Quan' : '老闆自己決定'}：${e.reason}`); if (e.escalate) process.exitCode = 2; break; }
+  case 'arbiter': {
+    if (args.length < 2) die('用法：studio arbiter <角色A> <角色B> [--action 動作]');
+    const a = arbiterFor(args[0], args[1], loadRoles(), loadConfig(), flags.action || null);
+    console.log(`由 ${a.name} 裁決：${a.why}`); break;
+  }
   default: console.log(HELP); if (cmd && cmd !== 'help') process.exitCode = 1;
 }

@@ -24,7 +24,23 @@
       "reviewer": 8,
       "gatekeeper": 20,
       "builder": 10,
-      "artist": 4
+      "artist": 4,
+      "boss": 10,
+      "secretary": 10,
+      "awakener": 6,
+      "manager": 10,
+      "product": 6,
+      "proposal": 4,
+      "support": 6,
+      "architect": 6,
+      "frontend": 10,
+      "legal": 4,
+      "ux": 6,
+      "copywriter": 6,
+      "growth": 4,
+      "analyst": 6,
+      "researcher": 6,
+      "finance": 4
     },
     "dailyTokenBudget": 2000000,
     "staleLockMinutes": 60
@@ -44,7 +60,10 @@
         "盤點",
         "核驗",
         "測試",
-        "審查"
+        "審查",
+        "規劃",
+        "研究",
+        "文案"
       ],
       "command": "claude -p --model {model} --output-format text",
       "timeoutSec": 900,
@@ -70,14 +89,27 @@
   "roleOrder": [
     "boss",
     "secretary",
+    "awakener",
     "manager",
+    "product",
+    "proposal",
+    "support",
+    "architect",
+    "frontend",
+    "builder",
+    "gatekeeper",
     "inventory",
     "verifier",
     "tester",
     "reviewer",
-    "gatekeeper",
-    "builder",
-    "artist"
+    "legal",
+    "ux",
+    "artist",
+    "copywriter",
+    "growth",
+    "analyst",
+    "researcher",
+    "finance"
   ],
   "independence": {
     "enabledByDefault": false,
@@ -203,5 +235,59 @@
     "research": "研究、調查",
     "creative": "創作、企劃、文案",
     "ops": "日常營運"
+  },
+  "owner": {
+    "name": "Quan",
+    "title": "幕後決策者",
+    "approvers": [
+      "Quan"
+    ],
+    "note": "推 main、部署、刪除、付費只認 Quan 本人的同意；城舵公（AI 老闆）的授權不算。"
+  },
+  "departments": [
+    {
+      "id": "direct",
+      "name": "老闆直屬",
+      "head": "boss"
+    },
+    {
+      "id": "project",
+      "name": "專案部",
+      "head": "manager"
+    },
+    {
+      "id": "rnd",
+      "name": "研發部",
+      "head": "architect"
+    },
+    {
+      "id": "quality",
+      "name": "品質部",
+      "head": "gatekeeper"
+    },
+    {
+      "id": "design",
+      "name": "設計內容部",
+      "head": "ux"
+    },
+    {
+      "id": "intel",
+      "name": "帳與情報部",
+      "head": "analyst"
+    }
+  ],
+  "arbitration": {
+    "withinDepartment": "部門主管",
+    "crossDepartment": "boss",
+    "mainRiver": "owner",
+    "mainRiverActions": [
+      "push-main",
+      "deploy",
+      "delete",
+      "paid-service",
+      "deliver",
+      "contract"
+    ],
+    "note": "部門內由主管裁決；跨部門由城舵公裁決；會進主河的（上線、交付、花錢、簽約）由 Quan 最後決定。"
   }
 }

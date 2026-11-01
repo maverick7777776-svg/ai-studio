@@ -36,7 +36,7 @@ test('AI 角色不得擁有推 main／部署權限；人格欄位必填；回報
   assert.ok(validateRole(bad, roles, config).some((e) => e.includes('pushMain')));
   const noPersona = { ...roles.find((r) => r.id === 'tester'), persona: { personality: 'x' } };
   assert.ok(validateRole(noPersona, roles, config).some((e) => e.includes('persona.tone')));
-  const loop = roles.map((r) => (r.id === 'manager' ? { ...r, reportsTo: 'inventory' } : r));
+  const loop = roles.map((r) => (r.id === 'gatekeeper' ? { ...r, reportsTo: 'inventory' } : r));
   assert.ok(validateRoleTree(loop).some((e) => e.includes('循環')));
 });
 

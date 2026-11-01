@@ -1,9 +1,10 @@
-# 老闆同意紀錄
+# 同意紀錄（進主河）
 
-守門員只認這份檔案裡、同意人為「老闆」且狀態為「有效」的紀錄。每筆只對一次動作有效，用完由秘書把狀態改成「已使用」。
-AI 角色不得自行新增紀錄；只有在老闆於對話中明確說同意後，秘書才把那句話的時間與範圍抄進來。
+千渠閘印師只認這份檔案裡、**同意人為「Quan」且狀態為「有效」**的紀錄（同意人名單在 `studio.config.json` 的 `owner.approvers`）。每筆只對一次動作有效，用完由掌燈書記把狀態改成「已使用」。
+城舵公是 AI 老闆，**它寫的同意不算**；任何 AI 角色都不得自行新增紀錄。只有在 Quan 於對話中明確說同意後，掌燈書記才把那句話的時間與範圍抄進來。
 
 格式：`- 日期 | 動作 | 專案 id | 範圍（哪個 PR／提交） | 同意人 | 狀態`
-動作：push-main、deploy、delete、paid-service
+動作：push-main、deploy、delete、paid-service、deliver、contract
 
-- 2026-11-01 | push-main | ai-studio | 建立只含 README 的初始 main（不含工作室內容） | 老闆 | 已使用
+- 2026-11-01 | push-main | ai-studio | 建立只含 README 的初始 main（不含工作室內容） | Quan | 已使用
+- 2026-11-01 | push-main | ai-studio | 合併 PR #2（23 位本命職業名冊＋公司制度 v0.1＋參考資料），Quan 於 18:18 在決定卡按「同意合併」 | Quan | 已使用
