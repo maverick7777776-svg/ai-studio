@@ -1,0 +1,4 @@
+node_modules/
+studio.local.json
+memory/ledger/locks/
+*.tmp

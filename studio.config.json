@@ -1,0 +1,87 @@
+{
+  "name": "AI 虛擬工作室",
+  "id": "ai-studio",
+  "timezone": "Asia/Taipei",
+  "statuses": {
+    "working": "工作中",
+    "waiting": "等待",
+    "done": "完成",
+    "error": "錯誤"
+  },
+  "progressBuckets": {
+    "done": "已完成",
+    "inProgress": "進行中",
+    "todo": "未完成"
+  },
+  "limits": {
+    "maxConcurrentRoles": 3,
+    "maxConcurrentPerProject": 2,
+    "dailyRuns": 40,
+    "dailyRunsPerRole": {
+      "inventory": 10,
+      "verifier": 10,
+      "tester": 8,
+      "reviewer": 8,
+      "gatekeeper": 20,
+      "builder": 10,
+      "artist": 4
+    },
+    "dailyTokenBudget": 2000000,
+    "staleLockMinutes": 60
+  },
+  "approvalRequired": [
+    "push-main",
+    "deploy",
+    "delete",
+    "paid-service"
+  ],
+  "engines": {
+    "claude-code": {
+      "label": "Claude Code",
+      "duties": [
+        "建置",
+        "執行",
+        "盤點",
+        "核驗",
+        "測試",
+        "審查"
+      ],
+      "command": "claude -p --output-format text",
+      "timeoutSec": 900,
+      "note": "每次派工都開一個新的 claude -p 程序＝獨立工作階段；簡報從 stdin 傳入"
+    },
+    "codex": {
+      "label": "Codex",
+      "duties": [
+        "美術圖"
+      ],
+      "command": "codex exec -",
+      "timeoutSec": 900,
+      "note": "每次派工都開一個新的 codex exec 程序"
+    },
+    "human": {
+      "label": "人",
+      "duties": [
+        "決策",
+        "同意"
+      ]
+    }
+  },
+  "roleOrder": [
+    "boss",
+    "secretary",
+    "manager",
+    "inventory",
+    "verifier",
+    "tester",
+    "reviewer",
+    "gatekeeper",
+    "builder",
+    "artist"
+  ],
+  "independence": {
+    "enabledByDefault": false,
+    "howTo": "run 加上 --agents，每個角色會在自己的獨立工作階段判斷；不加時由工具規則判斷，結果一樣會記成該角色的意見",
+    "onlyGatekeeperCanVeto": true
+  }
+}

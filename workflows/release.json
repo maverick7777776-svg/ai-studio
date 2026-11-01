@@ -1,0 +1,11 @@
+{
+  "id": "release",
+  "name": "發布前閘門",
+  "description": "測試員跑完整測試 → 守門員檢查推 main 與部署是否有老闆同意。沒有同意就停在「等待」，工作室不會自己推 main 或部署。",
+  "steps": [
+    { "id": "collect", "role": "inventory", "action": "inventory.collect" },
+    { "id": "test", "role": "tester", "action": "tester.run", "needs": ["collect"] },
+    { "id": "gate-push", "role": "gatekeeper", "action": "gatekeeper.check", "params": { "action": "push-main" } },
+    { "id": "gate-deploy", "role": "gatekeeper", "action": "gatekeeper.check", "params": { "action": "deploy" } }
+  ]
+}

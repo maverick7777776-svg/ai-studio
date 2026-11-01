@@ -1,0 +1,1302 @@
+{
+  "generatedAt": "2026-11-01T16:14:41.546Z",
+  "projectId": "wanxiang-stock-world",
+  "head": {
+    "sha": "4a7639f7028ddf81c9c491653841e5446e938096",
+    "date": "2026-11-01T14:30:25+00:00",
+    "subject": "簡版公司卡：自動出題（答案由官方數字算出）與金融業說明，補單元與 e2e 測試"
+  },
+  "items": [
+    {
+      "id": "A01",
+      "title": "專案核心",
+      "bucket": "done",
+      "note": "完成：路由表 src/app/routes.tsx（30 個畫面）、/game/<id> 深層連結、返回鍵關閉畫面、每個畫面的錯誤邊界、建置目標與版本號；功能旗標註冊表 src/app/flags.ts：遊戲公開、真實資料、外部 AI 三項鎖定為 Quan 決定（公開版一律關閉、本機不可覆寫），其餘功能可在本機關閉測試",
+      "group": "A 架構子系統",
+      "evidence": "docs/handover/FEATURE_STATUS.md"
+    },
+    {
+      "id": "A02",
+      "title": "臺灣全產業資料架構",
+      "bucket": "done",
+      "note": "完成：domain/industry 分類版本、市場、群組、概念與跨產業主題；36 類（上市 33／上櫃 30）、4 主題、13 概念登錄並驗證；索引頁改由登錄表產生；分類變更遷移：官方改名、合併、拆分或廢止時登錄變更紀錄（舊 id 永不重用，檢查循環與斷鏈），玩家存檔裡的興趣選擇載入時自動移到新分類，找不到的保留在存",
+      "group": "A 架構子系統",
+      "evidence": "docs/handover/FEATURE_STATUS.md"
+    },
+    {
+      "id": "A03",
+      "title": "供應鏈圖譜",
+      "bucket": "inProgress",
+      "note": "大致完成：14 種關係、4 級可信度、時間有效期、上下游與路徑查詢；4 張教學圖（全部標「教學假設」，不含公司）；待補：已核實的公司節點（需真實來源，B 階段）",
+      "group": "A 架構子系統",
+      "evidence": "docs/handover/FEATURE_STATUS.md"
+    },
+    {
+      "id": "A04",
+      "title": "每產業 18 階引擎",
+      "bucket": "inProgress",
+      "note": "大致完成：18 階名稱固定、每類與每主題一條課綱、發布檢查與進度計算；階段解鎖規則（先備階完成才開，先備錯誤會被測試擋下）；城鎮頁列出各階課程、學習目標與鎖定原因；食品第 2 階「從茶園到杯子」可玩（a-milestone-12）；食品第 6 階「月增與年增」可玩（選對比較對象、年增率、反推基期、年增率滑桿；月營收是教",
+      "group": "A 架構子系統",
+      "evidence": "docs/handover/FEATURE_STATUS.md"
+    },
+    {
+      "id": "A05",
+      "title": "世界與地圖",
+      "bucket": "inProgress",
+      "note": "大致完成：世界資料（區域、城鎮、建築、旅行路線）與驗證；世界地圖由資料產生；食品小街城鎮頁（18 階進度、建築、產業鏈、路線）；BUG-01 修正：完成新手旅程後進食品小街不再重設，重看需明確按鈕（a-milestone-03）；潮汐港口、銀行研究所、備援電力工坊也有自己的城鎮頁（18 階進度、建築、研究委託、相鄰城鎮",
+      "group": "A 架構子系統",
+      "evidence": "docs/handover/FEATURE_STATUS.md"
+    },
+    {
+      "id": "A06",
+      "title": "教學與互動引擎",
+      "bucket": "done",
+      "note": "完成：情境說明、配對、數字、排序、滑桿四種題型共用評分、逐項回饋、錯因與學習紀錄；滑桿題的結果由公式註冊表計算；通用題型元件讓研究委託可混用題型（a-milestone-12、14）；v0.8 新手旅程三題與數學學院三題已改由引擎評分，保留原獎勵與紀錄 id，並能認出常見錯誤（漏乘 100、分子分母顛倒、把成本加上去等",
+      "group": "A 架構子系統",
+      "evidence": "docs/handover/FEATURE_STATUS.md"
+    },
+    {
+      "id": "A07",
+      "title": "學習科學與進度",
+      "bucket": "done",
+      "note": "完成：學習事件紀錄（對錯、原始輸入、錯因）、熟練度只由證據計算；首次興趣問卷（只問一次、可略過、設定可改，興趣與能力分開）；學習紀錄與複習分成兩個入口，答錯也看得到（a-milestone-05）；懶人包「收藏／加入複習」真的排進複習清單（BUG-03 修正，a-milestone-07）；間隔重複排程：每題依答對的不",
+      "group": "A 架構子系統",
+      "evidence": "docs/handover/FEATURE_STATUS.md"
+    },
+    {
+      "id": "A08",
+      "title": "任務系統",
+      "bucket": "inProgress",
+      "note": "大致完成：獎勵帳本；每日題目每天換數字（BUG-05）；徽章顯示剩餘題數（BUG-10）；5／10／20 分鐘單一入口（UX-02）；任務定義註冊表（路由、獎勵 key、XP、先備任務，有驗證），每日任務頁推薦「可以接著做」（a-milestone-09）；待補：週任務與長期任務（B 內容）",
+      "group": "A 架構子系統",
+      "evidence": "docs/handover/FEATURE_STATUS.md"
+    },
+    {
+      "id": "A09",
+      "title": "玩家成長",
+      "bucket": "inProgress",
+      "note": "大致完成：成就與天賦是宣告式資料；成就頁顯示達成方式，共 21 個；天賦輪替與 7 天冷卻有測試保證並在畫面說明（a-milestone-08）；待補：第二階段數量（B 內容）",
+      "group": "A 架構子系統",
+      "evidence": "docs/handover/FEATURE_STATUS.md"
+    },
+    {
+      "id": "A10",
+      "title": "文明升階",
+      "bucket": "inProgress",
+      "note": "大致完成：六類解鎖插槽、世界模板、混血規則；Lv.10 六槽齊全，Lv.20～90 標為規劃中且不可有內容；升階畫面改讀內容資料（世界、混合規則、六個解鎖項目），之後新增一階只需補內容（a-milestone-19）；待補：Lv.20～90 內容（B）",
+      "group": "A 架構子系統",
+      "evidence": "docs/handover/FEATURE_STATUS.md"
+    },
+    {
+      "id": "A11",
+      "title": "角色與 AI 導師",
+      "bucket": "inProgress",
+      "note": "大致完成：學習夥伴可改名（驗證、可改回），所有對話跟著新名字；本機規則式導師（輪替台詞、提醒複習、附動畫 cue），外部 AI 導師槽位已宣告但停用；待補：cue 接上正式角色包；星尾角色故事（Quan 2026-10-13 正式設定）已原文放入設定頁，導師台詞語氣改為陪伴觀察、提問、實驗，不當給答案的魔法師",
+      "group": "A 架構子系統",
+      "evidence": "docs/handover/FEATURE_STATUS.md"
+    },
+    {
+      "id": "A12",
+      "title": "金融數學",
+      "bucket": "inProgress",
+      "note": "大致完成：公式註冊表 6 群 33 條（已可計算 29 條）、公式表；數學學院百分比、EPS、本益比改由註冊表計算，並有一致性測試確認課程、公式表與公司圖鑑的數字一致（a-milestone-13）；待補：9 條規劃中公式開課（新增三條皆已有課程）（B 內容）",
+      "group": "A 架構子系統",
+      "evidence": "docs/handover/FEATURE_STATUS.md"
+    },
+    {
+      "id": "A13",
+      "title": "公司基本面 360",
+      "bucket": "inProgress",
+      "note": "大致完成：公司模型新增價值鏈、資料來源紀錄與比較提示；公司圖鑑四個分頁全部讀資料檔，每句標示【事實／假設／判斷／風險】，同一頁面可直接套用真實公司（a-milestone-13）；待補：真實公司需一手來源（B 階段）",
+      "group": "A 架構子系統",
+      "evidence": "docs/handover/FEATURE_STATUS.md"
+    },
+    {
+      "id": "A14",
+      "title": "真實資料來源",
+      "bucket": "inProgress",
+      "note": "大致完成：資料來源接口（原創 Mock 啟用、官方來源槽位「待批准」停用）、資料信封含時間與授權、驗證；真實資料仍未啟用",
+      "group": "A 架構子系統",
+      "evidence": "docs/handover/FEATURE_STATUS.md"
+    },
+    {
+      "id": "A15",
+      "title": "知識圖鑑與懶人包",
+      "bucket": "inProgress",
+      "note": "大致完成：知識卡模型、公式卡索引、收藏書籤排入複習（BUG-03）；可搜尋詞彙表 36 個名詞，可用中文或英文縮寫（EPS、P/E）查，連到懶人包與練習；懶人包改讀卡片資料並列出用到的公式與相關名詞（a-milestone-11）；待補：隨新課程補卡片與名詞",
+      "group": "A 架構子系統",
+      "evidence": "docs/handover/FEATURE_STATUS.md"
+    },
+    {
+      "id": "A16",
+      "title": "研究與高階學習",
+      "bucket": "inProgress",
+      "note": "大致完成（教新人與年度回顧已有；歷史情境需查證過的真實事件，屬 B 階段）：研究委託註冊表（路由自動產生）＋兩個跨產業委託：「一杯茶裡的海運費」（食品 × 航運）、「利率上升，茶屋少賺多少？」（食品 × 銀行，含利率傳導排序題），都在食品小街接下（a-milestone-14）；歷史情境、教新人、年度回顧為規劃中",
+      "group": "A 架構子系統",
+      "evidence": "docs/handover/FEATURE_STATUS.md"
+    },
+    {
+      "id": "A17",
+      "title": "AI Agent 學院",
+      "bucket": "inProgress",
+      "note": "大致完成：離線代理人模擬器（查資料、計算、記憶、忘掉、發布、失敗重試、來源停擺、記憶上限、權限詢問）；第 1 課排步驟；第 2 課「計畫卡住了」：替卡住的計畫選恢復方法、整理 4 格記憶，完成第 1 課後開放（a-milestone-11）；不使用任何外部 AI；待補：第 3 課以後",
+      "group": "A 架構子系統",
+      "evidence": "docs/handover/FEATURE_STATUS.md"
+    },
+    {
+      "id": "A18",
+      "title": "美術整合系統",
+      "bucket": "inProgress",
+      "note": "大致完成：素材清單與 Codex 待辦交叉檢查；v3.0 靜態美術載入器（一張完成圖＋可點多邊形，熱區檔先驗證才使用，壞檔退回暫代畫面）；食品小街已接上，交付即可顯示；自製圖示 38 個、課程教具 4 張已接入（a-milestone-10）",
+      "group": "A 架構子系統",
+      "evidence": "docs/handover/FEATURE_STATUS.md"
+    },
+    {
+      "id": "A19",
+      "title": "音樂與語音",
+      "bucket": "inProgress",
+      "note": "大致完成：背景音樂、按鈕音效、朗讀三個頻道，設定頁可分開開關與調音量，存檔相容（舊存檔照總開關推導）；朗讀只在按下時出聲；設定頁先說明這台裝置能不能朗讀（只用本機臺灣中文語音，沒有時教玩家去系統加入）（a-milestone-19）；待補：正式音樂素材",
+      "group": "A 架構子系統",
+      "evidence": "docs/handover/FEATURE_STATUS.md"
+    },
+    {
+      "id": "A20",
+      "title": "玩家存檔",
+      "bucket": "done",
+      "note": "完成：Save v2（新鍵 wanxiang-save-v2）、v1 自動遷移且永不改寫、結構驗證與內容參照分離、orphaned／extensions、備份環（匯入／重設／每日前快照）、回滾匯出 toLegacyV1；設定頁列出本機自動備份（時間、原因、XP），可還原任一份，還原前先把目前進度再備份一次（a-mile",
+      "group": "A 架構子系統",
+      "evidence": "docs/handover/FEATURE_STATUS.md"
+    },
+    {
+      "id": "A21",
+      "title": "裝置與效能",
+      "bucket": "inProgress",
+      "note": "大致完成：裝置能力判斷（WebGL、記憶體、減少動態、省電）；小屋依裝置自動選畫質，沒有 3D 的裝置一開始就用省電插畫（a-milestone-10）；待補：正式美術依裝置載入全尺寸或半尺寸",
+      "group": "A 架構子系統",
+      "evidence": "docs/handover/FEATURE_STATUS.md"
+    },
+    {
+      "id": "A22",
+      "title": "測試與工程品質",
+      "bucket": "inProgress",
+      "note": "大致完成：src/app/architecture.ts A01～A23 清單＋契約測試；單元 475、E2E 511、離線 6、閘門 4 全過（2026-10-20 release:verify EXIT 0；以最近一次為準）",
+      "group": "A 架構子系統",
+      "evidence": "docs/handover/FEATURE_STATUS.md"
+    },
+    {
+      "id": "A23",
+      "title": "發布與長期維護",
+      "bucket": "inProgress",
+      "note": "大致完成（發布檢查表與回滾流程見 docs/release/RELEASE_CHECKLIST.md）：公開閘門完成並測試（docs/release/PUBLIC_GATE.md），已隨 2026-10-13 部署上線；待補：每次發布需 Quan 明確同意",
+      "group": "A 架構子系統",
+      "evidence": "docs/handover/FEATURE_STATUS.md"
+    },
+    {
+      "id": "水泥工業",
+      "title": "水泥工業",
+      "bucket": "inProgress",
+      "note": "3 / 18",
+      "group": "產業課綱（18 階）",
+      "evidence": "docs/handover/FEATURE_STATUS.md"
+    },
+    {
+      "id": "食品工業",
+      "title": "食品工業",
+      "bucket": "inProgress",
+      "note": "8 / 18",
+      "group": "產業課綱（18 階）",
+      "evidence": "docs/handover/FEATURE_STATUS.md"
+    },
+    {
+      "id": "塑膠工業",
+      "title": "塑膠工業",
+      "bucket": "inProgress",
+      "note": "3 / 18",
+      "group": "產業課綱（18 階）",
+      "evidence": "docs/handover/FEATURE_STATUS.md"
+    },
+    {
+      "id": "紡織纖維",
+      "title": "紡織纖維",
+      "bucket": "inProgress",
+      "note": "4 / 18",
+      "group": "產業課綱（18 階）",
+      "evidence": "docs/handover/FEATURE_STATUS.md"
+    },
+    {
+      "id": "電機機械",
+      "title": "電機機械",
+      "bucket": "inProgress",
+      "note": "3 / 18",
+      "group": "產業課綱（18 階）",
+      "evidence": "docs/handover/FEATURE_STATUS.md"
+    },
+    {
+      "id": "電器電纜",
+      "title": "電器電纜",
+      "bucket": "inProgress",
+      "note": "3 / 18",
+      "group": "產業課綱（18 階）",
+      "evidence": "docs/handover/FEATURE_STATUS.md"
+    },
+    {
+      "id": "化學工業",
+      "title": "化學工業",
+      "bucket": "inProgress",
+      "note": "4 / 18",
+      "group": "產業課綱（18 階）",
+      "evidence": "docs/handover/FEATURE_STATUS.md"
+    },
+    {
+      "id": "生技醫療業",
+      "title": "生技醫療業",
+      "bucket": "inProgress",
+      "note": "3 / 18",
+      "group": "產業課綱（18 階）",
+      "evidence": "docs/handover/FEATURE_STATUS.md"
+    },
+    {
+      "id": "玻璃陶瓷",
+      "title": "玻璃陶瓷",
+      "bucket": "inProgress",
+      "note": "3 / 18",
+      "group": "產業課綱（18 階）",
+      "evidence": "docs/handover/FEATURE_STATUS.md"
+    },
+    {
+      "id": "造紙工業",
+      "title": "造紙工業",
+      "bucket": "inProgress",
+      "note": "3 / 18",
+      "group": "產業課綱（18 階）",
+      "evidence": "docs/handover/FEATURE_STATUS.md"
+    },
+    {
+      "id": "鋼鐵工業",
+      "title": "鋼鐵工業",
+      "bucket": "inProgress",
+      "note": "4 / 18",
+      "group": "產業課綱（18 階）",
+      "evidence": "docs/handover/FEATURE_STATUS.md"
+    },
+    {
+      "id": "橡膠工業",
+      "title": "橡膠工業",
+      "bucket": "inProgress",
+      "note": "3 / 18",
+      "group": "產業課綱（18 階）",
+      "evidence": "docs/handover/FEATURE_STATUS.md"
+    },
+    {
+      "id": "汽車工業",
+      "title": "汽車工業",
+      "bucket": "inProgress",
+      "note": "4 / 18",
+      "group": "產業課綱（18 階）",
+      "evidence": "docs/handover/FEATURE_STATUS.md"
+    },
+    {
+      "id": "半導體業",
+      "title": "半導體業",
+      "bucket": "inProgress",
+      "note": "11 / 18",
+      "group": "產業課綱（18 階）",
+      "evidence": "docs/handover/FEATURE_STATUS.md"
+    },
+    {
+      "id": "電腦及週邊設備業",
+      "title": "電腦及週邊設備業",
+      "bucket": "inProgress",
+      "note": "9 / 18",
+      "group": "產業課綱（18 階）",
+      "evidence": "docs/handover/FEATURE_STATUS.md"
+    },
+    {
+      "id": "光電業",
+      "title": "光電業",
+      "bucket": "inProgress",
+      "note": "9 / 18",
+      "group": "產業課綱（18 階）",
+      "evidence": "docs/handover/FEATURE_STATUS.md"
+    },
+    {
+      "id": "通信網路業",
+      "title": "通信網路業",
+      "bucket": "inProgress",
+      "note": "4 / 18",
+      "group": "產業課綱（18 階）",
+      "evidence": "docs/handover/FEATURE_STATUS.md"
+    },
+    {
+      "id": "電子零組件業",
+      "title": "電子零組件業",
+      "bucket": "inProgress",
+      "note": "7 / 18",
+      "group": "產業課綱（18 階）",
+      "evidence": "docs/handover/FEATURE_STATUS.md"
+    },
+    {
+      "id": "電子通路業",
+      "title": "電子通路業",
+      "bucket": "inProgress",
+      "note": "3 / 18",
+      "group": "產業課綱（18 階）",
+      "evidence": "docs/handover/FEATURE_STATUS.md"
+    },
+    {
+      "id": "資訊服務業",
+      "title": "資訊服務業",
+      "bucket": "inProgress",
+      "note": "3 / 18",
+      "group": "產業課綱（18 階）",
+      "evidence": "docs/handover/FEATURE_STATUS.md"
+    },
+    {
+      "id": "其他電子業",
+      "title": "其他電子業",
+      "bucket": "inProgress",
+      "note": "3 / 18",
+      "group": "產業課綱（18 階）",
+      "evidence": "docs/handover/FEATURE_STATUS.md"
+    },
+    {
+      "id": "建材營造",
+      "title": "建材營造",
+      "bucket": "inProgress",
+      "note": "4 / 18",
+      "group": "產業課綱（18 階）",
+      "evidence": "docs/handover/FEATURE_STATUS.md"
+    },
+    {
+      "id": "航運業",
+      "title": "航運業",
+      "bucket": "inProgress",
+      "note": "8 / 18",
+      "group": "產業課綱（18 階）",
+      "evidence": "docs/handover/FEATURE_STATUS.md"
+    },
+    {
+      "id": "觀光餐旅",
+      "title": "觀光餐旅",
+      "bucket": "inProgress",
+      "note": "4 / 18",
+      "group": "產業課綱（18 階）",
+      "evidence": "docs/handover/FEATURE_STATUS.md"
+    },
+    {
+      "id": "金融（銀行子題）",
+      "title": "金融（銀行子題）",
+      "bucket": "inProgress",
+      "note": "8 / 18",
+      "group": "產業課綱（18 階）",
+      "evidence": "docs/handover/FEATURE_STATUS.md"
+    },
+    {
+      "id": "貿易百貨",
+      "title": "貿易百貨",
+      "bucket": "inProgress",
+      "note": "4 / 18",
+      "group": "產業課綱（18 階）",
+      "evidence": "docs/handover/FEATURE_STATUS.md"
+    },
+    {
+      "id": "油電燃氣業",
+      "title": "油電燃氣業",
+      "bucket": "inProgress",
+      "note": "3 / 18",
+      "group": "產業課綱（18 階）",
+      "evidence": "docs/handover/FEATURE_STATUS.md"
+    },
+    {
+      "id": "綜合",
+      "title": "綜合",
+      "bucket": "inProgress",
+      "note": "3 / 18",
+      "group": "產業課綱（18 階）",
+      "evidence": "docs/handover/FEATURE_STATUS.md"
+    },
+    {
+      "id": "綠能環保",
+      "title": "綠能環保",
+      "bucket": "inProgress",
+      "note": "4 / 18",
+      "group": "產業課綱（18 階）",
+      "evidence": "docs/handover/FEATURE_STATUS.md"
+    },
+    {
+      "id": "數位雲端",
+      "title": "數位雲端",
+      "bucket": "inProgress",
+      "note": "3 / 18",
+      "group": "產業課綱（18 階）",
+      "evidence": "docs/handover/FEATURE_STATUS.md"
+    },
+    {
+      "id": "運動休閒",
+      "title": "運動休閒",
+      "bucket": "inProgress",
+      "note": "3 / 18",
+      "group": "產業課綱（18 階）",
+      "evidence": "docs/handover/FEATURE_STATUS.md"
+    },
+    {
+      "id": "居家生活",
+      "title": "居家生活",
+      "bucket": "inProgress",
+      "note": "3 / 18",
+      "group": "產業課綱（18 階）",
+      "evidence": "docs/handover/FEATURE_STATUS.md"
+    },
+    {
+      "id": "其他",
+      "title": "其他",
+      "bucket": "inProgress",
+      "note": "3 / 18",
+      "group": "產業課綱（18 階）",
+      "evidence": "docs/handover/FEATURE_STATUS.md"
+    },
+    {
+      "id": "文化創意業",
+      "title": "文化創意業",
+      "bucket": "inProgress",
+      "note": "3 / 18",
+      "group": "產業課綱（18 階）",
+      "evidence": "docs/handover/FEATURE_STATUS.md"
+    },
+    {
+      "id": "農業科技",
+      "title": "農業科技",
+      "bucket": "inProgress",
+      "note": "3 / 18",
+      "group": "產業課綱（18 階）",
+      "evidence": "docs/handover/FEATURE_STATUS.md"
+    },
+    {
+      "id": "BBU 備援電力",
+      "title": "BBU 備援電力",
+      "bucket": "inProgress",
+      "note": "5 / 18",
+      "group": "產業課綱（18 階）",
+      "evidence": "docs/handover/FEATURE_STATUS.md"
+    },
+    {
+      "id": "ART-P01",
+      "title": "星尾貓正式角色包",
+      "bucket": "done",
+      "note": "已接入（src/content/art/companion.ts、src/components/Cat.tsx）",
+      "group": "美術包（Codex 交付 → Claude 整合）",
+      "evidence": "docs/art/CODEX_ART_BACKLOG.md"
+    },
+    {
+      "id": "ART-P02",
+      "title": "食品小街產業城鎮",
+      "bucket": "done",
+      "note": "已驗收並接入（2026-10-12）：Claude 核對檔案、檢查碼、熱區（無重疊、全在圖內、橫式皆 ≥240 px）與畫面無文字／角色；接入食品小街頁，手機自動用直式版",
+      "group": "美術包（Codex 交付 → Claude 整合）",
+      "evidence": "docs/art/CODEX_ART_BACKLOG.md"
+    },
+    {
+      "id": "ART-P03",
+      "title": "研究小屋正式場景",
+      "bucket": "done",
+      "note": "已驗收並整合（2026-10-13）；另三種世界房間 room-forest／room-holo／room-hybrid 於 2026-10-13 下午驗收並接入（依 save.world 切換，ART_ROOMS-P01c_v3_20261013）",
+      "group": "美術包（Codex 交付 → Claude 整合）",
+      "evidence": "docs/art/CODEX_ART_BACKLOG.md"
+    },
+    {
+      "id": "ART-P04",
+      "title": "世界樹",
+      "bucket": "done",
+      "note": "已驗收並整合（2026-10-13）",
+      "group": "美術包（Codex 交付 → Claude 整合）",
+      "evidence": "docs/art/CODEX_ART_BACKLOG.md"
+    },
+    {
+      "id": "ART-P01b",
+      "title": "星尾繪畫風插圖（開場、升階、官網、收藏卡）",
+      "bucket": "inProgress",
+      "note": "部分驗收：3 張大場面已接入（開場、升階）或待接（官網）；il-card 已接入；升階與主視覺直式版 2026-10-13 下午已驗收（官網主視覺直式待接官網）；il-lab 學習實驗室橫幅已接入；il-tea-house 已交付，等公司圖鑑（A13／ART-P13）接入",
+      "group": "美術包（Codex 交付 → Claude 整合）",
+      "evidence": "docs/art/CODEX_ART_BACKLOG.md"
+    },
+    {
+      "id": "ART-P05",
+      "title": "BBU 拆解設備包",
+      "bucket": "done",
+      "note": "併入 P08",
+      "group": "美術包（Codex 交付 → Claude 整合）",
+      "evidence": "docs/art/CODEX_ART_BACKLOG.md"
+    },
+    {
+      "id": "ART-P06",
+      "title": "介面圖示與收藏小物包（38 個）",
+      "bucket": "done",
+      "note": "已接入（src/components/GameIcon.tsx；選單、家具、城鎮、學習入口、回饋；收藏小物待收藏書櫃改版）",
+      "group": "美術包（Codex 交付 → Claude 整合）",
+      "evidence": "docs/art/CODEX_ART_BACKLOG.md"
+    },
+    {
+      "id": "ART-P07",
+      "title": "萬象世界地圖",
+      "bucket": "done",
+      "note": "已驗收並整合（2026-10-13，橫直兩版）",
+      "group": "美術包（Codex 交付 → Claude 整合）",
+      "evidence": "docs/art/CODEX_ART_BACKLOG.md"
+    },
+    {
+      "id": "ART-P08",
+      "title": "課程教具插圖包（飲料店、BBU、港口、銀行）",
+      "bucket": "done",
+      "note": "已接入（src/components/lessonArt/，SVG 分層、固定 ID，可點部件）",
+      "group": "美術包（Codex 交付 → Claude 整合）",
+      "evidence": "docs/art/CODEX_ART_BACKLOG.md"
+    },
+    {
+      "id": "ART-P09",
+      "title": "潮汐港口城鎮",
+      "bucket": "done",
+      "note": "已驗收並整合（2026-10-13，橫式）；直式版已於 2026-10-13 下午驗收並接入（ART_P09-P11_P01b-C_v3_20261013，7 熱區皆 ≥150 px）",
+      "group": "美術包（Codex 交付 → Claude 整合）",
+      "evidence": "docs/art/CODEX_ART_BACKLOG.md"
+    },
+    {
+      "id": "ART-P10",
+      "title": "銀行研究所城鎮",
+      "bucket": "done",
+      "note": "已驗收並整合（2026-10-13，橫式）；直式版已於 2026-10-13 下午驗收並接入（ART_P09-P11_P01b-C_v3_20261013，7 熱區皆 ≥150 px）",
+      "group": "美術包（Codex 交付 → Claude 整合）",
+      "evidence": "docs/art/CODEX_ART_BACKLOG.md"
+    },
+    {
+      "id": "ART-P11",
+      "title": "備援電力工坊城鎮",
+      "bucket": "done",
+      "note": "已驗收並整合（2026-10-13，橫式）；直式版已於 2026-10-13 下午驗收並接入（ART_P09-P11_P01b-C_v3_20261013，7 熱區皆 ≥150 px）",
+      "group": "美術包（Codex 交付 → Claude 整合）",
+      "evidence": "docs/art/CODEX_ART_BACKLOG.md"
+    },
+    {
+      "id": "ART-P12",
+      "title": "玩家角色（取代現在的 CSS 小人）",
+      "bucket": "todo",
+      "note": "未開始",
+      "group": "美術包（Codex 交付 → Claude 整合）",
+      "evidence": "docs/art/CODEX_ART_BACKLOG.md"
+    },
+    {
+      "id": "ART-P13",
+      "title": "公司 360 圖鑑插圖（虛構公司）",
+      "bucket": "todo",
+      "note": "未開始",
+      "group": "美術包（Codex 交付 → Claude 整合）",
+      "evidence": "docs/art/CODEX_ART_BACKLOG.md"
+    },
+    {
+      "id": "ART-P14",
+      "title": "其餘產業城鎮（63 類，依 B 進度分批）",
+      "bucket": "todo",
+      "note": "未開始",
+      "group": "美術包（Codex 交付 → Claude 整合）",
+      "evidence": "docs/art/CODEX_ART_BACKLOG.md"
+    },
+    {
+      "id": "ART-P13a",
+      "title": "虛構晶圓公司主視覺 il-wafer-house（晨曦矽材）",
+      "bucket": "inProgress",
+      "note": "待交付",
+      "group": "美術包（Codex 交付 → Claude 整合）",
+      "evidence": "docs/art/CODEX_ART_BACKLOG.md"
+    },
+    {
+      "id": "ART-P14a",
+      "title": "晶圓工坊（半導體）與鋼鐵鍛冶坊（鋼鐵）城鎮，各橫式＋直式",
+      "bucket": "inProgress",
+      "note": "待交付",
+      "group": "美術包（Codex 交付 → Claude 整合）",
+      "evidence": "docs/art/CODEX_ART_BACKLOG.md"
+    },
+    {
+      "id": "ART-P07v2",
+      "title": "世界地圖更新版（7 座開放島＋3 座霧島，橫＋直）",
+      "bucket": "done",
+      "note": "已驗收並整合（2026-10-14）",
+      "group": "美術包（Codex 交付 → Claude 整合）",
+      "evidence": "docs/art/CODEX_ART_BACKLOG.md"
+    },
+    {
+      "id": "ART-P14b",
+      "title": "生技研究園城鎮（生技醫療，橫＋直）",
+      "bucket": "done",
+      "note": "已驗收並整合（2026-10-14）",
+      "group": "美術包（Codex 交付 → Claude 整合）",
+      "evidence": "docs/art/CODEX_ART_BACKLOG.md"
+    },
+    {
+      "id": "ART-P13b",
+      "title": "虛構藥研公司主視覺 il-bio-house（晨光藥研）",
+      "bucket": "done",
+      "note": "已驗收並整合（2026-10-14）",
+      "group": "美術包（Codex 交付 → Claude 整合）",
+      "evidence": "docs/art/CODEX_ART_BACKLOG.md"
+    },
+    {
+      "id": "ART-P07v3",
+      "title": "世界地圖第三版（10 座開放島＋3 座霧島，橫＋直）",
+      "bucket": "done",
+      "note": "已驗收並整合（2026-10-14）；地圖上汽車、綠能兩座島先畫好但不可點，等 B 批城鎮",
+      "group": "美術包（Codex 交付 → Claude 整合）",
+      "evidence": "docs/art/CODEX_ART_BACKLOG.md"
+    },
+    {
+      "id": "ART-P14c",
+      "title": "電子零組件城鎮（橫＋直）＋微塵電子公司圖",
+      "bucket": "done",
+      "note": "已驗收並整合（2026-10-14）；地圖上汽車、綠能兩座島先畫好但不可點，等 B 批城鎮",
+      "group": "美術包（Codex 交付 → Claude 整合）",
+      "evidence": "docs/art/CODEX_ART_BACKLOG.md"
+    },
+    {
+      "id": "ART-P14d",
+      "title": "汽車城鎮（橫＋直）＋綠能城鎮（橫＋直）＋鐵砧鋼廠公司圖",
+      "bucket": "done",
+      "note": "已驗收並整合（2026-10-14）",
+      "group": "美術包（Codex 交付 → Claude 整合）",
+      "evidence": "docs/art/CODEX_ART_BACKLOG.md"
+    },
+    {
+      "id": "ART-P13e",
+      "title": "五張虛構公司主視覺（車廠、綠能、航運、信用社、電池工坊）",
+      "bucket": "done",
+      "note": "已驗收並整合（2026-10-14）",
+      "group": "美術包（Codex 交付 → Claude 整合）",
+      "evidence": "docs/art/CODEX_ART_BACKLOG.md"
+    },
+    {
+      "id": "ART-P03d",
+      "title": "研究小屋黃昏版（4 張）＋複習橫幅",
+      "bucket": "done",
+      "note": "已驗收並整合（2026-10-14）",
+      "group": "美術包（Codex 交付 → Claude 整合）",
+      "evidence": "docs/art/CODEX_ART_BACKLOG.md"
+    },
+    {
+      "id": "ART-P03n",
+      "title": "研究小屋夜晚版（4 張）＋收藏橫幅",
+      "bucket": "done",
+      "note": "已驗收並整合（2026-10-14）",
+      "group": "美術包（Codex 交付 → Claude 整合）",
+      "evidence": "docs/art/CODEX_ART_BACKLOG.md"
+    },
+    {
+      "id": "ART-P01f",
+      "title": "每日任務、連續學習、小測驗、學習手帳、設定橫幅（5 張）",
+      "bucket": "done",
+      "note": "已驗收並整合（2026-10-14）",
+      "group": "美術包（Codex 交付 → Claude 整合）",
+      "evidence": "docs/art/CODEX_ART_BACKLOG.md"
+    },
+    {
+      "id": "ART-P14f",
+      "title": "化學材料坊、織染工坊、營建水泥工地城鎮（各橫＋直）",
+      "bucket": "done",
+      "note": "已整合",
+      "group": "美術包（Codex 交付 → Claude 整合）",
+      "evidence": "docs/art/CODEX_ART_BACKLOG.md"
+    },
+    {
+      "id": "ART-P13f",
+      "title": "清流化材、織雲紡織公司主視覺",
+      "bucket": "done",
+      "note": "已整合",
+      "group": "美術包（Codex 交付 → Claude 整合）",
+      "evidence": "docs/art/CODEX_ART_BACKLOG.md"
+    },
+    {
+      "id": "ART-P07v4",
+      "title": "世界地圖第四版（16 座島，橫＋直）",
+      "bucket": "done",
+      "note": "已整合",
+      "group": "美術包（Codex 交付 → Claude 整合）",
+      "evidence": "docs/art/CODEX_ART_BACKLOG.md"
+    },
+    {
+      "id": "ART-P14i",
+      "title": "通信訊號塔、觀光海灣、貿易商街城鎮（各橫＋直）",
+      "bucket": "done",
+      "note": "已整合",
+      "group": "美術包（Codex 交付 → Claude 整合）",
+      "evidence": "docs/art/CODEX_ART_BACKLOG.md"
+    },
+    {
+      "id": "ART-P13g",
+      "title": "訊橋通信、晴港旅宿、街角百貨、築安營造公司主視覺",
+      "bucket": "done",
+      "note": "已整合",
+      "group": "美術包（Codex 交付 → Claude 整合）",
+      "evidence": "docs/art/CODEX_ART_BACKLOG.md"
+    },
+    {
+      "id": "R1",
+      "title": "存檔與資料層：難度、時長偏好、五項能力圖、證據卡、研究筆記本、城鎮繁榮度（唯一主進度）",
+      "bucket": "inProgress",
+      "note": "分支 r1-save-data 有 6 個未合併提交（最後 2026-10-26）",
+      "group": "新企劃翻新清單（R1–R8）",
+      "evidence": "origin/r1-save-data"
+    },
+    {
+      "id": "R2",
+      "title": "四拍玩法流程（先猜→動手→世界反應→星尾拆解），所有玩法共用",
+      "bucket": "todo",
+      "note": "路線圖沒有狀態欄：有同名未合併分支算進行中，其餘列為未完成，待核驗員逐項確認",
+      "group": "新企劃翻新清單（R1–R8）",
+      "evidence": "docs/handover/ROADMAP_V1_REPLAN.md"
+    },
+    {
+      "id": "R3",
+      "title": "難度三段（入門 2 選項、標準 3、挑戰自由）＋自動調整＋長輩友善（字級最大 1.5 倍、觸控 40px 以上）",
+      "bucket": "todo",
+      "note": "路線圖沒有狀態欄：有同名未合併分支算進行中，其餘列為未完成，待核驗員逐項確認",
+      "group": "新企劃翻新清單（R1–R8）",
+      "evidence": "docs/handover/ROADMAP_V1_REPLAN.md"
+    },
+    {
+      "id": "R4",
+      "title": "五個問題的學習引擎（Q1 做什麼、Q2 在鏈上哪裡、Q3 怎麼被影響、Q4 跟誰有關、Q5 資料可信嗎）",
+      "bucket": "todo",
+      "note": "路線圖沒有狀態欄：有同名未合併分支算進行中，其餘列為未完成，待核驗員逐項確認",
+      "group": "新企劃翻新清單（R1–R8）",
+      "evidence": "docs/handover/ROADMAP_V1_REPLAN.md"
+    },
+    {
+      "id": "R5",
+      "title": "公司卡兩級（精選卡、自動卡）＋七分頁逐步解鎖",
+      "bucket": "todo",
+      "note": "路線圖沒有狀態欄：有同名未合併分支算進行中，其餘列為未完成，待核驗員逐項確認",
+      "group": "新企劃翻新清單（R1–R8）",
+      "evidence": "docs/handover/ROADMAP_V1_REPLAN.md"
+    },
+    {
+      "id": "R6",
+      "title": "每日資料管線＋城鎮事件",
+      "bucket": "todo",
+      "note": "路線圖沒有狀態欄：有同名未合併分支算進行中，其餘列為未完成，待核驗員逐項確認",
+      "group": "新企劃翻新清單（R1–R8）",
+      "evidence": "docs/handover/ROADMAP_V1_REPLAN.md"
+    },
+    {
+      "id": "R7",
+      "title": "法規 9 項",
+      "bucket": "todo",
+      "note": "路線圖沒有狀態欄：有同名未合併分支算進行中，其餘列為未完成，待核驗員逐項確認",
+      "group": "新企劃翻新清單（R1–R8）",
+      "evidence": "docs/handover/ROADMAP_V1_REPLAN.md"
+    },
+    {
+      "id": "R8",
+      "title": "五種玩法、研究員考核、打開你的 ETF",
+      "bucket": "todo",
+      "note": "路線圖沒有狀態欄：有同名未合併分支算進行中，其餘列為未完成，待核驗員逐項確認",
+      "group": "新企劃翻新清單（R1–R8）",
+      "evidence": "docs/handover/ROADMAP_V1_REPLAN.md"
+    },
+    {
+      "id": "branch:r1-save-data",
+      "title": "分支 r1-save-data：島嶼頁：每個產業的天空色調不同（暫用程式調色，等 GPT 背景圖）",
+      "bucket": "inProgress",
+      "note": "6 個未合併提交，最後 2026-10-26",
+      "group": "未合併分支",
+      "evidence": "origin/r1-save-data"
+    },
+    {
+      "id": "commit:4a7639f",
+      "title": "簡版公司卡：自動出題（答案由官方數字算出）與金融業說明，補單元與 e2e 測試",
+      "bucket": "done",
+      "note": "2026-11-01 已進 main，docs/handover/FEATURE_STATUS.md 尚未記載",
+      "group": "已上線但狀態文件未記載（2026-10-22 之後）",
+      "evidence": "4a7639f"
+    },
+    {
+      "id": "commit:0dc81d6",
+      "title": "讀圖練習場：損壞的紀錄（負數、小數種子、答對多於答題）退回空紀錄，補測試",
+      "bucket": "done",
+      "note": "2026-11-01 已進 main，docs/handover/FEATURE_STATUS.md 尚未記載",
+      "group": "已上線但狀態文件未記載（2026-10-22 之後）",
+      "evidence": "0dc81d6"
+    },
+    {
+      "id": "commit:6535246",
+      "title": "讀圖練習場第一期：模擬 K 線四種題型（K 棒、爆量、均線交叉、布林寬窄），學過卡片才解鎖，成績存獨立紀錄",
+      "bucket": "done",
+      "note": "2026-10-31 已進 main，docs/handover/FEATURE_STATUS.md 尚未記載",
+      "group": "已上線但狀態文件未記載（2026-10-22 之後）",
+      "evidence": "6535246"
+    },
+    {
+      "id": "commit:e4e3463",
+      "title": "真實資料：官方開放資料每日更新管線＋全台公司簡版卡（2,363 家，五個問題版）",
+      "bucket": "done",
+      "note": "2026-10-31 已進 main，docs/handover/FEATURE_STATUS.md 尚未記載",
+      "group": "已上線但狀態文件未記載（2026-10-22 之後）",
+      "evidence": "e4e3463"
+    },
+    {
+      "id": "commit:59c156f",
+      "title": "介面：淡色說明字加深到對比 4.5 以上，9–10px 小字放大到 12px",
+      "bucket": "done",
+      "note": "2026-10-31 已進 main，docs/handover/FEATURE_STATUS.md 尚未記載",
+      "group": "已上線但狀態文件未記載（2026-10-22 之後）",
+      "evidence": "59c156f"
+    },
+    {
+      "id": "commit:4ff9a4e",
+      "title": "百科：新增第 47 課 NPO 與 CPO：光怎麼靠近晶片（I11–I18，25 題；只教怎麼讀、不預測、不含個股判斷）",
+      "bucket": "done",
+      "note": "2026-10-31 已進 main，docs/handover/FEATURE_STATUS.md 尚未記載",
+      "group": "已上線但狀態文件未記載（2026-10-22 之後）",
+      "evidence": "4ff9a4e"
+    },
+    {
+      "id": "commit:9826b24",
+      "title": "百科第 46 課 CFET 改為對應 V9 十張圖：卡片、題目、懶人包重寫，十張圖作為卡片圖",
+      "bucket": "done",
+      "note": "2026-10-31 已進 main，docs/handover/FEATURE_STATUS.md 尚未記載",
+      "group": "已上線但狀態文件未記載（2026-10-22 之後）",
+      "evidence": "9826b24"
+    },
+    {
+      "id": "commit:dac8b52",
+      "title": "百科：新增第 46 課 2027 半導體百大科技革命第 09 項 CFET（I01–I10，31 題；只教怎麼讀、不預測）",
+      "bucket": "done",
+      "note": "2026-10-31 已進 main，docs/handover/FEATURE_STATUS.md 尚未記載",
+      "group": "已上線但狀態文件未記載（2026-10-22 之後）",
+      "evidence": "dac8b52"
+    },
+    {
+      "id": "commit:7b2a84b",
+      "title": "公司小島：接入八家 GPT 圖（島圖、封面、徽章、前三個房間圖），共 8 家 × 6 張轉 webp",
+      "bucket": "done",
+      "note": "2026-10-31 已進 main，docs/handover/FEATURE_STATUS.md 尚未記載",
+      "group": "已上線但狀態文件未記載（2026-10-22 之後）",
+      "evidence": "7b2a84b"
+    },
+    {
+      "id": "commit:c38fa7b",
+      "title": "音效：答錯有輕柔低音、升級有上行四音（皆程式合成，不用外部檔案），百科與看圖練習答題接上",
+      "bucket": "done",
+      "note": "2026-10-30 已進 main，docs/handover/FEATURE_STATUS.md 尚未記載",
+      "group": "已上線但狀態文件未記載（2026-10-22 之後）",
+      "evidence": "c38fa7b"
+    },
+    {
+      "id": "commit:1147ed0",
+      "title": "看圖練習場：用電腦產生的示意走勢練讀圖（紅綠棒、均線、成交量、實體比例），答案由數字算出，不預測不建議",
+      "bucket": "done",
+      "note": "2026-10-30 已進 main，docs/handover/FEATURE_STATUS.md 尚未記載",
+      "group": "已上線但狀態文件未記載（2026-10-22 之後）",
+      "evidence": "1147ed0"
+    },
+    {
+      "id": "commit:30c0eea",
+      "title": "新手 7 天路線：左側選單第一項，每天一課直接開啟百科對應課程（不新增存檔欄位）",
+      "bucket": "done",
+      "note": "2026-10-30 已進 main，docs/handover/FEATURE_STATUS.md 尚未記載",
+      "group": "已上線但狀態文件未記載（2026-10-22 之後）",
+      "evidence": "30c0eea"
+    },
+    {
+      "id": "commit:20afbdb",
+      "title": "專欄：左側新分頁，首批兩篇精華（N2P 技術路線、AI 伺服器成本比例怎麼讀）",
+      "bucket": "done",
+      "note": "2026-10-28 已進 main，docs/handover/FEATURE_STATUS.md 尚未記載",
+      "group": "已上線但狀態文件未記載（2026-10-22 之後）",
+      "evidence": "20afbdb"
+    },
+    {
+      "id": "commit:8e08085",
+      "title": "百科：卡片文字支援粗體與條列（原本 156 張卡直接露出 ** 符號、換行被吃掉）",
+      "bucket": "done",
+      "note": "2026-10-28 已進 main，docs/handover/FEATURE_STATUS.md 尚未記載",
+      "group": "已上線但狀態文件未記載（2026-10-22 之後）",
+      "evidence": "8e08085"
+    },
+    {
+      "id": "commit:2825ce0",
+      "title": "百科：新增第 45 課 布林通道（T40–T49，41 題；只教怎麼算、怎麼讀，不預測）",
+      "bucket": "done",
+      "note": "2026-10-28 已進 main，docs/handover/FEATURE_STATUS.md 尚未記載",
+      "group": "已上線但狀態文件未記載（2026-10-22 之後）",
+      "evidence": "2825ce0"
+    },
+    {
+      "id": "commit:513e2d2",
+      "title": "測試：36 個產業各顯示自己的背景圖",
+      "bucket": "done",
+      "note": "2026-10-28 已進 main，docs/handover/FEATURE_STATUS.md 尚未記載",
+      "group": "已上線但狀態文件未記載（2026-10-22 之後）",
+      "evidence": "513e2d2"
+    },
+    {
+      "id": "commit:d0afdba",
+      "title": "島嶼頁：36 個產業各自的 GPT 背景圖（1600×900 webp，共約 6MB），加暗幕讓字清楚；沒圖時回到程式調色",
+      "bucket": "done",
+      "note": "2026-10-28 已進 main，docs/handover/FEATURE_STATUS.md 尚未記載",
+      "group": "已上線但狀態文件未記載（2026-10-22 之後）",
+      "evidence": "d0afdba"
+    },
+    {
+      "id": "commit:9cb2bf9",
+      "title": "島嶼頁：每個產業的天空色調不同（暫用程式調色，等 GPT 背景圖）",
+      "bucket": "done",
+      "note": "2026-10-28 已進 main，docs/handover/FEATURE_STATUS.md 尚未記載",
+      "group": "已上線但狀態文件未記載（2026-10-22 之後）",
+      "evidence": "9cb2bf9"
+    },
+    {
+      "id": "commit:7f0c1a2",
+      "title": "島嶼頁：拿掉程式畫的漂浮島與光芒（背景改由 GPT 繪製）",
+      "bucket": "done",
+      "note": "2026-10-28 已進 main，docs/handover/FEATURE_STATUS.md 尚未記載",
+      "group": "已上線但狀態文件未記載（2026-10-22 之後）",
+      "evidence": "7f0c1a2"
+    },
+    {
+      "id": "commit:b23648f",
+      "title": "島嶼頁背景：遠方漂浮島群與夕陽光芒；封面框各自顏色的懸停發光",
+      "bucket": "done",
+      "note": "2026-10-28 已進 main，docs/handover/FEATURE_STATUS.md 尚未記載",
+      "group": "已上線但狀態文件未記載（2026-10-22 之後）",
+      "evidence": "b23648f"
+    },
+    {
+      "id": "commit:41ade8e",
+      "title": "島嶼封面：今國光名字避開橢圓窗邊緣",
+      "bucket": "done",
+      "note": "2026-10-28 已進 main，docs/handover/FEATURE_STATUS.md 尚未記載",
+      "group": "已上線但狀態文件未記載（2026-10-22 之後）",
+      "evidence": "41ade8e"
+    },
+    {
+      "id": "commit:52e268a",
+      "title": "島嶼封面：八家公司各一款依產業設計的框（晶圓圓頂、時鐘、多層玻璃、電路板、鏡片、屋頂、貨架、管線）",
+      "bucket": "done",
+      "note": "2026-10-28 已進 main，docs/handover/FEATURE_STATUS.md 尚未記載",
+      "group": "已上線但狀態文件未記載（2026-10-22 之後）",
+      "evidence": "52e268a"
+    },
+    {
+      "id": "commit:5f113cc",
+      "title": "島嶼封面：拱門窗金框（程式繪製，玻璃圓頂徽章座與金色點線）",
+      "bucket": "done",
+      "note": "2026-10-28 已進 main，docs/handover/FEATURE_STATUS.md 尚未記載",
+      "group": "已上線但狀態文件未記載（2026-10-22 之後）",
+      "evidence": "5f113cc"
+    },
+    {
+      "id": "commit:14f2197",
+      "title": "測試：懶人包課數 35 → 36（新增 K 線課）",
+      "bucket": "done",
+      "note": "2026-10-27 已進 main，docs/handover/FEATURE_STATUS.md 尚未記載",
+      "group": "已上線但狀態文件未記載（2026-10-22 之後）",
+      "evidence": "14f2197"
+    },
+    {
+      "id": "commit:59066cc",
+      "title": "百科：新增第 44 課 K 線十六種長相（T32–T39，36 題；只教讀圖、不預測）",
+      "bucket": "done",
+      "note": "2026-10-27 已進 main，docs/handover/FEATURE_STATUS.md 尚未記載",
+      "group": "已上線但狀態文件未記載（2026-10-22 之後）",
+      "evidence": "59066cc"
+    },
+    {
+      "id": "commit:4b243bd",
+      "title": "島嶼頁：黃昏天空、金邊封面卡與玻璃側欄（待 Quan 看過截圖再推）",
+      "bucket": "done",
+      "note": "2026-10-26 已進 main，docs/handover/FEATURE_STATUS.md 尚未記載",
+      "group": "已上線但狀態文件未記載（2026-10-22 之後）",
+      "evidence": "4b243bd"
+    },
+    {
+      "id": "commit:9a8bc29",
+      "title": "島嶼 page: full screen with 返回, every official industry on a scrollable rail, 細產業 shelves with company covers; 敬請期待 behind the mentor",
+      "bucket": "done",
+      "note": "2026-10-25 已進 main，docs/handover/FEATURE_STATUS.md 尚未記載",
+      "group": "已上線但狀態文件未記載（2026-10-22 之後）",
+      "evidence": "9a8bc29"
+    },
+    {
+      "id": "commit:95c5373",
+      "title": "Rooms for 台表科/台積電/廣達/今國光/南亞科 with bins/line/stack layouts and number exercises",
+      "bucket": "done",
+      "note": "2026-10-25 已進 main，docs/handover/FEATURE_STATUS.md 尚未記載",
+      "group": "已上線但狀態文件未記載（2026-10-22 之後）",
+      "evidence": "95c5373"
+    },
+    {
+      "id": "commit:9a67787",
+      "title": "友達光電小島：面板層次工坊、展示≠量產分級站、數字偵探三個房間（光電業第 4–6 階）",
+      "bucket": "done",
+      "note": "2026-10-25 已進 main，docs/handover/FEATURE_STATUS.md 尚未記載",
+      "group": "已上線但狀態文件未記載（2026-10-22 之後）",
+      "evidence": "9a67787"
+    },
+    {
+      "id": "commit:4a16be5",
+      "title": "友達光電（2409）12 張公司卡匯入（第 43 課、第 22 層、O01–O12）",
+      "bucket": "done",
+      "note": "2026-10-24 已進 main，docs/handover/FEATURE_STATUS.md 尚未記載",
+      "group": "已上線但狀態文件未記載（2026-10-22 之後）",
+      "evidence": "4a16be5"
+    },
+    {
+      "id": "commit:f8cb5a0",
+      "title": "測試：公司卡一律標「只有整理」、含日期與不構成建議",
+      "bucket": "done",
+      "note": "2026-10-23 已進 main，docs/handover/FEATURE_STATUS.md 尚未記載",
+      "group": "已上線但狀態文件未記載（2026-10-22 之後）",
+      "evidence": "f8cb5a0"
+    },
+    {
+      "id": "commit:04fcff8",
+      "title": "百科：匯入南亞科（2408）公司卡 12 張與 36 題",
+      "bucket": "done",
+      "note": "2026-10-22 已進 main，docs/handover/FEATURE_STATUS.md 尚未記載",
+      "group": "已上線但狀態文件未記載（2026-10-22 之後）",
+      "evidence": "04fcff8"
+    }
+  ],
+  "branchInfo": {
+    "via": "local-git",
+    "base": "main",
+    "branches": [
+      {
+        "name": "claude/a-architecture",
+        "ahead": 0,
+        "behind": 149,
+        "lastDate": "2026-10-14T12:05:57+00:00",
+        "lastSubject": "Gate tests: drop the synthetic v1 migration check (covered by the E2E suite)"
+      },
+      {
+        "name": "claude/official-data-simple-cards",
+        "ahead": 0,
+        "behind": 3,
+        "lastDate": "2026-10-31T19:04:14+00:00",
+        "lastSubject": "真實資料：官方開放資料每日更新管線＋全台公司簡版卡（2,363 家，五個問題版）"
+      },
+      {
+        "name": "daily-1101",
+        "ahead": 0,
+        "behind": 0,
+        "lastDate": "2026-11-01T14:30:25+00:00",
+        "lastSubject": "簡版公司卡：自動出題（答案由官方數字算出）與金融業說明，補單元與 e2e 測試"
+      },
+      {
+        "name": "island-bg",
+        "ahead": 0,
+        "behind": 15,
+        "lastDate": "2026-10-28T10:59:27+00:00",
+        "lastSubject": "測試：36 個產業各顯示自己的背景圖"
+      },
+      {
+        "name": "r1-save-data",
+        "ahead": 6,
+        "behind": 25,
+        "lastDate": "2026-10-26T09:37:27+00:00",
+        "lastSubject": "島嶼頁：每個產業的天空色調不同（暫用程式調色，等 GPT 背景圖）"
+      }
+    ]
+  },
+  "commits": [
+    {
+      "sha": "4a7639f",
+      "date": "2026-11-01T14:30:25+00:00",
+      "subject": "簡版公司卡：自動出題（答案由官方數字算出）與金融業說明，補單元與 e2e 測試"
+    },
+    {
+      "sha": "0dc81d6",
+      "date": "2026-11-01T06:54:25+00:00",
+      "subject": "讀圖練習場：損壞的紀錄（負數、小數種子、答對多於答題）退回空紀錄，補測試"
+    },
+    {
+      "sha": "6535246",
+      "date": "2026-10-31T19:29:17+00:00",
+      "subject": "讀圖練習場第一期：模擬 K 線四種題型（K 棒、爆量、均線交叉、布林寬窄），學過卡片才解鎖，成績存獨立紀錄"
+    },
+    {
+      "sha": "e4e3463",
+      "date": "2026-10-31T19:04:14+00:00",
+      "subject": "真實資料：官方開放資料每日更新管線＋全台公司簡版卡（2,363 家，五個問題版）"
+    },
+    {
+      "sha": "59c156f",
+      "date": "2026-10-31T18:53:02+00:00",
+      "subject": "介面：淡色說明字加深到對比 4.5 以上，9–10px 小字放大到 12px"
+    },
+    {
+      "sha": "4ff9a4e",
+      "date": "2026-10-31T10:51:46+00:00",
+      "subject": "百科：新增第 47 課 NPO 與 CPO：光怎麼靠近晶片（I11–I18，25 題；只教怎麼讀、不預測、不含個股判斷）"
+    },
+    {
+      "sha": "9826b24",
+      "date": "2026-10-31T10:25:05+00:00",
+      "subject": "百科第 46 課 CFET 改為對應 V9 十張圖：卡片、題目、懶人包重寫，十張圖作為卡片圖"
+    },
+    {
+      "sha": "dac8b52",
+      "date": "2026-10-31T08:06:46+00:00",
+      "subject": "百科：新增第 46 課 2027 半導體百大科技革命第 09 項 CFET（I01–I10，31 題；只教怎麼讀、不預測）"
+    },
+    {
+      "sha": "7b2a84b",
+      "date": "2026-10-31T06:41:58+00:00",
+      "subject": "公司小島：接入八家 GPT 圖（島圖、封面、徽章、前三個房間圖），共 8 家 × 6 張轉 webp"
+    },
+    {
+      "sha": "c38fa7b",
+      "date": "2026-10-30T21:59:40+00:00",
+      "subject": "音效：答錯有輕柔低音、升級有上行四音（皆程式合成，不用外部檔案），百科與看圖練習答題接上"
+    },
+    {
+      "sha": "1147ed0",
+      "date": "2026-10-30T21:17:17+00:00",
+      "subject": "看圖練習場：用電腦產生的示意走勢練讀圖（紅綠棒、均線、成交量、實體比例），答案由數字算出，不預測不建議"
+    },
+    {
+      "sha": "30c0eea",
+      "date": "2026-10-30T20:33:02+00:00",
+      "subject": "新手 7 天路線：左側選單第一項，每天一課直接開啟百科對應課程（不新增存檔欄位）"
+    },
+    {
+      "sha": "20afbdb",
+      "date": "2026-10-28T18:33:33+00:00",
+      "subject": "專欄：左側新分頁，首批兩篇精華（N2P 技術路線、AI 伺服器成本比例怎麼讀）"
+    },
+    {
+      "sha": "8e08085",
+      "date": "2026-10-28T18:31:54+00:00",
+      "subject": "百科：卡片文字支援粗體與條列（原本 156 張卡直接露出 ** 符號、換行被吃掉）"
+    },
+    {
+      "sha": "2825ce0",
+      "date": "2026-10-28T17:41:42+00:00",
+      "subject": "百科：新增第 45 課 布林通道（T40–T49，41 題；只教怎麼算、怎麼讀，不預測）"
+    }
+  ],
+  "summary": {
+    "done": 63,
+    "inProgress": 59,
+    "todo": 10
+  },
+  "findings": [
+    {
+      "severity": "high",
+      "kind": "stale-doc",
+      "file": "docs/handover/FEATURE_STATUS.md",
+      "message": "docs/handover/FEATURE_STATUS.md 最後更新 2026-10-22，比最新提交（2026-11-01）落後 11 天，內容可能不是現況"
+    },
+    {
+      "severity": "high",
+      "kind": "stale-doc",
+      "file": "docs/handover/ISSUE_AND_GAP_REGISTER.md",
+      "message": "docs/handover/ISSUE_AND_GAP_REGISTER.md 最後更新 2026-10-12，比最新提交（2026-11-01）落後 21 天，內容可能不是現況"
+    },
+    {
+      "severity": "high",
+      "kind": "policy-conflict",
+      "file": "AGENTS.md",
+      "message": "專案 AGENTS.md 允許小幅更新直接推 main（＝部署），比工作室總規則寬鬆；工作室執行時以總規則為準（推 main／部署須老闆明確同意）。"
+    },
+    {
+      "severity": "high",
+      "kind": "policy-conflict",
+      "file": "docs/handover/FEATURE_STATUS.md",
+      "message": "FEATURE_STATUS 記載 2026-10-14 的常態推送授權；工作室總規則要求每次推 main 都要重新同意。"
+    },
+    {
+      "severity": "low",
+      "kind": "merged-branch",
+      "message": "分支 claude/a-architecture 沒有 main 以外的提交（已合併或空分支），可考慮刪除（刪除需老闆同意）"
+    },
+    {
+      "severity": "low",
+      "kind": "merged-branch",
+      "message": "分支 claude/official-data-simple-cards 沒有 main 以外的提交（已合併或空分支），可考慮刪除（刪除需老闆同意）"
+    },
+    {
+      "severity": "low",
+      "kind": "merged-branch",
+      "message": "分支 daily-1101 沒有 main 以外的提交（已合併或空分支），可考慮刪除（刪除需老闆同意）"
+    },
+    {
+      "severity": "low",
+      "kind": "merged-branch",
+      "message": "分支 island-bg 沒有 main 以外的提交（已合併或空分支），可考慮刪除（刪除需老闆同意）"
+    },
+    {
+      "severity": "medium",
+      "kind": "diverged-branch",
+      "message": "分支 r1-save-data 有 6 個未合併提交，但落後 main 25 個，合併前需要先更新"
+    }
+  ],
+  "tests": [
+    {
+      "name": "單元測試（vitest）",
+      "command": "pnpm test",
+      "ok": true,
+      "exitCode": 0,
+      "seconds": 36,
+      "total": 555,
+      "passed": 555,
+      "failed": 0
+    },
+    {
+      "name": "狀態文件一致性",
+      "command": "pnpm status:check",
+      "ok": true,
+      "exitCode": 0,
+      "seconds": 2
+    }
+  ],
+  "testsAt": "2026-11-01T16:14:29.173Z",
+  "opinions": [
+    {
+      "role": "inventory",
+      "name": "盤點員",
+      "step": "collect",
+      "stance": "dissent",
+      "reasons": [
+        "FEATURE_STATUS.md 未記載 2026-10-22 後的 33 項已進 main 提交，A22 測試數字停在 2026-10-20",
+        "R2–R8 僅因無同名分支列為未完成，但 e4e3463（每日管線＋簡版公司卡）與 4a7639f（自動出題）疑似已部分完成 R4/R5/R6",
+        "A14「真實資料仍未啟用」與 e4e3463 已進 main 矛盾，需確認是否為公開版鎖定",
+        "r1-save-data 最後提交主旨與 main 的 9cb2bf9 相同，6 個未合併提交可能是重複，R1 依據偏弱",
+        "4b243bd 主旨為「待 Quan 看過截圖再推」卻已在 main，無法在此確認 approvals.md 是否有同意紀錄，交守門員核對"
+      ],
+      "by": "agent"
+    },
+    {
+      "role": "verifier",
+      "name": "核驗員",
+      "step": "verify",
+      "stance": "dissent",
+      "reasons": [
+        "FEATURE_STATUS（10-22）與 ISSUE_AND_GAP_REGISTER（10-12）落後最新提交（11-01），其間新增的課程、專欄、練習場、官方資料管線與公司小島圖都未反映，以提交紀錄為準",
+        "專案 AGENTS.md 與 FEATURE_STATUS 的常態推送授權，等於允許不經同意部署；總規則較嚴，應以總規則為準，建議老闆修正專案文件，之後每次推 main 都須重新同意",
+        "claude/a-architecture、claude/official-data-simple-cards、island-bg 皆 ahead 0，daily-1101 與最新提交同一點，可列刪除候選，但刪除須老闆明確同意",
+        "r1-save-data 有 6 個未合併提交、落後 main 25 個，且可能與已合併的 island-bg 重複，也可能涉及存檔格式，合併或刪除前須先確認存檔鍵相容性"
+      ],
+      "by": "agent"
+    },
+    {
+      "role": "tester",
+      "name": "測試員",
+      "step": "test",
+      "stance": "agree",
+      "reasons": [
+        "pnpm test：555 項全過、0 失敗，exit 0，耗時 36 秒",
+        "pnpm status:check：exit 0，耗時 2 秒",
+        "本次未含 e2e，也不能替代老闆對推 main／部署的明確同意"
+      ],
+      "by": "agent"
+    }
+  ]
+}
