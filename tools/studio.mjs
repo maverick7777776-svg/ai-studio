@@ -229,7 +229,8 @@ function cmdServe() {
     }
     const file = path.join(p('dashboard'), url === '/' ? 'index.html' : path.normalize(url).replace(/^([/\\])+/, ''));
     if (!file.startsWith(p('dashboard')) || !fs.existsSync(file)) { res.writeHead(404); return res.end('not found'); }
-    res.writeHead(200, { 'content-type': file.endsWith('.html') ? 'text/html; charset=utf-8' : 'application/octet-stream' });
+    const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.txt': 'text/plain; charset=utf-8' };
+    res.writeHead(200, { 'content-type': TYPES[path.extname(file)] || 'application/octet-stream' });
     fs.createReadStream(file).pipe(res);
   }).listen(port, '127.0.0.1', () => console.log(`看板：http://127.0.0.1:${port}/ （每 15 秒自動更新）`));
 }
