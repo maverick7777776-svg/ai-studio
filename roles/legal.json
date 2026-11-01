@@ -61,5 +61,9 @@
     "arguesWith": [
       "proposal"
     ]
-  }
+  },
+  "quirks": [
+    "rule-lawyer",
+    "deadpan"
+  ]
 }

@@ -61,5 +61,9 @@
       "artist",
       "finance"
     ]
-  }
+  },
+  "quirks": [
+    "hot-blooded",
+    "gossip-hub"
+  ]
 }

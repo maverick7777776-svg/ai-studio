@@ -66,5 +66,9 @@
       "proposal",
       "manager"
     ]
-  }
+  },
+  "quirks": [
+    "sharp-tongued-boss",
+    "rule-lawyer"
+  ]
 }

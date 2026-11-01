@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { p, readJSON, writeJSON, writeText, loadConfig, loadRoles, loadProject, loadWorkflow, resolveProjectPath, today, arbiterFor } from './core.mjs';
 import { spawnSync } from 'node:child_process';
-import { mood, pick, logEntry, logDecision, suspension, recordError, bonusRuns, submitProposal, modelFor } from './life.mjs';
+import { mood, favoredMoods, pick, logEntry, logDecision, suspension, recordError, bonusRuns, submitProposal, modelFor } from './life.mjs';
 import { collect, verify, runTests, summarize, renderMarkdown } from './inventory.mjs';
 
 const LEDGER = () => p('memory', 'ledger');
@@ -364,14 +364,15 @@ export function runWorkflow(workflowId, projectId, opts = {}) {
     const role = byId[step.role];
     const bossName = byId[role?.reportsTo]?.name || '老闆';
     const seed = `${run.id}:${step.id}`;
+    const fav = favoredMoods(role);
     const rec = { id: step.id, role: step.role, action: step.action, status: 'working', startedAt: new Date().toISOString(),
-      mood: mood('working', seed, null, config) };
+      mood: mood('working', seed, null, config, fav) };
     run.steps.push(rec);
     saveRun(run);
     const susp = suspension(step.role, config);
     if (susp) {
       const msg = `${role.name}回家反省中（${susp.since} 起，到 ${susp.until} 才能回來上班）：${susp.reason}`;
-      Object.assign(rec, { status: 'error', message: msg, mood: { kind: 'suspended', text: fill(pick(config.moods.error.suspended, seed), { boss: bossName }) } });
+      Object.assign(rec, { status: 'error', message: msg, mood: (({ text, ...m }) => ({ ...m, text: fill(text, { boss: bossName }) }))(mood('error', seed, 'suspended', config)) });
       return finish('error', msg);
     }
     const limit = checkDailyLimit(step.role, config);
@@ -390,7 +391,7 @@ export function runWorkflow(workflowId, projectId, opts = {}) {
         let d = recordError(step.role, res.message, config);
         rec.discipline = [{ consequence: d.consequence, message: res.message }];
         if (d.consequence === 'scolded' && config.discipline?.retryOnFirstError && !res.thrown) {
-          logEntry(role, { did: `出錯：${res.message}`, mood: { text: fill(pick(config.moods.error.scolded, seed), { boss: bossName }) }, next: '重做一次' }, config);
+          logEntry(role, { did: `出錯：${res.message}`, mood: { text: fill(mood('error', seed, 'scolded', config).text, { boss: bossName }) }, next: '重做一次' }, config);
           rec.redo = true;
           const again = executeStep(ctx, step, role);
           addUsage(step.role, 0, config);
@@ -415,10 +416,10 @@ export function runWorkflow(workflowId, projectId, opts = {}) {
       if (rv.verdict) rec.review = { by: rv.boss.id, stance: rv.verdict.stance, summary: rv.verdict.summary, gaveUp: !!rv.gaveUp };
       // 小狀態
       const last = rec.discipline?.at(-1)?.consequence;
-      if (res.status === 'error') rec.mood = { kind: last || 'daily', text: fill(pick(config.moods.error[last] || config.moods.error.daily, seed), { boss: bossName }) };
-      else if (res.status === 'waiting') rec.mood = mood('waiting', seed, res.stance === 'veto' ? 'approval' : null, config);
-      else if (rv.revisions) rec.mood = { kind: 'rejected', text: fill(pick(config.moods.done.rejected, seed), { boss: bossName, n: rv.revisions }) };
-      else rec.mood = { kind: rv.verdict ? 'approved' : 'daily', text: fill(pick(config.moods.done[rv.verdict ? 'approved' : 'daily'], seed), { boss: bossName }) };
+      if (res.status === 'error') rec.mood = mood('error', seed, last || null, config, fav);
+      else if (res.status === 'waiting') rec.mood = mood('waiting', seed, res.stance === 'veto' ? 'approval' : null, config, fav);
+      else if (rv.revisions) rec.mood = mood('done', seed, 'rejected', config);
+      else rec.mood = mood('done', seed, rv.verdict ? 'approved' : null, config, fav);
       if (rec.mood?.text) rec.mood.text = fill(rec.mood.text, { boss: bossName, n: rv.revisions || 1 });
 
       const opinion = { role: step.role, name: role.name, step: step.id, stance: res.stance, reasons: res.reasons || [], by: res.by };

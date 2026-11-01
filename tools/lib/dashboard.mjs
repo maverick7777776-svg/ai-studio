@@ -34,7 +34,8 @@ export function collectDashboardData() {
   }
   for (const r of roles) {
     const sus = suspension(r.id, config);
-    if (sus) states[r.id] = { ...states[r.id], status: 'error', message: `回家反省中，${sus.until} 回來上班：${sus.reason}`, mood: { kind: 'suspended', text: '在家反省，桌上只剩一盆多肉' } };
+    if (sus) states[r.id] = { ...states[r.id], status: 'error', message: `回家反省中，${sus.until} 回來上班：${sus.reason}`, mood: { kind: 'suspended', id: 'at-home', pose: 'absent', effect: '當天不能派工', text: '在家反省，桌上只剩一盆多肉' } };
+    else if (!states[r.id]?.mood) states[r.id] = { ...states[r.id], mood: { kind: 'idle', id: 'unassigned', pose: 'idle', text: '還沒派工，在座位上發呆' } };
   }
   const cj = companyJournalPath(config.timezone);
   const rewards = loadRewards();
@@ -50,8 +51,9 @@ export function collectDashboardData() {
       companyJournal: fs.existsSync(cj) ? fs.readFileSync(cj, 'utf8').split('\n').filter((l) => l.startsWith('### ') || l.startsWith('- 決定：')).slice(-16) : [],
       models: config.models,
     },
+    tropes: (readJSON(p('roles', 'library', 'tropes.json'), { tropes: [] }).tropes).map(({ id, name, catchphrase }) => ({ id, name, catchphrase })),
     config: { name: config.name, statuses: config.statuses, itemKinds: config.itemKinds, limits: config.limits, engines: config.engines, departments: config.departments || [], owner: config.owner || null },
-    roles: roles.map((r) => ({ id: r.id, name: r.name, post: r.post, department: r.department, motto: r.motto, ability: r.ability,
+    roles: roles.map((r) => ({ id: r.id, name: r.name, post: r.post, quirks: r.quirks || [], department: r.department, motto: r.motto, ability: r.ability,
       mind: r.mind ? { asks: r.mind.asks, saysNoWhen: r.mind.saysNoWhen } : null, complexity: r.complexity, level: r.level, reportsTo: r.reportsTo, engine: r.engine, persona: r.persona, duties: r.duties, state: states[r.id] })),
     projects, inventories,
     usage: usageToday(config),

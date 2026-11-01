@@ -120,65 +120,305 @@
   "moods": {
     "working": {
       "daily": [
-        "埋頭苦幹，鍵盤冒煙",
-        "戴著耳機進入心流",
-        "一邊摸魚一邊偷瞄主管座位",
-        "螢幕角落開著一集追番，聲音調到最小",
-        "打開試算表假裝很忙，其實在玩接龍",
-        "對著電腦小聲唸咒語：拜託這次要過",
-        "趴在桌上打盹三分鐘，口水差點滴到鍵盤",
-        "在白板上畫了一張只有自己看得懂的圖",
-        "邊工作邊轉筆，第 47 次掉到地上",
-        "偷偷在桌下打手遊，聽到腳步聲秒切回終端機"
+        {
+          "id": "focus",
+          "text": "埋頭苦幹，鍵盤冒煙",
+          "pose": "typing",
+          "trope": "頭上冒蒸氣"
+        },
+        {
+          "id": "headphones",
+          "text": "戴著耳機進入心流，周圍出現閃亮集中線",
+          "pose": "typing-headphones",
+          "trope": "集中線"
+        },
+        {
+          "id": "fired-up",
+          "text": "背後燃起熊熊火焰，進入熱血模式",
+          "pose": "typing-fired-up",
+          "trope": "背景火焰"
+        },
+        {
+          "id": "chant",
+          "text": "對著電腦小聲唸咒語：拜託這次要過",
+          "pose": "praying-at-screen"
+        },
+        {
+          "id": "whiteboard",
+          "text": "在白板上畫了一張只有自己看得懂的圖",
+          "pose": "whiteboard"
+        },
+        {
+          "id": "pen-spin",
+          "text": "邊工作邊轉筆，第 47 次掉到地上",
+          "pose": "pen-spin"
+        },
+        {
+          "id": "glasses-glint",
+          "text": "推了一下眼鏡，鏡片反光：「原來如此」",
+          "pose": "glasses-glint",
+          "trope": "眼鏡反光"
+        },
+        {
+          "id": "sticky-notes",
+          "text": "便利貼貼滿螢幕邊框，最後連自己身上都貼了一張",
+          "pose": "sticky-notes"
+        }
+      ],
+      "slacking": [
+        {
+          "id": "peek-boss",
+          "text": "一邊摸魚一邊偷瞄主管座位",
+          "pose": "slack-peek"
+        },
+        {
+          "id": "watch-show",
+          "text": "螢幕角落開著一集追番，聲音調到最小",
+          "pose": "watch-show"
+        },
+        {
+          "id": "solitaire",
+          "text": "打開試算表假裝很忙，其實在玩接龍",
+          "pose": "fake-busy"
+        },
+        {
+          "id": "mobile-game",
+          "text": "偷偷在桌下打手遊，聽到腳步聲秒切回終端機",
+          "pose": "mobile-game",
+          "trope": "秒切畫面"
+        },
+        {
+          "id": "online-shopping",
+          "text": "把購物車加滿又全部刪掉，假裝在做比價研究",
+          "pose": "phone-scroll"
+        },
+        {
+          "id": "angel-devil",
+          "text": "頭頂一個天使一個惡魔在吵要不要先摸魚",
+          "pose": "head-scratch",
+          "trope": "天使惡魔"
+        }
+      ],
+      "dozing": [
+        {
+          "id": "nap-drool",
+          "text": "趴在桌上打盹三分鐘，口水差點滴到鍵盤",
+          "pose": "nap-desk"
+        },
+        {
+          "id": "snot-bubble",
+          "text": "打盹時鼻子吹出一顆大泡泡，泡泡破掉才驚醒",
+          "pose": "nap-bubble",
+          "trope": "鼻涕泡"
+        },
+        {
+          "id": "soul-leaving",
+          "text": "盯著進度條太久，靈魂從嘴巴飄出來",
+          "pose": "soul-leaving",
+          "trope": "靈魂出竅"
+        }
       ]
     },
     "waiting": {
       "daily": [
-        "到茶水間補眠，椅子拼成一張床",
-        "吃鳳梨酥配烏龍茶",
-        "喝珍珠奶茶半糖少冰，等名額",
-        "啃飯糰盯著進度條",
-        "在頂樓餵貓",
-        "跟隔壁同事聊昨晚的動畫結局",
-        "泡了一碗泡麵，等三分鐘的人生",
-        "去便利商店買關東煮，順便集點"
+        {
+          "id": "chairs-bed",
+          "text": "到茶水間補眠，椅子拼成一張床",
+          "pose": "sleep-chairs"
+        },
+        {
+          "id": "pineapple-cake",
+          "text": "吃鳳梨酥配烏龍茶",
+          "pose": "snack"
+        },
+        {
+          "id": "boba",
+          "text": "喝珍珠奶茶半糖少冰，等名額",
+          "pose": "drink"
+        },
+        {
+          "id": "onigiri",
+          "text": "啃飯糰盯著進度條",
+          "pose": "snack"
+        },
+        {
+          "id": "rooftop-cat",
+          "text": "在頂樓餵貓",
+          "pose": "feed-cat"
+        },
+        {
+          "id": "anime-chat",
+          "text": "跟隔壁同事聊昨晚的動畫結局",
+          "pose": "chat"
+        },
+        {
+          "id": "instant-noodles",
+          "text": "泡了一碗泡麵，等三分鐘的人生",
+          "pose": "noodle"
+        },
+        {
+          "id": "oden",
+          "text": "去便利商店買關東煮，順便集點",
+          "pose": "snack"
+        },
+        {
+          "id": "pantry-gossip",
+          "text": "在茶水間聽八卦，背景冒出一圈「竊竊私語」字樣",
+          "pose": "chat",
+          "trope": "背景擬聲字"
+        },
+        {
+          "id": "energy-drink",
+          "text": "喝了第三罐能量飲料，瞳孔變成星星",
+          "pose": "drink",
+          "trope": "星星眼"
+        }
       ],
       "queue": [
-        "在門口排隊等開工名額，手上拿著號碼牌",
-        "被告知名額滿了，先去沖杯咖啡"
+        {
+          "id": "ticket",
+          "text": "在門口排隊等開工名額，手上拿著號碼牌",
+          "pose": "queue-ticket"
+        },
+        {
+          "id": "coffee-first",
+          "text": "被告知名額滿了，先去沖杯咖啡",
+          "pose": "drink"
+        }
       ],
       "approval": [
-        "拿著簽呈站在老闆辦公室門口罰站",
-        "把文件放進「待簽」盒，雙手合十祈禱"
+        {
+          "id": "stand-at-door",
+          "text": "拿著簽呈站在主管辦公室門口罰站",
+          "pose": "stand-holding-paper"
+        },
+        {
+          "id": "in-tray",
+          "text": "把文件放進「待簽」盒，雙手合十祈禱",
+          "pose": "praying"
+        }
       ]
     },
     "done": {
       "daily": [
-        "把成果雙手奉上交給{boss}",
-        "交件後伸了個懶腰，骨頭喀啦作響",
-        "交給{boss}，偷偷在旁邊觀察表情"
+        {
+          "id": "hand-over",
+          "text": "把成果雙手奉上交給{boss}",
+          "pose": "hand-over"
+        },
+        {
+          "id": "stretch",
+          "text": "交件後伸了個懶腰，骨頭喀啦作響",
+          "pose": "stretch"
+        },
+        {
+          "id": "peek-reaction",
+          "text": "交給{boss}，偷偷在旁邊觀察表情",
+          "pose": "peek"
+        }
       ],
       "rejected": [
-        "被{boss}用紅筆畫滿圈圈退回，第 {n} 次修改",
-        "{boss}說「感覺不太對」，回座位改第 {n} 版",
-        "{boss}嘆了一口氣，把稿子推回來：第 {n} 次"
+        {
+          "id": "red-circles",
+          "text": "被{boss}用紅筆畫滿圈圈退回，第 {n} 次修改",
+          "pose": "rework-slump"
+        },
+        {
+          "id": "not-quite",
+          "text": "{boss}說「感覺不太對」，回座位改第 {n} 版",
+          "pose": "rework-slump"
+        },
+        {
+          "id": "pushed-back",
+          "text": "{boss}嘆了一口氣，把稿子推回來：第 {n} 次",
+          "pose": "rework-slump"
+        },
+        {
+          "id": "mushroom-corner",
+          "text": "被退回第 {n} 次，蹲在角落種蘑菇",
+          "pose": "mushroom-corner",
+          "trope": "陰暗角落長蘑菇"
+        },
+        {
+          "id": "stone",
+          "text": "聽到「再改一版」瞬間石化，裂開，然後默默打開檔案",
+          "pose": "petrified",
+          "trope": "石化"
+        }
       ],
       "approved": [
-        "{boss}點頭蓋章，偷偷握拳歡呼",
-        "過關！{boss}說「嗯，可以」，這已經是最高評價"
+        {
+          "id": "stamp-fist",
+          "text": "{boss}點頭蓋章，偷偷握拳歡呼",
+          "pose": "cheer-small"
+        },
+        {
+          "id": "highest-praise",
+          "text": "過關！{boss}說「嗯，可以」，這已經是最高評價",
+          "pose": "cheer"
+        },
+        {
+          "id": "sparkle",
+          "text": "被{boss}稱讚，全身冒出小花和閃光",
+          "pose": "cheer",
+          "trope": "背景小花"
+        }
       ]
     },
     "error": {
+      "daily": [
+        {
+          "id": "sweat",
+          "text": "搞砸了，冷汗直流",
+          "pose": "sweat",
+          "trope": "大汗滴"
+        },
+        {
+          "id": "spiral-eyes",
+          "text": "看到錯誤訊息，眼睛變成蚊香漩渦",
+          "pose": "spiral-eyes",
+          "trope": "漩渦眼"
+        }
+      ],
       "scolded": [
-        "被{boss}叫進會議室挨罵，出來時眼神死",
-        "被{boss}當眾念了五分鐘，耳朵發燙，默默重做"
+        {
+          "id": "meeting-room",
+          "text": "被{boss}叫進會議室挨罵，出來時眼神死",
+          "pose": "scolded",
+          "trope": "眼神死"
+        },
+        {
+          "id": "public-lecture",
+          "text": "被{boss}當眾念了五分鐘，耳朵發燙，默默重做",
+          "pose": "scolded"
+        },
+        {
+          "id": "menacing",
+          "text": "{boss}背後出現「轟轟轟」的壓迫感字樣，只能低頭重做",
+          "pose": "scolded",
+          "trope": "壓迫感擬聲字"
+        }
       ],
       "suspended": [
-        "嚴重失誤，被{boss}請回家反省，明天不用來上班",
-        "收拾紙箱回家反省，背影有點落寞"
-      ],
-      "daily": [
-        "搞砸了，冷汗直流"
+        {
+          "id": "go-home",
+          "text": "嚴重失誤，被{boss}請回家反省，明天不用來上班",
+          "pose": "packing-box",
+          "effect": "當天不能派工"
+        },
+        {
+          "id": "box",
+          "text": "收拾紙箱回家反省，背影有點落寞",
+          "pose": "packing-box",
+          "effect": "當天不能派工"
+        },
+        {
+          "id": "burnt-white",
+          "text": "坐在椅子上燃燒殆盡成白色，被請回家反省",
+          "pose": "burnt-white",
+          "trope": "燃燒殆盡變白",
+          "effect": "當天不能派工"
+        }
       ]
     }
   },
@@ -289,5 +529,6 @@
       "contract"
     ],
     "note": "部門內由主管裁決；跨部門由城舵公裁決；會進主河的（上線、交付、花錢、簽約）由 Quan 最後決定。"
-  }
+  },
+  "moodsNote": "大狀態只有四種；小狀態每筆有 id（穩定識別）、text（顯示）、pose（姿勢代碼，給看板與 3D 辦公室用）、trope（漫畫效果，可省略）、effect（真的影響工作時才有）。完整清單與姿勢代碼見 docs/STATES.md。"
 }

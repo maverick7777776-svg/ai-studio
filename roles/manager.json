@@ -63,5 +63,9 @@
       "product",
       "reviewer"
     ]
-  }
+  },
+  "quirks": [
+    "meeting-forever",
+    "caffeine-addict"
+  ]
 }

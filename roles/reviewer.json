@@ -63,5 +63,8 @@
     "arguesWith": [
       "manager"
     ]
-  }
+  },
+  "quirks": [
+    "rule-lawyer"
+  ]
 }

@@ -108,3 +108,45 @@ test('呈報：推 main、部署是重大事件；日常人事由城舵公自己
   assert.equal(fire.escalate, false);
   assert.match(hr.escalation('買午餐').reason, /不該問卻問/);
 });
+
+const life = await import('../tools/lib/life.mjs');
+
+test('小狀態：四種大狀態都有多種小狀態，每筆有 id／pose，含摸魚、看劇、打遊戲、打盹、補眠、點心、飲料、退回、挨罵、回家反省', () => {
+  const config = core.loadConfig();
+  assert.deepEqual(core.validateMoods(config), []);
+  const all = Object.values(config.moods).flatMap((M) => Object.values(M).flat());
+  assert.ok(all.length >= 40, `只有 ${all.length} 種`);
+  const poses = new Set(all.map((m) => m.pose));
+  for (const pose of ['slack-peek', 'watch-show', 'mobile-game', 'nap-desk', 'sleep-chairs', 'snack', 'drink', 'rework-slump', 'scolded', 'packing-box']) assert.ok(poses.has(pose), pose);
+  assert.ok(config.moods.error.suspended.every((m) => m.effect));
+  const bad = structuredClone(config);
+  bad.moods.error.suspended.push({ id: 'x', text: '沒寫作用', pose: 'packing-box' });
+  assert.ok(core.validateMoods(bad).some((e) => /effect/.test(e)));
+  const m = life.mood('working', 'seed-1', null, config);
+  assert.ok(m.id && m.pose && m.text && ['daily', 'slacking', 'dozing'].includes(m.kind));
+  assert.equal(life.mood('error', 's', 'suspended', config).kind, 'suspended');
+});
+
+test('狀態目錄：docs/STATES.md 由設定自動產生，列出每個姿勢代碼', () => {
+  const file = life.writeStatesDoc();
+  const md = fs.readFileSync(file, 'utf8');
+  for (const pose of new Set(Object.values(core.loadConfig().moods).flatMap((M) => Object.values(M).flat()).map((m) => m.pose))) assert.ok(md.includes(`\`${pose}\``), pose);
+  assert.match(md, /idle/);
+  assert.match(md, /absent/);
+});
+
+test('職場動漫典型：每位角色 1 到 2 個、都在典型庫裡，會寫進提示詞並影響小狀態偏好', () => {
+  const roles = core.loadRoles();
+  assert.deepEqual(core.validateQuirks(roles), []);
+  for (const r of roles) {
+    assert.ok(r.quirks?.length >= 1 && r.quirks.length <= 2, r.id);
+    assert.match(fs.readFileSync(path.join(STUDIO, 'roles', 'prompts', `${r.id}.md`), 'utf8'), /性格調味/);
+  }
+  assert.ok(core.validateQuirks([{ id: 'x', quirks: ['not-a-trope'] }]).length);
+  const builder = roles.find((r) => r.id === 'builder');
+  const fav = life.favoredMoods(builder);
+  assert.ok(fav.includes('energy-drink'));
+  const picks = Array.from({ length: 200 }, (_, i) => life.mood('working', `s${i}`, null, core.loadConfig(), fav).id);
+  const share = picks.filter((id) => fav.includes(id)).length / picks.length;
+  assert.ok(share > 0.35, `偏好的小狀態只佔 ${share}`);
+});

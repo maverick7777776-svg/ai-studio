@@ -231,7 +231,8 @@ test('小狀態：每一步都有「現在在幹嘛」，完成時交給自己�
   const done = run.steps.find((s) => s.role === 'inventory');
   const cfg = core.loadConfig();
   const bossName = core.loadRoles().find((r) => r.id === core.loadRoles().find((x) => x.id === 'inventory').reportsTo).name;
-  const pool = [...cfg.moods.done.daily].map((t) => t.replace('{boss}', bossName));
+  const pool = cfg.moods.done.daily.map((t) => (t.text ?? t).replace('{boss}', bossName));
+  assert.ok(done.mood.id && done.mood.pose, '小狀態要有 id 與 pose');
   assert.ok(pool.includes(done.mood.text), done.mood.text);
 });
 

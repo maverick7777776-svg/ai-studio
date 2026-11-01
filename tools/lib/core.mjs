@@ -224,14 +224,49 @@ export function validateWorkflow(wf, roles) {
   return e;
 }
 
+/** 小狀態清單：四種大狀態都要有；每筆有 id、text、pose，id 在同一個大狀態內不重複；回家反省一定要標 effect。 */
+export function validateMoods(config) {
+  const e = [];
+  const w = 'studio.config.json moods';
+  for (const st of Object.keys(config.statuses || {})) {
+    const M = config.moods?.[st];
+    if (!M || !Object.values(M).some((l) => l?.length)) { e.push(`${w}：缺少「${st}」的小狀態`); continue; }
+    const seen = new Set();
+    for (const [kind, list] of Object.entries(M)) {
+      for (const x of list) {
+        if (typeof x === 'string') continue; // 舊格式仍可用
+        if (!x.id || !x.text || !x.pose) e.push(`${w}.${st}.${kind}：每筆要有 id、text、pose（${JSON.stringify(x).slice(0, 40)}）`);
+        if (seen.has(x.id)) e.push(`${w}.${st}：重複的 id ${x.id}`);
+        seen.add(x.id);
+        if (kind === 'suspended' && !x.effect) e.push(`${w}.${st}.${kind}.${x.id}：回家反省要寫 effect（真的會停派工）`);
+      }
+    }
+  }
+  return e;
+}
+
+/** 職場動漫典型：每位角色 0 到 2 個（建議 1 到 2 個），都要在 roles/library/tropes.json 裡。 */
+export function validateQuirks(roles, lib = readJSON(p('roles', 'library', 'tropes.json'), { tropes: [] })) {
+  const e = [];
+  const ids = new Set(lib.tropes.map((t) => t.id));
+  for (const r of roles) {
+    const q = r.quirks || [];
+    if (q.length > 2) e.push(`roles/${r.id}.json：quirks 最多 2 個`);
+    for (const x of q) if (!ids.has(x)) e.push(`roles/${r.id}.json：quirks 的「${x}」不在 roles/library/tropes.json`);
+  }
+  return e;
+}
+
 export function validateAll() {
   const errors = [];
   const config = loadConfig();
   errors.push(...validateConfig(config));
+  errors.push(...validateMoods(config));
   const roles = loadRoles();
   for (const r of roles) errors.push(...validateRole(r, roles, config));
   errors.push(...validateRoleTree(roles));
   errors.push(...validateDepartments(roles, config));
+  errors.push(...validateQuirks(roles));
   const reg = loadRegistry();
   const ids = new Set();
   for (const entry of reg.projects) {

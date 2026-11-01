@@ -64,5 +64,8 @@
     "arguesWith": [
       "awakener"
     ]
-  }
+  },
+  "quirks": [
+    "smiling-dark-boss"
+  ]
 }
