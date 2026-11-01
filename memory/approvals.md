@@ -7,3 +7,4 @@
 動作：push-main、deploy、delete、paid-service、deliver、contract
 
 - 2026-11-01 | push-main | ai-studio | 建立只含 README 的初始 main（不含工作室內容） | Quan | 已使用
+- 2026-11-01 | push-main | ai-studio | 合併 PR #2（23 位本命職業名冊＋公司制度 v0.1＋參考資料），Quan 於 18:18 在決定卡按「同意合併」 | Quan | 已使用
