@@ -1,0 +1,155 @@
+{
+  "id": "wanxiang-stock-world",
+  "name": "萬象股界",
+  "summary": "原創互動金融教育 RPG＋官方介紹網站（Vite + React），Cloudflare Pages 連 main 自動部署。",
+  "repo": {
+    "github": "maverick7777776-svg/wanxiang-stock-world",
+    "defaultBranch": "main",
+    "localPathEnv": "STUDIO_PATH_WANXIANG_STOCK_WORLD"
+  },
+  "links": {
+    "site": "https://wanxiang-stock-world.pages.dev",
+    "game": "https://wanxiang-stock-world.pages.dev/game/"
+  },
+  "redLines": [
+    "推 main 會觸發 Cloudflare Pages 自動部署，所以推 main＝部署，一律先等老闆同意",
+    ".private、work、.local-data 與玩家存檔不得推送或打包",
+    "存檔鍵 wanxiang-save-v1／v2 格式變更須相容遷移，不得重設既有玩家"
+  ],
+  "inventory": {
+    "sources": [
+      {
+        "type": "markdown-table",
+        "label": "A 架構子系統",
+        "file": "docs/handover/FEATURE_STATUS.md",
+        "section": "一、進度總覽",
+        "idPattern": "^A\\d{2}$",
+        "idColumn": 0,
+        "titleColumn": 1,
+        "statusColumn": 3,
+        "rules": [
+          {
+            "pattern": "^\\*\\*完成",
+            "bucket": "done"
+          },
+          {
+            "pattern": "^\\*\\*(大致完成|進行中|初步)",
+            "bucket": "inProgress"
+          },
+          {
+            "pattern": "未開始",
+            "bucket": "todo"
+          }
+        ],
+        "defaultBucket": "todo"
+      },
+      {
+        "type": "markdown-table",
+        "label": "產業課綱（18 階）",
+        "file": "docs/handover/FEATURE_STATUS.md",
+        "section": "覆蓋率",
+        "idPattern": "^(?!課綱$).+",
+        "idColumn": 0,
+        "titleColumn": 0,
+        "statusColumn": 1,
+        "ratio": true
+      },
+      {
+        "type": "markdown-table",
+        "label": "美術包（Codex 交付 → Claude 整合）",
+        "file": "docs/art/CODEX_ART_BACKLOG.md",
+        "section": "二、需求總表",
+        "idPattern": "^ART-",
+        "idColumn": 0,
+        "titleColumn": 1,
+        "statusColumn": 8,
+        "rules": [
+          {
+            "pattern": "^\\**\\s*(已驗收並接入|已驗收並整合|已整合|已接入|已上正式畫面)",
+            "bucket": "done"
+          },
+          {
+            "pattern": "^\\**\\s*併入",
+            "bucket": "done"
+          },
+          {
+            "pattern": "(部分|待接|退回)",
+            "bucket": "inProgress"
+          },
+          {
+            "pattern": "未開始",
+            "bucket": "todo"
+          },
+          {
+            "pattern": "(待交付|整合中|接口已就緒|派發)",
+            "bucket": "inProgress"
+          }
+        ],
+        "defaultBucket": "inProgress",
+        "emptyStatusUsesLastCell": true
+      },
+      {
+        "type": "markdown-table",
+        "label": "新企劃翻新清單（R1–R8）",
+        "file": "docs/handover/ROADMAP_V1_REPLAN.md",
+        "section": "2026-10-14 依新企劃書",
+        "idPattern": "^R\\d+$",
+        "idColumn": 0,
+        "titleColumn": 1,
+        "statusColumn": 3,
+        "rules": [],
+        "defaultBucket": "todo",
+        "branchHint": true,
+        "note": "路線圖沒有狀態欄：有同名未合併分支算進行中，其餘列為未完成，待核驗員逐項確認"
+      }
+    ],
+    "branches": {
+      "enabled": true,
+      "ignore": [
+        "main"
+      ]
+    },
+    "recentCommits": 15,
+    "freshness": [
+      {
+        "file": "docs/handover/FEATURE_STATUS.md",
+        "datePattern": "更新：\\*\\*\\s*(\\d{4}-\\d{2}-\\d{2})",
+        "maxLagDays": 3,
+        "undocumentedCommits": true
+      },
+      {
+        "file": "docs/handover/ISSUE_AND_GAP_REGISTER.md",
+        "datePattern": "建立：\\*\\*\\s*(\\d{4}-\\d{2}-\\d{2})",
+        "maxLagDays": 7
+      }
+    ],
+    "policyChecks": [
+      {
+        "file": "AGENTS.md",
+        "pattern": "push 會自動部署；一般已驗證的小幅更新不須重複詢問",
+        "severity": "high",
+        "message": "專案 AGENTS.md 允許小幅更新直接推 main（＝部署），比工作室總規則寬鬆；工作室執行時以總規則為準（推 main／部署須老闆明確同意）。"
+      },
+      {
+        "file": "docs/handover/FEATURE_STATUS.md",
+        "pattern": "常態推送授權",
+        "severity": "high",
+        "message": "FEATURE_STATUS 記載 2026-10-14 的常態推送授權；工作室總規則要求每次推 main 都要重新同意。"
+      }
+    ]
+  },
+  "tests": [
+    {
+      "name": "單元測試（vitest）",
+      "command": "pnpm test",
+      "parser": "vitest",
+      "timeoutSec": 900
+    },
+    {
+      "name": "狀態文件一致性",
+      "command": "pnpm status:check",
+      "parser": "exit-code",
+      "timeoutSec": 300
+    }
+  ]
+}

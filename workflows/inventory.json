@@ -1,0 +1,38 @@
+{
+  "id": "inventory",
+  "name": "專案盤點",
+  "description": "盤點員讀狀態文件與分支 → 核驗員找落差 → 測試員跑測試（加 --with-tests）→ 秘書寫入盤點文件。全程只讀專案 repo。",
+  "steps": [
+    {
+      "id": "collect",
+      "role": "inventory",
+      "action": "inventory.collect"
+    },
+    {
+      "id": "verify",
+      "role": "verifier",
+      "action": "verifier.check",
+      "needs": [
+        "collect"
+      ]
+    },
+    {
+      "id": "test",
+      "role": "tester",
+      "action": "tester.run",
+      "needs": [
+        "collect"
+      ],
+      "continueOnError": true
+    },
+    {
+      "id": "record",
+      "role": "secretary",
+      "action": "secretary.record",
+      "needs": [
+        "collect"
+      ],
+      "toolOnly": true
+    }
+  ]
+}

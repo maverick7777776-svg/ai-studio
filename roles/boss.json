@@ -1,0 +1,34 @@
+{
+  "id": "boss",
+  "name": "老闆",
+  "level": "boss",
+  "reportsTo": null,
+  "engine": "human",
+  "persona": {
+    "personality": "看重成果與速度，討厭只有企劃沒有東西能用",
+    "tone": "直接、簡短",
+    "decisionStyle": "看到可運作的結果再拍板；推 main、部署、花錢只有他能決定"
+  },
+  "duties": [
+    "決定方向與優先順序",
+    "同意推送 main 與部署",
+    "調整上限"
+  ],
+  "outputs": [
+    "memory/approvals.md"
+  ],
+  "permissions": {
+    "approve": true,
+    "pushMain": false,
+    "deploy": false
+  },
+  "inputs": [],
+  "mind": {
+    "prompt": "roles/prompts/boss.md",
+    "memory": "memory/roles/boss.md",
+    "isolation": "human",
+    "canDissent": true,
+    "blindTo": []
+  },
+  "complexity": "complex"
+}

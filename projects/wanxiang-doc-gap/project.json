@@ -1,0 +1,10 @@
+{
+  "id": "wanxiang-doc-gap",
+  "name": "萬象股界：補齊狀態文件的清單",
+  "kind": "research",
+  "brief": "萬象股界的 FEATURE_STATUS.md 停在 2026-10-22，之後有 33 個提交已上線但沒記載（清單在 projects/wanxiang-stock-world/INVENTORY.md 的「已上線但狀態文件未記載」）。請依提交標題整理成：要補進 FEATURE_STATUS 的條目（屬於哪個子系統、建議狀態），以及哪些需要 Quan 確認。只列建議，不改專案 repo。",
+  "assignee": "verifier",
+  "redLines": [
+    "推 main、部署、刪除、付費需老闆明確同意"
+  ]
+}

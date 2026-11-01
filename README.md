@@ -1,3 +1,77 @@
-# ai-studio
+# AI 虛擬工作室（ai-studio）
 
-AI 虛擬工作室。內容請見第一階段 PR。
+獨立的工作室專案：用角色分工去「接」各個專案。工作室**只連接**專案的 repo，不搬檔案；專案資料留在原 repo。
+
+- 總規則：[AGENTS.md](AGENTS.md)（推 main、部署一定要老闆明確同意）
+- 目前狀態：[STATUS.md](STATUS.md)（自動產生）
+- 看板：`dashboard/index.html`（單檔網頁，直接開就能看；`npm run serve` 會即時更新）
+
+## 結構
+
+| 資料夾／檔案 | 內容 |
+|---|---|
+| `studio.config.json` | 四種狀態、同時開工與每日用量上限、紅線清單、執行引擎 |
+| `roles/` | 一個角色一個 JSON：層級（老闆／秘書／主管／員工）、回報對象、人格（個性、語氣、決策風格）、職責、執行引擎 |
+| `projects/registry.json` | 專案索引（可登記上千個） |
+| `projects/<id>/project.json` | 專案設定：GitHub 位置、紅線、盤點規則、測試指令 |
+| `projects/<id>/INVENTORY.md` | 盤點結果（自動產生） |
+| `workflows/` | 流程：哪個角色依序做什麼 |
+| `memory/` | 長期記憶、老闆同意紀錄、用量與執行帳本、角色日記（`journals/`）、提案（`proposals/`） |
+| `dashboard/` | 狀態看板 |
+| `references/` | 參考資料重點與借鏡 |
+| `tools/` | 執行器（Node 18+，零依賴） |
+
+## 使用
+
+```bash
+# 1. 把要接的專案 clone 到工作室旁邊（或在 studio.local.json 指定路徑）
+git clone https://github.com/maverick7777776-svg/wanxiang-stock-world ../wanxiang-stock-world
+
+# 2. 盤點（加 --with-tests 讓測試員實際跑測試）
+node tools/studio.mjs run inventory wanxiang-stock-world --with-tests
+
+# 3. 全部驗證，並自動更新 INVENTORY.md、STATUS.md、看板
+npm run verify
+
+# 其他
+node tools/studio.mjs status                 # 角色狀態與今日用量
+node tools/studio.mjs register my-app --name 我的專案 --github owner/repo
+node tools/studio.mjs run release wanxiang-stock-world   # 守門員：沒有同意就停在「等待」
+npm run serve                                # http://127.0.0.1:4321/
+
+# 接任何項目（不需要 repo）
+node tools/studio.mjs take slogan --name 想一句標語 --kind creative --brief "幫工作室想一句標語" --assignee builder
+node tools/studio.mjs run task slogan --agents
+
+# 公司生活
+node tools/studio.mjs propose --role tester --title 測試先跑快的 --idea "先跑單元再跑 e2e"
+node tools/studio.mjs contest --agents       # 創意大賽：每個角色自己投票、發獎
+node tools/studio.mjs journal verifier       # 看核驗員的日記；journal company 看公司決策日誌
+node tools/studio.mjs reviews                # 到期要回顧的決策
+```
+
+## 怎麼加角色
+
+在 `roles/` 新增一個 JSON，`npm run validate` 會檢查：
+
+```json
+{
+  "id": "analyst", "name": "分析師", "level": "staff", "reportsTo": "manager", "engine": "claude-code",
+  "persona": { "personality": "…", "tone": "…", "decisionStyle": "…" },
+  "duties": ["…"], "inputs": [], "outputs": [],
+  "permissions": { "approve": false, "pushMain": false, "deploy": false }
+}
+```
+
+- `level`：`boss`／`secretary`／`manager`／`staff`；老闆只能有一位，回報鏈不能循環。
+- `engine`：`claude-code`（建置與執行）、`codex`（美術圖）、`human`。
+- AI 角色的 `pushMain`、`deploy` 一律是 `false`。
+
+## 怎麼接新專案
+
+1. `node tools/studio.mjs register <id> --name 名稱 --github owner/repo`
+2. 在 `projects/<id>/project.json` 的 `inventory.sources` 寫狀態文件的讀法（哪個檔案、哪個標題底下的表格、哪一欄是狀態、狀態字怎麼對應到已完成／進行中／未完成）。範例見萬象股界的設定。
+3. `node tools/studio.mjs run inventory <id>`
+
+`inventory.sources` 欄位：`file`、`section`（標題開頭文字）、`idPattern`、`idColumn`／`titleColumn`／`statusColumn`（從 0 起算）、`rules`（依序比對 `pattern` → `bucket`）、`defaultBucket`、`ratio`（狀態欄是「3 / 18」這種比例）、`branchHint`（項目 id 對上未合併分支名稱就算進行中）、`emptyStatusUsesLastCell`（狀態欄空白時改看該列最後一格）。
+其他：`freshness`（文件日期落後最新提交幾天就警告；`undocumentedCommits` 會把文件日期之後的提交列為「已上線但未記載」）、`policyChecks`（專案規則與總規則衝突時警告）、`tests`（測試員要跑的指令）。

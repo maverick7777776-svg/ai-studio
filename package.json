@@ -1,0 +1,16 @@
+{
+  "name": "ai-studio",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "AI 虛擬工作室：只連接專案 repo，用 JSON／Markdown 定義角色、流程與專案。",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "validate": "node tools/studio.mjs validate",
+    "inventory": "node tools/studio.mjs run inventory",
+    "dashboard": "node tools/studio.mjs dashboard",
+    "serve": "node tools/studio.mjs serve",
+    "test": "node --test tests/format.test.mjs tests/runtime.test.mjs",
+    "verify": "node tools/studio.mjs verify"
+  }
+}

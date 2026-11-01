@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 虛擬工作室看板</title>
+<style>
+:root{
+  --bg:#060d24; --bg2:#0b1736; --panel:#0f1f47; --panel2:#132755; --line:#22386e;
+  --text:#e6ecff; --muted:#93a3cc; --gold:#e8c36a; --gold2:#f5dc9a; --teal:#3ff0d0; --teal2:#1fb89f;
+  --red:#ff6b7d; --amber:#f2b84b;
+  --glow:0 0 12px rgba(63,240,208,.55),0 0 2px rgba(63,240,208,.9);
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:radial-gradient(1200px 600px at 80% -10%,#14275a 0%,transparent 60%),radial-gradient(900px 500px at -10% 110%,#0e2a4a 0%,transparent 55%),var(--bg);color:var(--text);
+  font:14px/1.55 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;min-height:100vh}
+a{color:var(--teal)}
+.wrap{max-width:1280px;margin:0 auto;padding:20px 16px 48px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin-bottom:18px}
+h1{margin:0;font-size:22px;letter-spacing:.06em;color:var(--gold);text-shadow:0 0 18px rgba(232,195,106,.35)}
+h1 small{color:var(--muted);font-size:13px;letter-spacing:0;margin-left:8px;text-shadow:none}
+.live{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:12px;margin-left:auto}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--muted)}
+.dot.on{background:var(--teal);box-shadow:var(--glow);animation:pulse 1.6s infinite}
+@keyframes pulse{50%{opacity:.45}}
+h2{font-size:15px;margin:0 0 12px;color:var(--gold2);letter-spacing:.08em;display:flex;align-items:center;gap:8px}
+h2::before{content:"";width:6px;height:16px;background:var(--teal);box-shadow:var(--glow);border-radius:2px}
+.panel{background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 10px 30px rgba(0,0,0,.25)}
+.meters{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:16px}
+.meter{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.meter .k{color:var(--muted);font-size:12px}
+.meter .v{font-size:22px;color:var(--gold);font-variant-numeric:tabular-nums}
+.bar{height:6px;background:#0a1430;border-radius:4px;margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--teal2),var(--teal));box-shadow:var(--glow)}
+.bar i.hot{background:linear-gradient(90deg,#c9772f,var(--red))}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:999px;font-size:12px;border:1px solid;white-space:nowrap}
+.chip::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.s-working{color:var(--teal);border-color:rgba(63,240,208,.5);box-shadow:var(--glow)}
+.s-working::before{animation:pulse 1.2s infinite}
+.s-waiting{color:var(--gold);border-color:rgba(232,195,106,.45)}
+.s-done{color:#8de9a8;border-color:rgba(141,233,168,.4)}
+.s-error{color:var(--red);border-color:rgba(255,107,125,.5)}
+.org{display:flex;flex-direction:column;gap:14px}
+.tier{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:flex-start;position:relative}
+.tier-label{width:100%;text-align:center;color:var(--muted);font-size:11px;letter-spacing:.2em}
+.desk{flex:1 1 210px;max-width:280px;background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:12px;padding:12px;cursor:pointer;transition:border-color .2s,transform .2s}
+.desk:hover,.desk:focus-visible{border-color:var(--teal);transform:translateY(-2px);outline:none}
+.desk.boss{border-color:rgba(232,195,106,.6);box-shadow:0 0 18px rgba(232,195,106,.15)}
+.desk .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.desk .nm{font-weight:700;font-size:15px}
+.desk .eng{font-size:11px;color:var(--muted)}
+.stance{font-size:11px;padding:1px 8px;border-radius:999px;margin-left:6px;border:1px solid;white-space:nowrap}
+.desk .top>span:last-child{display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end}
+.stance.dissent{color:var(--amber);border-color:rgba(242,184,75,.5)}
+.stance.veto{color:var(--red);border-color:rgba(255,107,125,.5)}
+.desk .mood{font-size:12px;margin-top:6px;color:var(--gold2);background:rgba(232,195,106,.08);border:1px dashed rgba(232,195,106,.3);border-radius:8px;padding:4px 8px}
+.desk .mood.m-suspended,.desk .mood.m-scolded{color:var(--red);border-color:rgba(255,107,125,.4);background:rgba(255,107,125,.07)}
+.desk .mood.m-rejected{color:var(--amber)}
+.kind{font-size:11px;color:var(--teal);border:1px solid rgba(63,240,208,.35);border-radius:6px;padding:0 6px;margin-left:6px}
+.board{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.note{background:rgba(6,13,36,.55);border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0}
+.note h3{margin:0 0 8px;font-size:14px;color:var(--gold)}
+.note ul{margin:0;padding-left:18px}
+.note li{margin-bottom:4px;font-size:13px}
+.desk .msg{color:var(--muted);font-size:12px;margin-top:6px;min-height:18px;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.desk .persona{display:none;margin-top:8px;font-size:12px;border-top:1px dashed var(--line);padding-top:8px}
+.desk.open .persona{display:block}
+.persona b{color:var(--gold2);font-weight:500}
+.grid2{display:grid;grid-template-columns:minmax(260px,340px) 1fr;gap:16px}
+@media (max-width:860px){.grid2{grid-template-columns:1fr}}
+.controls{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+input,select{background:#0a1430;border:1px solid var(--line);color:var(--text);border-radius:8px;padding:7px 10px;font:inherit;min-width:0}
+input:focus,select:focus{outline:none;border-color:var(--teal);box-shadow:var(--glow)}
+.plist{list-style:none;margin:0;padding:0;max-height:520px;overflow:auto}
+.plist li{padding:10px;border-radius:10px;border:1px solid transparent;cursor:pointer;margin-bottom:6px;background:rgba(10,20,48,.5)}
+.plist li:hover{border-color:var(--line)}
+.plist li.sel{border-color:var(--teal);box-shadow:inset 0 0 0 1px rgba(63,240,208,.25)}
+.plist .row{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.plist .sub{color:var(--muted);font-size:12px;margin-top:4px}
+.pager{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px;margin-top:8px}
+button{background:#0a1430;border:1px solid var(--line);color:var(--text);border-radius:8px;padding:5px 12px;font:inherit;cursor:pointer}
+button:hover:not(:disabled){border-color:var(--gold);color:var(--gold)}
+button:disabled{opacity:.4;cursor:default}
+.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media (max-width:980px){.cols{grid-template-columns:1fr}}
+.col{background:rgba(6,13,36,.55);border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0}
+.col h3{margin:0 0 8px;font-size:14px;display:flex;justify-content:space-between}
+.col h3 .n{font-variant-numeric:tabular-nums}
+.c-done h3{color:#8de9a8}.c-inProgress h3{color:var(--teal);text-shadow:0 0 10px rgba(63,240,208,.4)}.c-todo h3{color:var(--gold)}
+.grp{color:var(--muted);font-size:11px;letter-spacing:.1em;margin:10px 0 4px}
+.item{padding:6px 8px;border-radius:8px;background:rgba(19,39,85,.5);margin-bottom:4px;font-size:13px}
+.item .note{color:var(--muted);font-size:11px;word-break:break-all}
+.find{padding:8px 10px;border-left:3px solid var(--gold);background:rgba(232,195,106,.07);border-radius:0 8px 8px 0;margin-bottom:6px;font-size:13px}
+.find.high{border-color:var(--red);background:rgba(255,107,125,.08)}
+.find.low{border-color:var(--muted);background:rgba(147,163,204,.06)}
+.meta{color:var(--muted);font-size:12px;display:flex;flex-wrap:wrap;gap:4px 16px;margin-bottom:12px}
+.meta code{color:var(--gold2)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:500}
+.tblwrap{overflow-x:auto}
+.empty{color:var(--muted);padding:16px;text-align:center}
+.tabs{display:flex;gap:6px;margin:14px 0 10px;flex-wrap:wrap}
+.tabs button[aria-selected=true]{border-color:var(--teal);color:var(--teal);box-shadow:var(--glow)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1 id="title">AI 虛擬工作室<small>狀態看板</small></h1>
+    <span class="live"><span class="dot" id="liveDot"></span><span id="liveText"></span></span>
+  </header>
+
+  <section class="meters" id="meters" aria-label="用量與上限"></section>
+
+  <section class="panel" aria-labelledby="h-org">
+    <h2 id="h-org">角色辦公室</h2>
+    <div class="org" id="org"></div>
+  </section>
+
+  <div class="grid2">
+    <section class="panel" aria-labelledby="h-proj">
+      <h2 id="h-proj">專案</h2>
+      <div class="controls">
+        <input id="q" type="search" placeholder="搜尋名稱、id、標籤" aria-label="搜尋專案" style="flex:1">
+        <select id="fstatus" aria-label="依狀態篩選"><option value="">全部狀態</option></select>
+      </div>
+      <ul class="plist" id="plist"></ul>
+      <div class="pager"><button id="prev">上一頁</button><span id="pinfo"></span><button id="next">下一頁</button></div>
+    </section>
+
+    <section class="panel" aria-labelledby="h-inv">
+      <h2 id="h-inv">盤點詳情</h2>
+      <div id="detail"></div>
+    </section>
+  </div>
+
+  <section class="panel" aria-labelledby="h-board">
+    <h2 id="h-board">公司公告欄</h2>
+    <div class="board" id="board"></div>
+  </section>
+
+  <section class="panel" aria-labelledby="h-runs">
+    <h2 id="h-runs">最近執行紀錄</h2>
+    <div class="tblwrap" id="runs"></div>
+  </section>
+</div>
+
+<script>window.__STUDIO__ = /*__STUDIO_DATA__*/null;</script>
+<script>
+(function(){
+  'use strict';
+  var D = window.__STUDIO__;
+  var PAGE = 50, page = 0, selected = null, tab = 'items', openDesk = {};
+  var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
+  var $ = function(id){ return document.getElementById(id); };
+  var ZH = function(s){ return (D.config.statuses || {})[s] || s; };
+  var chip = function(s){ return '<span class="chip s-' + esc(s) + '">' + esc(ZH(s)) + '</span>'; };
+  var fmt = function(iso){ if(!iso) return '—'; var d = new Date(iso); return isNaN(d) ? iso : d.toLocaleString('zh-TW', {hour12:false}); };
+  var STN = {dissent:'異議', veto:'否決'};
+  var stance = function(s){ return STN[s] ? '<span class="stance ' + s + '">' + STN[s] + '</span>' : ''; };
+  var LV = {boss:'老闆', secretary:'秘書', manager:'主管', staff:'員工'};
+
+  function meters(){
+    var L = D.config.limits, u = D.usage || {runs:0,tokens:0,byRole:{}};
+    var m = [
+      ['今日用量', u.runs, L.dailyRuns, '次'],
+      ['同時開工', (D.locks||[]).length, L.maxConcurrentRoles, '個角色'],
+      ['今日 token', u.tokens, L.dailyTokenBudget, ''],
+    ];
+    var html = m.map(function(x){
+      var pct = Math.min(100, x[2] ? Math.round(x[1] / x[2] * 100) : 0);
+      return '<div class="meter"><div class="k">' + esc(x[0]) + '（上限 ' + esc(x[2].toLocaleString()) + ' ' + esc(x[3]) + '）</div><div class="v">' + esc(x[1].toLocaleString()) + '</div><div class="bar"><i class="' + (pct >= 85 ? 'hot' : '') + '" style="width:' + pct + '%"></i></div></div>';
+    }).join('');
+    var v = D.verify;
+    html += '<div class="meter"><div class="k">專案數／最近驗證</div><div class="v">' + D.projects.length + '</div><div class="k" style="margin-top:6px">' +
+      (v ? (v.ok ? chip('done') : chip('error')) + ' ' + esc(fmt(v.at)) : chip('waiting') + ' 尚未驗證') + '</div></div>';
+    $('meters').innerHTML = html;
+  }
+
+  function org(){
+    var tiers = [['boss'], ['secretary','manager'], ['staff']];
+    $('org').innerHTML = tiers.map(function(t){
+      var rs = D.roles.filter(function(r){ return t.indexOf(r.level) >= 0; });
+      if (!rs.length) return '';
+      return '<div class="tier"><div class="tier-label">' + t.map(function(x){ return LV[x]; }).join('・') + '</div>' + rs.map(function(r){
+        var st = r.state || {status:'waiting'};
+        var eng = (D.config.engines[r.engine] || {}).label || r.engine;
+        return '<div class="desk ' + (r.level === 'boss' ? 'boss ' : '') + (openDesk[r.id] ? 'open' : '') + '" tabindex="0" role="button" aria-expanded="' + !!openDesk[r.id] + '" data-role="' + esc(r.id) + '">' +
+          '<div class="top"><span><span class="nm">' + esc(r.name) + '</span> <span class="eng">' + esc(eng) + '</span></span><span>' + chip(st.status) + stance(st.stance) + '</span></div>' +
+          (st.mood && st.mood.text ? '<div class="mood m-' + esc(st.mood.kind) + '">' + esc(st.mood.text) + '</div>' : '') +
+          '<div class="msg" title="' + esc(st.message) + '">' + esc(st.message || '') + '</div>' +
+          (st.reasons && st.reasons.length && st.stance !== 'agree' ? '<div class="msg" style="color:var(--amber)">' + esc(st.reasons[0]) + '</div>' : '') +
+          '<div class="persona"><div><b>個性</b> ' + esc(r.persona.personality) + '</div><div><b>語氣</b> ' + esc(r.persona.tone) + '</div><div><b>決策</b> ' + esc(r.persona.decisionStyle) + '</div>' +
+          '<div><b>模型</b> ' + esc(((D.office.models || {})[r.complexity] || {}).label || '—') + (D.office.points[r.id] ? '　<b>積分</b> ' + D.office.points[r.id] : '') + (D.office.bonus[r.id] ? '　<b>獎勵</b> 每日 +' + D.office.bonus[r.id] + ' 次' : '') + '</div>' +
+          '<div style="margin-top:6px"><b>職責</b> ' + esc((r.duties||[]).join('；')) + '</div>' +
+          (r.reportsTo ? '<div><b>回報</b> ' + esc((D.roles.find(function(x){ return x.id === r.reportsTo; })||{}).name || r.reportsTo) + '</div>' : '') + '</div></div>';
+      }).join('') + '</div>';
+    }).join('');
+  }
+
+  function filtered(){
+    var q = $('q').value.trim().toLowerCase(), fs = $('fstatus').value;
+    return D.projects.filter(function(p){
+      if (fs && p.status !== fs) return false;
+      return !q || (p.id + ' ' + p.name + ' ' + (p.tags||[]).join(' ')).toLowerCase().indexOf(q) >= 0;
+    });
+  }
+
+  function plist(){
+    var rows = filtered(), pages = Math.max(1, Math.ceil(rows.length / PAGE));
+    if (page >= pages) page = pages - 1;
+    var slice = rows.slice(page * PAGE, page * PAGE + PAGE);
+    $('plist').innerHTML = slice.length ? slice.map(function(p){
+      var s = p.summary;
+      return '<li data-id="' + esc(p.id) + '" class="' + (p.id === selected ? 'sel' : '') + '" tabindex="0"><div class="row"><span><b>' + esc(p.name) + '</b>' + (p.kind !== 'project' ? '<span class="kind">' + esc(p.kind) + '</span>' : '') + '</span>' + chip(p.status) + '</div>' +
+        '<div class="sub">' + (p.kind !== 'project' ? esc(p.brief).slice(0, 60) : s ? '已完成 ' + s.done + '・進行中 ' + s.inProgress + '・未完成 ' + s.todo + (p.findings ? '・問題 ' + p.findings : '') : '尚未盤點') + '</div></li>';
+    }).join('') : '<li class="empty">沒有符合的專案</li>';
+    $('pinfo').textContent = '共 ' + rows.length + ' 個・第 ' + (page + 1) + ' / ' + pages + ' 頁';
+    $('prev').disabled = page === 0; $('next').disabled = page >= pages - 1;
+  }
+
+  function detail(){
+    var p = D.projects.find(function(x){ return x.id === selected; });
+    if (!p) { $('detail').innerHTML = '<div class="empty">從左邊選一個專案</div>'; return; }
+    var inv = D.inventories[p.id];
+    var head = '<div class="meta"><span>' + chip(p.status) + '</span>' + (p.github ? '<span>repo <code>' + esc(p.github) + '</code></span>' : '<span>類型 ' + esc((D.config.itemKinds || {})[p.kind] || p.kind) + '</span>') +
+      (p.links.site ? '<span><a href="' + esc(p.links.site) + '" target="_blank" rel="noopener">網站</a></span>' : '') +
+      '<span>盤點 ' + esc(fmt(p.generatedAt)) + '</span>' +
+      (inv ? '<span>基準 <code>' + esc(inv.head.sha.slice(0,7)) + '</code> ' + esc(inv.head.date.slice(0,10)) + '</span>' : '') + '</div>';
+    if (p.kind !== 'project') {
+      var wl = p.worklog;
+      $('detail').innerHTML = head + '<div class="find low"><b>需求</b>　' + esc(p.brief) + '<br><b>負責</b>　' + esc((D.roles.find(function(r){ return r.id === p.assignee; }) || {}).name || p.assignee) + '</div>' +
+        (wl ? wl.opinions.map(function(o){ return '<div class="find ' + (o.stance === 'agree' ? 'low' : '') + '"><b>' + esc(o.name) + '</b> ' + (STN[o.stance] ? stance(o.stance) : '同意') + (o.reasons && o.reasons.length ? '：' + esc(o.reasons.join('；')) : '') + '</div>'; }).join('') +
+          wl.outputs.map(function(o){ return '<div class="col" style="margin-top:8px"><h3><span>' + esc(o.name) + '的成果</span></h3><div style="white-space:pre-wrap;font-size:13px">' + esc(o.output) + '</div></div>'; }).join('')
+          : '<div class="empty">還沒開工。執行 <code>node tools/studio.mjs run task ' + esc(p.id) + ' --agents</code></div>');
+      return;
+    }
+    if (!inv) { $('detail').innerHTML = head + '<div class="empty">還沒有盤點結果。執行 <code>node tools/studio.mjs run inventory ' + esc(p.id) + '</code></div>'; return; }
+    var tabs = [['items','盤點（' + inv.items.length + '）'],['findings','核驗問題（' + inv.findings.length + '）'],['tests','測試（' + inv.tests.length + '）'],['opinions','角色意見（' + (inv.opinions || []).filter(function(o){ return o.stance !== 'agree'; }).length + ' 則異議）'],['commits','最近提交']];
+    var html = head + '<input id="iq" type="search" placeholder="在盤點結果中搜尋" aria-label="搜尋盤點項目" style="width:100%">' +
+      '<div class="tabs" role="tablist">' + tabs.map(function(t){ return '<button role="tab" data-tab="' + t[0] + '" aria-selected="' + (tab === t[0]) + '">' + esc(t[1]) + '</button>'; }).join('') + '</div><div id="tabbody"></div>';
+    $('detail').innerHTML = html;
+    $('iq').addEventListener('input', tabBody);
+    tabBody();
+  }
+
+  function tabBody(){
+    var inv = D.inventories[selected], q = ($('iq') ? $('iq').value.trim().toLowerCase() : ''), out = '';
+    var match = function(t){ return !q || t.toLowerCase().indexOf(q) >= 0; };
+    if (tab === 'items') {
+      var names = {done:'已完成', inProgress:'進行中', todo:'未完成'};
+      out = '<div class="cols">' + ['done','inProgress','todo'].map(function(b){
+        var rows = inv.items.filter(function(i){ return i.bucket === b && match(i.id + ' ' + i.title + ' ' + i.note + ' ' + i.group); });
+        var groups = []; rows.forEach(function(r){ if (groups.indexOf(r.group) < 0) groups.push(r.group); });
+        return '<div class="col c-' + b + '"><h3><span>' + names[b] + '</span><span class="n">' + rows.length + '</span></h3>' +
+          (rows.length ? groups.map(function(g){
+            return '<div class="grp">' + esc(g) + '</div>' + rows.filter(function(r){ return r.group === g; }).map(function(r){
+              var t = (r.id === r.title || /^(branch|commit):/.test(r.id)) ? r.title : r.id + ' ' + r.title;
+              return '<div class="item">' + esc(t) + '<div class="note">' + esc(r.note) + '</div></div>';
+            }).join('');
+          }).join('') : '<div class="empty">（無）</div>') + '</div>';
+      }).join('') + '</div>';
+    } else if (tab === 'findings') {
+      var f = inv.findings.filter(function(x){ return match(x.message); });
+      out = f.length ? f.map(function(x){ return '<div class="find ' + esc(x.severity) + '">【' + ({high:'高',medium:'中',low:'低'}[x.severity] || x.severity) + '】' + esc(x.message) + '</div>'; }).join('') : '<div class="empty">沒有發現問題</div>';
+      if (inv.redLines && inv.redLines.length) out += '<div class="grp" style="margin-top:14px">專案紅線</div>' + inv.redLines.map(function(r){ return '<div class="find low">' + esc(r) + '</div>'; }).join('');
+    } else if (tab === 'opinions') {
+      var ops = inv.opinions || [];
+      out = ops.length ? '<div class="meta">每個角色各自判斷；異議原文保留，不由主管改寫。</div>' + ops.map(function(o){
+        var cls = o.stance === 'veto' ? 'high' : o.stance === 'dissent' ? '' : 'low';
+        return '<div class="find ' + cls + '"><b>' + esc(o.name) + '</b> ' + (STN[o.stance] ? stance(o.stance) : '<span class="stance" style="color:#8de9a8;border-color:rgba(141,233,168,.4)">同意</span>') +
+          ' <span style="color:var(--muted);font-size:11px">' + (o.by === 'agent' ? '獨立工作階段' : '工具規則') + '</span>' +
+          (o.reasons && o.reasons.length ? '<ul style="margin:6px 0 0;padding-left:18px">' + o.reasons.filter(match).map(function(r){ return '<li>' + esc(r) + '</li>'; }).join('') + '</ul>' : '') + '</div>';
+      }).join('') : '<div class="empty">這次盤點沒有記錄角色意見</div>';
+    } else if (tab === 'tests') {
+      out = inv.tests.length ? '<div class="meta">測試時間 ' + esc(fmt(inv.testsAt)) + '</div><div class="tblwrap"><table><tr><th>項目</th><th>結果</th><th>細節</th><th>耗時</th></tr>' + inv.tests.map(function(t){
+        return '<tr><td>' + esc(t.name) + '<div class="note" style="color:var(--muted);font-size:11px">' + esc(t.command) + '</div></td><td>' + chip(t.ok ? 'done' : 'error') + '</td><td>' +
+          esc(t.total != null ? t.passed + '/' + t.total + ' 通過' + (t.failed ? '，' + t.failed + ' 失敗' : '') : 'exit ' + t.exitCode) + '</td><td>' + esc(t.seconds) + 's</td></tr>';
+      }).join('') + '</table></div>' : '<div class="empty">尚未執行測試（<code>run inventory &lt;專案&gt; --with-tests</code>）</div>';
+    } else {
+      var c = inv.commits.filter(function(x){ return match(x.subject); });
+      out = '<div class="tblwrap"><table>' + c.map(function(x){ return '<tr><td><code>' + esc(x.sha) + '</code></td><td style="white-space:nowrap">' + esc(x.date.slice(0,10)) + '</td><td>' + esc(x.subject) + '</td></tr>'; }).join('') + '</table></div>';
+    }
+    $('tabbody').innerHTML = out;
+  }
+
+  function runs(){
+    var rs = D.runs || [];
+    $('runs').innerHTML = rs.length ? '<table><tr><th>時間</th><th>流程</th><th>專案</th><th>狀態</th><th>說明</th></tr>' + rs.map(function(r){
+      var p = D.projects.find(function(x){ return x.id === r.projectId; });
+      return '<tr><td style="white-space:nowrap">' + esc(fmt(r.startedAt)) + '</td><td>' + esc(r.workflow) + '</td><td>' + esc(p ? p.name : r.projectId) + '</td><td>' + chip(r.status) + '</td><td>' + esc(r.message) + '</td></tr>';
+    }).join('') + '</table>' : '<div class="empty">還沒有執行紀錄</div>';
+  }
+
+  function board(){
+    var o = D.office || {}, R = function(id){ return (D.roles.find(function(r){ return r.id === id; }) || {}).name || id; };
+    var props = (o.proposals || []).filter(function(x){ return x.status === 'open'; });
+    var c = o.contest;
+    var sus = Object.keys(o.suspended || {}).filter(function(k){ return o.suspended[k].until > new Date().toISOString().slice(0,10); });
+    var pts = Object.keys(o.points || {}).sort(function(a,b){ return o.points[b] - o.points[a]; });
+    $('board').innerHTML =
+      '<div class="note"><h3>💡 員工私下提案（' + props.length + '）</h3>' + (props.length ? '<ul>' + props.map(function(x){ return '<li>' + esc(R(x.author)) + '：' + esc(x.title) + '</li>'; }).join('') + '</ul>' : '<div class="empty">目前沒有新提案</div>') +
+        '<div class="sub" style="color:var(--muted);font-size:12px;margin-top:6px">每 ' + o.contestEveryDays + ' 天一屆創意大賽，人人都能參加</div></div>' +
+      '<div class="note"><h3>🏆 創意大賽</h3>' + (c ? '<div style="font-size:12px;color:var(--muted)">' + esc(fmt(c.at)) + '・' + c.entries + ' 份參賽</div><ul>' + (c.winners.length ? c.winners.map(function(w){ return '<li>第 ' + w.rank + ' 名 ' + esc(R(w.author)) + '「' + esc(w.title) + '」+' + w.prize.points + ' 分</li>'; }).join('') : '<li>本屆從缺</li>') + '</ul>' : '<div class="empty">還沒舉辦過</div>') +
+        (pts.length ? '<div style="margin-top:8px;font-size:12px">積分榜：' + pts.map(function(k){ return esc(R(k)) + ' ' + o.points[k]; }).join('・') + '</div>' : '') + '</div>' +
+      '<div class="note"><h3>📓 公司決策日誌</h3>' + ((o.companyJournal || []).length ? '<ul>' + o.companyJournal.filter(function(l){ return l.indexOf('### ') === 0; }).slice(-6).map(function(l){ return '<li>' + esc(l.replace(/^### /, '')) + '</li>'; }).join('') + '</ul>' : '<div class="empty">本月還沒有公司決策</div>') + '</div>' +
+      '<div class="note"><h3>🏠 回家反省名單</h3>' + (sus.length ? '<ul>' + sus.map(function(k){ return '<li>' + esc(R(k)) + '（' + esc(o.suspended[k].until) + ' 回來）：' + esc(o.suspended[k].reason).slice(0, 60) + '</li>'; }).join('') + '</ul>' : '<div class="empty">今天大家都有來上班</div>') + '</div>';
+  }
+
+  function render(){
+    document.title = D.config.name + '看板';
+    $('title').innerHTML = esc(D.config.name) + '<small>更新 ' + esc(fmt(D.generatedAt)) + '</small>';
+    if (!selected && D.projects[0]) selected = D.projects[0].id;
+    meters(); org(); board(); plist(); detail(); runs();
+  }
+
+  // 事件
+  $('org').addEventListener('click', function(e){ var d = e.target.closest('.desk'); if (d) { openDesk[d.dataset.role] = !openDesk[d.dataset.role]; org(); } });
+  $('org').addEventListener('keydown', function(e){ if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('desk')) { e.preventDefault(); e.target.click(); } });
+  $('plist').addEventListener('click', function(e){ var li = e.target.closest('li[data-id]'); if (li) { selected = li.dataset.id; plist(); detail(); } });
+  $('plist').addEventListener('keydown', function(e){ if (e.key === 'Enter' && e.target.dataset.id) e.target.click(); });
+  $('detail').addEventListener('click', function(e){ var b = e.target.closest('button[data-tab]'); if (b) { tab = b.dataset.tab; var q = $('iq').value; detail(); $('iq').value = q; tabBody(); } });
+  $('q').addEventListener('input', function(){ page = 0; plist(); });
+  $('fstatus').addEventListener('change', function(){ page = 0; plist(); });
+  $('prev').addEventListener('click', function(){ page--; plist(); });
+  $('next').addEventListener('click', function(){ page++; plist(); });
+  Object.keys(D.config.statuses).forEach(function(k){ var o = document.createElement('option'); o.value = k; o.textContent = D.config.statuses[k]; $('fstatus').appendChild(o); });
+
+  render();
+
+  // 用 studio serve 開啟時，每 15 秒抓最新資料；直接開檔案時顯示內嵌的快照。
+  if (/^https?:$/.test(location.protocol)) {
+    var tick = function(){
+      fetch('data.json', {cache:'no-store'}).then(function(r){ if (!r.ok) throw 0; return r.json(); }).then(function(next){
+        D = next; render(); $('liveDot').className = 'dot on'; $('liveText').textContent = '即時連線';
+      }).catch(function(){ $('liveDot').className = 'dot'; $('liveText').textContent = '快照（' + fmt(D.generatedAt) + '）'; });
+    };
+    tick(); setInterval(tick, 15000);
+  } else {
+    $('liveText').textContent = '快照（執行 npm run serve 可即時更新）';
+  }
+})();
+</script>
+</body>
+</html>

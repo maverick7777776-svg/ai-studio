@@ -1,0 +1,17 @@
+{
+  "days": {
+    "2026-11-02": {
+      "runs": 23,
+      "tokens": 0,
+      "byRole": {
+        "inventory": 4,
+        "tester": 4,
+        "gatekeeper": 1,
+        "verifier": 5,
+        "secretary": 5,
+        "manager": 2,
+        "reviewer": 2
+      }
+    }
+  }
+}
