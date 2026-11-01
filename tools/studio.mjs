@@ -8,6 +8,8 @@ import { ROOT, p, readJSON, writeJSON, writeText, loadConfig, loadRoles, loadReg
 import { runWorkflow, roleStatuses, usageToday, activeLocks, gateCheck, buildBrief } from './lib/runner.mjs';
 import { loadProject } from './lib/core.mjs';
 import { buildDashboard, collectDashboardData } from './lib/dashboard.mjs';
+import { submitProposal, listProposals, runContest, contestDue, dueReviews, roleJournalPath, companyJournalPath } from './lib/life.mjs';
+import { askAgent } from './lib/runner.mjs';
 
 const [cmd, ...rest] = process.argv.slice(2);
 const flags = {};
@@ -89,6 +91,75 @@ function cmdBrief() {
   console.log(buildBrief(role, project, { action: flags.action || '（手動派工）' }, { inv: { ...inv, branchInfo: inv.branchInfo } }));
 }
 
+function cmdTake() {
+  const id = args[0];
+  const kind = flags.kind || 'task';
+  if (!id || !flags.name || (kind !== 'project' && !flags.brief)) die('用法：studio take <id> --name 名稱 --brief "需求" [--kind task|research|creative|ops] [--assignee 角色]\n      repo 專案請用 studio register');
+  if (kind === 'project') die('repo 專案請用 studio register');
+  const reg = loadRegistry();
+  if (reg.projects.some((x) => x.id === id)) die(`項目 ${id} 已經登記過了`);
+  const roles = loadRoles();
+  if (flags.assignee && !roles.some((r) => r.id === flags.assignee)) die(`沒有角色 ${flags.assignee}`);
+  const item = { id, name: flags.name, kind, brief: String(flags.brief), assignee: flags.assignee || 'builder', redLines: ['推 main、部署、刪除、付費需老闆明確同意'] };
+  const entry = { id, name: flags.name, kind, config: `projects/${id}/project.json`, tags: flags.tags ? String(flags.tags).split(',') : [kind], registeredAt: today() };
+  const errors = validateProject(item, entry);
+  if (errors.length) die(errors.join('\n'));
+  writeJSON(p(entry.config), item);
+  reg.projects.push(entry);
+  writeJSON(p('projects', 'registry.json'), reg);
+  console.log(`✓ 已接下「${flags.name}」（${kind}，負責：${item.assignee}）。執行：studio run task ${id} --agents`);
+}
+
+function cmdPropose() {
+  const role = loadRoles().find((r) => r.id === flags.role);
+  if (!role || !flags.title || !flags.idea) die('用法：studio propose --role 角色 --title 標題 --idea 想法 [--problem] [--benefit] [--cost] [--first-step]');
+  const file = submitProposal(role, { title: flags.title, idea: flags.idea, problem: flags.problem, benefit: flags.benefit, cost: flags.cost, firstStep: flags['first-step'] });
+  console.log(`✓ ${role.name}的提案已收進 ${path.relative(ROOT, file)}，會參加下一屆創意大賽`);
+}
+
+function cmdContest() {
+  const config = loadConfig();
+  const roles = loadRoles();
+  const entries = listProposals('open');
+  if (!entries.length) { console.log('沒有新的提案，這屆不舉辦'); return; }
+  if (!flags.force && !contestDue(config)) { console.log(`距離上一屆還不到 ${config.creative?.everyDays ?? 7} 天（加 --force 提前舉辦）`); return; }
+  let votes = {};
+  if (flags.votes) votes = readJSON(path.resolve(String(flags.votes)));
+  else if (flags.agents) {
+    for (const r of roles.filter((x) => x.engine !== 'human')) {
+      const mine = entries.filter((e) => e.author !== r.id);
+      if (!mine.length) continue;
+      const brief = [fs.readFileSync(p(r.mind.prompt), 'utf8').trim(), '', '## 創意大賽評審', '你是評審之一。以下是同事私下提的想法（不含你自己的）。依你自己的價值觀選出最想支持的最多三份，依喜好排序。', '',
+        ...mine.map((e) => `### ${e.file}\n${e.text.replace(/<!--.*?-->/, '').slice(0, 3000)}`), '',
+        '最後輸出 JSON：{ "stance": "agree", "ranking": ["memory/proposals/…md", "…"], "summary": "為什麼這樣排", "reasons": [] }'].join('\n');
+      const v = askAgent(r, brief, config, { complexity: 'quick' });
+      if (v?.ranking) { votes[r.id] = v.ranking; console.log(`  ${r.name}投票：${v.ranking.length} 票（${v.summary || ''}）`); }
+      else console.log(`  ${r.name}沒有投出有效票`);
+    }
+  } else die('評審方式：加 --agents 讓每個角色在自己的工作階段投票，或用 --votes votes.json（{ "角色": ["提案檔", …] }）');
+  const res = runContest(votes, roles, config);
+  if (!res.held) { console.log(res.reason); return; }
+  console.log(`\n第 ${readJSON(p('memory', 'ledger', 'contests.json')).contests.length} 屆創意大賽：${res.entries} 份提案`);
+  for (const w of res.winners) console.log(`  第 ${w.rank} 名 ${roles.find((r) => r.id === w.author)?.name}「${w.title}」${w.score} 分 → +${w.prize.points} 積分、${w.prize.days} 天內每天多 ${w.prize.bonusRuns} 次用量`);
+  if (!res.winners.length) console.log('  本屆從缺');
+  buildDashboard();
+}
+
+function cmdJournal() {
+  const config = loadConfig();
+  const who = args[0] || 'company';
+  const file = who === 'company' ? companyJournalPath(config.timezone) : roleJournalPath(who, config.timezone);
+  if (!fs.existsSync(file)) { console.log(`${who} 這個月還沒有日記`); return; }
+  const lines = fs.readFileSync(file, 'utf8').split('\n');
+  console.log(lines.slice(-(Number(flags.lines) || 60)).join('\n'));
+}
+
+function cmdReviews() {
+  const due = dueReviews();
+  if (!due.length) { console.log('沒有到期要回顧的決策'); return; }
+  for (const d of due) console.log(`${d.review}  ${d.who.padEnd(12)} ${d.title}  （${d.file}）`);
+}
+
 function cmdStatus() {
   const config = loadConfig();
   const roles = loadRoles();
@@ -130,6 +201,7 @@ function cmdVerify() {
   result.steps.push({ name: '工作室自我測試', ok: t.status === 0, detail: summary });
   for (const e of loadRegistry().projects) {
     const proj = readJSON(p(e.config));
+    if ((proj.kind || 'project') !== 'project') continue; // 非 repo 項目沒有盤點
     if (!resolveProjectPath(proj, null)) { console.log(`- ${e.name}：本機沒有連接路徑，略過盤點（狀態：等待）`); result.steps.push({ name: `盤點 ${e.name}`, ok: true, detail: '略過：未連接' }); continue; }
     const run = runWorkflow('inventory', e.id, { withTests: !!flags['with-tests'], offline: !!flags.offline, agents: !!flags.agents });
     printRun(run);
@@ -165,6 +237,12 @@ const HELP = `AI 虛擬工作室
   register <id> --name --github    登記新專案（只連接，不複製檔案）
   run <流程> <專案> [--with-tests] [--agents]
                                    執行流程（inventory、release）；--agents 讓每個角色在自己的獨立工作階段判斷
+  take <id> --name --brief [--kind task|research|creative|ops] [--assignee 角色]
+                                   接下任何項目（不需要 repo），用 run task <id> --agents 執行
+  propose --role --title --idea    員工私下提案（會參加創意大賽）
+  contest [--agents|--votes f] [--force]  舉辦創意大賽並發獎
+  journal [角色|company]           看本月日記（角色日記或公司決策日誌）
+  reviews                          列出到期要回顧的決策
   brief <角色> <專案>              印出某角色獨立工作階段收到的簡報（提示詞＋自己的記憶＋看得到的資料）
   status                           角色狀態與今日用量
   gate <動作> <專案>               守門員檢查（push-main、deploy…）
@@ -180,6 +258,11 @@ switch (cmd) {
   case 'inventory': args.unshift('inventory'); { const r = cmdRun(); buildDashboard(); if (r.status === 'error') process.exitCode = 1; } break;
   case 'status': cmdStatus(); break;
   case 'brief': cmdBrief(); break;
+  case 'take': cmdTake(); break;
+  case 'propose': cmdPropose(); break;
+  case 'contest': cmdContest(); break;
+  case 'journal': cmdJournal(); break;
+  case 'reviews': cmdReviews(); break;
   case 'gate': { const g = gateCheck(args[0], args[1]); console.log(`${g.allowed ? '放行' : '擋下（等待）'}：${g.reason}`); if (!g.allowed) process.exitCode = 2; break; }
   case 'dashboard': console.log(`✓ 已產生 ${path.relative(ROOT, buildDashboard())}`); break;
   case 'serve': cmdServe(); break;

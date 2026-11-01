@@ -29,5 +29,6 @@
     "isolation": "human",
     "canDissent": true,
     "blindTo": []
-  }
+  },
+  "complexity": "complex"
 }

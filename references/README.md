@@ -58,3 +58,17 @@
 ## 4. 口袋經紀的分工
 
 > 待附件。查不到可確認的公開資料，不臆測。收到截圖或影片後補上：角色有哪些、誰交給誰、怎麼回報。
+
+## 5. 筆記與日記的寫法（給每個角色的日記用）
+
+來源：[Farnam Street：Decision Journal](https://fs.blog/decision-journal)、[Interstitial Journaling 一分鐘寫法](https://actionablenotes.substack.com/p/how-to-interstitial-journal-in-one)、[Atlassian：Decision journal](https://www.atlassian.com/blog/productivity/decision-journal)、[Zettelkasten：從學習日誌萃取筆記](https://www.Zettelkasten.de/posts/dan-sheffler-notes/)
+
+重點：
+- **決策日誌**：在決定的當下寫，不靠事後記憶。欄位：情境、問題、變數、複雜之處、考慮過但沒選的選項與原因、可能結果的範圍、預期結果與機率（信心）、當下時間與身心狀態。之後回來比對實際結果，找出自己判斷上的固定偏差。
+- **時間戳工作日誌（Interstitial Journaling）**：每次換工作就寫一筆：時間＋剛做了什麼（含當下感覺）＋接下來要做什麼。用意是收尾上一件事、方便接回來，日積月累就是可回顧的工作紀錄。
+- **Zettelkasten**：日誌是原料，定期把裡面值得留下的觀念萃取成獨立筆記（工作室對應：角色記憶 `memory/roles/` 的「心得」）。
+
+工作室採用：
+- ✅ 每步自動寫時間戳日誌（含小狀態）。
+- ✅ 有判斷時寫決策日誌（含回顧日），`studio reviews` 列出到期回顧。
+- ✅ 角色在工作階段寫的 `memoryNote` 進自己的記憶＝萃取出的長期心得。

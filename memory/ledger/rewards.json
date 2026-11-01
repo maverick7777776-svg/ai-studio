@@ -1,0 +1,29 @@
+{
+  "points": {
+    "verifier": 50,
+    "reviewer": 10
+  },
+  "bonuses": [
+    {
+      "role": "verifier",
+      "runs": 5,
+      "from": "2026-11-02",
+      "until": "2026-11-08",
+      "reason": "創意大賽第 1 名：盤點多一類『已上線、待核驗』"
+    },
+    {
+      "role": "verifier",
+      "runs": 3,
+      "from": "2026-11-02",
+      "until": "2026-11-08",
+      "reason": "創意大賽第 2 名：盤點文件把角色結論和原始資料分開放"
+    },
+    {
+      "role": "reviewer",
+      "runs": 1,
+      "from": "2026-11-02",
+      "until": "2026-11-08",
+      "reason": "創意大賽第 3 名：INVENTORY 自動標記可能碰紅線的提交"
+    }
+  ]
+}

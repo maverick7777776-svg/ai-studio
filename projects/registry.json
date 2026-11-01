@@ -6,8 +6,21 @@
       "id": "wanxiang-stock-world",
       "name": "萬象股界",
       "config": "projects/wanxiang-stock-world/project.json",
-      "tags": ["遊戲", "金融教育"],
+      "tags": [
+        "遊戲",
+        "金融教育"
+      ],
       "registeredAt": "2026-11-01"
+    },
+    {
+      "id": "wanxiang-doc-gap",
+      "name": "萬象股界：補齊狀態文件的清單",
+      "kind": "research",
+      "config": "projects/wanxiang-doc-gap/project.json",
+      "tags": [
+        "research"
+      ],
+      "registeredAt": "2026-11-02"
     }
   ]
 }

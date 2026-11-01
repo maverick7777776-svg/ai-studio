@@ -1,0 +1,33 @@
+{
+  "id": "task",
+  "name": "一般任務",
+  "requiresRepo": false,
+  "description": "任何項目都能接（不需要 repo）：主管拆解 → 負責人做（交給上級審，可能被退回修改）→ 審查員獨立檢查 → 秘書整理工作紀錄。需要 --agents。",
+  "steps": [
+    {
+      "id": "plan",
+      "role": "manager",
+      "action": "task.think",
+      "label": "拆解需求：要做什麼、誰做、怎樣算完成，寫在 output"
+    },
+    {
+      "id": "work",
+      "role": "$assignee",
+      "action": "task.think",
+      "label": "完成這件工作，把成果完整放在 output",
+      "review": true
+    },
+    {
+      "id": "check",
+      "role": "reviewer",
+      "action": "task.think",
+      "label": "獨立檢查成果：有沒有錯、有沒有漏，不同意就提出異議"
+    },
+    {
+      "id": "record",
+      "role": "secretary",
+      "action": "task.record",
+      "toolOnly": true
+    }
+  ]
+}

@@ -25,8 +25,13 @@
 
 ## 回覆格式（最後一段必須是這個 JSON）
 ```json
-{ "status": "done|waiting|error", "stance": "agree|dissent|veto", "summary": "一句話結論", "reasons": ["依據 1", "依據 2"], "memoryNote": "要記進自己記憶的一句話（可留空）" }
+{ "status": "done|waiting|error", "stance": "agree|dissent|veto", "summary": "一句話結論", "reasons": ["依據 1", "依據 2"], "output": "（交付成果，可省略）", "memoryNote": "要記進自己記憶的一句話（可留空）", "idea": { "title": "（私下的想法，可省略）", "problem": "", "idea": "", "benefit": "", "cost": "", "firstStep": "" } }
 ```
 - agree：同意目前的結論可以往下走。
 - dissent：不同意，說明理由；流程繼續，但異議會出現在看板與老闆的待決清單。
 - veto：只有守門員可用；流程停在「等待」。
+- output：任務需要交付內容時，把成果完整寫在這裡。
+- idea：工作中想到任何改善公司或專案的點子，都可以寫成提案；不限職位，會進入下一屆創意大賽。
+
+## 你的日記
+每一步工作都會寫進你自己的日記 `memory/journals/<你的 id>/`：時間、做了什麼、當下小狀態、下一步；有判斷的地方另記決策（情境、選項、決定、理由、預期、回顧日）。

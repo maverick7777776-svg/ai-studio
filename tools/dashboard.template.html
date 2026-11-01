@@ -50,9 +50,19 @@ h2::before{content:"";width:6px;height:16px;background:var(--teal);box-shadow:va
 .desk .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .desk .nm{font-weight:700;font-size:15px}
 .desk .eng{font-size:11px;color:var(--muted)}
-.stance{font-size:11px;padding:1px 8px;border-radius:999px;margin-left:6px;border:1px solid}
+.stance{font-size:11px;padding:1px 8px;border-radius:999px;margin-left:6px;border:1px solid;white-space:nowrap}
+.desk .top>span:last-child{display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end}
 .stance.dissent{color:var(--amber);border-color:rgba(242,184,75,.5)}
 .stance.veto{color:var(--red);border-color:rgba(255,107,125,.5)}
+.desk .mood{font-size:12px;margin-top:6px;color:var(--gold2);background:rgba(232,195,106,.08);border:1px dashed rgba(232,195,106,.3);border-radius:8px;padding:4px 8px}
+.desk .mood.m-suspended,.desk .mood.m-scolded{color:var(--red);border-color:rgba(255,107,125,.4);background:rgba(255,107,125,.07)}
+.desk .mood.m-rejected{color:var(--amber)}
+.kind{font-size:11px;color:var(--teal);border:1px solid rgba(63,240,208,.35);border-radius:6px;padding:0 6px;margin-left:6px}
+.board{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.note{background:rgba(6,13,36,.55);border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0}
+.note h3{margin:0 0 8px;font-size:14px;color:var(--gold)}
+.note ul{margin:0;padding-left:18px}
+.note li{margin-bottom:4px;font-size:13px}
 .desk .msg{color:var(--muted);font-size:12px;margin-top:6px;min-height:18px;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .desk .persona{display:none;margin-top:8px;font-size:12px;border-top:1px dashed var(--line);padding-top:8px}
 .desk.open .persona{display:block}
@@ -127,6 +137,11 @@ th{color:var(--muted);font-weight:500}
     </section>
   </div>
 
+  <section class="panel" aria-labelledby="h-board">
+    <h2 id="h-board">公司公告欄</h2>
+    <div class="board" id="board"></div>
+  </section>
+
   <section class="panel" aria-labelledby="h-runs">
     <h2 id="h-runs">最近執行紀錄</h2>
     <div class="tblwrap" id="runs"></div>
@@ -175,9 +190,11 @@ th{color:var(--muted);font-weight:500}
         var eng = (D.config.engines[r.engine] || {}).label || r.engine;
         return '<div class="desk ' + (r.level === 'boss' ? 'boss ' : '') + (openDesk[r.id] ? 'open' : '') + '" tabindex="0" role="button" aria-expanded="' + !!openDesk[r.id] + '" data-role="' + esc(r.id) + '">' +
           '<div class="top"><span><span class="nm">' + esc(r.name) + '</span> <span class="eng">' + esc(eng) + '</span></span><span>' + chip(st.status) + stance(st.stance) + '</span></div>' +
+          (st.mood && st.mood.text ? '<div class="mood m-' + esc(st.mood.kind) + '">' + esc(st.mood.text) + '</div>' : '') +
           '<div class="msg" title="' + esc(st.message) + '">' + esc(st.message || '') + '</div>' +
           (st.reasons && st.reasons.length && st.stance !== 'agree' ? '<div class="msg" style="color:var(--amber)">' + esc(st.reasons[0]) + '</div>' : '') +
           '<div class="persona"><div><b>個性</b> ' + esc(r.persona.personality) + '</div><div><b>語氣</b> ' + esc(r.persona.tone) + '</div><div><b>決策</b> ' + esc(r.persona.decisionStyle) + '</div>' +
+          '<div><b>模型</b> ' + esc(((D.office.models || {})[r.complexity] || {}).label || '—') + (D.office.points[r.id] ? '　<b>積分</b> ' + D.office.points[r.id] : '') + (D.office.bonus[r.id] ? '　<b>獎勵</b> 每日 +' + D.office.bonus[r.id] + ' 次' : '') + '</div>' +
           '<div style="margin-top:6px"><b>職責</b> ' + esc((r.duties||[]).join('；')) + '</div>' +
           (r.reportsTo ? '<div><b>回報</b> ' + esc((D.roles.find(function(x){ return x.id === r.reportsTo; })||{}).name || r.reportsTo) + '</div>' : '') + '</div></div>';
       }).join('') + '</div>';
@@ -198,8 +215,8 @@ th{color:var(--muted);font-weight:500}
     var slice = rows.slice(page * PAGE, page * PAGE + PAGE);
     $('plist').innerHTML = slice.length ? slice.map(function(p){
       var s = p.summary;
-      return '<li data-id="' + esc(p.id) + '" class="' + (p.id === selected ? 'sel' : '') + '" tabindex="0"><div class="row"><b>' + esc(p.name) + '</b>' + chip(p.status) + '</div>' +
-        '<div class="sub">' + (s ? '已完成 ' + s.done + '・進行中 ' + s.inProgress + '・未完成 ' + s.todo + (p.findings ? '・問題 ' + p.findings : '') : '尚未盤點') + '</div></li>';
+      return '<li data-id="' + esc(p.id) + '" class="' + (p.id === selected ? 'sel' : '') + '" tabindex="0"><div class="row"><span><b>' + esc(p.name) + '</b>' + (p.kind !== 'project' ? '<span class="kind">' + esc(p.kind) + '</span>' : '') + '</span>' + chip(p.status) + '</div>' +
+        '<div class="sub">' + (p.kind !== 'project' ? esc(p.brief).slice(0, 60) : s ? '已完成 ' + s.done + '・進行中 ' + s.inProgress + '・未完成 ' + s.todo + (p.findings ? '・問題 ' + p.findings : '') : '尚未盤點') + '</div></li>';
     }).join('') : '<li class="empty">沒有符合的專案</li>';
     $('pinfo').textContent = '共 ' + rows.length + ' 個・第 ' + (page + 1) + ' / ' + pages + ' 頁';
     $('prev').disabled = page === 0; $('next').disabled = page >= pages - 1;
@@ -209,10 +226,18 @@ th{color:var(--muted);font-weight:500}
     var p = D.projects.find(function(x){ return x.id === selected; });
     if (!p) { $('detail').innerHTML = '<div class="empty">從左邊選一個專案</div>'; return; }
     var inv = D.inventories[p.id];
-    var head = '<div class="meta"><span>' + chip(p.status) + '</span><span>repo <code>' + esc(p.github) + '</code></span>' +
+    var head = '<div class="meta"><span>' + chip(p.status) + '</span>' + (p.github ? '<span>repo <code>' + esc(p.github) + '</code></span>' : '<span>類型 ' + esc((D.config.itemKinds || {})[p.kind] || p.kind) + '</span>') +
       (p.links.site ? '<span><a href="' + esc(p.links.site) + '" target="_blank" rel="noopener">網站</a></span>' : '') +
       '<span>盤點 ' + esc(fmt(p.generatedAt)) + '</span>' +
       (inv ? '<span>基準 <code>' + esc(inv.head.sha.slice(0,7)) + '</code> ' + esc(inv.head.date.slice(0,10)) + '</span>' : '') + '</div>';
+    if (p.kind !== 'project') {
+      var wl = p.worklog;
+      $('detail').innerHTML = head + '<div class="find low"><b>需求</b>　' + esc(p.brief) + '<br><b>負責</b>　' + esc((D.roles.find(function(r){ return r.id === p.assignee; }) || {}).name || p.assignee) + '</div>' +
+        (wl ? wl.opinions.map(function(o){ return '<div class="find ' + (o.stance === 'agree' ? 'low' : '') + '"><b>' + esc(o.name) + '</b> ' + (STN[o.stance] ? stance(o.stance) : '同意') + (o.reasons && o.reasons.length ? '：' + esc(o.reasons.join('；')) : '') + '</div>'; }).join('') +
+          wl.outputs.map(function(o){ return '<div class="col" style="margin-top:8px"><h3><span>' + esc(o.name) + '的成果</span></h3><div style="white-space:pre-wrap;font-size:13px">' + esc(o.output) + '</div></div>'; }).join('')
+          : '<div class="empty">還沒開工。執行 <code>node tools/studio.mjs run task ' + esc(p.id) + ' --agents</code></div>');
+      return;
+    }
     if (!inv) { $('detail').innerHTML = head + '<div class="empty">還沒有盤點結果。執行 <code>node tools/studio.mjs run inventory ' + esc(p.id) + '</code></div>'; return; }
     var tabs = [['items','盤點（' + inv.items.length + '）'],['findings','核驗問題（' + inv.findings.length + '）'],['tests','測試（' + inv.tests.length + '）'],['opinions','角色意見（' + (inv.opinions || []).filter(function(o){ return o.stance !== 'agree'; }).length + ' 則異議）'],['commits','最近提交']];
     var html = head + '<input id="iq" type="search" placeholder="在盤點結果中搜尋" aria-label="搜尋盤點項目" style="width:100%">' +
@@ -270,11 +295,26 @@ th{color:var(--muted);font-weight:500}
     }).join('') + '</table>' : '<div class="empty">還沒有執行紀錄</div>';
   }
 
+  function board(){
+    var o = D.office || {}, R = function(id){ return (D.roles.find(function(r){ return r.id === id; }) || {}).name || id; };
+    var props = (o.proposals || []).filter(function(x){ return x.status === 'open'; });
+    var c = o.contest;
+    var sus = Object.keys(o.suspended || {}).filter(function(k){ return o.suspended[k].until > new Date().toISOString().slice(0,10); });
+    var pts = Object.keys(o.points || {}).sort(function(a,b){ return o.points[b] - o.points[a]; });
+    $('board').innerHTML =
+      '<div class="note"><h3>💡 員工私下提案（' + props.length + '）</h3>' + (props.length ? '<ul>' + props.map(function(x){ return '<li>' + esc(R(x.author)) + '：' + esc(x.title) + '</li>'; }).join('') + '</ul>' : '<div class="empty">目前沒有新提案</div>') +
+        '<div class="sub" style="color:var(--muted);font-size:12px;margin-top:6px">每 ' + o.contestEveryDays + ' 天一屆創意大賽，人人都能參加</div></div>' +
+      '<div class="note"><h3>🏆 創意大賽</h3>' + (c ? '<div style="font-size:12px;color:var(--muted)">' + esc(fmt(c.at)) + '・' + c.entries + ' 份參賽</div><ul>' + (c.winners.length ? c.winners.map(function(w){ return '<li>第 ' + w.rank + ' 名 ' + esc(R(w.author)) + '「' + esc(w.title) + '」+' + w.prize.points + ' 分</li>'; }).join('') : '<li>本屆從缺</li>') + '</ul>' : '<div class="empty">還沒舉辦過</div>') +
+        (pts.length ? '<div style="margin-top:8px;font-size:12px">積分榜：' + pts.map(function(k){ return esc(R(k)) + ' ' + o.points[k]; }).join('・') + '</div>' : '') + '</div>' +
+      '<div class="note"><h3>📓 公司決策日誌</h3>' + ((o.companyJournal || []).length ? '<ul>' + o.companyJournal.filter(function(l){ return l.indexOf('### ') === 0; }).slice(-6).map(function(l){ return '<li>' + esc(l.replace(/^### /, '')) + '</li>'; }).join('') + '</ul>' : '<div class="empty">本月還沒有公司決策</div>') + '</div>' +
+      '<div class="note"><h3>🏠 回家反省名單</h3>' + (sus.length ? '<ul>' + sus.map(function(k){ return '<li>' + esc(R(k)) + '（' + esc(o.suspended[k].until) + ' 回來）：' + esc(o.suspended[k].reason).slice(0, 60) + '</li>'; }).join('') + '</ul>' : '<div class="empty">今天大家都有來上班</div>') + '</div>';
+  }
+
   function render(){
     document.title = D.config.name + '看板';
     $('title').innerHTML = esc(D.config.name) + '<small>更新 ' + esc(fmt(D.generatedAt)) + '</small>';
     if (!selected && D.projects[0]) selected = D.projects[0].id;
-    meters(); org(); plist(); detail(); runs();
+    meters(); org(); board(); plist(); detail(); runs();
   }
 
   // 事件

@@ -151,7 +151,10 @@ export function validateProject(pr, entry) {
   need(e, w, /^[a-z0-9][a-z0-9-]*$/.test(pr.id || ''), 'id 必須是小寫英數與 -');
   if (entry) need(e, w, entry.id === pr.id, `registry id（${entry.id}）與設定 id 不同`);
   need(e, w, typeof pr.name === 'string' && pr.name, '缺 name');
-  need(e, w, /^[^/\s]+\/[^/\s]+$/.test(pr.repo?.github || ''), 'repo.github 必須是 owner/repo');
+  const kind = pr.kind || 'project';
+  need(e, w, ['project', 'task', 'research', 'creative', 'ops'].includes(kind), 'kind 必須是 project／task／research／creative／ops');
+  if (kind === 'project' || pr.repo) need(e, w, /^[^/\s]+\/[^/\s]+$/.test(pr.repo?.github || ''), 'repo.github 必須是 owner/repo');
+  else need(e, w, typeof pr.brief === 'string' && pr.brief.length > 0, '非 repo 項目要有 brief（需求說明）');
   const srcs = pr.inventory?.sources || [];
   srcs.forEach((s, i) => {
     need(e, w, s.type === 'markdown-table', `inventory.sources[${i}].type 目前只支援 markdown-table`);
@@ -169,7 +172,7 @@ export function validateWorkflow(wf, roles) {
   need(e, w, wf.id && wf.name, '缺 id 或 name');
   need(e, w, Array.isArray(wf.steps) && wf.steps.length > 0, 'steps 至少一步');
   for (const s of wf.steps || []) {
-    need(e, w, roles.some((r) => r.id === s.role), `步驟 ${s.id} 的角色不存在：${s.role}`);
+    need(e, w, s.role === '$assignee' || roles.some((r) => r.id === s.role), `步驟 ${s.id} 的角色不存在：${s.role}`);
     need(e, w, typeof s.action === 'string', `步驟 ${s.id} 缺 action`);
   }
   return e;

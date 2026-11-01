@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { p, readJSON, writeJSON, writeText, loadConfig, loadRoles, loadProject, loadWorkflow, resolveProjectPath, today } from './core.mjs';
 import { spawnSync } from 'node:child_process';
+import { mood, pick, logEntry, logDecision, suspension, recordError, bonusRuns, submitProposal, modelFor } from './life.mjs';
 import { collect, verify, runTests, summarize, renderMarkdown } from './inventory.mjs';
 
 const LEDGER = () => p('memory', 'ledger');
@@ -25,7 +26,7 @@ export function checkDailyLimit(roleId, config = loadConfig(), tokens = 0) {
   const L = config.limits;
   const d = usageToday(config);
   if (d.runs >= L.dailyRuns) return `今日總用量已滿（${d.runs}/${L.dailyRuns} 次）`;
-  const per = L.dailyRunsPerRole?.[roleId];
+  const per = L.dailyRunsPerRole?.[roleId] != null ? L.dailyRunsPerRole[roleId] + bonusRuns(roleId, config) : null;
   if (per != null && (d.byRole[roleId] || 0) >= per) return `${roleId} 今日用量已滿（${d.byRole[roleId]}/${per} 次）`;
   if (d.tokens + tokens > L.dailyTokenBudget) return `今日 token 預算已滿（${d.tokens}/${L.dailyTokenBudget}）`;
   return null;
@@ -166,6 +167,19 @@ const ACTIONS = {
     const n = ctx.opinions.filter((o) => o.stance !== 'agree').length;
     return { status: 'done', message: `已寫入 projects/${ctx.project.id}/inventory.json 與 INVENTORY.md${n ? `（含 ${n} 則異議，原文保留）` : ''}`, stance: 'agree', reasons: [] };
   },
+  'task.think': (ctx, step, role) => {
+    if (!ctx.opts.agents) return { status: 'waiting', message: `${role.name}需要動腦：加上 --agents 才會開工作階段做這件事`, stance: 'agree', reasons: [], stop: true };
+    return { status: 'done', message: step.label || step.action, stance: 'agree', reasons: [], agentOnly: true };
+  },
+  'task.record': (ctx) => {
+    const lines = [`# ${ctx.project.name}・工作紀錄`, '', `> 由秘書自動整理。項目類型：${ctx.config.itemKinds?.[ctx.project.kind] || ctx.project.kind}`, '',
+      ctx.project.brief ? `## 需求\n\n${ctx.project.brief}\n` : '', '## 各角色意見', '',
+      ...ctx.opinions.map((o) => `- ${o.name}：${({ agree: '同意', dissent: '異議', veto: '否決' })[o.stance] || o.stance}${o.reasons?.length ? `（${o.reasons.join('；')}）` : ''}`), '',
+      '## 成果', '', ...ctx.outputs.map((o) => `### ${o.name}\n\n${o.output}\n`)];
+    writeText(path.join(p('projects', ctx.project.id), 'WORKLOG.md'), lines.join('\n'));
+    writeJSON(path.join(p('projects', ctx.project.id), 'worklog.json'), { at: new Date().toISOString(), opinions: ctx.opinions, outputs: ctx.outputs });
+    return { status: 'done', message: `已寫入 projects/${ctx.project.id}/WORKLOG.md`, stance: 'agree', reasons: [] };
+  },
   'gatekeeper.check': (ctx, step) => {
     const g = gateCheck(step.params?.action, ctx.project.id, ctx.config);
     return g.allowed
@@ -185,6 +199,8 @@ export function visibleData(role, ctx) {
     tester: { tests: inv.tests },
   };
   const out = { shared: { head: inv.head, branches: inv.branchInfo?.branches, commits: inv.commits } };
+  // 前面步驟交出來的成果（工作本身，不是別人的判斷）一律看得到，審稿的人才有東西可審
+  if (ctx.outputs?.length) out.deliverables = ctx.outputs.map((o) => ({ from: o.name, step: o.step, output: String(o.output).slice(0, 20000) }));
   for (const [producer, data] of Object.entries(byProducer)) {
     if (producer === role.id || !(role.mind?.blindTo || []).includes(producer)) out[producer] = data;
   }
@@ -209,9 +225,11 @@ export function buildBrief(role, project, step, ctx) {
   return [
     prompt.trim(), '',
     '## 你的記憶（只有你看得到）', readRoleMemory(role) || '（空）', '',
-    `## 專案：${project.name}（${project.repo.github}）`,
+    `## 項目：${project.name}（${project.repo?.github || project.kind || "task"}）`,
     ...(project.redLines || []).map((r) => `- 紅線：${r}`), '',
-    `## 這次的任務：${step.action}`,
+    `## 這次的任務：${step.label || step.action}`,
+    project.brief ? `需求：${project.brief}` : '',
+    ctx.feedback ? `\n## ${ctx.feedback.from}退回第 ${ctx.feedback.round} 次，要你修改：\n${ctx.feedback.summary || ''}\n${(ctx.feedback.reasons || []).map((r) => '- ' + r).join('\n')}` : '',
     ctx.lastResult ? `工具量測結果：${ctx.lastResult.message}` : '', '',
     '## 你看得到的資料（JSON）', '```json', JSON.stringify(visibleData(role, ctx), null, 1).slice(0, 60000), '```', '',
     '請獨立判斷，最後一段輸出回覆格式的 JSON。',
@@ -231,77 +249,190 @@ export function parseVerdict(text) {
   return null;
 }
 
-/** 開一個新的獨立工作階段（每次都是新程序，不共用對話），讓角色自己判斷。 */
-export function askAgent(role, brief, config) {
-  const cmd = config.engines[role.engine]?.command;
-  if (!cmd) return null;
+/** 開一個新的獨立工作階段（每次都是新程序，不共用對話），讓角色自己判斷。依難度挑模型。 */
+export function askAgent(role, brief, config, step = {}) {
+  const tpl = config.engines[role.engine]?.command;
+  if (!tpl) return null;
+  const { model } = modelFor(role, step, config);
+  const cmd = model ? tpl.replaceAll('{model}', model) : tpl.replace(/\s*--model\s+\{model\}/g, '');
   const r = spawnSync(cmd, { shell: true, input: brief, encoding: 'utf8', timeout: (config.engines[role.engine].timeoutSec || 600) * 1000, maxBuffer: 16 * 1024 * 1024 });
   const v = r.status === 0 ? parseVerdict(r.stdout) : null;
-  if (!v) return { status: 'error', stance: 'dissent', summary: `${role.name}的獨立工作階段沒有回覆有效判斷`, reasons: [(r.stderr || r.stdout || '').trim().split('\n').slice(-3).join(' ')] };
-  return v;
+  if (!v) return { status: 'error', stance: 'dissent', summary: `${role.name}的獨立工作階段沒有回覆有效判斷`, reasons: [(r.stderr || r.stdout || '').trim().split('\n').slice(-3).join(' ')], model };
+  return { ...v, model };
 }
 
 export const actionNames = () => Object.keys(ACTIONS);
 
-/** 執行一個流程。每一步都要拿名額、檢查當日用量，結果寫進 memory/ledger/runs.json。 */
+const STANCE = { agree: '同意', dissent: '異議', veto: '否決' };
+
+/** 執行一步：工具量測 →（--agents）角色自己的工作階段判斷。 */
+function executeStep(ctx, step, role) {
+  const { config, project } = ctx;
+  const fn = ACTIONS[step.action];
+  if (!fn) throw new Error(`未知的動作：${step.action}`);
+  if (step.needs && !ctx.inv && project.kind === 'project') throw new Error(`步驟 ${step.id} 需要先完成盤點`);
+  const r = fn(ctx, step, role);
+  const res = typeof r === 'string' ? { status: 'done', message: r, stance: 'agree', reasons: [] } : { ...r };
+  res.by = 'tool';
+  const thinks = ctx.opts.agents && role.engine !== 'human' && config.engines[role.engine]?.command && !step.toolOnly;
+  if (thinks) {
+    ctx.lastResult = res;
+    const v = askAgent(role, buildBrief(role, project, step, ctx), config, step);
+    if (v) {
+      res.by = 'agent';
+      res.model = v.model;
+      res.stance = role.id === 'gatekeeper' || v.stance !== 'veto' ? v.stance : 'dissent'; // 只有守門員能否決
+      res.reasons = v.reasons || [];
+      if (v.summary) res.message = res.agentOnly ? v.summary : `${res.message}｜${role.name}：${v.summary}`;
+      if (v.output) res.output = v.output;
+      if (v.status === 'error') res.status = 'error';
+      else if (res.agentOnly) res.status = 'done';
+      if (res.stance === 'veto') { res.status = 'waiting'; res.stop = true; }
+      if (v.memoryNote) appendRoleMemory(role, `${today(config.timezone)} 心得：${v.memoryNote}`);
+      if (v.idea?.title && v.idea?.idea) {
+        try { res.proposal = submitProposal(role, v.idea, config); } catch { /* 想法不完整就算了 */ }
+      }
+    }
+  }
+  return res;
+}
+
+/** 上級審稿（--agents 且步驟 review:true）：上級可以退回，最多改 maxRevisions 次。 */
+function reviewLoop(ctx, step, role, res, roles) {
+  const { config, project } = ctx;
+  const boss = roles.find((r) => r.id === role.reportsTo);
+  if (!ctx.opts.agents || !step.review || !boss || boss.engine === 'human' || res.status !== 'done') return { res, revisions: 0, verdict: null };
+  let revisions = 0;
+  for (;;) {
+    const brief = [
+      fs.existsSync(p(boss.mind?.prompt || '')) ? fs.readFileSync(p(boss.mind.prompt), 'utf8').trim() : `你是${boss.name}。`, '',
+      `## 你的下屬「${role.name}」交來的成果（第 ${revisions + 1} 版）`,
+      `專案：${project.name}`, `任務：${step.action}`, `結論：${res.message}`,
+      res.output ? `成果內容：\n${String(res.output).slice(0, 20000)}` : '', `理由：${(res.reasons || []).join('；')}`, '',
+      '請以上級身分審稿。可以接受（stance=agree）或退回修改（stance=dissent，reasons 寫要改什麼）。最後一段輸出回覆格式的 JSON。',
+    ].join('\n');
+    const v = askAgent(boss, brief, config, { complexity: boss.complexity });
+    if (!v || v.stance === 'agree' || v.status === 'error') return { res, revisions, verdict: v, boss };
+    if (revisions >= (config.review?.maxRevisions ?? 2)) return { res, revisions, verdict: v, boss, gaveUp: true };
+    revisions++;
+    ctx.feedback = { from: boss.name, round: revisions, reasons: v.reasons || [], summary: v.summary };
+    res = executeStep(ctx, step, role);
+    ctx.feedback = null;
+  }
+}
+
+/** 執行一個流程。每一步都要拿名額、檢查當日用量，結果寫進 memory/ledger/runs.json，並寫進角色日記。 */
 export function runWorkflow(workflowId, projectId, opts = {}) {
   const config = loadConfig();
   const wf = loadWorkflow(workflowId);
-  const { project } = loadProject(projectId);
+  const { project: raw } = loadProject(projectId);
+  const project = { kind: 'project', ...raw };
   const run = { id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`, workflow: wf.id, projectId,
     startedAt: new Date().toISOString(), status: 'working', steps: [] };
   const finish = (status, message) => {
     run.dissents = run.steps.filter((x) => x.stance && x.stance !== 'agree').map((x) => ({ role: x.role, stance: x.stance, reasons: x.reasons }));
     run.status = status; run.message = message; run.endedAt = new Date().toISOString(); saveRun(run); return run; };
 
-  const repo = resolveProjectPath(project, opts.path);
-  if (!repo) return finish('error', `找不到專案的本機路徑。請 git clone ${project.repo.github}，並在 studio.local.json 或環境變數 ${project.repo.localPathEnv} 指定路徑`);
+  let repo = null;
+  if (wf.requiresRepo !== false) {
+    if (!project.repo?.github) return finish('error', `「${project.name}」不是 repo 專案，請改用 task 流程`);
+    repo = resolveProjectPath(project, opts.path);
+    if (!repo) return finish('error', `找不到專案的本機路徑。請 git clone ${project.repo.github}，並在 studio.local.json 或環境變數 ${project.repo.localPathEnv} 指定路徑`);
+  }
   const roles = loadRoles();
-  const ctx = { config, project, repo, opts, inv: null, opinions: [],
+  const byId = Object.fromEntries(roles.map((r) => [r.id, r]));
+  const ctx = { config, project, repo, opts, inv: null, opinions: [], outputs: [],
     previous: readJSON(p('projects', project.id, 'inventory.json'), null) };
   saveRun(run);
+  const fill = (text, extra = {}) => String(text).replaceAll('{boss}', extra.boss || '上級').replaceAll('{n}', extra.n ?? 1);
 
-  for (const step of wf.steps) {
-    const rec = { id: step.id, role: step.role, action: step.action, status: 'working', startedAt: new Date().toISOString() };
+  for (const step0 of wf.steps) {
+    const step = { ...step0, role: step0.role === '$assignee' ? (project.assignee || 'builder') : step0.role };
+    const role = byId[step.role];
+    const bossName = byId[role?.reportsTo]?.name || '老闆';
+    const seed = `${run.id}:${step.id}`;
+    const rec = { id: step.id, role: step.role, action: step.action, status: 'working', startedAt: new Date().toISOString(),
+      mood: mood('working', seed, null, config) };
     run.steps.push(rec);
+    saveRun(run);
+    const susp = suspension(step.role, config);
+    if (susp) {
+      const msg = `${role.name}回家反省中（${susp.since} 起，到 ${susp.until} 才能回來上班）：${susp.reason}`;
+      Object.assign(rec, { status: 'error', message: msg, mood: { kind: 'suspended', text: fill(pick(config.moods.error.suspended, seed), { boss: bossName }) } });
+      return finish('error', msg);
+    }
     const limit = checkDailyLimit(step.role, config);
     if (limit) { Object.assign(rec, { status: 'error', message: limit }); return finish('error', limit); }
     const slot = acquireSlot(step.role, projectId, run.id, config);
-    if (!slot.ok) { Object.assign(rec, { status: 'waiting', message: slot.reason }); return finish('waiting', slot.reason); }
-    saveRun(run);
+    if (!slot.ok) {
+      Object.assign(rec, { status: 'waiting', message: slot.reason, mood: mood('waiting', seed, 'queue', config) });
+      return finish('waiting', slot.reason);
+    }
     try {
-      const fn = ACTIONS[step.action];
-      if (!fn) throw new Error(`未知的動作：${step.action}`);
-      if (step.needs && !ctx.inv) throw new Error(`步驟 ${step.id} 需要先完成盤點`);
-      const role = roles.find((r) => r.id === step.role);
-      const r = fn(ctx, step);
-      const res = typeof r === 'string' ? { status: 'done', message: r, stance: 'agree', reasons: [] } : r;
-      res.by = 'tool';
-      // --agents：工具量完之後，由這個角色自己的獨立工作階段下判斷（不是主管替它決定）
-      if (ctx.opts.agents && role.engine !== 'human' && config.engines[role.engine]?.command && step.action !== 'secretary.record') {
-        ctx.lastResult = res;
-        const v = askAgent(role, buildBrief(role, project, step, ctx), config);
-        if (v) {
-          res.by = 'agent';
-          res.stance = role.id === 'gatekeeper' || v.stance !== 'veto' ? v.stance : 'dissent'; // 只有守門員能否決
-          res.reasons = v.reasons || [];
-          if (v.summary) res.message = `${res.message}｜${role.name}：${v.summary}`;
-          if (v.status === 'error') res.status = 'error';
-          if (res.stance === 'veto') { res.status = 'waiting'; res.stop = true; }
-          if (v.memoryNote) appendRoleMemory(role, `${today(config.timezone)} 心得：${v.memoryNote}`);
+      let res;
+      try { res = executeStep(ctx, step, role); } catch (err) { res = { status: 'error', message: err.message, stance: 'dissent', reasons: [err.message], by: 'tool', thrown: true }; }
+      addUsage(step.role, 0, config);
+      // 紀律：第一次錯誤挨罵＋重做；再錯就回家反省
+      if (res.status === 'error') {
+        let d = recordError(step.role, res.message, config);
+        rec.discipline = [{ consequence: d.consequence, message: res.message }];
+        if (d.consequence === 'scolded' && config.discipline?.retryOnFirstError && !res.thrown) {
+          logEntry(role, { did: `出錯：${res.message}`, mood: { text: fill(pick(config.moods.error.scolded, seed), { boss: bossName }) }, next: '重做一次' }, config);
+          rec.redo = true;
+          const again = executeStep(ctx, step, role);
+          addUsage(step.role, 0, config);
+          if (again.status === 'error') {
+            d = recordError(step.role, again.message, config);
+            rec.discipline.push({ consequence: d.consequence, message: again.message });
+          }
+          res = again;
+        }
+        if (d.consequence === 'suspended') {
+          logDecision({ id: 'company', name: bossName }, {
+            title: `${role.name}回家反省`, context: `專案「${project.name}」的${wf.name}，${role.name}今天第 ${d.count} 次出錯`,
+            problem: '要不要讓這位員工繼續上工', options: ['繼續派工', '回家反省到明天'], decision: '回家反省到明天，期間不派工',
+            reasons: [res.message], expected: '明天回來後先重跑同一個流程', confidence: '高',
+          }, config, { company: true });
         }
       }
+      // 上級審稿（只有 --agents）
+      const rv = reviewLoop(ctx, step, role, res, roles);
+      res = rv.res;
+      if (rv.revisions) rec.revisions = rv.revisions;
+      if (rv.verdict) rec.review = { by: rv.boss.id, stance: rv.verdict.stance, summary: rv.verdict.summary, gaveUp: !!rv.gaveUp };
+      // 小狀態
+      const last = rec.discipline?.at(-1)?.consequence;
+      if (res.status === 'error') rec.mood = { kind: last || 'daily', text: fill(pick(config.moods.error[last] || config.moods.error.daily, seed), { boss: bossName }) };
+      else if (res.status === 'waiting') rec.mood = mood('waiting', seed, res.stance === 'veto' ? 'approval' : null, config);
+      else if (rv.revisions) rec.mood = { kind: 'rejected', text: fill(pick(config.moods.done.rejected, seed), { boss: bossName, n: rv.revisions }) };
+      else rec.mood = { kind: rv.verdict ? 'approved' : 'daily', text: fill(pick(config.moods.done[rv.verdict ? 'approved' : 'daily'], seed), { boss: bossName }) };
+      if (rec.mood?.text) rec.mood.text = fill(rec.mood.text, { boss: bossName, n: rv.revisions || 1 });
+
       const opinion = { role: step.role, name: role.name, step: step.id, stance: res.stance, reasons: res.reasons || [], by: res.by };
       ctx.opinions.push(opinion);
-      Object.assign(rec, { status: res.status, message: res.message, stance: res.stance, reasons: res.reasons || [], by: res.by, endedAt: new Date().toISOString() });
-      appendRoleMemory(role, `${today(config.timezone)} ${project.name}／${wf.name}：${({ agree: '同意', dissent: '異議', veto: '否決' })[res.stance] || res.stance}，${res.message}`);
-      addUsage(step.role, 0, config);
+      if (res.output) ctx.outputs.push({ role: step.role, name: role.name, step: step.id, output: res.output });
+      Object.assign(rec, { status: res.status, message: res.message, stance: res.stance, reasons: res.reasons || [], by: res.by, model: res.model, proposal: res.proposal, endedAt: new Date().toISOString() });
+      // 日記：每一步都記；有判斷的記決策
+      logEntry(role, { did: `${project.name}／${wf.name}：${res.message}`, mood: rec.mood,
+        next: res.status === 'done' ? `交給${bossName}` : res.status === 'waiting' ? '等待' : '明天再試' }, config);
+      if (res.stance !== 'agree' || res.by === 'agent' || step.role === 'gatekeeper') {
+        logDecision(role, {
+          title: `${project.name}・${step.action}：${STANCE[res.stance] || res.stance}`,
+          context: `${wf.name}第 ${run.steps.length} 步${ctx.lastResult ? `；工具量測：${ctx.lastResult.message}` : ''}`,
+          problem: '這一步的結果可以往下走嗎', options: ['同意', '異議', ...(step.role === 'gatekeeper' ? ['否決'] : [])],
+          decision: STANCE[res.stance] || res.stance, reasons: res.reasons, expected: res.message,
+          state: rec.mood?.text, confidence: res.by === 'agent' ? '由本人判斷' : '依工具規則',
+        }, config);
+      }
+      if (res.stance === 'veto') {
+        logDecision({ id: 'company', name: role.name }, {
+          title: `否決：${project.name} 的 ${step.params?.action || step.action}`, context: `${wf.name}`, problem: '紅線動作可以執行嗎',
+          options: ['放行', '否決'], decision: '否決，流程停在等待', reasons: res.reasons, expected: '老闆在 memory/approvals.md 留下同意後重跑', confidence: '高',
+        }, config, { company: true });
+      }
+      appendRoleMemory(role, `${today(config.timezone)} ${project.name}／${wf.name}：${STANCE[res.stance] || res.stance}，${res.message}`);
       if (res.stop) return finish(res.status, res.message);
       if (res.status === 'error' && !step.continueOnError) return finish('error', res.message);
-    } catch (err) {
-      Object.assign(rec, { status: 'error', message: err.message, endedAt: new Date().toISOString() });
-      addUsage(step.role, 0, config);
-      return finish('error', err.message);
     } finally {
       slot.release();
     }

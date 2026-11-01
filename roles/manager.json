@@ -29,5 +29,6 @@
     "isolation": "own-session",
     "canDissent": true,
     "blindTo": []
-  }
+  },
+  "complexity": "complex"
 }

@@ -31,5 +31,6 @@
       "inventory",
       "verifier"
     ]
-  }
+  },
+  "complexity": "routine"
 }

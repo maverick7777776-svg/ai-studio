@@ -31,5 +31,6 @@
     "blindTo": [
       "inventory"
     ]
-  }
+  },
+  "complexity": "complex"
 }

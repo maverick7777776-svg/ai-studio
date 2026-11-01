@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 import { p, readJSON, writeText, loadConfig, loadRoles, loadRegistry } from './core.mjs';
 import { roleStatuses, loadRuns, usageToday, activeLocks } from './runner.mjs';
+import { listProposals, loadContests, loadRewards, loadDiscipline, suspension, companyJournalPath, bonusRuns } from './life.mjs';
 
 export function projectStatus(id, runs, inv) {
   const last = runs.find((r) => r.projectId === id);
@@ -22,7 +23,8 @@ export function collectDashboardData() {
   for (const e of reg.projects) {
     const inv = readJSON(p('projects', e.id, 'inventory.json'), null);
     const proj = readJSON(p(e.config), {});
-    projects.push({ id: e.id, name: e.name, tags: e.tags || [], github: proj.repo?.github, links: proj.links || {},
+    const wl = readJSON(p('projects', e.id, 'worklog.json'), null);
+    projects.push({ id: e.id, name: e.name, kind: proj.kind || 'project', brief: proj.brief || '', assignee: proj.assignee || null, worklog: wl, tags: e.tags || [], github: proj.repo?.github, links: proj.links || {},
       status: projectStatus(e.id, runs, inv), summary: inv?.summary || null, generatedAt: inv?.generatedAt || null,
       findings: inv?.findings?.length || 0 });
     if (inv) {
@@ -30,10 +32,26 @@ export function collectDashboardData() {
         commits: inv.commits || [], opinions: inv.opinions || [], branchVia: inv.branchInfo?.via, redLines: proj.redLines || [] };
     }
   }
+  for (const r of roles) {
+    const sus = suspension(r.id, config);
+    if (sus) states[r.id] = { ...states[r.id], status: 'error', message: `回家反省中，${sus.until} 回來上班：${sus.reason}`, mood: { kind: 'suspended', text: '在家反省，桌上只剩一盆多肉' } };
+  }
+  const cj = companyJournalPath(config.timezone);
+  const rewards = loadRewards();
   return {
     generatedAt: new Date().toISOString(),
-    config: { name: config.name, statuses: config.statuses, limits: config.limits, engines: config.engines },
-    roles: roles.map((r) => ({ id: r.id, name: r.name, level: r.level, reportsTo: r.reportsTo, engine: r.engine, persona: r.persona, duties: r.duties, state: states[r.id] })),
+    office: {
+      proposals: listProposals().slice(-30).map(({ text, ...x }) => x),
+      contest: loadContests().contests.at(-1) || null,
+      contestEveryDays: config.creative?.everyDays ?? 7,
+      points: rewards.points,
+      bonus: Object.fromEntries(roles.map((r) => [r.id, bonusRuns(r.id, config)]).filter(([, v]) => v)),
+      suspended: loadDiscipline().suspended,
+      companyJournal: fs.existsSync(cj) ? fs.readFileSync(cj, 'utf8').split('\n').filter((l) => l.startsWith('### ') || l.startsWith('- 決定：')).slice(-16) : [],
+      models: config.models,
+    },
+    config: { name: config.name, statuses: config.statuses, itemKinds: config.itemKinds, limits: config.limits, engines: config.engines },
+    roles: roles.map((r) => ({ id: r.id, name: r.name, complexity: r.complexity, level: r.level, reportsTo: r.reportsTo, engine: r.engine, persona: r.persona, duties: r.duties, state: states[r.id] })),
     projects, inventories,
     usage: usageToday(config),
     locks: activeLocks(config).map(({ file, ...l }) => l),

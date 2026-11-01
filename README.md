@@ -16,7 +16,7 @@
 | `projects/<id>/project.json` | 專案設定：GitHub 位置、紅線、盤點規則、測試指令 |
 | `projects/<id>/INVENTORY.md` | 盤點結果（自動產生） |
 | `workflows/` | 流程：哪個角色依序做什麼 |
-| `memory/` | 長期記憶、老闆同意紀錄、用量與執行帳本 |
+| `memory/` | 長期記憶、老闆同意紀錄、用量與執行帳本、角色日記（`journals/`）、提案（`proposals/`） |
 | `dashboard/` | 狀態看板 |
 | `references/` | 參考資料重點與借鏡 |
 | `tools/` | 執行器（Node 18+，零依賴） |
@@ -38,6 +38,16 @@ node tools/studio.mjs status                 # 角色狀態與今日用量
 node tools/studio.mjs register my-app --name 我的專案 --github owner/repo
 node tools/studio.mjs run release wanxiang-stock-world   # 守門員：沒有同意就停在「等待」
 npm run serve                                # http://127.0.0.1:4321/
+
+# 接任何項目（不需要 repo）
+node tools/studio.mjs take slogan --name 想一句標語 --kind creative --brief "幫工作室想一句標語" --assignee builder
+node tools/studio.mjs run task slogan --agents
+
+# 公司生活
+node tools/studio.mjs propose --role tester --title 測試先跑快的 --idea "先跑單元再跑 e2e"
+node tools/studio.mjs contest --agents       # 創意大賽：每個角色自己投票、發獎
+node tools/studio.mjs journal verifier       # 看核驗員的日記；journal company 看公司決策日誌
+node tools/studio.mjs reviews                # 到期要回顧的決策
 ```
 
 ## 怎麼加角色

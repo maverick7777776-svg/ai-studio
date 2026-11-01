@@ -1,0 +1,144 @@
+{
+  "contests": [
+    {
+      "at": "2026-11-01T17:43:03.057Z",
+      "entries": 6,
+      "ballots": {
+        "builder": [
+          "memory/proposals/2026-11-02-verifier-盤點多一類-已上線-待核驗.md",
+          "memory/proposals/2026-11-02-verifier-盤點文件把角色結論和原始資料分開放.md",
+          "memory/proposals/2026-11-02-reviewer-inventory-自動標記可能碰紅線的提交.md"
+        ],
+        "gatekeeper": [
+          "memory/proposals/2026-11-02-verifier-盤點多一類-已上線-待核驗.md",
+          "memory/proposals/2026-11-02-reviewer-inventory-自動標記可能碰紅線的提交.md",
+          "memory/proposals/2026-11-02-verifier-盤點文件把角色結論和原始資料分開放.md"
+        ],
+        "inventory": [
+          "memory/proposals/2026-11-02-verifier-盤點多一類-已上線-待核驗.md",
+          "memory/proposals/2026-11-02-verifier-盤點文件把角色結論和原始資料分開放.md",
+          "memory/proposals/2026-11-02-reviewer-inventory-自動標記可能碰紅線的提交.md"
+        ],
+        "manager": [
+          "memory/proposals/2026-11-02-verifier-盤點多一類-已上線-待核驗.md",
+          "memory/proposals/2026-11-02-verifier-盤點文件把角色結論和原始資料分開放.md",
+          "memory/proposals/2026-11-02-reviewer-審查員簡報缺少成果時自動擋下.md"
+        ],
+        "reviewer": [
+          "memory/proposals/2026-11-02-verifier-盤點多一類-已上線-待核驗.md",
+          "memory/proposals/2026-11-02-verifier-盤點文件把角色結論和原始資料分開放.md",
+          "memory/proposals/2026-11-02-manager-盤點時自動標出提交標題裡的-待-quan-字樣.md"
+        ],
+        "secretary": [
+          "memory/proposals/2026-11-02-verifier-盤點多一類-已上線-待核驗.md",
+          "memory/proposals/2026-11-02-verifier-盤點文件把角色結論和原始資料分開放.md",
+          "memory/proposals/2026-11-02-reviewer-inventory-自動標記可能碰紅線的提交.md"
+        ],
+        "tester": [
+          "memory/proposals/2026-11-02-verifier-盤點文件把角色結論和原始資料分開放.md",
+          "memory/proposals/2026-11-02-verifier-盤點多一類-已上線-待核驗.md",
+          "memory/proposals/2026-11-02-reviewer-審查員簡報缺少成果時自動擋下.md"
+        ],
+        "verifier": [
+          "memory/proposals/2026-11-02-reviewer-inventory-自動標記可能碰紅線的提交.md",
+          "memory/proposals/2026-11-02-manager-盤點時自動對照提交和子系統.md",
+          "memory/proposals/2026-11-02-manager-盤點時自動標出提交標題裡的-待-quan-字樣.md"
+        ]
+      },
+      "ranked": [
+        {
+          "title": "盤點多一類『已上線、待核驗』",
+          "author": "verifier",
+          "authorName": "核驗員",
+          "date": "2026-11-02",
+          "status": "open",
+          "file": "memory/proposals/2026-11-02-verifier-盤點多一類-已上線-待核驗.md",
+          "score": 20
+        },
+        {
+          "title": "盤點文件把角色結論和原始資料分開放",
+          "author": "verifier",
+          "authorName": "核驗員",
+          "date": "2026-11-02",
+          "status": "open",
+          "file": "memory/proposals/2026-11-02-verifier-盤點文件把角色結論和原始資料分開放.md",
+          "score": 14
+        },
+        {
+          "title": "INVENTORY 自動標記可能碰紅線的提交",
+          "author": "reviewer",
+          "authorName": "審查員",
+          "date": "2026-11-02",
+          "status": "open",
+          "file": "memory/proposals/2026-11-02-reviewer-inventory-自動標記可能碰紅線的提交.md",
+          "score": 8
+        },
+        {
+          "title": "盤點時自動對照提交和子系統",
+          "author": "manager",
+          "authorName": "主管",
+          "date": "2026-11-02",
+          "status": "open",
+          "file": "memory/proposals/2026-11-02-manager-盤點時自動對照提交和子系統.md",
+          "score": 2
+        },
+        {
+          "title": "盤點時自動標出提交標題裡的『待 Quan』字樣",
+          "author": "manager",
+          "authorName": "主管",
+          "date": "2026-11-02",
+          "status": "open",
+          "file": "memory/proposals/2026-11-02-manager-盤點時自動標出提交標題裡的-待-quan-字樣.md",
+          "score": 2
+        },
+        {
+          "title": "審查員簡報缺少成果時自動擋下",
+          "author": "reviewer",
+          "authorName": "審查員",
+          "date": "2026-11-02",
+          "status": "open",
+          "file": "memory/proposals/2026-11-02-reviewer-審查員簡報缺少成果時自動擋下.md",
+          "score": 2
+        }
+      ],
+      "winners": [
+        {
+          "rank": 1,
+          "file": "memory/proposals/2026-11-02-verifier-盤點多一類-已上線-待核驗.md",
+          "author": "verifier",
+          "title": "盤點多一類『已上線、待核驗』",
+          "score": 20,
+          "prize": {
+            "points": 30,
+            "bonusRuns": 5,
+            "days": 7
+          }
+        },
+        {
+          "rank": 2,
+          "file": "memory/proposals/2026-11-02-verifier-盤點文件把角色結論和原始資料分開放.md",
+          "author": "verifier",
+          "title": "盤點文件把角色結論和原始資料分開放",
+          "score": 14,
+          "prize": {
+            "points": 20,
+            "bonusRuns": 3,
+            "days": 7
+          }
+        },
+        {
+          "rank": 3,
+          "file": "memory/proposals/2026-11-02-reviewer-inventory-自動標記可能碰紅線的提交.md",
+          "author": "reviewer",
+          "title": "INVENTORY 自動標記可能碰紅線的提交",
+          "score": 8,
+          "prize": {
+            "points": 10,
+            "bonusRuns": 1,
+            "days": 7
+          }
+        }
+      ]
+    }
+  ]
+}

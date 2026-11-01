@@ -214,3 +214,121 @@ test('--agents：每個角色開自己的工作階段判斷，可以和工具結
   assert.match(fs.readFileSync(path.join(STUDIO, 'memory', 'roles', 'verifier.md'), 'utf8'), /verifier 的心得/);
   assert.doesNotMatch(fs.readFileSync(path.join(STUDIO, 'memory', 'roles', 'inventory.md'), 'utf8'), /verifier 的心得/, '心得只進自己的記憶');
 });
+
+// ---------- 第二輪：公司生活 ----------
+const life = await import('../tools/lib/life.mjs');
+const resetLife = () => { clearLedger(); fs.rmSync(path.join(STUDIO, 'memory', 'journals'), { recursive: true, force: true }); fs.rmSync(path.join(STUDIO, 'memory', 'proposals'), { recursive: true, force: true }); };
+const month = () => core.today('Asia/Taipei').slice(0, 7);
+const journal = (who) => fs.readFileSync(path.join(STUDIO, 'memory', 'journals', who, `${month()}.md`), 'utf8');
+
+test('小狀態：每一步都有「現在在幹嘛」，完成時交給自己的上級', () => {
+  resetLife();
+  const run = runner.runWorkflow('inventory', 'demo-project', { offline: true });
+  for (const s of run.steps) assert.ok(s.mood?.text, `${s.role} 沒有小狀態`);
+  const done = run.steps.find((s) => s.role === 'inventory');
+  const cfg = core.loadConfig();
+  const pool = [...cfg.moods.done.daily].map((t) => t.replace('{boss}', '主管'));
+  assert.ok(pool.includes(done.mood.text), done.mood.text);
+});
+
+test('日記：每個角色一本（時間戳＋決策），公司另有一本決策日誌', () => {
+  resetLife();
+  runner.runWorkflow('inventory', 'demo-project', { offline: true });
+  const inv = journal('inventory');
+  assert.match(inv, /^# 盤點員的工作日記/);
+  assert.match(inv, /\n- \d{2}:\d{2}｜示範／專案盤點：盤點 3 項/);
+  const ver = journal('verifier');
+  for (const field of ['情境：', '問題：', '考慮過的選項：', '決定：**異議**', '理由：', '預期結果：', '當下狀態：', '回顧日：']) assert.ok(ver.includes(field), `缺 ${field}`);
+  assert.ok(!inv.includes('核驗員'), '日記各寫各的');
+  runner.runWorkflow('release', 'demo-project', { offline: true });
+  assert.match(journal('company'), /決策：否決：示範 的 push-main/);
+  assert.deepEqual(life.dueReviews(core.loadConfig(), new Date()), [], '剛寫的決策還不到回顧日');
+  assert.ok(life.dueReviews(core.loadConfig(), new Date(Date.now() + 8 * 86400000)).length > 0);
+});
+
+test('紀律：第一次出錯挨罵並重做；再錯就回家反省，明天前不能派工', () => {
+  resetLife();
+  const f = path.join(STUDIO, 'projects', 'demo-project', 'project.json');
+  const backup = fs.readFileSync(f, 'utf8');
+  const pj = JSON.parse(backup);
+  pj.tests = [{ name: '會失敗', command: 'node -e "process.exit(3)"' }];
+  fs.writeFileSync(f, JSON.stringify(pj));
+  const run = runner.runWorkflow('inventory', 'demo-project', { offline: true, withTests: true });
+  fs.writeFileSync(f, backup);
+  const t = run.steps.find((s) => s.role === 'tester');
+  assert.equal(t.redo, true, '第一次錯誤要重做');
+  assert.deepEqual(t.discipline.map((d) => d.consequence), ['scolded', 'suspended']);
+  assert.equal(t.mood.kind, 'suspended');
+  assert.match(journal('company'), /測試員回家反省/);
+  const next = runner.runWorkflow('inventory', 'demo-project', { offline: true, withTests: true });
+  assert.equal(next.status, 'error');
+  assert.match(next.message, /測試員回家反省中/);
+  assert.ok(life.suspension('tester'));
+});
+
+test('接任何項目：不需要 repo；沒有 --agents 時停在等待', () => {
+  resetLife();
+  execFileSync(process.execPath, [path.join(STUDIO, 'tools', 'studio.mjs'), 'take', 'slogan', '--name', '想一句標語', '--brief', '幫工作室想一句標語', '--kind', 'creative', '--assignee', 'artist'], { env: { ...process.env, STUDIO_ROOT: STUDIO }, encoding: 'utf8' });
+  assert.deepEqual(core.validateAll().errors.filter((e) => e.includes('slogan')), []);
+  const run = runner.runWorkflow('task', 'slogan', {});
+  assert.equal(run.status, 'waiting');
+  assert.match(run.message, /--agents/);
+});
+
+test('--agents 任務：依難度選模型、上級退回修改、成果寫進工作紀錄、私下想法變提案', () => {
+  resetLife();
+  const agent = path.join(TMP, 'office-agent.mjs');
+  fs.writeFileSync(agent, `
+    const model = process.argv[process.argv.indexOf('--model') + 1];
+    let t='';process.stdin.on('data',d=>t+=d).on('end',()=>{
+      const who=(t.match(/「(.+?)」（(\\w+)）/)||[])[2];
+      let v;
+      if (/交來的成果（第 1 版）/.test(t)) v={stance:'dissent',summary:'太普通了',reasons:['再有趣一點']};
+      else if (/交來的成果（第 \\d 版）/.test(t)) v={stance:'agree',summary:'可以'};
+      else if (who==='artist') v={status:'done',stance:'agree',summary:'交稿 by '+model,output:/退回第 1 次/.test(t)?'標語 v2：連接萬物，各司其職':'標語 v1',
+        idea:{title:'午睡時段',idea:'每天下午排 15 分鐘補眠',benefit:'下午錯誤變少'}};
+      else v={status:'done',stance:'agree',summary:who+' 用 '+model};
+      console.log('\\\`\\\`\\\`json\\n'+JSON.stringify(v)+'\\n\\\`\\\`\\\`');
+    });`);
+  const f = path.join(STUDIO, 'studio.config.json');
+  const orig = fs.readFileSync(f, 'utf8');
+  const c = JSON.parse(orig);
+  c.engines['claude-code'].command = `node ${agent} --model {model}`;
+  c.engines.codex.command = `node ${agent} --model {model}`;
+  fs.writeFileSync(f, JSON.stringify(c));
+  const run = runner.runWorkflow('task', 'slogan', { agents: true });
+  fs.writeFileSync(f, orig);
+  assert.equal(run.status, 'done', run.message);
+  const step = (id) => run.steps.find((s) => s.id === id);
+  assert.match(step('plan').message, /manager 用 claude-opus-5-5/, '主管規劃用 Opus');
+  assert.equal(step('work').role, 'artist');
+  assert.equal(step('work').revisions, 1, '被上級退回一次');
+  assert.equal(step('work').mood.kind, 'rejected');
+  assert.match(step('work').mood.text, /主管/);
+  assert.match(fs.readFileSync(path.join(STUDIO, 'projects', 'slogan', 'WORKLOG.md'), 'utf8'), /標語 v2/);
+  assert.ok(step('work').proposal, '私下的想法變成提案');
+  assert.equal(life.listProposals('open').length, 1);
+  assert.equal(life.modelFor(core.loadRoles().find((r) => r.id === 'gatekeeper')).model, 'claude-haiku-5-5');
+  assert.equal(life.modelFor(core.loadRoles().find((r) => r.id === 'tester')).model, 'claude-sonnet-5-5');
+});
+
+test('創意大賽：不能投自己、前三名拿積分與額外用量（真的提高上限）', () => {
+  resetLife();
+  const roles = core.loadRoles();
+  const R = (id) => roles.find((r) => r.id === id);
+  const a = path.relative(STUDIO, life.submitProposal(R('tester'), { title: '測試先跑快的', idea: '先跑單元再跑 e2e' }));
+  const b = path.relative(STUDIO, life.submitProposal(R('artist'), { title: '辦公室養貓', idea: '看板加一隻貓' }));
+  const before = core.loadConfig().limits.dailyRunsPerRole.artist;
+  const res = life.runContest({ tester: [a, b], verifier: [b, a], reviewer: [b], artist: [b] }, roles);
+  assert.equal(res.held, true);
+  assert.deepEqual(res.ballots.tester, [b], '評審投自己的票不算');
+  assert.deepEqual(res.ballots.artist, [], '評審投自己的票不算');
+  assert.equal(res.winners[0].author, 'artist');
+  assert.equal(life.loadRewards().points.artist, 30);
+  assert.equal(life.bonusRuns('artist'), 5);
+  setLimits({ dailyRunsPerRole: { ...core.loadConfig().limits.dailyRunsPerRole, artist: 0 } });
+  assert.equal(runner.checkDailyLimit('artist', core.loadConfig()), null, '獎勵的額外用量讓上限變成 5');
+  setLimits({ dailyRunsPerRole: { ...core.loadConfig().limits.dailyRunsPerRole, artist: before } });
+  assert.match(journal('company'), /第 1 屆創意大賽結果/);
+  assert.equal(life.runContest({}, roles).held, false, '沒有新提案就不舉辦');
+});

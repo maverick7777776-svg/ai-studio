@@ -46,7 +46,7 @@
         "測試",
         "審查"
       ],
-      "command": "claude -p --output-format text",
+      "command": "claude -p --model {model} --output-format text",
       "timeoutSec": 900,
       "note": "每次派工都開一個新的 claude -p 程序＝獨立工作階段；簡報從 stdin 傳入"
     },
@@ -83,5 +83,125 @@
     "enabledByDefault": false,
     "howTo": "run 加上 --agents，每個角色會在自己的獨立工作階段判斷；不加時由工具規則判斷，結果一樣會記成該角色的意見",
     "onlyGatekeeperCanVeto": true
+  },
+  "statusNote": "大狀態固定四種（working／waiting／done／error），底下再細分小狀態（moods），小狀態只是「現在在幹嘛」，有些會真的影響派工（回家反省、被退回重改）。",
+  "moods": {
+    "working": {
+      "daily": [
+        "埋頭苦幹，鍵盤冒煙",
+        "戴著耳機進入心流",
+        "一邊摸魚一邊偷瞄主管座位",
+        "螢幕角落開著一集追番，聲音調到最小",
+        "打開試算表假裝很忙，其實在玩接龍",
+        "對著電腦小聲唸咒語：拜託這次要過",
+        "趴在桌上打盹三分鐘，口水差點滴到鍵盤",
+        "在白板上畫了一張只有自己看得懂的圖",
+        "邊工作邊轉筆，第 47 次掉到地上",
+        "偷偷在桌下打手遊，聽到腳步聲秒切回終端機"
+      ]
+    },
+    "waiting": {
+      "daily": [
+        "到茶水間補眠，椅子拼成一張床",
+        "吃鳳梨酥配烏龍茶",
+        "喝珍珠奶茶半糖少冰，等名額",
+        "啃飯糰盯著進度條",
+        "在頂樓餵貓",
+        "跟隔壁同事聊昨晚的動畫結局",
+        "泡了一碗泡麵，等三分鐘的人生",
+        "去便利商店買關東煮，順便集點"
+      ],
+      "queue": [
+        "在門口排隊等開工名額，手上拿著號碼牌",
+        "被告知名額滿了，先去沖杯咖啡"
+      ],
+      "approval": [
+        "拿著簽呈站在老闆辦公室門口罰站",
+        "把文件放進「待簽」盒，雙手合十祈禱"
+      ]
+    },
+    "done": {
+      "daily": [
+        "把成果雙手奉上交給{boss}",
+        "交件後伸了個懶腰，骨頭喀啦作響",
+        "交給{boss}，偷偷在旁邊觀察表情"
+      ],
+      "rejected": [
+        "被{boss}用紅筆畫滿圈圈退回，第 {n} 次修改",
+        "{boss}說「感覺不太對」，回座位改第 {n} 版",
+        "{boss}嘆了一口氣，把稿子推回來：第 {n} 次"
+      ],
+      "approved": [
+        "{boss}點頭蓋章，偷偷握拳歡呼",
+        "過關！{boss}說「嗯，可以」，這已經是最高評價"
+      ]
+    },
+    "error": {
+      "scolded": [
+        "被{boss}叫進會議室挨罵，出來時眼神死",
+        "被{boss}當眾念了五分鐘，耳朵發燙，默默重做"
+      ],
+      "suspended": [
+        "嚴重失誤，被{boss}請回家反省，明天不用來上班",
+        "收拾紙箱回家反省，背影有點落寞"
+      ],
+      "daily": [
+        "搞砸了，冷汗直流"
+      ]
+    }
+  },
+  "discipline": {
+    "errorsBeforeSuspension": 2,
+    "retryOnFirstError": true,
+    "note": "第一次錯誤：挨罵＋自動重做一次；當天第二次錯誤或嚴重錯誤：回家反省到明天，期間不能派工。"
+  },
+  "review": {
+    "maxRevisions": 2,
+    "note": "--agents 時，步驟標 review:true 的成果會交給上級（reportsTo）審，上級可以退回修改，最多改 maxRevisions 次。"
+  },
+  "creative": {
+    "everyDays": 7,
+    "prizes": [
+      {
+        "points": 30,
+        "bonusRuns": 5,
+        "days": 7
+      },
+      {
+        "points": 20,
+        "bonusRuns": 3,
+        "days": 7
+      },
+      {
+        "points": 10,
+        "bonusRuns": 1,
+        "days": 7
+      }
+    ],
+    "note": "任何角色（不限職位）都可以私下寫提案簡報；每 everyDays 天舉辦一次創意大賽，評審不能投自己，前三名獲得積分與額外的每日用量。"
+  },
+  "models": {
+    "complex": {
+      "id": "claude-opus-5-5",
+      "label": "Opus 5.5",
+      "use": "複雜或需要判斷的日常任務：審查、核驗、規劃、建置"
+    },
+    "routine": {
+      "id": "claude-sonnet-5-5",
+      "label": "Sonnet 5.5",
+      "use": "簡單、要效率的任務：盤點、測試、整理紀錄"
+    },
+    "quick": {
+      "id": "claude-haiku-5-5",
+      "label": "Haiku 5.5",
+      "use": "快問快答：守門檢查、投票、短回覆"
+    }
+  },
+  "itemKinds": {
+    "project": "有 repo 的專案（只連接，不搬檔案）",
+    "task": "一次性任務（不需要 repo）",
+    "research": "研究、調查",
+    "creative": "創作、企劃、文案",
+    "ops": "日常營運"
   }
 }
