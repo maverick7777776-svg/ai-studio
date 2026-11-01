@@ -62,5 +62,9 @@
     "arguesWith": [
       "boss"
     ]
-  }
+  },
+  "quirks": [
+    "chuuni",
+    "plant-whisperer"
+  ]
 }

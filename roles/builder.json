@@ -64,5 +64,9 @@
       "frontend",
       "growth"
     ]
-  }
+  },
+  "quirks": [
+    "overworked",
+    "caffeine-addict"
+  ]
 }

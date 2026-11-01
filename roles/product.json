@@ -63,5 +63,8 @@
       "manager",
       "proposal"
     ]
-  }
+  },
+  "quirks": [
+    "airhead-rookie"
+  ]
 }

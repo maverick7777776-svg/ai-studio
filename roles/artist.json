@@ -63,5 +63,8 @@
     "arguesWith": [
       "growth"
     ]
-  }
+  },
+  "quirks": [
+    "slacker-pro"
+  ]
 }

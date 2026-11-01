@@ -14,15 +14,33 @@ export function pick(list, seed) {
   return list[Math.abs(h) % list.length];
 }
 
+/** 平常隨機出現的小狀態種類；其他種類（queue、approval、rejected、approved、scolded、suspended）只在真的發生時才用。 */
+export const AMBIENT_KINDS = ['daily', 'slacking', 'dozing'];
+
+/** 小狀態清單的一筆：舊格式是字串，新格式是 { id, text, pose, trope?, effect? }。 */
+export function moodEntry(x, fallbackId) {
+  return typeof x === 'string' ? { id: fallbackId, text: x, pose: null } : { ...x };
+}
+
 /**
  * 小狀態：大狀態（工作中／等待／完成／錯誤）底下的「現在在幹嘛」。
- * kind 指定時用指定的（例如 rejected、suspended），否則依 seed 從日常清單挑。
+ * kind 指定時用指定的（例如 rejected、suspended），否則依 seed 從平常的種類（daily、slacking、dozing）一起挑。
+ * 回傳 { kind, id, text, pose, trope?, effect? }；text 裡的 {boss}、{n} 由呼叫端填。
  */
-export function mood(status, seed, kind, config = loadConfig()) {
+export function mood(status, seed, kind, config = loadConfig(), prefer = []) {
   const M = config.moods?.[status] || {};
-  const list = (kind && M[kind]) || M.daily || [];
-  const m = pick(list, seed);
-  return m ? { kind: kind || 'daily', text: m } : null;
+  const kinds = kind && M[kind] ? [kind] : AMBIENT_KINDS.filter((k) => M[k]);
+  const pool = kinds.flatMap((k) => (M[k] || []).map((x, i) => ({ kind: k, ...moodEntry(x, `${status}.${k}.${i}`) })));
+  // 性格調味：角色的職場動漫典型偏好某些小狀態，大約一半的機會從偏好的裡面挑
+  const fav = pool.filter((m) => prefer.includes(m.id));
+  if (fav.length && pick([true, false], `${seed}:quirk`)) return pick(fav, seed);
+  return pick(pool, seed) || null;
+}
+
+/** 角色的典型偏好的小狀態 id（roles/library/tropes.json 的 favorMoods） */
+export function favoredMoods(role, lib = readJSON(p('roles', 'library', 'tropes.json'), { tropes: [] })) {
+  const q = new Set(role?.quirks || []);
+  return lib.tropes.filter((t) => q.has(t.id)).flatMap((t) => t.favorMoods || []);
 }
 
 // ---------- 日記 ----------
@@ -270,4 +288,54 @@ export function runContest(votes, roles, config = loadConfig()) {
 export function modelFor(role, step = {}, config = loadConfig()) {
   const level = step.complexity || role.complexity || 'routine';
   return { level, model: config.models?.[level]?.id || null };
+}
+
+// ---------- 小狀態目錄（docs/STATES.md，由 studio verify 自動產生） ----------
+
+const KIND_LABEL = { daily: '日常', slacking: '摸魚', dozing: '打盹', queue: '等名額', approval: '等簽核', rejected: '被退回修改', approved: '過關', scolded: '挨罵、重做', suspended: '回家反省' };
+const KIND_WHEN = {
+  daily: '隨機（依 seed 穩定）', slacking: '隨機', dozing: '隨機',
+  queue: '同時開工名額滿了', approval: '被千渠閘印師否決、等 Quan 同意', rejected: '上級退回（--agents，最多 review.maxRevisions 次）',
+  approved: '上級審過', scolded: '當天第一次出錯，自動重做一次', suspended: '當天再出錯，回家反省到明天，期間不能派工',
+};
+
+export function statesDoc(config = loadConfig()) {
+  const L = ['# 角色狀態目錄', '',
+    '> 由 `node tools/studio.mjs verify` 從 `studio.config.json` 的 `moods` 自動產生，請改設定檔，不要手改這份。', '',
+    '大狀態固定四種，底下的小狀態描述「現在在幹嘛」，有些會真的影響工作（見「什麼時候出現」）。', '',
+    '## 資料格式（給看板與 3D 辦公室）', '',
+    '每個步驟紀錄（`memory/ledger/runs.json` 的 `steps[]`）與看板資料（`roles[].state`）都有：', '',
+    '```json',
+    '{ "status": "working", "mood": { "kind": "slacking", "id": "watch-show", "pose": "watch-show", "trope": "…", "effect": "…", "text": "螢幕角落開著一集追番，聲音調到最小" } }',
+    '```', '',
+    '- `status`：working／waiting／done／error，對應工作中／等待／完成／錯誤。',
+    '- `mood.kind`：小狀態種類（下表）。看板另外會補兩種：`idle`（還沒派工，pose `idle`）與回家反省中的 `suspended`（pose `absent`）。',
+    '- `mood.id`：在同一個大狀態內穩定、不重複，可以拿來對應動畫。',
+    '- `mood.pose`：姿勢代碼。3D 辦公室只要認得 pose，就不用解析中文。',
+    '- `mood.trope`：漫畫效果（例如靈魂出竅、背景火焰），可以沒有。',
+    '- `mood.effect`：只有真的影響工作的才有（例如回家反省會停止派工）。', ''];
+  const poses = new Map();
+  for (const [st, label] of Object.entries(config.statuses || {})) {
+    L.push(`## ${label}（${st}）`, '', '| 種類 | 什麼時候出現 | id | 小狀態 | pose | 漫畫效果 | 實際作用 |', '|---|---|---|---|---|---|---|');
+    for (const [kind, list] of Object.entries(config.moods?.[st] || {})) {
+      list.forEach((x, i) => {
+        const m = moodEntry(x, `${st}.${kind}.${i}`);
+        if (m.pose) poses.set(m.pose, [...(poses.get(m.pose) || []), `${st}.${m.id}`]);
+        L.push(`| ${KIND_LABEL[kind] || kind}（${kind}） | ${KIND_WHEN[kind] || ''} | \`${m.id}\` | ${m.text.replace(/\|/g, '｜')} | \`${m.pose || '—'}\` | ${m.trope || ''} | ${m.effect || ''} |`);
+      });
+    }
+    L.push('');
+  }
+  poses.set('idle', ['看板：還沒派工']);
+  poses.set('absent', ['看板：回家反省中，座位空著']);
+  L.push('## 姿勢代碼一覽', '', '| pose | 用在 |', '|---|---|',
+    ...[...poses.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([k, v]) => `| \`${k}\` | ${v.join('、')} |`), '');
+  return L.join('\n');
+}
+
+export function writeStatesDoc(config = loadConfig()) {
+  const file = p('docs', 'STATES.md');
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, statesDoc(config));
+  return file;
 }

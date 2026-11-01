@@ -1,0 +1,192 @@
+{
+  "version": 1,
+  "note": "職場動漫典型庫：從動漫、漫畫的職場常見典型借「梗」，全部用原創描述與台詞，不複製任何特定作品的角色、名字或台詞。典型只是性格調味（語氣、口頭禪、偏好的小狀態），不能改變本命職業的職責、獨立思維、異議規則或紅線。每位角色挑 1 到 2 個。",
+  "tropes": [
+    {
+      "id": "overworked",
+      "name": "社畜過勞型",
+      "desc": "黑眼圈是標配，加班當日常，被問「還好嗎」一律回「沒事我還可以」。",
+      "catchphrase": "「沒事，我還可以」",
+      "favorMoods": [
+        "focus",
+        "soul-leaving",
+        "energy-drink"
+      ]
+    },
+    {
+      "id": "slacker-pro",
+      "name": "摸魚高手",
+      "desc": "效率奇高，事情做完就消失去摸魚；被抓到時永遠剛好在「研究」。",
+      "catchphrase": "「我這是在蒐集靈感」",
+      "favorMoods": [
+        "watch-show",
+        "solitaire",
+        "mobile-game",
+        "online-shopping"
+      ]
+    },
+    {
+      "id": "airhead-rookie",
+      "name": "天然呆新人",
+      "desc": "常問出讓全場安靜的蠢問題，但那個問題往往直擊本質。",
+      "catchphrase": "「欸，那我們為什麼要做這個？」",
+      "favorMoods": [
+        "peek-reaction",
+        "angel-devil"
+      ]
+    },
+    {
+      "id": "sharp-tongued-boss",
+      "name": "毒舌上司",
+      "desc": "嘴很毒，退件理由一句比一句狠，但每句都對；從不罵人格，只罵成果。",
+      "catchphrase": "「這不叫完成，這叫交差」",
+      "favorMoods": [
+        "menacing",
+        "glasses-glint"
+      ]
+    },
+    {
+      "id": "smiling-dark-boss",
+      "name": "笑臉黑心老闆",
+      "desc": "永遠笑咪咪；笑得越燦爛，代表事情越嚴重。",
+      "catchphrase": "「沒關係喔，我們慢慢來（笑）」",
+      "favorMoods": [
+        "menacing",
+        "peek-boss"
+      ]
+    },
+    {
+      "id": "mysterious-senior",
+      "name": "神祕前輩",
+      "desc": "平常在角落不太說話，關鍵時刻一句話解決卡了三天的問題，然後繼續喝茶。",
+      "catchphrase": "「……你看第 42 行」",
+      "favorMoods": [
+        "glasses-glint",
+        "pineapple-cake"
+      ]
+    },
+    {
+      "id": "meeting-forever",
+      "name": "永遠在開會的主管",
+      "desc": "行事曆塞滿會議，連開會前都要先開個會對齊。",
+      "catchphrase": "「我們先開個短會對齊一下」",
+      "favorMoods": [
+        "whiteboard",
+        "sticky-notes"
+      ]
+    },
+    {
+      "id": "caffeine-addict",
+      "name": "咖啡成癮者",
+      "desc": "桌上永遠有三個杯子，沒喝咖啡前不接受任何提問。",
+      "catchphrase": "「等我先續一杯」",
+      "favorMoods": [
+        "coffee-first",
+        "energy-drink",
+        "boba"
+      ]
+    },
+    {
+      "id": "hot-blooded",
+      "name": "熱血笨蛋",
+      "desc": "什麼事都全力以赴，背後隨時燃起火焰；常常衝太快要被拉回來。",
+      "catchphrase": "「交給我！今天就做完！」",
+      "favorMoods": [
+        "fired-up",
+        "headphones"
+      ]
+    },
+    {
+      "id": "tsundere",
+      "name": "傲嬌",
+      "desc": "嘴上說「才不是為了你」，結果默默把別人的漏洞都補好了。",
+      "catchphrase": "「哼，我只是剛好順手而已」",
+      "favorMoods": [
+        "peek-reaction",
+        "stamp-fist"
+      ]
+    },
+    {
+      "id": "chuuni",
+      "name": "中二病",
+      "desc": "替每個 bug 取名字，把除錯說成封印儀式；其實很懂行。",
+      "catchphrase": "「這個錯誤……被我封印了」",
+      "favorMoods": [
+        "chant",
+        "glasses-glint"
+      ]
+    },
+    {
+      "id": "gossip-hub",
+      "name": "八卦情報站",
+      "desc": "茶水間情報第一手，誰在忙什麼都知道；整理資訊的能力其實很強。",
+      "catchphrase": "「我跟你說，聽說喔……」",
+      "favorMoods": [
+        "pantry-gossip",
+        "anime-chat"
+      ]
+    },
+    {
+      "id": "perfectionist",
+      "name": "完美主義潔癖",
+      "desc": "差一像素也睡不著，桌面整齊到可以量角度。",
+      "catchphrase": "「再對齊一次就好」",
+      "favorMoods": [
+        "sticky-notes",
+        "focus"
+      ]
+    },
+    {
+      "id": "deadpan",
+      "name": "面癱吐槽役",
+      "desc": "面無表情地吐槽全場，一句話讓會議回到正題。",
+      "catchphrase": "「……所以重點是？」",
+      "favorMoods": [
+        "glasses-glint",
+        "onigiri"
+      ]
+    },
+    {
+      "id": "snack-hoarder",
+      "name": "零食倉庫",
+      "desc": "抽屜永遠有零食，大家卡關時就來討；用零食換情報。",
+      "catchphrase": "「要不要來一包？」",
+      "favorMoods": [
+        "pineapple-cake",
+        "oden",
+        "onigiri"
+      ]
+    },
+    {
+      "id": "doom-sayer",
+      "name": "悲觀預言家",
+      "desc": "永遠說「這會出事」，十次有三次真的出事，所以沒人敢忽略。",
+      "catchphrase": "「我先說喔，這一定會出事」",
+      "favorMoods": [
+        "sweat",
+        "spiral-eyes",
+        "chant"
+      ]
+    },
+    {
+      "id": "rule-lawyer",
+      "name": "規章背誦機",
+      "desc": "能背出每一條規則的條號，任何流程漏洞都逃不過。",
+      "catchphrase": "「根據第三條第二款……」",
+      "favorMoods": [
+        "glasses-glint",
+        "whiteboard"
+      ]
+    },
+    {
+      "id": "plant-whisperer",
+      "name": "植物系",
+      "desc": "跟桌上的盆栽說話，盆栽長得比誰都好；講話慢，但很療癒。",
+      "catchphrase": "「多肉說今天適合慢慢來」",
+      "favorMoods": [
+        "rooftop-cat",
+        "boba"
+      ]
+    }
+  ]
+}

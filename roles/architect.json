@@ -59,5 +59,9 @@
     "arguesWith": [
       "manager"
     ]
-  }
+  },
+  "quirks": [
+    "mysterious-senior",
+    "deadpan"
+  ]
 }

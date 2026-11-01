@@ -64,5 +64,8 @@
       "verifier",
       "legal"
     ]
-  }
+  },
+  "quirks": [
+    "chuuni"
+  ]
 }

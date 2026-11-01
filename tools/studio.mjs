@@ -8,7 +8,7 @@ import { ROOT, p, readJSON, writeJSON, writeText, loadConfig, loadRoles, loadReg
 import { runWorkflow, roleStatuses, usageToday, activeLocks, gateCheck, buildBrief } from './lib/runner.mjs';
 import { loadProject } from './lib/core.mjs';
 import { buildDashboard, collectDashboardData } from './lib/dashboard.mjs';
-import { submitProposal, listProposals, runContest, contestDue, dueReviews, roleJournalPath, companyJournalPath } from './lib/life.mjs';
+import { submitProposal, listProposals, runContest, contestDue, dueReviews, roleJournalPath, companyJournalPath, writeStatesDoc } from './lib/life.mjs';
 import { askAgent } from './lib/runner.mjs';
 import { kpiFor, writeWeekly, standup, escalation, isoWeek, loadPolicy } from './lib/hr.mjs';
 import { arbiterFor } from './lib/core.mjs';
@@ -194,6 +194,7 @@ function cmdVerify() {
   const verifyFile = p('memory', 'ledger', 'verify.json');
   const result = { at: new Date().toISOString(), steps: [] };
   const okValidate = cmdValidate();
+  writeStatesDoc();
   result.steps.push({ name: '格式驗證', ok: okValidate });
   const testFiles = fs.readdirSync(p('tests')).filter((f) => f.endsWith('.test.mjs')).map((f) => path.join('tests', f));
   const t = spawnSync(process.execPath, ['--test', ...testFiles], { cwd: ROOT, encoding: 'utf8' });

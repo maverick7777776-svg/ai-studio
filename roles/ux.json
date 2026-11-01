@@ -63,5 +63,9 @@
       "product",
       "architect"
     ]
-  }
+  },
+  "quirks": [
+    "plant-whisperer",
+    "perfectionist"
+  ]
 }
