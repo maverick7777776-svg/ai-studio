@@ -1917,34 +1917,56 @@ function ambTick() {
   if (night && Math.random() < (f === 3 ? 0.15 : 0.04)) { const base = rand(3800, 4400); for (let i = 0; i < 3; i++) tone(t + i * 0.05, base, 0.035, { vol: 0.016, wet: 0.1 }); }   // 晚上的蟋蟀
 }
 
-/* ---------- 原創配樂（整棟） ---------- */
-const TRACK_OF = { 春: 'spring', 夏: 'summer', 秋: 'autumn', 冬: 'winter' };
+/* ---------- 整棟的背景音樂：依時段與季節換曲 ----------
+ * 曲目在 audio/source/，檔名是「時段-季節-曲名.mp3」（時段：morning／afternoon／evening／night；季節：spring／summer／autumn／winter／all），
+ * 清單由 tools/music/playlist.mjs 產生在 audio/playlist.js。來源與授權見 audio/source/SOURCES.md。
+ * 同一個時段會輪流播不同的曲子；換時段時淡出、換下一首；看單層或切到別的分頁時暫停，回來接著播。
+ */
+const SEASON_EN = { 春: 'spring', 夏: 'summer', 秋: 'autumn', 冬: 'winter' };
+const PLAYLIST = (window.OFFICE_PLAYLIST || []).map(x => { const f = x.f || x, [slot, season] = f.split('-'); return { f, slot, season, g: x.g || 0.6 }; });
 const players = {};
-const MUSIC_MAX = 0.85;
-function trackWanted() { return ENV.period === '晚上' || ENV.period === '凌晨' ? 'night' : TRACK_OF[ENV.season]; }
-function player(n) {
-  if (!players[n]) {
-    const a = new Audio(`audio/${n}.mp3`); a.preload = 'auto'; a.volume = 0; a.v = 0;
-    a.addEventListener('ended', () => { a.currentTime = 0; a.restUntil = performance.now() + 6000; });   // 一首播完，停幾秒再從頭
-    players[n] = a;
+const MUSIC_MAX = 1;
+let curSong = null, slotNow = '', played = [];
+function slotOf(h) { return h < 5 ? 'night' : h < 11 ? 'morning' : h < 17 ? 'afternoon' : h < 22 ? 'evening' : 'night'; }
+function nextSong(slot) {
+  const se = SEASON_EN[ENV.season];
+  let pool = PLAYLIST.filter(x => x.slot === slot && (x.season === 'all' || x.season === se));
+  if (!pool.length) pool = PLAYLIST.filter(x => x.slot === slot);
+  if (!pool.length) return null;
+  const fresh = pool.filter(x => !played.includes(x.f));
+  const pickFrom = fresh.length ? fresh : pool.filter(x => x.f !== curSong);
+  const s = pick(pickFrom.length ? pickFrom : pool).f;
+  played.push(s); if (played.length > pool.length) played = played.slice(-Math.max(1, pool.length - 1));
+  return s;
+}
+function player(f) {
+  if (!players[f]) {
+    const a = new Audio('audio/source/' + encodeURIComponent(f)); a.preload = 'auto'; a.volume = 0; a.v = 0; a.g = (PLAYLIST.find(x => x.f === f) || {}).g;
+    a.addEventListener('ended', () => { a.currentTime = 0; if (curSong === f) { a.done = true; } });
+    players[f] = a;
   }
-  return players[n];
+  return players[f];
 }
 function musicFrame(dt) {
-  if (!gestured) return;
-  const want = focus == null && !document.hidden ? trackWanted() : null;
-  if (want) player(want);
-  Object.entries(players).forEach(([n, a]) => {
-    const target = n === want ? MUSIC_MAX * VOL : 0;
-    a.v += T.MathUtils.clamp(target - a.v, -dt / 2.5, dt / 2.5);   // 2.5 秒淡入淡出
+  if (!gestured || !PLAYLIST.length) return;
+  const on = focus == null && !document.hidden;
+  const slot = slotOf(taipei().h);
+  if (!curSong || slot !== slotNow) { slotNow = slot; const n = nextSong(slot); if (n && n !== curSong) { curSong = n; player(n).currentTime = 0; } }
+  const cur = curSong && players[curSong];
+  if (cur && cur.done) { cur.done = false; const n = nextSong(slotNow); if (n) { curSong = n; const a = player(n); a.currentTime = 0; } }
+  // 快播完時先開始淡出，下一首接著淡入
+  if (cur && !cur.paused && cur.duration && cur.duration - cur.currentTime < 3) cur.done = true;
+  Object.entries(players).forEach(([f, a]) => {
+    const target = on && f === curSong ? MUSIC_MAX * VOL * (a.g || 0.6) : 0;
+    a.v += T.MathUtils.clamp(target - a.v, -dt / 3, dt / 3);   // 3 秒淡入淡出
     try { a.volume = T.MathUtils.clamp(a.v, 0, 1); } catch (e) { /* iOS 不能調音量 */ }
-    if (target > 0 && a.paused && !(a.restUntil > performance.now())) a.play().catch(() => {});
-    if (target === 0 && a.v <= 0.001 && !a.paused) a.pause();   // 不歸零，下次從這裡接著播
+    if (target > 0 && a.paused) a.play().catch(() => {});
+    if (target === 0 && a.v <= 0.001 && !a.paused) a.pause();   // 不歸零，回來接著播
   });
 }
 function setVolume(v) {
   VOL = T.MathUtils.clamp(v, 0, 1); if (master) master.gain.setTargetAtTime(VOL, AC.currentTime, 0.05);
-  Object.values(players).forEach(a => { if (a.v > 0) a.v = Math.min(a.v, MUSIC_MAX * VOL); });
+  Object.values(players).forEach(a => { if (a.v > 0) a.v = Math.min(a.v, MUSIC_MAX * VOL * (a.g || 0.6)); });
   try { localStorage.setItem('office3d.vol', String(VOL)); } catch (e) { /* 忽略 */ }
 }
 
