@@ -4,7 +4,7 @@
 - 版本：commit `60565064557ca77b12f62aa7877f365d111c129d`（2026-10-28）
 - 授權：Apache License 2.0（見同資料夾 LICENSE），免費可用、可改，改動需註明
 - 內容：
-  - `skills/`：50 個技能（由 agent-plugins 與 vertical-plugins 合併去重；各份內容相同）
+  - `skills/`：51 個技能（由 agent-plugins 與 vertical-plugins 合併去重；各份內容相同）
   - `agents/`：10 個官方金融 agent 的系統提示（未改動）
   - `commands/`：33 個斜線指令（/comps、/dcf、/earnings、/sector…）
 - 刻意**沒有**收進來的：

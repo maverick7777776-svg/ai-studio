@@ -1,80 +1,118 @@
-# 金融辦公室評估與編制提案（2026-11-02）
+# 金融辦公室・完整報告（2026-11-02）
 
-> 狀態：提案，尚未編入名冊。編制與人選由城舵公決定；本文件只說明用處、限制與建議。
-> 技能包已下載到 `vendor/financial-services/`（Anthropic 官方，Apache-2.0，免費），安裝見文末。
+> 金融辦公室是 **AI 虛擬工作室自己的獨立部門**，不屬於萬象股界；萬象股界只是它的客戶之一。
+> Quan 的核心要求：**給一支股票名稱，就整理成一份完整卷宗**；附件（Claude x 金融 agents）裡的功能，辦公室都要有。
+> 本報告是分析與使用說明；辦公室已建好，**但還沒有用真實資料跑過完整一輪**（原因見第七節）。
 
-## 一、附件內容
+## 一、先講結論
 
-Quan 貼的 Notion 頁〈Claude x 金融agents〉另存時頁面還在「載入中」，檔案裡只有作者（IG @lynexaai）的自媒體陪跑課程廣告、防假帳號提醒和兩張宣傳圖，**沒有金融 agents 的正文**。以下改以 Anthropic 官方來源為準：
+1. 已建立金融辦公室（3 個職位）、1 條流程、1 個指令：`node tools/studio.mjs stock <名稱或代號> --agents`。
+2. 官方金融套件 51 個技能、10 個 agent、33 個指令已下載到 `vendor/financial-services/`，辦公室各職位的技能清單已對應好。
+3. 附件四大工具＋其餘工具逐項對應在第三、四節，每項標明「直接可用」「要換資料源」或「不適用」。
+4. 台股資料全是免費公開來源；**付費資料庫（FactSet、S&P Capital IQ、PitchBook 等）一個都沒接**。
+5. 最大的卡點：雲端現在連不到證交所、櫃買、觀測站。要在雲端跑，需要 Quan 把網域加進允許清單；否則只能在 Quan 電腦上跑（見第七節）。
 
-- 2026-05 Anthropic 發布 10 個金融 agent 範本，可當 Claude Code／Cowork 外掛或 Managed Agents 使用。
-- 官方 repo：`anthropics/financial-services`（本次下載 commit `6056506`，2026-10-28）。
-- 官方聲明：不構成投資、法律、稅務或會計建議；只產出草稿給專業人員審核，不下單、不做投資推薦。
+## 二、附件的內容
 
-| 官方 agent | 做什麼 | 對 Quan 有沒有用 |
-|---|---|---|
-| Market Researcher | 產業／主題研究、競爭格局、同業比較 | **有**：萬象股界產業單元 |
-| Earnings Reviewer | 讀法說與財報、更新模型、寫筆記 | **有**：財報／法說重點卡 |
-| Model Builder | DCF、三表、同業比較模型（Excel） | **有**：估值教學與練習題 |
-| Month-End Closer | 應計、滾動、差異說明 | **有一點**：工作室自己的成本月結 |
-| Meeting Prep Agent | 客戶會議簡報包 | 少：需要 CRM |
-| Pitch Agent | 投行提案簡報 | 用不到 |
-| Valuation Reviewer、Statement Auditor、GL Reconciler | 基金行政與帳務核對 | 用不到 |
-| KYC Screener | 開戶審核、制裁名單 | 用不到，且涉個資 |
+Quan 貼的 Notion 頁〈Claude x 金融agents〉存檔時沒載入完，檔案內只有作者（@lynexaai）的自媒體課程廣告。後來 Quan 補貼的重點是：
 
-## 二、能幫 Quan 做什麼
+- **四大工具**：Equity Research（一站式股票研究工作台）、Earnings Reviewer（財報分析）、Financial Analysis（財務模型與估值計算）、Market Researcher（從產業找投資機會）。
+- **其餘十幾個工具**：後台會計、投資銀行、法規遵循（Compliance）、基金行政。
 
-1. **萬象股界內容產能**：產業概覽（sector-overview）、競爭分析、事件日曆（catalyst-calendar）、財報與法說重點（earnings-analysis）可直接變成網站的產業單元、公司卡與每日「市場小教室」，全部標日期和官方出處。
-2. **估值教學與練習場**：dcf-model、3-statement-model、comps-analysis 能產出可操作的 Excel 範例，做成「自己算一次」的練習題，答案由官方數字算出（沿用萬象股界現有規則）。
-3. **Quan 自己的研究筆記**：thesis-tracker 追蹤自己對某產業或公司的假設是否被新數據證實或推翻；morning-note 整理每日重點。只給 Quan 本人看。
-4. **工作室帳務**：秤銀師用 month-end-closer、variance-commentary 每月整理 token 與服務成本、找出超支原因。
-5. **品質**：audit-xls 檢查模型公式錯誤，ib-check-deck 檢查簡報數字前後一致。
+這與 Anthropic 官方 `anthropics/financial-services`（2026-05 發布）完全對得上，以下全部以該 repo 實際內容逐項核對（commit `6056506`，2026-10-28）。官方聲明：不構成投資、法律、稅務或會計建議；只產出草稿給專業人員審核，不下單、不做投資推薦。
 
-## 三、限制與風險
+## 三、四大工具逐項
 
-- **以美股為主**：範本預設 SEC 文件與美國付費資料庫（FactSet、S&P Capital IQ、PitchBook 等），這些連接器全部要付費，**已刻意不下載**。台股要改用免費公開資料：證交所與櫃買 OpenAPI、公開資訊觀測站、產業價值鏈平台，以及工作室已有的 `tw-stock-research`、`wanxiang-industry-data` 技能。
-- **雲端連不到台股資料**：目前雲端環境擋了 openapi.twse.com.tw、www.tpex.org.tw、mopsov.twse.com.tw、law.moj.gov.tw、api.finmindtrade.com。要在雲端跑，Quan 需在專案設定的網路允許清單加入這些網域；不加的話只能在 Quan 自己電腦上跑。
-- **數字可能出錯**：模型會算錯或抓錯期別，所有數字都要回官方來源核對，並保留查詢日期。
-- **不是投資建議**：辦公室產出只供研究與教育。
-
-## 四、法規邊界（台灣）
-
-已查證：
-
-- 《證券投資信託及顧問法》第 4 條：以獲取報酬為目的，對有價證券等提供分析意見或推介建議，屬證券投資顧問業務，須經主管機關許可。
-- 同法第 107 條第 1 款：未經許可經營證券投資顧問業務，處 5 年以下有期徒刑，併科新臺幣 100 萬元以上 5,000 萬元以下罰金。法院實務常見數月徒刑加 100 萬元罰金（例：新竹地院 2026 年判決）。
-
-工作室紅線（建議寫進制度）：
-
-1. 對外內容（萬象股界）不給個股買賣建議、目標價、「推薦名單」、帶單；idea-generation 的「名單」只能內部用，不得對外發布。
-2. 萬象股界只要開始收費（訂閱、付費會員、付費群組、課程搭配選股），上線前必須先請律師確認，屬於紅線、要 Quan 同意。
-3. 每篇對外稿件附「本內容僅供教育研究，不構成投資建議」並由契紋師審稿。
-
-**未查證、需律師確認**：免費網站但有廣告或贊助收入，是否會被認定為「以獲取報酬為目的」。目前沒有找到明確函釋，不要自行假設安全。
-
-## 五、建議編制
-
-不另開大辦公室，在「帳與情報部」下設**金融辦公室**，2 位新職 + 3 位現有成員兼任：
-
-| 職位 | 人選 | 主要技能 | 免費工具 | 要 Quan 的帳號嗎 |
+| 工具 | 官方內容 | 辦公室由誰負責 | 能產出什麼 | 台股可用度 |
 |---|---|---|---|---|
-| 辦公室主任／產業研究 | 遠望塔哨（兼） | sector-overview、competitive-analysis、catalyst-calendar、tw-stock-research | 證交所／櫃買 OpenAPI、觀測站、產業價值鏈平台 | 不用 |
-| 財報與法說分析師 | **新職** | earnings-analysis、earnings-preview、model-update、morning-note、thesis-tracker | 觀測站財報與法說影音、Python pandas | 不用；FinMind 免費帳號可選（需 email 註冊） |
-| 估值建模師 | **新職** | dcf-model、3-statement-model、comps-analysis、xlsx-author、audit-xls | openpyxl、LibreOffice | 不用 |
-| 金融法遵審稿 | 契紋師（兼） | 投顧法紅線檢查、免責聲明 | 全國法規資料庫 | 不用 |
-| 工作室帳務 | 秤銀師（兼） | month-end-closer、variance-commentary | xlsx | 不用 |
+| **Equity Research** | `equity-research` 外掛：9 個技能 `sector-overview`、`earnings-analysis`、`earnings-preview`、`model-update`、`morning-note`、`idea-generation`、`initiating-coverage`、`thesis-tracker`、`catalyst-calendar`；指令 /sector、/earnings、/earnings-preview、/model-update、/morning-note、/screen、/initiate、/thesis、/catalysts | 點星客（股票研究員） | 產業概覽、財報更新報告（8–12 頁）、財報前預覽與情境、每日早報、選股篩選、首次覆蓋報告、論點追蹤、催化劑日曆 | 🟡 流程與格式可直接用；資料要改走證交所／櫃買／觀測站 |
+| **Earnings Reviewer** | agent：讀法說逐字稿與財報 → 更新模型 → 寫筆記；用 `earnings-analysis`、`earnings-preview`、`model-update`、`morning-note`、`audit-xls`、`xlsx-author` | 點星客＋度量匠 | 每季一份財報重點卡、模型更新、與上季比較的差異 | 🟡 台股法說有簡報與影音，逐字稿通常沒有，改讀簡報與財報附註 |
+| **Financial Analysis** | `financial-analysis` 外掛：13 個技能（`comps-analysis`、`dcf-model`、`3-statement-model`、`lbo-model`、`competitive-analysis`、`audit-xls`、`clean-data-xls`、`deck-refresh`、`ib-check-deck`、`pptx-author`、`xlsx-author`、`ppt-template-creator`；`skill-creator` 因工作室已有同名而未收）；指令 /comps、/dcf、/3-statement-model、/lbo、/debug-model 等 | 度量匠（估值建模師） | DCF、三表模型、同業倍數、LBO 的 Excel；模型稽核（資產負債表平衡、現金對得上、公式錯誤） | ✅ 方法與 Excel 結構直接可用；輸入數字改用台股財報 |
+| **Market Researcher** | agent：產業／主題 → 產業概覽、競爭格局、同業比較、構想短名單；用 `sector-overview`、`competitive-analysis`、`comps-analysis`、`idea-generation`、`pptx-author` | 觀潮令派工，點星客執行；遠望塔哨（研究員）補產業情報 | 產業研究筆記＋簡報；「短名單」只能內部使用 | 🟡 產業鏈可用產業價值鏈平台（ic.tpex.org.tw）對照 |
 
-數浪人（資料分析）支援圖表與儀表板，不另編入。
+## 四、其餘工具逐項
 
-**需要 Quan 做的事只有兩件**（都免費）：
-1. 若要在雲端跑：專案設定 → 雲端環境 → 網路允許清單加入上面五個網域。
-2. 若要在自己電腦用：拉下這個分支後執行安裝指令。
+| 類別 | 官方內容 | 對應技能 | 在工作室的用途 | 可用度 |
+|---|---|---|---|---|
+| **後台會計** | Month-End Closer、GL Reconciler 兩個 agent | `accrual-schedule`、`roll-forward`、`variance-commentary`、`gl-recon`、`break-trace` | 秤銀師每月整理工作室成本（token、服務費）、差異說明 | 🟡 工作室帳很小，用得到 `variance-commentary` 與 `roll-forward`；`gl-recon` 需要真正的總帳，暫不適用 |
+| **投資銀行** | Pitch Agent、`investment-banking` 外掛 | `pitch-deck`、`cim-builder`、`teaser`、`buyer-list`、`process-letter`、`merger-model`、`datapack-builder`、`deal-tracker`、`strip-profile`、`ib-check-deck` | 工作室沒有併購業務；`merger-model`（增減益分析）和 `strip-profile`（一頁公司簡介）可借來做研究卷宗附圖 | ⛔ 多數不適用；少數可借 |
+| **法規遵循（Compliance）** | KYC Screener agent、`operations` 外掛 | `kyc-doc-parse`、`kyc-rules` | 官方用途是客戶開戶與反洗錢；工作室沒有客戶，**暫不啟用**。台灣的合規改由契紋師用《投顧法》紅線把關（第六節） | ⛔ 不適用（個資與制裁名單也要付費資料） |
+| **基金行政** | Valuation Reviewer、Statement Auditor agent、`fund-admin` 外掛 | `nav-tieout`、`gl-recon`、`roll-forward`、`accrual-schedule`、`variance-commentary`、`portfolio-monitoring`、`returns-analysis`、`ic-memo` | 工作室不管基金，不適用；`returns-analysis`（報酬敏感度表）可借來做估值敏感度 | ⛔ 多數不適用 |
+| **私募股權** | `private-equity` 外掛 10 技能 | `deal-screening`、`deal-sourcing`、`dd-checklist`、`dd-meeting-prep`、`unit-economics`、`value-creation-plan`、`ai-readiness` 等 | 未列入附件重點，也不在需求內 | ⛔ 不適用；`unit-economics`（訂閱制公司的留存、LTV/CAC）可用在分析軟體訂閱型上市櫃公司 |
+| **客戶服務** | Meeting Prep Agent | `client-report`、`client-review`、`investment-proposal` | 需要客戶與 CRM，**也會碰到投顧業務界線**，不啟用 | ⛔ 不啟用 |
+| **夥伴外掛** | LSEG、S&P Global | 11 個技能 | 全部要付費資料帳號 | ⛔ 付費，不收 |
 
-## 六、安裝
+> 官方 10 個 agent 的 `tools:` 只開 Read/Write/Edit 與付費 MCP 連接器，在工作室不直接當 agent 用；辦公室的 3 個職位只借它們的**技能**，資料改走免費來源。
+
+## 五、「給股票名就整理好」的卷宗
+
+指令：`node tools/studio.mjs stock 2330 --agents`（名稱或代號都可以）
+
+流程（`workflows/stock-brief.json`）：
+1. **觀潮令**確認股票與官方產業別、列出要查的資料與來源順序。
+2. **點星客**依固定 12 節整理卷宗，交觀潮令審，可被退回修改最多 2 次。
+3. **度量匠**做第 9 節估值區間（樂觀／基準／悲觀三情境＋假設表＋敏感度），**只給區間不給目標價**。
+4. **契紋師**依《投顧法》檢查有沒有買賣建議、目標價、推薦語氣，免責聲明是否齊全；不同意就留異議紀錄。
+5. **掌燈書記**整理成 `memory/finance-office/stocks/<代號>-<日期>.md`。
+
+卷宗 12 節（`skills/finance-office/stock-brief/SKILL.md`）：身分 → 一句話 → 產品與營收結構 → 產業鏈位置 → 最新月營收 → 近 30 天重大訊息 → 財報與法說重點 → 同業比較 → 估值區間 → 催化劑日曆 → 風險與反方觀點 → 出處與免責。每個數字附出處與查詢日期，查不到寫「未查到」。
+
+沒加 `--agents` 時只會停在「等待」，不會偷偷用假資料；已實測可正常建立項目並停在等待。
+
+## 六、限制與法規邊界
+
+**資料與準確度**
+- 模型會抓錯期別或算錯，數字一律要回官方來源核對；每份卷宗都保留出處與日期。
+- 官方範本以美股、SEC 文件為主；台股沒有 10-K／10-Q 與逐字稿，要換成觀測站的財報、年報、法說簡報。
+- 新聞只能寫「報導指出」，不能當成公司確認的事實。
+
+**台灣法規（已查證）**
+- 《證券投資信託及顧問法》第 4 條：以獲取報酬為目的，對有價證券等提供分析意見或推介建議，屬證券投資顧問業務，須經主管機關許可。
+- 同法第 107 條第 1 款：未經許可經營，處 5 年以下有期徒刑，併科新臺幣 100 萬元以上 5,000 萬元以下罰金；實務判決常見數月徒刑加 100 萬元罰金。以全國法規資料庫現行條文為準。
+- **未查證、需律師確認**：免費網站但有廣告或贊助收入，是否算「以獲取報酬為目的」，我沒找到明確函釋，不要自行假設安全。
+
+**辦公室紅線**
+1. 不給買賣建議、目標價、推薦名單；`idea-generation` 的短名單只能內部使用，不對外發布。
+2. 對外內容一律由契紋師審稿，結尾固定寫「本內容僅供教育與研究，不構成任何投資建議」。
+3. 萬象股界若要收費（訂閱、付費群組、課程搭配選股），上線前先請律師確認，並需 Quan 明確同意。
+
+## 七、網路與帳號：還缺什麼
+
+| 項目 | 狀態 | 要 Quan 做什麼 |
+|---|---|---|
+| 證交所 OpenAPI（openapi.twse.com.tw） | 雲端被擋 | 專案設定加入允許網域 |
+| 櫃買 OpenAPI（www.tpex.org.tw） | 雲端被擋 | 同上 |
+| 公開資訊觀測站（mopsov.twse.com.tw） | 雲端被擋 | 同上 |
+| 全國法規資料庫（law.moj.gov.tw） | 雲端被擋 | 同上（契紋師查條文用） |
+| FinMind（api.finmindtrade.com，免費版需註冊） | 雲端被擋、選用 | 可不加；要用才需要 Quan 免費註冊並提供 token |
+
+加法：[專案設定](#project-settings/environment) → 雲端環境 → 網路存取，加入以上網域。不加也可以：在 Quan 的電腦上 `bash tools/finance/install.sh` 後直接用，電腦連網不受這個限制。**全部免費，沒有任何付費項目。**
+
+## 八、編制
+
+| 職位 | 人選 | 引擎／難度 | 主要技能 | 免費工具 |
+|---|---|---|---|---|
+| 金融辦公室主任 | **觀潮令**（新，`fin-chief`） | Claude Code／complex | 收件分派、出稿前核對 | 證交所／櫃買 OpenAPI、觀測站 |
+| 股票研究員 | **點星客**（新，`fin-research`） | Claude Code／complex | tw-stock-research、earnings-analysis、sector-overview、comps-analysis、thesis-tracker、catalyst-calendar… | 同上＋產業價值鏈平台 |
+| 估值建模師 | **度量匠**（新，`fin-model`） | Claude Code／complex | dcf-model、3-statement-model、audit-xls、xlsx-author… | openpyxl、LibreOffice |
+| 法遵審稿 | 契紋師（現有，跨部門支援） | — | 投顧法紅線檢查 | 全國法規資料庫 |
+| 帳務 | 秤銀師（現有，跨部門支援） | — | variance-commentary、roll-forward | xlsx |
+
+三位新職位都有自己的提示詞、記憶與獨立思維（觀潮令問「出處是什麼？」、點星客問「靠什麼賺錢？」、度量匠問「假設誰定的？」），異議會留紀錄。
+
+## 九、安裝與使用
 
 ```bash
-bash tools/finance/install.sh            # 裝到 ~/.claude（同名的不覆蓋）
-bash tools/finance/install.sh --update   # 先抓官方最新版再裝
+bash tools/finance/install.sh              # 把 52 個技能（51 官方＋stock-brief）、10 agent、33 指令裝到 ~/.claude
+bash tools/finance/install.sh --update     # 先抓官方最新版
+
+node tools/studio.mjs stock 2330 --agents  # 整理台積電卷宗（需連得上資料網站）
+node tools/studio.mjs stock 2330           # 不加 --agents：只確認流程，停在「等待」
 ```
 
-裝完重開 Claude Code，就能用 `/sector`、`/comps`、`/dcf`、`/earnings`、`/thesis` 等指令與 50 個技能。
+裝完在 Claude Code 可用 `/sector`、`/comps`、`/dcf`、`/earnings`、`/thesis`。
+
+## 十、還沒做的事（誠實清單）
+- 沒有用真實台股資料跑過完整一輪卷宗（資料網站被擋），所以卷宗的實際品質還沒驗證；網域開了第一件事就是跑 2330 與一檔櫃買股各一次。
+- 官方 51 個技能是下載原樣，沒有逐一改成台股版（例如單位、會計科目、財報期別）；先用到的幾個（earnings-analysis、dcf-model、comps-analysis）會在首輪跑完後調整。
+- 3D 辦公室與看板還沒加金融辦公室的樓層與座位，需要「公仔」那串配合。

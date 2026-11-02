@@ -1,6 +1,6 @@
 # 角色對照表
 
-23 位角色，老闆直屬加五個部門。完整名冊與篩選理由見 [ROSTER.md](ROSTER.md)；千渠閘印師的完整角色卡見 [cards/gatekeeper.md](cards/gatekeeper.md)。
+26 位角色，老闆直屬加六個部門（含獨立的金融辦公室）。完整名冊與篩選理由見 [ROSTER.md](ROSTER.md)；千渠閘印師的完整角色卡見 [cards/gatekeeper.md](cards/gatekeeper.md)。
 
 每個角色三份檔案：設定 `roles/<id>.json`、提示詞 `roles/prompts/<id>.md`、記憶 `memory/roles/<id>.md`；人事檔在 `memory/hr/ledger/<id>.json`。舊 id 保留不改，舊流程與紀錄照樣能用。
 
@@ -56,6 +56,16 @@
 | analyst | 數浪人（主管） | 資料分析師 | claude-code | complex | boss |
 | researcher | 遠望塔哨 | 研究員 | claude-code | complex | analyst |
 | finance | 秤銀師 | 財務分析師 | claude-code | routine | analyst |
+
+## 金融辦公室（獨立部門，不屬於萬象股界）
+
+| id | 本命職業 | 崗位 | 引擎 | 模型難度 | 上級 |
+|---|---|---|---|---|---|
+| fin-chief | 觀潮令（主管） | 金融辦公室主任 | claude-code | complex | boss |
+| fin-research | 點星客 | 股票研究員 | claude-code | complex | fin-chief |
+| fin-model | 度量匠 | 估值建模師 | claude-code | complex | fin-chief |
+
+用法：`node tools/studio.mjs stock 2330 --agents`（給股票名稱或代號，整理成完整研究卷宗）。完整說明見 [docs/FINANCE-OFFICE.md](../docs/FINANCE-OFFICE.md)。
 
 ## 原建置員、美術員怎麼對應
 

@@ -27,8 +27,9 @@ if [[ "${1:-}" == "--update" ]]; then
 fi
 
 mkdir -p "$DEST/skills" "$DEST/agents" "$DEST/commands"
+SKILLDIRS=("$SRC"/skills/*/ "$ROOT"/skills/finance-office/*/)
 added=0; skipped=0
-for d in "$SRC"/skills/*/; do n="$(basename "$d")"
+for d in "${SKILLDIRS[@]}"; do n="$(basename "$d")"
   if [[ -e "$DEST/skills/$n" ]]; then skipped=$((skipped+1)); else cp -r "$d" "$DEST/skills/$n"; added=$((added+1)); fi
 done
 for kind in agents commands; do

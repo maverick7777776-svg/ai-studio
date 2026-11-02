@@ -3,6 +3,7 @@
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
+import crypto from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { ROOT, p, readJSON, writeJSON, writeText, loadConfig, loadRoles, loadRegistry, validateAll, validateProject, resolveProjectPath, today, fmtTime } from './lib/core.mjs';
 import { runWorkflow, roleStatuses, usageToday, activeLocks, gateCheck, buildBrief } from './lib/runner.mjs';
@@ -81,6 +82,35 @@ function cmdRun() {
   if (!wf || !project) die('用法：studio run <流程> <專案 id> [--path 本機路徑] [--with-tests] [--offline]');
   const run = runWorkflow(wf, project, { path: flags.path, withTests: !!flags['with-tests'], offline: !!flags.offline, agents: !!flags.agents });
   printRun(run);
+  return run;
+}
+
+function cmdStock() {
+  const q = args.join(' ').trim();
+  if (!q) die('用法：studio stock <股票名稱或代號> [--agents]   金融辦公室：整理成完整研究卷宗（教育研究用途，不給買賣建議）');
+  const digits = q.match(/^\d{4,6}[A-Za-z]?$/);
+  const key = digits ? q.toLowerCase() : crypto.createHash('md5').update(q).digest('hex').slice(0, 6);
+  const id = `stock-${key}`;
+  const skill = fs.readFileSync(p('skills', 'finance-office', 'stock-brief', 'SKILL.md'), 'utf8').replace(/^---[\s\S]*?---\n/, '');
+  const brief = `請為「${q}」整理研究卷宗。今天是 ${today()}（臺灣時間）。\n\n${skill}`;
+  const reg = loadRegistry();
+  const item = { id, name: `股票研究卷宗：${q}`, kind: 'research', brief, assignee: 'fin-research', redLines: ['不給買賣建議、目標價；對外發布前需契紋師審稿；推 main、部署、刪除、付費需 Quan 明確同意'] };
+  const entry = { id, name: item.name, kind: 'research', config: `projects/${id}/project.json`, tags: ['finance-office', 'stock'], registeredAt: today() };
+  const errors = validateProject(item, entry);
+  if (errors.length) die(errors.join('\n'));
+  writeJSON(p(entry.config), item);
+  if (!reg.projects.some((x) => x.id === id)) { reg.projects.push(entry); writeJSON(p('projects', 'registry.json'), reg); }
+  const run = runWorkflow('stock-brief', id, { agents: !!flags.agents });
+  printRun(run);
+  const wl = p('projects', id, 'WORKLOG.md');
+  if (run.status === 'done' && fs.existsSync(wl)) {
+    const out = p('memory', 'finance-office', 'stocks', `${key}-${today()}.md`);
+    writeText(out, fs.readFileSync(wl, 'utf8'));
+    console.log(`✓ 卷宗已存 ${path.relative(ROOT, out)}`);
+  } else if (run.status === 'waiting' && !flags.agents) {
+    console.log('提示：加上 --agents 才會讓金融辦公室各職位開獨立工作階段實際整理。');
+  }
+  buildDashboard();
   return run;
 }
 
@@ -267,6 +297,7 @@ switch (cmd) {
   case 'status': cmdStatus(); break;
   case 'brief': cmdBrief(); break;
   case 'take': cmdTake(); break;
+  case 'stock': { const r = cmdStock(); if (r.status === 'error') process.exitCode = 1; if (r.status === 'waiting') process.exitCode = 2; break; }
   case 'propose': cmdPropose(); break;
   case 'contest': cmdContest(); break;
   case 'journal': cmdJournal(); break;
