@@ -26,7 +26,7 @@ test('名冊：24 位角色、6 個部門，主管與上級關係都對得上', 
   const by = Object.fromEntries(roles.map((r) => [r.id, r]));
   assert.equal(by.builder.name, '龍骨匠');
   assert.equal(by.artist.name, '紙紋師');
-  assert.equal(by.artist.engine, 'codex');
+  assert.equal(by.artist.engine, 'claude-code');
   assert.equal(by.gatekeeper.name, '千渠閘印師');
   assert.equal(by.gatekeeper.reviewComplexity, 'complex');
   for (const r of roles) {

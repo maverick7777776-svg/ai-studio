@@ -17,7 +17,7 @@ test('五個必要員工角色與老闆／秘書／主管層級都存在，且�
     assert.ok(r, `缺角色 ${id}`);
     assert.ok(r.persona.personality && r.persona.tone && r.persona.decisionStyle);
   }
-  assert.equal(roles.find((r) => r.id === 'artist').engine, 'codex');
+  assert.equal(roles.find((r) => r.id === 'artist').engine, 'claude-code');
   assert.equal(roles.find((r) => r.id === 'builder').engine, 'claude-code');
 });
 

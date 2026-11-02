@@ -5,7 +5,7 @@
   "department": "design",
   "level": "staff",
   "reportsTo": "ux",
-  "engine": "codex",
+  "engine": "claude-code",
   "complexity": "complex",
   "motto": "整條河上的紙舟都長得一樣，只有她紋過的認得出來。",
   "merged": [
@@ -31,14 +31,14 @@
     "紋章官（品牌主管）"
   ],
   "skills": [
-    "Codex 生圖（正式美術）",
-    "Figma 生圖與動態",
+    "Figma 生圖（正式美術）",
+    "Figma 動態",
     "short-video-hyperframes",
     "Canva（需重新登入）",
     "pptx"
   ],
   "duties": [
-    "產出正式美術圖（由 Codex 執行；工作室其他角色不出正式美術）",
+    "產出正式美術圖（由 Claude 執行、正式圖用 Figma 生圖；工作室其他角色不出正式美術）",
     "交付清單與授權紀錄",
     "維持品牌一致：顏色、字型、紋樣"
   ],
@@ -87,11 +87,6 @@
       "Figma"
     ],
     "needsQuan": [
-      {
-        "what": "Codex 登入（OpenAI 帳號或 API 金鑰）",
-        "why": "紙紋師的引擎是 Codex，雲端環境還沒裝也沒登入，現在用 --agents 時她無法上工。不想付費的話，也可以改成由 Claude 執行、正式圖用 Figma 生圖",
-        "kind": "付費金鑰"
-      },
       {
         "what": "Canva 重新登入",
         "why": "Canva 連接器登入過期，要在 claude.ai 的連接器設定按重新連接",

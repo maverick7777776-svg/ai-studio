@@ -43,7 +43,7 @@
 - run
 - accessibility-review
 - Playwright＋Chromium
-- axe-core
+- axe-core（node tools/setup/a11y-check.mjs）
 - lighthouse
 
 免費工具沒裝好時，先跑 `bash tools/setup/install-free-tools.sh`。

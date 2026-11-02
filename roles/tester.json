@@ -81,7 +81,7 @@
       "run",
       "accessibility-review",
       "Playwright＋Chromium",
-      "axe-core",
+      "axe-core（node tools/setup/a11y-check.mjs）",
       "lighthouse"
     ],
     "connectors": [],

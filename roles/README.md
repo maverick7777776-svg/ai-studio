@@ -45,7 +45,7 @@
 | id | 本命職業 | 崗位 | 引擎 | 模型難度 | 上級 |
 |---|---|---|---|---|---|
 | ux | 描舷師（主管） | 體驗設計師 | claude-code | complex | boss |
-| artist | 紙紋師 | 視覺設計師 | codex | complex | ux |
+| artist | 紙紋師 | 視覺設計師 | claude-code | complex | ux |
 | copywriter | 吟籤人 | 文案 | claude-code | routine | ux |
 | composer | 潮音師 | 音樂創作師 | claude-code | routine | ux |
 | growth | 放燈人 | 成長行銷 | claude-code | routine | ux |
@@ -61,7 +61,7 @@
 ## 原建置員、美術員怎麼對應
 
 - **建置員 → 龍骨匠**（id 仍是 `builder`，研發部，Claude Code）。它是工作室主要的動手執行者：後端、建置、指令、資料；前端畫面交給帆面匠，架構決定由渠圖師拍板。
-- **美術員 → 紙紋師**（id 仍是 `artist`，設計內容部，Codex）。正式美術由它做；體驗與版面由描舷師決定。雲端環境目前沒有安裝 Codex，用 `--agents` 時它無法實際工作。
+- **美術員 → 紙紋師**（id 仍是 `artist`，設計內容部，Claude Code）。正式美術由它做（正式圖用 Figma 生圖）；體驗與版面由描舷師決定。2026-11-02 由 Codex 改為 Claude 執行，不需要 OpenAI 付費帳號；之後要換回 Codex，把 `roles/artist.json` 的 engine 改回 `codex` 即可。
 
 ## 三條工作規則（每份提示詞都有）
 
