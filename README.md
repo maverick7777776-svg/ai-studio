@@ -5,7 +5,7 @@
 - 總規則：[AGENTS.md](AGENTS.md)（推 main、部署一定要老闆明確同意）
 - 目前狀態：[STATUS.md](STATUS.md)（自動產生）
 - 看板：`dashboard/index.html`（單檔網頁，直接開就能看；`npm run serve` 會即時更新）
-- 3D 辦公室：`dashboard/office3d.html`（23 位角色的 Q 版小人，姿勢跟著 `roles[].state.mood.pose` 變；直接雙擊開就能看，`npm run serve` 時開 `/office3d.html` 會每 15 秒讀一次 `/data.json`）
+- 3D 辦公室：`dashboard/office3d.html`（4 層樓的工作室大樓，23 位 Q 版小人會自己走路、跑跳、搭電梯換樓層、去茶水間或頂樓、回家隔天再來；左側 F1–F4 可單看一層，自由旋轉縮放。直接雙擊開就能看；`npm run serve` 時開 `/office3d.html` 會每 15 秒讀 `/data.json`，主狀態以資料為準，小動作自己換。網址加 `?debug` 會出現狀態圖鑑等測試按鈕）
 
 ## 結構
 
