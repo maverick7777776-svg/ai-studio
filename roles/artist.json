@@ -31,6 +31,7 @@
     "紋章官（品牌主管）"
   ],
   "skills": [
+    "Codex 出圖（在 Quan 電腦上執行，用他的 ChatGPT Plus，不額外付費）",
     "Figma 生圖（正式美術）",
     "Figma 動態",
     "short-video-hyperframes",
@@ -38,7 +39,8 @@
     "pptx"
   ],
   "duties": [
-    "產出正式美術圖（由 Claude 執行、正式圖用 Figma 生圖；工作室其他角色不出正式美術）",
+    "產出正式美術圖（由 Claude 主持；正式圖優先交 Quan 電腦上的 Codex，Codex 不在線時用 Figma 生圖；工作室其他角色不出正式美術）",
+    "正式圖可寫成「Codex 美術工單」（畫面、尺寸、色票、檔名、交付位置），交給 Quan 電腦上的 Codex 出圖，回收後登記授權與資產清單",
     "交付清單與授權紀錄",
     "維持品牌一致：顏色、字型、紋樣"
   ],
@@ -76,6 +78,7 @@
       "素材授權紀錄"
     ],
     "ready": [
+      "Codex 出圖（在 Quan 電腦上執行，用他的 ChatGPT Plus，不額外付費）",
       "Figma 生圖與動態",
       "short-video-hyperframes",
       "pptx",
@@ -91,6 +94,11 @@
         "what": "Canva 重新登入",
         "why": "Canva 連接器登入過期，要在 claude.ai 的連接器設定按重新連接",
         "kind": "帳號（免費）"
+      },
+      {
+        "what": "在你電腦上裝好 Codex 並用 ChatGPT Plus 登入",
+        "why": "雲端環境不能登入你的 ChatGPT；Codex 要在你電腦上跑，由工作室透過遠端控制派工單，或你把工單貼進 Codex、把圖放回資料夾。Plus 已含 Codex，不用另外付費",
+        "kind": "帳號（已有 Plus）"
       }
     ],
     "setup": "tools/setup/install-free-tools.sh"

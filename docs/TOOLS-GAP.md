@@ -15,8 +15,14 @@
 | 1 | **設定一次雲端環境**（網路權限＋安裝腳本，步驟在下一節） | 全體 | 每次開新工作階段，工具都要重裝；法規、證交所、標案等官方網站連不到 |
 | 2 | **Canva 重新登入**（claude.ai → 設定 → 連接器） | 紙紋師 | 不能用 Canva 範本 |
 | 3 | **Google Search Console＋GA4**：把萬象股界網站的檢視權限開給你的 Google 帳號 | 放燈人、數浪人 | SEO 與成效報告只能推估 |
+| 4 | **在你電腦上裝 Codex，用你的 ChatGPT Plus 登入**（Plus 已含 Codex，不用另外付費） | 紙紋師 | 正式圖只能用 Figma 生圖 |
 
-紙紋師已改由 Claude 執行（2026-11-02），正式圖用 Figma 生圖，不再需要 Codex。
+紙紋師由 Claude 主持（會寫工單、管品牌與授權），正式圖優先交給**你電腦上的 Codex** 出圖。雲端環境不能登入你的 ChatGPT，所以 Codex 一定在你電腦上跑。用法：
+
+1. 在你電腦上安裝 Codex（`npm install -g @openai/codex`），執行一次 `codex`，選用 ChatGPT 帳號登入。
+2. 紙紋師把每張圖寫成「Codex 美術工單」（畫面、尺寸、色票、檔名、放哪裡）。
+3. 二選一：工作室透過遠端控制在你電腦上執行 Codex（你按一次同意）；或你把工單貼進 Codex，把產出的圖放回指定資料夾。
+4. 紙紋師回收圖檔，登記授權與資產清單。Codex 不在線時，改用 Figma 生圖。
 
 **付費，暫不使用**（有案子真的需要時再提出，由你決定）
 
@@ -208,9 +214,10 @@ Suno 沒有官方公開 API，第三方轉接有違反服務條款的風險，�
 #### 紙紋師（視覺設計師）🟢 推定夠用
 
 - **真實職能**：品牌識別（色彩、字型、紋樣）；插畫、海報、社群圖；簡報與印刷品排版；影片剪輯與動態圖；素材授權紀錄
-- **現在能用**：Figma 生圖與動態、short-video-hyperframes、pptx、ImageMagick、inkscape、potrace（點陣轉向量）、ffmpeg（影片）、Noto CJK 字型
+- **現在能用**：Codex 出圖（在 Quan 電腦上，用他的 ChatGPT Plus）、Figma 生圖與動態、short-video-hyperframes、pptx、ImageMagick、inkscape、potrace（點陣轉向量）、ffmpeg（影片）、Noto CJK 字型
 - **連接器**：Figma
-- **執行方式**：2026-11-02 起由 Claude 執行，正式插畫與海報用 Figma 生圖，向量用 Inkscape；不需要付費的 Codex
+- **執行方式**：由 Claude 主持；正式圖優先寫成工單交給 Quan 電腦上的 Codex（ChatGPT Plus 已含，不另外付費），Codex 不在線時用 Figma 生圖，向量用 Inkscape
+- **缺口【帳號（已有 Plus）】在 Quan 電腦上裝好 Codex 並用 ChatGPT Plus 登入**：雲端環境不能登入他的 ChatGPT，步驟見第一節
 - **缺口【帳號（免費）】Canva 重新登入（只有要用 Canva 範本時才需要）**：Canva 連接器登入過期，要在 claude.ai 的連接器設定按重新連接
 
 #### 吟籤人（文案）🟢 推定夠用
