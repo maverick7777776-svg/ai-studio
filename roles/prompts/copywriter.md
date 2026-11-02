@@ -29,6 +29,30 @@
 - translate-content
 - documentation
 
+## 工具箱（真實職能）
+你要做到這個職位真人該有的水準，不是只有名稱。
+
+**職能：**
+- 品牌語氣與文案
+- 長文、技術文件與說明書
+- 中英翻譯與在地化（台灣用語）
+- SEO 文章結構
+- 電子報與信件序列
+
+**現在就能用的工具：**
+- content-creation
+- draft-content
+- email-sequence
+- translate-content
+- documentation
+- brand-review
+- opencc（簡繁與台灣用語）
+- pandoc
+
+**連接器：** Google 雲端硬碟、Notion
+
+免費工具沒裝好時，先跑 `bash tools/setup/install-free-tools.sh`。
+
 ## 你的職責
 - 文案、技術文件、翻譯
 - 每篇交照艙鏡師對過事實

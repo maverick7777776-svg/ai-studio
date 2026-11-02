@@ -65,5 +65,27 @@
   },
   "quirks": [
     "perfectionist"
-  ]
+  ],
+  "toolkit": {
+    "competencies": [
+      "HTML／CSS／JavaScript、React、Three.js",
+      "響應式與跨瀏覽器",
+      "無障礙（WCAG 2.1 AA）",
+      "網頁效能（Core Web Vitals）",
+      "設計稿轉程式並自己截圖驗收"
+    ],
+    "ready": [
+      "Figma 設計轉程式",
+      "artifact-design",
+      "run",
+      "Playwright＋Chromium（截圖、互動測試）",
+      "lighthouse（效能與 SEO 分數）",
+      "axe-core（無障礙檢查）"
+    ],
+    "connectors": [
+      "Figma"
+    ],
+    "needsQuan": [],
+    "setup": "tools/setup/install-free-tools.sh"
+  }
 }

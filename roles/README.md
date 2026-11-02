@@ -1,8 +1,8 @@
 # 角色對照表
 
-23 位角色，老闆直屬加五個部門。完整名冊與篩選理由見 [ROSTER.md](ROSTER.md)；千渠閘印師的完整角色卡見 [cards/gatekeeper.md](cards/gatekeeper.md)。
+24 位角色，老闆直屬加五個部門。完整名冊與篩選理由見 [ROSTER.md](ROSTER.md)；千渠閘印師的完整角色卡見 [cards/gatekeeper.md](cards/gatekeeper.md)。
 
-每個角色三份檔案：設定 `roles/<id>.json`、提示詞 `roles/prompts/<id>.md`、記憶 `memory/roles/<id>.md`；人事檔在 `memory/hr/ledger/<id>.json`。舊 id 保留不改，舊流程與紀錄照樣能用。
+每個角色的真實職能與工具箱寫在 `roles/<id>.json` 的 `toolkit`，總表見 [docs/TOOLS-GAP.md](../docs/TOOLS-GAP.md)。每個角色三份檔案：設定 `roles/<id>.json`、提示詞 `roles/prompts/<id>.md`、記憶 `memory/roles/<id>.md`；人事檔在 `memory/hr/ledger/<id>.json`。舊 id 保留不改，舊流程與紀錄照樣能用。
 
 ## 老闆直屬
 
@@ -47,6 +47,7 @@
 | ux | 描舷師（主管） | 體驗設計師 | claude-code | complex | boss |
 | artist | 紙紋師 | 視覺設計師 | codex | complex | ux |
 | copywriter | 吟籤人 | 文案 | claude-code | routine | ux |
+| composer | 潮音師 | 音樂創作師 | claude-code | routine | ux |
 | growth | 放燈人 | 成長行銷 | claude-code | routine | ux |
 
 ## 帳與情報部
