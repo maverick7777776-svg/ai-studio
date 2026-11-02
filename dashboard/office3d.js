@@ -1564,7 +1564,6 @@ function symbolsOf(s) { const a = (s.k === 'sig' ? [] : s.fx.map(f => FXNAME[f])
 const btnAuto = document.getElementById('btnAuto');
 btnAuto.onclick = () => { autonomy = !autonomy; btnAuto.classList.toggle('on', autonomy); };
 document.getElementById('btnShuffle').onclick = () => { dolls.forEach(d => setState(d, randomStateFor(d))); renderLib(); };
-document.getElementById('btnView').onclick = resetView;
 const btnSide = document.getElementById('btnSide');
 btnSide.onclick = () => { btnSide.classList.toggle('on'); side.classList.toggle('closed', !btnSide.classList.contains('on') && !selected); };
 
