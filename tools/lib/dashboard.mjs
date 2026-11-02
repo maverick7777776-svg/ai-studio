@@ -77,5 +77,17 @@ export function buildDashboard() {
   const data = JSON.stringify(collectDashboardData()).replace(/</g, '\\u003c');
   const out = p('dashboard', 'index.html');
   writeText(out, tpl.replace('/*__STUDIO_DATA__*/null', () => data));
+  buildRoster();
+  return out;
+}
+
+/** 3D 辦公室的名冊（dashboard/roster.js）：從 roles/*.json 產生，file:// 直接開也讀得到；座位依部門自動排，不寫死人數。 */
+export function rosterData(roles = loadRoles()) {
+  return roles.map((r) => ({ id: r.id, name: r.name, post: r.post, dept: r.department, lead: ['boss', 'manager'].includes(r.level) ? 1 : 0, sup: r.reportsTo || null }));
+}
+export function buildRoster() {
+  const out = p('dashboard', 'roster.js');
+  const json = JSON.stringify(rosterData(), null, 1).replace(/</g, '\\u003c');
+  writeText(out, `// 自動產生（node tools/studio.mjs dashboard），來源 roles/*.json；不要手改\nwindow.__ROSTER__ = ${json};\n`);
   return out;
 }

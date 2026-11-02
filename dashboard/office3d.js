@@ -6,7 +6,7 @@
 'use strict';
 const T = THREE;
 
-/* ===================== 角色名冊（23 位） ===================== */
+/* ===================== 角色名冊：人數與部門讀 roster.js（由 roles/*.json 產生），這裡只放外觀 ===================== */
 const DEPTS = [
   { id: 'project', name: '專案部', color: 0x8cc3ee, css: '#8cc3ee', col: 0, row: 0 },
   { id: 'direct', name: '老闆直屬', color: 0xe8c36a, css: '#e8c36a', col: 1, row: 0 },
@@ -21,7 +21,7 @@ const C = {
   teal: 0x46d9c0, grey: 0x8b8796, pink: 0xf3a6c4, brown: 0x6e4b3b, silver: 0xc9ccd6, red: 0xe35d6a, sky: 0x9cc7f0,
 };
 // hair: spiky/bob/long/bun/short ； outfit: jacket/hoodie/robe ； hat: 頭上配件 ； glasses ； prop: 招牌道具
-const ROLES = [
+const LOOKS = [
   { id: 'boss', name: '城舵公', post: '老闆', dept: 'direct', lead: 1, hair: 'spiky', hc: C.ink, outfit: 'jacket', top: C.black, hat: 'captain', prop: 'wheel' },
   { id: 'secretary', name: '掌燈書記', post: '秘書', dept: 'direct', hair: 'bun', hc: C.ink, outfit: 'hoodie', top: C.cream, glasses: 1, prop: 'lantern' },
   { id: 'awakener', name: '點靈師', post: '工作室管理', dept: 'direct', lead: 1, hair: 'long', hc: C.lav, outfit: 'robe', top: C.purple, prop: 'orb' },
@@ -45,7 +45,19 @@ const ROLES = [
   { id: 'analyst', name: '數浪人', post: '資料分析師', dept: 'intel', lead: 1, hair: 'short', hc: C.white, outfit: 'jacket', top: C.black, glasses: 1, prop: 'chart' },
   { id: 'researcher', name: '遠望塔哨', post: '研究員', dept: 'intel', hair: 'spiky', hc: C.ink, outfit: 'hoodie', top: C.purple, hat: 'cap', prop: 'telescope' },
   { id: 'finance', name: '秤銀師', post: '財務分析師', dept: 'intel', hair: 'bob', hc: C.ink, outfit: 'jacket', top: C.cream, glasses: 1, prop: 'scale' },
+  { id: 'composer', name: '潮音師', post: '音樂創作師', dept: 'design', hair: 'long', hc: C.purple, outfit: 'hoodie', top: C.black, hat: 'headphones', prop: 'note' },
 ];
+// 名冊有、外觀表沒有的新角色：依 id 穩定地挑一套外觀，不會因為新增職位就少一個小人
+function autoLook(id) {
+  let h = 0; for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  const pick = (a, k) => a[(h >>> k) % a.length];
+  return { hair: pick(['spiky', 'bob', 'long', 'bun', 'short'], 0), hc: pick([C.ink, C.brown, C.purple, C.lav], 3), outfit: pick(['jacket', 'hoodie', 'robe'], 6),
+    top: pick([C.cream, C.black, C.purple, C.white, C.lav], 9), prop: pick(['mug', 'clipboard', 'pencil', 'scroll'], 12) };
+}
+const ROSTER = Array.isArray(window.__ROSTER__) && window.__ROSTER__.length ? window.__ROSTER__ : null;
+const ROLES = ROSTER
+  ? ROSTER.filter(r => DEPTS.some(d => d.id === r.dept)).map(r => ({ ...(LOOKS.find(x => x.id === r.id) || autoLook(r.id)), id: r.id, name: r.name, post: r.post, dept: r.dept, lead: r.lead ? 1 : 0 }))
+  : LOOKS;
 
 /* 職場動漫典型：與 roles/library/tropes.json、roles/<id>.json 的 quirks 一致（npm run serve 時以 /data.json 為準） */
 const TROPES = {
@@ -73,7 +85,7 @@ const QUIRKS = {
   boss: ['smiling-dark-boss'], builder: ['overworked', 'caffeine-addict'], copywriter: ['chuuni'], finance: ['tsundere'], frontend: ['perfectionist'],
   gatekeeper: ['sharp-tongued-boss', 'rule-lawyer'], growth: ['hot-blooded', 'gossip-hub'], inventory: ['deadpan'], legal: ['rule-lawyer', 'deadpan'],
   manager: ['meeting-forever', 'caffeine-addict'], product: ['airhead-rookie'], proposal: ['hot-blooded'], researcher: ['slacker-pro'], reviewer: ['rule-lawyer'],
-  secretary: ['gossip-hub', 'snack-hoarder'], support: ['overworked'], tester: ['doom-sayer'], ux: ['plant-whisperer', 'perfectionist'], verifier: ['tsundere'],
+  secretary: ['gossip-hub', 'snack-hoarder'], support: ['overworked'], tester: ['doom-sayer'], ux: ['plant-whisperer', 'perfectionist'], verifier: ['tsundere'], composer: ['snack-hoarder'],
 };
 
 /* 各職業招牌動作 */
@@ -101,6 +113,7 @@ const SIG = {
   analyst: { n: '數浪推演', say: '浪，下週會轉向。', m: 'frame', fx: ['speed'] },
   researcher: { n: '遠望', say: '東南方，有新船。', m: 'eye', fx: ['ex'] },
   finance: { n: '秤銀', say: '這筆，不划算。', m: 'raise', fx: ['coin'] },
+  composer: { n: '潮音指揮', say: '這一段，要像浪一樣慢慢湧上來。', m: 'raise', fx: ['note', 'sparkle'] },
 };
 
 /* ===================== 子狀態庫 =====================
@@ -535,29 +548,35 @@ const rim = new T.DirectionalLight(0xd9c8ff, 0.9); rim.position.set(15, 30, -45)
 const BW = 34, BD = 22, FLH = 11, CORR = 1.8, ROWZ = 10.4, EXL = 13.5;
 const FLOORS = [
   { n: 1, name: '港口層', note: '專案部・接待・茶水間', rooms: [
-    { id: 'project', name: '專案部', dept: 'project', row: 'back', x: [-16.5, -1], roles: ['manager', 'product', 'proposal', 'support'], deco: 'kanban' },
+    { id: 'project', name: '專案部', dept: 'project', row: 'back', x: [-16.5, -1], roles: [], deco: 'kanban' },
     { id: 'client', name: '客戶洽談室', row: 'back', x: [-1, EXL], deco: 'meeting', col: 0xbfd9f2 },
     { id: 'pantry', name: '茶水間', row: 'front', x: [-16.5, -3], deco: 'pantry', col: 0xf7d9a8 },
     { id: 'lobby', name: '接待大廳', row: 'front', x: [-3, EXL], deco: 'lobby', col: 0xd9c6e8 },
   ] },
   { n: 2, name: '研發層', note: '研發部・品質部・會議室', rooms: [
-    { id: 'rnd', name: '研發部', dept: 'rnd', row: 'back', x: [-16.5, -3], roles: ['architect', 'frontend', 'builder'], deco: 'servers' },
+    { id: 'rnd', name: '研發部', dept: 'rnd', row: 'back', x: [-16.5, -3], roles: [], deco: 'servers' },
     { id: 'meet', name: '會議室', row: 'back', x: [-3, EXL], deco: 'meeting', col: 0xbfd9f2 },
-    { id: 'quality', name: '品質部', dept: 'quality', row: 'front', x: [-16.5, 8], roles: ['gatekeeper', 'inventory', 'verifier', 'tester', 'reviewer', 'legal'], deco: 'seal' },
+    { id: 'quality', name: '品質部', dept: 'quality', row: 'front', x: [-16.5, 8], roles: [], deco: 'seal' },
     { id: 'lab', name: '測試實驗室', row: 'front', x: [8, EXL], deco: 'lab', col: 0xc9e8ee },
   ] },
   { n: 3, name: '創作與情報層', note: '設計內容部・帳與情報部・資料室', rooms: [
-    { id: 'design', name: '設計內容部', dept: 'design', row: 'back', x: [-16.5, -1], roles: ['ux', 'artist', 'copywriter', 'growth'], deco: 'easel' },
+    { id: 'design', name: '設計內容部', dept: 'design', row: 'back', x: [-16.5, -1], roles: [], deco: 'easel' },
     { id: 'archive', name: '資料室', row: 'back', x: [-1, EXL], deco: 'archive', col: 0xe8d8c0 },
-    { id: 'intel', name: '帳與情報部', dept: 'intel', row: 'front', x: [-16.5, -1], roles: ['analyst', 'researcher', 'finance'], deco: 'datawall' },
+    { id: 'intel', name: '帳與情報部', dept: 'intel', row: 'front', x: [-16.5, -1], roles: [], deco: 'datawall' },
     { id: 'contest', name: '創意大賽舞台', row: 'front', x: [-1, EXL], deco: 'stage', col: 0xf1c9d8 },
   ] },
   { n: 4, name: '頂樓', note: '老闆辦公室・點靈室・空中花園', rooms: [
-    { id: 'boss', name: '老闆辦公室', dept: 'direct', row: 'back', x: [-16.5, -1], roles: ['boss', 'secretary'], deco: 'bossroom' },
-    { id: 'spirit', name: '點靈室', dept: 'direct', row: 'back', x: [-1, EXL], roles: ['awakener'], deco: 'spirit' },
+    { id: 'boss', name: '老闆辦公室', dept: 'direct', row: 'back', x: [-16.5, -1], roles: [], deco: 'bossroom' },
+    { id: 'spirit', name: '點靈室', dept: 'direct', row: 'back', x: [-1, EXL], roles: [], pin: ['awakener'], deco: 'spirit' },
     { id: 'garden', name: '空中花園', row: 'front', x: [-16.5, EXL], deco: 'garden', col: 0xa9cf9f },
   ] },
 ];
+// 依名冊把人分進部門房間：pin 指定的人坐專屬房間，其餘依部門坐部門房間（同部門多間時坐第一間）
+{
+  const all = FLOORS.flatMap(f => f.rooms), pinned = new Set(all.flatMap(r => r.pin || []));
+  all.forEach(r => { if (!r.roles) return; r.roles = r.pin ? r.pin.filter(id => ROLES.some(x => x.id === id)) : []; });
+  ROLES.forEach(role => { if (pinned.has(role.id)) return; const room = all.find(r => r.roles && !r.pin && r.dept === role.dept); if (room) room.roles.push(role.id); });
+}
 FLOORS.forEach(f => f.rooms.forEach(r => { const back = r.row === 'back'; r.z0 = back ? -ROWZ : CORR; r.z1 = back ? -CORR : ROWZ; [r.x0, r.x1] = r.x; r.cx = (r.x0 + r.x1) / 2; r.cz = (r.z0 + r.z1) / 2; r.w = r.x1 - r.x0; r.d = r.z1 - r.z0; r.sgn = back ? 1 : -1; r.outZ = back ? r.z0 + 0.9 : r.z1 - 0.9; r.inZ = back ? r.z1 - 0.9 : r.z0 + 0.9; }));
 const floorGroups = [], roomLabels = [];
 const office = new T.Group(); scene.add(office);
@@ -909,6 +928,7 @@ function buildProp(kind) {
     case 'magnifier': { m(new T.TorusGeometry(0.09, 0.018, 10, 24), clay(C.black), 0, 0.08, 0); m(new T.CircleGeometry(0.085, 24), new T.MeshPhysicalMaterial({ color: 0xdff2ff, transparent: true, opacity: 0.45, roughness: 0.05 }), 0, 0.08, 0); m(cyl(0.02, 0.022, 0.16, 8), clay(C.wood2), 0, -0.08, 0); break; }
     case 'pencil': { const p = m(cyl(0.02, 0.02, 0.32, 6), clay(C.gold), 0, 0, 0); m(new T.ConeGeometry(0.02, 0.06, 6), clay(C.wood), 0, -0.19, 0).rotation.x = Math.PI; m(cyl(0.021, 0.021, 0.04, 6), clay(C.pink), 0, 0.17, 0); break; }
     case 'brush': { m(cyl(0.018, 0.022, 0.34, 8), clay(C.black), 0, 0, 0); m(new T.ConeGeometry(0.035, 0.1, 10), clay(C.purple), 0, -0.2, 0).rotation.x = Math.PI; break; }
+    case 'note': { const k = m(sph(0.07, 14, 10), clay(C.ink), -0.05, -0.08, 0); k.scale.set(1.2, 0.85, 0.7); k.rotation.z = 0.4; m(cyl(0.012, 0.012, 0.3, 6), clay(C.ink), 0.03, 0.06, 0); const f = m(rbox(0.1, 0.035, 0.02, 0.01), clay(C.purple), 0.07, 0.19, 0); f.rotation.z = -0.5; break; }
     case 'quill': { m(cyl(0.008, 0.01, 0.36, 6), clay(C.white), 0, 0, 0); const f = m(sph(0.06, 12, 8), clay(C.lav), 0.02, 0.08, 0); f.scale.set(0.5, 2.4, 0.15); f.rotation.z = -0.25; break; }
     case 'skylantern': { m(cyl(0.12, 0.08, 0.24, 14), clay(0xfff1c2, { e: 0xffb050, ei: 1.3 }), 0, 0, 0); g.add(new T.PointLight(0xffb050, 0.5, 2)); break; }
     case 'chart': { [0.12, 0.2, 0.15, 0.28].forEach((h, i) => m(rbox(0.06, h, 0.06, 0.015), clay([C.teal, C.purple, C.gold, C.teal][i], { e: [C.teal, C.purple, C.gold, C.teal][i], ei: 0.35 }), -0.1 + i * 0.07, h / 2 - 0.1, 0)); break; }
@@ -1113,11 +1133,13 @@ function layout() {
   FLOORS.forEach((fl, fi) => fl.rooms.forEach(r => {
     if (!r.roles) return;
     const list = r.roles.map(id => ROLES.find(x => x.id === id)).filter(Boolean);
-    const n = list.length, rows = n <= 3 ? 1 : 2, cols = Math.ceil(n / rows);
-    const zs = rows === 1 ? [r.cz] : [r.cz - 1.5, r.cz + 1.5];
+    // 人數不寫死：3 人以下一排，8 人以下兩排，再多就三排；桌距依房間寬度縮放
+    const n = list.length, rows = n <= 3 ? 1 : n <= 8 ? 2 : 3, cols = Math.ceil(n / rows);
+    const zs = rows === 1 ? [r.cz] : rows === 2 ? [r.cz - 1.5, r.cz + 1.5] : [r.cz - 2.6, r.cz, r.cz + 2.6];
+    const gap = Math.min(3.6, (r.w - 1.6) / Math.max(1, cols - 0.4));
     list.forEach((role, i) => {
       const row = Math.floor(i / cols), col = i % cols, inRow = Math.min(cols, n - row * cols);
-      const x = r.cx + (col - (inRow - 1) / 2) * 3.6;
+      const x = r.cx + (col - (inRow - 1) / 2) * gap;
       buildDoll(role, new T.Vector3(x, 0.08, zs[row] - 0.3), fl.g, fi, r);
     });
   }));
@@ -1642,7 +1664,9 @@ function presence(h) { if (h < 5) return 0.22; if (h < 8) return 0.22 + (h - 5) 
 const onDuty = d => d.owl < presence(ENV.h);
 
 /* ===================== 角色之間的互動：閒聊、交件、開會、老闆巡視 ===================== */
-const SUP = { analyst: 'boss', architect: 'boss', artist: 'ux', awakener: 'boss', builder: 'architect', copywriter: 'ux', finance: 'analyst', frontend: 'architect', gatekeeper: 'boss', growth: 'ux', inventory: 'gatekeeper', legal: 'gatekeeper', manager: 'boss', product: 'manager', proposal: 'manager', researcher: 'analyst', reviewer: 'gatekeeper', secretary: 'boss', support: 'manager', tester: 'gatekeeper', ux: 'boss', verifier: 'gatekeeper' };
+const SUP = { analyst: 'boss', architect: 'boss', artist: 'ux', awakener: 'boss', builder: 'architect', copywriter: 'ux', finance: 'analyst', frontend: 'architect', gatekeeper: 'boss', growth: 'ux', inventory: 'gatekeeper', legal: 'gatekeeper', manager: 'boss', product: 'manager', proposal: 'manager', researcher: 'analyst', reviewer: 'gatekeeper', secretary: 'boss', support: 'manager', tester: 'gatekeeper', ux: 'boss', verifier: 'gatekeeper', composer: 'ux' };
+// 名冊有寫上級（roles/*.json 的 reportsTo）就以名冊為準
+if (ROSTER) ROSTER.forEach(x => { if (x.sup) SUP[x.id] = x.sup; });
 const CHATS = [
   ['欸，昨天那集你看了嗎？', '看了！最後那個轉折我起雞皮疙瘩', '下週更新前不准劇透喔'],
   ['中午要吃什麼？', '便當？還是巷口那家牛肉麵？', '牛肉麵，加辣！'],

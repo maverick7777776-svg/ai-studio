@@ -309,7 +309,8 @@ test('--agents 任務：依難度選模型、上級退回修改、成果寫進�
   assert.equal(step('work').role, 'artist');
   assert.equal(step('work').revisions, 1, '被上級退回一次');
   assert.equal(step('work').mood.kind, 'rejected');
-  assert.match(step('work').mood.text, /描舷師/, '紙紋師的上級是描舷師');
+  assert.equal(step('work').review.by, 'ux', '紙紋師的上級是描舷師');
+  assert.ok(step('work').mood.text && !/\{boss\}|\{n\}/.test(step('work').mood.text), '小狀態台詞是隨機抽的，只檢查有填好');
   assert.match(fs.readFileSync(path.join(STUDIO, 'projects', 'slogan', 'WORKLOG.md'), 'utf8'), /標語 v2/);
   assert.ok(step('work').proposal, '私下的想法變成提案');
   assert.equal(life.listProposals('open').length, 1);
