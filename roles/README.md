@@ -61,7 +61,7 @@
 ## 原建置員、美術員怎麼對應
 
 - **建置員 → 龍骨匠**（id 仍是 `builder`，研發部，Claude Code）。它是工作室主要的動手執行者：後端、建置、指令、資料；前端畫面交給帆面匠，架構決定由渠圖師拍板。
-- **美術員 → 紙紋師**（id 仍是 `artist`，設計內容部，Claude Code）。正式美術由它做（正式圖用 Figma 生圖）；體驗與版面由描舷師決定。2026-11-02 由 Codex 改為 Claude 執行，不需要 OpenAI 付費帳號；之後要換回 Codex，把 `roles/artist.json` 的 engine 改回 `codex` 即可。 正式圖優先交給 Quan 電腦上的 Codex（他的 ChatGPT Plus，不另外付費），見 docs/TOOLS-GAP.md。
+- **美術員 → 紙紋師**（id 仍是 `artist`，設計內容部，Claude Code）。由 Claude 主持（寫工單、管品牌與授權），正式圖優先交給 Quan 電腦上的 Codex 出圖（他的 ChatGPT Plus 已含 Codex，不另外付費），Codex 不在線時用 Figma 生圖；體驗與版面由描舷師決定。步驟見 docs/TOOLS-GAP.md。
 
 ## 三條工作規則（每份提示詞都有）
 
