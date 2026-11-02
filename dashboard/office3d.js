@@ -164,6 +164,7 @@ const STATES = [
   { k: 'public-lecture', b: 'error', kind: '挨罵重做', pose: 'scolded', n: '當眾被念', d: '被上級當眾念了五分鐘，耳朵發燙，默默重做', say: '對不起……', seat: 'stand', face: 'cry', fx: ['raincloud', 'rain', 'sweat'], squash: 1, red: 1 },
   { k: 'menacing', b: 'error', kind: '挨罵重做', pose: 'scolded', n: '轟轟轟壓迫感', d: '上級背後出現「轟轟轟」的壓迫感字樣，只能低頭重做', say: '（低頭……）', seat: 'stand', face: 'cry', fx: ['menacing', 'menacing2', 'gloom'], squash: 1 },
   { k: 'go-home', b: 'error', kind: '回家反省', pose: 'packing-box', n: '明天不用來了', d: '嚴重失誤，被上級請回家反省，明天不用來上班', say: '我……回家反省……', seat: 'walk', face: 'cry', fx: ['gloomcloud'], hold: 'box', effect: '當天不能派工' },
+  { k: 'off-work', b: 'done', kind: '日常', pose: 'walk', n: '下班回家', d: '今天的事做完了，打卡下班', say: '下班囉～明天見！', seat: 'walk', face: 'smile', fx: ['note'], extra: 1 },
   { k: 'box', b: 'error', kind: '回家反省', pose: 'packing-box', n: '抱紙箱的背影', d: '收拾紙箱回家反省，背影有點落寞', say: '（落寞的背影）', seat: 'walk', face: 'dead', fx: ['leaf'], hold: 'box', effect: '當天不能派工' },
   { k: 'burnt-white', b: 'error', kind: '回家反省', pose: 'burnt-white', n: '燃燒殆盡變白', d: '坐在椅子上燃燒殆盡成白色，被請回家反省', say: '……燃燒殆盡了……', seat: 'chair', face: 'dead', fx: ['ash'], white: 1, effect: '當天不能派工' },
   // ---- 看板補的兩種 ----
@@ -569,11 +570,13 @@ function buildBuilding() {
     const g = new T.Group(); g.position.y = fi * FLH; office.add(g); floorGroups.push(g); fl.g = g;
     mesh(rbox(BW + 0.6, 0.9, BD + 0.6, 0.3), clay(C.cream2), 0, -0.52, 0, g).castShadow = false;
     mesh(rbox(BW, 0.22, BD, 0.1), clay(C.cream, { r: 0.9 }), 0, -0.05, 0, g).castShadow = false;
-    mesh(rbox(BW - 0.6, 0.03, CORR * 2, 0.012), clay(C.cream2, { r: 1 }), 0, 0.075, 0, g).castShadow = false;
+    floorPatch(g, BW - 0.6, CORR * 2, 0, 0.07, 0, TEX.tile, 0xffffff, 1.6);   // 走廊磁磚
+    buildShell(fl, fi, g); if (fi === 0) buildGround(g);
     fl.rooms.forEach(r => {
       const dep = DEPTS.find(x => x.id === r.dept); const col = dep ? dep.color : (r.col || 0xe6d9bf);
       const tint = new T.Color(col).lerp(new T.Color(C.cream), dep ? 0.62 : 0.4);
-      mesh(rbox(r.w - 0.3, 0.05, r.d - 0.3, 0.3), new T.MeshStandardMaterial({ color: tint, roughness: 1 }), r.cx, 0.085, r.cz, g).castShadow = false;
+      if (dep) floorPatch(g, r.w - 0.3, r.d - 0.3, r.cx, 0.09, r.cz, TEX.carpet, tint, 2.5);
+      else floorPatch(g, r.w - 0.3, r.d - 0.3, r.cx, 0.09, r.cz, TEX.wood, new T.Color(col).lerp(new T.Color(0xffffff), 0.72), 4);
       mesh(rbox(r.w - 0.14, 0.03, r.d - 0.14, 0.34), new T.MeshStandardMaterial({ color: col, roughness: 0.9 }), r.cx, 0.075, r.cz, g).castShadow = false;
       partitions(g, r, col); decorate(r, g);
       const lb = mkRoomLabel(r.name, '#' + new T.Color(col).getHexString(), new T.Vector3(r.cx, fi * FLH + 0.15, r.row === 'back' ? r.z0 + 0.35 : r.z1 - 0.35)); lb.floor = fi; lb.room = r; roomLabels.push(lb);
@@ -677,13 +680,115 @@ function decorate(r, g) {
       for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; mesh(cyl(0.07, 0.07, 0.3, 8), clay(C.cream), cx + Math.cos(a) * 2.9, 0.25, cz + Math.sin(a) * 2.9, g); mesh(sph(0.06), clay(0xfff1c2, { e: 0xffd98a, ei: 1.6 }), cx + Math.cos(a) * 2.9, 0.5, cz + Math.sin(a) * 2.9, g); }
       [0, 1, 2].forEach(i => mesh(sph(0.12, 10, 8), clay(C.lav, { e: 0x9a7bd6, ei: 1.2 }), cx - 2 + i * 1.8, 2.2 + (i % 2) * 0.4, cz - 2.0 * sgn, g)); makePlant(g, x0 + 0.8, outZ, 1.0); break; }
     case 'garden': {
-      mesh(rbox(r.w - 0.5, 0.06, r.d - 0.5, 0.5), new T.MeshStandardMaterial({ color: 0xb9d9a8, roughness: 1 }), cx, 0.11, cz, g).castShadow = false;
-      [[x0 + 2.4, outZ], [cx + 3.5, outZ], [x1 - 2.2, inZ + sgn * 1.0]].forEach(([x, z], i) => { mesh(cyl(0.2, 0.28, 1.6, 10), clay(C.wood2), x, 0.9, z, g); [[0, 2.0, 0, 1.1], [-0.7, 1.7, 0.3, 0.8], [0.7, 1.7, -0.3, 0.8]].forEach(([dx, dy, dz, s], k) => mesh(lumpy(sph(s, 16, 12), 0.1, 5, i + k), clay(k % 2 ? C.sage : C.sage2, { r: 0.8 }), x + dx, dy + 0.3, z + dz, g)); });
+      mesh(rbox(r.w - 0.5, 0.06, r.d - 0.5, 0.5), seasonMats.lawn, cx, 0.11, cz, g).castShadow = false;
+      [[x0 + 2.4, outZ], [cx + 3.5, outZ], [x1 - 2.2, inZ + sgn * 1.0]].forEach(([x, z], i) => { mesh(cyl(0.2, 0.28, 1.6, 10), clay(C.wood2), x, 0.9, z, g); [[0, 2.0, 0, 1.1], [-0.7, 1.7, 0.3, 0.8], [0.7, 1.7, -0.3, 0.8]].forEach(([dx, dy, dz, s], k) => mesh(lumpy(sph(s, 16, 12), 0.1, 5, i + k), (k % 2 ? seasonMats.leafA : seasonMats.leafB), x + dx, dy + 0.3, z + dz, g)); });
       mesh(cyl(2.0, 2.0, 0.05, 28), clay(0x7fc8e8, { r: 0.15 }), cx - 2.5, 0.16, cz + 0.2, g); [0, 1, 2].forEach(i => mesh(cyl(0.22, 0.22, 0.02, 12), clay(C.sage2), cx - 3.0 + i * 0.7, 0.2, cz + 0.2 + (i % 2) * 0.5, g));
       mesh(rbox(2.2, 0.12, 0.7, 0.05), clay(C.wood), cx + 3.2, 0.55, cz + 0.8 * sgn, g); [-1, 1].forEach(s => mesh(rbox(0.1, 0.5, 0.6, 0.03), clay(C.black), cx + 3.2 + s * 0.9, 0.3, cz + 0.8 * sgn, g));
       const bed = mesh(lumpy(sph(0.6, 14, 10), 0.08, 6), fuzz(C.lav, C.white), cx + 6.4, 0.25, cz + 0.2, g); bed.scale.set(1.2, 0.4, 1.2); const cat = buildProp('cat'); cat.scale.setScalar(1.7); cat.position.set(cx + 6.4, 0.4, cz + 0.2); g.add(cat);
       [x0 + 1.5, x1 - 1.5].forEach(x => { mesh(cyl(0.05, 0.05, 2.4, 8), clay(C.black), x, 1.3, cz + 0.1, g); mesh(sph(0.2, 12, 8), clay(0xfff1c2, { e: 0xffd98a, ei: 1.5 }), x, 2.6, cz + 0.1, g); }); break; }
   }
+}
+
+/* ===================== 質感：地板材質、大樓外殼、地面廣場、描邊、接地陰影 ===================== */
+function buildTextures3() {
+  const rep = t => { t.wrapS = t.wrapT = T.RepeatWrapping; return t; };
+  TEX.wood = rep(cvs(512, 512, x => {
+    x.fillStyle = '#efe0c8'; x.fillRect(0, 0, 512, 512);
+    for (let r = 0; r < 8; r++) {
+      let px = -rand(0, 200);
+      while (px < 512) {
+        const w = rand(160, 300), tone = rand(-14, 14);
+        x.fillStyle = `rgb(${232 + tone},${214 + tone},${186 + tone})`; x.fillRect(px, r * 64 + 1, w - 2, 62);
+        x.strokeStyle = 'rgba(150,110,70,.12)'; x.lineWidth = 1.5;
+        for (let k = 0; k < 4; k++) { x.beginPath(); const y = r * 64 + 10 + k * 13 + rand(-3, 3); x.moveTo(px, y); x.bezierCurveTo(px + w * 0.3, y + rand(-4, 4), px + w * 0.6, y + rand(-4, 4), px + w, y); x.stroke(); }
+        px += w;
+      }
+      x.fillStyle = 'rgba(120,85,55,.28)'; x.fillRect(0, r * 64, 512, 1.5);
+    }
+  }));
+  TEX.carpet = rep(cvs(256, 256, x => {
+    x.fillStyle = '#f2f0ec'; x.fillRect(0, 0, 256, 256);
+    for (let i = 0; i < 5000; i++) { const v = rand(0, 1); x.fillStyle = v < 0.5 ? 'rgba(0,0,0,.05)' : 'rgba(255,255,255,.35)'; x.fillRect(rand(0, 256), rand(0, 256), 1.5, 1.5); }
+    x.strokeStyle = 'rgba(0,0,0,.05)'; x.lineWidth = 2; for (let i = 0; i <= 4; i++) { x.beginPath(); x.moveTo(0, i * 64); x.lineTo(256, i * 64); x.stroke(); x.beginPath(); x.moveTo(i * 64, 0); x.lineTo(i * 64, 256); x.stroke(); }
+  }));
+  TEX.tile = rep(cvs(256, 256, x => {
+    x.fillStyle = '#d9d2c6'; x.fillRect(0, 0, 256, 256);
+    for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) { const tone = rand(-6, 6); x.fillStyle = `rgb(${245 + tone},${240 + tone},${232 + tone})`; x.fillRect(i * 128 + 3, j * 128 + 3, 122, 122); x.fillStyle = 'rgba(255,255,255,.4)'; x.fillRect(i * 128 + 8, j * 128 + 8, 60, 3); }
+  }));
+  TEX.paving = rep(cvs(512, 512, x => {
+    x.fillStyle = '#b9ae9c'; x.fillRect(0, 0, 512, 512);
+    for (let r = 0; r < 8; r++) for (let c = 0; c < 4; c++) { const tone = rand(-10, 10), off = r % 2 ? 64 : 0; x.fillStyle = `rgb(${222 + tone},${212 + tone},${194 + tone})`; x.fillRect(c * 128 + off - 128 + 2, r * 64 + 2, 124, 60); x.fillRect(c * 128 + off + 2 + 384, r * 64 + 2, 124, 60); x.fillRect(c * 128 + off + 2, r * 64 + 2, 124, 60); }
+  }));
+  TEX.blob = cvs(128, 128, x => { const g = x.createRadialGradient(64, 64, 4, 64, 64, 62); g.addColorStop(0, 'rgba(30,20,40,.55)'); g.addColorStop(0.6, 'rgba(30,20,40,.22)'); g.addColorStop(1, 'rgba(30,20,40,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); });
+}
+// 有正確貼圖座標的薄地板（圓角盒的貼圖會被擠到中間，所以地板用一般方盒）
+function floorPatch(g, w, d, x, y, z, tex, color, rpt = 3) {
+  const t = tex.clone(); t.needsUpdate = true; t.repeat.set(w / rpt, d / rpt);
+  const m = mesh(new T.BoxGeometry(w, 0.05, d), new T.MeshStandardMaterial({ map: t, color, roughness: 0.92 }), x, y, z, g);
+  m.castShadow = false; return m;
+}
+/* 大樓外殼：柱子、樓板金邊、玻璃欄杆、室內夜燈 */
+function buildShell(fl, fi, g) {
+  const top = fi === FLOORS.length - 1, hx = BW / 2 + 0.05, hz = BD / 2 + 0.05;
+  mesh(rbox(BW + 0.75, 0.08, BD + 0.75, 0.04), clay(C.gold, { r: 0.4, m: 0.35 }), 0, -0.12, 0, g).castShadow = false;   // 樓板金邊
+  mesh(rbox(BW + 0.7, 0.12, BD + 0.7, 0.05), clay(0x4a3f60, { r: 0.7 }), 0, -0.98, 0, g).castShadow = false;            // 樓板底緣深色線
+  if (!top) {
+    const pil = clay(C.cream2, { r: 0.75 }), ph = FLH - 1.0, pg = new T.Group(); g.add(pg); fl.pillars = pg;   // 單看一層時會藏起來
+    [[-hx, -hz], [hx, -hz], [-hx, hz], [hx, hz], [-BW / 6, -hz], [BW / 6, -hz], [-BW / 6, hz], [BW / 6, hz], [-hx, 0]].forEach(([x, z]) => {
+      const p = mesh(rbox(0.75, ph, 0.75, 0.14), pil, x, ph / 2 + 0.05, z, pg); p.castShadow = false;
+      mesh(rbox(0.95, 0.18, 0.95, 0.06), clay(C.gold, { r: 0.4, m: 0.35 }), x, 0.14, z, pg).castShadow = false;
+      mesh(rbox(0.95, 0.18, 0.95, 0.06), clay(C.gold, { r: 0.4, m: 0.35 }), x, ph - 0.05, z, pg).castShadow = false;
+    });
+  }
+  // 玻璃欄杆（四周一圈，留出大門）
+  const glass = new T.MeshPhysicalMaterial({ color: 0xd6ecff, transparent: true, opacity: 0.22, roughness: 0.05, metalness: 0, depthWrite: false });
+  const rail = clay(0xc9b48a, { r: 0.45, m: 0.4 });
+  const run = (x0, z0, x1, z1) => {
+    const len = Math.hypot(x1 - x0, z1 - z0), cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, alongX = Math.abs(x1 - x0) > Math.abs(z1 - z0);
+    const gp = mesh(new T.BoxGeometry(alongX ? len : 0.05, 1.1, alongX ? 0.05 : len), glass, cx, 0.62, cz, g); gp.castShadow = false; gp.receiveShadow = false; gp.renderOrder = 3;
+    mesh(new T.BoxGeometry(alongX ? len : 0.09, 0.07, alongX ? 0.09 : len), rail, cx, 1.2, cz, g).castShadow = false;
+  };
+  run(-hx, hz, hx, hz); run(-hx, -hz, hx, -hz); run(-hx, -hz, -hx, hz);
+  if (fi === 0) { run(hx, -hz, hx, -1.7); run(hx, 1.7, hx, hz); } else run(hx, -hz, hx, hz);
+  // 晚上室內亮燈
+  const pl = new T.PointLight(0xffd9a0, 0, 34, 1.6); pl.position.set(-2, 4.2, 0); g.add(pl); floorLights.push(pl);
+  if (top) { // 頂樓：屋頂招牌
+    const sign = new T.Group(); sign.position.set(15.2, 3.0, -4.6); g.add(sign);
+    texBox(sign, 5.2, 1.15, 0.2, TEX.logo, 0, 1.25, 0, C.black, 0.6);
+    [-1.8, 1.8].forEach(x => mesh(cyl(0.06, 0.06, 0.8, 8), clay(C.black), x, 0.4, 0, sign));
+  }
+}
+/* 一樓地面：浮島廣場、步道、行道樹（跟季節換色）、路燈、大門雨棚 */
+function buildGround(g) {
+  const isl = mesh(cyl(38, 35.5, 2.4, 72), clay(0xd8ccb4, { r: 0.95 }), 6, -2.3, 0, g); isl.castShadow = false;
+  const pv = TEX.paving.clone(); pv.needsUpdate = true; pv.repeat.set(12, 12);
+  const top = mesh(new T.CircleGeometry(37.4, 72), new T.MeshStandardMaterial({ map: pv, roughness: 0.95 }), 6, -1.08, 0, g); top.rotation.x = -Math.PI / 2; top.castShadow = false;
+  const grass = new T.MeshStandardMaterial({ color: 0x9cc58a, roughness: 1 });
+  [[-22, -18, 12, 8], [-22, 18, 12, 8], [4, 22, 24, 6], [4, -22, 24, 6], [-28, 0, 4, 14]].forEach(([x, z, w, d]) => { const m = mesh(rbox(w, 0.25, d, 0.12), grass, x, -0.98, z, g); m.castShadow = false; });
+  floorPatch(g, 17, 4, 25.5, -1.03, 0, TEX.tile, 0xffffff, 2);                 // 大門前步道
+  mesh(rbox(8, 0.12, 36, 0.06), clay(0x5a5566, { r: 0.95 }), 38, -1.0, 0, g).castShadow = false;   // 馬路
+  for (let z = -15; z <= 15; z += 6) mesh(rbox(0.25, 0.02, 2.4, 0.01), clay(0xfbf3e2), 38, -0.93, z, g).castShadow = false;
+  const tree = (x, z, s = 1) => {
+    const t = new T.Group(); t.position.set(x, -1.0, z); t.scale.setScalar(s); g.add(t);
+    mesh(cyl(0.22, 0.3, 2.2, 10), clay(C.wood2), 0, 1.1, 0, t);
+    [[0, 2.8, 0, 1.3, 'leafA'], [-0.8, 2.3, 0.3, 0.95, 'leafB'], [0.8, 2.4, -0.3, 0.95, 'leafA'], [0.1, 3.5, 0.2, 0.8, 'leafB']].forEach(([dx, dy, dz, r, k], i) => mesh(lumpy(sph(r, 16, 12), 0.1, 5, x + i), seasonMats[k], dx, dy, dz, t));
+  };
+  [-22, -11, 11, 22].forEach(z => tree(31, z, 1.1));
+  [[-24, -18], [-22, 18], [-28, -6], [-28, 8], [10, 24], [-8, 24], [10, -24], [-8, -24]].forEach(([x, z], i) => tree(x, z, 0.9 + (i % 3) * 0.12));
+  [[23, -3], [23, 3], [30, -3], [30, 3]].forEach(([x, z]) => { mesh(cyl(0.07, 0.09, 3.6, 8), clay(C.black), x, 0.8, z, g); mesh(sph(0.28, 14, 10), clay(0xfff1c2, { e: 0xffd98a, ei: 1.4 }), x, 2.75, z, g); });
+  // 大門雨棚
+  mesh(rbox(4.2, 0.22, 5.2, 0.08), clay(C.purple, { r: 0.6 }), 19.0, 3.4, 0, g);
+  [-2.2, 2.2].forEach(z => mesh(cyl(0.08, 0.08, 3.4, 8), clay(C.black), 20.8, 1.7, z, g));
+  [-1, 1].forEach(s => makePlant(g, 18.4, s * 2.6, 1.3));
+}
+const OUTLINE = new T.MeshBasicMaterial({ color: 0x1d1a24, side: T.BackSide });
+function addOutlines(root, skip) {
+  const list = []; root.traverse(o => { if (o.isMesh && !skip.has(o.material) && !o.material.transparent) list.push(o); });
+  list.forEach(m => {
+    if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere();
+    const r = m.geometry.boundingSphere.radius; if (r < 0.07) return;
+    const o = new T.Mesh(m.geometry, OUTLINE); o.scale.setScalar(1 + Math.min(0.14, 0.024 / r)); o.castShadow = false; o.receiveShadow = false; o.userData.outline = true; m.add(o);
+  });
 }
 
 /* 書桌、椅子、筆電 */
@@ -857,6 +962,7 @@ function buildDoll(role, deskPos, parent, fi, room) {
   if (role.hat) { const hg = new T.Group(); head.add(hg); buildHat(role.hat, hg); }
   if (role.glasses) { [-0.15, 0.15].forEach(x => mesh(new T.TorusGeometry(0.1, 0.014, 8, 24), clay(C.ink, { r: 0.3 }), x, 0.0, 0.41, head)); mesh(cyl(0.01, 0.01, 0.08, 6), clay(C.ink), 0, 0.02, 0.43, head).rotation.z = Math.PI / 2; }
   if (role.monocle) { mesh(new T.TorusGeometry(0.11, 0.016, 8, 24), clay(C.gold, { m: 0.6, r: 0.3 }), 0.15, 0, 0.42, head); }
+  addOutlines(root, new Set([d.faceMat]));   // 動漫風黑色描邊
   // 手持道具（各狀態才出現）
   d.holds = {};
   ['phone', 'tablet', 'handheld', 'bigmug', 'cup', 'boba', 'bowl', 'bag', 'pudding', 'doc'].forEach(k => { const p = buildProp(k); p.visible = false; d.handR.add(p); d.holds[k] = p; });
@@ -875,14 +981,16 @@ function buildDoll(role, deskPos, parent, fi, room) {
   // 特效群組
   d.fxHead = new T.Group(); head.add(d.fxHead);
   d.fxBody = new T.Group(); root.add(d.fxBody);
-  root.traverse(o => { if (o.isMesh) { o.userData.doll = d; d.meshes.push(o); o.userData.mat = o.material; } });
+  root.traverse(o => { if (o.isMesh) { o.userData.doll = d; if (o.userData.outline) return; d.meshes.push(o); o.userData.mat = o.material; } });
+  d.blob = mesh(new T.PlaneGeometry(0.95, 0.95), new T.MeshBasicMaterial({ map: TEX.blob, transparent: true, depthWrite: false }), 0, 0.02, 0, body); d.blob.rotation.x = -Math.PI / 2; d.blob.castShadow = false; d.blob.receiveShadow = false; d.blob.renderOrder = 1;
+  d.owl = hashStr(role.id + '夜');
   station.traverse(o => { if (o.isMesh) o.userData.doll = d; });
   // 位置資訊（station 座標）
   d.standPos = new T.Vector3(0, 0, 0);
   d.home = { station, fi, room }; d.fi = fi; d.hidden = false; d.riding = false; d.plan = []; d.moving = false; d.arrived = true;
   d.heading = 0; d.speed = 2.4; d.nextThink = now() + rand(5, 22); d.sayUntil = 0;
   // 標籤
-  d.tag = document.createElement('div'); d.tag.className = 'tag'; d.tag.innerHTML = `<i></i>${role.name}`; labelsEl.appendChild(d.tag);
+  d.tag = document.createElement('div'); d.tag.className = 'tag'; d.tag.innerHTML = `<i></i><em>${role.post}</em>${role.name}`; labelsEl.appendChild(d.tag);
   d.say = document.createElement('div'); d.say.className = 'say'; labelsEl.appendChild(d.say);
   d.faceKey = ''; d.blinkUntil = 0; d.nextBlink = rand(1, 4);
   dolls.push(d);
@@ -969,7 +1077,7 @@ function poseDoll(d, t, dt) {
   aL.rotation.set(0, 0, -0.12); aR.rotation.set(0, 0, 0.12); lL.rotation.set(0, 0, 0); lR.rotation.set(0, 0, 0);
   const breathe = Math.sin(tt * 2) * 0.012; To.scale.set(1, 1 + breathe, 1);
   const seated = st.seat === 'chair' && d.arrived && !d.moving;
-  R.visible = !d.hidden && !d.riding;
+  R.visible = !d.hidden && !d.riding; d.blob.visible = R.visible && st.seat !== 'ghost';
   d.chair.position.set(0, 0, 0); d.chair.rotation.y = 0;
   if (seated) { R.position.set(0, 0.06, 0); lL.rotation.x = lR.rotation.x = -1.45; }
   else R.position.copy(d.standPos);
@@ -1199,10 +1307,11 @@ function instantRun(d) {
 let autonomy = true;
 function think(d, tn) {
   if (!autonomy) return;
-  if (d.hidden) { if (!d.liveAbsent && tn - d.homeAt > 24) setState(d, (live && randomStateFor(d, d.liveBase)) || 'focus'); return; }  // 隔天再來上班
+  if (d.hidden) { if (!d.liveAbsent && tn - d.homeAt > 24 && (live || onDuty(d))) setState(d, (live && randomStateFor(d, d.liveBase)) || (ENV.period === '清晨' ? 'coffee-first' : 'focus')); return; }  // 隔天（或上班時間到了）再來
   if (d.plan.length || tn < d.nextThink) return;
   if (live) { if (!d.liveAbsent) { const k = randomStateFor(d, d.liveBase); if (k) setState(d, k); } else d.nextThink = tn + 20; return; }
-  setState(d, Math.random() < 0.05 ? pick(['go-home', 'box']) : randomStateFor(d));
+  if (!onDuty(d)) { setState(d, 'off-work'); return; }   // 下班時間到了
+  setState(d, Math.random() < 0.04 ? pick(['go-home', 'box']) : randomStateFor(d));
 }
 
 /* ===================== 鏡頭：自由旋轉、縮放、平移；整棟／單層 ===================== */
@@ -1273,30 +1382,141 @@ function clickPick(e) { const d = pickAt(e); select(d); }
 function setFocus(fi, room) {
   focus = fi;
   floorGroups.forEach((g, i) => (g.visible = fi == null || i === fi));
+  FLOORS.forEach(f => { if (f.pillars) f.pillars.visible = fi == null; });
   const v = viewFor(fi);
   if (room) { v.target.set(room.cx, fi * FLH + 1, room.cz); v.zoom *= 1.8; }
   goTo(v);
   const ty = fi == null ? FLH * 1.5 : fi * FLH, b = fi == null ? 40 : 24;
-  key.target.position.set(0, ty, 0); key.position.set(-35, ty + 64, 30);
+  key.target.position.set(0, ty, 0); key.position.copy(key.target.position).add(sunOff);
   Object.assign(key.shadow.camera, { left: -b, right: b, top: b, bottom: -b, near: 1, far: 220 }); key.shadow.camera.updateProjectionMatrix();
   floorBtns.forEach((b2, i) => b2.classList.toggle('on', i === fi)); btnAll.classList.toggle('on', fi == null);
   if (selected && fi != null && selected.fi !== fi) select(null);
 }
 const floorsEl = document.getElementById('floors');
-const btnAll = document.createElement('button'); btnAll.className = 'fl all on'; btnAll.innerHTML = '<b>全棟</b>'; btnAll.onclick = () => setFocus(null);
-const floorBtns = FLOORS.map((f, i) => { const b = document.createElement('button'); b.className = 'fl'; b.title = f.note; b.innerHTML = `<b>F${f.n}</b><span class="nm">${f.name}</span><span class="cnt"></span>`; b.onclick = () => setFocus(focus === i ? null : i); return b; });
+const btnAll = document.createElement('button'); btnAll.className = 'fl all on'; btnAll.textContent = '全棟'; btnAll.onclick = () => setFocus(null);
+const floorBtns = FLOORS.map((f, i) => { const b = document.createElement('button'); b.className = 'fl'; b.title = `${f.name}：${f.note}`; b.textContent = `F${f.n}`; b.onclick = () => setFocus(focus === i ? null : i); return b; });
 floorsEl.append(...[...floorBtns].reverse(), btnAll);
 roomLabels.forEach(l => { if (l.room) l.el.onclick = () => setFocus(l.floor, l.room); });
-function updateCounts() {
-  FLOORS.forEach((f, i) => {
-    const c = { working: 0, waiting: 0, done: 0, error: 0 };
-    dolls.forEach(d => { if (d.fi === i && !d.hidden && !d.riding) c[d.state.b]++; });
-    floorBtns[i].querySelector('.cnt').innerHTML = Object.entries(c).filter(([, n]) => n).map(([b, n]) => `<i style="background:${BASE[b].c}" title="${BASE[b].n}">${n}</i>`).join('');
-  });
-  const home = dolls.filter(d => d.hidden).length;
-  homeEl.textContent = home ? `今天先回家 ${home} 位` : ''; homeEl.classList.toggle('hidden', !home);
+
+/* ===================== 台灣時間與季節：天色、日照、作息、季節景物 ===================== */
+const QS = new URLSearchParams(location.search);
+const WEEK = '日一二三四五六';
+function taipei() {
+  const p = {};
+  new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Taipei', hourCycle: 'h23', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', weekday: 'short' })
+    .formatToParts(new Date()).forEach(x => (p[x.type] = x.value));
+  let h = (+p.hour % 24) + +p.minute / 60, m = +p.month;
+  if (QS.has('h')) h = +QS.get('h'); if (QS.has('m')) m = +QS.get('m');   // 測試用：?h=19.5&m=1
+  return { h, m, d: +p.day, wd: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(p.weekday), hh: p.hour.padStart(2, '0') % 24, mm: p.minute.padStart(2, '0') };
 }
-const homeEl = document.getElementById('homeCount');
+const periodOf = h => h < 5 ? '凌晨' : h < 8 ? '清晨' : h < 11 ? '上午' : h < 13 ? '中午' : h < 18 ? '下午' : '晚上';
+const seasonOf = m => m >= 3 && m <= 5 ? '春' : m >= 6 && m <= 8 ? '夏' : m >= 9 && m <= 11 ? '秋' : '冬';   // 中央氣象署的季節劃分
+// 一天的天色：時刻、天空上中下、主光色、主光強度、天光、地光、環境光強度、曝光、夜晚程度
+const SKY = [
+  [0, '#050b1f', '#0c1a40', '#1b2350', 0x9fb4ff, 0.45, 0x4060b0, 0x2a2350, 0.62, 1.15, 1],
+  [4.8, '#0a1230', '#1d2452', '#3a2f5c', 0x9fb4ff, 0.45, 0x4a64b0, 0x2a2350, 0.62, 1.15, 1],
+  [6, '#5f86c8', '#e8b7b0', '#ffd2a0', 0xffb07a, 1.4, 0x9fb4e0, 0xe0b49a, 0.85, 1.08, 0.35],
+  [8, '#9cc8f2', '#d9e6f4', '#f6eddc', 0xffdcae, 2.4, 0xbcd8ff, 0xf3e1c4, 1.0, 1.05, 0],
+  [12, '#86c1f5', '#d2e7f8', '#f4f0e6', 0xfff0d6, 2.8, 0xc4dcff, 0xf3e6cc, 1.08, 1.05, 0],
+  [16, '#93c2ef', '#dde6f0', '#f8e8d0', 0xffd6a0, 2.5, 0xbcd4f8, 0xf3dcc0, 1.0, 1.05, 0],
+  [17.6, '#6d8fd0', '#f3ad86', '#ffcc8a', 0xff9a5a, 1.7, 0xa8b4e0, 0xf0b08a, 0.88, 1.08, 0.25],
+  [18.6, '#26306a', '#704f8a', '#d9806e', 0xff8a6a, 0.8, 0x6070b8, 0x8a6070, 0.7, 1.12, 0.7],
+  [20, '#071028', '#122050', '#2a2a60', 0x9fb4ff, 0.45, 0x4060b0, 0x2a2350, 0.62, 1.15, 1],
+  [24, '#050b1f', '#0c1a40', '#1b2350', 0x9fb4ff, 0.45, 0x4060b0, 0x2a2350, 0.62, 1.15, 1],
+];
+const SEASON = {
+  春: { leafA: 0xf6bfd3, leafB: 0xa9d39a, lawn: 0xb9dca2, tint: '#fde3ec', tk: 0.22, kI: 1, fall: 'petal' },
+  夏: { leafA: 0x5fa866, leafB: 0x4f9a5c, lawn: 0xa6d68e, tint: '#bfe6ff', tk: 0.12, kI: 1.12, fall: 'mote' },
+  秋: { leafA: 0xe8a04a, leafB: 0xd06a3a, lawn: 0xcfc58e, tint: '#f6d9a8', tk: 0.25, kI: 0.98, fall: 'leaf' },
+  冬: { leafA: 0x8fae98, leafB: 0x7d9a88, lawn: 0xb5c4ac, tint: '#b8c0cc', tk: 0.35, kI: 0.8, fall: 'rain' },
+};
+const seasonMats = { leafA: new T.MeshStandardMaterial({ roughness: 0.8 }), leafB: new T.MeshStandardMaterial({ roughness: 0.8 }), lawn: new T.MeshStandardMaterial({ roughness: 1 }) };
+const ENV = { h: 12, m: 11, period: '中午', season: '秋', night: 0, key: '' };
+const floorLights = [];
+const cA = new T.Color(), cB = new T.Color(), cS = new T.Color();
+function mixHex(a, b, k) { return '#' + cA.set(a).lerp(cB.set(b), k).getHexString(); }
+function skyAt(h) {
+  let i = 0; while (i < SKY.length - 2 && h >= SKY[i + 1][0]) i++;
+  const a = SKY[i], b = SKY[i + 1], k = T.MathUtils.clamp((h - a[0]) / (b[0] - a[0]), 0, 1);
+  const lerpN = j => a[j] + (b[j] - a[j]) * k, lerpC = j => '#' + cA.set(a[j]).lerp(cB.set(b[j]), k).getHexString();
+  return { top: lerpC(1), mid: lerpC(2), bot: lerpC(3), key: lerpC(4), kI: lerpN(5), hs: lerpC(6), hg: lerpC(7), hI: lerpN(8), exp: lerpN(9), night: lerpN(10) };
+}
+const sunOff = new T.Vector3();
+function applyEnv(force) {
+  const tp = taipei(), per = periodOf(tp.h), se = seasonOf(tp.m);
+  Object.assign(ENV, { h: tp.h, m: tp.m, period: per, season: se });
+  const S = SEASON[se], sk = skyAt(tp.h), day = 1 - sk.night;
+  const root = document.documentElement.style;
+  root.setProperty('--sky-top', mixHex(sk.top, S.tint, S.tk * day * 0.6));
+  root.setProperty('--sky-mid', mixHex(sk.mid, S.tint, S.tk * day));
+  root.setProperty('--sky-bottom', mixHex(sk.bot, S.tint, S.tk * day));
+  document.documentElement.dataset.theme = sk.night > 0.5 ? 'night' : 'day';
+  key.color.set(sk.key); key.intensity = sk.kI * (day > 0.5 ? S.kI : 1);
+  hemi.color.set(sk.hs); hemi.groundColor.set(sk.hg); hemi.intensity = sk.hI;
+  fill.intensity = 0.35 + 0.35 * day; rim.intensity = 0.9 + 0.3 * sk.night; rim.color.set(sk.night > 0.5 ? 0x8f7bff : 0xd9c8ff);
+  renderer.toneMappingExposure = sk.exp;
+  // 太陽從東邊（+x）升起、西邊落下；晚上換成月光
+  const a = T.MathUtils.clamp((tp.h - 6) / 12, 0, 1) * Math.PI;
+  if (sk.night < 0.6) sunOff.set(48 * Math.cos(a), 26 + 52 * Math.sin(a), 28); else sunOff.set(-30, 70, 22);
+  key.position.copy(key.target.position).add(sunOff);
+  ENV.night = sk.night;
+  floorLights.forEach(l => { l.intensity = sk.night * 90; l.visible = sk.night > 0.05; });   // 白天關掉，省效能
+  dolls.forEach(d => { if (!d.state || d.state.screen !== 'blue') d.screenMat.emissiveIntensity = 0.55 + sk.night * 0.75; });
+  const sKey = se + (sk.night > 0.5 ? 'n' : 'd');
+  if (force || sKey !== ENV.key) {           // 換季或日夜交替時換景
+    ENV.key = sKey;
+    seasonMats.leafA.color.set(S.leafA); seasonMats.leafB.color.set(S.leafB); seasonMats.lawn.color.set(S.lawn);
+    setFall(se === '夏' && sk.night > 0.5 ? 'firefly' : S.fall);
+  }
+  clockEl.textContent = `${tp.m}/${tp.d}（${WEEK[tp.wd] ?? ''}）${se}・${per} ${QS.has('h') ? String(Math.floor(tp.h)).padStart(2, '0') + ':' + String(Math.round(tp.h % 1 * 60)).padStart(2, '0') : String(tp.hh).padStart(2, '0') + ':' + tp.mm}`;
+}
+const clockEl = document.getElementById('clock');
+
+/* 季節飄落物：春天花瓣、夏天光點（晚上螢火蟲）、秋天落葉、冬天東北季風細雨 */
+const FALL_N = 420, fallPos = new Float32Array(FALL_N * 3), fallVel = new Float32Array(FALL_N * 3);
+const fallGeo = new T.BufferGeometry(); fallGeo.setAttribute('position', new T.BufferAttribute(fallPos, 3));
+const fallMat = new T.PointsMaterial({ size: 9, transparent: true, depthWrite: false, sizeAttenuation: false });
+const fallPts = new T.Points(fallGeo, fallMat); fallPts.frustumCulled = false; fallPts.renderOrder = 8;
+let fallKind = '';
+const FALL_TEX = {};
+function fallTex(kind) {
+  if (FALL_TEX[kind]) return FALL_TEX[kind];
+  const draw = {
+    petal: x => { x.translate(32, 32); x.rotate(0.5); x.fillStyle = '#ffc6da'; x.beginPath(); x.ellipse(0, 0, 20, 11, 0, 0, TAU); x.fill(); x.fillStyle = '#ff9fc0'; x.beginPath(); x.ellipse(-8, 0, 7, 4, 0, 0, TAU); x.fill(); },
+    leaf: x => { x.translate(32, 32); x.rotate(0.8); x.fillStyle = '#e8862f'; x.beginPath(); x.ellipse(0, 0, 22, 11, 0, 0, TAU); x.fill(); x.strokeStyle = '#a24f1d'; x.lineWidth = 2.5; x.beginPath(); x.moveTo(-20, 0); x.lineTo(20, 0); x.stroke(); },
+    rain: x => { const g = x.createLinearGradient(32, 4, 32, 60); g.addColorStop(0, 'rgba(190,215,245,0)'); g.addColorStop(1, 'rgba(190,215,245,.85)'); x.strokeStyle = g; x.lineWidth = 3; x.beginPath(); x.moveTo(34, 4); x.lineTo(30, 60); x.stroke(); },
+    mote: x => { const g = x.createRadialGradient(32, 32, 0, 32, 32, 30); g.addColorStop(0, 'rgba(255,214,110,.9)'); g.addColorStop(1, 'rgba(255,200,90,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); },
+    firefly: x => { const g = x.createRadialGradient(32, 32, 0, 32, 32, 30); g.addColorStop(0, 'rgba(235,255,150,1)'); g.addColorStop(0.3, 'rgba(190,255,120,.6)'); g.addColorStop(1, 'rgba(150,255,120,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); },
+  }[kind];
+  return (FALL_TEX[kind] = cvs(64, 64, draw));
+}
+function resetFall(i, top) {
+  fallPos[i * 3] = rand(-30, 40); fallPos[i * 3 + 1] = top ? rand(46, 54) : rand(-2, 52); fallPos[i * 3 + 2] = rand(-28, 28);
+  const k = fallKind;
+  fallVel[i * 3] = k === 'rain' ? -2.2 : rand(-0.4, 0.4); fallVel[i * 3 + 2] = k === 'rain' ? 1.2 : rand(-0.4, 0.4);
+  fallVel[i * 3 + 1] = k === 'rain' ? -rand(16, 22) : k === 'mote' || k === 'firefly' ? rand(-0.15, 0.25) : -rand(1.0, 2.0);
+}
+function setFall(kind) {
+  fallKind = kind; fallMat.map = fallTex(kind); fallMat.size = kind === 'rain' ? 13 : kind === 'firefly' ? 10 : kind === 'mote' ? 6 : 8; fallMat.needsUpdate = true;
+  const n = kind === 'firefly' ? 80 : kind === 'mote' ? 55 : kind === 'rain' ? FALL_N : 170; fallGeo.setDrawRange(0, n);
+  for (let i = 0; i < FALL_N; i++) resetFall(i, false);
+  fallGeo.attributes.position.needsUpdate = true;
+}
+function stepFall(dt, t) {
+  for (let i = 0; i < FALL_N; i++) {
+    const j = i * 3;
+    fallPos[j] += (fallVel[j] + (fallKind === 'rain' ? 0 : Math.sin(t * 1.3 + i) * 0.6)) * dt;
+    fallPos[j + 1] += fallVel[j + 1] * dt;
+    fallPos[j + 2] += (fallVel[j + 2] + (fallKind === 'rain' ? 0 : Math.cos(t * 1.1 + i * 0.7) * 0.5)) * dt;
+    if (fallPos[j + 1] < -2 || fallPos[j + 1] > 56) resetFall(i, fallPos[j + 1] < -2);
+  }
+  fallGeo.attributes.position.needsUpdate = true;
+  if (fallKind === 'firefly') fallMat.opacity = 0.6 + Math.sin(t * 3) * 0.3; else fallMat.opacity = 1;
+}
+
+/* 作息：白天全員到齊，晚上一部分人加班，凌晨只剩少數夜貓 */
+function presence(h) { if (h < 5) return 0.22; if (h < 8) return 0.22 + (h - 5) / 3 * 0.78; if (h < 18) return 1; if (h < 22) return 1 - (h - 18) / 4 * 0.6; return 0.4 - (h - 22) / 2 * 0.18; }
+const onDuty = d => d.owl < presence(ENV.h);
 
 /* ===================== 介面 ===================== */
 let selected = null;
@@ -1341,31 +1561,22 @@ function renderLib() {
 const FXNAME = { sweat: '汗滴', sweat2: '', vein: '青筋', star: '星星', sparkle: '閃光', sparkle2: '', bulb: '燈泡', q: '問號', q2: '', ex: '驚嘆號', exq: '!?', heart: '愛心', heart2: '', zzz: 'Zzz', smoke: '冒煙', raincloud: '烏雲', rain: '下雨', gloomcloud: '低氣壓', soul: '靈魂出竅', ghost: '幽靈', note: '音符', crack: '裂痕', flame: '火焰', focus: '集中線', speed: '速度線', glint: '反光', dots: '…', coin: '金幣', impact: '衝擊', splash: '潑墨', steam: '熱氣', steam2: '', loading: '轉圈', redx: '紅叉', paper: '版本號', confetti: '彩帶', flower: '小花', puff: '噴氣', halo: '光環', poof: '咻', num: '數數', gloom: '陰沉線', darkaura: '黑氣', orbitstars: '金星繞頭', nosebubble: '鼻涕泡', glint2: '', sticky: '便利貼', sticky2: '', sticky3: '', cards: '撲克牌', angel: '天使', devil: '惡魔', drool: '口水', whisper: '竊竊私語', crackle: '喀啦', redcircle: '紅圈', mushroom: '蘑菇', mushroom2: '', bigsweat: '大汗滴', menacing: '轟轟轟', menacing2: '', leaf: '落葉', ash: '灰燼' };
 function symbolsOf(s) { const a = (s.k === 'sig' ? [] : s.fx.map(f => FXNAME[f]).filter(Boolean)); if (s.stone) a.push('石化'); if (s.white) a.push('燃燒變白'); if (s.squash) a.push('Q版壓縮'); return [...new Set(a)].slice(0, 3).join('・'); }
 
-let showSay = true, showTags = true;
 const btnAuto = document.getElementById('btnAuto');
 btnAuto.onclick = () => { autonomy = !autonomy; btnAuto.classList.toggle('on', autonomy); };
 document.getElementById('btnShuffle').onclick = () => { dolls.forEach(d => setState(d, randomStateFor(d))); renderLib(); };
-const btnSay = document.getElementById('btnSay'); btnSay.onclick = () => { showSay = !showSay; btnSay.classList.toggle('on', showSay); };
-const btnTags = document.getElementById('btnTags'); btnTags.onclick = () => { showTags = !showTags; btnTags.classList.toggle('on', showTags); };
 document.getElementById('btnView').onclick = resetView;
-document.getElementById('btnRotL').onclick = () => rotateBy(Math.PI / 2);
-document.getElementById('btnRotR').onclick = () => rotateBy(-Math.PI / 2);
 const btnSide = document.getElementById('btnSide');
 btnSide.onclick = () => { btnSide.classList.toggle('on'); side.classList.toggle('closed', !btnSide.classList.contains('on') && !selected); };
-let night = false; const btnTheme = document.getElementById('btnTheme');
-function applyTheme() {
-  document.documentElement.dataset.theme = night ? 'night' : 'day'; btnTheme.textContent = night ? '白天' : '夜晚';
-  if (night) { key.color.set(0xe8c36a); key.intensity = 0.9; hemi.color.set(0x4060b0); hemi.groundColor.set(0x1b2350); hemi.intensity = 0.55; fill.color.set(0x7f9fe0); fill.intensity = 0.35; rim.color.set(0x8f7bff); rim.intensity = 1.2; renderer.toneMappingExposure = 1.15; }
-  else { key.color.set(0xffd29a); key.intensity = 2.6; hemi.color.set(0xbcd8ff); hemi.groundColor.set(0xf3e1c4); hemi.intensity = 1.05; fill.color.set(0x9ec5ff); fill.intensity = 0.7; rim.color.set(0xd9c8ff); rim.intensity = 0.9; renderer.toneMappingExposure = 1.05; }
-  dolls.forEach(d => { if (!d.state || d.state.screen !== 'blue') d.screenMat.emissiveIntensity = night ? 1.2 : 0.55; });
-}
-btnTheme.onclick = () => { night = !night; applyTheme(); };
 
 function randomStateFor(d, base) {
   let pool = [];
   STATES.forEach(s => { if (['walk', 'away', 'ghost'].includes(s.seat) || s.k === 'idle' || s.k === 'absent') return; pool.push(s.k); });
   d.quirks.forEach(q => q.fav.forEach(k => { if (SBY[k]) pool.push(k, k, k); }));
   ['focus', 'focus', 'focus', 'headphones', 'sig'].forEach(k => pool.push(k));
+  const add = (ks, n) => ks.forEach(k => { if (SBY[k]) for (let i = 0; i < n; i++) pool.push(k); });   // 依台灣的時段與季節
+  ({ 清晨: () => add(['coffee-first', 'stretch'], 6), 中午: () => add(['onigiri', 'instant-noodles', 'pineapple-cake', 'x-chicken', 'nap-drool'], 5), 下午: () => add(['boba', 'x-pudding'], 2),
+     晚上: () => add(['energy-drink', 'soul-leaving', 'instant-noodles'], 4), 凌晨: () => add(['snot-bubble', 'nap-drool', 'chairs-bed', 'soul-leaving'], 6), 上午: () => 0 })[ENV.period]();
+  if (ENV.season === '夏') add(['boba'], 4); if (ENV.season === '冬') add(['oden', 'instant-noodles', 'coffee-first'], 3);
   if (base) { pool = pool.filter(k => SBY[k].b === base); if (!pool.length) return null; }
   if (!base && d.quirks.some(q => q.id === 'mysterious-senior') && Math.random() < 0.25) return 'x-vanish';
   return pick(pool);
@@ -1399,16 +1610,18 @@ async function loadStudio() {
 setInterval(loadStudio, 15000);
 
 /* ===================== 啟動 ===================== */
-buildTextures(); buildTextures2(); buildBuilding(); layout();
+buildTextures(); buildTextures2(); buildTextures3(); buildBuilding(); layout(); scene.add(fallPts);
 const OPENING = ['focus', 'fired-up', 'peek-boss', 'snot-bubble', 'boba', 'meeting-room', 'highest-praise', 'sig', 'sweat', 'glasses-glint', 'energy-drink', 'mobile-game', 'red-circles', 'sparkle', 'soul-leaving', 'whiteboard', 'sig', 'mushroom-corner', 'instant-noodles', 'stone', 'angel-devil', 'pantry-gossip', 'rooftop-cat'];
 dolls.forEach((d, i) => setState(d, OPENING[i % OPENING.length], { instant: true }));
 setState(dolls.find(d => d.role.id === 'gatekeeper'), 'sig', { instant: true });
 setState(dolls.find(d => d.role.id === 'boss'), 'x-darksmile', { instant: true });
+applyEnv(true);
+dolls.forEach(d => { if (!onDuty(d)) setState(d, 'off-work', { instant: true }); });   // 依現在的台灣時間決定誰還在公司
 dolls.forEach(d => { d.sayUntil = d.say.dataset.empty ? 0 : now() + rand(1.5, 6); });
 { const v = viewFor(null); controls.target.copy(v.target); controls.zoom = v.zoom; }
 side.classList.toggle('closed', !DEBUG); btnSide.classList.toggle('on', DEBUG);
 setFocus(null); tween = null;
-resize(); applyTheme(); renderCard(); renderLib(); updateCounts(); loadStudio();
+resize(); renderCard(); renderLib(); loadStudio();
 
 const clock = new T.Clock(); let countT = 0;
 const sv = new T.Vector3(), av = new T.Vector3(), UP = new T.Vector3(0, 0.62, 0);
@@ -1419,27 +1632,39 @@ function project(pos, elx, dy = 0) {
   elx.style.display = vis ? '' : 'none'; if (vis) elx.style.transform = `translate(${x}px,${y}px) translate(-50%,-100%)`;
   return vis;
 }
+const camDir2 = new T.Vector3();
+function occluded(p, fi) {   // 整棟時：頭頂到鏡頭之間有沒有上面的樓板
+  if (focus != null || camDir2.y <= 0.01) return false;
+  for (let k = fi + 1; k < FLOORS.length; k++) {
+    const t = (k * FLH - 0.97 - p.y) / camDir2.y; if (t <= 0) continue;
+    if (Math.abs(p.x + camDir2.x * t) < BW / 2 + 0.4 && Math.abs(p.z + camDir2.z * t) < BD / 2 + 0.4) return true;
+  }
+  return false;
+}
 function frame() {
   const dt = Math.min(clock.getDelta(), 0.1), t = clock.elapsedTime, tn = now();
   stepTween(dt);
   dolls.forEach(d => { think(d, tn); if (d.plan.length) stepNav(d, dt); poseDoll(d, t, dt); });
   updateCamera();
   renderer.render(scene, camera);
-  // 名牌與對白：只在單看一層時出現；對白說完就消失
+  // 職位名牌一直顯示；對白是角色自己說的，說完就消失；被上面樓板擋住時先藏起來
+  camDir2.subVectors(camera.position, controls.target).normalize();
   dolls.forEach(d => {
-    const onShow = focus != null && d.fi === focus && !d.hidden && !d.riding;
-    if (!onShow) { d.tag.classList.add('hidden'); d.say.classList.add('hidden'); return; }
     const anchor = d.head.getWorldPosition(av).add(UP);
-    const tagOn = showTags; d.tag.classList.toggle('hidden', !tagOn); if (tagOn) project(anchor, d.tag);
-    const sayOn = showSay && !d.say.dataset.empty && d.arrived && tn < d.sayUntil;
+    const onShow = (focus == null || d.fi === focus) && !d.hidden && !d.riding && !occluded(anchor, d.fi);
+    if (!onShow) { d.tag.classList.add('hidden'); d.say.classList.add('hidden'); return; }
+    d.tag.classList.remove('hidden'); project(anchor, d.tag);
+    const sayOn = !d.say.dataset.empty && d.arrived && tn < d.sayUntil;
     d.say.classList.toggle('hidden', !sayOn);
-    if (sayOn) { d.say.classList.toggle('off', d.sayUntil - tn < 0.45); project(anchor, d.say, tagOn ? -26 : -6); }
+    if (sayOn) { d.say.classList.toggle('off', d.sayUntil - tn < 0.45); project(anchor, d.say, -26); }
   });
+  labelsEl.classList.toggle('far', controls.zoom < 0.55);
   roomLabels.forEach(l => {
     const on = l.room ? focus === l.floor : focus == null;
     l.el.classList.toggle('hidden', !on); if (on) project(l.pos, l.el, 12);
   });
-  countT += dt; if (countT > 0.5) { countT = 0; updateCounts(); if (selected) { const w = document.getElementById('cardWhere'); if (w) w.textContent = '現在在：' + whereOf(selected); } }
+  stepFall(dt, t);
+  countT += dt; if (countT > 1) { countT = 0; applyEnv(); if (selected) { const w = document.getElementById('cardWhere'); if (w) w.textContent = '現在在：' + whereOf(selected); } }
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
