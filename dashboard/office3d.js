@@ -1776,171 +1776,181 @@ function eventTick(tn) {
   if (w.length) pick(w)();
 }
 
-/* ===================== 聲音：單看一層＝那層的全部聲音；整棟＝原創背景音樂 =====================
- * 全部用 Web Audio 即時合成，沒有任何音檔。瀏覽器規定要先有一次點擊或拖曳才能出聲，所以第一次操作時才啟動。
+/* ===================== 聲音 =====================
+ * 整棟：播 audio/ 裡的原創配樂〈浮渠城的一天〉，分春、夏、秋、冬、夜晚五種編曲，每首約 4 到 6 分鐘。
+ *       曲子由 tools/music/compose.py 寫成，再用 tools/music/render.sh 以真實樂器音色庫渲染。
+ *       換季、換時段時淡入淡出；切到別的分頁會暫停，回來接著播。
+ * 單看一層：那層的音效，用 Web Audio 即時合成。不放雜訊鋪底，只放聽得出是什麼的聲音；
+ *       腳步聲、講話聲只聽鏡頭附近的人。
+ * 瀏覽器規定要先有一次點擊或拖曳才能出聲。右上角的音量會記住。
  */
-let AC = null, master, musicBus, ambBus, sfxBus, verb, noiseBuf, brownBuf;
-const floorBeds = [];
+let AC = null, master, ambBus, sfxBus, verb, noiseBuf;
+const floorHum = [];
+let VOL = 0.7, cicadaBed = null;
+try { const v = parseFloat(localStorage.getItem('office3d.vol')); if (v >= 0 && v <= 1) VOL = v; } catch (e) { /* 私密視窗讀不到也沒關係 */ }
+let gestured = false;
 function initAudio() {
-  if (AC) { if (AC.state === 'suspended') AC.resume(); return; }
+  gestured = true;
+  if (AC) { if (AC.state === 'suspended' && !document.hidden) AC.resume(); return; }
   const Ctx = window.AudioContext || window.webkitAudioContext; if (!Ctx) return;
   AC = new Ctx();
-  master = AC.createGain(); master.gain.value = 0.75;
+  master = AC.createGain(); master.gain.value = VOL;
   const comp = AC.createDynamicsCompressor(); comp.threshold.value = -18; comp.ratio.value = 3; master.connect(comp); comp.connect(AC.destination);
-  verb = AC.createConvolver(); verb.buffer = impulse(2.6, 2.2); const verbOut = AC.createGain(); verbOut.gain.value = 0.35; verb.connect(verbOut); verbOut.connect(master);
-  musicBus = bus(0); ambBus = bus(0); sfxBus = bus(0.9);
-  noiseBuf = noise(false); brownBuf = noise(true);
-  buildBeds(); startMusic();
+  ambBus = AC.createGain(); ambBus.gain.value = 0; ambBus.connect(master);
+  verb = AC.createConvolver(); verb.buffer = impulse(2.2, 2.6); const verbOut = gn(0.3); verb.connect(verbOut); verbOut.connect(ambBus);
+  sfxBus = gn(0.9); sfxBus.connect(ambBus);
+  noiseBuf = noise();
+  buildBeds();
 }
 ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(e => addEventListener(e, initAudio, { passive: true }));
-document.addEventListener('visibilitychange', () => { if (AC) document.hidden ? AC.suspend() : AC.resume(); });
-function bus(v) { const g = AC.createGain(); g.gain.value = v; g.connect(master); return g; }
+document.addEventListener('visibilitychange', () => {
+  if (AC) document.hidden ? AC.suspend() : AC.resume();
+  if (document.hidden) Object.values(players).forEach(a => a.pause());   // 回來時從原本的位置接著播
+});
 function impulse(sec, decay) { const n = AC.sampleRate * sec, b = AC.createBuffer(2, n, AC.sampleRate); for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, decay); } return b; }
-function noise(brown) { const n = AC.sampleRate * 3, b = AC.createBuffer(1, n, AC.sampleRate), d = b.getChannelData(0); let last = 0; for (let i = 0; i < n; i++) { const w = Math.random() * 2 - 1; if (brown) { last = (last + 0.02 * w) / 1.02; d[i] = last * 3.5; } else d[i] = w; } return b; }
-function noiseSrc(brown) { const s = AC.createBufferSource(); s.buffer = brown ? brownBuf : noiseBuf; s.loop = true; s.loopStart = Math.random(); s.start(); return s; }
-function chain(...nodes) { for (let i = 0; i < nodes.length - 1; i++) nodes[i].connect(nodes[i + 1]); return nodes[nodes.length - 1]; }
+function noise() { const n = AC.sampleRate * 2, b = AC.createBuffer(1, n, AC.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; return b; }
 function filt(type, f, q = 1) { const x = AC.createBiquadFilter(); x.type = type; x.frequency.value = f; x.Q.value = q; return x; }
 function gn(v) { const g = AC.createGain(); g.gain.value = v; return g; }
-function lfo(target, rate, depth, type = 'sine') { const o = AC.createOscillator(); o.type = type; o.frequency.value = rate; const g = gn(depth); o.connect(g); g.connect(target); o.start(); return o; }
 const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
 
-/* 一個音：振盪器＋包絡（可加 FM 讓它像鐘或電鋼琴） */
-function tone(t, freq, dur, { type = 'sine', vol = 0.2, a = 0.005, out = sfxBus, fm = 0, fmRatio = 2, lp = 0, wet = 0.2, slide = 0 } = {}) {
+/* 一個音：振盪器＋包絡（可加 FM 讓它像鐘或玻璃） */
+function tone(t, freq, dur, { type = 'sine', vol = 0.2, a = 0.005, out = sfxBus, fm = 0, fmRatio = 2, lp = 0, wet = 0.2, slide = 0, pan = 0 } = {}) {
   const o = AC.createOscillator(); o.type = type; o.frequency.setValueAtTime(freq, t); if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, freq * slide), t + dur);
   const g = AC.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
   let head = o;
   if (fm) { const m = AC.createOscillator(); m.frequency.value = freq * fmRatio; const mg = AC.createGain(); mg.gain.setValueAtTime(freq * fm, t); mg.gain.exponentialRampToValueAtTime(1, t + dur * 0.6); m.connect(mg); mg.connect(o.frequency); m.start(t); m.stop(t + dur + 0.05); }
   if (lp) { const f = filt('lowpass', lp, 0.7); head.connect(f); head = f; }
-  head.connect(g); g.connect(out); if (wet) { const w = gn(wet); g.connect(w); w.connect(verb); }
+  head.connect(g);
+  let tail = g; if (pan && AC.createStereoPanner) { const p = AC.createStereoPanner(); p.pan.value = pan; g.connect(p); tail = p; }
+  tail.connect(out); if (wet) { const w = gn(wet); tail.connect(w); w.connect(verb); }
   o.start(t); o.stop(t + dur + 0.05);
 }
-function burst(t, dur, { vol = 0.1, type = 'bandpass', f = 2000, q = 1, out = sfxBus, f2 = 0, wet = 0.1, brown = false } = {}) {
-  const s = AC.createBufferSource(); s.buffer = brown ? brownBuf : noiseBuf; const fl = filt(type, f, q); if (f2) fl.frequency.exponentialRampToValueAtTime(f2, t + dur);
-  const g = AC.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + Math.min(0.01, dur / 3)); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  s.connect(fl); fl.connect(g); g.connect(out); if (wet) { const w = gn(wet); g.connect(w); w.connect(verb); }
-  s.start(t, Math.random() * 2); s.stop(t + dur + 0.05);
+/* 很短的一下（打字、翻頁）：用很短的雜訊脈衝，不會變成持續的沙沙聲 */
+function click(t, dur, { vol = 0.05, f = 3000, q = 1, type = 'bandpass', f2 = 0, wet = 0.05 } = {}) {
+  const s = AC.createBufferSource(); s.buffer = noiseBuf; const fl = filt(type, f, q); if (f2) fl.frequency.exponentialRampToValueAtTime(f2, t + dur);
+  const g = AC.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + Math.min(0.006, dur / 3)); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  s.connect(fl); fl.connect(g); g.connect(sfxBus); if (wet) { const w = gn(wet); g.connect(w); w.connect(verb); }
+  s.start(t, Math.random() * 1.5); s.stop(t + dur + 0.05);
 }
 
-/* ---------- 各樓層的環境底噪（只有正在看的那層會開） ---------- */
-let rainBed, cicadaBed, windBed;
+/* ---------- 各層的持續聲：只有二樓機房的低鳴和夏天頂樓的蟬，都是純音，不用雜訊 ---------- */
 function buildBeds() {
-  const tone0 = chain(noiseSrc(true), filt('lowpass', 380), gn(0.05)); tone0.connect(ambBus);            // 室內空調低鳴
-  for (let i = 0; i < FLOORS.length; i++) { const g = gn(0); g.connect(ambBus); floorBeds.push(g); }
-  // F1：大廳人聲嗡嗡（帶通噪音＋慢慢起伏）
-  { const g = gn(0.035); chain(noiseSrc(false), filt('bandpass', 520, 1.4), filt('lowpass', 1400), g, floorBeds[0]); lfo(g.gain, 0.23, 0.018); }
-  // F2：機房低頻嗡聲＋風扇
-  { const o = AC.createOscillator(); o.frequency.value = 110; o.start(); chain(o, gn(0.012), floorBeds[1]); const o2 = AC.createOscillator(); o2.frequency.value = 55; o2.start(); chain(o2, gn(0.02), floorBeds[1]); chain(noiseSrc(false), filt('bandpass', 2800, 4), gn(0.006), floorBeds[1]); }
-  // F3：安靜的資料室空氣聲
-  chain(noiseSrc(false), filt('highpass', 2500), gn(0.004), floorBeds[2]);
-  // F4：頂樓風聲＋花園水池
-  { const f = filt('lowpass', 500); lfo(f.frequency, 0.08, 250); windBed = chain(noiseSrc(true), f, gn(0.06)); windBed.connect(floorBeds[3]); const w = gn(0.018); chain(noiseSrc(false), filt('bandpass', 1600, 0.8), w, floorBeds[3]); lfo(w.gain, 3.1, 0.008, 'square'); }
-  // 天氣：冬天東北季風細雨、夏天白天蟬鳴（每層都聽得到，頂樓最大聲）
-  rainBed = gn(0); chain(noiseSrc(false), filt('lowpass', 2600), filt('highpass', 300), rainBed, ambBus);
-  cicadaBed = gn(0); { const am = gn(0.5); chain(noiseSrc(false), filt('bandpass', 5200, 9), am, cicadaBed, ambBus); lfo(am.gain, 38, 0.5, 'square'); }
+  for (let i = 0; i < FLOORS.length; i++) { const g = gn(0); g.connect(ambBus); floorHum.push(g); }
+  [[55, 0.012], [110, 0.006], [165, 0.002]].forEach(([f, v]) => { const o = AC.createOscillator(); o.frequency.value = f; o.start(); const g = gn(v); o.connect(g); g.connect(floorHum[1]); });
+  // 蟬：高音正弦波被快速開關，聽起來是「唧——」而不是沙沙聲
+  cicadaBed = gn(0); cicadaBed.connect(ambBus);
+  const c = AC.createOscillator(); c.frequency.value = 4300; const am = gn(0); const l = AC.createOscillator(); l.type = 'square'; l.frequency.value = 42; const ld = gn(0.5);
+  const swell = gn(0.5), slow = AC.createOscillator(); slow.frequency.value = 0.15; const sd = gn(0.5); slow.connect(sd); sd.connect(swell.gain); slow.start();   // 一陣一陣的
+  l.connect(ld); ld.connect(am.gain); c.connect(am); am.connect(swell); swell.connect(cicadaBed); c.start(); l.start();
 }
 
-/* ---------- 各樓層的事件音 ---------- */
-function sfxStep(d) { if (!AC || focus == null || d.fi !== focus) return; const t = AC.currentTime; burst(t, 0.07, { vol: d.speed > 3.6 ? 0.07 : 0.04, type: 'bandpass', f: rand(700, 1100), q: 2, wet: 0.05, brown: true }); }
+/* ---------- 只聽鏡頭附近的人 ---------- */
+const earV = new T.Vector3();
+function nearEar(d) {
+  if (!AC || focus == null || d.fi !== focus || d.hidden || d.riding) return 0;
+  const hh = 9.5 / controls.zoom; d.body.getWorldPosition(earV);
+  const dist = Math.hypot(earV.x - controls.target.x, earV.z - controls.target.z), r = Math.max(4, hh * 0.9);
+  return dist > r ? 0 : 1 - dist / r;
+}
+function panOf() { return T.MathUtils.clamp((earV.x - controls.target.x) / 12, -0.7, 0.7); }
+function sfxStep(d, k) { const t = AC.currentTime; tone(t, rand(150, 200), 0.07, { vol: (d.speed > 3.6 ? 0.05 : 0.03) * k, slide: 0.55, wet: 0.02, pan: panOf() }); }
 function sfxTalk(d) {          // 漫畫式的嘰哩咕嚕講話聲，每個角色音高不同
-  if (!AC || focus == null || d.fi !== focus) return;
-  const base = 62 + Math.floor(hashStr(d.role.id + '聲') * 14), n = Math.min(10, 3 + Math.floor(d.say.textContent.length / 3)), t0 = AC.currentTime + 0.02;
-  for (let i = 0; i < n; i++) tone(t0 + i * 0.075, mtof(base + pick([0, 2, 4, 7, 9, 12])), 0.07, { type: 'triangle', vol: 0.05, wet: 0.08 });
+  const k = nearEar(d); if (!k) return;
+  const base = 62 + Math.floor(hashStr(d.role.id + '聲') * 14), n = Math.min(8, 3 + Math.floor(d.say.textContent.length / 4)), t0 = AC.currentTime + 0.02, p = panOf();
+  for (let i = 0; i < n; i++) tone(t0 + i * 0.08, mtof(base + pick([0, 2, 4, 7, 9, 12])), 0.07, { type: 'triangle', vol: 0.035 * (0.4 + k * 0.6), wet: 0.06, pan: p });
 }
 function ambTick() {
   if (!AC || focus == null) return;
-  const t = AC.currentTime + rand(0, 0.2), f = focus, night = ENV.night > 0.5;
+  const t = AC.currentTime + rand(0, 0.2), f = focus, night = ENV.night > 0.5, se = ENV.season;
   const here = dolls.filter(d => d.fi === f && !d.hidden && !d.riding);
-  const typing = here.filter(d => d.arrived && !d.moving && d.state.seat === 'chair' && d.state.b === 'working').length;
-  if (typing && Math.random() < 0.25 + typing * 0.05) { const n = 4 + Math.floor(Math.random() * 10); for (let i = 0; i < n; i++) burst(t + i * rand(0.06, 0.12), 0.025, { vol: 0.05, type: 'highpass', f: rand(2500, 4500), q: 0.7, wet: 0.03 }); }
-  if (here.some(d => d.state.hold === 'cup' || d.state.hold === 'bigmug' || d.state.hold === 'boba') && Math.random() < 0.05) tone(t, rand(2400, 3200), 0.25, { vol: 0.03, fm: 1.5, fmRatio: 3.5, wet: 0.2 });   // 杯子碰撞
+  const typing = here.filter(d => d.arrived && !d.moving && d.state.seat === 'chair' && d.state.b === 'working' && nearEar(d) > 0).length;
+  if (typing && Math.random() < 0.12 + typing * 0.04) { const n = 3 + Math.floor(Math.random() * 7); for (let i = 0; i < n; i++) click(t + i * rand(0.07, 0.13), 0.018, { vol: 0.03, f: rand(2200, 3200), q: 2, wet: 0.02 }); }
+  if (here.some(d => ['cup', 'bigmug', 'boba'].includes(d.state.hold)) && Math.random() < 0.03) tone(t, rand(2400, 3200), 0.25, { vol: 0.025, fm: 1.5, fmRatio: 3.5, wet: 0.2 });   // 杯子碰撞
   if (f === 0) {
-    if (Math.random() < 0.012) { tone(t, mtof(76), 0.9, { vol: 0.07, fm: 0.4, fmRatio: 3, wet: 0.4 }); tone(t + 0.45, mtof(72), 1.2, { vol: 0.07, fm: 0.4, fmRatio: 3, wet: 0.4 }); }   // 大門叮咚
-    if (Math.random() < 0.02) burst(t, rand(1.2, 2.2), { vol: 0.03, type: 'bandpass', f: 3500, q: 0.6, f2: 2000, wet: 0.1 });   // 咖啡機蒸氣
-    if (Math.random() < 0.03) tone(t, rand(1800, 2600), 0.15, { vol: 0.025, fm: 2, fmRatio: 4.1, wet: 0.15 });   // 茶水間碗盤
+    if (Math.random() < 0.01) { tone(t, mtof(76), 0.9, { vol: 0.06, fm: 0.4, fmRatio: 3, wet: 0.4 }); tone(t + 0.45, mtof(72), 1.2, { vol: 0.06, fm: 0.4, fmRatio: 3, wet: 0.4 }); }   // 大門叮咚
+    if (Math.random() < 0.012) for (let i = 0; i < 6; i++) tone(t + i * 0.09, rand(180, 260), 0.12, { vol: 0.02, slide: 1.4, wet: 0.15 });   // 咖啡機咕嚕
+    if (Math.random() < 0.02) tone(t, rand(1800, 2600), 0.15, { vol: 0.02, fm: 2, fmRatio: 4.1, wet: 0.15 });   // 茶水間碗盤
   }
   if (f === 1) {
-    if (Math.random() < 0.02) { burst(t, 0.12, { vol: 0.12, type: 'lowpass', f: 300, brown: true, wet: 0.2 }); tone(t, 90, 0.18, { vol: 0.08, slide: 0.5, wet: 0.1 }); }   // 品質部蓋印「碰」
-    if (Math.random() < 0.025) for (let i = 0; i < 3; i++) tone(t + i * 0.12, rand(300, 520), 0.12, { vol: 0.03, slide: 1.6, wet: 0.2 });   // 實驗室冒泡
-    if (Math.random() < 0.015) tone(t, 1320, 0.08, { type: 'square', vol: 0.012, lp: 3000, wet: 0.05 });   // 伺服器嗶
+    if (Math.random() < 0.015) { tone(t, 90, 0.18, { vol: 0.09, slide: 0.5, wet: 0.1 }); click(t, 0.05, { vol: 0.05, type: 'lowpass', f: 400 }); }   // 品質部蓋印「碰」
+    if (Math.random() < 0.02) for (let i = 0; i < 3; i++) tone(t + i * 0.12, rand(300, 520), 0.12, { vol: 0.025, slide: 1.6, wet: 0.2 });   // 實驗室冒泡
+    if (Math.random() < 0.012) tone(t, 1320, 0.08, { type: 'square', vol: 0.01, lp: 3000, wet: 0.05 });   // 伺服器嗶
   }
   if (f === 2) {
-    if (Math.random() < 0.03) burst(t, 0.18, { vol: 0.05, type: 'bandpass', f: 1800, q: 0.8, f2: 4200, wet: 0.08 });   // 翻書頁
-    if (Math.random() < 0.04) { const n = 3 + Math.floor(Math.random() * 5); for (let i = 0; i < n; i++) burst(t + i * 0.09, 0.07, { vol: 0.025, type: 'bandpass', f: rand(3000, 5000), q: 3, wet: 0.02 }); }   // 鉛筆沙沙
-    if (Math.random() < 0.015) [0, 0.12].forEach((o, i) => tone(t + o, i ? 1760 : 1320, 0.09, { vol: 0.02, wet: 0.1 }));   // 情報牆提示音
-    if (Math.random() < 0.004) for (let i = 0; i < 40; i++) burst(t + Math.random() * 2.2, 0.05, { vol: 0.05, type: 'bandpass', f: rand(1200, 2600), q: 1.2, wet: 0.3 });   // 創意大賽舞台掌聲
+    if (Math.random() < 0.025) click(t, 0.14, { vol: 0.035, f: 1600, q: 0.9, f2: 3600, wet: 0.06 });   // 翻書頁
+    if (Math.random() < 0.012) [0, 0.12].forEach((o, i) => tone(t + o, i ? 1760 : 1320, 0.09, { vol: 0.018, wet: 0.1 }));   // 情報牆提示音
+    if (Math.random() < 0.003) for (let i = 0; i < 30; i++) click(t + Math.random() * 2, 0.04, { vol: 0.035, f: rand(1200, 2400), q: 1.2, wet: 0.3 });   // 創意大賽舞台掌聲
   }
   if (f === 3) {
-    if (!night && Math.random() < 0.05) { const base = rand(2600, 3600), n = 2 + Math.floor(Math.random() * 4); for (let i = 0; i < n; i++) tone(t + i * 0.11, base * rand(0.95, 1.2), 0.09, { vol: 0.03, slide: 1.3, wet: 0.25 }); }   // 鳥叫
-    if (Math.random() < 0.008) { tone(t, 620, 0.5, { type: 'sawtooth', vol: 0.025, lp: 1800, slide: 0.7, wet: 0.2 }); }   // 貓叫
-    if (Math.random() < 0.015) tone(t, mtof(pick([84, 88, 91, 96])), 2.2, { vol: 0.03, fm: 0.8, fmRatio: 3.5, wet: 0.6 });   // 點靈室風鈴
+    // 花園水池：一顆一顆的水滴聲
+    if (Math.random() < 0.18) { const n = 1 + Math.floor(Math.random() * 2); for (let i = 0; i < n; i++) tone(t + i * rand(0.08, 0.3), rand(700, 1300), 0.1, { vol: 0.022, slide: 2.2, wet: 0.35, pan: rand(-0.4, 0.2) }); }
+    if (!night && Math.random() < 0.04) { const base = rand(2600, 3600), n = 2 + Math.floor(Math.random() * 4); for (let i = 0; i < n; i++) tone(t + i * 0.11, base * rand(0.95, 1.2), 0.09, { vol: 0.025, slide: 1.3, wet: 0.25, pan: rand(-0.6, 0.6) }); }   // 鳥叫
+    if (Math.random() < 0.006) tone(t, 620, 0.5, { type: 'triangle', vol: 0.025, lp: 1600, slide: 0.7, wet: 0.2 });   // 貓叫
+    if (Math.random() < 0.025) { const n = 2 + Math.floor(Math.random() * 3); for (let i = 0; i < n; i++) tone(t + i * rand(0.15, 0.4), mtof(pick([84, 88, 91, 96, 98])), 2.2, { vol: 0.022, fm: 0.8, fmRatio: 3.5, wet: 0.6, pan: 0.5 }); }   // 風鈴
   }
-  if (night && Math.random() < (f === 3 ? 0.18 : 0.05)) { const base = rand(3800, 4400); for (let i = 0; i < 3; i++) tone(t + i * 0.05, base, 0.035, { vol: 0.02, wet: 0.1 }); }   // 晚上的蟋蟀
+  // 冬天下雨：每層都聽得到雨點打窗，頂樓比較多
+  if (se === '冬' && Math.random() < (f === 3 ? 0.5 : 0.18)) { const n = 1 + Math.floor(Math.random() * 3); for (let i = 0; i < n; i++) tone(t + Math.random() * 0.25, rand(2200, 3400), 0.03, { vol: 0.012, wet: 0.15, pan: rand(-0.7, 0.7) }); }
+  if (night && Math.random() < (f === 3 ? 0.15 : 0.04)) { const base = rand(3800, 4400); for (let i = 0; i < 3; i++) tone(t + i * 0.05, base, 0.035, { vol: 0.016, wet: 0.1 }); }   // 晚上的蟋蟀
 }
 
-/* ---------- 原創背景音樂：Lo-fi 小品，依季節換和弦、依時段換速度與編制 ---------- */
-// 和弦用 MIDI 音高；每個季節四個和弦一輪
-const PROG = {
-  春: [[53, 57, 60, 64], [52, 55, 59, 62], [50, 53, 57, 60], [48, 52, 55, 59]],       // Fmaj7 Em7 Dm7 Cmaj7
-  夏: [[48, 52, 55, 59], [45, 48, 52, 55], [50, 53, 57, 60], [43, 47, 50, 53]],       // Cmaj7 Am7 Dm7 G7
-  秋: [[45, 48, 52, 55], [41, 45, 48, 52], [48, 52, 55, 59], [40, 44, 47, 50]],       // Am7 Fmaj7 Cmaj7 E7
-  冬: [[50, 53, 57, 64], [46, 50, 53, 57], [41, 45, 48, 52], [45, 50, 52, 55]],       // Dm9 B♭maj7 Fmaj7 A7sus
-};
-const TEMPO = { 凌晨: 64, 清晨: 76, 上午: 90, 中午: 86, 下午: 88, 晚上: 72 };
-let mStep = 0, mNext = 0, motif = null, motifKey = '';
-function seeded(seed) { let s = seed >>> 0; return () => ((s = Math.imul(s ^ (s >>> 15), 2246822507) ^ Math.imul(s ^ (s >>> 13), 3266489909), (s >>>= 0) / 4294967296)); }
-function makeMotif(key) {         // 每個季節＋時段有自己的旋律動機，重複出現才像一首曲子
-  const r = seeded(Math.floor(hashStr(key) * 1e9)), pent = [0, 2, 4, 7, 9], out = [];
-  let deg = 2;
-  for (let i = 0; i < 32; i++) { if (r() < 0.38) { out.push(null); continue; } deg = Math.max(0, Math.min(9, deg + Math.round((r() - 0.5) * 3))); out.push(deg); }
-  return out.map((d, i) => (i % 8 === 7 ? null : d));
-}
-function startMusic() { mNext = AC.currentTime + 0.3; setInterval(musicTick, 60); }
-function musicTick() {
-  if (!AC) return;
-  const bpm = TEMPO[ENV.period] || 84, s16 = 60 / bpm / 4, night = ENV.night > 0.5;
-  const key = ENV.season + ENV.period; if (key !== motifKey) { motifKey = key; motif = makeMotif(key); }
-  if (mNext < AC.currentTime - 0.3) mNext = AC.currentTime + 0.05;   // 分頁切走回來時不要一次補一大堆音
-  while (mNext < AC.currentTime + 0.25) {
-    const step = mStep % 16, bar = Math.floor(mStep / 16), chord = PROG[ENV.season][bar % 4], t = mNext + (step % 2 ? s16 * 0.16 : 0);   // 搖擺節奏
-    const oct = night ? -12 : 0;
-    // 電鋼琴和弦
-    if (step === 0 || step === 10) chord.forEach((n, i) => tone(t + i * 0.012, mtof(n + 12 + oct), s16 * (step ? 5 : 9), { vol: 0.045, a: 0.01, fm: 0.9, fmRatio: 1, lp: night ? 1400 : 2400, out: musicBus, wet: 0.35 }));
-    // 貝斯
-    if (step === 0 || step === 7 || (step === 12 && !night)) tone(t, mtof(chord[0] - 12 + (step === 7 ? 7 : 0)), s16 * 3, { type: 'triangle', vol: 0.11, a: 0.01, lp: 500, out: musicBus, wet: 0 });
-    // 旋律（五聲音階）
-    if (step % 2 === 0) {
-      const deg = motif[(bar % 4) * 8 + step / 2];
-      if (deg != null && (!night || Math.random() < 0.6)) {
-        const pent = [0, 2, 4, 7, 9], note = 60 + chord[0] % 12 + Math.floor(deg / 5) * 12 + pent[deg % 5] + oct + (ENV.season === '冬' || ENV.season === '秋' ? 0 : 12);
-        tone(t, mtof(note), s16 * 3, { vol: 0.05, a: 0.004, fm: night ? 0.5 : 1.8, fmRatio: 3.5, out: musicBus, wet: 0.45 });   // 像音樂盒／鐵琴
-      }
-    }
-    // 鼓：輕輕的 lo-fi
-    if (step === 0 || step === 8 || (step === 11 && Math.random() < 0.4)) tone(t, 120, 0.22, { vol: night ? 0.1 : 0.16, slide: 0.35, out: musicBus, wet: 0 });
-    if (!night && (step === 4 || step === 12)) burst(t, 0.16, { vol: 0.05, type: 'bandpass', f: 1800, q: 0.7, out: musicBus, wet: 0.25 });
-    if (step % 2 === 0) burst(t, 0.04, { vol: step % 4 ? 0.012 : 0.02, type: 'highpass', f: 7000, out: musicBus, wet: 0 });
-    if (Math.random() < 0.08) burst(t, 0.02, { vol: 0.01, type: 'highpass', f: 3000, out: musicBus, wet: 0 });   // 黑膠沙沙
-    mStep++; mNext += s16;
+/* ---------- 原創配樂（整棟） ---------- */
+const TRACK_OF = { 春: 'spring', 夏: 'summer', 秋: 'autumn', 冬: 'winter' };
+const players = {};
+const MUSIC_MAX = 0.85;
+function trackWanted() { return ENV.period === '晚上' || ENV.period === '凌晨' ? 'night' : TRACK_OF[ENV.season]; }
+function player(n) {
+  if (!players[n]) {
+    const a = new Audio(`audio/${n}.mp3`); a.preload = 'auto'; a.volume = 0; a.v = 0;
+    a.addEventListener('ended', () => { a.currentTime = 0; a.restUntil = performance.now() + 6000; });   // 一首播完，停幾秒再從頭
+    players[n] = a;
   }
+  return players[n];
+}
+function musicFrame(dt) {
+  if (!gestured) return;
+  const want = focus == null && !document.hidden ? trackWanted() : null;
+  if (want) player(want);
+  Object.entries(players).forEach(([n, a]) => {
+    const target = n === want ? MUSIC_MAX * VOL : 0;
+    a.v += T.MathUtils.clamp(target - a.v, -dt / 2.5, dt / 2.5);   // 2.5 秒淡入淡出
+    try { a.volume = T.MathUtils.clamp(a.v, 0, 1); } catch (e) { /* iOS 不能調音量 */ }
+    if (target > 0 && a.paused && !(a.restUntil > performance.now())) a.play().catch(() => {});
+    if (target === 0 && a.v <= 0.001 && !a.paused) a.pause();   // 不歸零，下次從這裡接著播
+  });
+}
+function setVolume(v) {
+  VOL = T.MathUtils.clamp(v, 0, 1); if (master) master.gain.setTargetAtTime(VOL, AC.currentTime, 0.05);
+  Object.values(players).forEach(a => { if (a.v > 0) a.v = Math.min(a.v, MUSIC_MAX * VOL); });
+  try { localStorage.setItem('office3d.vol', String(VOL)); } catch (e) { /* 忽略 */ }
 }
 
 /* ---------- 混音：整棟聽音樂、單看一層聽那層 ---------- */
 let audioT = 0;
 function audioFrame(dt) {
+  musicFrame(dt);
   if (!AC) return;
   const t = AC.currentTime, whole = focus == null;
-  musicBus.gain.setTargetAtTime(whole ? 0.8 : 0.0, t, 0.6);
   ambBus.gain.setTargetAtTime(whole ? 0 : 1, t, 0.6);
-  floorBeds.forEach((g, i) => g.gain.setTargetAtTime(i === focus ? 1 : 0, t, 0.4));
-  const se = ENV.season, day = 1 - ENV.night;
-  rainBed.gain.setTargetAtTime(!whole && se === '冬' ? (focus === 3 ? 0.07 : 0.03) : 0, t, 1);
-  cicadaBed.gain.setTargetAtTime(!whole && se === '夏' && day > 0.5 ? (focus === 3 ? 0.03 : 0.012) : 0, t, 1);
+  floorHum.forEach((g, i) => g.gain.setTargetAtTime(i === focus ? 1 : 0, t, 0.4));
+  cicadaBed.gain.setTargetAtTime(!whole && ENV.season === '夏' && ENV.night < 0.5 ? (focus === 3 ? 0.012 : 0.004) : 0, t, 1);
   audioT += dt; if (audioT > 0.25) { audioT = 0; ambTick(); }
-  // 腳步聲：跟著正在看的那層、正在走的人
-  if (focus != null) dolls.forEach(d => { if (d.moving && d.fi === focus && !d.hidden) { d.stepAcc = (d.stepAcc || 0) + dt * d.speed * 1.5; if (d.stepAcc > 1) { d.stepAcc = 0; sfxStep(d); } } });
+  // 腳步聲：只聽鏡頭附近、正在走的人，最多同時三個
+  if (focus != null) {
+    let n = 0;
+    dolls.forEach(d => {
+      if (!d.moving || n >= 3) return; const k = nearEar(d); if (!k) return; n++;
+      d.stepAcc = (d.stepAcc || 0) + dt * d.speed * 1.5; if (d.stepAcc > 1) { d.stepAcc = 0; sfxStep(d, k); }
+    });
+  }
 }
 
 /* ===================== 介面 ===================== */
+const volEl = document.getElementById('vol'), volIco = document.getElementById('volIco');
+if (volEl) {
+  const showVol = () => (volIco.textContent = VOL < 0.01 ? '✕' : '♪');
+  volEl.value = Math.round(VOL * 100); showVol();
+  volEl.addEventListener('input', () => { setVolume(volEl.value / 100); showVol(); });
+}
 let selected = null;
 const cardEl = document.getElementById('card'), libEl = document.getElementById('lib'), side = document.getElementById('side');
 function select(d) {
@@ -2131,5 +2141,5 @@ function frame() {
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
-window.__office = { renderer, scene, sim(sec) { for (let k = 0; k < sec / 0.05; k++) { simOff += 0.05; const tn = now(); eventTick(tn); dolls.forEach(d => { think(d, tn); if (d.plan.length) stepNav(d, 0.05); }); } }, dolls, setState, STATES, select, controls, resetView, setFocus, rotateBy, goTo, FLOORS, get focus() { return focus; }, get audio() { return AC; } };
+window.__office = { renderer, scene, sim(sec) { for (let k = 0; k < sec / 0.05; k++) { simOff += 0.05; const tn = now(); eventTick(tn); dolls.forEach(d => { think(d, tn); if (d.plan.length) stepNav(d, 0.05); }); } }, dolls, setState, STATES, select, controls, resetView, setFocus, rotateBy, goTo, FLOORS, get focus() { return focus; }, get audio() { return AC; }, music: () => Object.entries(players).map(([n, a]) => ({ n, paused: a.paused, t: +a.currentTime.toFixed(1), v: +a.v.toFixed(2), err: a.error && a.error.code })) };
 })();

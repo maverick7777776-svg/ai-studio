@@ -86,19 +86,19 @@ button.on{border-color:var(--teal);box-shadow:0 0 0 1px var(--teal) inset;color:
 .fl{min-width:64px;padding:7px 12px;font-size:16px;font-weight:800;color:var(--gold);text-align:center}
 .fl.all{font-size:13px;color:var(--text)}
 .fl.on{color:var(--teal)}
+.vol{display:flex;align-items:center;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:4px 10px;color:var(--gold);backdrop-filter:blur(6px)}
+.vol input{width:84px;accent-color:var(--gold)}
+.vol span{font-weight:800;min-width:12px;text-align:center}
 .dbg{display:none!important}
 body.debug .dbg{display:inline-block!important}
 body.debug #lib{display:block}
 #lib{display:none}
 body:not(.debug) #side{bottom:auto}
 @media (max-width:720px){body:not(.debug) #side{height:auto;top:auto;bottom:70px}}
-.hint{position:fixed;left:12px;bottom:12px;color:#3b3450;font-size:11.5px;background:rgba(255,250,240,.75);border-radius:8px;padding:4px 8px;max-width:60vw}
-:root[data-theme="night"] .hint{color:var(--muted);background:rgba(15,31,71,.75)}
-@media (max-width:720px){
+:root[data-theme="night"] @media (max-width:720px){
   #side{top:auto;height:46vh;left:12px;right:12px;width:auto}
   .brand small{display:none}
-  .hint{display:none}
-  #floors{top:auto;bottom:12px;right:12px;transform:none;flex-direction:row}
+    #floors{top:auto;bottom:12px;right:12px;transform:none;flex-direction:row}
   .fl{min-width:0;flex:1;padding:6px 4px;font-size:14px}
 }
 </style>
@@ -111,6 +111,7 @@ body:not(.debug) #side{bottom:auto}
 <div class="hud">
   <div class="brand"><b>浮渠城・瀾市 工作室</b><small>3D 辦公室預覽（程式生成原型）</small></div>
   <div class="clock" id="clock"></div>
+  <label class="vol" title="音量"><span id="volIco">♪</span><input id="vol" type="range" min="0" max="100" aria-label="音量"></label>
   <button id="btnAuto" class="on dbg">自主行動</button>
   <button id="btnShuffle" class="dbg">全員隨機</button>
   <button id="btnSide" class="dbg">狀態圖鑑</button>
