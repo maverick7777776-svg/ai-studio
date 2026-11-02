@@ -66,5 +66,30 @@
   "quirks": [
     "caffeine-addict",
     "doom-sayer"
-  ]
+  ],
+  "toolkit": {
+    "competencies": [
+      "描述統計與假設檢定",
+      "迴歸與時間序列",
+      "儀表板與資料視覺化",
+      "KPI 定義與指標樹",
+      "每個結論附信心程度"
+    ],
+    "ready": [
+      "analyze",
+      "build-dashboard",
+      "statistical-analysis",
+      "create-viz",
+      "dataviz",
+      "xlsx",
+      "pandas、scipy、statsmodels",
+      "matplotlib、plotly",
+      "duckdb"
+    ],
+    "connectors": [
+      "Google 雲端硬碟"
+    ],
+    "needsQuan": [],
+    "setup": "tools/setup/install-free-tools.sh"
+  }
 }

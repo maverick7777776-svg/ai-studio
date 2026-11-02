@@ -64,5 +64,30 @@
   },
   "quirks": [
     "overworked"
-  ]
+  ],
+  "toolkit": {
+    "competencies": [
+      "問題分級與回覆時效（SLA）",
+      "知識庫文章撰寫與維護",
+      "常見問題歸納並轉給產品",
+      "情緒安撫與升級處理",
+      "客服紀錄與滿意度追蹤"
+    ],
+    "ready": [
+      "knowledge-base",
+      "ux-copy",
+      "pandoc"
+    ],
+    "connectors": [
+      "Gmail"
+    ],
+    "needsQuan": [
+      {
+        "what": "對外客服管道（選配）",
+        "why": "要真的接客人訊息時才需要：LINE 官方帳號 Messaging API 權杖，或客服信箱；目前沒有對外產品可先不給",
+        "kind": "帳號＋金鑰"
+      }
+    ],
+    "setup": "tools/setup/install-free-tools.sh"
+  }
 }

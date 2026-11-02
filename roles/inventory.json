@@ -67,5 +67,26 @@
   },
   "quirks": [
     "deadpan"
-  ]
+  ],
+  "toolkit": {
+    "competencies": [
+      "專案狀態盤點（完成／進行中／未完成）",
+      "每項附來源依據",
+      "分支與提交整理",
+      "IT 資產與文件清冊",
+      "技術債登記"
+    ],
+    "ready": [
+      "Explore 搜尋",
+      "explore-data",
+      "tech-debt",
+      "ripgrep、jq",
+      "studio run inventory"
+    ],
+    "connectors": [
+      "GitHub"
+    ],
+    "needsQuan": [],
+    "setup": "tools/setup/install-free-tools.sh"
+  }
 }

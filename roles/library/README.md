@@ -50,6 +50,7 @@
 | ux | 描舷師 | 植物系、完美主義潔癖 |
 | artist | 紙紋師 | 摸魚高手 |
 | copywriter | 吟籤人 | 中二病 |
+| composer | 潮音師 | 零食倉庫 |
 | growth | 放燈人 | 熱血笨蛋、八卦情報站 |
 | analyst | 數浪人 | 咖啡成癮者、悲觀預言家 |
 | researcher | 遠望塔哨 | 摸魚高手 |

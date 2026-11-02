@@ -65,5 +65,40 @@
   "quirks": [
     "hot-blooded",
     "gossip-hub"
-  ]
+  ],
+  "toolkit": {
+    "competencies": [
+      "SEO（技術、內容、關鍵字）",
+      "社群經營與排程",
+      "廣告投放規劃與預算控管",
+      "成效追蹤（GA4、轉換率）",
+      "A/B 測試"
+    ],
+    "ready": [
+      "searchfit-seo 全系列",
+      "seo-audit",
+      "campaign-plan",
+      "performance-report",
+      "lighthouse（SEO 分數）"
+    ],
+    "connectors": [],
+    "needsQuan": [
+      {
+        "what": "Google Search Console＋GA4 檢視權限",
+        "why": "沒有真實流量資料，SEO 和成效報告只能用推估；把萬象股界網站的檢視權限加給工作室使用的 Google 帳號即可（免費）",
+        "kind": "帳號（免費）"
+      },
+      {
+        "what": "Postiz 社群排程（付費，暫不使用）",
+        "why": "先只寫貼文草稿與排程表，由 Quan 手動發；發文屬對外動作，每次都要 Quan 同意",
+        "kind": "付費（暫不使用）"
+      },
+      {
+        "what": "Ahrefs／Similarweb（選配，付費）",
+        "why": "要看競爭對手的外部流量與反向連結才需要，免費工具能做站內 SEO、Lighthouse 評分和自家 Search Console 資料，做不到對手流量與反向連結",
+        "kind": "付費（暫不使用）"
+      }
+    ],
+    "setup": "tools/setup/install-free-tools.sh"
+  }
 }

@@ -66,5 +66,28 @@
   },
   "quirks": [
     "airhead-rookie"
-  ]
+  ],
+  "toolkit": {
+    "competencies": [
+      "需求訪談與問題定義",
+      "規格書（PRD）與驗收條件",
+      "使用者旅程與優先順序（RICE／MoSCoW）",
+      "競品功能比較",
+      "上線後指標追蹤與迭代"
+    ],
+    "ready": [
+      "write-spec",
+      "synthesize-research",
+      "user-research",
+      "product-brainstorming",
+      "competitive-brief",
+      "metrics-review"
+    ],
+    "connectors": [
+      "Notion",
+      "Figma"
+    ],
+    "needsQuan": [],
+    "setup": "tools/setup/install-free-tools.sh"
+  }
 }
