@@ -177,6 +177,9 @@ const STATES = [
   { k: 'x-think', b: 'working', pose: 'chin', n: '托腮沉思', say: '嗯……', seat: 'chair', face: 'think', fx: ['q', 'dots'], bubble: 'think', extra: 1 },
   { k: 'x-doze', b: 'working', pose: 'nod', n: '上班點頭打盹', say: '（點頭……點頭……）', seat: 'chair', face: 'doze', fx: ['zzz'], extra: 1 },
   { k: 'x-fakework', b: 'working', pose: 'typeFast', n: '老闆路過秒裝認真', say: '我、我在工作！', seat: 'chair', face: 'panic', fx: ['sweat', 'sweat2', 'speed', 'ex'], bubble: 'shout', extra: 1 },
+  { k: 'x-scold', b: 'working', kind: '互動', pose: 'hips', n: '退件訓話', d: '把下屬的成果退回去，順便訓一頓', say: '', seat: 'stand', face: 'angry', fx: ['vein', 'menacing'], extra: 1 },
+  { k: 'x-meeting-listen', b: 'working', kind: '互動', pose: 'nod', n: '開會聽簡報', d: '坐在會議桌旁聽簡報，偶爾點頭', say: '', seat: 'chair', face: 'calm', fx: ['dots'], extra: 1 },
+  { k: 'x-patrol', b: 'working', kind: '互動', pose: 'behind', n: '巡視辦公室', d: '雙手背在後面，慢慢巡視各部門', say: '', seat: 'stand', face: 'smug', fx: ['glint'], extra: 1 },
   { k: 'x-meeting', b: 'working', pose: 'present', n: '永遠在開會', say: '下一場會議在……五分鐘後。', seat: 'stand', face: 'tired', fx: ['dots'], hold: 'doc', extra: 1 },
   { k: 'x-overtime', b: 'working', pose: 'scratch', n: '加班崩潰', say: '還有……還有多少……', seat: 'chair', face: 'tired', fx: ['smoke', 'gloomcloud'], extra: 1 },
   { k: 'x-ghostot', b: 'working', pose: 'typing', n: '靈異加班', say: '……剛剛誰拍我肩膀？', seat: 'chair', face: 'shock', fx: ['ghost', 'sweat'], extra: 1 },
@@ -230,9 +233,13 @@ const STONE = new T.MeshStandardMaterial({ color: 0x9d9aa3, roughness: 1 });
 const BURNT = new T.MeshStandardMaterial({ color: 0xf4f2f8, roughness: 1, emissive: 0x9a96a8, emissiveIntensity: 0.25 });
 
 // 圓角方塊（全部邊角圓潤）
+const rboxCache = new Map();
 function rbox(w, h, d, r = 0.06) {
   r = Math.min(r, w / 2 - 1e-3, h / 2 - 1e-3, d / 2 - 1e-3);
-  const g = new T.BoxGeometry(1, 1, 1, 8, 8, 8);
+  const ck = [w, h, d, r].map(v => v.toFixed(3)).join(',');
+  if (rboxCache.has(ck)) return rboxCache.get(ck);
+  const seg = r >= 0.1 ? 6 : 4;   // 小圓角用少一點面就看不出差別，省效能
+  const g = new T.BoxGeometry(1, 1, 1, seg, seg, seg);
   const p = g.attributes.position, n = g.attributes.normal;
   const half = [w / 2, h / 2, d / 2], inner = half.map(x => x - r);
   const v = new T.Vector3(), c = new T.Vector3();
@@ -244,6 +251,7 @@ function rbox(w, h, d, r = 0.06) {
     if (v.lengthSq() > 1e-12) { v.normalize(); n.setXYZ(i, v.x, v.y, v.z); v.multiplyScalar(r); }
     v.add(c); p.setXYZ(i, v.x, v.y, v.z);
   }
+  rboxCache.set(ck, g);
   return g;
 }
 function lumpy(g, amp = 0.08, f = 7, seed = 0) {
@@ -408,9 +416,18 @@ const FACES = {
   tired: { e: 'tired', m: 'wavy' }, yum: { e: 'happy', m: 'cat', bl: 1 }, flat: { e: 'normal', m: 'flat' },
   smile: { e: 'happy', m: 'smile' }, tsun: { e: 'side', m: 'frown', bl: 2, br: 'angry' }, white: { e: 'white', m: 'open', gl: 1 },
   stone: { e: 'dot', m: 'flat' },
+  love: { e: 'heart', m: 'open', bl: 1 }, wink: { e: 'wink', m: 'tongue', bl: 1 }, kira: { e: 'kira', m: 'w', bl: 1 },
+  meh: { e: 'line', m: 'flat' }, pout: { e: 'side', m: 'pout', bl: 1 }, smug2: { e: 'half', m: 'w', br: 'up' },
 };
+// 同一個狀態偶爾換個表情，才不會每次都一模一樣
+const FACE_ALT = { joy: [['kira', 0.3], ['love', 0.1]], smile: [['wink', 0.25], ['kira', 0.1]], calm: [['wink', 0.08]], tired: [['meh', 0.4]], flat: [['meh', 0.3]],
+  tsun: [['pout', 0.45]], yum: [['love', 0.35]], star: [['kira', 0.35]], smug: [['smug2', 0.4]], focus: [['meh', 0.08]], think: [['pout', 0.15]] };
+function altFace(k) { for (const [f, p] of FACE_ALT[k] || []) if (Math.random() < p) return f; return null; }
+// 每個角色自己的瞳色
+const IRIS = [['#3a2a5c', '#8a6cc9'], ['#173f4a', '#3fc6b4'], ['#4a2a12', '#e0a23c'], ['#4a1a2e', '#e07aa0'], ['#14284f', '#5b9cf0'], ['#23361a', '#86c25a']];
+function heart(x, cx, cy, s) { x.beginPath(); x.moveTo(cx, cy + s * 0.9); x.bezierCurveTo(cx - s * 1.6, cy - s * 0.1, cx - s * 0.7, cy - s * 1.3, cx, cy - s * 0.45); x.bezierCurveTo(cx + s * 0.7, cy - s * 1.3, cx + s * 1.6, cy - s * 0.1, cx, cy + s * 0.9); x.closePath(); }
 const FW = 384, FH = 212;
-function drawFace(x, f, blink, tt) {
+function drawFace(x, f, blink, tt, iris = IRIS[0]) {
   x.clearRect(0, 0, FW, FH);
   const ex = [FW * 0.335, FW * 0.665], ey = FH * 0.5, rx = 30, ry = 40;
   // 腮紅
@@ -421,19 +438,27 @@ function drawFace(x, f, blink, tt) {
     });
   }
   let e = f.e;
-  if (blink && ['normal', 'side', 'fire', 'half', 'tired', 'teary'].includes(e)) e = 'closed';
+  if (blink && ['normal', 'side', 'fire', 'half', 'tired', 'teary', 'kira'].includes(e)) e = 'closed';
   x.lineWidth = 7; x.strokeStyle = INK; x.fillStyle = INK;
   ex.forEach((cx, i) => {
     const s = i ? 1 : -1;
-    switch (e) {
-      case 'normal': case 'side': case 'fire': case 'teary': case 'half': case 'tired': case 'angry': {
+    let ee = e; if (e === 'wink') ee = i ? 'happy' : 'normal';
+    switch (ee) {
+      case 'normal': case 'side': case 'fire': case 'teary': case 'half': case 'tired': case 'angry': case 'kira': {
         const look = e === 'side' ? 14 : 0;
         const g = x.createLinearGradient(0, ey - ry, 0, ey + ry);
-        g.addColorStop(0, '#120f1a'); g.addColorStop(0.62, e === 'fire' ? '#7a2f10' : '#3a2a5c'); g.addColorStop(1, e === 'fire' ? '#ff9a3c' : '#8a6cc9');
+        g.addColorStop(0, '#120f1a'); g.addColorStop(0.62, e === 'fire' ? '#7a2f10' : iris[0]); g.addColorStop(1, e === 'fire' ? '#ff9a3c' : iris[1]);
         x.fillStyle = g; x.beginPath(); x.ellipse(cx + look, ey, rx, ry, 0, 0, TAU); x.fill();
+        // 瞳孔與虹膜外圈
+        x.fillStyle = 'rgba(10,8,16,.75)'; x.beginPath(); x.ellipse(cx + look, ey - 2, rx * 0.42, ry * 0.5, 0, 0, TAU); x.fill();
+        x.lineWidth = 3; x.strokeStyle = 'rgba(10,8,16,.8)'; x.beginPath(); x.ellipse(cx + look, ey, rx, ry, 0, 0, TAU); x.stroke(); x.lineWidth = 7; x.strokeStyle = INK;
         x.fillStyle = e === 'fire' ? '#ffe9a0' : '#fff';
         x.beginPath(); x.ellipse(cx + look - 10, ey - 15, 11, 13, 0, 0, TAU); x.fill();
         x.beginPath(); x.arc(cx + look + 10, ey + 16, 5, 0, TAU); x.fill();
+        if (e === 'kira') { star5(x, cx + look + 9, ey - 20, 9, '#fff'); star5(x, cx + look - 12, ey + 18, 6, '#fff'); x.fillStyle = 'rgba(255,255,255,.35)'; x.beginPath(); x.ellipse(cx + look, ey + 20, rx * 0.7, 10, 0, 0, TAU); x.fill(); }
+        // 上睫毛：粗一點、外眼角往上翹
+        if (e !== 'half' && e !== 'tired') { x.fillStyle = INK; x.beginPath(); x.ellipse(cx + look, ey - ry + 4, rx + 5, 9, 0, Math.PI, TAU); x.fill();
+          x.beginPath(); x.moveTo(cx + look + s * (rx - 2), ey - ry + 4); x.quadraticCurveTo(cx + look + s * (rx + 12), ey - ry - 2, cx + look + s * (rx + 16), ey - ry - 12); x.lineTo(cx + look + s * (rx + 6), ey - ry + 10); x.fill(); }
         if (e === 'teary') { x.fillStyle = 'rgba(160,215,255,.85)'; x.beginPath(); x.ellipse(cx, ey + ry - 6, rx + 2, 10, 0, 0, Math.PI); x.fill(); x.fillStyle = '#fff'; x.beginPath(); x.arc(cx - 4, ey - 4, 6, 0, TAU); x.fill(); }
         if (e === 'half' || e === 'tired') { x.fillStyle = '#f9dccb'; x.fillRect(cx - rx - 4, ey - ry - 4, rx * 2 + 8, ry * (e === 'tired' ? 1.05 : 0.9)); x.strokeStyle = INK; x.beginPath(); x.moveTo(cx - rx - 2, ey - ry * (e === 'tired' ? -0.05 : 0.1)); x.lineTo(cx + rx + 2, ey - ry * (e === 'tired' ? -0.05 : 0.1)); x.stroke(); }
         if (e === 'tired') { x.strokeStyle = 'rgba(110,80,140,.6)'; x.lineWidth = 4; x.beginPath(); x.arc(cx, ey + ry + 2, rx * 0.8, 0.2 * Math.PI, 0.8 * Math.PI); x.stroke(); }
@@ -448,6 +473,8 @@ function drawFace(x, f, blink, tt) {
       case 'white': x.fillStyle = '#fff'; x.beginPath(); x.ellipse(cx, ey, rx + 2, ry + 2, 0, 0, TAU); x.fill(); x.stroke(); x.fillStyle = INK; x.beginPath(); x.arc(cx, ey, 4, 0, TAU); x.fill(); break;
       case 'cross': x.beginPath(); x.moveTo(cx - s * 22, ey - 22); x.lineTo(cx + s * 18, ey); x.lineTo(cx - s * 22, ey + 22); x.stroke(); break;
       case 'spiral': { x.lineWidth = 4; x.beginPath(); for (let a = 0; a < 5 * Math.PI; a += 0.2) { const r = a * 2.6; x.lineTo(cx + Math.cos(a + tt * 6 * s) * r, ey + Math.sin(a + tt * 6 * s) * r); } x.stroke(); break; }
+      case 'heart': heart(x, cx, ey + 2, 30); x.fillStyle = '#ff5a8a'; x.fill(); x.lineWidth = 4; x.stroke(); x.fillStyle = '#fff'; x.beginPath(); x.ellipse(cx - 11, ey - 9, 6, 8, -0.5, 0, TAU); x.fill(); x.lineWidth = 7; break;
+      case 'line': x.lineWidth = 8; x.beginPath(); x.moveTo(cx - rx, ey + 2); x.lineTo(cx + rx, ey + 2); x.stroke(); x.lineWidth = 4; x.beginPath(); x.moveTo(cx - rx * 0.8, ey - 12); x.lineTo(cx + rx * 0.8, ey - 12); x.stroke(); x.lineWidth = 7; break;
       case 'cry': x.beginPath(); x.arc(cx, ey - 4, rx * 0.8, 0.15 * Math.PI, 0.85 * Math.PI); x.stroke(); x.fillStyle = 'rgba(120,190,255,.85)'; x.fillRect(cx - 10, ey + 14, 20, 80); break;
     }
   });
@@ -476,6 +503,9 @@ function drawFace(x, f, blink, tt) {
     case 'cat': x.beginPath(); x.arc(mx - 9, my - 2, 9, 0, Math.PI); x.arc(mx + 9, my - 2, 9, 0, Math.PI); x.stroke(); break;
     case 'smirk': x.beginPath(); x.moveTo(mx - 14, my); x.quadraticCurveTo(mx + 6, my + 6, mx + 18, my - 10); x.stroke(); break;
     case 'teeth': x.fillStyle = '#fff'; x.beginPath(); x.rect(mx - 22, my - 10, 44, 20); x.fill(); x.stroke(); x.beginPath(); x.moveTo(mx - 22, my); x.lineTo(mx + 22, my); for (let i = -11; i <= 11; i += 11) { x.moveTo(mx + i, my - 10); x.lineTo(mx + i, my + 10); } x.lineWidth = 3; x.stroke(); break;
+    case 'pout': x.beginPath(); x.arc(mx - 4, my - 4, 6, -0.5 * Math.PI, 0.5 * Math.PI); x.arc(mx - 4, my + 8, 6, -0.5 * Math.PI, 0.5 * Math.PI); x.stroke(); break;
+    case 'w': x.beginPath(); x.arc(mx - 9, my - 4, 9, 0.1 * Math.PI, 0.9 * Math.PI); x.moveTo(mx + 18, my - 4); x.arc(mx + 9, my - 4, 9, 0.1 * Math.PI, 0.9 * Math.PI); x.stroke(); break;
+    case 'tongue': x.beginPath(); x.arc(mx, my - 12, 14, 0.2 * Math.PI, 0.8 * Math.PI); x.stroke(); x.fillStyle = '#ff7f98'; x.beginPath(); x.ellipse(mx + 6, my + 2, 7, 9, 0.3, 0, Math.PI); x.fill(); x.lineWidth = 3; x.stroke(); break;
     case 'wail': x.beginPath(); x.moveTo(mx - 20, my + 12); x.quadraticCurveTo(mx, my - 22, mx + 20, my + 12); x.closePath(); x.fillStyle = '#5a1a2a'; x.fill(); x.stroke(); break;
   }
   // 臉上的陰沉直線（漫畫「縦線」）
@@ -486,8 +516,8 @@ function drawFace(x, f, blink, tt) {
 const stage = document.getElementById('stage');
 const labelsEl = document.getElementById('labels');
 const renderer = new T.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false;   // 陰影隔幾格才重算
 renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
 renderer.outputColorSpace = T.SRGBColorSpace;
 stage.appendChild(renderer.domElement);
@@ -791,6 +821,45 @@ function addOutlines(root, skip) {
   });
 }
 
+/* 效能：把不會動的傢俱依材質合併成少數幾個網格（原本每層上千個） */
+function mergeStatic(root, skip) {
+  root.updateMatrixWorld(true);
+  const inv = new T.Matrix4().copy(root.matrixWorld).invert(), mtx = new T.Matrix4();
+  const buckets = new Map(), victims = [];
+  const walk = o => {
+    if (skip.has(o) || !o.visible) return;
+    if (o.isMesh && !Array.isArray(o.material) && !o.userData.keep && o.geometry.attributes.normal && !o.isSprite) {
+      const uv = !!o.geometry.attributes.uv, k = o.material.uuid + (o.castShadow ? 'c' : '') + (o.receiveShadow ? 'r' : '') + (uv ? 'u' : '');
+      if (!buckets.has(k)) buckets.set(k, { mat: o.material, cast: o.castShadow, recv: o.receiveShadow, uv, list: [], ro: 0 });
+      const b = buckets.get(k); b.list.push(o); b.ro = Math.max(b.ro, o.renderOrder); victims.push(o);
+    }
+    o.children.forEach(walk);
+  };
+  root.children.forEach(walk);
+  buckets.forEach(b => {
+    if (b.list.length < 2) { victims.splice(victims.indexOf(b.list[0]), 1); return; }
+    let nv = 0, ni = 0; b.list.forEach(m => { const g = m.geometry; nv += g.attributes.position.count; ni += g.index ? g.index.count : g.attributes.position.count; });
+    const pos = new Float32Array(nv * 3), nor = new Float32Array(nv * 3), uvs = b.uv ? new Float32Array(nv * 2) : null, idx = new Uint32Array(ni);
+    let ov = 0, oi = 0; const v = new T.Vector3(), nm = new T.Matrix3();
+    b.list.forEach(m => {
+      const g = m.geometry, P = g.attributes.position, N = g.attributes.normal, U = g.attributes.uv;
+      mtx.multiplyMatrices(inv, m.matrixWorld); nm.getNormalMatrix(mtx);
+      for (let i = 0; i < P.count; i++) {
+        v.fromBufferAttribute(P, i).applyMatrix4(mtx); pos.set([v.x, v.y, v.z], (ov + i) * 3);
+        v.fromBufferAttribute(N, i).applyMatrix3(nm).normalize(); nor.set([v.x, v.y, v.z], (ov + i) * 3);
+        if (uvs) uvs.set([U.getX(i), U.getY(i)], (ov + i) * 2);
+      }
+      if (g.index) for (let i = 0; i < g.index.count; i++) idx[oi + i] = g.index.getX(i) + ov; else for (let i = 0; i < P.count; i++) idx[oi + i] = i + ov;
+      oi += g.index ? g.index.count : P.count; ov += P.count;
+    });
+    const geo = new T.BufferGeometry(); geo.setAttribute('position', new T.BufferAttribute(pos, 3)); geo.setAttribute('normal', new T.BufferAttribute(nor, 3)); if (uvs) geo.setAttribute('uv', new T.BufferAttribute(uvs, 2)); geo.setIndex(new T.BufferAttribute(idx, 1));
+    geo.computeBoundingSphere();
+    const mm = new T.Mesh(geo, b.mat); mm.castShadow = b.cast; mm.receiveShadow = b.recv; mm.renderOrder = b.ro; mm.userData.merged = true; root.add(mm);
+  });
+  victims.forEach(o => o.parent && o.parent.remove(o));
+  return victims.length;
+}
+
 /* 書桌、椅子、筆電 */
 function buildDesk(parent, lead) {
   const g = new T.Group(); parent.add(g);
@@ -886,6 +955,7 @@ function buildHat(kind, g) {
 }
 
 /* 頭髮 */
+const HAIR_NO_OUTLINE = new Set();
 function buildHair(style, color, g, seed) {
   const mat = clay(color, { r: 0.7 });
   const R = 0.445;
@@ -907,6 +977,28 @@ function buildHair(style, color, g, seed) {
   }
   if (style === 'bun') { mesh(lumpy(sph(0.2, 16, 12), 0.06, 9, seed), mat, 0, 0.42, -0.2, g); mesh(new T.TorusGeometry(0.12, 0.03, 8, 16), clay(C.purple), 0, 0.36, -0.15, g).rotation.x = 1.0; }
   if (style === 'short') { for (let i = 0; i < 6; i++) tuft(rand(0.2, 0.9), rand(-Math.PI, Math.PI), 0.12); }
+  // 一撮一撮的尖髮束：沿著頭的弧面往下垂（瀏海、鬢角、後髮）
+  const strand = (theta, phi, len, w) => {
+    const v = new T.Vector3().setFromSphericalCoords(R * 1.0, theta, phi);
+    const tan = new T.Vector3(Math.cos(theta) * Math.sin(phi), -Math.sin(theta), Math.cos(theta) * Math.cos(phi)).normalize();
+    const c = mesh(new T.ConeGeometry(w, len, 7), mat, 0, 0, 0, g), nrm = v.clone().normalize();
+    const ay = tan.clone().negate(), ax = new T.Vector3().crossVectors(ay, nrm).normalize();   // 尖端順著頭形往下，扁的那面貼著頭
+    c.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(ax, ay, new T.Vector3().crossVectors(ax, ay)));
+    c.position.copy(v).addScaledVector(tan, len * 0.42).addScaledVector(nrm, 0.012);
+    c.scale.z = 0.45; return c;
+  };
+  for (let i = 0; i < 5; i++) strand(0.66 + (i % 2) * 0.05, -0.6 + i * 0.3, 0.2 + (i % 2) * 0.05, 0.075);   // 瀏海尖端
+  [-1, 1].forEach(sd => strand(1.2, sd * 1.25, style === 'spiky' ? 0.2 : 0.28, 0.055));                         // 鬢角
+  if (style === 'long' || style === 'bob') for (let i = 0; i < 7; i++) strand(1.55, Math.PI + (i - 3) * 0.32, style === 'long' ? 0.42 : 0.24, 0.09);   // 後髮束
+  if (style === 'spiky' || style === 'short') for (let i = 0; i < 5; i++) strand(1.75, Math.PI + (i - 2) * 0.4, 0.16, 0.07);
+  // 呆毛（一部分角色才有）
+  if (seed % 1 > 0.45) { const ah = mesh(new T.TorusGeometry(0.09, 0.022, 6, 14, Math.PI * 1.2), mat, 0.02, R + 0.06, 0.05, g); ah.rotation.set(0, Math.PI / 2, 0.6); }
+  // 天使光環：動漫頭髮上的那一圈亮光
+  const ringC = new T.Color(color).lerp(new T.Color(0xffffff), 0.55);
+  const ringMat = clay(ringC.getHex(), { r: 0.35, e: ringC.getHex(), ei: 0.18 });
+  const th = 0.55, arc = Math.PI * 1.3, ring = mesh(new T.TorusGeometry(R * Math.sin(th) + 0.012, 0.017, 6, 40, arc), ringMat, 0, R * Math.cos(th) + 0.005, 0, g);
+  ring.rotation.set(Math.PI / 2, 0, Math.PI / 2 - arc / 2); ring.castShadow = false;
+  HAIR_NO_OUTLINE.add(ringMat);
   return [capTop, back];
 }
 
@@ -926,7 +1018,8 @@ function buildDoll(role, deskPos, parent, fi, room) {
   const body = new T.Group(); body.position.copy(deskPos); parent.add(body); d.body = body;
   const root = new T.Group(); body.add(root); d.root = root;
   const legL = new T.Group(), legR = new T.Group(); legL.position.set(-0.12, 0.32, 0); legR.position.set(0.12, 0.32, 0); root.add(legL, legR); d.legL = legL; d.legR = legR;
-  [legL, legR].forEach(l => { mesh(cap(0.1, 0.14), clay(C.ink), 0, -0.15, 0, l); const sh = mesh(sph(0.11, 14, 10), clay(C.cream, { r: 0.6 }), 0, -0.29, 0.04, l); sh.scale.set(1, 0.65, 1.35); });
+  [legL, legR].forEach(l => { mesh(cap(0.1, 0.14), clay(C.ink), 0, -0.15, 0, l); const sh = mesh(sph(0.11, 14, 10), clay(C.cream, { r: 0.6 }), 0, -0.29, 0.04, l); sh.scale.set(1, 0.65, 1.35);
+    const so = mesh(cyl(0.105, 0.11, 0.035, 14), clay(C.ink), 0, -0.335, 0.04, l); so.scale.set(1, 1, 1.35); });   // 鞋底
   const torso = new T.Group(); torso.position.y = 0.32; root.add(torso); d.torso = torso;
   // 身體
   if (role.outfit === 'robe') { mesh(cyl(0.22, 0.36, 0.5, 24), clay(role.top), 0, 0.14, 0, torso); mesh(sph(0.23, 20, 14), clay(role.top), 0, 0.36, 0, torso); mesh(cyl(0.05, 0.05, 0.5, 8), clay(C.gold, { r: 0.4, m: 0.4 }), 0, 0.16, 0.27, torso).scale.set(1, 1, 0.5); }
@@ -935,14 +1028,26 @@ function buildDoll(role, deskPos, parent, fi, room) {
     if (role.outfit === 'jacket') {
       const shirt = mesh(sph(0.2, 20, 14), clay(C.white), 0, 0.2, 0.12, torso); shirt.scale.set(0.8, 1.15, 0.8);
       const chain = mesh(new T.TorusGeometry(0.1, 0.012, 6, 20, Math.PI), clay(C.silver, { m: 0.8, r: 0.35 }), 0, 0.34, 0.22, torso); chain.rotation.z = Math.PI; chain.rotation.x = -0.4;
-    } else { const pk = mesh(rbox(0.3, 0.1, 0.06, 0.03), clay(role.top), 0, 0.06, 0.25, torso); }
+      // 西裝翻領＋釦子
+      [-1, 1].forEach(sd => { const lp = mesh(rbox(0.09, 0.26, 0.03, 0.012), clay(new T.Color(role.top).multiplyScalar(0.84).getHex()), sd * 0.085, 0.25, 0.265, torso); lp.rotation.set(-0.35, sd * 0.25, sd * 0.42); });
+      [[0.1, 0.255], [0.0, 0.215]].forEach(([y, z]) => mesh(sph(0.022, 8, 6), clay(C.gold, { m: 0.6, r: 0.3 }), 0.05, y, z, torso));
+    } else {
+      // 帽 T：口袋、帽子垂在背後、抽繩、下擺羅紋
+      const dk = clay(new T.Color(role.top).multiplyScalar(0.84).getHex());
+      const pk = mesh(rbox(0.3, 0.12, 0.05, 0.03), dk, 0, 0.05, 0.255, torso); pk.rotation.x = 0.12;
+      const hood = mesh(lumpy(sph(0.2, 16, 12), 0.06, 8, d.phase), clay(role.top), 0, 0.46, -0.2, torso); hood.scale.set(1.25, 0.7, 0.8);
+      [-1, 1].forEach(sd => { mesh(cyl(0.008, 0.008, 0.18, 5), clay(C.white), sd * 0.06, 0.3, 0.262, torso); mesh(sph(0.018, 6, 5), clay(C.ink), sd * 0.06, 0.2, 0.27, torso); });
+      { const hem = mesh(new T.TorusGeometry(0.245, 0.032, 8, 26), dk, 0, 0.02, 0, torso); hem.rotation.x = Math.PI / 2; hem.scale.y = 0.88; }
+    }
   }
+  if (role.outfit === 'robe') { mesh(new T.TorusGeometry(0.275, 0.03, 8, 26), clay(C.gold, { r: 0.45, m: 0.3 }), 0, 0.2, 0, torso).rotation.x = Math.PI / 2; }   // 腰帶
   // 紫色絨毛領（參考圖的黑外套紫絨毛內裡）
   mesh(lumpy(new T.TorusGeometry(0.2, 0.085, 12, 28), 0.12, 14, d.phase), fuzz(role.outfit === 'robe' ? C.lav : C.purple, C.lav), 0, 0.44, 0, torso).rotation.x = Math.PI / 2;
   // 手臂
   const arm = (s) => {
     const a = new T.Group(); a.position.set(s * 0.29, 0.38, 0); torso.add(a);
     mesh(cap(0.08, 0.17), clay(role.top), 0, -0.14, 0, a);
+    mesh(new T.TorusGeometry(0.075, role.outfit === 'robe' ? 0.03 : 0.02, 6, 16), (role.outfit === 'robe' ? clay(C.gold, { r: 0.45, m: 0.3 }) : clay(new T.Color(role.top).multiplyScalar(0.84).getHex())), 0, -0.235, 0, a).rotation.x = Math.PI / 2;   // 袖口
     mesh(sph(0.075, 14, 10), clay(C.skin, { r: 0.65 }), 0, -0.29, 0, a);
     const hand = new T.Group(); hand.position.set(0, -0.32, 0.02); a.add(hand);
     return [a, hand];
@@ -962,7 +1067,7 @@ function buildDoll(role, deskPos, parent, fi, room) {
   if (role.hat) { const hg = new T.Group(); head.add(hg); buildHat(role.hat, hg); }
   if (role.glasses) { [-0.15, 0.15].forEach(x => mesh(new T.TorusGeometry(0.1, 0.014, 8, 24), clay(C.ink, { r: 0.3 }), x, 0.0, 0.41, head)); mesh(cyl(0.01, 0.01, 0.08, 6), clay(C.ink), 0, 0.02, 0.43, head).rotation.z = Math.PI / 2; }
   if (role.monocle) { mesh(new T.TorusGeometry(0.11, 0.016, 8, 24), clay(C.gold, { m: 0.6, r: 0.3 }), 0.15, 0, 0.42, head); }
-  addOutlines(root, new Set([d.faceMat]));   // 動漫風黑色描邊
+  addOutlines(root, new Set([d.faceMat, ...HAIR_NO_OUTLINE]));   // 動漫風黑色描邊
   // 手持道具（各狀態才出現）
   d.holds = {};
   ['phone', 'tablet', 'handheld', 'bigmug', 'cup', 'boba', 'bowl', 'bag', 'pudding', 'doc'].forEach(k => { const p = buildProp(k); p.visible = false; d.handR.add(p); d.holds[k] = p; });
@@ -981,7 +1086,11 @@ function buildDoll(role, deskPos, parent, fi, room) {
   // 特效群組
   d.fxHead = new T.Group(); head.add(d.fxHead);
   d.fxBody = new T.Group(); root.add(d.fxBody);
-  root.traverse(o => { if (o.isMesh) { o.userData.doll = d; if (o.userData.outline) return; d.meshes.push(o); o.userData.mat = o.material; } });
+  // 效能：把每個會動的部位（頭、身體、手腳）裡不會單獨動的零件合併，描邊也一起合併
+  const stop = new Set([root, legL, legR, torso, d.armL, d.armR, head, d.handL, d.handR, d.fxHead, d.fxBody, d.headphones, d.tmpGlasses, d.sigProp, d.bubble, ...Object.values(d.holds)]);
+  [root, legL, legR, torso, d.armL, d.armR, head].forEach(g => mergeStatic(g, stop));
+  d.outlines = [];
+  root.traverse(o => { if (o.isMesh) { o.userData.doll = d; if (o.material === OUTLINE) { d.outlines.push(o); return; } d.meshes.push(o); o.userData.mat = o.material; } });
   d.blob = mesh(new T.PlaneGeometry(0.95, 0.95), new T.MeshBasicMaterial({ map: TEX.blob, transparent: true, depthWrite: false }), 0, 0.02, 0, body); d.blob.rotation.x = -Math.PI / 2; d.blob.castShadow = false; d.blob.receiveShadow = false; d.blob.renderOrder = 1;
   d.owl = hashStr(role.id + '夜');
   station.traverse(o => { if (o.isMesh) o.userData.doll = d; });
@@ -989,9 +1098,11 @@ function buildDoll(role, deskPos, parent, fi, room) {
   d.standPos = new T.Vector3(0, 0, 0);
   d.home = { station, fi, room }; d.fi = fi; d.hidden = false; d.riding = false; d.plan = []; d.moving = false; d.arrived = true;
   d.heading = 0; d.speed = 2.4; d.nextThink = now() + rand(5, 22); d.sayUntil = 0;
+  d.diary = []; d.diaryVer = 0; d.event = null; d.onArrive = null; d.journal = [];
   // 標籤
   d.tag = document.createElement('div'); d.tag.className = 'tag'; d.tag.innerHTML = `<i></i><em>${role.post}</em>${role.name}`; labelsEl.appendChild(d.tag);
   d.say = document.createElement('div'); d.say.className = 'say'; labelsEl.appendChild(d.say);
+  d.iris = IRIS[Math.floor(hashStr(role.id + '眼') * IRIS.length)];
   d.faceKey = ''; d.blinkUntil = 0; d.nextBlink = rand(1, 4);
   dolls.push(d);
   return d;
@@ -1031,7 +1142,7 @@ function addFx(d, name) {
 }
 function setState(d, key, opts = {}) {
   const st = SBY[key]; if (!st) return;
-  d.state = st; d.stateT = 0; clearFx(d); d.bubble.visible = false;
+  d.state = st; d.stateT = 0; clearFx(d); d.bubble.visible = false; d.faceAlt = st.stone || st.white ? null : altFace(st.face);
   Object.values(d.holds).forEach(h => (h.visible = false)); d.sigProp.visible = false; d.deskProp.visible = true;
   if (st.hold) d.holds[st.hold].visible = true;
   d.headphones.visible = !!st.hat2; d.tmpGlasses.visible = !!st.glasses && !d.role.glasses;
@@ -1039,6 +1150,7 @@ function setState(d, key, opts = {}) {
   if (st.prop2 && st.prop2 !== 'chairbed' && st.prop2 !== 'cat') d.extra[st.prop2].visible = true;
   if (st.seat === 'away') d.extra.plant.visible = true;
   let fx = st.fx, say = st.say, bubble = st.bubble;
+  if (opts.say != null) say = opts.say;
   if (key === 'sig') { fx = d.sig.fx; say = d.sig.say; bubble = d.sig.bubble; if (d.sig.m !== 'headset' && d.sig.m !== 'glasses' && d.sig.m !== 'frame' && d.sig.m !== 'chest' && d.sig.m !== 'turn') { d.sigProp.visible = true; d.deskProp.visible = false; } if (d.sig.m === 'turn' || d.sig.m === 'frame' || d.sig.m === 'chest') { d.sigProp.visible = true; d.deskProp.visible = false; } if (d.sig.m === 'headset' || d.sig.m === 'glasses') d.sigProp.visible = false; }
   fx.forEach(f => addFx(d, f));
   // 石化
@@ -1051,7 +1163,12 @@ function setState(d, key, opts = {}) {
   // 自己決定要走去哪裡
   d.riding = false; d.rideT = 0; d.arrived = false; d.sayUntil = 0;
   d.speed = speedFor(st) * rand(0.9, 1.12);
-  d.plan = makePlan(d, destFor(d, st));
+  const dest = opts.dest || destFor(d, st);
+  d.plan = makePlan(d, dest);
+  if (!opts.quiet) {   // 寫進這個角色今天的日記
+    const rm = dest.hide ? '（離開大樓）' : dest.pt ? (r => r ? `（F${FLOORS[dest.fi].n} ${r.name}）` : '')(roomAt(dest.fi, dest.pt.x, dest.pt.z)) : '';
+    logDiary(d, (opts.note ? opts.note + '：' : '') + (st.k === 'sig' ? `招牌動作「${d.sig.n}」` : st.n) + rm);
+  }
   if (opts.instant) instantRun(d);
   d.nextThink = now() + rand(9, 22);
   if (d === selected) renderCard();
@@ -1150,12 +1267,12 @@ function poseDoll(d, t, dt) {
   }
   if (st.seat === 'ghost') { const k = (d.stateT % 5) / 5; R.visible = k < 0.35 || k > 0.85; }
   // 表情
-  const f = st.red ? { ...(FACES[st.face] || FACES.calm), red: 1 } : (FACES[st.face] || FACES.calm);
+  const fk = d.faceAlt || st.face, f = st.red ? { ...(FACES[fk] || FACES.calm), red: 1 } : (FACES[fk] || FACES.calm);
   d.nextBlink -= dt; if (d.nextBlink <= 0) { d.blinkUntil = t + 0.12; d.nextBlink = rand(2, 5); }
   const blink = t < d.blinkUntil;
   const anim = f.e === 'spiral';
-  const keyF = st.face + (blink ? 'b' : '') + (anim ? Math.floor(t * 12) : '');
-  if (keyF !== d.faceKey) { drawFace(d.faceCtx, f, blink, t); d.faceTex.needsUpdate = true; d.faceKey = keyF; }
+  const keyF = fk + (blink ? 'b' : '') + (anim ? Math.floor(t * 12) : '');
+  if (keyF !== d.faceKey) { drawFace(d.faceCtx, f, blink, t, d.iris); d.faceTex.needsUpdate = true; d.faceKey = keyF; }
   // 特效動畫
   d.fx.forEach(e => animFx(d, e, t));
   if (d.bubble.visible) { const k = 0.6 + Math.abs(S(tt * 1.3)) * 1.1; d.bubble.scale.setScalar(k); }
@@ -1249,7 +1366,11 @@ function destFor(d, st) {
   const h = d.home, sp = h.station.position;
   if (st.seat === 'walk' || st.seat === 'away') return { fi: 0, pt: DOORPT.clone(), hide: true };
   if (st.seat === 'chair') return { fi: h.fi, pt: sp.clone(), heading: 0, sit: true };
-  if (st.seat === 'floor' || st.seat === 'ghost') return { stay: true };
+  if (st.seat === 'floor' || st.seat === 'ghost') {   // 已經在房間裡就原地蹲；在走廊或電梯口就先走回自己座位旁
+    const p = d.body.position;
+    if (!d.hidden && !d.riding && roomAt(d.fi, p.x, p.z)) return { stay: true };
+    return { fi: h.fi, pt: P(sp.x + 0.9, sp.z + 0.35), heading: rand(-0.6, 0.6) };
+  }
   const pl = STATE_PLACE[st.k];
   if (pl === 'pantry') { const f = findRoom('pantry'), r = f.room; if (st.k === 'chairs-bed') return { fi: f.fi, pt: P(r.x0 + 2.1, r.inZ - r.sgn * 0.2), heading: Math.PI / 2 }; return { fi: f.fi, pt: P(rand(r.x0 + 3, r.x1 - 1.8), r.cz + r.sgn * rand(-0.2, 1.2)), heading: rand(0, TAU) }; }
   if (pl === 'garden') { const f = findRoom('garden'), r = f.room; return { fi: f.fi, pt: P(r.cx + 5.0, r.cz + 0.2), heading: 0 }; }
@@ -1277,6 +1398,7 @@ function finishArrive(d, s) {
   const dest = s.dest || {}; if (dest.heading != null) { d.heading = dest.heading; d.body.rotation.y = d.heading; }
   if (dest.sit) { d.body.position.set(d.home.station.position.x, 0.08, d.home.station.position.z); }
   d.sayUntil = d.say.dataset.empty ? 0 : now() + sayDur(d.say.textContent);
+  if (d.onArrive) { const f = d.onArrive; d.onArrive = null; f(); }
 }
 function stepNav(d, dt) {
   const s = d.plan[0]; if (!s) { d.moving = false; return; }
@@ -1306,7 +1428,7 @@ function instantRun(d) {
 }
 let autonomy = true;
 function think(d, tn) {
-  if (!autonomy) return;
+  if (!autonomy || d.event) return;
   if (d.hidden) { if (!d.liveAbsent && tn - d.homeAt > 24 && (live || onDuty(d))) setState(d, (live && randomStateFor(d, d.liveBase)) || (ENV.period === '清晨' ? 'coffee-first' : 'focus')); return; }  // 隔天（或上班時間到了）再來
   if (d.plan.length || tn < d.nextThink) return;
   if (live) { if (!d.liveAbsent) { const k = randomStateFor(d, d.liveBase); if (k) setState(d, k); } else d.nextThink = tn + 20; return; }
@@ -1406,7 +1528,8 @@ function taipei() {
   new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Taipei', hourCycle: 'h23', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', weekday: 'short' })
     .formatToParts(new Date()).forEach(x => (p[x.type] = x.value));
   let h = (+p.hour % 24) + +p.minute / 60, m = +p.month;
-  if (QS.has('h')) h = +QS.get('h'); if (QS.has('m')) m = +QS.get('m');   // 測試用：?h=19.5&m=1
+  if (QS.has('h')) h = (((+QS.get('h') || 0) % 24) + 24) % 24;   // 測試用：?h=19.5&m=1
+  if (QS.has('m')) m = Math.min(12, Math.max(1, Math.round(+QS.get('m') || m)));
   return { h, m, d: +p.day, wd: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(p.weekday), hh: p.hour.padStart(2, '0') % 24, mm: p.minute.padStart(2, '0') };
 }
 const periodOf = h => h < 5 ? '凌晨' : h < 8 ? '清晨' : h < 11 ? '上午' : h < 13 ? '中午' : h < 18 ? '下午' : '晚上';
@@ -1518,6 +1641,305 @@ function stepFall(dt, t) {
 function presence(h) { if (h < 5) return 0.22; if (h < 8) return 0.22 + (h - 5) / 3 * 0.78; if (h < 18) return 1; if (h < 22) return 1 - (h - 18) / 4 * 0.6; return 0.4 - (h - 22) / 2 * 0.18; }
 const onDuty = d => d.owl < presence(ENV.h);
 
+/* ===================== 角色之間的互動：閒聊、交件、開會、老闆巡視 ===================== */
+const SUP = { analyst: 'boss', architect: 'boss', artist: 'ux', awakener: 'boss', builder: 'architect', copywriter: 'ux', finance: 'analyst', frontend: 'architect', gatekeeper: 'boss', growth: 'ux', inventory: 'gatekeeper', legal: 'gatekeeper', manager: 'boss', product: 'manager', proposal: 'manager', researcher: 'analyst', reviewer: 'gatekeeper', secretary: 'boss', support: 'manager', tester: 'gatekeeper', ux: 'boss', verifier: 'gatekeeper' };
+const CHATS = [
+  ['欸，昨天那集你看了嗎？', '看了！最後那個轉折我起雞皮疙瘩', '下週更新前不准劇透喔'],
+  ['中午要吃什麼？', '便當？還是巷口那家牛肉麵？', '牛肉麵，加辣！'],
+  ['聽說老闆今天心情不錯', '真的假的……那我現在去交件'],
+  ['這個專案下週要上線欸', '（靈魂出竅）……', '振作！我請你喝飲料'],
+  ['你那杯珍奶幾分糖？', '半糖少冰，人生要有點甜'],
+  ['下週的創意大賽你要報名嗎？', '我有個點子，先保密', '那我也要偷偷準備'],
+  ['冷氣是不是開太強了', '我已經披外套了……'],
+  ['今天幾點下班？', '（看了看手上的工作）……不知道'],
+  ['你的鍵盤好大聲', '這是青軸，是信仰'],
+  ['有人把我的布丁吃掉了！', '……（擦嘴）', '是你吧！！'],
+];
+const CHATS_SEASON = {
+  春: [['外面櫻花開了耶', '週末去陽明山？', '人一定超多……']],
+  夏: [['外面熱到可以煎蛋', '冷氣房才是天堂'], ['颱風假會不會放啊', '看人事行政總處公告！']],
+  秋: [['中秋要烤肉嗎？', '我負責吃，你負責烤'], ['天氣終於涼了', '可以喝熱拿鐵了']],
+  冬: [['東北季風好冷', '記得帶傘，又在下雨了'], ['尾牙會抽到大獎嗎', '我只求不要上台表演']],
+};
+const later = [];
+function after(sec, fn) { later.push({ at: now() + sec, fn }); }
+function runLater(tn) { for (let i = later.length - 1; i >= 0; i--) if (tn >= later[i].at) { const e = later.splice(i, 1)[0]; e.fn(); } }
+function hm() { const tp = taipei(); return String(Math.floor(tp.h)).padStart(2, '0') + ':' + String(Math.floor((tp.h % 1) * 60)).padStart(2, '0'); }
+function logDiary(d, text) { d.diary.push({ t: hm(), text }); if (d.diary.length > 60) d.diary.shift(); d.diaryVer++; }
+function speak(d, text, bubble = '') {
+  d.say.textContent = text; d.say.className = 'say' + (bubble ? ' ' + bubble : ''); d.say.dataset.empty = text ? '' : '1';
+  d.sayUntil = now() + sayDur(text); d.arrived = true;
+  if (text) { logDiary(d, `說：「${text}」`); if (typeof sfxTalk === 'function') sfxTalk(d); }
+}
+const isFree = d => !d.hidden && !d.event && !d.plan.length && !d.riding && onDuty(d) && !d.liveAbsent;
+const byId = id => dolls.find(d => d.role.id === id);
+function joinEvent(list, name, maxSec = 70) {
+  const ev = { name, list, done: false };
+  list.forEach(d => (d.event = ev));
+  after(maxSec, () => endEvent(ev));
+  return ev;
+}
+function endEvent(ev) {
+  if (ev.done) return; ev.done = true;
+  ev.list.forEach(d => { if (d.event === ev) { d.event = null; d.onArrive = null; d.nextThink = now() + rand(3, 9); } });
+}
+// 等所有人都到齊再開始
+function whenAll(ev, fn) { let n = 0; ev.list.forEach(d => (d.onArrive = () => { if (++n === ev.list.length && !ev.done) fn(); })); }
+
+function evChat() {
+  const free = dolls.filter(isFree); if (free.length < 2) return false;
+  const a = pick(free), others = free.filter(x => x !== a), b = others.find(x => x.role.dept === a.role.dept && Math.random() < 0.6) || pick(others);
+  const f = findRoom('pantry'), r = f.room, tx = r.cx + 0.5 + rand(-0.4, 0.4), tz = r.cz + 0.2 * r.sgn + rand(-0.6, 0.6);
+  const ev = joinEvent([a, b], 'chat');
+  const lines = pick([...CHATS, ...(CHATS_SEASON[ENV.season] || [])]);
+  setState(a, 'pantry-gossip', { dest: { fi: f.fi, pt: P(tx - 0.75, tz), heading: Math.PI / 2 }, say: '', note: `去茶水間找${b.role.name}聊天` });
+  setState(b, 'anime-chat', { dest: { fi: f.fi, pt: P(tx + 0.75, tz), heading: -Math.PI / 2 }, say: '', note: `被${a.role.name}拉去茶水間聊天` });
+  whenAll(ev, () => {
+    lines.forEach((ln, i) => after(i * 3.2, () => { if (!ev.done) speak(i % 2 ? b : a, ln); }));
+    after(lines.length * 3.2 + 1.5, () => endEvent(ev));
+  });
+  return true;
+}
+function evHandover() {
+  const cand = dolls.filter(d => isFree(d) && SUP[d.role.id] && byId(SUP[d.role.id]) && !byId(SUP[d.role.id]).hidden && !byId(SUP[d.role.id]).event && !byId(SUP[d.role.id]).riding);
+  if (!cand.length) return false;
+  const sub = pick(cand), sup = byId(SUP[sub.role.id]);
+  const ev = joinEvent([sub, sup], 'handover');
+  sup.plan = []; sup.moving = false;   // 上級原地等
+  const sp = sup.body.position, front = P(sp.x + Math.sin(sup.heading) * 1.25, sp.z + Math.cos(sup.heading) * 1.25);
+  setState(sub, 'hand-over', { dest: { fi: sup.fi, pt: front, heading: sup.heading + Math.PI }, say: '', note: `把成果交給${sup.role.name}` });
+  sub.onArrive = () => {
+    if (ev.done) return;
+    speak(sub, pick(['這是成果，請過目！', '做好了，請您看一下', '交件！（雙手奉上）']));
+    after(2.8, () => {
+      if (ev.done) return;
+      const ok = Math.random() < 0.6;
+      if (ok) {
+        speak(sup, pick(['嗯，可以。', '不錯，就這樣。', sup.quirks[0] ? sup.quirks[0].say : '好。']));
+        logDiary(sup, `審了${sub.role.name}的成果：通過`);
+        after(1.6, () => { if (!ev.done) { setState(sub, pick(['highest-praise', 'stamp-fist', 'sparkle']), { dest: { stay: true }, note: `${sup.role.name}說可以，過關！` }); } });
+      } else {
+        setState(sup, 'x-scold', { dest: { stay: true }, say: '', note: `退回${sub.role.name}的成果` });
+        speak(sup, pick(['重做！這個不行。', '你自己看看這是什麼？', '第三版了，再改。']), 'shout');
+        after(1.4, () => { if (!ev.done) setState(sub, pick(['public-lecture', 'menacing', 'sweat']), { dest: { stay: true }, note: `被${sup.role.name}退回，挨罵` }); });
+        after(5.5, () => { if (!ev.done) { setState(sub, pick(['pushed-back', 'red-circles', 'not-quite']), { note: '回座位重做' }); sub.event = null; sub.nextThink = now() + rand(10, 18); } });
+      }
+      after(7, () => endEvent(ev));
+    });
+  };
+  return true;
+}
+function evMeeting() {
+  const f = findRoom(Math.random() < 0.65 ? 'meet' : 'client'), r = f.room;
+  const free = dolls.filter(isFree); if (free.length < 3) return false;
+  const host = free.find(d => d.role.lead) || pick(free);
+  const rest = free.filter(d => d !== host).sort((a, b) => (b.role.dept === host.role.dept) - (a.role.dept === host.role.dept) || Math.random() - 0.5).slice(0, 2 + Math.floor(Math.random() * 3));
+  const L = Math.min(8, r.w * 0.5), seats = [];
+  for (let i = 0; i < 4; i++) { const x = r.cx - L * 0.38 + i * L * 0.25; seats.push([x, r.cz - 1.5, 0], [x, r.cz + 1.5, Math.PI]); }
+  const ev = joinEvent([host, ...rest], 'meeting', 60);
+  setState(host, 'x-meeting', { dest: { fi: f.fi, pt: P(r.cx - L / 2 - 0.9, r.cz), heading: Math.PI / 2 }, say: '', note: `在${r.name}主持會議` });
+  rest.forEach((d, i) => { const s = seats[i]; setState(d, 'x-meeting-listen', { dest: { fi: f.fi, pt: P(s[0], s[1]), heading: s[2] }, say: '', note: `到${r.name}開${host.role.name}的會` }); });
+  whenAll(ev, () => {
+    const talk = [[host, '今天的議題有三個，先從進度開始'], [pick(rest), '我這邊卡在一個地方……'], [host, '好，會後我們再對一下'], [pick(rest), '（偷偷打了個呵欠）'], [host, '那就這樣，散會！']];
+    talk.forEach(([d, t], i) => after(i * 3.6, () => { if (!ev.done) speak(d, t); }));
+    after(talk.length * 3.6 + 1, () => endEvent(ev));
+  });
+  return true;
+}
+function evPatrol() {
+  const boss = byId('boss'); if (!boss || !isFree(boss)) return false;
+  const rooms = []; FLOORS.forEach((fl, fi) => fl.rooms.forEach(r => { if (r.roles && r.id !== 'boss') rooms.push({ r, fi }); }));
+  const { r, fi } = pick(rooms);
+  const ev = joinEvent([boss], 'patrol', 50);
+  setState(boss, 'x-patrol', { dest: { fi, pt: P(r.cx, r.cz), heading: rand(0, TAU) }, say: '', note: `巡視${r.name}` });
+  boss.onArrive = () => {
+    if (ev.done) return;
+    speak(boss, pick(['大家辛苦了呢～（微笑）', '我只是隨便看看～', '嗯……進度還好嗎？']));
+    dolls.filter(d => d !== boss && d.fi === fi && !d.event && !d.hidden && !d.moving && roomAt(fi, d.body.position.x, d.body.position.z) === r).forEach((d, i) => {
+      after(0.6 + i * 0.4, () => { if (!d.event) setState(d, pick(['solitaire', 'peek-boss', 'sweat', 'focus']), { dest: { stay: true }, note: '老闆來巡視，趕快裝忙' }); });
+    });
+    after(7, () => endEvent(ev));
+  };
+  return true;
+}
+let nextEvent = 0;
+function eventTick(tn) {
+  runLater(tn);
+  if (!autonomy || live || tn < nextEvent) return;
+  nextEvent = tn + rand(9, 18);
+  const per = ENV.period, w = [];
+  const add = (fn, n) => { for (let i = 0; i < n; i++) w.push(fn); };
+  add(evChat, per === '中午' || per === '下午' ? 4 : 2);
+  add(evHandover, per === '凌晨' ? 0 : 3);
+  add(evMeeting, per === '上午' || per === '下午' ? 2 : 0);
+  add(evPatrol, per === '凌晨' || per === '晚上' ? 0 : 1);
+  if (w.length) pick(w)();
+}
+
+/* ===================== 聲音：單看一層＝那層的全部聲音；整棟＝原創背景音樂 =====================
+ * 全部用 Web Audio 即時合成，沒有任何音檔。瀏覽器規定要先有一次點擊或拖曳才能出聲，所以第一次操作時才啟動。
+ */
+let AC = null, master, musicBus, ambBus, sfxBus, verb, noiseBuf, brownBuf;
+const floorBeds = [];
+function initAudio() {
+  if (AC) { if (AC.state === 'suspended') AC.resume(); return; }
+  const Ctx = window.AudioContext || window.webkitAudioContext; if (!Ctx) return;
+  AC = new Ctx();
+  master = AC.createGain(); master.gain.value = 0.75;
+  const comp = AC.createDynamicsCompressor(); comp.threshold.value = -18; comp.ratio.value = 3; master.connect(comp); comp.connect(AC.destination);
+  verb = AC.createConvolver(); verb.buffer = impulse(2.6, 2.2); const verbOut = AC.createGain(); verbOut.gain.value = 0.35; verb.connect(verbOut); verbOut.connect(master);
+  musicBus = bus(0); ambBus = bus(0); sfxBus = bus(0.9);
+  noiseBuf = noise(false); brownBuf = noise(true);
+  buildBeds(); startMusic();
+}
+['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(e => addEventListener(e, initAudio, { passive: true }));
+document.addEventListener('visibilitychange', () => { if (AC) document.hidden ? AC.suspend() : AC.resume(); });
+function bus(v) { const g = AC.createGain(); g.gain.value = v; g.connect(master); return g; }
+function impulse(sec, decay) { const n = AC.sampleRate * sec, b = AC.createBuffer(2, n, AC.sampleRate); for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, decay); } return b; }
+function noise(brown) { const n = AC.sampleRate * 3, b = AC.createBuffer(1, n, AC.sampleRate), d = b.getChannelData(0); let last = 0; for (let i = 0; i < n; i++) { const w = Math.random() * 2 - 1; if (brown) { last = (last + 0.02 * w) / 1.02; d[i] = last * 3.5; } else d[i] = w; } return b; }
+function noiseSrc(brown) { const s = AC.createBufferSource(); s.buffer = brown ? brownBuf : noiseBuf; s.loop = true; s.loopStart = Math.random(); s.start(); return s; }
+function chain(...nodes) { for (let i = 0; i < nodes.length - 1; i++) nodes[i].connect(nodes[i + 1]); return nodes[nodes.length - 1]; }
+function filt(type, f, q = 1) { const x = AC.createBiquadFilter(); x.type = type; x.frequency.value = f; x.Q.value = q; return x; }
+function gn(v) { const g = AC.createGain(); g.gain.value = v; return g; }
+function lfo(target, rate, depth, type = 'sine') { const o = AC.createOscillator(); o.type = type; o.frequency.value = rate; const g = gn(depth); o.connect(g); g.connect(target); o.start(); return o; }
+const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
+
+/* 一個音：振盪器＋包絡（可加 FM 讓它像鐘或電鋼琴） */
+function tone(t, freq, dur, { type = 'sine', vol = 0.2, a = 0.005, out = sfxBus, fm = 0, fmRatio = 2, lp = 0, wet = 0.2, slide = 0 } = {}) {
+  const o = AC.createOscillator(); o.type = type; o.frequency.setValueAtTime(freq, t); if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, freq * slide), t + dur);
+  const g = AC.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  let head = o;
+  if (fm) { const m = AC.createOscillator(); m.frequency.value = freq * fmRatio; const mg = AC.createGain(); mg.gain.setValueAtTime(freq * fm, t); mg.gain.exponentialRampToValueAtTime(1, t + dur * 0.6); m.connect(mg); mg.connect(o.frequency); m.start(t); m.stop(t + dur + 0.05); }
+  if (lp) { const f = filt('lowpass', lp, 0.7); head.connect(f); head = f; }
+  head.connect(g); g.connect(out); if (wet) { const w = gn(wet); g.connect(w); w.connect(verb); }
+  o.start(t); o.stop(t + dur + 0.05);
+}
+function burst(t, dur, { vol = 0.1, type = 'bandpass', f = 2000, q = 1, out = sfxBus, f2 = 0, wet = 0.1, brown = false } = {}) {
+  const s = AC.createBufferSource(); s.buffer = brown ? brownBuf : noiseBuf; const fl = filt(type, f, q); if (f2) fl.frequency.exponentialRampToValueAtTime(f2, t + dur);
+  const g = AC.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + Math.min(0.01, dur / 3)); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  s.connect(fl); fl.connect(g); g.connect(out); if (wet) { const w = gn(wet); g.connect(w); w.connect(verb); }
+  s.start(t, Math.random() * 2); s.stop(t + dur + 0.05);
+}
+
+/* ---------- 各樓層的環境底噪（只有正在看的那層會開） ---------- */
+let rainBed, cicadaBed, windBed;
+function buildBeds() {
+  const tone0 = chain(noiseSrc(true), filt('lowpass', 380), gn(0.05)); tone0.connect(ambBus);            // 室內空調低鳴
+  for (let i = 0; i < FLOORS.length; i++) { const g = gn(0); g.connect(ambBus); floorBeds.push(g); }
+  // F1：大廳人聲嗡嗡（帶通噪音＋慢慢起伏）
+  { const g = gn(0.035); chain(noiseSrc(false), filt('bandpass', 520, 1.4), filt('lowpass', 1400), g, floorBeds[0]); lfo(g.gain, 0.23, 0.018); }
+  // F2：機房低頻嗡聲＋風扇
+  { const o = AC.createOscillator(); o.frequency.value = 110; o.start(); chain(o, gn(0.012), floorBeds[1]); const o2 = AC.createOscillator(); o2.frequency.value = 55; o2.start(); chain(o2, gn(0.02), floorBeds[1]); chain(noiseSrc(false), filt('bandpass', 2800, 4), gn(0.006), floorBeds[1]); }
+  // F3：安靜的資料室空氣聲
+  chain(noiseSrc(false), filt('highpass', 2500), gn(0.004), floorBeds[2]);
+  // F4：頂樓風聲＋花園水池
+  { const f = filt('lowpass', 500); lfo(f.frequency, 0.08, 250); windBed = chain(noiseSrc(true), f, gn(0.06)); windBed.connect(floorBeds[3]); const w = gn(0.018); chain(noiseSrc(false), filt('bandpass', 1600, 0.8), w, floorBeds[3]); lfo(w.gain, 3.1, 0.008, 'square'); }
+  // 天氣：冬天東北季風細雨、夏天白天蟬鳴（每層都聽得到，頂樓最大聲）
+  rainBed = gn(0); chain(noiseSrc(false), filt('lowpass', 2600), filt('highpass', 300), rainBed, ambBus);
+  cicadaBed = gn(0); { const am = gn(0.5); chain(noiseSrc(false), filt('bandpass', 5200, 9), am, cicadaBed, ambBus); lfo(am.gain, 38, 0.5, 'square'); }
+}
+
+/* ---------- 各樓層的事件音 ---------- */
+function sfxStep(d) { if (!AC || focus == null || d.fi !== focus) return; const t = AC.currentTime; burst(t, 0.07, { vol: d.speed > 3.6 ? 0.07 : 0.04, type: 'bandpass', f: rand(700, 1100), q: 2, wet: 0.05, brown: true }); }
+function sfxTalk(d) {          // 漫畫式的嘰哩咕嚕講話聲，每個角色音高不同
+  if (!AC || focus == null || d.fi !== focus) return;
+  const base = 62 + Math.floor(hashStr(d.role.id + '聲') * 14), n = Math.min(10, 3 + Math.floor(d.say.textContent.length / 3)), t0 = AC.currentTime + 0.02;
+  for (let i = 0; i < n; i++) tone(t0 + i * 0.075, mtof(base + pick([0, 2, 4, 7, 9, 12])), 0.07, { type: 'triangle', vol: 0.05, wet: 0.08 });
+}
+function ambTick() {
+  if (!AC || focus == null) return;
+  const t = AC.currentTime + rand(0, 0.2), f = focus, night = ENV.night > 0.5;
+  const here = dolls.filter(d => d.fi === f && !d.hidden && !d.riding);
+  const typing = here.filter(d => d.arrived && !d.moving && d.state.seat === 'chair' && d.state.b === 'working').length;
+  if (typing && Math.random() < 0.25 + typing * 0.05) { const n = 4 + Math.floor(Math.random() * 10); for (let i = 0; i < n; i++) burst(t + i * rand(0.06, 0.12), 0.025, { vol: 0.05, type: 'highpass', f: rand(2500, 4500), q: 0.7, wet: 0.03 }); }
+  if (here.some(d => d.state.hold === 'cup' || d.state.hold === 'bigmug' || d.state.hold === 'boba') && Math.random() < 0.05) tone(t, rand(2400, 3200), 0.25, { vol: 0.03, fm: 1.5, fmRatio: 3.5, wet: 0.2 });   // 杯子碰撞
+  if (f === 0) {
+    if (Math.random() < 0.012) { tone(t, mtof(76), 0.9, { vol: 0.07, fm: 0.4, fmRatio: 3, wet: 0.4 }); tone(t + 0.45, mtof(72), 1.2, { vol: 0.07, fm: 0.4, fmRatio: 3, wet: 0.4 }); }   // 大門叮咚
+    if (Math.random() < 0.02) burst(t, rand(1.2, 2.2), { vol: 0.03, type: 'bandpass', f: 3500, q: 0.6, f2: 2000, wet: 0.1 });   // 咖啡機蒸氣
+    if (Math.random() < 0.03) tone(t, rand(1800, 2600), 0.15, { vol: 0.025, fm: 2, fmRatio: 4.1, wet: 0.15 });   // 茶水間碗盤
+  }
+  if (f === 1) {
+    if (Math.random() < 0.02) { burst(t, 0.12, { vol: 0.12, type: 'lowpass', f: 300, brown: true, wet: 0.2 }); tone(t, 90, 0.18, { vol: 0.08, slide: 0.5, wet: 0.1 }); }   // 品質部蓋印「碰」
+    if (Math.random() < 0.025) for (let i = 0; i < 3; i++) tone(t + i * 0.12, rand(300, 520), 0.12, { vol: 0.03, slide: 1.6, wet: 0.2 });   // 實驗室冒泡
+    if (Math.random() < 0.015) tone(t, 1320, 0.08, { type: 'square', vol: 0.012, lp: 3000, wet: 0.05 });   // 伺服器嗶
+  }
+  if (f === 2) {
+    if (Math.random() < 0.03) burst(t, 0.18, { vol: 0.05, type: 'bandpass', f: 1800, q: 0.8, f2: 4200, wet: 0.08 });   // 翻書頁
+    if (Math.random() < 0.04) { const n = 3 + Math.floor(Math.random() * 5); for (let i = 0; i < n; i++) burst(t + i * 0.09, 0.07, { vol: 0.025, type: 'bandpass', f: rand(3000, 5000), q: 3, wet: 0.02 }); }   // 鉛筆沙沙
+    if (Math.random() < 0.015) [0, 0.12].forEach((o, i) => tone(t + o, i ? 1760 : 1320, 0.09, { vol: 0.02, wet: 0.1 }));   // 情報牆提示音
+    if (Math.random() < 0.004) for (let i = 0; i < 40; i++) burst(t + Math.random() * 2.2, 0.05, { vol: 0.05, type: 'bandpass', f: rand(1200, 2600), q: 1.2, wet: 0.3 });   // 創意大賽舞台掌聲
+  }
+  if (f === 3) {
+    if (!night && Math.random() < 0.05) { const base = rand(2600, 3600), n = 2 + Math.floor(Math.random() * 4); for (let i = 0; i < n; i++) tone(t + i * 0.11, base * rand(0.95, 1.2), 0.09, { vol: 0.03, slide: 1.3, wet: 0.25 }); }   // 鳥叫
+    if (Math.random() < 0.008) { tone(t, 620, 0.5, { type: 'sawtooth', vol: 0.025, lp: 1800, slide: 0.7, wet: 0.2 }); }   // 貓叫
+    if (Math.random() < 0.015) tone(t, mtof(pick([84, 88, 91, 96])), 2.2, { vol: 0.03, fm: 0.8, fmRatio: 3.5, wet: 0.6 });   // 點靈室風鈴
+  }
+  if (night && Math.random() < (f === 3 ? 0.18 : 0.05)) { const base = rand(3800, 4400); for (let i = 0; i < 3; i++) tone(t + i * 0.05, base, 0.035, { vol: 0.02, wet: 0.1 }); }   // 晚上的蟋蟀
+}
+
+/* ---------- 原創背景音樂：Lo-fi 小品，依季節換和弦、依時段換速度與編制 ---------- */
+// 和弦用 MIDI 音高；每個季節四個和弦一輪
+const PROG = {
+  春: [[53, 57, 60, 64], [52, 55, 59, 62], [50, 53, 57, 60], [48, 52, 55, 59]],       // Fmaj7 Em7 Dm7 Cmaj7
+  夏: [[48, 52, 55, 59], [45, 48, 52, 55], [50, 53, 57, 60], [43, 47, 50, 53]],       // Cmaj7 Am7 Dm7 G7
+  秋: [[45, 48, 52, 55], [41, 45, 48, 52], [48, 52, 55, 59], [40, 44, 47, 50]],       // Am7 Fmaj7 Cmaj7 E7
+  冬: [[50, 53, 57, 64], [46, 50, 53, 57], [41, 45, 48, 52], [45, 50, 52, 55]],       // Dm9 B♭maj7 Fmaj7 A7sus
+};
+const TEMPO = { 凌晨: 64, 清晨: 76, 上午: 90, 中午: 86, 下午: 88, 晚上: 72 };
+let mStep = 0, mNext = 0, motif = null, motifKey = '';
+function seeded(seed) { let s = seed >>> 0; return () => ((s = Math.imul(s ^ (s >>> 15), 2246822507) ^ Math.imul(s ^ (s >>> 13), 3266489909), (s >>>= 0) / 4294967296)); }
+function makeMotif(key) {         // 每個季節＋時段有自己的旋律動機，重複出現才像一首曲子
+  const r = seeded(Math.floor(hashStr(key) * 1e9)), pent = [0, 2, 4, 7, 9], out = [];
+  let deg = 2;
+  for (let i = 0; i < 32; i++) { if (r() < 0.38) { out.push(null); continue; } deg = Math.max(0, Math.min(9, deg + Math.round((r() - 0.5) * 3))); out.push(deg); }
+  return out.map((d, i) => (i % 8 === 7 ? null : d));
+}
+function startMusic() { mNext = AC.currentTime + 0.3; setInterval(musicTick, 60); }
+function musicTick() {
+  if (!AC) return;
+  const bpm = TEMPO[ENV.period] || 84, s16 = 60 / bpm / 4, night = ENV.night > 0.5;
+  const key = ENV.season + ENV.period; if (key !== motifKey) { motifKey = key; motif = makeMotif(key); }
+  if (mNext < AC.currentTime - 0.3) mNext = AC.currentTime + 0.05;   // 分頁切走回來時不要一次補一大堆音
+  while (mNext < AC.currentTime + 0.25) {
+    const step = mStep % 16, bar = Math.floor(mStep / 16), chord = PROG[ENV.season][bar % 4], t = mNext + (step % 2 ? s16 * 0.16 : 0);   // 搖擺節奏
+    const oct = night ? -12 : 0;
+    // 電鋼琴和弦
+    if (step === 0 || step === 10) chord.forEach((n, i) => tone(t + i * 0.012, mtof(n + 12 + oct), s16 * (step ? 5 : 9), { vol: 0.045, a: 0.01, fm: 0.9, fmRatio: 1, lp: night ? 1400 : 2400, out: musicBus, wet: 0.35 }));
+    // 貝斯
+    if (step === 0 || step === 7 || (step === 12 && !night)) tone(t, mtof(chord[0] - 12 + (step === 7 ? 7 : 0)), s16 * 3, { type: 'triangle', vol: 0.11, a: 0.01, lp: 500, out: musicBus, wet: 0 });
+    // 旋律（五聲音階）
+    if (step % 2 === 0) {
+      const deg = motif[(bar % 4) * 8 + step / 2];
+      if (deg != null && (!night || Math.random() < 0.6)) {
+        const pent = [0, 2, 4, 7, 9], note = 60 + chord[0] % 12 + Math.floor(deg / 5) * 12 + pent[deg % 5] + oct + (ENV.season === '冬' || ENV.season === '秋' ? 0 : 12);
+        tone(t, mtof(note), s16 * 3, { vol: 0.05, a: 0.004, fm: night ? 0.5 : 1.8, fmRatio: 3.5, out: musicBus, wet: 0.45 });   // 像音樂盒／鐵琴
+      }
+    }
+    // 鼓：輕輕的 lo-fi
+    if (step === 0 || step === 8 || (step === 11 && Math.random() < 0.4)) tone(t, 120, 0.22, { vol: night ? 0.1 : 0.16, slide: 0.35, out: musicBus, wet: 0 });
+    if (!night && (step === 4 || step === 12)) burst(t, 0.16, { vol: 0.05, type: 'bandpass', f: 1800, q: 0.7, out: musicBus, wet: 0.25 });
+    if (step % 2 === 0) burst(t, 0.04, { vol: step % 4 ? 0.012 : 0.02, type: 'highpass', f: 7000, out: musicBus, wet: 0 });
+    if (Math.random() < 0.08) burst(t, 0.02, { vol: 0.01, type: 'highpass', f: 3000, out: musicBus, wet: 0 });   // 黑膠沙沙
+    mStep++; mNext += s16;
+  }
+}
+
+/* ---------- 混音：整棟聽音樂、單看一層聽那層 ---------- */
+let audioT = 0;
+function audioFrame(dt) {
+  if (!AC) return;
+  const t = AC.currentTime, whole = focus == null;
+  musicBus.gain.setTargetAtTime(whole ? 0.8 : 0.0, t, 0.6);
+  ambBus.gain.setTargetAtTime(whole ? 0 : 1, t, 0.6);
+  floorBeds.forEach((g, i) => g.gain.setTargetAtTime(i === focus ? 1 : 0, t, 0.4));
+  const se = ENV.season, day = 1 - ENV.night;
+  rainBed.gain.setTargetAtTime(!whole && se === '冬' ? (focus === 3 ? 0.07 : 0.03) : 0, t, 1);
+  cicadaBed.gain.setTargetAtTime(!whole && se === '夏' && day > 0.5 ? (focus === 3 ? 0.03 : 0.012) : 0, t, 1);
+  audioT += dt; if (audioT > 0.25) { audioT = 0; ambTick(); }
+  // 腳步聲：跟著正在看的那層、正在走的人
+  if (focus != null) dolls.forEach(d => { if (d.moving && d.fi === focus && !d.hidden) { d.stepAcc = (d.stepAcc || 0) + dt * d.speed * 1.5; if (d.stepAcc > 1) { d.stepAcc = 0; sfxStep(d); } } });
+}
+
 /* ===================== 介面 ===================== */
 let selected = null;
 const cardEl = document.getElementById('card'), libEl = document.getElementById('lib'), side = document.getElementById('side');
@@ -1541,8 +1963,28 @@ function renderCard() {
     <div class="now"><span class="chip" style="background:${BASE[st.b].c}">${BASE[st.b].n}</span><span>${nm}</span></div>
     <div class="meta" id="cardWhere">現在在：${whereOf(d)}</div>
     <div class="arch">職場典型：${d.quirks.map(q => q.n).join('、') || '—'}${d.quirks[0] ? `　口頭禪「${d.quirks[0].say}」` : ''}<br>招牌動作：${d.sig.n}</div>${st.d ? `<div class="meta" style="margin-top:4px">${st.d}${st.effect ? `（${st.effect}）` : ''}</div>` : ''}
+    <div class="book"><h4>今天在大樓裡</h4><div id="diaryNow">${diaryHtml(d)}</div>${journalHtml(d)}</div>
     <div class="target"><button id="btnDesel">關閉</button></div>`;
   document.getElementById('btnDesel').onclick = () => select(null);
+  d.diaryShown = d.diaryVer;
+}
+const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function diaryHtml(d) {
+  if (!d.diary.length) return '<p class="empty">還沒有紀錄</p>';
+  return '<ul>' + d.diary.slice(-14).reverse().map(e => `<li><time>${e.t}</time>${esc(e.text)}</li>`).join('') + '</ul>';
+}
+// 工作日記（memory/journals/<角色>/）：npm run serve 時從 /data.json 讀；格式是「時間｜做了什麼｜當下小狀態｜下一步」
+function journalHtml(d) {
+  if (!d.journal || !d.journal.length) return `<h4>工作日記</h4><p class="empty">${live ? '這個月還沒有日記' : '用 npm run serve 開啟時，這裡會顯示 memory/journals 裡的工作日記與決策'}</p>`;
+  const rows = [];
+  d.journal.slice().reverse().forEach(l => {
+    let m;
+    if ((m = l.match(/^## (\d{4}-\d{2}-\d{2})/))) rows.push(`<li class="day">${m[1]}</li>`);
+    else if ((m = l.match(/^- (\d{2}:\d{2})｜(.*)$/))) { const [what, mood, next] = m[2].split('｜'); rows.push(`<li><time>${m[1]}</time>${esc(what)}${mood ? `<small>心情：${esc(mood)}${next ? `　下一步：${esc(next)}` : ''}</small>` : ''}</li>`); }
+    else if ((m = l.match(/^### (.*)$/))) rows.push(`<li class="dec">決策｜${esc(m[1])}</li>`);
+    else if ((m = l.match(/^- 決定：(.*)$/))) rows.push(`<li class="dec2">決定：${esc(m[1].replace(/\*/g, ''))}</li>`);
+  });
+  return `<h4>工作日記</h4><ul>${rows.slice(0, 30).join('')}</ul>`;
 }
 function renderLib() {
   if (!DEBUG) { libEl.innerHTML = ''; return; }
@@ -1569,7 +2011,7 @@ btnSide.onclick = () => { btnSide.classList.toggle('on'); side.classList.toggle(
 
 function randomStateFor(d, base) {
   let pool = [];
-  STATES.forEach(s => { if (['walk', 'away', 'ghost'].includes(s.seat) || s.k === 'idle' || s.k === 'absent') return; pool.push(s.k); });
+  STATES.forEach(s => { if (['walk', 'away', 'ghost'].includes(s.seat) || s.k === 'idle' || s.k === 'absent' || s.kind === '互動') return; pool.push(s.k); });
   d.quirks.forEach(q => q.fav.forEach(k => { if (SBY[k]) pool.push(k, k, k); }));
   ['focus', 'focus', 'focus', 'headphones', 'sig'].forEach(k => pool.push(k));
   const add = (ks, n) => ks.forEach(k => { if (SBY[k]) for (let i = 0; i < n; i++) pool.push(k); });   // 依台灣的時段與季節
@@ -1600,8 +2042,9 @@ async function loadStudio() {
     roles.forEach(x => {
       const d = dolls.find(d => d.role.id === x.id); if (!d) return;
       if (Array.isArray(x.quirks) && x.quirks.length) d.quirks = x.quirks.filter(q => TROPES[q]).map(q => ({ id: q, ...TROPES[q] }));
+      if (Array.isArray(x.journal)) d.journal = x.journal;
       const k = mapStudioState(x); if (!k || liveKey[x.id] === k) return;
-      liveKey[x.id] = k; d.liveBase = SBY[k].b; d.liveAbsent = k === 'absent'; setState(d, k);
+      liveKey[x.id] = k; d.liveBase = SBY[k].b; d.liveAbsent = k === 'absent'; if (d.event) endEvent(d.event); setState(d, k, { note: '看板更新' });
     });
     if (DEBUG) renderLib();
   } catch (e) { /* 單獨開啟時沒有資料，維持自主上演 */ }
@@ -1610,6 +2053,10 @@ setInterval(loadStudio, 15000);
 
 /* ===================== 啟動 ===================== */
 buildTextures(); buildTextures2(); buildTextures3(); buildBuilding(); layout(); scene.add(fallPts);
+FLOORS.forEach((fl, fi) => {    // 合併不會動的東西：小人、會切換顯示的道具、柱子另外處理
+  const skip = new Set([fl.pillars]); dolls.forEach(d => { if (d.fi === fi) { skip.add(d.body); skip.add(d.deskProp); Object.values(d.extra).forEach(x => skip.add(x)); } });
+  mergeStatic(fl.g, skip); if (fl.pillars) mergeStatic(fl.pillars, new Set());
+});
 const OPENING = ['focus', 'fired-up', 'peek-boss', 'snot-bubble', 'boba', 'meeting-room', 'highest-praise', 'sig', 'sweat', 'glasses-glint', 'energy-drink', 'mobile-game', 'red-circles', 'sparkle', 'soul-leaving', 'whiteboard', 'sig', 'mushroom-corner', 'instant-noodles', 'stone', 'angel-devil', 'pantry-gossip', 'rooftop-cat'];
 dolls.forEach((d, i) => setState(d, OPENING[i % OPENING.length], { instant: true }));
 setState(dolls.find(d => d.role.id === 'gatekeeper'), 'sig', { instant: true });
@@ -1640,32 +2087,49 @@ function occluded(p, fi) {   // 整棟時：頭頂到鏡頭之間有沒有上面
   }
   return false;
 }
+let shadowTick = 0, lastNear = null;
 function frame() {
   const dt = Math.min(clock.getDelta(), 0.1), t = clock.elapsedTime, tn = now();
   stepTween(dt);
+  eventTick(tn);
   dolls.forEach(d => { think(d, tn); if (d.plan.length) stepNav(d, dt); poseDoll(d, t, dt); });
   updateCamera();
+  if (++shadowTick % 3 === 0 || tween) renderer.shadowMap.needsUpdate = true;
   renderer.render(scene, camera);
   // 職位名牌一直顯示；對白是角色自己說的，說完就消失；被上面樓板擋住時先藏起來
   camDir2.subVectors(camera.position, controls.target).normalize();
+  const far = controls.zoom < 0.55, nearNow = focus != null || controls.zoom > 0.6, cand = [], placed = [];
   dolls.forEach(d => {
     const anchor = d.head.getWorldPosition(av).add(UP);
     const onShow = (focus == null || d.fi === focus) && !d.hidden && !d.riding && !occluded(anchor, d.fi);
     if (!onShow) { d.tag.classList.add('hidden'); d.say.classList.add('hidden'); return; }
-    d.tag.classList.remove('hidden'); project(anchor, d.tag);
-    const sayOn = !d.say.dataset.empty && d.arrived && tn < d.sayUntil;
+    sv.copy(anchor).project(camera);
+    cand.push({ d, x: (sv.x * 0.5 + 0.5) * innerWidth, y: (-sv.y * 0.5 + 0.5) * innerHeight, z: sv.z });
+  });
+  // 名牌和對白不要疊在一起：離鏡頭近的先放，放不下的先藏
+  const fits = (x0, y0, x1, y1) => { if (x1 < 0 || x0 > innerWidth || y1 < 0 || y0 > innerHeight) return false; if (placed.some(r => x0 < r[2] && x1 > r[0] && y0 < r[3] && y1 > r[1])) return false; placed.push([x0, y0, x1, y1]); return true; };
+  const put = (elx, x, y) => { elx.style.display = ''; elx.style.transform = `translate(${x}px,${y}px) translate(-50%,-100%)`; };
+  cand.sort((a, b) => a.z - b.z).forEach(c => {
+    const d = c.d, tw = far ? d.role.name.length * 10 + 18 : (d.role.post.length * 10 + d.role.name.length * 12 + 26), th = far ? 15 : 19;
+    const tagOn = fits(c.x - tw / 2, c.y - th, c.x + tw / 2, c.y);
+    d.tag.classList.toggle('hidden', !tagOn); if (tagOn) put(d.tag, c.x, c.y);
+    let sayOn = nearNow && tagOn && !d.say.dataset.empty && d.arrived && tn < d.sayUntil;
+    if (sayOn) { const len = d.say.textContent.length, sw = Math.min(far ? 130 : 170, len * (far ? 10 : 12) + 22), sh = Math.ceil(len * 12 / sw) * 17 + 12; sayOn = fits(c.x - sw / 2, c.y - th - 8 - sh, c.x + sw / 2, c.y - th - 6); }
     d.say.classList.toggle('hidden', !sayOn);
-    if (sayOn) { d.say.classList.toggle('off', d.sayUntil - tn < 0.45); project(anchor, d.say, -26); }
+    if (sayOn) { d.say.classList.toggle('off', d.sayUntil - tn < 0.45); put(d.say, c.x, c.y - th - 7); }
   });
   labelsEl.classList.toggle('far', controls.zoom < 0.55);
+  // 遠看時關掉描邊，省一半的繪製
+  if (nearNow !== lastNear) { lastNear = nearNow; dolls.forEach(d => d.outlines.forEach(o => (o.visible = nearNow))); }
   roomLabels.forEach(l => {
     const on = l.room ? focus === l.floor : focus == null;
     l.el.classList.toggle('hidden', !on); if (on) project(l.pos, l.el, 12);
   });
   stepFall(dt, t);
-  countT += dt; if (countT > 1) { countT = 0; applyEnv(); if (selected) { const w = document.getElementById('cardWhere'); if (w) w.textContent = '現在在：' + whereOf(selected); } }
+  audioFrame(dt);
+  countT += dt; if (countT > 1) { countT = 0; applyEnv(); if (selected) { const w = document.getElementById('cardWhere'); if (w) w.textContent = '現在在：' + whereOf(selected); if (selected.diaryShown !== selected.diaryVer) { const dn = document.getElementById('diaryNow'); if (dn) dn.innerHTML = diaryHtml(selected); selected.diaryShown = selected.diaryVer; } } }
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
-window.__office = { sim(sec) { for (let k = 0; k < sec / 0.05; k++) { simOff += 0.05; const tn = now(); dolls.forEach(d => { think(d, tn); if (d.plan.length) stepNav(d, 0.05); }); } }, dolls, setState, STATES, select, controls, resetView, setFocus, rotateBy, FLOORS, get focus() { return focus; } };
+window.__office = { renderer, scene, sim(sec) { for (let k = 0; k < sec / 0.05; k++) { simOff += 0.05; const tn = now(); eventTick(tn); dolls.forEach(d => { think(d, tn); if (d.plan.length) stepNav(d, 0.05); }); } }, dolls, setState, STATES, select, controls, resetView, setFocus, rotateBy, goTo, FLOORS, get focus() { return focus; }, get audio() { return AC; } };
 })();

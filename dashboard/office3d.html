@@ -62,6 +62,18 @@ button.on{border-color:var(--teal);box-shadow:0 0 0 1px var(--teal) inset;color:
 #card .now{margin-top:6px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .chip{font-size:11px;border-radius:999px;padding:1px 8px;color:#071022;font-weight:800}
 #card .arch{margin-top:6px;font-size:12px;color:#d9ccff}
+.book{margin-top:10px;background:#fbf6ea;color:#2a2533;border-radius:10px;padding:8px 10px;max-height:46vh;overflow:auto;
+  background-image:repeating-linear-gradient(transparent 0 21px,rgba(120,100,160,.10) 21px 22px)}
+.book h4{margin:6px 0 4px;font-size:12px;color:#6b4aa8;letter-spacing:.1em}
+.book ul{list-style:none;margin:0;padding:0}
+.book li{font-size:12px;line-height:1.45;padding:3px 0;border-bottom:1px dashed rgba(120,100,160,.18)}
+.book time{display:inline-block;min-width:40px;color:#9a7bd6;font-weight:700;margin-right:4px}
+.book small{display:block;color:#7a6f8a;font-size:10.5px;margin-left:44px}
+.book .day{color:#b08a2e;font-weight:800;border:0;margin-top:6px}
+.book .dec{color:#6b4aa8;font-weight:700}
+.book .dec2{color:#5a4a6e;margin-left:44px}
+.book .empty{font-size:12px;color:#7a6f8a;margin:2px 0}
+@media (max-width:720px){.book{max-height:24vh}}
 #lib{overflow:auto;padding:8px 12px 14px}
 #lib h4{margin:12px 0 6px;font-size:12px;letter-spacing:.1em;display:flex;align-items:center;gap:6px}
 #lib h4 span{width:8px;height:8px;border-radius:50%}
@@ -109,7 +121,7 @@ body:not(.debug) #side{bottom:auto}
   <div id="card"></div>
   <div id="lib"></div>
 </aside>
-<div class="hint">拖曳旋轉・滾輪或雙指縮放・右鍵或 Shift 拖曳平移・左側 F1–F4 單看一層（再按一次回整棟）・點房間名牌拉近・點小人看資料</div>
+
 
 <script src="vendor/three.min.js"></script>
 <script src="office3d.js"></script>
