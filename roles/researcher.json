@@ -91,7 +91,7 @@
       {
         "what": "Bright Data API 金鑰（選配，付費）",
         "why": "大量爬取網站才需要；一般研究用 WebSearch 就夠",
-        "kind": "付費金鑰"
+        "kind": "付費（暫不使用）"
       }
     ],
     "setup": "tools/setup/install-free-tools.sh"

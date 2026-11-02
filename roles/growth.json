@@ -89,14 +89,14 @@
         "kind": "帳號（免費）"
       },
       {
-        "what": "Postiz 社群排程",
-        "why": "postiz 技能需要 Postiz 帳號與 API 金鑰，加上要發文的社群帳號；真的發文屬對外動作，每次仍要你同意",
-        "kind": "帳號＋金鑰"
+        "what": "Postiz 社群排程（付費，暫不使用）",
+        "why": "先只寫貼文草稿與排程表，由 Quan 手動發；發文屬對外動作，每次都要 Quan 同意",
+        "kind": "付費（暫不使用）"
       },
       {
         "what": "Ahrefs／Similarweb（選配，付費）",
         "why": "要看競爭對手的外部流量與反向連結才需要，免費工具能做站內 SEO、Lighthouse 評分和自家 Search Console 資料，做不到對手流量與反向連結",
-        "kind": "付費金鑰"
+        "kind": "付費（暫不使用）"
       }
     ],
     "setup": "tools/setup/install-free-tools.sh"

@@ -91,7 +91,7 @@
       {
         "what": "ElevenLabs Music API 金鑰（選配，付費）",
         "why": "要有人聲演唱或接近商業發行品質的成曲才需要（Suno 沒有官方公開 API，第三方轉接有違反服務條款的風險，所以不列）；器樂配樂用免費工具已能做出完整音檔",
-        "kind": "付費金鑰"
+        "kind": "付費（暫不使用）"
       }
     ],
     "setup": "tools/setup/install-free-tools.sh"
