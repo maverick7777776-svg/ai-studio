@@ -1,0 +1,13 @@
+{
+  "id": "stock-brief",
+  "name": "股票研究卷宗",
+  "requiresRepo": false,
+  "description": "金融辦公室：主任確認範圍 → 股票研究員整理卷宗（交主任審，可能被退回）→ 估值建模師做三情境估值區間 → 契紋師依投顧法檢查 → 秘書整理紀錄。需要 --agents。",
+  "steps": [
+    { "id": "plan", "role": "fin-chief", "action": "task.think", "label": "確認股票代號與名稱、官方產業別，列出要查的資料與來源順序（見 skills/finance-office/stock-brief/SKILL.md），寫在 output" },
+    { "id": "work", "role": "fin-research", "action": "task.think", "label": "依 stock-brief 的 12 節格式整理研究卷宗（第 9 節先留空給估值建模師），每個數字附出處與日期，把完整卷宗放在 output", "review": true },
+    { "id": "value", "role": "fin-model", "action": "task.think", "label": "依卷宗數字做第 9 節估值區間：樂觀／基準／悲觀三情境、假設表、敏感度，只給區間不給目標價；放在 output", "continueOnError": true },
+    { "id": "check", "role": "legal", "action": "task.think", "label": "依《證券投資信託及顧問法》檢查卷宗：有沒有買賣建議、目標價、推薦語氣，免責聲明是否齊全；不同意就提出異議" },
+    { "id": "record", "role": "secretary", "action": "task.record", "toolOnly": true }
+  ]
+}
