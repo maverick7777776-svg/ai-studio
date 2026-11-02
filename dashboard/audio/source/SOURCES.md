@@ -6,9 +6,9 @@
 
 挑選條件：Pixabay 標示非 AI 生成、沒有 YouTube Content ID 登記（影片上傳不會被認領）、長度 2 分鐘以上、器樂曲。
 
-repo 內的檔案已用 ffmpeg 轉成 96 kbps 立體聲 44.1 kHz mp3，並移除 metadata；高音質原檔保存在 Quan 電腦上的 C:UsersYouqui-studio-music。
+repo 內的檔案已用 ffmpeg 轉成 96 kbps 立體聲 44.1 kHz mp3，並移除 metadata；高音質原檔保存在 Quan 電腦上的 `C:\Users\Youqu\ai-studio-music\`。
 
-ƪ�Ő�Ȧ�ŉ�ϼ�時段-季節或all-曲名.mp3。時段：morning 清晨到上午、afternoon 中午到下午、evening 傍晚到晚上、night 深夜到凌晨。
+檔名規則：時段-季節或all-曲名.mp3。時段：morning 清晨到上午、afternoon 中午到下午、evening 傍晚到晚上、night 深夜到凌晨。
 
 | 檔名 | 曲名 | 作者（Pixabay 帳號） | 長度 | 來源網址 | 授權 |
 |---|---|---|---|---|---|
