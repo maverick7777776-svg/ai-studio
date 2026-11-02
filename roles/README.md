@@ -1,8 +1,8 @@
 # 角色對照表
 
-26 位角色，老闆直屬加六個部門（含獨立的金融辦公室）。完整名冊與篩選理由見 [ROSTER.md](ROSTER.md)；千渠閘印師的完整角色卡見 [cards/gatekeeper.md](cards/gatekeeper.md)。
+27 位角色，老闆直屬加六個部門（含獨立的金融辦公室）。完整名冊與篩選理由見 [ROSTER.md](ROSTER.md)；千渠閘印師的完整角色卡見 [cards/gatekeeper.md](cards/gatekeeper.md)。
 
-每個角色三份檔案：設定 `roles/<id>.json`、提示詞 `roles/prompts/<id>.md`、記憶 `memory/roles/<id>.md`；人事檔在 `memory/hr/ledger/<id>.json`。舊 id 保留不改，舊流程與紀錄照樣能用。
+每個角色的真實職能與工具箱寫在 `roles/<id>.json` 的 `toolkit`，總表見 [docs/TOOLS-GAP.md](../docs/TOOLS-GAP.md)。每個角色三份檔案：設定 `roles/<id>.json`、提示詞 `roles/prompts/<id>.md`、記憶 `memory/roles/<id>.md`；人事檔在 `memory/hr/ledger/<id>.json`。舊 id 保留不改，舊流程與紀錄照樣能用。
 
 ## 老闆直屬
 
@@ -45,8 +45,9 @@
 | id | 本命職業 | 崗位 | 引擎 | 模型難度 | 上級 |
 |---|---|---|---|---|---|
 | ux | 描舷師（主管） | 體驗設計師 | claude-code | complex | boss |
-| artist | 紙紋師 | 視覺設計師 | codex | complex | ux |
+| artist | 紙紋師 | 視覺設計師 | claude-code | complex | ux |
 | copywriter | 吟籤人 | 文案 | claude-code | routine | ux |
+| composer | 潮音師 | 音樂創作師 | claude-code | routine | ux |
 | growth | 放燈人 | 成長行銷 | claude-code | routine | ux |
 
 ## 帳與情報部
@@ -70,7 +71,7 @@
 ## 原建置員、美術員怎麼對應
 
 - **建置員 → 龍骨匠**（id 仍是 `builder`，研發部，Claude Code）。它是工作室主要的動手執行者：後端、建置、指令、資料；前端畫面交給帆面匠，架構決定由渠圖師拍板。
-- **美術員 → 紙紋師**（id 仍是 `artist`，設計內容部，Codex）。正式美術由它做；體驗與版面由描舷師決定。雲端環境目前沒有安裝 Codex，用 `--agents` 時它無法實際工作。
+- **美術員 → 紙紋師**（id 仍是 `artist`，設計內容部，Claude Code）。由 Claude 主持（寫工單、管品牌與授權），正式圖優先交給 Quan 電腦上的 Codex 出圖（他的 ChatGPT Plus 已含 Codex，不另外付費），Codex 不在線時用 Figma 生圖；體驗與版面由描舷師決定。步驟見 docs/TOOLS-GAP.md。
 
 ## 三條工作規則（每份提示詞都有）
 

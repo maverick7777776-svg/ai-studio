@@ -1,4 +1,4 @@
-// 組織（23 角色、部門、裁決）與公司制度（KPI、週會燈號、呈報）
+// 組織（24 角色、部門、裁決）與公司制度（KPI、週會燈號、呈報）
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -17,16 +17,16 @@ const core = await import('../tools/lib/core.mjs');
 const hr = await import('../tools/lib/hr.mjs');
 test.after(() => fs.rmSync(TMP, { recursive: true, force: true }));
 
-test('名冊：26 位角色、7 個部門，主管與上級關係都對得上', () => {
+test('名冊：27 位角色、7 個部門，主管與上級關係都對得上', () => {
   const roles = core.loadRoles();
   const config = core.loadConfig();
-  assert.equal(roles.length, 26);
+  assert.equal(roles.length, 27);
   assert.equal(config.departments.length, 7);
   assert.deepEqual(core.validateDepartments(roles, config), []);
   const by = Object.fromEntries(roles.map((r) => [r.id, r]));
   assert.equal(by.builder.name, '龍骨匠');
   assert.equal(by.artist.name, '紙紋師');
-  assert.equal(by.artist.engine, 'codex');
+  assert.equal(by.artist.engine, 'claude-code');
   assert.equal(by.gatekeeper.name, '千渠閘印師');
   assert.equal(by.gatekeeper.reviewComplexity, 'complex');
   for (const r of roles) {
@@ -149,4 +149,15 @@ test('職場動漫典型：每位角色 1 到 2 個、都在典型庫裡，會�
   const picks = Array.from({ length: 200 }, (_, i) => life.mood('working', `s${i}`, null, core.loadConfig(), fav).id);
   const share = picks.filter((id) => fav.includes(id)).length / picks.length;
   assert.ok(share > 0.35, `偏好的小狀態只佔 ${share}`);
+});
+
+test('工具箱：每位角色都有真實職能、可用工具，要 Quan 提供的都寫明原因與類型', () => {
+  const roles = core.loadRoles();
+  for (const r of roles) {
+    assert.ok(r.toolkit?.competencies?.length >= 3, `${r.id} 職能至少 3 項`);
+    assert.ok(r.toolkit.ready?.length >= 3, `${r.id} 可用工具至少 3 項`);
+    for (const n of r.toolkit.needsQuan || []) assert.ok(n.what && n.why && n.kind, `${r.id} needsQuan 要有 what／why／kind`);
+    assert.match(fs.readFileSync(path.join(STUDIO, 'roles', 'prompts', `${r.id}.md`), 'utf8'), /## 工具箱（真實職能）/, r.id);
+  }
+  assert.ok(fs.existsSync(path.join(STUDIO, 'tools', 'setup', 'install-free-tools.sh')));
 });

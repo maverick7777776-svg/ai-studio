@@ -67,5 +67,25 @@
   },
   "quirks": [
     "doom-sayer"
-  ]
+  ],
+  "toolkit": {
+    "competencies": [
+      "測試策略與測試案例設計",
+      "自動化測試（單元、端到端）",
+      "跨瀏覽器與手機尺寸",
+      "無障礙與效能測試",
+      "缺陷回報（重現步驟、預期／實際）"
+    ],
+    "ready": [
+      "testing-strategy",
+      "run",
+      "accessibility-review",
+      "Playwright＋Chromium",
+      "axe-core（node tools/setup/a11y-check.mjs）",
+      "lighthouse"
+    ],
+    "connectors": [],
+    "needsQuan": [],
+    "setup": "tools/setup/install-free-tools.sh"
+  }
 }

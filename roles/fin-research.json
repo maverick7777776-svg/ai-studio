@@ -74,5 +74,39 @@
       "fin-model",
       "researcher"
     ]
+  },
+  "toolkit": {
+    "competencies": [
+      "公司概況與產業鏈整理",
+      "月營收、重大訊息、財報與法說重點整理",
+      "同業比較（一致的指標定義）",
+      "催化劑日曆與論點追蹤",
+      "每個數字附出處與查詢日期"
+    ],
+    "ready": [
+      "tw-stock-research",
+      "earnings-analysis",
+      "earnings-preview",
+      "sector-overview",
+      "comps-analysis",
+      "thesis-tracker",
+      "catalyst-calendar",
+      "stock-brief",
+      "WebSearch／WebFetch"
+    ],
+    "connectors": [],
+    "needsQuan": [
+      {
+        "what": "證交所、櫃買、公開資訊觀測站、全國法規資料庫的網域",
+        "why": "雲端網路政策目前擋住這些網站，卷宗只能靠網頁搜尋轉述；加入允許清單後才能直接讀官方資料",
+        "kind": "雲端環境網路權限（一次設定、免費）"
+      },
+      {
+        "what": "FinMind 免費帳號 token（選用）",
+        "why": "補充股價、籌碼等歷史資料；不申請也能用官方 OpenAPI",
+        "kind": "免費註冊、需要 Quan 提供 token"
+      }
+    ],
+    "setup": "tools/finance/install.sh"
   }
 }

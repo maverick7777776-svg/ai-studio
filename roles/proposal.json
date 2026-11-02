@@ -66,5 +66,34 @@
   },
   "quirks": [
     "hot-blooded"
-  ]
+  ],
+  "toolkit": {
+    "competencies": [
+      "提案書與簡報撰寫",
+      "工時估算與報價（含稅、毛利、付款條件）",
+      "標案文件解讀與資格檢查",
+      "競爭對手比較與差異化",
+      "接案評估（該不該接）"
+    ],
+    "ready": [
+      "pptx",
+      "docx",
+      "pdf",
+      "xlsx",
+      "competitive-brief",
+      "Noto CJK 字型（中文 PDF 不破字）"
+    ],
+    "connectors": [
+      "Gmail（只寫草稿）",
+      "Google 雲端硬碟"
+    ],
+    "needsQuan": [
+      {
+        "what": "政府電子採購網查標案",
+        "why": "要抓公開標案需要開放 web.pcc.gov.tw",
+        "kind": "雲端環境網路權限（一次設定，見 docs/TOOLS-GAP.md 第一節）"
+      }
+    ],
+    "setup": "tools/setup/install-free-tools.sh"
+  }
 }

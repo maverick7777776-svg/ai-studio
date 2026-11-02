@@ -65,5 +65,35 @@
   "quirks": [
     "rule-lawyer",
     "deadpan"
-  ]
+  ],
+  "toolkit": {
+    "competencies": [
+      "合約審閱（付款、著作權、保密、違約、管轄）",
+      "台灣個資法與勞基法法遵",
+      "智財與授權條款（開源授權相容性）",
+      "風險分級與修改建議",
+      "引用法條必附條號與查核日期"
+    ],
+    "ready": [
+      "docx",
+      "pdf",
+      "audit-support",
+      "tesseract 繁中 OCR（掃描合約）",
+      "pymupdf"
+    ],
+    "connectors": [],
+    "needsQuan": [
+      {
+        "what": "全國法規資料庫",
+        "why": "引用法條要核對最新條文（law.moj.gov.tw），目前被網路政策擋住，只能標「待核對」",
+        "kind": "雲端環境網路權限（一次設定，見 docs/TOOLS-GAP.md 第一節）"
+      },
+      {
+        "what": "律師覆核（重大合約）",
+        "why": "AI 只做初審；金額大或有訴訟風險的合約要真人律師",
+        "kind": "真人"
+      }
+    ],
+    "setup": "tools/setup/install-free-tools.sh"
+  }
 }

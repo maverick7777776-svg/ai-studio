@@ -65,5 +65,30 @@
       "legal",
       "analyst"
     ]
+  },
+  "toolkit": {
+    "competencies": [
+      "金融稿件出稿前核對（出處、日期、免責）",
+      "來源可信度分級（公告＞官方統計＞媒體＞傳聞）",
+      "投顧法紅線把關（不給買賣建議、目標價）",
+      "研究卷宗收件、分派與退回",
+      "模型與數字抽查"
+    ],
+    "ready": [
+      "equity-research",
+      "financial-analysis",
+      "tw-stock-research",
+      "audit-xls",
+      "WebSearch／WebFetch"
+    ],
+    "connectors": [],
+    "needsQuan": [
+      {
+        "what": "證交所、櫃買、公開資訊觀測站、全國法規資料庫的網域",
+        "why": "雲端網路政策目前擋住這些網站，卷宗只能靠網頁搜尋轉述；加入允許清單後才能直接讀官方資料",
+        "kind": "雲端環境網路權限（一次設定、免費）"
+      }
+    ],
+    "setup": "tools/finance/install.sh"
   }
 }

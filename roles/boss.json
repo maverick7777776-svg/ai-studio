@@ -67,5 +67,28 @@
   },
   "quirks": [
     "smiling-dark-boss"
-  ]
+  ],
+  "toolkit": {
+    "competencies": [
+      "OKR／季度目標設定與追蹤",
+      "優先順序取捨（影響×成本×風險矩陣）",
+      "預算與人力配置決策",
+      "績效考核、獎懲、組織調整（依 workflows/hr-policy.md）",
+      "對 Quan 的季報與重大事件呈報"
+    ],
+    "ready": [
+      "roadmap-update",
+      "stakeholder-update",
+      "brainstorm",
+      "metrics-review",
+      "studio kpi／weekly／escalate 指令"
+    ],
+    "connectors": [
+      "Notion",
+      "monday.com",
+      "Google 雲端硬碟"
+    ],
+    "needsQuan": [],
+    "setup": "tools/setup/install-free-tools.sh"
+  }
 }

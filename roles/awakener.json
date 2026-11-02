@@ -66,5 +66,24 @@
   "quirks": [
     "chuuni",
     "plant-whisperer"
-  ]
+  ],
+  "toolkit": {
+    "competencies": [
+      "提示詞工程與角色設計",
+      "評測集設計與回歸測試（改提示詞前後對比）",
+      "技能（skill）與外掛撰寫",
+      "依錯誤紀錄做培訓（PIP 第一階段）",
+      "新職位的能力盤點與工具選型"
+    ],
+    "ready": [
+      "skill-creator",
+      "claude-api",
+      "plugin-authoring",
+      "promptfoo（提示詞評測，免費）",
+      "propose_skills（提議新技能卡）"
+    ],
+    "connectors": [],
+    "needsQuan": [],
+    "setup": "tools/setup/install-free-tools.sh"
+  }
 }
