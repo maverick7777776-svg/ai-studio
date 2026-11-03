@@ -12,3 +12,4 @@
 - 2026-11-02 | push-main | ai-studio | 合併 PR #5（各職位工具箱、潮音師、紙紋師 Codex 流程），Quan 於 22:09 在決定卡按「同意合併」 | Quan | 已使用
 - 2026-11-02 | push-main | ai-studio | 合併 PR #6（金融辦公室三位職位、stock 指令、官方金融技能包、完整報告），Quan 於 14:16（UTC）在串裡回「合併」 | Quan | 已使用
 - 2026-11-03 | push-main | ai-studio | 合併 PR #11（UI/UX Pro Max 技能包，配給描舷師、帆面匠、紙紋師、放燈人），Quan 於 05:00（UTC）在串裡回「合併」 | Quan | 已使用
+- 2026-11-03 | push-main | ai-studio | 合併 PR #10（claude-mem 記憶外掛審查說明與 Windows 安裝腳本），Quan 於 05:17（UTC）在串裡回「合併」 | Quan | 已使用
