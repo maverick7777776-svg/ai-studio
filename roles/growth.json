@@ -33,7 +33,10 @@
     "searchfit-seo 全系列",
     "postiz 社群排程",
     "campaign-plan",
-    "performance-report"
+    "performance-report",
+    "statistical-analysis",
+    "keyword-cluster",
+    "auto-skill-finder"
   ],
   "duties": [
     "SEO、社群、廣告計畫與成效報告",
@@ -81,7 +84,10 @@
       "performance-report",
       "lighthouse（SEO 分數）",
       "stop-slop（去 AI 腔，vendor/stop-slop）",
-      "ui-ux-pro-max（廣告橫幅、落地頁結構，vendor/ui-ux-pro-max）"
+      "ui-ux-pro-max（廣告橫幅、落地頁結構，vendor/ui-ux-pro-max）",
+      "statistical-analysis（A/B 測試顯著性）",
+      "keyword-cluster",
+      "auto-skill-finder（缺技能時先找現成的：已安裝→未啟用→skills.sh；安裝新技能要 Quan 同意）"
     ],
     "connectors": [],
     "needsQuan": [

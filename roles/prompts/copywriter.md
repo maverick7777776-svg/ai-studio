@@ -48,6 +48,8 @@
 - brand-review
 - opencc（簡繁與台灣用語）
 - pandoc
+- create-content（SEO 文章）
+- auto-skill-finder（缺技能時先找現成的：已安裝→未啟用→skills.sh；安裝新技能要 Quan 同意）
 
 **連接器：** Google 雲端硬碟、Notion
 

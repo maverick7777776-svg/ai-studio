@@ -33,7 +33,10 @@
     "design-system",
     "ux-copy",
     "accessibility-review",
-    "design-handoff"
+    "design-handoff",
+    "design-critique",
+    "research-synthesis",
+    "auto-skill-finder"
   ],
   "duties": [
     "使用者動線、線框稿與設計系統",
@@ -84,7 +87,10 @@
       "design-handoff",
       "user-research",
       "inkscape（向量稿）",
-      "ui-ux-pro-max（設計系統、配色、字型、UX 準則，vendor/ui-ux-pro-max）"
+      "ui-ux-pro-max（設計系統、配色、字型、UX 準則，vendor/ui-ux-pro-max）",
+      "design-critique",
+      "research-synthesis",
+      "auto-skill-finder（缺技能時先找現成的：已安裝→未啟用→skills.sh；安裝新技能要 Quan 同意）"
     ],
     "connectors": [
       "Figma"

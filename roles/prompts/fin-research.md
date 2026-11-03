@@ -53,6 +53,8 @@
 - catalyst-calendar
 - stock-brief
 - WebSearch／WebFetch
+- trade-timemachine（交易模擬時光機：歷史 5 分 K 模擬一萬種走勢，算先停利／先停損機率；只做內部情境研究，不對外給進出場建議）
+- auto-skill-finder（缺技能時先找現成的：已安裝→未啟用→skills.sh；安裝新技能要 Quan 同意）
 
 金融技能沒裝好時，先跑 `bash tools/finance/install.sh`。
 

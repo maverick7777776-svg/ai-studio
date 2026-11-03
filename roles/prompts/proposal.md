@@ -45,6 +45,8 @@
 - xlsx
 - competitive-brief
 - Noto CJK 字型（中文 PDF 不破字）
+- docs（提案書）
+- auto-skill-finder（缺技能時先找現成的：已安裝→未啟用→skills.sh；安裝新技能要 Quan 同意）
 
 **連接器：** Gmail（只寫草稿）、Google 雲端硬碟
 

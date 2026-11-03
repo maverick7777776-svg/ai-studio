@@ -33,7 +33,10 @@
   "skills": [
     "docx",
     "pdf",
-    "audit-support"
+    "audit-support",
+    "docs",
+    "auto-skill-finder",
+    "review-contract"
   ],
   "duties": [
     "依 workflows/contract-checklist.md 審合約",
@@ -79,7 +82,10 @@
       "pdf",
       "audit-support",
       "tesseract 繁中 OCR（掃描合約）",
-      "pymupdf"
+      "pymupdf",
+      "docs（合約審閱意見寫成可留言文件）",
+      "review-contract（Anthropic 官方合約審閱：逐條紅黃綠分級、修改建議與談判優先順序；2026-11-03 Quan 同意後安裝到 ~/.claude/skills）",
+      "auto-skill-finder（缺技能時先找現成的：已安裝→未啟用→skills.sh；安裝新技能要 Quan 同意）"
     ],
     "connectors": [],
     "needsQuan": [

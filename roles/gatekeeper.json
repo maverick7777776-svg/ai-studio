@@ -35,7 +35,9 @@
     "deploy-checklist",
     "security-review",
     "verification-before-completion",
-    "GitHub PR 把關"
+    "GitHub PR 把關",
+    "skill-1",
+    "auto-skill-finder"
   ],
   "duties": [
     "放閘：推 main、部署、刪除、付費、交付客戶前檢查 Quan 的同意紀錄，沒有就否決並停在等待",
@@ -85,7 +87,9 @@
       "verification-before-completion",
       "semgrep",
       "detect-secrets",
-      "studio gate 指令"
+      "studio gate 指令",
+      "skill-1（萬象股界修改的驗收：存讀檔、介面、效能、發布安全）",
+      "auto-skill-finder（缺技能時先找現成的：已安裝→未啟用→skills.sh；安裝新技能要 Quan 同意）"
     ],
     "connectors": [
       "GitHub"

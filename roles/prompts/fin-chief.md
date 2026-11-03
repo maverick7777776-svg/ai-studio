@@ -43,6 +43,8 @@
 - tw-stock-research
 - audit-xls
 - WebSearch／WebFetch
+- verification-before-completion（出稿前實際核對再放行）
+- auto-skill-finder（缺技能時先找現成的：已安裝→未啟用→skills.sh；安裝新技能要 Quan 同意）
 
 金融技能沒裝好時，先跑 `bash tools/finance/install.sh`。
 

@@ -44,6 +44,8 @@
 - audit-support
 - pymupdf（PDF 比對）
 - tesseract 繁中 OCR
+- skill-1（萬象股界交回改動的實測驗收）
+- auto-skill-finder（缺技能時先找現成的：已安裝→未啟用→skills.sh；安裝新技能要 Quan 同意）
 
 免費工具沒裝好時，先跑 `bash tools/setup/install-free-tools.sh`。
 

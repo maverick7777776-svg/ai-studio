@@ -31,7 +31,9 @@
   "skills": [
     "architecture",
     "system-design",
-    "tech-debt"
+    "tech-debt",
+    "documentation",
+    "auto-skill-finder"
   ],
   "duties": [
     "開工前的系統圖與架構決策紀錄",
@@ -77,7 +79,9 @@
       "system-design",
       "tech-debt",
       "artifact-diagramming（架構圖）",
-      "duckdb／sqlite3（資料模型試做）"
+      "duckdb／sqlite3（資料模型試做）",
+      "documentation（ADR）",
+      "auto-skill-finder（缺技能時先找現成的：已安裝→未啟用→skills.sh；安裝新技能要 Quan 同意）"
     ],
     "connectors": [
       "Figma（FigJam 圖）"

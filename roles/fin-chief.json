@@ -30,7 +30,9 @@
     "equity-research",
     "financial-analysis",
     "tw-stock-research",
-    "audit-xls"
+    "audit-xls",
+    "verification-before-completion",
+    "auto-skill-finder"
   ],
   "duties": [
     "金融辦公室的收件、分派與出稿前核對（出處、日期、免責聲明）",
@@ -79,7 +81,9 @@
       "financial-analysis",
       "tw-stock-research",
       "audit-xls",
-      "WebSearch／WebFetch"
+      "WebSearch／WebFetch",
+      "verification-before-completion（出稿前實際核對再放行）",
+      "auto-skill-finder（缺技能時先找現成的：已安裝→未啟用→skills.sh；安裝新技能要 Quan 同意）"
     ],
     "connectors": [],
     "needsQuan": [

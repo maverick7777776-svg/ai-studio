@@ -33,7 +33,9 @@
     "pptx",
     "docx",
     "pdf",
-    "competitive-brief"
+    "competitive-brief",
+    "docs",
+    "auto-skill-finder"
   ],
   "duties": [
     "寫提案書、工期與報價（報價先給秤銀師秤）",
@@ -82,7 +84,9 @@
       "xlsx",
       "competitive-brief",
       "Noto CJK 字型（中文 PDF 不破字）",
-      "stop-slop（去 AI 腔，vendor/stop-slop）"
+      "stop-slop（去 AI 腔，vendor/stop-slop）",
+      "docs（提案書）",
+      "auto-skill-finder（缺技能時先找現成的：已安裝→未啟用→skills.sh；安裝新技能要 Quan 同意）"
     ],
     "connectors": [
       "Gmail（只寫草稿）",

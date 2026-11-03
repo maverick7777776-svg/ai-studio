@@ -32,7 +32,9 @@
   "skills": [
     "roadmap-update",
     "stakeholder-update",
-    "brainstorm"
+    "brainstorm",
+    "save-token-quota",
+    "auto-skill-finder"
   ],
   "duties": [
     "日常最高決策者：定方向與優先順序",
@@ -81,7 +83,9 @@
       "stakeholder-update",
       "brainstorm",
       "metrics-review",
-      "studio kpi／weekly／escalate 指令"
+      "studio kpi／weekly／escalate 指令",
+      "save-token-quota（用量預算取捨）",
+      "auto-skill-finder（缺技能時先找現成的：已安裝→未啟用→skills.sh；安裝新技能要 Quan 同意）"
     ],
     "connectors": [
       "Notion",

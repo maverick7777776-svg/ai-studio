@@ -43,6 +43,8 @@
 - brainstorm
 - metrics-review
 - studio kpi／weekly／escalate 指令
+- save-token-quota（用量預算取捨）
+- auto-skill-finder（缺技能時先找現成的：已安裝→未啟用→skills.sh；安裝新技能要 Quan 同意）
 
 **連接器：** Notion、monday.com、Google 雲端硬碟
 

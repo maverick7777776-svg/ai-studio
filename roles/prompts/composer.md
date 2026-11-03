@@ -46,6 +46,8 @@
 - lilypond（正式樂譜）
 - ffmpeg、sox（剪輯、轉檔、音量）
 - short-video-hyperframes（配進影片）
+- hyperframes-talking-head-edit（口播影片配樂、音效與響度自驗）
+- auto-skill-finder（缺技能時先找現成的：已安裝→未啟用→skills.sh；安裝新技能要 Quan 同意）
 
 免費工具沒裝好時，先跑 `bash tools/setup/install-free-tools.sh`。
 

@@ -33,7 +33,11 @@
     "Figma 設計轉程式",
     "artifact-design",
     "run（實際開啟看效果）",
-    "Playwright 瀏覽器"
+    "Playwright 瀏覽器",
+    "receiving-code-review",
+    "verification-before-completion",
+    "wanxiang-scene-pwa",
+    "auto-skill-finder"
   ],
   "duties": [
     "實作介面（由 Claude Code 執行）",
@@ -81,7 +85,11 @@
       "Playwright＋Chromium（截圖、互動測試）",
       "lighthouse（效能與 SEO 分數）",
       "axe-core（無障礙檢查，執行 node tools/setup/a11y-check.mjs）",
-      "ui-ux-pro-max（技術棧 UI 準則、shadcn＋Tailwind、design token，vendor/ui-ux-pro-max）"
+      "ui-ux-pro-max（技術棧 UI 準則、shadcn＋Tailwind、design token，vendor/ui-ux-pro-max）",
+      "receiving-code-review（收到審查意見先驗證再改）",
+      "verification-before-completion",
+      "wanxiang-scene-pwa（萬象股界 2.5D 場景、PWA 存檔、Cloudflare Pages）",
+      "auto-skill-finder（缺技能時先找現成的：已安裝→未啟用→skills.sh；安裝新技能要 Quan 同意）"
     ],
     "connectors": [
       "Figma"

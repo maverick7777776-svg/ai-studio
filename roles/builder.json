@@ -35,7 +35,11 @@
     "debug",
     "sql-queries",
     "incident-response",
-    "deploy-checklist"
+    "deploy-checklist",
+    "receiving-code-review",
+    "verification-before-completion",
+    "testing-strategy",
+    "auto-skill-finder"
   ],
   "duties": [
     "工作室的主要建置與執行者（Claude Code）：實作功能、修問題",
@@ -83,7 +87,11 @@
       "incident-response",
       "deploy-checklist",
       "psql、sqlite3、duckdb",
-      "semgrep、detect-secrets"
+      "semgrep、detect-secrets",
+      "receiving-code-review（收到審查意見先驗證再改）",
+      "verification-before-completion",
+      "testing-strategy",
+      "auto-skill-finder（缺技能時先找現成的：已安裝→未啟用→skills.sh；安裝新技能要 Quan 同意）"
     ],
     "connectors": [
       "GitHub"

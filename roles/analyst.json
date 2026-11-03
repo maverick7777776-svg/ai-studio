@@ -33,7 +33,11 @@
     "build-dashboard",
     "statistical-analysis",
     "create-viz",
-    "xlsx"
+    "xlsx",
+    "explore-data",
+    "sql-queries",
+    "validate-data",
+    "auto-skill-finder"
   ],
   "duties": [
     "KPI 與週報數字的分析（附信心程度）",
@@ -84,7 +88,11 @@
       "xlsx",
       "pandas、scipy、statsmodels",
       "matplotlib、plotly",
-      "duckdb"
+      "duckdb",
+      "explore-data",
+      "sql-queries",
+      "validate-data",
+      "auto-skill-finder（缺技能時先找現成的：已安裝→未啟用→skills.sh；安裝新技能要 Quan 同意）"
     ],
     "connectors": [
       "Google 雲端硬碟"

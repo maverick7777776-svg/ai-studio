@@ -33,7 +33,9 @@
   "skills": [
     "Gmail",
     "knowledge-base",
-    "Zoom 虛擬客服"
+    "Zoom 虛擬客服",
+    "docs",
+    "auto-skill-finder"
   ],
   "duties": [
     "回答使用者問題並寫進知識庫",
@@ -77,7 +79,9 @@
       "knowledge-base",
       "ux-copy",
       "pandoc",
-      "stop-slop（去 AI 腔，vendor/stop-slop）"
+      "stop-slop（去 AI 腔，vendor/stop-slop）",
+      "docs（知識庫文章）",
+      "auto-skill-finder（缺技能時先找現成的：已安裝→未啟用→skills.sh；安裝新技能要 Quan 同意）"
     ],
     "connectors": [
       "Gmail"

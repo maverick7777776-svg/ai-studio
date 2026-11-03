@@ -122,7 +122,13 @@
 
 範本：`workflows/daily-standup.md`、`weekly-review.md`、`post-mortem.md`、`offboarding.md`、`incident.md`、`contract-checklist.md`。
 
-## 十二、做事方式
+## 十二、技能從哪裡來
+
+- **全員隨時可用 `auto-skill-finder`**：做到一半發現自己的職位缺技能，先用它找現成的（已安裝 → 帳號裡未啟用 → skills.sh），找到已安裝的就直接用。安裝新技能等同執行外部程式碼，要先看過 SKILL.md，並等 Quan 同意。
+- **新增角色或新辦公室時必跑一次**：點靈師用 `auto-skill-finder` 對新職位的每項職能找技能，結果寫進該角色 `toolkit.ready`（已能用）、`toolkit.recommended`（建議安裝、待 Quan 同意）或 `toolkit.needsQuan`（要帳號、金鑰、付費）。
+- 技能分配原則：是什麼職位就配什麼技能；帳號技能（claude.ai 裡 Quan 自己建的）直接寫名稱，工作室收錄的外部技能放 `vendor/` 並註明來源。分配表見 `docs/SKILL-ASSIGNMENTS.md`。
+
+## 十三、做事方式
 
 - 每個功能要實際可運作，先跑再說；不要只交企劃或靜態展示。
 - 發現問題直接修；修完跑 `npm run verify`，它會自動重新產生盤點文件、看板和 `STATUS.md`。

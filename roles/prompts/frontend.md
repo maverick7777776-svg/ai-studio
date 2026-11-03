@@ -45,6 +45,10 @@
 - Playwright＋Chromium（截圖、互動測試）
 - lighthouse（效能與 SEO 分數）
 - axe-core（無障礙檢查，執行 node tools/setup/a11y-check.mjs）
+- receiving-code-review（收到審查意見先驗證再改）
+- verification-before-completion
+- wanxiang-scene-pwa（萬象股界 2.5D 場景、PWA 存檔、Cloudflare Pages）
+- auto-skill-finder（缺技能時先找現成的：已安裝→未啟用→skills.sh；安裝新技能要 Quan 同意）
 
 **連接器：** Figma
 
