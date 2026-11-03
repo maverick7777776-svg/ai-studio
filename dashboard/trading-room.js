@@ -1,4 +1,4 @@
-/* 觀潮閣・操盤研究室：面板（作戰牆、異動、機會卡、消息、風險計算、席位交流、來源） */
+/* 萬錨行・漂價廳（金融操盤研究室）：面板（作戰牆、異動、機會卡、消息、風險計算、席位交流、來源） */
 (function () {
   const D = window.TRADING_ROOM, STAFF = window.TR_STAFF || [];
   const $ = s => document.querySelector(s);
@@ -148,7 +148,7 @@
 
   /* 3D 場景互動 */
   window.addEventListener('tr:focus', e => { const el = document.getElementById('desk-' + e.detail); if (!el) return; el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.classList.add('focus'); setTimeout(() => el.classList.remove('focus'), 1800); const t = D.talk.find(x => x.who === e.detail); if (t && window.TR3D) window.TR3D.say(e.detail, t.text); });
-  window.addEventListener('tr:stock', e => { const r = e.detail; toast(`${r.name} ${r.code}　收 ${px(r.close)}（${sgn(r.pct)}%）・成交 ${fmt(r.value, 1)} 億`, 3600); });
+  window.addEventListener('tr:stock', e => { const r = e.detail; const anc = D.cards.some(c => c.code === r.code); toast(`${anc ? '⚓ 已定錨（研究候選）' : '漂島'}・${r.name} ${r.code}　收 ${px(r.close)}（${sgn(r.pct)}%）・成交 ${fmt(r.value, 1)} 億`, 3600); });
   const BELL = ['先看風險，再看機會。', 'FOMO 的時候，先把防守價寫下來。', '錯過不會虧錢，追錯才會。', '今天的量，明天還在嗎？', '不確定的時候，部位小一點。'];
   let bi = 0; window.addEventListener('tr:bell', () => { toast('定心鈴：' + BELL[bi++ % BELL.length]); if (window.TR3D) window.TR3D.say('fin-model', '叮——' + BELL[(bi - 1) % BELL.length], 3500); });
   $('#b-bell').onclick = () => { window.TR3D && window.TR3D.ring(); window.dispatchEvent(new CustomEvent('tr:bell')); };

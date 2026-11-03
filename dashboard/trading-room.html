@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>觀潮閣操盤研究室</title>
+<title>萬錨行漂價廳</title>
 <style>
 :root{
   --bg:#f4eee4; --bg2:#fbf7ef; --card:#fffdf8; --line:#e6dccb; --ink:#1d1a24; --ink2:#5b5466; --mute:#8a8496;
-  --pur:#7b5bc4; --lav:#c9b6ef; --lav2:#efe7fb; --pink:#f4b6c8;
+  --pur:#7b5bc4; --lav:#c9b6ef; --brass:#b8893e; --lav2:#efe7fb; --pink:#f4b6c8;
   --up:#e5484d; --dn:#1f9d6b; --upbg:#fde8e8; --dnbg:#e3f5ec;
   --shadow:0 2px 0 rgba(29,26,36,.06),0 10px 30px rgba(80,60,120,.08);
 }
@@ -75,6 +75,7 @@ section.blk{margin:26px 0}
 .blk-h{display:flex;align-items:flex-end;gap:12px;margin-bottom:12px;flex-wrap:wrap}
 .blk-h h2{margin:0;font-size:21px;font-weight:900;letter-spacing:.04em;display:flex;align-items:center;gap:8px}
 .blk-h .who{font-size:13px;font-weight:800;color:var(--pur);background:var(--lav2);border-radius:999px;padding:3px 10px}
+.blk-h .lore{font-size:12.5px;font-weight:800;color:var(--brass);border:1.5px solid var(--brass);border-radius:999px;padding:2px 10px}
 .blk-h p{margin:0;color:var(--mute);font-size:13px;flex-basis:100%}
 .grid{display:grid;gap:14px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px 18px;box-shadow:var(--shadow);min-width:0}
@@ -209,7 +210,7 @@ footer{margin:30px 0 40px;color:var(--mute);font-size:12.5px;font-weight:700;tex
   <div class="wrap">
     <div class="brand">
       <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#1d1a24"/><path d="M5 19c3-3 5-3 8 0s5 3 8 0 5-3 6-1" fill="none" stroke="#c9b6ef" stroke-width="2.4" stroke-linecap="round"/><path d="M16 7.5c-1.6-2-5-1-4.4 1.7.5 2 4.4 4.3 4.4 4.3s3.9-2.3 4.4-4.3c.6-2.7-2.8-3.7-4.4-1.7z" fill="#f4b6c8"/></svg>
-      觀潮閣 <small>金融辦公室・操盤研究室</small>
+      漂價廳 <small>萬錨行・金融操盤研究室</small>
     </div>
     <span class="pill"><i></i>研究中</span>
     <div class="meta"><div id="m-date" class="num"></div><div class="long" id="m-gen"></div></div>
@@ -227,12 +228,12 @@ footer{margin:30px 0 40px;color:var(--mute);font-size:12.5px;font-weight:700;tex
   <div class="stage">
     <div id="scene"></div>
     <div id="scene-tags"></div>
-    <div class="hint">拖曳旋轉・滾輪縮放・點小人看席位・點池上星燈看個股・敲定心鈴</div>
+    <div class="hint">拖曳旋轉・滾輪縮放・點小人看席位・點霧圖桌上的漂島看個股・敲定心鈴</div>
     <div class="act"><button class="btn" id="b-bell" type="button">敲定心鈴</button><button class="btn pri" id="b-meet" type="button">召集議事</button></div>
   </div>
 
   <section class="blk" id="war">
-    <div class="blk-h"><h2>作戰牆</h2><span class="who">觀潮令 坐鎮整合</span><p>加權、櫃買、成交量、漲跌家數、三大法人，全部來自證交所與櫃買中心當日公告。</p></div>
+    <div class="blk-h"><h2>作戰牆</h2><span class="who">觀潮令 坐鎮整合</span><span class="lore">漂價牌</span><p>加權、櫃買、成交量、漲跌家數、三大法人，全部來自證交所與櫃買中心當日公告。</p></div>
     <div class="grid kpis" id="kpis"></div>
     <div class="grid war" style="margin-top:14px">
       <div class="card"><h3>加權指數 日 K <small id="k-legend"></small></h3><canvas class="chart" id="kchart"></canvas><div class="summary" id="summary"></div></div>
@@ -244,7 +245,7 @@ footer{margin:30px 0 40px;color:var(--mute);font-size:12.5px;font-weight:700;tex
   </section>
 
   <section class="blk" id="watch">
-    <div class="blk-h"><h2>異動偵測</h2><span class="who">望潮哨 盯盤</span><p>漲跌幅、量能是近 19 日平均的幾倍、漲跌停、成交金額前段。量增倍數只算成交金額 2 億以上的股票。</p></div>
+    <div class="blk-h"><h2>異動偵測</h2><span class="who">望潮哨 盯盤</span><span class="lore">讀霧</span><p>漲跌幅、量能是近 19 日平均的幾倍、漲跌停、成交金額前段。量增倍數只算成交金額 2 億以上的股票。</p></div>
     <div class="grid war">
       <div class="card"><div class="tabs" id="w-tabs" role="group" aria-label="異動分類"></div><div id="w-list"></div></div>
       <div class="card"><h3>今日提醒</h3><div class="alerts" id="alerts"></div></div>
@@ -252,19 +253,19 @@ footer{margin:30px 0 40px;color:var(--mute);font-size:12.5px;font-weight:700;tex
   </section>
 
   <section class="blk" id="cards">
-    <div class="blk-h"><h2>機會卡</h2><span class="who">點星客 研究候選・繪線師 關鍵價位</span><p>同時成立兩個以上偏多訊號（突破 20 日高、站回或回測月線、量增、投信／外資買超）才會出卡。這是「值得研究」的名單，不是買進名單。</p></div>
+    <div class="blk-h"><h2>機會卡</h2><span class="who">點星客 研究候選・繪線師 關鍵價位</span><span class="lore">定錨候選</span><p>同時成立兩個以上偏多訊號（突破 20 日高、站回或回測月線、量增、投信／外資買超）才會出卡。這是「值得研究」的名單，不是買進名單。</p></div>
     <div class="grid cards" id="oc"></div>
     <div class="blk-h" style="margin-top:20px"><h2 style="font-size:17px">風險名單</h2><p>兩個以上偏空訊號同時成立（跌停、跌破 20 日低或月線、外資賣超），研究持股時先看這裡。</p></div>
     <div class="grid cards" id="rk"></div>
   </section>
 
   <section class="blk" id="news">
-    <div class="blk-h"><h2>消息看板</h2><span class="who">聽風使 追消息</span><p>證交所「上市公司每日重大訊息」自動分類。和盤面熱門股、機會卡、風險名單有關的標成最重要。</p></div>
+    <div class="blk-h"><h2>消息看板</h2><span class="who">聽風使 追消息</span><span class="lore">霧訊</span><p>證交所「上市公司每日重大訊息」自動分類。和盤面熱門股、機會卡、風險名單有關的標成最重要。</p></div>
     <div class="card"><div class="tabs" id="n-tabs" role="group" aria-label="消息分類"></div><div class="news" id="n-list"></div></div>
   </section>
 
   <section class="blk" id="risk">
-    <div class="blk-h"><h2>風險計算</h2><span class="who">度量匠 計風險</span><p>先決定這筆最多願意虧多少，再算能買多少。資料只在你的瀏覽器裡計算，不會送出。</p></div>
+    <div class="blk-h"><h2>風險計算</h2><span class="who">度量匠 計風險</span><span class="lore">防漂獸、不追漂</span><p>先決定這筆最多願意虧多少，再算能買多少。資料只在你的瀏覽器裡計算，不會送出。</p></div>
     <div class="grid risk">
       <div class="card">
         <div class="form">
@@ -285,7 +286,7 @@ footer{margin:30px 0 40px;color:var(--mute);font-size:12.5px;font-weight:700;tex
   </section>
 
   <section class="blk" id="talk">
-    <div class="blk-h"><h2>席位交流</h2><span class="who">六席互相討論</span><p>每一句都由當天數字寫出來；意見不同時會留下來，讓你看到兩邊的理由。</p></div>
+    <div class="blk-h"><h2>席位交流</h2><span class="who">六席互相討論</span><span class="lore">議漂圈</span><p>每一句都由當天數字寫出來；意見不同時會留下來，讓你看到兩邊的理由。</p></div>
     <div class="grid war">
       <div class="card"><div class="chat" id="chat"></div></div>
       <div class="grid desks" id="desks" style="grid-template-columns:minmax(0,1fr);align-content:start"></div>
@@ -304,13 +305,17 @@ footer{margin:30px 0 40px;color:var(--mute);font-size:12.5px;font-weight:700;tex
   </section>
 
   <section class="blk" id="src">
-    <div class="blk-h"><h2>來源與歸檔</h2><p>每個數字都可以點回官方原始資料核對。</p></div>
+    <div class="card" style="margin-bottom:14px"><h3>漂域對照 <small>漂價廳是萬錨行的契檯與漂價牌區</small></h3>
+      <div class="sectors" style="grid-template-columns:repeat(auto-fill,minmax(210px,1fr))">
+        <div style="background:var(--lav2)">漂島<b>個股</b></div><div style="background:var(--lav2)">霧圖桌上插黃銅錨釘的島<b>研究候選（已定錨）</b></div><div style="background:var(--lav2)">看漂<b>長短天數均線看趨勢</b></div><div style="background:var(--lav2)">追漂<b>看到急漲就追，像追高</b></div><div style="background:var(--lav2)">錨有跡<b>每個數字都能點回官方來源</b></div><div style="background:var(--lav2)">空圖不蓋印<b>沒核對的數字標「待核對」</b></div><div style="background:var(--lav2)">初錨<b>每個人第一份作品，永遠留著</b></div><div style="background:var(--lav2)">出霧関<b>不下單、不對外給建議</b></div>
+      </div></div>
+    <div class="blk-h"><h2>來源與歸檔</h2><span class="lore">錨有跡</span><p>每個數字都可以點回官方原始資料核對。</p></div>
     <div class="grid war">
       <div class="card"><h3>資料來源</h3><ul class="src" id="srcs"></ul></div>
       <div class="card"><h3>自動歸檔</h3><div id="arch"></div></div>
     </div>
   </section>
-  <footer>觀潮閣・操盤研究室｜AI 虛擬工作室 金融辦公室｜只作研究與提醒，不會自動下單，不構成投資建議</footer>
+  <footer>萬錨行・漂價廳（金融操盤研究室）｜AI 虛擬工作室 金融辦公室｜只作研究與提醒，不會自動下單，不構成投資建議</footer>
 </main>
 <div class="toast" id="toast" role="status"></div>
 

@@ -1,7 +1,8 @@
-/* 觀潮閣・操盤研究室 3D 場景（Quan 的畫風：奶油白、黑、紫，圓潤、絨毛、暖陽藍天、雲朵浮雕牆）
+/* 萬錨行・漂價廳（金融操盤研究室）3D 場景：本命世界「漂域」的契檯與漂價牌區
+ * 配色＝黑、紫、象牙白＋黃銅；牆上的雲是霧。中央「霧圖桌」：個股＝漂島，研究候選插黃銅錨釘＝定錨。
  * Three.js r160（dashboard/vendor/three.min.js，file:// 可開）
  * 中央是「潮汐池」：池水的起伏跟著加權漲跌走，池上漂的星燈是成交金額前段的個股（紅漲綠跌）。
- * 背牆三面螢幕畫當日官方資料；左牆圓窗是「潮汐鐘」，外圈走台股交易時段；天色依台灣時間變。
+ * 背牆三面螢幕畫當日官方資料；左牆圓窗是「漂時鐘」，外圈走台股交易時段；天色依台灣時間變。
  */
 (function () {
   const T = window.THREE, DATA = window.TRADING_ROOM;
@@ -54,7 +55,7 @@
   const cyl = (rt, rb, h, s = 24) => new T.CylinderGeometry(rt, rb, h, s);
   const sph = (r, a = 20, b = 14) => new T.SphereGeometry(r, a, b);
   function mesh(geo, m, x = 0, y = 0, z = 0, parent = scene, shadow = true) { const o = new T.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = shadow; o.receiveShadow = true; parent.add(o); return o; }
-  const C = { cream: 0xf6efe2, cream2: 0xeadfcb, cream3: 0xdccdb3, ink: 0x1d1a24, ink2: 0x2b2633, pur: 0x7b5bc4, lav: 0xc9b6ef, wood: 0xc49565, wood2: 0x9a6b44, silver: 0xbfc3cc, sage: 0x8fb38a, sage2: 0x6f9a6e, pink: 0xf4b6c8 };
+  const C = { brass: 0xc8a25a, cream: 0xf6efe2, cream2: 0xeadfcb, cream3: 0xdccdb3, ink: 0x1d1a24, ink2: 0x2b2633, pur: 0x7b5bc4, lav: 0xc9b6ef, wood: 0xc49565, wood2: 0x9a6b44, silver: 0xbfc3cc, sage: 0x8fb38a, sage2: 0x6f9a6e, pink: 0xf4b6c8 };
 
   /* ---------- 畫布螢幕 ---------- */
   const screens = [];
@@ -132,7 +133,7 @@
     const g = new T.Group(); g.position.set(x, 0, z); if (axis === 'z') g.rotation.y = Math.PI / 2; scene.add(g);
     mesh(rbox(len, WH, 0.36, 0.12), mat(C.cream, { r: 0.95 }), 0, WH / 2, 0, g);
     mesh(rbox(len, 0.34, 0.2, 0.08), mat(C.ink), 0, 0.17, 0.2, g, false);             // 黑色踢腳
-    mesh(rbox(len, 0.1, 0.14, 0.05), mat(C.pur, { r: 0.6 }), 0, WH - 0.1, 0.16, g, false); // 紫色收邊
+    mesh(rbox(len, 0.1, 0.14, 0.05), mat(C.brass, { m: 0.75, r: 0.35 }), 0, WH - 0.1, 0.16, g, false); // 黃銅收邊
     return g;
   }
   const back = wall(W, 'x', 0, Z0 + 0.18), left = wall(D, 'z', X0 + 0.18, 0);
@@ -144,12 +145,12 @@
   // 小紙條
   [[11.3, 2.6, 0.1], [-11.0, 2.4, -0.1]].forEach(([x, y, r], i) => { const n = mesh(rbox(0.5, 0.5, 0.02, 0.02), mat([0xfff3b0, 0xf4d6ff][i]), x, y, 0.22, back, false); n.rotation.z = r; mesh(sph(0.04), mat(C.pur), x, y + 0.2, 0.25, back, false); });
 
-  // 匾額「觀潮閣」：黑色圓角牌、奶油白字、紫色描邊
+  // 匾額「漂價廳」：黑色圓角牌、象牙白字、黃銅描邊
   const plaque = canvasTex(1024, 300, (g, w, h) => {
     g.fillStyle = '#1d1a24'; g.beginPath(); g.roundRect(0, 0, w, h, 70); g.fill();
-    g.strokeStyle = '#7b5bc4'; g.lineWidth = 10; g.beginPath(); g.roundRect(14, 14, w - 28, h - 28, 58); g.stroke();
-    g.textAlign = 'center'; g.fillStyle = '#fbf7ef'; g.font = round(150); g.fillText('觀潮閣', w / 2, 178);
-    g.fillStyle = '#c9b6ef'; g.font = font(30, 700); g.fillText('操盤研究室・只作研究與提醒，不會自動下單', w / 2, 248);
+    g.strokeStyle = '#c8a25a'; g.lineWidth = 10; g.beginPath(); g.roundRect(14, 14, w - 28, h - 28, 58); g.stroke(); g.fillStyle = '#c8a25a'; g.font = font(30, 800); g.fillText('萬 錨 行', w / 2, 62);
+    g.textAlign = 'center'; g.fillStyle = '#fbf7ef'; g.font = round(140); g.fillText('漂價廳', w / 2, 190);
+    g.fillStyle = '#c9b6ef'; g.font = font(28, 700); g.fillText('金融操盤研究室・只作研究與提醒，不會自動下單', w / 2, 250);
   });
   { const p = new T.Mesh(new T.PlaneGeometry(4.2, 1.23), new T.MeshStandardMaterial({ map: plaque.tex, transparent: true, roughness: 0.6, emissive: 0xffffff, emissiveMap: plaque.tex, emissiveIntensity: 0.25 })); p.position.set(-6.4, 3.0, 0.21); back.add(p); }
 
@@ -159,7 +160,7 @@
   screen(back, 2.8, 1.53, secScr, 2.6, 2.75, 0.25);
   screen(back, 2.8, 1.53, instScr, 6.2, 2.75, 0.25);
 
-  // 左牆：潮汐鐘圓窗（窗外天色依台灣時間；外圈走 09:00–13:30 交易時段）
+  // 左牆：漂時鐘圓窗（窗外天色依台灣時間；外圈走 09:00–13:30 交易時段）
   const skyTex = canvasTex(512, 512, (g, w, h) => {
     const hr = twHour(); const day = hr >= 6 && hr < 17.5, eve = hr >= 17.5 && hr < 19.5, dawn = hr >= 5 && hr < 6.5;
     const top = day ? '#7fb6f0' : eve ? '#8a6fc8' : dawn ? '#9fb4e6' : '#1f2550', bot = day ? '#dcecff' : eve ? '#f6b8a8' : dawn ? '#f8d6c0' : '#4a3f7c';
@@ -180,7 +181,7 @@
     mesh(new T.TorusGeometry(1.55, 0.2, 16, 64), mat(C.cream, { r: 0.9 }), 0, 0, 0.08, g);
     const sky = new T.Mesh(new T.CircleGeometry(1.5, 64), new T.MeshBasicMaterial({ map: skyTex.tex })); sky.position.z = 0.02; g.add(sky);
     const rg = new T.Mesh(new T.PlaneGeometry(3.3, 3.3), new T.MeshBasicMaterial({ map: ringTex.tex, transparent: true })); rg.position.z = 0.3; g.add(rg);
-    const nm = canvasTex(256, 64, (c, w, h) => { c.fillStyle = '#1d1a24'; c.beginPath(); c.roundRect(0, 0, w, h, 32); c.fill(); c.fillStyle = '#fbf7ef'; c.font = font(32, 900); c.textAlign = 'center'; c.fillText('潮汐鐘', w / 2, 44); });
+    const nm = canvasTex(256, 64, (c, w, h) => { c.fillStyle = '#1d1a24'; c.beginPath(); c.roundRect(0, 0, w, h, 32); c.fill(); c.fillStyle = '#fbf7ef'; c.font = font(32, 900); c.textAlign = 'center'; c.fillText('漂時鐘', w / 2, 44); });
     const np = new T.Mesh(new T.PlaneGeometry(1.0, 0.25), new T.MeshBasicMaterial({ map: nm.tex, transparent: true })); np.position.set(0, -1.95, 0.1); g.add(np);
   }
   const board = canvasTex(720, 600, drawBoard, 2600);
@@ -215,20 +216,35 @@
   /* ---------- 潮汐池（中央）＋觀潮台 ---------- */
   const POOL = new T.Vector3(-1.2, 0, 0.6), PR = 2.3;
   mesh(cyl(PR + 0.35, PR + 0.42, 0.2, 64), mat(C.cream, { r: 0.9 }), POOL.x, 0.1, POOL.z); mesh(new T.CylinderGeometry(PR + 0.35, PR + 0.35, 0.22, 64, 1, true), mat(C.cream2, { r: 0.9 }), POOL.x, 0.31, POOL.z).material.side = T.DoubleSide;
-  mesh(new T.TorusGeometry(PR + 0.36, 0.09, 12, 72), mat(C.pur, { r: 0.6 }), POOL.x, 0.36, POOL.z).rotation.x = Math.PI / 2;
+  mesh(new T.TorusGeometry(PR + 0.36, 0.09, 12, 72), mat(C.brass, { m: 0.75, r: 0.35 }), POOL.x, 0.36, POOL.z).rotation.x = Math.PI / 2;
   const tideTint = DATA.taiex.pct >= 0 ? new T.Color(0xff9fb2) : new T.Color(0x7fe0c0);
   const waterGeo = new T.RingGeometry(0.001, PR, 72, 18); waterGeo.rotateX(-Math.PI / 2);
   const waterBase = waterGeo.attributes.position.array.slice();
-  const water = mesh(waterGeo, new T.MeshPhysicalMaterial({ color: new T.Color(0x8f9bf0).lerp(tideTint, 0.35), roughness: 0.12, clearcoat: 1, clearcoatRoughness: 0.08, emissive: new T.Color(0x6b4fd0).lerp(tideTint, 0.3), emissiveIntensity: 0.22, transparent: true, opacity: 0.94 }), POOL.x, 0.33, POOL.z, scene, false); water.receiveShadow = false;
+  const water = mesh(waterGeo, new T.MeshPhysicalMaterial({ color: new T.Color(0xb7b0e0).lerp(tideTint, 0.3), roughness: 0.12, clearcoat: 1, clearcoatRoughness: 0.08, emissive: new T.Color(0x6b4fd0).lerp(tideTint, 0.3), emissiveIntensity: 0.22, transparent: true, opacity: 0.94 }), POOL.x, 0.33, POOL.z, scene, false); water.receiveShadow = false;
   const amp = 0.025 + Math.min(Math.abs(DATA.taiex.pct), 6) * 0.012;
   // 池上星燈：成交金額前 8 名，紅漲綠跌
-  const lanterns = DATA.movers.value.slice(0, 8).map((r, i) => {
-    const g = new T.Group(); const a = i / 8 * TAU, rr = 0.9 + (i % 2) * 0.75; g.position.set(POOL.x + Math.cos(a) * rr, 0.42, POOL.z + Math.sin(a) * rr); scene.add(g);
+  // 漂島：研究候選＝已定錨（黃銅錨釘＋紫線拉到桌緣，看得清楚）；成交前段的其他島＝未定錨（半透明、會晃）
+  const anchoredSet = new Set(DATA.cards.slice(0, 4).map(c => c.code));
+  const islandList = [...DATA.cards.slice(0, 4), ...DATA.movers.value.filter(r => !anchoredSet.has(r.code))].slice(0, 9);
+  const lanterns = islandList.map((r, i) => {
+    const anchored = anchoredSet.has(r.code), n = islandList.length;
+    const g = new T.Group(); const a = i / n * TAU, rr = 0.85 + (i % 2) * 0.8; g.position.set(POOL.x + Math.cos(a) * rr, 0.42, POOL.z + Math.sin(a) * rr); scene.add(g);
     const c = r.pct > 0 ? 0xe5484d : r.pct < 0 ? 0x1f9d6b : 0x9a94a8;
-    mesh(cyl(0.2, 0.24, 0.06, 20), mat(C.cream, { r: 0.8 }), 0, 0, 0, g);
-    const st = mesh(ext(starShape(0.2, 0.09), 0.08), mat(c, { e: c, ei: 0.55, r: 0.5 }), 0, 0.26, 0, g); st.geometry.center();
-    g.userData = { r, a, rr, phase: i * 0.7 }; return g;
+    const fog = anchored ? {} : { op: 0.55 };
+    const rock = mesh(sph(0.26, 16, 10), mat(0xe9e1d0, { r: 0.95, ...fog }), 0, 0.02, 0, g); rock.scale.set(1.15, 0.45, 1);
+    const grass = mesh(sph(0.2, 14, 8), mat(0x8fb38a, { r: 0.9, ...fog }), 0.02, 0.1, 0, g); grass.scale.set(1.05, 0.35, 0.9);
+    mesh(cyl(0.012, 0.012, 0.36, 6), mat(C.ink, fog), -0.08, 0.3, 0, g, false);
+    const flag = mesh(new T.PlaneGeometry(0.2, 0.12), new T.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 0.35, side: T.DoubleSide, transparent: !anchored, opacity: anchored ? 1 : 0.6 }), 0.02, 0.42, 0, g, false);
+    if (anchored) {
+      const pin = new T.Group(); pin.position.set(0.1, 0.12, 0.06); g.add(pin); const bm = mat(C.brass, { m: 0.85, r: 0.3, e: 0x6a4a10, ei: 0.35 });
+      mesh(cyl(0.022, 0.022, 0.42, 8), bm, 0, 0.21, 0, pin); mesh(new T.TorusGeometry(0.06, 0.016, 6, 14, Math.PI), bm, 0, 0.02, 0, pin).rotation.z = Math.PI; mesh(sph(0.035, 8, 6), bm, 0, 0.44, 0, pin);
+    }
+    g.userData = { r, a, rr, phase: i * 0.7, anchored, flag }; return g;
   });
+  // 定錨的紫線：從錨釘拉到桌緣
+  const tethers = lanterns.filter(l => l.userData.anchored).map(l => { const geo = new T.BufferGeometry().setFromPoints([new T.Vector3(), new T.Vector3()]); const line = new T.Line(geo, new T.LineBasicMaterial({ color: 0x7b5bc4 })); scene.add(line); l.userData.tether = line; return line; });
+  // 霧：幾團半透明的霧在桌面上慢慢飄
+  const wisps = Array.from({ length: 7 }, (_, i) => { const m = mesh(sph(0.5, 14, 10), new T.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.22, depthWrite: false, roughness: 1 }), POOL.x, 0.55, POOL.z, scene, false); m.scale.set(1.4, 0.3, 1); m.castShadow = false; m.userData = { a: i / 7 * TAU, r: 0.6 + (i % 3) * 0.6, s: 0.03 + (i % 2) * 0.02 }; return m; });
   // 觀潮台：繞池 3/4 圈的黑色圓桌
   { const g = new T.Group(); g.position.copy(POOL); scene.add(g);
     const len = Math.PI * 0.82;
@@ -277,7 +293,7 @@
     mesh(ext(heartShape(0.14), 0.05), mat(C.pur), 0, 0.64, 0, g).rotation.x = -Math.PI / 2;
     mesh(cyl(0.08, 0.07, 0.14, 12), mat(0xfbf6ec), 0.4, 0.67, 0.2, g); mesh(cyl(0.08, 0.07, 0.14, 12), mat(0xfbf6ec), -0.35, 0.67, -0.25, g);
     for (let i = 0; i < 6; i++) { const a = Math.PI * 0.78 + Math.PI * 1.45 * (i + 0.5) / 6; loungeSeats.push([LOUNGE.x + Math.cos(a) * 1.75, LOUNGE.z - Math.sin(a) * 1.75, Math.atan2(-Math.cos(a), Math.sin(a))]); }
-    const nm = canvasTex(320, 72, (c, w, h) => { c.fillStyle = '#1d1a24'; c.beginPath(); c.roundRect(0, 0, w, h, 36); c.fill(); c.fillStyle = '#fbf7ef'; c.font = font(34, 900); c.textAlign = 'center'; c.fillText('雲朵議事圈', w / 2, 49); });
+    const nm = canvasTex(320, 72, (c, w, h) => { c.fillStyle = '#1d1a24'; c.beginPath(); c.roundRect(0, 0, w, h, 36); c.fill(); c.fillStyle = '#fbf7ef'; c.font = font(34, 900); c.textAlign = 'center'; c.fillText('議漂圈', w / 2, 49); });
     const np = new T.Mesh(new T.PlaneGeometry(1.5, 0.34), new T.MeshBasicMaterial({ map: nm.tex, transparent: true })); np.position.set(0, 1.55, -2.45); g.add(np);
   }
   // 小物：多肉、木箱
@@ -288,7 +304,7 @@
     [-1, 1].forEach(s => mesh(cyl(0.04, 0.04, 1.0, 10), INKM, s * 0.38, 1.32, 0, bell)); mesh(rbox(0.9, 0.08, 0.08, 0.04), INKM, 0, 1.82, 0, bell);
     const sw = new T.Group(); sw.position.y = 1.78; bell.add(sw); bell.userData.sw = sw;
     const pts = []; for (let i = 0; i <= 12; i++) { const t = i / 12; pts.push(new T.Vector2(0.06 + 0.24 * Math.pow(t, 1.7), -t * 0.62)); }
-    const b = new T.Mesh(new T.LatheGeometry(pts, 32), new T.MeshStandardMaterial({ color: 0xd9dbe4, metalness: 0.75, roughness: 0.3, side: T.DoubleSide })); b.castShadow = true; sw.add(b);
+    const b = new T.Mesh(new T.LatheGeometry(pts, 32), new T.MeshStandardMaterial({ color: 0xc8a25a, metalness: 0.8, roughness: 0.3, side: T.DoubleSide })); b.castShadow = true; sw.add(b);
     mesh(new T.TorusGeometry(0.1, 0.035, 8, 16), mat(C.pur), 0, 0.02, 0, sw).rotation.x = Math.PI / 2; mesh(sph(0.07), mat(C.pur), 0, -0.6, 0, sw);
     const nm = canvasTex(256, 64, (c, w, h) => { c.fillStyle = '#7b5bc4'; c.beginPath(); c.roundRect(0, 0, w, h, 32); c.fill(); c.fillStyle = '#fff'; c.font = font(32, 900); c.textAlign = 'center'; c.fillText('定心鈴', w / 2, 44); });
     const np = new T.Mesh(new T.PlaneGeometry(0.8, 0.2), new T.MeshBasicMaterial({ map: nm.tex, transparent: true })); np.position.set(0, 0.45, 0.51); bell.add(np);
@@ -346,7 +362,7 @@
   function project(obj, dy) { v3.set(0, dy, 0); obj.localToWorld(v3); v3.project(camera); return [(v3.x + 1) / 2 * host.clientWidth, (1 - v3.y) / 2 * host.clientHeight]; }
   function say(id, text, ms = 5200) { const p = people.find(x => x.s.id === id); if (!p) return; people.forEach(q => { if (q !== p) q.bubble.classList.add('off'); }); p.bubble.textContent = text; p.bubble.classList.remove('off'); clearTimeout(p.bt); p.bt = setTimeout(() => p.bubble.classList.add('off'), ms); }
 
-  /* ---------- 行為：上班、到雲朵議事圈交流、回座 ---------- */
+  /* ---------- 行為：上班、到議漂圈交流、回座 ---------- */
   const walkTo = (p, pts, after) => { p.path = pts.map(([x, z]) => new T.Vector3(x, 0, z)); p.state = 'walk'; p.after = after; };
   let inMeeting = false;
   function startMeeting() {
@@ -389,7 +405,8 @@
     // 潮汐：漲跌越大，浪越大
     for (let i = 0; i < wp.count; i++) { const x = waterBase[i * 3], z = waterBase[i * 3 + 2], r = Math.hypot(x, z); wp.setY(i, Math.sin(r * 3.2 - t * 1.6) * amp * (r / PR) + Math.sin(x * 2.1 + t * 0.9) * amp * 0.4); }
     wp.needsUpdate = true; waterGeo.computeVertexNormals();
-    lanterns.forEach(l => { const u = l.userData, a = u.a + t * 0.05; l.position.x = POOL.x + Math.cos(a) * u.rr; l.position.z = POOL.z + Math.sin(a) * u.rr; l.position.y = 0.4 + Math.sin(t * 1.4 + u.phase) * amp * 1.3; l.rotation.y = t * 0.4 + u.phase; });
+    lanterns.forEach(l => { const u = l.userData, drift = u.anchored ? 0 : Math.sin(t * 0.3 + u.phase) * 0.18, a = u.a + (u.anchored ? 0 : t * 0.05); l.position.x = POOL.x + Math.cos(a) * (u.rr + drift); l.position.z = POOL.z + Math.sin(a) * (u.rr + drift); l.position.y = 0.4 + Math.sin(t * 1.4 + u.phase) * amp * (u.anchored ? 0.4 : 1.3); u.flag.rotation.y = Math.sin(t * 2 + u.phase) * 0.4; if (u.tether) { const p = u.tether.geometry.attributes.position; p.setXYZ(0, l.position.x + 0.1, l.position.y + 0.14, l.position.z + 0.06); const dx = l.position.x - POOL.x, dz = l.position.z - POOL.z, d = Math.hypot(dx, dz) || 1; p.setXYZ(1, POOL.x + dx / d * (PR + 0.3), 0.42, POOL.z + dz / d * (PR + 0.3)); p.needsUpdate = true; } });
+    wisps.forEach(w => { const u = w.userData, a = u.a + t * u.s; w.position.set(POOL.x + Math.cos(a) * u.r, 0.5 + Math.sin(t * 0.7 + u.a) * 0.04, POOL.z + Math.sin(a) * u.r); });
     if (ring > 0) { ring = Math.max(0, ring - dt * 0.35); bell.userData.sw.rotation.z = Math.sin(t * 14) * 0.45 * ring; }
     for (const p of people) {
       const { g } = p, ud = g.userData;
