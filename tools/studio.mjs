@@ -144,8 +144,9 @@ function cmdTake() {
 
 function cmdPropose() {
   const role = loadRoles().find((r) => r.id === flags.role);
-  if (!role || !flags.title || !flags.idea) die('用法：studio propose --role 角色 --title 標題 --idea 想法 [--problem] [--benefit] [--cost] [--first-step]');
-  const file = submitProposal(role, { title: flags.title, idea: flags.idea, problem: flags.problem, benefit: flags.benefit, cost: flags.cost, firstStep: flags['first-step'] });
+  if (!role || !flags.title || !flags.idea) die('用法：studio propose --role 角色 --title 標題 --idea 想法 [--kind 類別] [--problem] [--benefit] [--cost] [--first-step] [--file 作品檔]');
+  let file;
+  try { file = submitProposal(role, { title: flags.title, kind: flags.kind, idea: flags.idea, problem: flags.problem, benefit: flags.benefit, cost: flags.cost, firstStep: flags['first-step'], file: flags.file }); } catch (e) { die(e.message); }
   console.log(`✓ ${role.name}的提案已收進 ${path.relative(ROOT, file)}，會參加下一屆創意大賽`);
 }
 
@@ -161,7 +162,7 @@ function cmdContest() {
     for (const r of roles.filter((x) => x.engine !== 'human')) {
       const mine = entries.filter((e) => e.author !== r.id);
       if (!mine.length) continue;
-      const brief = [fs.readFileSync(p(r.mind.prompt), 'utf8').trim(), '', '## 創意大賽評審', '你是評審之一。以下是同事私下提的想法（不含你自己的）。依你自己的價值觀選出最想支持的最多三份，依喜好排序。', '',
+      const brief = [fs.readFileSync(p(r.mind.prompt), 'utf8').trim(), '', '## 創意大賽評審', '你是評審之一。以下是同事私下提的提案（不含你自己的），類別不限：流程、畫作、音樂、家具、裝潢、特別企劃都有。前三名公司會考慮真的實現，所以除了喜不喜歡，也要看它是不是具體、做得到。依你自己的價值觀選出最想支持的最多三份，依喜好排序。', '',
         ...mine.map((e) => `### ${e.file}\n${e.text.replace(/<!--.*?-->/, '').slice(0, 3000)}`), '',
         '最後輸出 JSON：{ "stance": "agree", "ranking": ["memory/proposals/…md", "…"], "summary": "為什麼這樣排", "reasons": [] }'].join('\n');
       const v = askAgent(r, brief, config, { complexity: 'quick' });

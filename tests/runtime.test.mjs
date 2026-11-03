@@ -291,7 +291,7 @@ test('--agents 任務：依難度選模型、上級退回修改、成果寫進�
       if (/交來的成果（第 1 版）/.test(t)) v={stance:'dissent',summary:'太普通了',reasons:['再有趣一點']};
       else if (/交來的成果（第 \\d 版）/.test(t)) v={stance:'agree',summary:'可以'};
       else if (who==='artist') v={status:'done',stance:'agree',summary:'交稿 by '+model,output:/退回第 1 次/.test(t)?'標語 v2：連接萬物，各司其職':'標語 v1',
-        idea:{title:'午睡時段',idea:'每天下午排 15 分鐘補眠',benefit:'下午錯誤變少'}};
+        idea:{title:'午睡時段',idea:'每天下午排 15 分鐘補眠',benefit:'下午錯誤變少',firstStep:'先在排程裡留 14:00–14:15 空檔試一週'}};
       else v={status:'done',stance:'agree',summary:who+' 用 '+model};
       console.log('\\\`\\\`\\\`json\\n'+JSON.stringify(v)+'\\n\\\`\\\`\\\`');
     });`);
@@ -318,12 +318,23 @@ test('--agents 任務：依難度選模型、上級退回修改、成果寫進�
   assert.equal(life.modelFor(core.loadRoles().find((r) => r.id === 'tester')).model, 'claude-sonnet-5-5');
 });
 
+test('提案不能是虛無的：沒有第一步也沒有作品就不收，類別與作品會記下來', () => {
+  resetLife();
+  const roles = core.loadRoles();
+  const artist = roles.find((r) => r.id === 'artist');
+  assert.throws(() => life.submitProposal(artist, { title: '空想', idea: '做點什麼' }), /第一步/);
+  const f = life.submitProposal(artist, { title: '大廳換沙發', kind: '裝潢', idea: '一樓大廳換成紫色絨毛沙發', firstStep: '在 office3d.js 的 F1 大廳換材質' });
+  const meta = life.listProposals('open').find((x) => f.split(path.sep).join('/').endsWith(x.file));
+  assert.equal(meta.kind, '裝潢');
+  assert.match(fs.readFileSync(f, 'utf8'), /類別：裝潢/);
+});
+
 test('創意大賽：不能投自己、前三名拿積分與額外用量（真的提高上限）', () => {
   resetLife();
   const roles = core.loadRoles();
   const R = (id) => roles.find((r) => r.id === id);
-  const a = path.relative(STUDIO, life.submitProposal(R('tester'), { title: '測試先跑快的', idea: '先跑單元再跑 e2e' })).split(path.sep).join('/');
-  const b = path.relative(STUDIO, life.submitProposal(R('artist'), { title: '辦公室養貓', idea: '看板加一隻貓' })).split(path.sep).join('/');
+  const a = path.relative(STUDIO, life.submitProposal(R('tester'), { title: '測試先跑快的', idea: '先跑單元再跑 e2e', firstStep: '把 npm test 拆成 unit 與 e2e 兩段' })).split(path.sep).join('/');
+  const b = path.relative(STUDIO, life.submitProposal(R('artist'), { title: '辦公室養貓', kind: '家具', idea: '看板加一隻貓', file: 'memory/works/artist/files/cat.png' })).split(path.sep).join('/');
   const before = core.loadConfig().limits.dailyRunsPerRole.artist;
   // 評審交來的路徑可能是 Windows 的 \ 分隔，一樣要算票
   const win = (f) => f.split('/').join('\\');
