@@ -37,10 +37,12 @@
   "duties": [
     "金融辦公室的收件、分派與出稿前核對（出處、日期、免責聲明）",
     "收到「股票名／代號」時，決定走單檔整理、財報、估值或產業研究",
-    "對外金融內容送契紋師審稿，沒審過不出"
+    "對外金融內容送契紋師審稿，沒審過不出",
+    "每日台股復盤：整理歸納後放進 memory/finance-office/股市複盤/（Quan 2026-11-03 規則）"
   ],
   "outputs": [
-    "金融稿件 memory/finance-office/"
+    "金融稿件 memory/finance-office/",
+    "每日復盤 memory/finance-office/股市複盤/YYYY-MM/YYYY-MM-DD-台股復盤.md"
   ],
   "quirks": [
     "perfectionist",
