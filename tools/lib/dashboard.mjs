@@ -2,12 +2,21 @@
 import fs from 'node:fs';
 import { p, readJSON, writeText, loadConfig, loadRoles, loadRegistry } from './core.mjs';
 import { roleStatuses, loadRuns, usageToday, activeLocks } from './runner.mjs';
-import { listProposals, loadContests, loadRewards, loadDiscipline, suspension, companyJournalPath, bonusRuns } from './life.mjs';
+import { listProposals, loadContests, loadRewards, loadDiscipline, suspension, companyJournalPath, roleJournalPath, bonusRuns } from './life.mjs';
 
 export function projectStatus(id, runs, inv) {
   const last = runs.find((r) => r.projectId === id);
   if (last) return last.status;
   return inv ? 'done' : 'waiting';
+}
+
+// 角色日記的最近幾筆（給 3D 辦公室點小人時看）：日期標題、時間戳紀錄、決策標題與決定
+export function journalTail(roleId, tz, n = 24) {
+  const file = roleJournalPath(roleId, tz);
+  if (!fs.existsSync(file)) return [];
+  return fs.readFileSync(file, 'utf8').split('\n')
+    .filter((l) => /^## \d{4}-\d{2}-\d{2}/.test(l) || /^- \d{2}:\d{2}｜/.test(l) || l.startsWith('### ') || l.startsWith('- 決定：'))
+    .slice(-n).map((l) => l.length > 220 ? l.slice(0, 220) + '…' : l);
 }
 
 export function collectDashboardData() {
@@ -54,7 +63,7 @@ export function collectDashboardData() {
     tropes: (readJSON(p('roles', 'library', 'tropes.json'), { tropes: [] }).tropes).map(({ id, name, catchphrase }) => ({ id, name, catchphrase })),
     config: { name: config.name, statuses: config.statuses, itemKinds: config.itemKinds, limits: config.limits, engines: config.engines, departments: config.departments || [], owner: config.owner || null },
     roles: roles.map((r) => ({ id: r.id, name: r.name, post: r.post, quirks: r.quirks || [], department: r.department, motto: r.motto, ability: r.ability,
-      mind: r.mind ? { asks: r.mind.asks, saysNoWhen: r.mind.saysNoWhen } : null, complexity: r.complexity, level: r.level, reportsTo: r.reportsTo, engine: r.engine, persona: r.persona, duties: r.duties, state: states[r.id] })),
+      mind: r.mind ? { asks: r.mind.asks, saysNoWhen: r.mind.saysNoWhen } : null, complexity: r.complexity, level: r.level, reportsTo: r.reportsTo, engine: r.engine, persona: r.persona, duties: r.duties, state: states[r.id], journal: journalTail(r.id, config.timezone) })),
     projects, inventories,
     usage: usageToday(config),
     locks: activeLocks(config).map(({ file, ...l }) => l),
@@ -68,5 +77,22 @@ export function buildDashboard() {
   const data = JSON.stringify(collectDashboardData()).replace(/</g, '\\u003c');
   const out = p('dashboard', 'index.html');
   writeText(out, tpl.replace('/*__STUDIO_DATA__*/null', () => data));
+  buildRoster();
+  return out;
+}
+
+/** 3D 辦公室的名冊（dashboard/roster.js）：從 roles/*.json 產生，file:// 直接開也讀得到；座位依部門自動排，不寫死人數。 */
+export function rosterData(roles = loadRoles()) {
+  const short = (x) => String(x).split(/[（(]/)[0].trim();
+  return roles.map((r) => ({
+    id: r.id, name: r.name, post: r.post, dept: r.department, lead: ['boss', 'manager'].includes(r.level) ? 1 : 0, sup: r.reportsTo || null,
+    // 筆記本裡顯示的專業與工具（技能包）
+    skills: (r.toolkit?.competencies || []).map(short), tools: (r.toolkit?.ready || []).map(short),
+  }));
+}
+export function buildRoster() {
+  const out = p('dashboard', 'roster.js');
+  const json = JSON.stringify(rosterData(), null, 1).replace(/</g, '\\u003c');
+  writeText(out, `// 自動產生（node tools/studio.mjs dashboard），來源 roles/*.json；不要手改\nwindow.__ROSTER__ = ${json};\n`);
   return out;
 }

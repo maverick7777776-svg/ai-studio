@@ -82,7 +82,8 @@
       "design-critique",
       "semgrep",
       "detect-secrets",
-      "opencc（簡繁與台灣用語）"
+      "opencc（簡繁與台灣用語）",
+      "stop-slop（去 AI 腔，vendor/stop-slop）"
     ],
     "connectors": [
       "GitHub"
