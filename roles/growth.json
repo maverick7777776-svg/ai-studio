@@ -79,7 +79,8 @@
       "seo-audit",
       "campaign-plan",
       "performance-report",
-      "lighthouse（SEO 分數）"
+      "lighthouse（SEO 分數）",
+      "stop-slop（去 AI 腔，vendor/stop-slop）"
     ],
     "connectors": [],
     "needsQuan": [

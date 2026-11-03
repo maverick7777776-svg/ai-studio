@@ -76,7 +76,8 @@
     "ready": [
       "knowledge-base",
       "ux-copy",
-      "pandoc"
+      "pandoc",
+      "stop-slop（去 AI 腔，vendor/stop-slop）"
     ],
     "connectors": [
       "Gmail"
