@@ -14,6 +14,7 @@ const DEPTS = [
   { id: 'quality', name: '品質部', color: 0x9a7bd6, css: '#9a7bd6', col: 0, row: 1 },
   { id: 'design', name: '設計內容部', color: 0xf0a3c0, css: '#f0a3c0', col: 1, row: 1 },
   { id: 'intel', name: '帳與情報部', color: 0xe6b56b, css: '#e6b56b', col: 2, row: 1 },
+  { id: 'fin', name: '金融辦公室', color: 0x5fc39a, css: '#5fc39a', col: 1, row: 2 },
 ];
 const C = {
   cream: 0xf4ecdc, cream2: 0xe8dbc2, wall: 0xf7f0e3, black: 0x2a2731, ink: 0x1d1b22, purple: 0x9a7bd6, lav: 0xc9b5f3,
@@ -46,6 +47,9 @@ const LOOKS = [
   { id: 'researcher', name: '遠望塔哨', post: '研究員', dept: 'intel', hair: 'spiky', hc: C.ink, outfit: 'hoodie', top: C.purple, hat: 'cap', prop: 'telescope' },
   { id: 'finance', name: '秤銀師', post: '財務分析師', dept: 'intel', hair: 'bob', hc: C.ink, outfit: 'jacket', top: C.cream, glasses: 1, prop: 'scale' },
   { id: 'composer', name: '潮音師', post: '音樂創作師', dept: 'design', hair: 'long', hc: C.purple, outfit: 'hoodie', top: C.black, hat: 'headphones', prop: 'note' },
+  { id: 'fin-chief', name: '觀潮令', post: '金融辦公室主任', dept: 'fin', lead: 1, hair: 'short', hc: C.grey, outfit: 'jacket', top: C.black, glasses: 1, prop: 'chart' },
+  { id: 'fin-model', name: '度量匠', post: '估值建模師', dept: 'fin', hair: 'bob', hc: C.ink, outfit: 'jacket', top: C.cream, glasses: 1, prop: 'scale' },
+  { id: 'fin-research', name: '點星客', post: '股票研究員', dept: 'fin', hair: 'spiky', hc: C.lav, outfit: 'hoodie', top: C.purple, prop: 'telescope' },
 ];
 // 名冊有、外觀表沒有的新角色：依 id 穩定地挑一套外觀，不會因為新增職位就少一個小人
 function autoLook(id) {
@@ -565,10 +569,11 @@ const FLOORS = [
     { id: 'intel', name: '帳與情報部', dept: 'intel', row: 'front', x: [-16.5, -1], roles: [], deco: 'datawall' },
     { id: 'contest', name: '創意大賽舞台', row: 'front', x: [-1, EXL], deco: 'stage', col: 0xf1c9d8 },
   ] },
-  { n: 4, name: '頂樓', note: '老闆辦公室・點靈室・空中花園', rooms: [
+  { n: 4, name: '頂樓', note: '老闆辦公室・點靈室・空中花園・金融辦公室', rooms: [
     { id: 'boss', name: '老闆辦公室', dept: 'direct', row: 'back', x: [-16.5, -1], roles: [], deco: 'bossroom' },
     { id: 'spirit', name: '點靈室', dept: 'direct', row: 'back', x: [-1, EXL], roles: [], pin: ['awakener'], deco: 'spirit' },
-    { id: 'garden', name: '空中花園', row: 'front', x: [-16.5, EXL], deco: 'garden', col: 0xa9cf9f },
+    { id: 'garden', name: '空中花園', row: 'front', x: [-16.5, 1], deco: 'garden', col: 0xa9cf9f },
+    { id: 'fin', name: '金融辦公室', dept: 'fin', row: 'front', x: [1, EXL], roles: [], deco: 'datawall' },
   ] },
 ];
 // 依名冊把人分進部門房間：pin 指定的人坐專屬房間，其餘依部門坐部門房間（同部門多間時坐第一間）
@@ -1664,7 +1669,7 @@ function presence(h) { if (h < 5) return 0.22; if (h < 8) return 0.22 + (h - 5) 
 const onDuty = d => d.owl < presence(ENV.h);
 
 /* ===================== 角色之間的互動：閒聊、交件、開會、老闆巡視 ===================== */
-const SUP = { analyst: 'boss', architect: 'boss', artist: 'ux', awakener: 'boss', builder: 'architect', copywriter: 'ux', finance: 'analyst', frontend: 'architect', gatekeeper: 'boss', growth: 'ux', inventory: 'gatekeeper', legal: 'gatekeeper', manager: 'boss', product: 'manager', proposal: 'manager', researcher: 'analyst', reviewer: 'gatekeeper', secretary: 'boss', support: 'manager', tester: 'gatekeeper', ux: 'boss', verifier: 'gatekeeper', composer: 'ux' };
+const SUP = { 'fin-chief': 'boss', 'fin-model': 'fin-chief', 'fin-research': 'fin-chief', composer: 'ux', analyst: 'boss', architect: 'boss', artist: 'ux', awakener: 'boss', builder: 'architect', copywriter: 'ux', finance: 'analyst', frontend: 'architect', gatekeeper: 'boss', growth: 'ux', inventory: 'gatekeeper', legal: 'gatekeeper', manager: 'boss', product: 'manager', proposal: 'manager', researcher: 'analyst', reviewer: 'gatekeeper', secretary: 'boss', support: 'manager', tester: 'gatekeeper', ux: 'boss', verifier: 'gatekeeper', composer: 'ux' };
 // 名冊有寫上級（roles/*.json 的 reportsTo）就以名冊為準
 if (ROSTER) ROSTER.forEach(x => { if (x.sup) SUP[x.id] = x.sup; });
 const CHATS = [
