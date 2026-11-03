@@ -67,5 +67,31 @@
   },
   "quirks": [
     "chuuni"
-  ]
+  ],
+  "toolkit": {
+    "competencies": [
+      "品牌語氣與文案",
+      "長文、技術文件與說明書",
+      "中英翻譯與在地化（台灣用語）",
+      "SEO 文章結構",
+      "電子報與信件序列"
+    ],
+    "ready": [
+      "content-creation",
+      "draft-content",
+      "email-sequence",
+      "translate-content",
+      "documentation",
+      "brand-review",
+      "opencc（簡繁與台灣用語）",
+      "pandoc",
+      "stop-slop（去 AI 腔，vendor/stop-slop）"
+    ],
+    "connectors": [
+      "Google 雲端硬碟",
+      "Notion"
+    ],
+    "needsQuan": [],
+    "setup": "tools/setup/install-free-tools.sh"
+  }
 }

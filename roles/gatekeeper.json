@@ -70,5 +70,27 @@
   "quirks": [
     "sharp-tongued-boss",
     "rule-lawyer"
-  ]
+  ],
+  "toolkit": {
+    "competencies": [
+      "發佈前檢查清單",
+      "同意紀錄比對（approvals.md）",
+      "風險評估與放行／否決",
+      "事故後追溯（印痕）",
+      "資安基本檢查"
+    ],
+    "ready": [
+      "deploy-checklist",
+      "security-review",
+      "verification-before-completion",
+      "semgrep",
+      "detect-secrets",
+      "studio gate 指令"
+    ],
+    "connectors": [
+      "GitHub"
+    ],
+    "needsQuan": [],
+    "setup": "tools/setup/install-free-tools.sh"
+  }
 }

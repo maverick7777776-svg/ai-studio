@@ -68,5 +68,27 @@
   "quirks": [
     "overworked",
     "caffeine-addict"
-  ]
+  ],
+  "toolkit": {
+    "competencies": [
+      "後端 API 與資料庫設計",
+      "CI／CD 與建置流程",
+      "監控、除錯與事故處理",
+      "資料管線（ETL）",
+      "備份與回滾計畫"
+    ],
+    "ready": [
+      "debug",
+      "sql-queries",
+      "incident-response",
+      "deploy-checklist",
+      "psql、sqlite3、duckdb",
+      "semgrep、detect-secrets"
+    ],
+    "connectors": [
+      "GitHub"
+    ],
+    "needsQuan": [],
+    "setup": "tools/setup/install-free-tools.sh"
+  }
 }

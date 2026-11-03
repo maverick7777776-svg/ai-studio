@@ -37,10 +37,14 @@
       "legal": 4,
       "ux": 6,
       "copywriter": 6,
+      "composer": 4,
       "growth": 4,
       "analyst": 6,
       "researcher": 6,
-      "finance": 4
+      "finance": 4,
+      "fin-chief": 6,
+      "fin-research": 10,
+      "fin-model": 6
     },
     "dailyTokenBudget": 2000000,
     "staleLockMinutes": 60
@@ -106,6 +110,7 @@
     "ux",
     "artist",
     "copywriter",
+    "composer",
     "growth",
     "analyst",
     "researcher",
@@ -514,6 +519,11 @@
       "id": "intel",
       "name": "帳與情報部",
       "head": "analyst"
+    },
+    {
+      "id": "fin",
+      "name": "金融辦公室",
+      "head": "fin-chief"
     }
   ],
   "arbitration": {

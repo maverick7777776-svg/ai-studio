@@ -67,5 +67,28 @@
   "quirks": [
     "meeting-forever",
     "caffeine-addict"
-  ]
+  ],
+  "toolkit": {
+    "competencies": [
+      "工作分解（WBS）與關鍵路徑",
+      "時程、里程碑與緩衝估算",
+      "風險登記與每週追蹤",
+      "資源與同時開工數控管",
+      "站會、週報與狀態回報"
+    ],
+    "ready": [
+      "sprint-planning",
+      "standup",
+      "roadmap-update",
+      "stakeholder-update",
+      "xlsx（甘特圖、進度表）"
+    ],
+    "connectors": [
+      "monday.com",
+      "Notion",
+      "Google 行事曆"
+    ],
+    "needsQuan": [],
+    "setup": "tools/setup/install-free-tools.sh"
+  }
 }

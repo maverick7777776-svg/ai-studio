@@ -9,3 +9,5 @@
 - 2026-11-01 | push-main | ai-studio | 建立只含 README 的初始 main（不含工作室內容） | Quan | 已使用
 - 2026-11-01 | push-main | ai-studio | 合併 PR #2（23 位本命職業名冊＋公司制度 v0.1＋參考資料），Quan 於 18:18 在決定卡按「同意合併」 | Quan | 已使用
 - 2026-11-01 | push-main | ai-studio | 合併 PR #3（小狀態目錄、職場動漫典型庫、需求對照表），Quan 於 18:25 在串裡回「同意」 | Quan | 已使用
+- 2026-11-02 | push-main | ai-studio | 合併 PR #5（各職位工具箱、潮音師、紙紋師 Codex 流程），Quan 於 22:09 在決定卡按「同意合併」 | Quan | 已使用
+- 2026-11-02 | push-main | ai-studio | 合併 PR #6（金融辦公室三位職位、stock 指令、官方金融技能包、完整報告），Quan 於 14:16（UTC）在串裡回「合併」 | Quan | 已使用

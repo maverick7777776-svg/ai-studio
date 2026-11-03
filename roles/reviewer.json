@@ -66,5 +66,29 @@
   },
   "quirks": [
     "rule-lawyer"
-  ]
+  ],
+  "toolkit": {
+    "competencies": [
+      "程式碼審查（正確性、可讀性）",
+      "資安審查（OWASP Top 10（2025 版）、金鑰外洩）",
+      "設計審查",
+      "中文編輯校對（台灣用語、簡繁）",
+      "必改／建議分級"
+    ],
+    "ready": [
+      "code-review",
+      "security-review",
+      "simplify",
+      "design-critique",
+      "semgrep",
+      "detect-secrets",
+      "opencc（簡繁與台灣用語）",
+      "stop-slop（去 AI 腔，vendor/stop-slop）"
+    ],
+    "connectors": [
+      "GitHub"
+    ],
+    "needsQuan": [],
+    "setup": "tools/setup/install-free-tools.sh"
+  }
 }

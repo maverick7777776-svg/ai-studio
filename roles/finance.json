@@ -64,5 +64,33 @@
   },
   "quirks": [
     "tsundere"
-  ]
+  ],
+  "toolkit": {
+    "competencies": [
+      "報價與成本試算（含 5% 營業稅）",
+      "預算與實際差異分析",
+      "損益表、資產負債表、現金流量表",
+      "現金流預估與示警",
+      "採購比價"
+    ],
+    "ready": [
+      "variance-analysis",
+      "financial-statements",
+      "journal-entry",
+      "reconciliation",
+      "xlsx",
+      "pandas"
+    ],
+    "connectors": [
+      "Google 雲端硬碟"
+    ],
+    "needsQuan": [
+      {
+        "what": "帳務來源（選配）",
+        "why": "要做真實帳務需要你的帳本或發票匯出檔；報稅、轉帳仍由你或真人會計做",
+        "kind": "資料"
+      }
+    ],
+    "setup": "tools/setup/install-free-tools.sh"
+  }
 }

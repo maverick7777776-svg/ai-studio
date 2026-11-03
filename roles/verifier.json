@@ -67,5 +67,31 @@
   },
   "quirks": [
     "tsundere"
-  ]
+  ],
+  "toolkit": {
+    "competencies": [
+      "文件與程式一致性核對",
+      "事實查核（數字、日期、引用來源）",
+      "資料驗證與對帳",
+      "內部稽核抽樣",
+      "找出互相矛盾的文件"
+    ],
+    "ready": [
+      "verification-before-completion",
+      "validate-data",
+      "reconciliation",
+      "audit-support",
+      "pymupdf（PDF 比對）",
+      "tesseract 繁中 OCR"
+    ],
+    "connectors": [],
+    "needsQuan": [
+      {
+        "what": "查證外部官方資料",
+        "why": "核對法規、證交所數字要能連到官方網站",
+        "kind": "雲端環境網路權限（一次設定，見 docs/TOOLS-GAP.md 第一節）"
+      }
+    ],
+    "setup": "tools/setup/install-free-tools.sh"
+  }
 }

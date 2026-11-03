@@ -49,12 +49,44 @@ window.__ROSTER__ = [
   "sup": "architect"
  },
  {
+  "id": "composer",
+  "name": "潮音師",
+  "post": "音樂創作師",
+  "dept": "design",
+  "lead": 0,
+  "sup": "ux"
+ },
+ {
   "id": "copywriter",
   "name": "吟籤人",
   "post": "文案",
   "dept": "design",
   "lead": 0,
   "sup": "ux"
+ },
+ {
+  "id": "fin-chief",
+  "name": "觀潮令",
+  "post": "金融辦公室主任",
+  "dept": "fin",
+  "lead": 1,
+  "sup": "boss"
+ },
+ {
+  "id": "fin-model",
+  "name": "度量匠",
+  "post": "估值建模師",
+  "dept": "fin",
+  "lead": 0,
+  "sup": "fin-chief"
+ },
+ {
+  "id": "fin-research",
+  "name": "點星客",
+  "post": "股票研究員",
+  "dept": "fin",
+  "lead": 0,
+  "sup": "fin-chief"
  },
  {
   "id": "finance",
