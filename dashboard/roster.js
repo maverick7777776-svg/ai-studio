@@ -23,7 +23,11 @@ window.__ROSTER__ = [
    "xlsx",
    "pandas、scipy、statsmodels",
    "matplotlib、plotly",
-   "duckdb"
+   "duckdb",
+   "explore-data",
+   "sql-queries",
+   "validate-data",
+   "auto-skill-finder"
   ]
  },
  {
@@ -45,7 +49,9 @@ window.__ROSTER__ = [
    "system-design",
    "tech-debt",
    "artifact-diagramming",
-   "duckdb／sqlite3"
+   "duckdb／sqlite3",
+   "documentation",
+   "auto-skill-finder"
   ]
  },
  {
@@ -70,7 +76,12 @@ window.__ROSTER__ = [
    "ImageMagick、inkscape、potrace",
    "ffmpeg",
    "Noto CJK 字型",
-   "ui-ux-pro-max"
+   "ui-ux-pro-max",
+   "video-vfx",
+   "higgsfield-video-effects",
+   "hyperframes-talking-head-edit",
+   "split-paper-poster",
+   "auto-skill-finder"
   ]
  },
  {
@@ -94,7 +105,9 @@ window.__ROSTER__ = [
    "plugin-authoring",
    "promptfoo",
    "propose_skills",
-   "task-observer"
+   "task-observer",
+   "save-token-quota",
+   "auto-skill-finder"
   ]
  },
  {
@@ -116,7 +129,9 @@ window.__ROSTER__ = [
    "stakeholder-update",
    "brainstorm",
    "metrics-review",
-   "studio kpi／weekly／escalate 指令"
+   "studio kpi／weekly／escalate 指令",
+   "save-token-quota",
+   "auto-skill-finder"
   ]
  },
  {
@@ -139,7 +154,11 @@ window.__ROSTER__ = [
    "incident-response",
    "deploy-checklist",
    "psql、sqlite3、duckdb",
-   "semgrep、detect-secrets"
+   "semgrep、detect-secrets",
+   "receiving-code-review",
+   "verification-before-completion",
+   "testing-strategy",
+   "auto-skill-finder"
   ]
  },
  {
@@ -162,7 +181,9 @@ window.__ROSTER__ = [
    "FluidSynth＋GM 音色庫",
    "lilypond",
    "ffmpeg、sox",
-   "short-video-hyperframes"
+   "short-video-hyperframes",
+   "hyperframes-talking-head-edit",
+   "auto-skill-finder"
   ]
  },
  {
@@ -188,7 +209,9 @@ window.__ROSTER__ = [
    "brand-review",
    "opencc",
    "pandoc",
-   "stop-slop"
+   "stop-slop",
+   "create-content",
+   "auto-skill-finder"
   ]
  },
  {
@@ -210,7 +233,9 @@ window.__ROSTER__ = [
    "financial-analysis",
    "tw-stock-research",
    "audit-xls",
-   "WebSearch／WebFetch"
+   "WebSearch／WebFetch",
+   "verification-before-completion",
+   "auto-skill-finder"
   ]
  },
  {
@@ -235,7 +260,9 @@ window.__ROSTER__ = [
    "xlsx-author",
    "model-update",
    "openpyxl",
-   "LibreOffice"
+   "LibreOffice",
+   "trade-timemachine",
+   "auto-skill-finder"
   ]
  },
  {
@@ -261,7 +288,9 @@ window.__ROSTER__ = [
    "thesis-tracker",
    "catalyst-calendar",
    "stock-brief",
-   "WebSearch／WebFetch"
+   "WebSearch／WebFetch",
+   "trade-timemachine",
+   "auto-skill-finder"
   ]
  },
  {
@@ -284,7 +313,9 @@ window.__ROSTER__ = [
    "journal-entry",
    "reconciliation",
    "xlsx",
-   "pandas"
+   "pandas",
+   "close-management",
+   "auto-skill-finder"
   ]
  },
  {
@@ -308,7 +339,11 @@ window.__ROSTER__ = [
    "Playwright＋Chromium",
    "lighthouse",
    "axe-core",
-   "ui-ux-pro-max"
+   "ui-ux-pro-max",
+   "receiving-code-review",
+   "verification-before-completion",
+   "wanxiang-scene-pwa",
+   "auto-skill-finder"
   ]
  },
  {
@@ -331,7 +366,9 @@ window.__ROSTER__ = [
    "verification-before-completion",
    "semgrep",
    "detect-secrets",
-   "studio gate 指令"
+   "studio gate 指令",
+   "skill-1",
+   "auto-skill-finder"
   ]
  },
  {
@@ -355,7 +392,11 @@ window.__ROSTER__ = [
    "performance-report",
    "lighthouse",
    "stop-slop",
-   "ui-ux-pro-max"
+   "ui-ux-pro-max",
+   "statistical-analysis",
+   "keyword-cluster",
+   "split-paper-poster",
+   "auto-skill-finder"
   ]
  },
  {
@@ -377,7 +418,9 @@ window.__ROSTER__ = [
    "explore-data",
    "tech-debt",
    "ripgrep、jq",
-   "studio run inventory"
+   "studio run inventory",
+   "documentation",
+   "auto-skill-finder"
   ]
  },
  {
@@ -399,7 +442,10 @@ window.__ROSTER__ = [
    "pdf",
    "audit-support",
    "tesseract 繁中 OCR",
-   "pymupdf"
+   "pymupdf",
+   "docs",
+   "review-contract",
+   "auto-skill-finder"
   ]
  },
  {
@@ -421,7 +467,10 @@ window.__ROSTER__ = [
    "standup",
    "roadmap-update",
    "stakeholder-update",
-   "xlsx"
+   "xlsx",
+   "save-token-quota",
+   "task-management",
+   "auto-skill-finder"
   ]
  },
  {
@@ -444,7 +493,10 @@ window.__ROSTER__ = [
    "user-research",
    "product-brainstorming",
    "competitive-brief",
-   "metrics-review"
+   "metrics-review",
+   "wanxiang-learning-engine",
+   "product-tracking-design-tracking-plan",
+   "auto-skill-finder"
   ]
  },
  {
@@ -468,7 +520,9 @@ window.__ROSTER__ = [
    "xlsx",
    "competitive-brief",
    "Noto CJK 字型",
-   "stop-slop"
+   "stop-slop",
+   "docs",
+   "auto-skill-finder"
   ]
  },
  {
@@ -490,7 +544,9 @@ window.__ROSTER__ = [
    "tw-stock-research",
    "wanxiang-industry-data",
    "competitive-brief",
-   "WebSearch／WebFetch"
+   "WebSearch／WebFetch",
+   "synthesize-research",
+   "auto-skill-finder"
   ]
  },
  {
@@ -515,7 +571,9 @@ window.__ROSTER__ = [
    "semgrep",
    "detect-secrets",
    "opencc",
-   "stop-slop"
+   "stop-slop",
+   "verification-before-completion",
+   "auto-skill-finder"
   ]
  },
  {
@@ -538,7 +596,9 @@ window.__ROSTER__ = [
    "memory-management",
    "pandoc",
    "LibreOffice",
-   "tesseract 繁中 OCR"
+   "tesseract 繁中 OCR",
+   "docs",
+   "auto-skill-finder"
   ]
  },
  {
@@ -559,7 +619,9 @@ window.__ROSTER__ = [
    "knowledge-base",
    "ux-copy",
    "pandoc",
-   "stop-slop"
+   "stop-slop",
+   "docs",
+   "auto-skill-finder"
   ]
  },
  {
@@ -582,7 +644,11 @@ window.__ROSTER__ = [
    "accessibility-review",
    "Playwright＋Chromium",
    "axe-core",
-   "lighthouse"
+   "lighthouse",
+   "skill-1",
+   "verification-before-completion",
+   "debug",
+   "auto-skill-finder"
   ]
  },
  {
@@ -607,7 +673,10 @@ window.__ROSTER__ = [
    "design-handoff",
    "user-research",
    "inkscape",
-   "ui-ux-pro-max"
+   "ui-ux-pro-max",
+   "design-critique",
+   "research-synthesis",
+   "auto-skill-finder"
   ]
  },
  {
@@ -630,7 +699,9 @@ window.__ROSTER__ = [
    "reconciliation",
    "audit-support",
    "pymupdf",
-   "tesseract 繁中 OCR"
+   "tesseract 繁中 OCR",
+   "skill-1",
+   "auto-skill-finder"
   ]
  }
 ];

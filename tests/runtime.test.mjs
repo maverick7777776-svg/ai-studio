@@ -322,13 +322,16 @@ test('創意大賽：不能投自己、前三名拿積分與額外用量（真�
   resetLife();
   const roles = core.loadRoles();
   const R = (id) => roles.find((r) => r.id === id);
-  const a = path.relative(STUDIO, life.submitProposal(R('tester'), { title: '測試先跑快的', idea: '先跑單元再跑 e2e' }));
-  const b = path.relative(STUDIO, life.submitProposal(R('artist'), { title: '辦公室養貓', idea: '看板加一隻貓' }));
+  const a = path.relative(STUDIO, life.submitProposal(R('tester'), { title: '測試先跑快的', idea: '先跑單元再跑 e2e' })).split(path.sep).join('/');
+  const b = path.relative(STUDIO, life.submitProposal(R('artist'), { title: '辦公室養貓', idea: '看板加一隻貓' })).split(path.sep).join('/');
   const before = core.loadConfig().limits.dailyRunsPerRole.artist;
-  const res = life.runContest({ tester: [a, b], verifier: [b, a], reviewer: [b], artist: [b] }, roles);
+  // 評審交來的路徑可能是 Windows 的 \ 分隔，一樣要算票
+  const win = (f) => f.split('/').join('\\');
+  const res = life.runContest({ tester: [a, b], verifier: [win(b), win(a)], reviewer: [b], artist: [b] }, roles);
   assert.equal(res.held, true);
   assert.deepEqual(res.ballots.tester, [b], '評審投自己的票不算');
   assert.deepEqual(res.ballots.artist, [], '評審投自己的票不算');
+  assert.deepEqual(res.ballots.verifier, [b, a], 'Windows 路徑的票也要算');
   assert.equal(res.winners[0].author, 'artist');
   assert.equal(life.loadRewards().points.artist, 30);
   assert.equal(life.bonusRuns('artist'), 5);

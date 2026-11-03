@@ -248,7 +248,8 @@ export function runContest(votes, roles, config = loadConfig()) {
   const score = Object.fromEntries(entries.map((e) => [e.file, 0]));
   const ballots = {};
   for (const [judge, ranking] of Object.entries(votes)) {
-    const valid = (ranking || []).filter((f) => score[f] !== undefined && entries.find((e) => e.file === f).author !== judge).slice(0, 3);
+    // 提案路徑一律用 /；Windows 上 path.relative 產生的 \ 也要認得
+    const valid = (ranking || []).map((f) => String(f).replace(/\\/g, '/')).filter((f) => score[f] !== undefined && entries.find((e) => e.file === f).author !== judge).slice(0, 3);
     ballots[judge] = valid;
     valid.forEach((f, i) => { score[f] += 3 - i; });
   }
