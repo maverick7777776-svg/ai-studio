@@ -51,6 +51,7 @@
 - video-vfx（9:16 星空背景＋橘色漸層標題特效，10 種風格，ffmpeg＋Python 本機產出）
 - higgsfield-video-effects（口播影片特效：排行榜、前後對比、動態圖表、字幕；需 Higgsfield 連接器）
 - hyperframes-talking-head-edit（直式口播剪輯：聽寫、剪點、字幕、配樂、響度）
+- split-paper-poster（上下分割紙紋海報：上半原圖、下半紙紋＋主體跳出模糊橫框＋英文詩句；本機 tools/poster/split_paper_poster.py 組圖，Codex 額度恢復前不用 Codex）
 - auto-skill-finder（缺技能時先找現成的：已安裝→未啟用→skills.sh；安裝新技能要 Quan 同意）
 
 **連接器：** Figma

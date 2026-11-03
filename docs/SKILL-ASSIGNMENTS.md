@@ -47,3 +47,11 @@
 | 契紋師：法遵 | 搜尋結果安裝數都在 400 以下、來源不明 | — | 不推薦 |
 
 安裝指令（已執行）：`npx -y skills@1.7.6 add anthropics/knowledge-work-plugins --skill review-contract -a claude-code -g`
+
+## 2026-11-03 新增：上下分割紙紋海報
+
+Quan 看到網路上一組海報版型覺得不錯，交代參考（原圖是他人作品，只借鏡版型）。
+
+| 技能 | 做什麼 | 分給誰 |
+|---|---|---|
+| split-paper-poster（`skills/design/split-paper-poster/`） | 3:4 直式，上半原圖、下半米白紙紋，主體去背跳出模糊橫框、底部淡入紙面，角落英文詩句；附生圖提示詞範本與本機組圖程式 `tools/poster/split_paper_poster.py` | 紙紋師（出圖）、放燈人（社群貼文）；Codex 額度 11/4 17:48 恢復前用本機組圖、Figma 或 inkscape |
