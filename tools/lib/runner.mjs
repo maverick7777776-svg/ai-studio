@@ -1,11 +1,11 @@
 // 流程執行器：派工、名額上限、每日用量、守門。
 import fs from 'node:fs';
 import path from 'node:path';
-import { p, readJSON, writeJSON, writeText, loadConfig, loadRoles, loadProject, loadWorkflow, resolveProjectPath, today, arbiterFor } from './core.mjs';
+import { p, readJSON, writeJSON, writeText, loadConfig, loadRoles, loadProject, loadWorkflow, resolveProjectPath, today, arbiterFor, RIGORS } from './core.mjs';
 import { spawnSync } from 'node:child_process';
 import { mood, favoredMoods, pick, logEntry, logDecision, suspension, recordError, bonusRuns, submitProposal, modelFor } from './life.mjs';
 import { collect, verify, runTests, summarize, renderMarkdown } from './inventory.mjs';
-import { KITS, checkKit } from './kit.mjs';
+import { KITS, checkKit, shoot, logWork } from './kit.mjs';
 
 const LEDGER = () => p('memory', 'ledger');
 const LOCKS = () => p('memory', 'ledger', 'locks');
@@ -170,6 +170,37 @@ const ACTIONS = {
     if (!r.ok) return { status: 'error', message: `外洩金鑰掃描：${r.summary}`, stance: 'veto', reasons: [r.body.split('\n').slice(2, 8).join('；') || r.summary] };
     return { status: 'done', message: `外洩金鑰掃描：${r.summary}`, stance: 'agree', reasons: [] };
   },
+  // 改到畫面的項目，要真的打開看過、留下截圖才算完成（借鏡 CCGS：測試通過不代表畫面對）。
+  'tester.evidence': (ctx, step, role) => {
+    const { project, config } = ctx;
+    const screens = project.screens || [];
+    if (!hasScreen(project)) return { status: 'done', message: '這個項目沒有畫面，不需要截圖', stance: 'agree', reasons: [] };
+    const dir = p('projects', project.id, 'evidence');
+    const shots = [], problems = [];
+    if (screens.length && !checkKit('shot').length) {
+      for (const sc of screens) {
+        const target = /^[a-z]+:\/\//i.test(sc.target) ? sc.target : path.resolve(ctx.repo || p(''), sc.target);
+        const name = String(sc.name || path.basename(String(sc.target))).replace(/[^\w一-鿿.-]+/g, '_');
+        const r = shoot(target, path.join(dir, `${today(config.timezone)}-${name}.png`), sc);
+        if (!r.file) { problems.push(`${sc.name || sc.target}：${r.summary}`); continue; }
+        shots.push(path.relative(p(''), r.file).split(path.sep).join('/'));
+        problems.push(...(r.problems || []).map((x) => `${sc.name || sc.target}：${x}`));
+        logWork(role, `截圖驗收：${project.name}／${sc.name || sc.target}`, r.file, r.summary);
+      }
+    }
+    const maxAge = (config.evidence?.maxAgeHours ?? 24) * 3600e3;
+    const fresh = fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => /\.(png|jpe?g|webp)$/i.test(f) && Date.now() - fs.statSync(path.join(dir, f)).mtimeMs <= maxAge) : [];
+    const all = [...new Set([...shots, ...fresh.map((f) => `projects/${project.id}/evidence/${f}`)])];
+    if (!all.length) {
+      const why = screens.length && checkKit('shot').length ? `這台機器缺 ${checkKit('shot').join('、')}，沒辦法自動截圖` : '沒有找到最近的截圖';
+      return { status: 'waiting', stop: true, message: `畫面改動要截圖才算完成：${why}`, stance: 'dissent',
+        reasons: [`把畫面打開看過，截圖放進 projects/${project.id}/evidence/（或用 studio kit shot <網址或 html> --role <自己的 id>），再重跑`] };
+    }
+    ctx.evidence = all;
+    return problems.length
+      ? { status: 'done', message: `有截圖 ${all.length} 張，但畫面有 ${problems.length} 個問題`, stance: 'dissent', reasons: problems, evidence: all }
+      : { status: 'done', message: `有截圖 ${all.length} 張：${all.slice(0, 3).join('、')}`, stance: 'agree', reasons: all, evidence: all };
+  },
   'secretary.record': (ctx) => {
     const dir = p('projects', ctx.project.id);
     const inv = { generatedAt: new Date().toISOString(), projectId: ctx.project.id, ...ctx.inv, opinions: ctx.opinions };
@@ -186,7 +217,10 @@ const ACTIONS = {
   },
   'task.record': (ctx) => {
     const lines = [`# ${ctx.project.name}・工作紀錄`, '', `> 由秘書自動整理。項目類型：${ctx.config.itemKinds?.[ctx.project.kind] || ctx.project.kind}`, '',
-      ctx.project.brief ? `## 需求\n\n${ctx.project.brief}\n` : '', '## 各角色意見', '',
+      ctx.project.brief ? `## 需求\n\n${ctx.project.brief}\n` : '',
+      ctx.dispatch ? `## 這次派工\n\n${ctx.dispatch.text}\n` : '',
+      ctx.evidence?.length ? `## 畫面截圖\n\n${ctx.evidence.map((f) => `- ${f}`).join('\n')}\n` : '',
+      '## 各角色意見', '',
       ...ctx.opinions.map((o) => `- ${o.name}：${({ agree: '同意', dissent: '異議', veto: '否決' })[o.stance] || o.stance}${o.reasons?.length ? `（${o.reasons.join('；')}）` : ''}`), '',
       '## 成果', '', ...ctx.outputs.map((o) => `### ${o.name}\n\n${o.output}\n`)];
     writeText(path.join(p('projects', ctx.project.id), 'WORKLOG.md'), lines.join('\n'));
@@ -245,6 +279,7 @@ export function buildBrief(role, project, step, ctx) {
     ...(project.redLines || []).map((r) => `- 紅線：${r}`), '',
     `## 這次的任務：${step.label || step.action}`,
     project.brief ? `需求：${project.brief}` : '',
+    onRigor(step.selfCheck, ctx.rigor) && step.selfCheck ? `\n## 這次是 ${ctx.rigor} 輕檔：沒有主管拆解、也沒有審查員，做完請自己檢查一遍，在 reasons 列出你檢查了哪些地方。` : '',
     ctx.feedback ? `\n## ${ctx.feedback.from}退回第 ${ctx.feedback.round} 次，要你修改：\n${ctx.feedback.summary || ''}\n${(ctx.feedback.reasons || []).map((r) => '- ' + r).join('\n')}` : '',
     ctx.lastResult ? `工具量測結果：${ctx.lastResult.message}` : '', '',
     '## 你看得到的資料（JSON）', '```json', JSON.stringify(visibleData(role, ctx), null, 1).slice(0, 60000), '```', '',
@@ -317,7 +352,7 @@ function executeStep(ctx, step, role) {
 function reviewLoop(ctx, step, role, res, roles) {
   const { config, project } = ctx;
   const boss = roles.find((r) => r.id === role.reportsTo);
-  if (!ctx.opts.agents || !step.review || !boss || boss.engine === 'human' || res.status !== 'done') return { res, revisions: 0, verdict: null };
+  if (!ctx.opts.agents || !onRigor(step.review, ctx.rigor) || !boss || boss.engine === 'human' || res.status !== 'done') return { res, revisions: 0, verdict: null };
   let revisions = 0;
   for (;;) {
     const brief = [
@@ -335,6 +370,37 @@ function reviewLoop(ctx, step, role, res, roles) {
     res = executeStep(ctx, step, role);
     ctx.feedback = null;
   }
+}
+
+// ---------- 流程檔位（rigor）：依案子大小決定派幾個人 ----------
+
+/** 項目有沒有畫面（visual:true 或有 screens 清單）。 */
+export const hasScreen = (project) => !!(project.visual || project.screens?.length);
+
+/** 步驟欄位可以是 true／false 或檔位清單（例如 ["standard","full"]）。 */
+export function onRigor(v, rigor) {
+  if (Array.isArray(v)) return v.includes(rigor);
+  return !!v;
+}
+
+/** 這次用哪個檔位：指令 --rigor ＞ 項目設定 ＞ studio.config.json rigor.default ＞ minimal。流程沒有分檔就不管。 */
+export function pickRigor(wf, project, opts = {}, config = loadConfig()) {
+  if (!wf.rigor) return null;
+  const r = opts.rigor || project.rigor || config.rigor?.default || 'minimal';
+  if (!RIGORS.includes(r)) throw new Error(`沒有這個流程檔位：${r}（可用 ${RIGORS.join('／')}）`);
+  return r;
+}
+
+/** 開工前先講清楚這次派誰、不派誰（借鏡 CCGS team.size：免得以為整個團隊都在做）。 */
+export function dispatchPlan(wf, project, rigor, roles = loadRoles()) {
+  const name = (id) => roles.find((r) => r.id === id)?.name || id;
+  const steps = wf.steps.map((s) => ({ ...s, role: s.role === '$assignee' ? (project.assignee || 'builder') : s.role }));
+  const on = (s) => (!s.rigor || onRigor(s.rigor, rigor)) && !(s.onlyIfVisual && !hasScreen(project));
+  const used = steps.filter(on);
+  const reviewers = used.filter((s) => onRigor(s.review, rigor)).map((s) => roles.find((r) => r.id === s.role)?.reportsTo).filter(Boolean);
+  const sent = [...new Set([...used.map((s) => s.role), ...reviewers])];
+  const skipped = [...new Set(steps.filter((s) => !on(s)).map((s) => s.role))].filter((id) => !sent.includes(id));
+  return { rigor, sent, skipped, text: `${rigor ? `${rigor} 檔，` : ''}派：${sent.map(name).join('、')}${skipped.length ? `；不派：${skipped.map(name).join('、')}` : ''}` };
 }
 
 /** 執行一個流程。每一步都要拿名額、檢查當日用量，結果寫進 memory/ledger/runs.json，並寫進角色日記。 */
@@ -364,12 +430,17 @@ export function runWorkflow(workflowId, projectId, opts = {}) {
   }
   const roles = loadRoles();
   const byId = Object.fromEntries(roles.map((r) => [r.id, r]));
-  const ctx = { config, project, repo, opts, inv: null, opinions: [], outputs: [],
+  let rigor;
+  try { rigor = pickRigor(wf, project, opts, config); } catch (err) { return finish('error', err.message); }
+  if (rigor) { run.rigor = rigor; run.dispatch = dispatchPlan(wf, project, rigor, roles); }
+  const ctx = { config, project, repo, opts, rigor, dispatch: run.dispatch, runStartedAt: run.startedAt, inv: null, opinions: [], outputs: [],
     previous: readJSON(p('projects', project.id, 'inventory.json'), null) };
   saveRun(run);
   const fill = (text, extra = {}) => String(text).replaceAll('{boss}', extra.boss || '上級').replaceAll('{n}', extra.n ?? 1);
 
   for (const step0 of wf.steps) {
+    if (rigor && step0.rigor && !onRigor(step0.rigor, rigor)) continue;
+    if (step0.onlyIfVisual && !hasScreen(project)) continue;
     const step = { ...step0, role: step0.role === '$assignee' ? (project.assignee || 'builder') : step0.role };
     const role = byId[step.role];
     const bossName = byId[role?.reportsTo]?.name || '老闆';

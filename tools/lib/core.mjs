@@ -96,6 +96,7 @@ export function validateConfig(c) {
   need(e, 'studio.config.json', c && typeof c === 'object', '不是物件');
   need(e, 'studio.config.json', JSON.stringify(Object.keys(c.statuses || {}).sort()) === JSON.stringify([...STATUSES].sort()),
     '狀態必須剛好是 working／waiting／done／error');
+  if (c.rigor?.default) need(e, 'studio.config.json', RIGORS.includes(c.rigor.default), `rigor.default 必須是 ${RIGORS.join('／')}`);
   const L = c.limits || {};
   for (const k of ['maxConcurrentRoles', 'maxConcurrentPerProject', 'dailyRuns', 'dailyTokenBudget']) {
     need(e, 'studio.config.json limits', Number.isInteger(L[k]) && L[k] > 0, `${k} 必須是正整數`);
@@ -191,6 +192,9 @@ export function validateRoleTree(roles) {
   return e;
 }
 
+/** 流程檔位：minimal（預設，只派負責人）／standard／full。 */
+export const RIGORS = ['minimal', 'standard', 'full'];
+
 export function validateProject(pr, entry) {
   const e = [];
   const w = entry?.config || `projects/${pr.id}/project.json`;
@@ -209,6 +213,8 @@ export function validateProject(pr, entry) {
     for (const r of s.rules || []) need(e, w, BUCKETS.includes(r.bucket), `規則 bucket 必須是 ${BUCKETS.join('／')}`);
   });
   for (const t of pr.tests || []) need(e, w, t.name && t.command, 'tests 每項要有 name 與 command');
+  if (pr.rigor != null) need(e, w, RIGORS.includes(pr.rigor), `rigor 必須是 ${RIGORS.join('／')}`);
+  for (const sc of pr.screens || []) need(e, w, typeof sc.target === 'string' && sc.target, 'screens 每項要有 target（網址或 html 路徑）');
   return e;
 }
 
@@ -220,7 +226,9 @@ export function validateWorkflow(wf, roles) {
   for (const s of wf.steps || []) {
     need(e, w, s.role === '$assignee' || roles.some((r) => r.id === s.role), `步驟 ${s.id} 的角色不存在：${s.role}`);
     need(e, w, typeof s.action === 'string', `步驟 ${s.id} 缺 action`);
+    for (const k of ['rigor', 'review', 'selfCheck']) if (Array.isArray(s[k])) need(e, w, s[k].every((x) => RIGORS.includes(x)) && !!wf.rigor, `步驟 ${s.id} 的 ${k} 只能寫 ${RIGORS.join('／')}，而且流程要有 rigor 說明`);
   }
+  if (wf.rigor) need(e, w, RIGORS.every((r) => typeof wf.rigor[r] === 'string'), `rigor 要說明 ${RIGORS.join('／')} 三檔`);
   return e;
 }
 
@@ -257,6 +265,17 @@ export function validateQuirks(roles, lib = readJSON(p('roles', 'library', 'trop
   return e;
 }
 
+/** 文件寫的角色人數要和 roles/ 實際人數一樣（借鏡 CCGS README 自相矛盾的教訓：人數改了文件沒跟著改）。 */
+export function validateDocCounts(roles, files = ['AGENTS.md', 'README.md', 'roles/README.md']) {
+  const e = [];
+  for (const f of files) {
+    if (!fs.existsSync(p(f))) continue;
+    for (const m of fs.readFileSync(p(f), 'utf8').matchAll(/(\d+) ?位(?:本命職業)?角色/g))
+      if (Number(m[1]) !== roles.length) e.push(`${f}：寫「${m[0]}」，但 roles/ 實際有 ${roles.length} 位，請同步文件`);
+  }
+  return e;
+}
+
 export function validateAll() {
   const errors = [];
   const config = loadConfig();
@@ -267,6 +286,7 @@ export function validateAll() {
   errors.push(...validateRoleTree(roles));
   errors.push(...validateDepartments(roles, config));
   errors.push(...validateQuirks(roles));
+  errors.push(...validateDocCounts(roles));
   const reg = loadRegistry();
   const ids = new Set();
   for (const entry of reg.projects) {

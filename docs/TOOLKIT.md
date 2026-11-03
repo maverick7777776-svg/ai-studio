@@ -14,7 +14,7 @@ node tools/studio.mjs kit secrets . --role reviewer  # 驗木師掃整個工作�
 - 加 `--out 報告.md`：只存報告，不登記作品集。
 - 工具沒裝時會直接說缺什麼，不會假裝跑過。補裝：`bash tools/setup/install-free-tools.sh`。
 
-## 十項工具
+## 十一項工具
 
 | 指令 | 做什麼 | 底層工具 | 誰用 |
 |---|---|---|---|
@@ -28,10 +28,12 @@ node tools/studio.mjs kit secrets . --role reviewer  # 驗木師掃整個工作�
 | `kit sql <檔案> "SELECT … FROM data"` | 用 SQL 查 CSV／Parquet／JSON | duckdb | 數浪人、秤銀師、點星客 |
 | `kit vectorize <png/jpg> [--threshold 50]` | 點陣圖轉向量 SVG（單色線稿） | ImageMagick＋potrace | 紙紋師、描舷師 |
 | `kit score <midi> [--pdf 輸出.pdf]` | MIDI 排成樂譜 PDF，留 .ly 與 .musicxml 可手改 | music21＋LilyPond | 潮音師 |
+| `kit shot <網址或 html> [--width 1280] [--height 800]` | 畫面截圖，抓頁面錯誤與畫到視窗外的元素；截圖存進作品集 `evidence/` | Playwright＋Chromium | 試水匠、帆面匠、描舷師 |
 
 ## 接進了哪些流程
 
 - **發布前閘門**（`workflows/release.json`）：測試之後多一步「驗木師掃外洩金鑰」，真的找到就否決、停在錯誤；機器沒裝工具會照實寫「沒掃」並記異議。
+- **截圖驗收**（`workflows/task.json`、`release.json`）：項目有畫面（`visual` 或 `screens`）時，試水匠用 `kit shot` 截圖；沒有截圖就停在等待，畫到視窗外會記異議。
 - **角色工具箱**：上面 18 位角色的 `roles/<id>.json` 的 `toolkit.ready` 與提示詞「現在就能用的工具」都已寫入對應指令。
 
 ## 第一次體檢工作室（2026-11-03）
