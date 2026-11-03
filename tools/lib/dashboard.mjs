@@ -1,4 +1,5 @@
 // 看板：把工作室狀態內嵌進單檔網頁 dashboard/index.html（直接用瀏覽器開也能看）。
+import { writeTalk } from './talk.mjs';
 import fs from 'node:fs';
 import { p, readJSON, writeText, loadConfig, loadRoles, loadRegistry } from './core.mjs';
 import { roleStatuses, loadRuns, usageToday, activeLocks } from './runner.mjs';
@@ -78,6 +79,7 @@ export function buildDashboard() {
   const out = p('dashboard', 'index.html');
   writeText(out, tpl.replace('/*__STUDIO_DATA__*/null', () => data));
   buildRoster();
+  writeTalk();
   return out;
 }
 
