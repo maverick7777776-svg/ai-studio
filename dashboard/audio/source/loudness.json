@@ -1,0 +1,90 @@
+{
+ "afternoon-all-are-you-still-in-bed.mp3": {
+  "lufs": -15.6,
+  "sec": 131
+ },
+ "afternoon-all-chillhop-jazz-coffee-shop.mp3": {
+  "lufs": -9.7,
+  "sec": 173
+ },
+ "afternoon-all-lo-fi-chillhop.mp3": {
+  "lufs": -9.2,
+  "sec": 144
+ },
+ "afternoon-spring-rue-de-printemps.mp3": {
+  "lufs": -11.4,
+  "sec": 271
+ },
+ "afternoon-summer-bossa-nova-summer.mp3": {
+  "lufs": -15.9,
+  "sec": 239
+ },
+ "afternoon-winter-snowmallow.mp3": {
+  "lufs": -17.3,
+  "sec": 143
+ },
+ "evening-all-golden-whisper.mp3": {
+  "lufs": -12.2,
+  "sec": 225
+ },
+ "evening-all-piano-music.mp3": {
+  "lufs": -14.8,
+  "sec": 131
+ },
+ "evening-all-sundowners.mp3": {
+  "lufs": -17.7,
+  "sec": 142
+ },
+ "evening-autumn-autumn-autumn.mp3": {
+  "lufs": -10.5,
+  "sec": 230
+ },
+ "evening-autumn-autumn-piano-music.mp3": {
+  "lufs": -10.0,
+  "sec": 129
+ },
+ "evening-summer-warm-summer-evening.mp3": {
+  "lufs": -9.8,
+  "sec": 207
+ },
+ "morning-all-calm-morning.mp3": {
+  "lufs": -15.1,
+  "sec": 130
+ },
+ "morning-all-jazz-cafe-morning.mp3": {
+  "lufs": -10.0,
+  "sec": 134
+ },
+ "morning-all-morning-garden.mp3": {
+  "lufs": -14.2,
+  "sec": 233
+ },
+ "morning-spring-spring.mp3": {
+  "lufs": -20.0,
+  "sec": 140
+ },
+ "morning-winter-winter-morning.mp3": {
+  "lufs": -23.0,
+  "sec": 169
+ },
+ "night-all-chopin-nocturne-op9-no2.mp3": {
+  "lufs": -19.4,
+  "sec": 225
+ },
+ "night-all-clair-de-lune-music-box.mp3": {
+  "lufs": -23.2,
+  "sec": 286
+ },
+ "night-all-piano-nocturne-lofi.mp3": {
+  "lufs": -20.6,
+  "sec": 186
+ },
+ "night-summer-summer-night.mp3": {
+  "lufs": -22.2,
+  "sec": 240
+ },
+ "night-winter-holy-night.mp3": {
+  "lufs": -17.4,
+  "sec": 189
+ }
+}
