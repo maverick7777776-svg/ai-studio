@@ -1693,6 +1693,46 @@ const CHATS_SEASON = {
   秋: [['中秋要烤肉嗎？', '我負責吃，你負責烤'], ['天氣終於涼了', '可以喝熱拿鐵了']],
   冬: [['東北季風好冷', '記得帶傘，又在下雨了'], ['尾牙會抽到大獎嗎', '我只求不要上台表演']],
 };
+/* 有內容的對話：tools/lib/talk.mjs 從每個人的真實工作、作品、日記、提案、性格產生（talk.js）。
+   求助、分享作品、主管問進度、等 Quan、討論提案；同一段輪完才重複，閒聊只是偶爾的調劑。 */
+const TALK = window.__TALK__ && Array.isArray(window.__TALK__.talks) ? window.__TALK__ : { talks: [], meetings: {} };
+const usedTalk = new Set();
+function takeTalk(ok) {
+  let c = TALK.talks.filter((t, i) => !usedTalk.has(i) && ok(t));
+  if (!c.length) { TALK.talks.forEach((t, i) => { if (ok(t)) usedTalk.delete(i); }); c = TALK.talks.filter(ok); }
+  const t = c.length ? pick(c) : null; if (t) usedTalk.add(TALK.talks.indexOf(t)); return t;
+}
+const TALK_NOTE = { help: ['去找{b}幫忙', '{a}來找我幫忙'], share: ['跟{b}分享作品', '聽{a}分享作品'], progress: ['問{b}進度', '跟{a}報告進度'], waiting: ['跟{b}聊在等的事', '跟{a}聊在等的事'], idea: ['跟{b}討論提案', '幫{a}看提案'] };
+function playTalk(ev, a, b, t, gap = 3.4) {
+  const who = [a, b];
+  t.lines.forEach(([w, text, bubble], i) => after(i * gap, () => { if (!ev.done) speak(who[w], text, bubble || ''); }));
+  logDiary(a, `跟${b.role.name}談「${t.topic}」`); logDiary(b, `跟${a.role.name}談「${t.topic}」`);
+  after(t.lines.length * gap + 1.5, () => endEvent(ev));
+}
+// 有人來求助：對方留在座位，求助的人走過去
+function evTalkDesk(t, a, b) {
+  const ev = joinEvent([a, b], 'talk');
+  b.plan = []; b.moving = false;
+  const sp = b.body.position, front = P(sp.x + Math.sin(b.heading) * 1.25, sp.z + Math.cos(b.heading) * 1.25);
+  const [na, nb] = (TALK_NOTE[t.kind] || TALK_NOTE.help).map(x => x.replace('{a}', a.role.name).replace('{b}', b.role.name));
+  setState(a, 'x-think', { dest: { fi: b.fi, pt: front, heading: b.heading + Math.PI }, say: '', note: na });
+  a.onArrive = () => { if (ev.done) return; setState(b, 'x-idea', { dest: { stay: true }, say: '', note: nb }); playTalk(ev, a, b, t); };
+  return true;
+}
+function evTalk() {
+  if (!TALK.talks.length) return false;
+  const t = takeTalk(x => { const a = byId(x.a), b = byId(x.b); return a && b && isFree(a) && isFree(b); });
+  if (!t) return false;
+  const a = byId(t.a), b = byId(t.b);
+  if (t.kind === 'help' || t.kind === 'progress') return evTalkDesk(t, a, b);
+  const f = findRoom('pantry'), r = f.room, tx = r.cx + 0.5 + rand(-0.4, 0.4), tz = r.cz + 0.2 * r.sgn + rand(-0.6, 0.6);
+  const ev = joinEvent([a, b], 'talk');
+  const [na, nb] = (TALK_NOTE[t.kind] || TALK_NOTE.share).map(x => x.replace('{a}', a.role.name).replace('{b}', b.role.name));
+  setState(a, 'x-think', { dest: { fi: f.fi, pt: P(tx - 0.75, tz), heading: Math.PI / 2 }, say: '', note: na });
+  setState(b, 'x-idea', { dest: { fi: f.fi, pt: P(tx + 0.75, tz), heading: -Math.PI / 2 }, say: '', note: nb });
+  whenAll(ev, () => playTalk(ev, a, b, t));
+  return true;
+}
 const later = [];
 function after(sec, fn) { later.push({ at: now() + sec, fn }); }
 function runLater(tn) { for (let i = later.length - 1; i >= 0; i--) if (tn >= later[i].at) { const e = later.splice(i, 1)[0]; e.fn(); } }
@@ -1719,6 +1759,7 @@ function endEvent(ev) {
 function whenAll(ev, fn) { let n = 0; ev.list.forEach(d => (d.onArrive = () => { if (++n === ev.list.length && !ev.done) fn(); })); }
 
 function evChat() {
+  if (Math.random() < 0.8 && evTalk()) return true;   // 多半聊真的工作，偶爾才閒聊
   const free = dolls.filter(isFree); if (free.length < 2) return false;
   const a = pick(free), others = free.filter(x => x !== a), b = others.find(x => x.role.dept === a.role.dept && Math.random() < 0.6) || pick(others);
   const f = findRoom('pantry'), r = f.room, tx = r.cx + 0.5 + rand(-0.4, 0.4), tz = r.cz + 0.2 * r.sgn + rand(-0.6, 0.6);
@@ -1772,7 +1813,10 @@ function evMeeting() {
   setState(host, 'x-meeting', { dest: { fi: f.fi, pt: P(r.cx - L / 2 - 0.9, r.cz), heading: Math.PI / 2 }, say: '', note: `在${r.name}主持會議` });
   rest.forEach((d, i) => { const s = seats[i]; setState(d, 'x-meeting-listen', { dest: { fi: f.fi, pt: P(s[0], s[1]), heading: s[2] }, say: '', note: `到${r.name}開${host.role.name}的會` }); });
   whenAll(ev, () => {
-    const talk = [[host, '今天的議題有三個，先從進度開始'], [pick(rest), '我這邊卡在一個地方……'], [host, '好，會後我們再對一下'], [pick(rest), '（偷偷打了個呵欠）'], [host, '那就這樣，散會！']];
+    const mt = TALK.meetings[host.role.id], mine = mt ? mt.items.filter(([id]) => rest.some(d => d.role.id === id)) : [];
+    const talk = mine.length
+      ? [[host, mt.open], ...mine.slice(0, 3).map(([id, t]) => [rest.find(d => d.role.id === id), t]), [host, mt.close]]
+      : [[host, '今天的議題有三個，先從進度開始'], [pick(rest), '我這邊卡在一個地方……'], [host, '好，會後我們再對一下'], [pick(rest), '（偷偷打了個呵欠）'], [host, '那就這樣，散會！']];
     talk.forEach(([d, t], i) => after(i * 3.6, () => { if (!ev.done) speak(d, t); }));
     after(talk.length * 3.6 + 1, () => endEvent(ev));
   });
@@ -1802,6 +1846,7 @@ function eventTick(tn) {
   const per = ENV.period, w = [];
   const add = (fn, n) => { for (let i = 0; i < n; i++) w.push(fn); };
   add(evChat, per === '中午' || per === '下午' ? 4 : 2);
+  add(evTalk, per === '凌晨' ? 1 : 5);   // 有內容的對話：求助、分享、問進度
   add(evHandover, per === '凌晨' ? 0 : 3);
   add(evMeeting, per === '上午' || per === '下午' ? 2 : 0);
   add(evPatrol, per === '凌晨' || per === '晚上' ? 0 : 1);
