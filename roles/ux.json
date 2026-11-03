@@ -83,7 +83,8 @@
       "accessibility-review",
       "design-handoff",
       "user-research",
-      "inkscape（向量稿）"
+      "inkscape（向量稿）",
+      "ui-ux-pro-max（設計系統、配色、字型、UX 準則，vendor/ui-ux-pro-max）"
     ],
     "connectors": [
       "Figma"
