@@ -42,8 +42,8 @@
 
 | 缺口 | 推薦 | 安裝數／來源 | 判斷 |
 |---|---|---|---|
-| 契紋師：合約審閱 | `anthropics/knowledge-work-plugins@review-contract` | 3.8K／Anthropic 官方 | 推薦；已寫進契紋師 `toolkit.recommended` |
+| 契紋師：合約審閱 | `anthropics/knowledge-work-plugins@review-contract` | 3.8K／Anthropic 官方 | **2026-11-03 Quan 同意，已安裝**到 `~/.claude/skills/review-contract`，寫進契紋師 `toolkit.ready`（裝前看過 SKILL.md：純說明文字，沒有腳本） |
 | 渡口守：客服 | `googleworkspace/cli@persona-customer-support` | 30.4K／Google Workspace | 偏 Google Workspace 操作，跟目前客服職能不太合，暫不推薦 |
 | 契紋師：法遵 | 搜尋結果安裝數都在 400 以下、來源不明 | — | 不推薦 |
 
-安裝指令（同意後才跑）：`npx -y skills@1.7.6 add anthropics/knowledge-work-plugins --skill review-contract -a claude-code -g`
+安裝指令（已執行）：`npx -y skills@1.7.6 add anthropics/knowledge-work-plugins --skill review-contract -a claude-code -g`
