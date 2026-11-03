@@ -186,20 +186,23 @@ export function slug(s) {
   return String(s).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '').slice(0, 40) || 'idea';
 }
 
-export function submitProposal(role, { title, problem, idea, benefit, cost, firstStep }, config = loadConfig()) {
+export function submitProposal(role, { title, kind, problem, idea, benefit, cost, firstStep, file: work }, config = loadConfig()) {
   if (!title || !idea) throw new Error('提案至少要有 title 與 idea');
+  // 提案不能是虛無的：要嘛有具體的第一步，要嘛附上已經做出來的作品
+  if (!String(firstStep || '').trim() && !String(work || '').trim()) throw new Error('提案要寫具體的第一步（firstStep），或附上作品檔案（file）');
   const t = today(config.timezone);
   const file = path.join(PROPOSALS(), `${t}-${role.id}-${slug(title)}.md`);
-  const meta = { title, author: role.id, authorName: role.name, date: t, status: 'open' };
+  const meta = { title, kind: kind || '其他', author: role.id, authorName: role.name, date: t, status: 'open', ...(work ? { work } : {}) };
   const body = [
     '<!-- proposal ' + JSON.stringify(meta) + ' -->',
     `# ${title}`, '',
-    `提案人：${role.name}　日期：${t}`, '',
+    `提案人：${role.name}　日期：${t}　類別：${kind || '其他'}`, '',
     '## 我看到的問題', problem || '—', '',
     '## 我的想法', idea, '',
     '## 好處', benefit || '—', '',
     '## 代價與風險', cost || '—', '',
     '## 第一步', firstStep || '—', '',
+    ...(work ? ['## 作品', work, ''] : []),
   ].join('\n');
   fs.mkdirSync(PROPOSALS(), { recursive: true });
   fs.writeFileSync(file, body);
@@ -278,7 +281,7 @@ export function runContest(votes, roles, config = loadConfig()) {
     options: ranked.map((r) => `${r.title}（${r.score} 分）`),
     decision: winners.length ? winners.map((w) => `第 ${w.rank} 名 ${byId[w.author]?.name || w.author}「${w.title}」`).join('；') : '本屆從缺',
     reasons: ['第一志願 3 分、第二 2 分、第三 1 分；評審不能投自己'],
-    expected: '得獎提案由主管排進下週工作', confidence: '中',
+    expected: '前三名由公司評估實現，主管排進下週工作', confidence: '中',
   }, config, { company: true });
   return { held: true, ...contest };
 }

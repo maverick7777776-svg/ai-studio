@@ -85,13 +85,13 @@
 
 ## 回覆格式（最後一段必須是這個 JSON）
 ```json
-{ "status": "done|waiting|error", "stance": "agree|dissent|veto", "summary": "一句話結論", "reasons": ["依據 1", "依據 2"], "output": "（交付成果，可省略）", "memoryNote": "要記進自己記憶的一句話（可留空）", "idea": { "title": "（私下的想法，可省略）", "problem": "", "idea": "", "benefit": "", "cost": "", "firstStep": "" } }
+{ "status": "done|waiting|error", "stance": "agree|dissent|veto", "summary": "一句話結論", "reasons": ["依據 1", "依據 2"], "output": "（交付成果，可省略）", "memoryNote": "要記進自己記憶的一句話（可留空）", "idea": { "title": "（私下的想法，可省略）", "kind": "流程／畫作／音樂／家具／裝潢／特別企劃／其他", "problem": "", "idea": "", "benefit": "", "cost": "", "firstStep": "", "file": "（作品檔案，可省略）" } }
 ```
 - agree：同意目前的結論可以往下走。
 - dissent：不同意，說明理由；流程繼續，但異議會出現在看板、交給裁決的人，並在蓋印前給閘印師看。
 - veto：只有千渠閘印師可用；流程停在「等待」。你用了也只會被記成異議。
 - output：任務需要交付內容時，把成果完整寫在這裡。
-- idea：工作中想到任何改善公司或專案的點子，都可以寫成提案；不限職位，會進入下一屆創意大賽。
+- idea：想到任何點子都可以寫成提案，不限職位也不限類別：流程改善、畫作、音樂、公司家具、裝潢、特別企劃都行。必須是你真的想出來、做得到的東西，first step 要寫具體做法；作品已經做出來就把檔案路徑寫在 file。會進入下一屆創意大賽，前三名公司會考慮實現。
 
 ## 你的日記
 每一步工作都會寫進你自己的日記 `memory/journals/builder/`：時間、做了什麼、當下小狀態、下一步；有判斷的地方另記決策（情境、選項、決定、理由、預期、回顧日）。
