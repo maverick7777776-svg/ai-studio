@@ -307,8 +307,17 @@ function starShape(s = 1, n = 5) {
   return sh;
 }
 
-/* ===================== 漫畫符號貼圖（canvas 畫） ===================== */
-function cvs(w, h, fn) { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.lineCap = 'round'; x.lineJoin = 'round'; fn(x, w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t; }
+/* ===================== 畫質：解析度、貼圖倍率、陰影（手機自動降一級，太卡會自己再降） ===================== */
+const GFX = (() => {
+  const q = (location.search.match(/[?&]q=(low|mid|high)/) || [])[1];
+  const phone = matchMedia('(pointer: coarse)').matches || Math.min(innerWidth, innerHeight) < 600;
+  const lvl = q || (phone ? 'mid' : 'high');
+  const dpr = devicePixelRatio || 1;
+  return { lvl, dpr: Math.min(dpr, { low: 1, mid: 2, high: 2.5 }[lvl]), minDpr: Math.min(dpr, lvl === 'high' ? 1.25 : 1),
+    tex: { low: 1, mid: 1.5, high: 2 }[lvl], shadow: { low: 1024, mid: 2048, high: 4096 }[lvl], aniso: { low: 4, mid: 8, high: 16 }[lvl] };
+})();
+/* ===================== 漫畫符號貼圖（canvas 畫，依 GFX.tex 放大畫，邏輯尺寸不變） ===================== */
+function cvs(w, h, fn) { const S = GFX.tex, c = document.createElement('canvas'); c.width = Math.round(w * S); c.height = Math.round(h * S); const x = c.getContext('2d'); x.scale(S, S); x.lineCap = 'round'; x.lineJoin = 'round'; fn(x, w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = GFX.aniso; return t; }
 const INK = '#1d1a24', INK_HEX = 0x1d1a24;
 function star5(x, cx, cy, r, fill) { x.beginPath(); for (let i = 0; i <= 10; i++) { const rr = i % 2 ? r * 0.45 : r, a = i / 10 * TAU - Math.PI / 2; x.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr); } x.closePath(); x.fillStyle = fill; x.fill(); }
 function heart(x, cx, cy, s, fill) { x.beginPath(); x.moveTo(cx, cy + s * 0.35); x.bezierCurveTo(cx - s * 0.6, cy - s * 0.05, cx - s * 0.35, cy - s * 0.55, cx, cy - s * 0.2); x.bezierCurveTo(cx + s * 0.35, cy - s * 0.55, cx + s * 0.6, cy - s * 0.05, cx, cy + s * 0.35); x.fillStyle = fill; x.fill(); }
@@ -448,7 +457,7 @@ const IRIS = [['#3a2a5c', '#8a6cc9'], ['#173f4a', '#3fc6b4'], ['#4a2a12', '#e0a2
 function heart(x, cx, cy, s) { x.beginPath(); x.moveTo(cx, cy + s * 0.9); x.bezierCurveTo(cx - s * 1.6, cy - s * 0.1, cx - s * 0.7, cy - s * 1.3, cx, cy - s * 0.45); x.bezierCurveTo(cx + s * 0.7, cy - s * 1.3, cx + s * 1.6, cy - s * 0.1, cx, cy + s * 0.9); x.closePath(); }
 const FW = 384, FH = 212;
 function drawFace(x, f, blink, tt, iris = IRIS[0]) {
-  x.clearRect(0, 0, FW, FH);
+  x.setTransform(GFX.tex, 0, 0, GFX.tex, 0, 0); x.clearRect(0, 0, FW, FH);
   const ex = [FW * 0.335, FW * 0.665], ey = FH * 0.5, rx = 30, ry = 40;
   // 腮紅
   if (f.bl || f.red) {
@@ -535,8 +544,8 @@ function drawFace(x, f, blink, tt, iris = IRIS[0]) {
 /* ===================== 場景 ===================== */
 const stage = document.getElementById('stage');
 const labelsEl = document.getElementById('labels');
-const renderer = new T.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+const renderer = new T.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(GFX.dpr);
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false;   // 陰影隔幾格才重算
 renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
 renderer.outputColorSpace = T.SRGBColorSpace;
@@ -546,7 +555,7 @@ const camera = new T.OrthographicCamera(-10, 10, 10, -10, 1, 400);
 
 const hemi = new T.HemisphereLight(0xbcd8ff, 0xf3e1c4, 1.05); scene.add(hemi);
 const key = new T.DirectionalLight(0xffd29a, 2.6); key.position.set(-35, 80, 30); key.castShadow = true; key.target.position.set(0, 16, 0); scene.add(key.target);
-key.shadow.mapSize.set(2048, 2048); Object.assign(key.shadow.camera, { left: -40, right: 40, top: 40, bottom: -40, near: 1, far: 220 });
+key.shadow.mapSize.set(GFX.shadow, GFX.shadow); Object.assign(key.shadow.camera, { left: -40, right: 40, top: 40, bottom: -40, near: 1, far: 220 });
 key.shadow.bias = -0.0004; key.shadow.normalBias = 0.02; key.shadow.radius = 4; scene.add(key);
 const fill = new T.DirectionalLight(0x9ec5ff, 0.7); fill.position.set(40, 20, 15); scene.add(fill);
 const rim = new T.DirectionalLight(0xd9c8ff, 0.9); rim.position.set(15, 30, -45); scene.add(rim);
@@ -572,13 +581,15 @@ const FLOORS = [
     { id: 'intel', name: '帳與情報部', dept: 'intel', row: 'front', x: [-16.5, -1], roles: [], deco: 'datawall' },
     { id: 'contest', name: '創意大賽舞台', row: 'front', x: [-1, EXL], deco: 'stage', col: 0xf1c9d8 },
   ] },
-  { n: 4, name: '頂樓', note: '老闆辦公室・點靈室・空中花園・金融辦公室', rooms: [
+  { n: 4, name: '花園層', note: '老闆辦公室・點靈室・空中花園・金融辦公室', rooms: [
     { id: 'boss', name: '老闆辦公室', dept: 'direct', row: 'back', x: [-16.5, -1], roles: [], deco: 'bossroom' },
     { id: 'spirit', name: '點靈室', dept: 'direct', row: 'back', x: [-1, EXL], roles: [], pin: ['awakener'], deco: 'spirit' },
     { id: 'garden', name: '空中花園', row: 'front', x: [-16.5, 1], deco: 'garden', col: 0xa9cf9f },
     { id: 'fin', name: '金融辦公室', dept: 'fin', row: 'front', x: [1, EXL], roles: [], deco: 'datawall' },
   ] },
 ];
+if (window.OFFICE_EXT && OFFICE_EXT.floors) FLOORS.push(...OFFICE_EXT.floors.filter(f => !FLOORS.some(x => x.n === f.n)));   // 外掛樓層（office3d-concept.js）
+const MIDY = FLH * (FLOORS.length - 1) / 2;   // 整棟看時的鏡頭高度：跟著樓層數走
 // 依名冊把人分進部門房間：pin 指定的人坐專屬房間，其餘依部門坐部門房間（同部門多間時坐第一間）
 {
   const all = FLOORS.flatMap(f => f.rooms), pinned = new Set(all.flatMap(r => r.pin || []));
@@ -743,8 +754,11 @@ function decorate(r, g) {
       mesh(rbox(2.2, 0.12, 0.7, 0.05), clay(C.wood), cx + 3.2, 0.55, cz + 0.8 * sgn, g); [-1, 1].forEach(s => mesh(rbox(0.1, 0.5, 0.6, 0.03), clay(C.black), cx + 3.2 + s * 0.9, 0.3, cz + 0.8 * sgn, g));
       const bed = mesh(lumpy(sph(0.6, 14, 10), 0.08, 6), fuzz(C.lav, C.white), cx + 6.4, 0.25, cz + 0.2, g); bed.scale.set(1.2, 0.4, 1.2); const cat = buildProp('cat'); cat.scale.setScalar(1.7); cat.position.set(cx + 6.4, 0.4, cz + 0.2); g.add(cat);
       [x0 + 1.5, x1 - 1.5].forEach(x => { mesh(cyl(0.05, 0.05, 2.4, 8), clay(C.black), x, 1.3, cz + 0.1, g); mesh(sph(0.2, 12, 8), clay(0xfff1c2, { e: 0xffd98a, ei: 1.5 }), x, 2.6, cz + 0.1, g); }); break; }
+    default: if (window.OFFICE_EXT && OFFICE_EXT.decorate) OFFICE_EXT.decorate(r, g, EXT_H);
   }
 }
+// 給外掛檔用的工具（外掛不能直接碰這個檔案裡的變數）
+const EXT_H = { T, TEX, C, GFX, cvs, txt, star5, cloud, mesh, rbox, cyl, sph, cap, clay, fuzz, gloss, lumpy, texBox, standBoard, makePlant, lamp, sofa, tableRound, miniChair, rand, pick, TAU };
 
 /* ===================== 質感：地板材質、大樓外殼、地面廣場、描邊、接地陰影 ===================== */
 function buildTextures3() {
@@ -1086,8 +1100,8 @@ function buildDoll(role, deskPos, parent, fi, room) {
   mesh(sph(0.42, 32, 24), clay(C.skin, { r: 0.6 }), 0, 0, 0, head);
   [-1, 1].forEach(s => mesh(sph(0.08, 12, 10), clay(C.skin, { r: 0.6 }), s * 0.41, -0.03, 0, head).scale.set(0.6, 1, 1));
   // 臉
-  const fc = document.createElement('canvas'); fc.width = FW; fc.height = FH;
-  d.faceCtx = fc.getContext('2d'); d.faceTex = new T.CanvasTexture(fc); d.faceTex.colorSpace = T.SRGBColorSpace; d.faceTex.anisotropy = 4;
+  const fc = document.createElement('canvas'); fc.width = Math.round(FW * GFX.tex); fc.height = Math.round(FH * GFX.tex);
+  d.faceCtx = fc.getContext('2d'); d.faceTex = new T.CanvasTexture(fc); d.faceTex.colorSpace = T.SRGBColorSpace; d.faceTex.anisotropy = GFX.aniso;
   const faceGeo = new T.SphereGeometry(0.424, 40, 20, Math.PI / 2 - Math.PI * 0.38, Math.PI * 0.76, Math.PI * 0.3, Math.PI * 0.42);
   d.faceMat = new T.MeshStandardMaterial({ map: d.faceTex, transparent: true, roughness: 0.45, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
   const face = mesh(faceGeo, d.faceMat, 0, 0, 0, head); face.castShadow = false; face.renderOrder = 2;
@@ -1469,12 +1483,12 @@ function think(d, tn) {
 /* ===================== 鏡頭：自由旋轉、縮放、平移；整棟／單層 ===================== */
 const DEBUG = /[?&]debug\b/.test(location.search);
 document.body.classList.toggle('debug', DEBUG);
-const controls = { target: new T.Vector3(0, FLH * 1.45, 0.5), az: Math.PI / 4, pol: 0.95, dist: 160, zoom: 0.3 };
+const controls = { target: new T.Vector3(0, MIDY - 0.05 * FLH, 0.5), az: Math.PI / 4, pol: 0.95, dist: 160, zoom: 0.3 };
 let focus = null, tween = null;
 function viewFor(fi) {
   const a = innerWidth / innerHeight;
   const hh = fi == null ? Math.max(30, (a < 0.8 ? 23 : 27) / a) : Math.max(13, (a < 0.8 ? 14 : 21) / a);  // 直式手機稍微裁邊，人才看得清楚
-  return { target: new T.Vector3(0, fi == null ? FLH * 1.45 : fi * FLH + 1, 0.5), zoom: 9.5 / hh };
+  return { target: new T.Vector3(0, fi == null ? MIDY - 0.05 * FLH : fi * FLH + 1, 0.5), zoom: 9.5 / hh * (fi == null ? 4 / Math.max(4, FLOORS.length + 0.6) * 1.12 : 1) };
 }
 function goTo(to, dur = 0.75) {
   const cur = tween ? tween.to : controls;   // 轉到一半又按別的鍵：接著原本要去的方向
@@ -1538,7 +1552,7 @@ function setFocus(fi, room) {
   const v = viewFor(fi);
   if (room) { v.target.set(room.cx, fi * FLH + 1, room.cz); v.zoom *= 1.8; }
   goTo(v);
-  const ty = fi == null ? FLH * 1.5 : fi * FLH, b = fi == null ? 40 : 24;
+  const ty = fi == null ? MIDY : fi * FLH, b = fi == null ? 40 + (FLOORS.length - 4) * 6 : 24;
   key.target.position.set(0, ty, 0); key.position.copy(key.target.position).add(sunOff);
   Object.assign(key.shadow.camera, { left: -b, right: b, top: b, bottom: -b, near: 1, far: 220 }); key.shadow.camera.updateProjectionMatrix();
   floorBtns.forEach((b2, i) => b2.classList.toggle('on', i === fi)); btnAll.classList.toggle('on', fi == null);
@@ -2117,7 +2131,7 @@ async function loadStudio() {
 setInterval(loadStudio, 15000);
 
 /* ===================== 啟動 ===================== */
-buildTextures(); buildTextures2(); buildTextures3(); buildBuilding(); layout(); scene.add(fallPts);
+buildTextures(); buildTextures2(); buildTextures3(); if (window.OFFICE_EXT && OFFICE_EXT.textures) OFFICE_EXT.textures(EXT_H); buildBuilding(); layout(); scene.add(fallPts);
 FLOORS.forEach((fl, fi) => {    // 合併不會動的東西：小人、會切換顯示的道具、柱子另外處理
   const skip = new Set([fl.pillars]); dolls.forEach(d => { if (d.fi === fi) { skip.add(d.body); skip.add(d.deskProp); Object.values(d.extra).forEach(x => skip.add(x)); } });
   mergeStatic(fl.g, skip); if (fl.pillars) mergeStatic(fl.pillars, new Set());
@@ -2153,12 +2167,22 @@ function occluded(p, fi) {   // 整棟時：頭頂到鏡頭之間有沒有上面
   return false;
 }
 let shadowTick = 0, lastNear = null;
+// 太卡就自動降解析度（每 3 秒看一次平均幀率），順了再慢慢升回來
+const fps = { acc: 0, n: 0, dpr: GFX.dpr };
+function adaptRes(dt) {
+  fps.acc += dt; fps.n++; if (fps.acc < 3) return;
+  const f = fps.n / fps.acc; fps.acc = 0; fps.n = 0;
+  let d = fps.dpr; if (f < 28 && d > GFX.minDpr) d = Math.max(GFX.minDpr, d - 0.25); else if (f > 55 && d < GFX.dpr) d = Math.min(GFX.dpr, d + 0.25);
+  if (d !== fps.dpr && !document.hidden) { fps.dpr = d; renderer.setPixelRatio(d); resize(); }
+}
 function frame() {
   const dt = Math.min(clock.getDelta(), 0.1), t = clock.elapsedTime, tn = now();
   stepTween(dt);
   eventTick(tn);
   dolls.forEach(d => { think(d, tn); if (d.plan.length) stepNav(d, dt); poseDoll(d, t, dt); });
   updateCamera();
+  if (window.OFFICE_EXT && OFFICE_EXT.tick) OFFICE_EXT.tick(t, dt);
+  adaptRes(dt);
   if (++shadowTick % 3 === 0 || tween) renderer.shadowMap.needsUpdate = true;
   renderer.render(scene, camera);
   // 職位名牌一直顯示；對白是角色自己說的，說完就消失；被上面樓板擋住時先藏起來
@@ -2196,5 +2220,5 @@ function frame() {
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
-window.__office = { renderer, scene, sim(sec) { for (let k = 0; k < sec / 0.05; k++) { simOff += 0.05; const tn = now(); eventTick(tn); dolls.forEach(d => { think(d, tn); if (d.plan.length) stepNav(d, 0.05); }); } }, dolls, setState, STATES, select, controls, resetView, setFocus, rotateBy, goTo, FLOORS, get focus() { return focus; }, get audio() { return AC; }, music: () => Object.entries(players).map(([n, a]) => ({ n, paused: a.paused, t: +a.currentTime.toFixed(1), v: +a.v.toFixed(2), err: a.error && a.error.code })) };
+window.__office = { GFX, get dpr() { return renderer.getPixelRatio(); }, renderer, scene, sim(sec) { for (let k = 0; k < sec / 0.05; k++) { simOff += 0.05; const tn = now(); eventTick(tn); dolls.forEach(d => { think(d, tn); if (d.plan.length) stepNav(d, 0.05); }); } }, dolls, setState, STATES, select, controls, resetView, setFocus, rotateBy, goTo, FLOORS, get focus() { return focus; }, get audio() { return AC; }, music: () => Object.entries(players).map(([n, a]) => ({ n, paused: a.paused, t: +a.currentTime.toFixed(1), v: +a.v.toFixed(2), err: a.error && a.error.code })) };
 })();
