@@ -13,6 +13,8 @@
 4. 新增任何付費服務、外部 API 或帳號授權。
 5. 對外交付成品、接外部合約或收款。
 
+**紅線守衛（程式擋下，不靠自律）**：`.claude/settings.json` 掛了 `tools/hooks/guard.mjs`，在工作室資料夾最外層開 Claude Code 時，每個指令和讀寫檔執行前都先過一遍：推 main（`approvals.md` 沒有 Quan 的有效同意）、`--force` 強推、刪遠端分支、`git branch -D`、`git reset --hard origin/…`、`git clean -fd`、`rm -rf`（系統暫存資料夾除外）、讀或改金鑰檔（`.env`、私鑰）一律擋下；超過 40KB 的 Markdown 不整份讀，會回目錄要你按章節讀。被擋時照訊息改做法，不要想辦法繞過。從子資料夾開 Claude Code 會讀不到這份設定。
+
 同意只對「那一次」有效，下次仍要重新取得。同意要記在 `memory/approvals.md`（誰、何時、同意了哪一次的什麼）。
 千渠閘印師（守門員，`roles/gatekeeper.json`）負責在流程中檢查這一條：只認 `studio.config.json` 的 `owner.approvers`（目前只有 Quan）；沒有有效紀錄就把狀態設為「等待」並停下。蓋印前必須看過所有異議。
 
@@ -26,7 +28,7 @@
 
 - 角色：`roles/*.json`；流程：`workflows/*.json`；專案：`projects/registry.json` 與 `projects/<id>/project.json`；工作室設定：`studio.config.json`。
 - 這些檔案只用 JSON 或 Markdown，任何工具都能讀。執行引擎（Claude Code、Codex）寫在角色的 `engine` 欄位，換工具不需要改結構。
-- 分工：**Claude Code 負責建置與執行**；**美術圖由 Codex 負責**（`roles/artist.json`），其他角色不產出正式美術。
+- 分工：**Claude Code 負責建置與執行**；美術由**紙紋師**（`roles/artist.json`，Claude Code 主持）負責：正式圖優先寫工單交 Quan 電腦上的 Codex 出圖，Codex 不在線時用 Figma 生圖；其他角色不產出正式美術。
 
 ## 四、狀態：四種大狀態＋小狀態
 
@@ -73,9 +75,9 @@
 
 ### 組織
 
-23 位本命職業角色，老闆直屬加五個部門（專案部、研發部、品質部、設計內容部、帳與情報部），對照表見 `roles/README.md`。
+27 位角色，老闆直屬加六個部門（專案部、研發部、品質部、設計內容部、帳與情報部，以及獨立的金融辦公室），對照表見 `roles/README.md`。人數改了要同步這裡，`npm run validate` 會比對文件寫的人數和 `roles/` 實際人數。
 - 老闆＝**城舵公**（AI，自己的工作階段）；Quan 是幕後決策者，只決定重大事件。
-- 原建置員＝**龍骨匠**（`builder`，Claude Code，主要執行者）；原美術員＝**紙紋師**（`artist`，Codex，正式美術）。
+- 原建置員＝**龍骨匠**（`builder`，Claude Code，主要執行者）；原美術員＝**紙紋師**（`artist`，Claude Code 主持，正式圖交 Codex）。
 - `node tools/studio.mjs brief <角色> <專案>` 可以看某個角色實際收到的簡報。
 
 ## 七、日記
@@ -110,7 +112,28 @@
 ## 十、接什麼項目都可以
 
 - 有 repo 的專案用 `studio register`（只連接，不搬檔案）。
-- 沒有 repo 的事（任務、研究、創作、營運）用 `studio take <id> --name --brief --kind --assignee`，再用 `studio run task <id> --agents`：主管拆解 → 負責人做（交上級審）→ 審查員獨立檢查 → 秘書寫工作紀錄。
+- 沒有 repo 的事（任務、研究、創作、營運）用 `studio take <id> --name --brief --kind --assignee`，再用 `studio run task <id> --agents`。
+
+### 流程檔位：依案子大小決定派幾個人
+
+人越多、文件越多，成品不會因此變好（借鏡 CCGS 作者實測：同一份需求，開工前多寫 29 份文件的版本，盲評和試玩都排最後）。所以 `task` 流程分三檔，**預設 minimal**：
+
+| 檔位 | 派誰 | 適合 |
+|---|---|---|
+| `minimal`（預設） | 只派負責人，做完自己檢查；秘書自動記錄 | 小事、先做出來看看 |
+| `standard` | 主管拆解 → 負責人做（上級審，可退回）→ 審查員獨立檢查 | 要給別人用的成果 |
+| `full` | standard 再加核驗員獨立複核 | 大案子、對外交付、上線前 |
+
+- 單次調高：`studio run task <id> --agents --rigor standard`；長期設定：`studio take ... --rigor full` 或項目設定寫 `rigor`；全工作室預設在 `studio.config.json` 的 `rigor.default`。
+- 開工時會寫出「這次派誰、不派誰」，印在指令結果、看板執行紀錄與 `WORKLOG.md`，免得以為整個團隊都在做。
+- 發布閘門（`release`）不分檔，永遠全套。
+
+### 畫面改動要截圖才算完成
+
+改到畫面的項目（`studio take ... --visual`，或在項目設定寫 `screens: [{ name, target }]`），`task` 與 `release` 流程都會多一道試水匠的截圖驗收：
+- 有 `screens` 時用 `studio kit shot` 自動打開截圖，順便抓頁面錯誤與**畫到視窗外的元素**（測試通過也抓不到的跑版），有問題會提出異議。
+- 沒有 `screens` 就要自己把畫面打開看過，截圖放進 `projects/<id>/evidence/`（24 小時內有效，`studio.config.json` 的 `evidence.maxAgeHours`）。
+- 找不到截圖就停在「等待」，不算完成。截圖會登記進作品集。
 
 ## 十一、公司制度
 

@@ -1,7 +1,7 @@
 // 格式與解析：不碰檔案系統的純函式
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { validateAll, validateRole, validateRoleTree, validateConfig, loadConfig, loadRoles } from '../tools/lib/core.mjs';
+import { validateAll, validateDocCounts, validateRole, validateRoleTree, validateConfig, loadConfig, loadRoles } from '../tools/lib/core.mjs';
 import { itemsFromTable, sliceSection, summarize } from '../tools/lib/inventory.mjs';
 
 test('工作室現有的角色、專案、流程格式都合法', () => {
@@ -73,4 +73,10 @@ test('盤點員：比例欄（x / 18）自動判斷', () => {
 test('找不到標題時要報錯，不能默默回傳空結果', () => {
   assert.equal(sliceSection(MD, '不存在'), null);
   assert.throws(() => itemsFromTable(MD, { file: 'x.md', section: '不存在' }), /找不到標題/);
+});
+
+test('文件寫的角色人數和 roles/ 一致，寫錯會被抓出來', () => {
+  const roles = loadRoles();
+  assert.deepEqual(validateDocCounts(roles), []);
+  assert.equal(validateDocCounts(roles.slice(1)).length > 0, true, '少一位就要報錯');
 });

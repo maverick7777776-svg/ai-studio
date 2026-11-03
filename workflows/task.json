@@ -2,26 +2,48 @@
   "id": "task",
   "name": "一般任務",
   "requiresRepo": false,
-  "description": "任何項目都能接（不需要 repo）：主管拆解 → 負責人做（交給上級審，可能被退回修改）→ 審查員獨立檢查 → 秘書整理工作紀錄。需要 --agents。",
+  "description": "任何項目都能接（不需要 repo）。依流程檔位派人：minimal（預設）＝負責人做完自己檢查、秘書記錄；standard＝主管拆解 → 負責人做（上級審）→ 審查員獨立檢查 → 秘書記錄；full＝standard 再加核驗員獨立複核。項目有畫面（visual 或 screens）時，一律要有截圖才算完成。需要 --agents。",
+  "rigor": {
+    "minimal": "只派負責人，做完自己檢查；適合小事、先做出來看看",
+    "standard": "主管拆解、上級審稿、審查員檢查；適合要給別人用的成果",
+    "full": "再加核驗員獨立複核；適合大案子、對外交付、上線前"
+  },
   "steps": [
     {
       "id": "plan",
       "role": "manager",
       "action": "task.think",
-      "label": "拆解需求：要做什麼、誰做、怎樣算完成，寫在 output"
+      "label": "拆解需求：要做什麼、誰做、怎樣算完成，寫在 output",
+      "rigor": ["standard", "full"]
     },
     {
       "id": "work",
       "role": "$assignee",
       "action": "task.think",
       "label": "完成這件工作，把成果完整放在 output",
-      "review": true
+      "review": ["standard", "full"],
+      "selfCheck": ["minimal"]
+    },
+    {
+      "id": "evidence",
+      "role": "tester",
+      "action": "tester.evidence",
+      "toolOnly": true,
+      "onlyIfVisual": true
     },
     {
       "id": "check",
       "role": "reviewer",
       "action": "task.think",
-      "label": "獨立檢查成果：有沒有錯、有沒有漏，不同意就提出異議"
+      "label": "獨立檢查成果：有沒有錯、有沒有漏，不同意就提出異議",
+      "rigor": ["standard", "full"]
+    },
+    {
+      "id": "recheck",
+      "role": "verifier",
+      "action": "task.think",
+      "label": "第二道獨立複核：不看審查員的結論，自己再查一次成果和需求對不對得上",
+      "rigor": ["full"]
     },
     {
       "id": "record",

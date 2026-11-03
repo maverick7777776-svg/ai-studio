@@ -147,3 +147,17 @@ Quan 用的提示詞重點（摘要）：整張圖改成當代兒童動畫電影
 - ✅ 每步自動寫時間戳日誌（含小狀態）。
 - ✅ 有判斷時寫決策日誌（含回顧日），`studio reviews` 列出到期回顧。
 - ✅ 角色在工作階段寫的 `memoryNote` 進自己的記憶＝萃取出的長期心得。
+
+## 6. Claude Code Game Studios（CCGS，開源遊戲工作室範本）
+
+來源：[Donchitos/Claude-Code-Game-Studios](https://github.com/Donchitos/Claude-Code-Game-Studios)（MIT），Quan 2026-11-03 轉來的 Threads 圖文串與 Wilson AI Lab 整理頁。**他人作品，只借鏡想法，程式與文字都是工作室自己寫的。** 完整精華與比較：[他人工作室精華與我們的升級建議](https://claude.ai/artifact/ARAi6VM1HCfzkwdBe569it)。
+
+重點：49 個角色分三層（3 總監、8 主管、23 專員＋15 引擎專家）；五條協作規矩（活往下派、同級不替別部門決定、分歧找共同上級、跨部門由製作人協調、沒授權不改別部門檔案）；15 個 hook 擋強推、遞迴刪除、讀 .env；74 個技能，team-* 流程預設只派一兩個人；流程檔位 minimal／standard／full，作者實測多寫 29 份文件成品反而排最後；改到畫面要截圖才算完成。
+
+工作室採用：
+- ✅ 紅線寫成程式：`.claude/settings.json`＋`tools/hooks/guard.mjs`。
+- ✅ 流程檔位 `--rigor`，預設 minimal，開工先寫派誰不派誰。
+- ✅ 畫面改動要截圖（`studio kit shot`、`tester.evidence`）。
+- ✅ 文件人數自動比對（`validateDocCounts`），避免像 CCGS README 一樣自相矛盾。
+- ❌ 不採用：每一步都先問 Quan、給 2–4 個選項（違反 Quan「能自己做的不要找我」）。
+- ⏳ 之後再議：角色管轄檔案 `owns`、`studio next` 導覽、角色工具白名單、斜線指令技能、superpowers 通用方法技能。

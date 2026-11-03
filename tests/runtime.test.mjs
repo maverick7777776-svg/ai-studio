@@ -301,7 +301,7 @@ test('--agents 任務：依難度選模型、上級退回修改、成果寫進�
   c.engines['claude-code'].command = `node ${agent} --model {model}`;
   c.engines.codex.command = `node ${agent} --model {model}`;
   fs.writeFileSync(f, JSON.stringify(c));
-  const run = runner.runWorkflow('task', 'slogan', { agents: true });
+  const run = runner.runWorkflow('task', 'slogan', { agents: true, rigor: 'standard' });
   fs.writeFileSync(f, orig);
   assert.equal(run.status, 'done', run.message);
   const step = (id) => run.steps.find((s) => s.id === id);
@@ -351,4 +351,78 @@ test('創意大賽：不能投自己、前三名拿積分與額外用量（真�
   setLimits({ dailyRunsPerRole: { ...core.loadConfig().limits.dailyRunsPerRole, artist: before } });
   assert.match(journal('company'), /第 1 屆創意大賽結果/);
   assert.equal(life.runContest({}, roles).held, false, '沒有新提案就不舉辦');
+});
+
+// ---------- 流程檔位與截圖驗收（借鏡 CCGS） ----------
+
+const withFakeAgent = (fn) => {
+  const agent = path.join(TMP, 'rigor-agent.mjs');
+  fs.writeFileSync(agent, `let t='';process.stdin.on('data',d=>t+=d).on('end',()=>{
+    const who=(t.match(/「(.+?)」（(\\w+)）/)||[])[2];
+    const self=/輕檔：沒有主管拆解/.test(t);
+    console.log('\\\`\\\`\\\`json\\n'+JSON.stringify({status:'done',stance:'agree',summary:who+(self?' 自己檢查過':''),output:'成果'})+'\\n\\\`\\\`\\\`');
+  });`);
+  const f = path.join(STUDIO, 'studio.config.json');
+  const orig = fs.readFileSync(f, 'utf8');
+  const c = JSON.parse(orig);
+  c.engines['claude-code'].command = `node ${agent} --model {model}`;
+  fs.writeFileSync(f, JSON.stringify(c));
+  try { return fn(); } finally { fs.writeFileSync(f, orig); }
+};
+const take = (...a) => execFileSync(process.execPath, [path.join(STUDIO, 'tools', 'studio.mjs'), 'take', ...a], { env: { ...process.env, STUDIO_ROOT: STUDIO }, encoding: 'utf8' });
+
+test('流程檔位：預設 minimal 只派負責人，standard／full 逐檔加人，開工前寫明派誰不派誰', () => {
+  resetLife();
+  take('memo', '--name', '寫一段公告', '--brief', '寫一段週會公告', '--kind', 'task', '--assignee', 'copywriter');
+  const ids = (r) => r.steps.map((s) => s.id).join(',');
+  const min = withFakeAgent(() => runner.runWorkflow('task', 'memo', { agents: true }));
+  assert.equal(min.status, 'done', min.message);
+  assert.equal(min.rigor, 'minimal');
+  assert.equal(ids(min), 'work,record', '小事只開一次 AI＋秘書記錄');
+  assert.match(min.steps[0].message, /自己檢查過/, '輕檔要負責人自己檢查');
+  assert.equal(min.steps[0].review, undefined, '輕檔沒有上級審稿');
+  assert.match(min.dispatch.text, /minimal 檔，派：.*；不派：.*排舟令官/);
+  assert.match(fs.readFileSync(path.join(STUDIO, 'projects', 'memo', 'WORKLOG.md'), 'utf8'), /## 這次派工/);
+  const std = withFakeAgent(() => runner.runWorkflow('task', 'memo', { agents: true, rigor: 'standard' }));
+  assert.equal(ids(std), 'plan,work,check,record');
+  assert.ok(std.steps.find((s) => s.id === 'work').review, 'standard 有上級審稿');
+  const full = withFakeAgent(() => runner.runWorkflow('task', 'memo', { agents: true, rigor: 'full' }));
+  assert.equal(ids(full), 'plan,work,check,recheck,record');
+  assert.equal(runner.runWorkflow('task', 'memo', { rigor: 'huge' }).status, 'error', '沒有的檔位要報錯');
+  assert.equal(core.validateWorkflow({ id: 'x', name: 'x', steps: [{ id: 'a', role: 'tester', action: 'x', rigor: ['big'] }] }, core.loadRoles()).length, 1);
+});
+
+test('畫面改動要截圖才算完成：沒截圖停在等待，有截圖才放行', () => {
+  resetLife();
+  take('banner', '--name', '改看板標題', '--brief', '把看板標題改大', '--kind', 'task', '--assignee', 'frontend', '--visual');
+  const ev = path.join(STUDIO, 'projects', 'banner', 'evidence');
+  fs.rmSync(ev, { recursive: true, force: true });
+  const no = withFakeAgent(() => runner.runWorkflow('task', 'banner', { agents: true }));
+  assert.equal(no.status, 'waiting');
+  assert.match(no.message, /截圖才算完成/);
+  assert.equal(no.steps.at(-1).id, 'evidence');
+  fs.mkdirSync(ev, { recursive: true });
+  fs.writeFileSync(path.join(ev, 'after.png'), 'png');
+  const ok = withFakeAgent(() => runner.runWorkflow('task', 'banner', { agents: true }));
+  assert.equal(ok.status, 'done', ok.message);
+  assert.match(fs.readFileSync(path.join(STUDIO, 'projects', 'banner', 'WORKLOG.md'), 'utf8'), /after\.png/);
+  // 沒有畫面的項目不派試水匠
+  const plain = withFakeAgent(() => runner.runWorkflow('task', 'memo', { agents: true }));
+  assert.ok(!plain.steps.some((s) => s.id === 'evidence'));
+});
+
+test('screens 會自動截圖並抓出畫到視窗外的選單', { skip: !fs.existsSync('/opt/pw-browsers') && '這台機器沒有 Playwright 瀏覽器' }, async () => {
+  const { checkKit } = await import('../tools/lib/kit.mjs');
+  if (checkKit('shot').length) return;
+  resetLife();
+  const page = path.join(TMP, 'menu.html');
+  fs.writeFileSync(page, '<html><body><h1>看板</h1><nav id="menu" style="position:absolute;left:1500px;width:200px">選單</nav></body></html>');
+  take('menu', '--name', '加選單', '--brief', '加一個選單', '--kind', 'task', '--assignee', 'frontend', '--screen', page);
+  const run = withFakeAgent(() => runner.runWorkflow('task', 'menu', { agents: true }));
+  const ev = run.steps.find((s) => s.id === 'evidence');
+  assert.equal(ev.status, 'done');
+  assert.equal(ev.stance, 'dissent', '畫到螢幕外要提出異議');
+  assert.match(ev.reasons.join(), /nav#menu/);
+  assert.ok(fs.readdirSync(path.join(STUDIO, 'projects', 'menu', 'evidence')).some((f) => f.endsWith('.png')));
+  assert.match(fs.readFileSync(path.join(STUDIO, 'memory', 'works', 'tester', 'README.md'), 'utf8'), /截圖驗收/);
 });
