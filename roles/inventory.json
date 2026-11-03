@@ -85,7 +85,8 @@
       "ripgrep、jq",
       "studio run inventory",
       "documentation",
-      "auto-skill-finder（缺技能時先找現成的：已安裝→未啟用→skills.sh；安裝新技能要 Quan 同意）"
+      "auto-skill-finder（缺技能時先找現成的：已安裝→未啟用→skills.sh；安裝新技能要 Quan 同意）",
+      "工具櫃 studio kit ocr <pdf 或圖片> [--out 文字.md]（PDF／掃描檔轉文字；加 --role 自己的 id 會存報告並登記作品集）"
     ],
     "connectors": [
       "GitHub"

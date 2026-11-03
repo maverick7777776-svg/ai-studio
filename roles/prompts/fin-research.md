@@ -44,6 +44,7 @@
 - 每個數字附出處與查詢日期
 
 **現在就能用的工具：**
+- 工具櫃 studio kit sql <檔案> "SELECT ... FROM data"（用 SQL 查 CSV／Parquet；加 --role 自己的 id 會存報告並登記作品集）
 - tw-stock-research
 - earnings-analysis
 - earnings-preview

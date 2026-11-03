@@ -1,0 +1,213 @@
+// 工具櫃：把已安裝的免費開源工具變成角色一行就能用的指令。
+// 用法：studio kit <工具> <目標> [--role 角色 id] [--out 報告.md] [其他參數]
+//       studio doctor   檢查每項工具在這台機器有沒有裝好、誰會用到
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import http from 'node:http';
+import { spawnSync } from 'node:child_process';
+import { ROOT, p, today, loadRoles } from './core.mjs';
+
+const PY = process.platform === 'win32' ? 'python' : 'python3';
+const run = (cmd, argv, opts = {}) => spawnSync(cmd, argv, { encoding: 'utf8', maxBuffer: 64 << 20, ...opts });
+const has = (bin) => run(process.platform === 'win32' ? 'where' : 'which', [bin]).status === 0;
+const pyHas = (mod) => run(PY, ['-c', `import ${mod}`]).status === 0;
+const kitPy = (name) => path.join(ROOT, 'tools', 'kit', name);
+
+// 每項工具：要什麼（bin／py 模組）、給誰用、怎麼跑。run() 回傳 { ok, summary, body }。
+export const KITS = {
+  secrets: {
+    name: '找外洩金鑰', tool: 'detect-secrets', needs: { bin: ['detect-secrets'] },
+    roles: ['reviewer', 'gatekeeper', 'builder'], usage: 'secrets <資料夾>',
+    run(target) {
+      const r = run('detect-secrets', ['scan', '--all-files', '--exclude-files', '(node_modules|\\.git[/\\\\]|vendor[/\\\\]|package-lock\\.json|dashboard[/\\\\](index\\.html|roster\\.js)|inventory\\.json$)'], { cwd: path.resolve(target) });
+      if (r.status !== 0) return { ok: false, summary: 'detect-secrets 執行失敗', body: r.stderr };
+      const res = JSON.parse(r.stdout).results || {};
+      const rows = Object.entries(res).flatMap(([f, list]) => list.map((x) => `| ${f} | ${x.line_number} | ${x.type} |`));
+      return { ok: rows.length === 0, summary: rows.length ? `疑似外洩 ${rows.length} 處，要人工確認` : '沒有發現外洩金鑰',
+        body: rows.length ? `| 檔案 | 行 | 類型 |\n|---|---|---|\n${rows.join('\n')}` : '' };
+    },
+  },
+  sast: {
+    name: '程式碼資安掃描', tool: 'semgrep', needs: { bin: ['semgrep'] },
+    roles: ['reviewer', 'gatekeeper', 'builder'], usage: 'sast <資料夾> [--config p/javascript,p/python]',
+    run(target, flags) {
+      const configs = String(flags.config || 'p/javascript,p/python,p/secrets').split(',').flatMap((c) => ['--config', c]);
+      const r = run('semgrep', ['scan', ...configs, '--json', '--metrics=off', '--quiet', '--exclude', 'vendor', '--exclude', 'node_modules', path.resolve(target)]);
+      let data; try { data = JSON.parse(r.stdout); } catch { return { ok: false, summary: 'semgrep 執行失敗（規則要連 semgrep.dev）', body: (r.stderr || '').slice(-2000) }; }
+      const LV = { ERROR: '必改', WARNING: '建議', INFO: '參考' };
+      const rows = data.results.map((x) => `| ${LV[x.extra.severity] || x.extra.severity} | ${path.relative(ROOT, x.path)}:${x.start.line} | ${x.check_id.split('.').pop()} | ${x.extra.message.replace(/\s+/g, ' ').replace(/\|/g, '／').slice(0, 140)} |`);
+      const must = data.results.filter((x) => x.extra.severity === 'ERROR').length;
+      return { ok: must === 0, summary: `發現 ${data.results.length} 項（必改 ${must}）`,
+        body: rows.length ? `| 等級 | 位置 | 規則 | 說明 |\n|---|---|---|---|\n${rows.join('\n')}` : '' };
+    },
+  },
+  a11y: {
+    name: '無障礙檢查（WCAG 2.2 AA）', tool: 'axe-core＋Playwright', needs: { npmGlobal: ['axe-core'] },
+    roles: ['tester', 'frontend', 'ux'], usage: 'a11y <網址或 html 檔>',
+    run(target) {
+      const r = run(process.execPath, [p('tools/setup/a11y-check.mjs'), target, '--json']);
+      let v; try { v = JSON.parse(r.stdout); } catch { return { ok: false, summary: 'a11y-check 執行失敗', body: (r.stderr || r.stdout).slice(-2000) }; }
+      const rows = v.map((x) => `| ${x.impact} | ${x.id} | ${x.help} | ${x.nodes.length} | ${x.nodes.slice(0, 2).map((n) => '`' + n.target.join(' ').replace(/\|/g, '／').slice(0, 60) + '`').join('<br>')} |`);
+      return { ok: v.length === 0, summary: v.length ? `違規 ${v.length} 類` : '沒有違規',
+        body: rows.length ? `| 嚴重度 | 規則 | 說明 | 處數 | 例子 |\n|---|---|---|---|---|\n${rows.join('\n')}` : '' };
+    },
+  },
+  lighthouse: {
+    name: '網頁效能／SEO／無障礙分數', tool: 'lighthouse', needs: { bin: ['lighthouse'] },
+    roles: ['frontend', 'growth', 'tester'], usage: 'lighthouse <網址或 html 檔>',
+    async run(target) {
+      let url = target, server;
+      if (!/^https?:\/\//.test(target)) { // 本機檔案：臨時開一個 http 伺服器
+        const file = path.resolve(target);
+        server = http.createServer((req, res) => {
+          const f = path.join(path.dirname(file), decodeURIComponent(req.url.split('?')[0]) === '/' ? path.basename(file) : path.normalize(decodeURIComponent(req.url.split('?')[0])));
+          if (!f.startsWith(path.dirname(file)) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); return res.end(); }
+          const T = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.mp3': 'audio/mpeg' };
+          res.writeHead(200, { 'content-type': T[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(res);
+        });
+        await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
+        url = `http://127.0.0.1:${server.address().port}/`;
+      }
+      const chrome = findChrome();
+      const out = path.join(os.tmpdir(), `lh-${process.pid}.json`);
+      const { spawn } = await import('node:child_process');
+      let err = '';
+      const code = await new Promise((ok) => {
+        const c = spawn('lighthouse', [url, '--quiet', '--output=json', `--output-path=${out}`, '--chrome-flags=--headless=new --no-sandbox', '--only-categories=performance,accessibility,best-practices,seo', '--max-wait-for-load=45000'],
+          { env: { ...process.env, ...(chrome ? { CHROME_PATH: chrome } : {}) }, stdio: ['ignore', 'ignore', 'pipe'], shell: process.platform === 'win32' });
+        c.stderr.on('data', (d) => { err = (err + d).slice(-3000); });
+        const t = setTimeout(() => { err += '\n超過 3 分鐘，強制停止（動畫一直跑的頁面可能測不到「載入完成」）'; c.kill('SIGKILL'); }, 180000);
+        c.on('close', (x) => { clearTimeout(t); ok(x); });
+      });
+      server?.close();
+      if (!fs.existsSync(out)) return { ok: false, summary: `lighthouse 執行失敗（代碼 ${code}）`, body: '```\n' + err.trim().split('\n').slice(-8).join('\n') + '\n```' };
+      const lh = JSON.parse(fs.readFileSync(out, 'utf8')); fs.unlinkSync(out);
+      const ZH = { performance: '效能', accessibility: '無障礙', 'best-practices': '最佳做法', seo: 'SEO' };
+      if (lh.runtimeError) return { ok: false, summary: `lighthouse 測不到：${lh.runtimeError.code}`, body: lh.runtimeError.message || '' };
+      const scores = Object.entries(lh.categories).map(([k, c]) => [ZH[k] || k, c.score === null ? '—' : Math.round(c.score * 100)]);
+      const low = Object.values(lh.audits).filter((a) => a.score !== null && a.score < 0.9 && a.scoreDisplayMode === 'binary').slice(0, 12);
+      return { ok: scores.every(([, s]) => typeof s === 'number' && s >= 80), summary: scores.map(([k, s]) => `${k} ${s}`).join('、'),
+        body: `| 項目 | 分數 |\n|---|---|\n${scores.map(([k, s]) => `| ${k} | ${s} |`).join('\n')}${low.length ? `\n\n**沒過的檢查**\n\n${low.map((a) => `- ${a.title}`).join('\n')}` : ''}` };
+    },
+  },
+  zhtw: {
+    name: '轉台灣正體用語', tool: 'opencc（s2twp）', needs: { bin: ['opencc'] },
+    roles: ['copywriter', 'reviewer', 'support'], usage: 'zhtw <文字檔> [--write]',
+    run(target, flags) {
+      const src = fs.readFileSync(target, 'utf8');
+      const r = run('opencc', ['-c', 's2twp'], { input: src });
+      if (r.status !== 0) return { ok: false, summary: 'opencc 執行失敗', body: r.stderr };
+      const a = src.split('\n'), b = r.stdout.split('\n');
+      const diff = a.map((l, i) => (l !== b[i] ? `- 第 ${i + 1} 行：${l.trim().slice(0, 60)}\n  → ${(b[i] || '').trim().slice(0, 60)}` : null)).filter(Boolean);
+      if (flags.write && diff.length) fs.writeFileSync(target, r.stdout);
+      return { ok: diff.length === 0, summary: diff.length ? `${diff.length} 行要改成台灣用語${flags.write ? '（已寫回）' : ''}` : '用語都已是台灣正體',
+        body: diff.slice(0, 80).join('\n') };
+    },
+  },
+  ocr: {
+    name: 'PDF／掃描檔轉文字', tool: 'pymupdf＋tesseract 繁中', needs: { py: ['pymupdf'], bin: ['tesseract'] },
+    roles: ['legal', 'inventory', 'secretary', 'finance'], usage: 'ocr <pdf 或圖片> [--out 文字.md]',
+    run(target) { return pyKit('ocr.py', [path.resolve(target)]); },
+  },
+  chart: {
+    name: 'CSV 畫成圖表', tool: 'pandas＋matplotlib', needs: { py: ['pandas', 'matplotlib'] },
+    roles: ['analyst', 'finance', 'fin-model', 'growth'], usage: 'chart <csv> --x 欄 --y 欄[,欄] [--kind line|bar] [--png 輸出.png]',
+    run(target, flags) {
+      const png = flags.png || target.replace(/\.csv$/i, '') + '.png';
+      return pyKit('chart.py', [path.resolve(target), String(flags.x || ''), String(flags.y || ''), String(flags.kind || 'line'), path.resolve(png), String(flags.title || '')]);
+    },
+  },
+  sql: {
+    name: '用 SQL 查 CSV／Parquet', tool: 'duckdb', needs: { py: ['duckdb'] },
+    roles: ['analyst', 'finance', 'fin-research'], usage: 'sql <檔案> "SELECT ... FROM data"',
+    run(target, flags, extra) { return pyKit('sql.py', [path.resolve(target), extra[0] || 'SELECT * FROM data LIMIT 10']); },
+  },
+  vectorize: {
+    name: '點陣圖轉向量 SVG', tool: 'ImageMagick＋potrace', needs: { bin: ['potrace'] },
+    roles: ['artist', 'ux'], usage: 'vectorize <png/jpg> [--svg 輸出.svg] [--threshold 50]',
+    run(target, flags) {
+      const svg = path.resolve(flags.svg || target.replace(/\.\w+$/, '') + '.svg');
+      const pbm = path.join(os.tmpdir(), `vec-${process.pid}.pbm`);
+      const im = has('magick') ? ['magick', []] : ['convert', []];
+      const c = run(im[0], [path.resolve(target), '-alpha', 'remove', '-colorspace', 'gray', '-threshold', `${flags.threshold || 50}%`, pbm]);
+      if (c.status !== 0) return { ok: false, summary: 'ImageMagick 轉黑白失敗', body: c.stderr };
+      const t = run('potrace', [pbm, '-s', '-o', svg]); fs.rmSync(pbm, { force: true });
+      if (t.status !== 0) return { ok: false, summary: 'potrace 失敗', body: t.stderr };
+      return { ok: true, summary: `已輸出 ${path.relative(ROOT, svg)}（${Math.round(fs.statSync(svg).size / 1024)} KB）`, body: '' };
+    },
+  },
+  score: {
+    name: 'MIDI 排成樂譜 PDF', tool: 'music21＋LilyPond', needs: { py: ['music21'] },
+    roles: ['composer'], usage: 'score <midi> [--pdf 輸出.pdf]',
+    run(target, flags) { return pyKit('score.py', [path.resolve(target), path.resolve(flags.pdf || target.replace(/\.midi?$/i, '') + '.pdf')]); },
+  },
+};
+
+function pyKit(script, argv) {
+  const r = run(PY, [kitPy(script), ...argv]);
+  if (r.status !== 0 && !r.stdout.trim().startsWith('{')) return { ok: false, summary: `${script} 執行失敗`, body: (r.stderr || '').slice(-2000) };
+  try { return JSON.parse(r.stdout); } catch { return { ok: false, summary: `${script} 輸出看不懂`, body: r.stdout.slice(-2000) }; }
+}
+
+function findChrome() {
+  if (process.env.CHROME_PATH) return process.env.CHROME_PATH;
+  const base = '/opt/pw-browsers';
+  if (!fs.existsSync(base)) return null;
+  for (const d of fs.readdirSync(base).filter((x) => x.startsWith('chromium-'))) {
+    const f = path.join(base, d, 'chrome-linux64', 'chrome'); if (fs.existsSync(f)) return f;
+  }
+  return null;
+}
+
+function npmGlobalHas(mod) {
+  const root = run('npm', ['root', '-g'], { shell: process.platform === 'win32' }).stdout?.trim();
+  return !!root && fs.existsSync(path.join(root, mod));
+}
+
+export function checkKit(id) {
+  const k = KITS[id]; const miss = [];
+  for (const b of k.needs.bin || []) if (!has(b)) miss.push(b);
+  for (const m of k.needs.py || []) if (!pyHas(m)) miss.push(`python:${m}`);
+  for (const m of k.needs.npmGlobal || []) if (!npmGlobalHas(m)) miss.push(`npm:${m}`);
+  return miss;
+}
+
+export function doctor() {
+  const roles = Object.fromEntries(loadRoles().map((r) => [r.id, r.name]));
+  return Object.entries(KITS).map(([id, k]) => ({ id, name: k.name, tool: k.tool, missing: checkKit(id), roles: k.roles.map((r) => roles[r] || r) }));
+}
+
+// 執行一項工具，寫報告；--role 時順便登記進該角色作品集（Quan 規則：作品不分大小都要記）。
+export async function runKit(id, target, flags = {}, extra = []) {
+  const k = KITS[id];
+  if (!k) throw new Error(`沒有這項工具：${id}。可用：${Object.keys(KITS).join('、')}`);
+  if (!target) throw new Error(`用法：studio kit ${k.usage}`);
+  const miss = checkKit(id);
+  if (miss.length) return { ok: false, summary: `缺少 ${miss.join('、')}，先跑 bash tools/setup/install-free-tools.sh`, body: '', report: null };
+  const res = await k.run(target, flags, extra);
+  const role = flags.role ? loadRoles().find((r) => r.id === flags.role) : null;
+  if (flags.role && !role) throw new Error(`沒有這個角色：${flags.role}`);
+  let report = flags.out ? path.resolve(String(flags.out)) : null;
+  if (!report && role) report = p('memory', 'works', role.id, 'files', `${today()}-${id}-${path.basename(path.resolve(target)).replace(/[^\w一-鿿.-]+/g, '_')}.md`);
+  if (report) {
+    fs.mkdirSync(path.dirname(report), { recursive: true });
+    fs.writeFileSync(report, `# ${k.name}：${target}\n\n- 日期：${today()}\n- 工具：${k.tool}\n${role ? `- 執行角色：${role.name}\n` : ''}- 結果：${res.ok ? '✓' : '✗'} ${res.summary}\n\n${res.body || ''}\n`);
+  }
+  if (role) logWork(role, `${k.name}：${path.basename(path.resolve(target))}`, report, res.summary);
+  return { ...res, report };
+}
+
+function logWork(role, title, file, note) {
+  const dir = p('memory', 'works', role.id);
+  const readme = path.join(dir, 'README.md');
+  fs.mkdirSync(dir, { recursive: true });
+  if (!fs.existsSync(readme)) fs.writeFileSync(readme, `# ${role.name}的作品集\n\n\`日期｜類別｜名稱｜檔案或連結｜說明\`\n\n`);
+  const rel = file ? path.relative(dir, file).split(path.sep).join('/') : '';
+  let line = `- ${today()}｜作品｜${title}｜${rel ? `[${rel}](${encodeURI(rel)})` : '—'}｜工具櫃 studio kit；${note}`;
+  let txt = fs.readFileSync(readme, 'utf8');
+  if (txt.includes(line) || txt.includes(line.replace('｜作品｜', '｜作品｜🎖 初作：'))) return;
+  if (!/^- \d{4}-/m.test(txt)) line = line.replace(`｜作品｜`, '｜作品｜🎖 初作：'); // 角色第一件作品留作紀念
+  const at = txt.search(/^- \d{4}-/m);
+  fs.writeFileSync(readme, at < 0 ? txt.trimEnd() + '\n\n' + line + '\n' : txt.slice(0, at) + line + '\n' + txt.slice(at));
+}

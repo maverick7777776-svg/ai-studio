@@ -27,7 +27,9 @@ window.__ROSTER__ = [
    "explore-data",
    "sql-queries",
    "validate-data",
-   "auto-skill-finder"
+   "auto-skill-finder",
+   "工具櫃 studio kit chart \u003ccsv> --x 欄 --y 欄[,欄] [--kind line|bar] [--png 輸出.png]",
+   "工具櫃 studio kit sql \u003c檔案> \"SELECT ... FROM data\""
   ]
  },
  {
@@ -81,7 +83,8 @@ window.__ROSTER__ = [
    "higgsfield-video-effects",
    "hyperframes-talking-head-edit",
    "split-paper-poster",
-   "auto-skill-finder"
+   "auto-skill-finder",
+   "工具櫃 studio kit vectorize \u003cpng/jpg> [--svg 輸出.svg] [--threshold 50]"
   ]
  },
  {
@@ -158,7 +161,9 @@ window.__ROSTER__ = [
    "receiving-code-review",
    "verification-before-completion",
    "testing-strategy",
-   "auto-skill-finder"
+   "auto-skill-finder",
+   "工具櫃 studio kit secrets \u003c資料夾>",
+   "工具櫃 studio kit sast \u003c資料夾> [--config p/javascript,p/python]"
   ]
  },
  {
@@ -183,7 +188,8 @@ window.__ROSTER__ = [
    "ffmpeg、sox",
    "short-video-hyperframes",
    "hyperframes-talking-head-edit",
-   "auto-skill-finder"
+   "auto-skill-finder",
+   "工具櫃 studio kit score \u003cmidi> [--pdf 輸出.pdf]"
   ]
  },
  {
@@ -211,7 +217,8 @@ window.__ROSTER__ = [
    "pandoc",
    "stop-slop",
    "create-content",
-   "auto-skill-finder"
+   "auto-skill-finder",
+   "工具櫃 studio kit zhtw \u003c文字檔> [--write]"
   ]
  },
  {
@@ -262,7 +269,8 @@ window.__ROSTER__ = [
    "openpyxl",
    "LibreOffice",
    "trade-timemachine",
-   "auto-skill-finder"
+   "auto-skill-finder",
+   "工具櫃 studio kit chart \u003ccsv> --x 欄 --y 欄[,欄] [--kind line|bar] [--png 輸出.png]"
   ]
  },
  {
@@ -290,7 +298,8 @@ window.__ROSTER__ = [
    "stock-brief",
    "WebSearch／WebFetch",
    "trade-timemachine",
-   "auto-skill-finder"
+   "auto-skill-finder",
+   "工具櫃 studio kit sql \u003c檔案> \"SELECT ... FROM data\""
   ]
  },
  {
@@ -315,7 +324,10 @@ window.__ROSTER__ = [
    "xlsx",
    "pandas",
    "close-management",
-   "auto-skill-finder"
+   "auto-skill-finder",
+   "工具櫃 studio kit ocr \u003cpdf 或圖片> [--out 文字.md]",
+   "工具櫃 studio kit chart \u003ccsv> --x 欄 --y 欄[,欄] [--kind line|bar] [--png 輸出.png]",
+   "工具櫃 studio kit sql \u003c檔案> \"SELECT ... FROM data\""
   ]
  },
  {
@@ -343,7 +355,9 @@ window.__ROSTER__ = [
    "receiving-code-review",
    "verification-before-completion",
    "wanxiang-scene-pwa",
-   "auto-skill-finder"
+   "auto-skill-finder",
+   "工具櫃 studio kit a11y \u003c網址或 html 檔>",
+   "工具櫃 studio kit lighthouse \u003c網址或 html 檔>"
   ]
  },
  {
@@ -368,7 +382,9 @@ window.__ROSTER__ = [
    "detect-secrets",
    "studio gate 指令",
    "skill-1",
-   "auto-skill-finder"
+   "auto-skill-finder",
+   "工具櫃 studio kit secrets \u003c資料夾>",
+   "工具櫃 studio kit sast \u003c資料夾> [--config p/javascript,p/python]"
   ]
  },
  {
@@ -396,7 +412,9 @@ window.__ROSTER__ = [
    "statistical-analysis",
    "keyword-cluster",
    "split-paper-poster",
-   "auto-skill-finder"
+   "auto-skill-finder",
+   "工具櫃 studio kit lighthouse \u003c網址或 html 檔>",
+   "工具櫃 studio kit chart \u003ccsv> --x 欄 --y 欄[,欄] [--kind line|bar] [--png 輸出.png]"
   ]
  },
  {
@@ -420,7 +438,8 @@ window.__ROSTER__ = [
    "ripgrep、jq",
    "studio run inventory",
    "documentation",
-   "auto-skill-finder"
+   "auto-skill-finder",
+   "工具櫃 studio kit ocr \u003cpdf 或圖片> [--out 文字.md]"
   ]
  },
  {
@@ -445,7 +464,8 @@ window.__ROSTER__ = [
    "pymupdf",
    "docs",
    "review-contract",
-   "auto-skill-finder"
+   "auto-skill-finder",
+   "工具櫃 studio kit ocr \u003cpdf 或圖片> [--out 文字.md]"
   ]
  },
  {
@@ -573,7 +593,10 @@ window.__ROSTER__ = [
    "opencc",
    "stop-slop",
    "verification-before-completion",
-   "auto-skill-finder"
+   "auto-skill-finder",
+   "工具櫃 studio kit secrets \u003c資料夾>",
+   "工具櫃 studio kit sast \u003c資料夾> [--config p/javascript,p/python]",
+   "工具櫃 studio kit zhtw \u003c文字檔> [--write]"
   ]
  },
  {
@@ -598,7 +621,8 @@ window.__ROSTER__ = [
    "LibreOffice",
    "tesseract 繁中 OCR",
    "docs",
-   "auto-skill-finder"
+   "auto-skill-finder",
+   "工具櫃 studio kit ocr \u003cpdf 或圖片> [--out 文字.md]"
   ]
  },
  {
@@ -621,7 +645,8 @@ window.__ROSTER__ = [
    "pandoc",
    "stop-slop",
    "docs",
-   "auto-skill-finder"
+   "auto-skill-finder",
+   "工具櫃 studio kit zhtw \u003c文字檔> [--write]"
   ]
  },
  {
@@ -648,7 +673,9 @@ window.__ROSTER__ = [
    "skill-1",
    "verification-before-completion",
    "debug",
-   "auto-skill-finder"
+   "auto-skill-finder",
+   "工具櫃 studio kit a11y \u003c網址或 html 檔>",
+   "工具櫃 studio kit lighthouse \u003c網址或 html 檔>"
   ]
  },
  {
@@ -676,7 +703,9 @@ window.__ROSTER__ = [
    "ui-ux-pro-max",
    "design-critique",
    "research-synthesis",
-   "auto-skill-finder"
+   "auto-skill-finder",
+   "工具櫃 studio kit a11y \u003c網址或 html 檔>",
+   "工具櫃 studio kit vectorize \u003cpng/jpg> [--svg 輸出.svg] [--threshold 50]"
   ]
  },
  {

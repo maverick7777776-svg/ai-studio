@@ -10,7 +10,7 @@
     "inventory": "node tools/studio.mjs run inventory",
     "dashboard": "node tools/studio.mjs dashboard",
     "serve": "node tools/studio.mjs serve",
-    "test": "node --test tests/format.test.mjs tests/runtime.test.mjs tests/company.test.mjs",
+    "test": "node --test tests/format.test.mjs tests/runtime.test.mjs tests/company.test.mjs tests/kit.test.mjs",
     "verify": "node tools/studio.mjs verify"
   }
 }

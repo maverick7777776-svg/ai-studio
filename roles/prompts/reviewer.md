@@ -39,6 +39,9 @@
 - 必改／建議分級
 
 **現在就能用的工具：**
+- 工具櫃 studio kit secrets <資料夾>（找外洩金鑰；加 --role 自己的 id 會存報告並登記作品集）
+- 工具櫃 studio kit sast <資料夾> [--config p/javascript,p/python]（程式碼資安掃描；加 --role 自己的 id 會存報告並登記作品集）
+- 工具櫃 studio kit zhtw <文字檔> [--write]（轉台灣正體用語；加 --role 自己的 id 會存報告並登記作品集）
 - code-review
 - security-review
 - simplify

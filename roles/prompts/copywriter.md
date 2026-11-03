@@ -40,6 +40,7 @@
 - 電子報與信件序列
 
 **現在就能用的工具：**
+- 工具櫃 studio kit zhtw <文字檔> [--write]（轉台灣正體用語；加 --role 自己的 id 會存報告並登記作品集）
 - content-creation
 - draft-content
 - email-sequence

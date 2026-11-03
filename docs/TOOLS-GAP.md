@@ -69,6 +69,8 @@ Suno 沒有官方公開 API，第三方轉接有違反服務條款的風險，�
 | axe-core、lighthouse | 無障礙檢查（WCAG 2.2 AA）、網頁效能與 SEO 分數 | 試水匠、帆面匠、放燈人 |
 | opencc（官方版） | 簡繁轉換、台灣用語（`s2twp`） | 吟籤人、驗木師 |
 
+**2026-11-03 起用工具櫃執行**：`node tools/studio.mjs kit <工具> <目標>`，見 [TOOLKIT.md](TOOLKIT.md)。下面兩項的細節已包在工具櫃裡。
+
 使用方式要注意的兩項：
 
 - **axe-core 是函式庫、沒有指令**，用 `node tools/setup/a11y-check.mjs <網址或 html 檔>` 執行（借用環境內建的 Playwright＋Chromium）。`@axe-core/cli` 安裝時要下載 chromedriver，會被網路政策擋住，所以不用它。

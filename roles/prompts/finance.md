@@ -38,6 +38,9 @@
 - 採購比價
 
 **現在就能用的工具：**
+- 工具櫃 studio kit ocr <pdf 或圖片> [--out 文字.md]（PDF／掃描檔轉文字；加 --role 自己的 id 會存報告並登記作品集）
+- 工具櫃 studio kit chart <csv> --x 欄 --y 欄[,欄] [--kind line|bar] [--png 輸出.png]（CSV 畫成圖表；加 --role 自己的 id 會存報告並登記作品集）
+- 工具櫃 studio kit sql <檔案> "SELECT ... FROM data"（用 SQL 查 CSV／Parquet；加 --role 自己的 id 會存報告並登記作品集）
 - variance-analysis
 - financial-statements
 - journal-entry

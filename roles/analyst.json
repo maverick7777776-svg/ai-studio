@@ -92,7 +92,9 @@
       "explore-data",
       "sql-queries",
       "validate-data",
-      "auto-skill-finder（缺技能時先找現成的：已安裝→未啟用→skills.sh；安裝新技能要 Quan 同意）"
+      "auto-skill-finder（缺技能時先找現成的：已安裝→未啟用→skills.sh；安裝新技能要 Quan 同意）",
+      "工具櫃 studio kit chart <csv> --x 欄 --y 欄[,欄] [--kind line|bar] [--png 輸出.png]（CSV 畫成圖表；加 --role 自己的 id 會存報告並登記作品集）",
+      "工具櫃 studio kit sql <檔案> \"SELECT ... FROM data\"（用 SQL 查 CSV／Parquet；加 --role 自己的 id 會存報告並登記作品集）"
     ],
     "connectors": [
       "Google 雲端硬碟"

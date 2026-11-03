@@ -41,6 +41,7 @@
 - 音樂授權紀錄
 
 **現在就能用的工具：**
+- 工具櫃 studio kit score <midi> [--pdf 輸出.pdf]（MIDI 排成樂譜 PDF；加 --role 自己的 id 會存報告並登記作品集）
 - music21＋mido（作曲、樂理、MIDI）
 - FluidSynth＋GM 音色庫（真實樂器音色）
 - lilypond（正式樂譜）

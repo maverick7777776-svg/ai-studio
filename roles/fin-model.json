@@ -91,7 +91,8 @@
       "openpyxl",
       "LibreOffice",
       "trade-timemachine（交易模擬時光機：歷史 5 分 K 模擬一萬種走勢，算先停利／先停損機率；只做內部情境研究，不對外給進出場建議）",
-      "auto-skill-finder（缺技能時先找現成的：已安裝→未啟用→skills.sh；安裝新技能要 Quan 同意）"
+      "auto-skill-finder（缺技能時先找現成的：已安裝→未啟用→skills.sh；安裝新技能要 Quan 同意）",
+      "工具櫃 studio kit chart <csv> --x 欄 --y 欄[,欄] [--kind line|bar] [--png 輸出.png]（CSV 畫成圖表；加 --role 自己的 id 會存報告並登記作品集）"
     ],
     "connectors": [],
     "needsQuan": [

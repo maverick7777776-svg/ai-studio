@@ -131,6 +131,7 @@
 - **全員隨時可用 `auto-skill-finder`**：做到一半發現自己的職位缺技能，先用它找現成的（已安裝 → 帳號裡未啟用 → skills.sh），找到已安裝的就直接用。安裝新技能等同執行外部程式碼，要先看過 SKILL.md，並等 Quan 同意。
 - **新增角色或新辦公室時必跑一次**：點靈師用 `auto-skill-finder` 對新職位的每項職能找技能，結果寫進該角色 `toolkit.ready`（已能用）、`toolkit.recommended`（建議安裝、待 Quan 同意）或 `toolkit.needsQuan`（要帳號、金鑰、付費）。
 - 技能分配原則：是什麼職位就配什麼技能；帳號技能（claude.ai 裡 Quan 自己建的）直接寫名稱，工作室收錄的外部技能放 `vendor/` 並註明來源。分配表見 `docs/SKILL-ASSIGNMENTS.md`。
+- **工具櫃**：已裝的免費開源工具用 `node tools/studio.mjs kit <工具> <目標> --role <自己的 id>` 執行，報告自動進作品集；先 `studio doctor` 看機器上缺什麼。說明見 `docs/TOOLKIT.md`。
 
 ## 十三、做事方式
 
