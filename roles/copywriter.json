@@ -84,7 +84,8 @@
       "documentation",
       "brand-review",
       "opencc（簡繁與台灣用語）",
-      "pandoc"
+      "pandoc",
+      "stop-slop（去 AI 腔，vendor/stop-slop）"
     ],
     "connectors": [
       "Google 雲端硬碟",

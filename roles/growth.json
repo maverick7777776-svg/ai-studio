@@ -80,6 +80,7 @@
       "campaign-plan",
       "performance-report",
       "lighthouse（SEO 分數）",
+      "stop-slop（去 AI 腔，vendor/stop-slop）",
       "ui-ux-pro-max（廣告橫幅、落地頁結構，vendor/ui-ux-pro-max）"
     ],
     "connectors": [],

@@ -81,7 +81,8 @@
       "pdf",
       "xlsx",
       "competitive-brief",
-      "Noto CJK 字型（中文 PDF 不破字）"
+      "Noto CJK 字型（中文 PDF 不破字）",
+      "stop-slop（去 AI 腔，vendor/stop-slop）"
     ],
     "connectors": [
       "Gmail（只寫草稿）",
