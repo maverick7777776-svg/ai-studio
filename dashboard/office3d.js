@@ -1384,13 +1384,113 @@ const RUN_FACES = ['panic', 'shock', 'angry', 'star', 'fire', 'joy'], SLOW_FACES
 function findRoom(id) { for (let fi = 0; fi < FLOORS.length; fi++) for (const r of FLOORS[fi].rooms) if (r.id === id) return { room: r, fi }; return null; }
 function roomAt(fi, x, z) { return FLOORS[fi].rooms.find(r => x >= r.x0 && x <= r.x1 && z >= r.z0 && z <= r.z1) || null; }
 const P = (x, z) => new T.Vector3(x, 0.08, z);
-function routePts(fi, a, b) {
+function routeRooms(fi, a, b) {   // 備援：格子地圖找不到路時，照舊走房門→走廊
   const ra = roomAt(fi, a.x, a.z), rb = roomAt(fi, b.x, b.z);
   if (ra && ra === rb) return [b];
   const A = [], B = [];
   if (ra) A.push(P(ra.cx, ra.inZ), P(ra.cx, 0)); else if (Math.abs(a.z) > CORR - 0.1) A.push(P(a.x, 0));
   if (rb) B.push(P(rb.cx, 0), P(rb.cx, rb.inZ)); else if (Math.abs(b.z) > CORR - 0.1) B.push(P(b.x, 0));
   return [...A, ...B, b];
+}
+/* ---------- 走位：每層一張格子地圖，A* 繞開傢俱、隔板、柱子和盆栽 ----------
+ * 啟動時（合併網格之前）掃過每層的靜態網格，高度落在小人身高範圍內的就當障礙，再往外加小人半徑。
+ * 起點或終點在桌椅裡（坐著、站在桌邊）時，先直線走到最近的空地，再用 A* 找路，最後拉直成少數幾個轉折點。
+ */
+const NAV_C = 0.2, NAV_X0 = -17.4, NAV_Z0 = -11.4, NAV_W = Math.ceil(34.8 / NAV_C), NAV_H = Math.ceil(22.8 / NAV_C), NAV_R = 0.3;
+const navGrids = [];
+function buildNav() {
+  const skip = new Set(dolls.map(d => d.body)), bb = new T.Box3();
+  FLOORS.forEach((fl, fi) => {
+    const grid = new Uint8Array(NAV_W * NAV_H), y0 = fl.g.position.y; fl.g.updateMatrixWorld(true);
+    const visit = o => {
+      if (skip.has(o) || !o.visible || o.userData.outline || o.isSprite) return;
+      if (o.isMesh && o.geometry) {
+        if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+        bb.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld);
+        const lo = bb.min.y - y0, hi = bb.max.y - y0;
+        if (hi > 0.3 && lo < 1.4 && (bb.max.x - bb.min.x) < 20 && (bb.max.z - bb.min.z) < 20) {
+          const i0 = Math.max(0, Math.floor((bb.min.x - NAV_R - NAV_X0) / NAV_C)), i1 = Math.min(NAV_W - 1, Math.floor((bb.max.x + NAV_R - NAV_X0) / NAV_C));
+          const j0 = Math.max(0, Math.floor((bb.min.z - NAV_R - NAV_Z0) / NAV_C)), j1 = Math.min(NAV_H - 1, Math.floor((bb.max.z + NAV_R - NAV_Z0) / NAV_C));
+          for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) grid[j * NAV_W + i] = 1;
+        }
+      }
+      o.children.forEach(visit);
+    };
+    visit(fl.g);
+    // 四周的邊界也當牆
+    for (let i = 0; i < NAV_W; i++) { grid[i] = 1; grid[(NAV_H - 1) * NAV_W + i] = 1; }
+    for (let j = 0; j < NAV_H; j++) { grid[j * NAV_W] = 1; grid[j * NAV_W + NAV_W - 1] = 1; }
+    navGrids[fi] = grid;
+  });
+}
+const navCell = p => { const i = Math.floor((p.x - NAV_X0) / NAV_C), j = Math.floor((p.z - NAV_Z0) / NAV_C); return (i < 0 || j < 0 || i >= NAV_W || j >= NAV_H) ? -1 : j * NAV_W + i; };
+const navPt = c => P(NAV_X0 + (c % NAV_W + 0.5) * NAV_C, NAV_Z0 + (Math.floor(c / NAV_W) + 0.5) * NAV_C);
+function navFree(grid, p) { const c = navCell(p); return c >= 0 && !grid[c]; }
+function nearestFree(grid, p) {   // 由近到遠一圈一圈找空地
+  const ci = Math.floor((p.x - NAV_X0) / NAV_C), cj = Math.floor((p.z - NAV_Z0) / NAV_C);
+  for (let r = 0; r < 25; r++) {
+    let best = -1, bd = 1e9;
+    for (let dj = -r; dj <= r; dj++) for (let di = -r; di <= r; di++) {
+      if (Math.max(Math.abs(di), Math.abs(dj)) !== r) continue;
+      const i = ci + di, j = cj + dj; if (i < 0 || j < 0 || i >= NAV_W || j >= NAV_H || grid[j * NAV_W + i]) continue;
+      const dd = di * di + dj * dj; if (dd < bd) { bd = dd; best = j * NAV_W + i; }
+    }
+    if (best >= 0) return best;
+  }
+  return -1;
+}
+const navG = new Float32Array(NAV_W * NAV_H), navFrom = new Int32Array(NAV_W * NAV_H), navSeen = new Uint32Array(NAV_W * NAV_H); let navStamp = 0;
+function astar(grid, s, e) {
+  if (s === e) return [s];
+  navStamp++; const heap = [], ei = e % NAV_W, ej = Math.floor(e / NAV_W);
+  const h = c => { const dx = Math.abs(c % NAV_W - ei), dz = Math.abs(Math.floor(c / NAV_W) - ej); return Math.max(dx, dz) + 0.414 * Math.min(dx, dz); };
+  const push = (c, f) => { heap.push([f, c]); let k = heap.length - 1; while (k) { const q = (k - 1) >> 1; if (heap[q][0] <= heap[k][0]) break; [heap[q], heap[k]] = [heap[k], heap[q]]; k = q; } };
+  const pop = () => { const top = heap[0], last = heap.pop(); if (heap.length) { heap[0] = last; let k = 0; for (;;) { const l = k * 2 + 1, r = l + 1; let m = k; if (l < heap.length && heap[l][0] < heap[m][0]) m = l; if (r < heap.length && heap[r][0] < heap[m][0]) m = r; if (m === k) break; [heap[m], heap[k]] = [heap[k], heap[m]]; k = m; } } return top[1]; };
+  navSeen[s] = navStamp; navG[s] = 0; navFrom[s] = -1; push(s, h(s));
+  const N8 = [[1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1], [1, 1, 1.414], [1, -1, 1.414], [-1, 1, 1.414], [-1, -1, 1.414]];
+  let guard = 0;
+  while (heap.length && guard++ < 60000) {
+    const c = pop(); if (c === e) { const out = []; for (let k = e; k !== -1; k = navFrom[k]) out.push(k); return out.reverse(); }
+    const ci = c % NAV_W, cj = Math.floor(c / NAV_W);
+    for (const [di, dj, w] of N8) {
+      const i = ci + di, j = cj + dj; if (i < 0 || j < 0 || i >= NAV_W || j >= NAV_H) continue;
+      const n = j * NAV_W + i; if (grid[n]) continue;
+      if (di && dj && (grid[cj * NAV_W + i] || grid[j * NAV_W + ci])) continue;   // 斜走不切牆角
+      const g2 = navG[c] + w;
+      if (navSeen[n] === navStamp && navG[n] <= g2) continue;
+      navSeen[n] = navStamp; navG[n] = g2; navFrom[n] = c; push(n, g2 + h(n));
+    }
+  }
+  return null;
+}
+function reachNear(grid, s, b) {   // 終點被傢俱圍住走不到：改走到「走得到、又離終點最近」的地方
+  navStamp++; const q = [s]; navSeen[s] = navStamp; navFrom[s] = -1; let best = s, bd = 1e9;
+  for (let h = 0; h < q.length; h++) {
+    const c = q[h], p = navPt(c), dd = (p.x - b.x) ** 2 + (p.z - b.z) ** 2; if (dd < bd) { bd = dd; best = c; }
+    const ci = c % NAV_W, cj = Math.floor(c / NAV_W);
+    for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const i = ci + di, j = cj + dj; if (i < 0 || j < 0 || i >= NAV_W || j >= NAV_H) continue; const n = j * NAV_W + i; if (grid[n] || navSeen[n] === navStamp) continue; navSeen[n] = navStamp; navFrom[n] = c; q.push(n); }
+  }
+  const out = []; for (let k = best; k !== -1; k = navFrom[k]) out.push(k); return out.reverse();
+}
+function navLOS(grid, a, b) {
+  const L = Math.hypot(b.x - a.x, b.z - a.z), n = Math.max(1, Math.ceil(L / (NAV_C * 0.5)));
+  for (let k = 0; k <= n; k++) { const t = k / n; const c = navCell({ x: a.x + (b.x - a.x) * t, z: a.z + (b.z - a.z) * t }); if (c < 0 || grid[c]) return false; }
+  return true;
+}
+function routePts(fi, a, b) {
+  const grid = navGrids[fi]; if (!grid) return routeRooms(fi, a, b);
+  if (navFree(grid, a) && navFree(grid, b) && navLOS(grid, a, b)) return [b];
+  const sa = nearestFree(grid, a), sb = nearestFree(grid, b); if (sa < 0 || sb < 0) return routeRooms(fi, a, b);
+  const cells = astar(grid, sa, sb) || reachNear(grid, sa, b); if (!cells) return routeRooms(fi, a, b);
+  // 拉直：a → 第一個空地 → …（看得到就跳過）… → 最後一個空地 → b
+  const list = [P(a.x, a.z), ...cells.map(navPt), P(b.x, b.z)], last = list.length - 1, out = [];
+  let i = 0;
+  while (i < last) {
+    let j = i + 1;
+    if (i > 0 || navFree(grid, a)) for (let k = last - (navFree(grid, b) ? 0 : 1); k > j; k--) if (navLOS(grid, list[i], list[k])) { j = k; break; }
+    out.push(list[j]); i = j;
+  }
+  return out;
 }
 function destFor(d, st) {
   const h = d.home, sp = h.station.position;
@@ -1414,6 +1514,8 @@ function makePlan(d, dest) {
   const steps = []; let fi = d.fi, cur = P(d.body.position.x, d.body.position.z);
   if (d.hidden) steps.push({ t: 'show' });
   const walk = (f, a, b) => { if (a.distanceTo(b) < 0.15) return; steps.push({ t: 'walk', pts: routePts(f, a, b), fi: f }); };
+  // 目的地落在桌子、沙發、圓桌裡（坐自己椅子除外）：改站到旁邊最近的空地，不要站進傢俱
+  if (dest.pt && !dest.sit && !dest.hide && navGrids[dest.fi] && !navFree(navGrids[dest.fi], dest.pt)) { const c = nearestFree(navGrids[dest.fi], dest.pt); if (c >= 0) { const q = navPt(c); dest.pt = P(q.x, q.z); } }
   if (fi !== dest.fi) { walk(fi, cur, ELEV); steps.push({ t: 'ride', fi: dest.fi }); fi = dest.fi; cur = ELEV.clone(); }
   walk(fi, cur, dest.pt);
   if (dest.hide) steps.push({ t: 'hide' });
@@ -1857,13 +1959,14 @@ function eventTick(tn) {
  * 整棟：播 audio/ 裡的原創配樂〈浮渠城的一天〉，分春、夏、秋、冬、夜晚五種編曲，每首約 4 到 6 分鐘。
  *       曲子由 tools/music/compose.py 寫成，再用 tools/music/render.sh 以真實樂器音色庫渲染。
  *       換季、換時段時淡入淡出；切到別的分頁會暫停，回來接著播。
- * 單看一層：那層的音效，用 Web Audio 即時合成。不放雜訊鋪底，只放聽得出是什麼的聲音；
- *       腳步聲、講話聲只聽鏡頭附近的人。
+ * 單看一層：那層自己的背景音樂（FLOOR_MUSIC，每層風格不同、曲子不重複），加上那層的音效（Web Audio 即時合成）。
+ *       音效不放雜訊鋪底，只放聽得出是什麼的聲音；腳步聲、講話聲只聽鏡頭附近的人。
+ *       離開一層再回來，那層的曲子從剛才的地方接著播。
  * 瀏覽器規定要先有一次點擊或拖曳才能出聲。右上角的音量會記住。
  */
 let AC = null, master, ambBus, sfxBus, verb, noiseBuf;
 const floorHum = [];
-let VOL = 0.7, cicadaBed = null;
+let VOL = 0.45, cicadaBed = null;   // 第一次來先用中小音量，再慢慢淡入，不會突然很大聲
 try { const v = parseFloat(localStorage.getItem('office3d.vol')); if (v >= 0 && v <= 1) VOL = v; } catch (e) { /* 私密視窗讀不到也沒關係 */ }
 let gestured = false;
 function initAudio() {
@@ -1973,23 +2076,40 @@ function ambTick() {
 /* ---------- 整棟的背景音樂：依時段與季節換曲 ----------
  * 曲目在 audio/source/，檔名是「時段-季節-曲名.mp3」（時段：morning／afternoon／evening／night；季節：spring／summer／autumn／winter／all），
  * 清單由 tools/music/playlist.mjs 產生在 audio/playlist.js。來源與授權見 audio/source/SOURCES.md。
- * 同一個時段會輪流播不同的曲子；換時段時淡出、換下一首；看單層或切到別的分頁時暫停，回來接著播。
+ * 同一個時段會輪流播不同的曲子；換時段時淡出、換下一首；切到別的分頁時暫停，回來接著播；單看一層時改播那層自己的曲子（見 FLOOR_MUSIC）。
  */
 const SEASON_EN = { 春: 'spring', 夏: 'summer', 秋: 'autumn', 冬: 'winter' };
 const PLAYLIST = (window.OFFICE_PLAYLIST || []).map(x => { const f = x.f || x, [slot, season] = f.split('-'); return { f, slot, season, g: x.g || 0.6 }; });
 const players = {};
-const MUSIC_MAX = 1;
-let curSong = null, slotNow = '', played = [];
+const MUSIC_MAX = 1, FLOOR_MUSIC_GAIN = 0.85;   // 單層時音樂稍微小一點，讓那層的音效聽得到
+// 每層自己的背景音樂：依那層在做什麼挑風格，四層的曲子互不重複（對檔名的關鍵字）
+const FLOOR_MUSIC = [
+  { mood: 'F1 港口層：接待大廳、茶水間、專案部，爵士咖啡館的熱鬧', songs: ['jazz-cafe-morning', 'chillhop-jazz-coffee-shop', 'bossa-nova-summer', 'rue-de-printemps', 'sundowners'] },
+  { mood: 'F2 研發層：研發部、品質部、實驗室，專心寫程式的 lo-fi', songs: ['lo-fi-chillhop', 'are-you-still-in-bed', 'piano-nocturne-lofi', 'autumn-autumn.mp3', 'golden-whisper'] },
+  { mood: 'F3 創作與情報層：設計內容部、資料室、創意舞台，鋼琴與音樂盒', songs: ['evening-all-piano-music', 'autumn-piano-music', 'clair-de-lune-music-box', 'snowmallow', 'chopin-nocturne'] },
+  { mood: 'F4 頂樓：老闆辦公室、點靈室、空中花園、金融辦公室，安靜的木吉他與古典', songs: ['morning-garden', 'calm-morning', 'morning-spring-spring', 'winter-morning', 'warm-summer-evening', 'summer-night', 'holy-night'] },
+];
+let curSong = null, chNow = '';
+const curBy = {}, playedBy = {};
 function slotOf(h) { return h < 5 ? 'night' : h < 11 ? 'morning' : h < 17 ? 'afternoon' : h < 22 ? 'evening' : 'night'; }
-function nextSong(slot) {
+function poolOf(ch) {   // ch：整棟用時段（morning…），單層用 f0～f3
   const se = SEASON_EN[ENV.season];
-  let pool = PLAYLIST.filter(x => x.slot === slot && (x.season === 'all' || x.season === se));
-  if (!pool.length) pool = PLAYLIST.filter(x => x.slot === slot);
-  if (!pool.length) return null;
+  if (ch[0] === 'f') {
+    const fm = FLOOR_MUSIC[+ch.slice(1)]; if (!fm) return [];
+    const all = PLAYLIST.filter(x => fm.songs.some(k => x.f.includes(k))), fit = all.filter(x => x.season === 'all' || x.season === se);
+    return fit.length >= 2 ? fit : all;
+  }
+  const pool = PLAYLIST.filter(x => x.slot === ch && (x.season === 'all' || x.season === se));
+  return pool.length ? pool : PLAYLIST.filter(x => x.slot === ch);
+}
+function nextSong(ch) {
+  const pool = poolOf(ch); if (!pool.length) return null;
+  let played = playedBy[ch] || [];
   const fresh = pool.filter(x => !played.includes(x.f));
   const pickFrom = fresh.length ? fresh : pool.filter(x => x.f !== curSong);
   const s = pick(pickFrom.length ? pickFrom : pool).f;
   played.push(s); if (played.length > pool.length) played = played.slice(-Math.max(1, pool.length - 1));
+  playedBy[ch] = played; curBy[ch] = s;
   return s;
 }
 function player(f) {
@@ -2002,15 +2122,18 @@ function player(f) {
 }
 function musicFrame(dt) {
   if (!gestured || !PLAYLIST.length) return;
-  const on = focus == null && !document.hidden;
-  const slot = slotOf(taipei().h);
-  if (!curSong || slot !== slotNow) { slotNow = slot; const n = nextSong(slot); if (n && n !== curSong) { curSong = n; player(n).currentTime = 0; } }
+  const on = !document.hidden;
+  const ch = focus == null ? slotOf(taipei().h) : 'f' + focus;
+  if (ch !== chNow || !curSong) {   // 換層、換時段：那個頻道播過的曲子接著播，沒播過就挑一首從頭開始
+    chNow = ch; const keep = curBy[ch];
+    if (keep) curSong = keep; else { const n = nextSong(ch); if (n) { curSong = n; player(n).currentTime = 0; } }
+  }
   const cur = curSong && players[curSong];
-  if (cur && cur.done) { cur.done = false; const n = nextSong(slotNow); if (n) { curSong = n; const a = player(n); a.currentTime = 0; } }
+  if (cur && cur.done) { cur.done = false; const n = nextSong(chNow); if (n) { curSong = n; const a = player(n); a.currentTime = 0; } }
   // 快播完時先開始淡出，下一首接著淡入
   if (cur && !cur.paused && cur.duration && cur.duration - cur.currentTime < 3) cur.done = true;
   Object.entries(players).forEach(([f, a]) => {
-    const target = on && f === curSong ? MUSIC_MAX * VOL * (a.g || 0.6) : 0;
+    const target = on && f === curSong ? (focus == null ? MUSIC_MAX : FLOOR_MUSIC_GAIN) * VOL * (a.g || 0.6) : 0;
     a.v += T.MathUtils.clamp(target - a.v, -dt / 3, dt / 3);   // 3 秒淡入淡出
     try { a.volume = T.MathUtils.clamp(a.v, 0, 1); } catch (e) { /* iOS 不能調音量 */ }
     if (target > 0 && a.paused) a.play().catch(() => {});
@@ -2049,6 +2172,10 @@ if (volEl) {
   const showVol = () => (volIco.textContent = VOL < 0.01 ? '✕' : '♪');
   volEl.value = Math.round(VOL * 100); showVol();
   volEl.addEventListener('input', () => { setVolume(volEl.value / 100); showVol(); });
+  // 點 ♪ 一下靜音，再點一下回到原本的音量
+  let before = VOL > 0.01 ? VOL : 0.45;
+  volIco.style.cursor = 'pointer'; volIco.title = '點一下靜音／取消靜音';
+  volIco.addEventListener('click', e => { e.preventDefault(); if (VOL > 0.01) { before = VOL; setVolume(0); } else setVolume(before); volEl.value = Math.round(VOL * 100); showVol(); });
 }
 let selected = null;
 const cardEl = document.getElementById('card'), libEl = document.getElementById('lib'), side = document.getElementById('side');
@@ -2162,7 +2289,7 @@ async function loadStudio() {
 setInterval(loadStudio, 15000);
 
 /* ===================== 啟動 ===================== */
-buildTextures(); buildTextures2(); buildTextures3(); buildBuilding(); layout(); scene.add(fallPts);
+buildTextures(); buildTextures2(); buildTextures3(); buildBuilding(); layout(); buildNav(); scene.add(fallPts);
 FLOORS.forEach((fl, fi) => {    // 合併不會動的東西：小人、會切換顯示的道具、柱子另外處理
   const skip = new Set([fl.pillars]); dolls.forEach(d => { if (d.fi === fi) { skip.add(d.body); skip.add(d.deskProp); Object.values(d.extra).forEach(x => skip.add(x)); } });
   mergeStatic(fl.g, skip); if (fl.pillars) mergeStatic(fl.pillars, new Set());
@@ -2241,5 +2368,6 @@ function frame() {
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
+window.__navBlocked = (fi, p) => !navFree(navGrids[fi], p);
 window.__office = { renderer, scene, sim(sec) { for (let k = 0; k < sec / 0.05; k++) { simOff += 0.05; const tn = now(); eventTick(tn); dolls.forEach(d => { think(d, tn); if (d.plan.length) stepNav(d, 0.05); }); } }, dolls, setState, STATES, select, controls, resetView, setFocus, rotateBy, goTo, FLOORS, get focus() { return focus; }, get audio() { return AC; }, music: () => Object.entries(players).map(([n, a]) => ({ n, paused: a.paused, t: +a.currentTime.toFixed(1), v: +a.v.toFixed(2), err: a.error && a.error.code })) };
 })();
