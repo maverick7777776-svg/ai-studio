@@ -21,6 +21,16 @@
         "research"
       ],
       "registeredAt": "2026-11-02"
+    },
+    {
+      "id": "wanxiang-wiki-l49-ma",
+      "name": "萬象股界百科第 49 課：均線實戰（匯通寶典）",
+      "kind": "creative",
+      "config": "projects/wanxiang-wiki-l49-ma/project.json",
+      "tags": [
+        "creative"
+      ],
+      "registeredAt": "2026-11-03"
     }
   ]
 }

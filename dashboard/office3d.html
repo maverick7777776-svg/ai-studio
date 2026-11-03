@@ -56,7 +56,7 @@ button.on{border-color:var(--teal);box-shadow:0 0 0 1px var(--teal) inset;color:
 #side{position:fixed;right:12px;top:64px;bottom:12px;width:330px;max-width:calc(100vw - 24px);background:var(--panel);border:1px solid var(--line);
   border-radius:14px;display:flex;flex-direction:column;backdrop-filter:blur(8px);box-shadow:0 10px 30px rgba(0,0,0,.3)}
 #side.closed{display:none}
-#card{padding:12px 14px;border-bottom:1px solid var(--line)}
+#card{padding:12px 14px;border-bottom:1px solid var(--line);flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
 #card h3{margin:0;font-size:16px;color:var(--gold)}
 #card .meta{color:var(--muted);font-size:12px}
 #card .now{margin-top:6px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
@@ -98,8 +98,8 @@ button.on{border-color:var(--teal);box-shadow:0 0 0 1px var(--teal) inset;color:
 body.debug .dbg{display:inline-block!important}
 body.debug #lib{display:block}
 #lib{display:none}
-body:not(.debug) #side{bottom:auto}
-@media (max-width:720px){body:not(.debug) #side{height:auto;top:auto;bottom:70px}}
+body:not(.debug) #side{bottom:auto;max-height:calc(100vh - 76px);max-height:calc(100dvh - 76px)}  /* 筆記本太長時在面板裡捲動，電腦用滑鼠滾輪就能往下看 */
+@media (max-width:720px){body:not(.debug) #side{height:auto;top:auto;bottom:70px;max-height:calc(100dvh - 150px)}}
 :root[data-theme="night"] @media (max-width:720px){
   #side{top:auto;height:46vh;left:12px;right:12px;width:auto}
   .brand small{display:none}
@@ -131,6 +131,7 @@ body:not(.debug) #side{bottom:auto}
 
 <script src="vendor/three.min.js"></script>
 <script src="roster.js"></script>
+<script src="talk.js"></script>
 <script src="audio/playlist.js"></script>
 <script src="office3d-concept.js"></script>
 <script src="office3d.js"></script>
