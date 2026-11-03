@@ -30,6 +30,7 @@ const die = (msg, code = 1) => { console.error(msg); process.exit(code); };
 
 function printRun(run) {
   console.log(`\n流程 ${run.workflow}・專案 ${run.projectId}・${ZH[run.status]}：${run.message}`);
+  if (run.dispatch) console.log(`  這次派工：${run.dispatch.text}`);
   const ST = { agree: '同意', dissent: '異議', veto: '否決' };
   for (const s of run.steps) {
     console.log(`  [${ZH[s.status]}] ${s.role.padEnd(10)} ${ST[s.stance] ? `（${ST[s.stance]}）` : ''}${s.message || ''}`);
@@ -80,8 +81,8 @@ function cmdList() {
 
 function cmdRun() {
   const [wf, project] = args;
-  if (!wf || !project) die('用法：studio run <流程> <專案 id> [--path 本機路徑] [--with-tests] [--offline]');
-  const run = runWorkflow(wf, project, { path: flags.path, withTests: !!flags['with-tests'], offline: !!flags.offline, agents: !!flags.agents });
+  if (!wf || !project) die('用法：studio run <流程> <專案 id> [--rigor minimal|standard|full] [--agents] [--path 本機路徑] [--with-tests] [--offline]');
+  const run = runWorkflow(wf, project, { path: flags.path, withTests: !!flags['with-tests'], offline: !!flags.offline, agents: !!flags.agents, rigor: flags.rigor });
   printRun(run);
   return run;
 }
@@ -127,20 +128,23 @@ function cmdBrief() {
 function cmdTake() {
   const id = args[0];
   const kind = flags.kind || 'task';
-  if (!id || !flags.name || (kind !== 'project' && !flags.brief)) die('用法：studio take <id> --name 名稱 --brief "需求" [--kind task|research|creative|ops] [--assignee 角色]\n      repo 專案請用 studio register');
+  if (!id || !flags.name || (kind !== 'project' && !flags.brief)) die('用法：studio take <id> --name 名稱 --brief "需求" [--kind task|research|creative|ops] [--assignee 角色] [--rigor minimal|standard|full] [--visual] [--screen 網址或html]\n      repo 專案請用 studio register');
   if (kind === 'project') die('repo 專案請用 studio register');
   const reg = loadRegistry();
   if (reg.projects.some((x) => x.id === id)) die(`項目 ${id} 已經登記過了`);
   const roles = loadRoles();
   if (flags.assignee && !roles.some((r) => r.id === flags.assignee)) die(`沒有角色 ${flags.assignee}`);
   const item = { id, name: flags.name, kind, brief: String(flags.brief), assignee: flags.assignee || 'builder', redLines: ['推 main、部署、刪除、付費需 Quan 明確同意'] };
+  if (flags.rigor) item.rigor = String(flags.rigor);
+  if (flags.visual || flags.screen) item.visual = true;
+  if (flags.screen) item.screens = [{ name: 'main', target: String(flags.screen) }];
   const entry = { id, name: flags.name, kind, config: `projects/${id}/project.json`, tags: flags.tags ? String(flags.tags).split(',') : [kind], registeredAt: today() };
   const errors = validateProject(item, entry);
   if (errors.length) die(errors.join('\n'));
   writeJSON(p(entry.config), item);
   reg.projects.push(entry);
   writeJSON(p('projects', 'registry.json'), reg);
-  console.log(`✓ 已接下「${flags.name}」（${kind}，負責：${item.assignee}）。執行：studio run task ${id} --agents`);
+  console.log(`✓ 已接下「${flags.name}」（${kind}，負責：${item.assignee}${item.rigor ? `，${item.rigor} 檔` : ''}${item.visual ? '，有畫面要截圖' : ''}）。執行：studio run task ${id} --agents`);
 }
 
 function cmdPropose() {

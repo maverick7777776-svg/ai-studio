@@ -2,9 +2,9 @@
 
 > 由 `npm run verify` 自動產生，請勿手改。
 
-- 更新時間：2026-11-02 02:23（台北）
-- 今日用量：35 / 40 次；同時開工上限 3（每專案 2）
-- 最近一次驗證：通過（2026-11-02 02:23（台北））
+- 更新時間：2026-11-03 21:38（台北）
+- 今日用量：0 / 40 次；同時開工上限 3（每專案 2）
+- 最近一次驗證：通過（2026-11-03 21:38（台北））
 
 ## 角色
 
@@ -27,12 +27,16 @@
 | 驗木師 | staff | Claude Code | 完成 | 32 筆都對上了，歸類大致合理；但漏了「真實公司內容和 A13 衝突」這一條待確認，而且把 4b243bd 定成違規的證據不夠，修正後才能交給 Quan。 |
 | 契紋師 | staff | Claude Code | 等待 | 尚未派工 |
 | 描舷師 | manager | Claude Code | 等待 | 尚未派工 |
-| 紙紋師 | staff | Codex | 等待 | 尚未派工 |
+| 紙紋師 | staff | Claude Code | 等待 | 尚未派工 |
 | 吟籤人 | staff | Claude Code | 等待 | 尚未派工 |
+| 潮音師 | staff | Claude Code | 等待 | 尚未派工 |
 | 放燈人 | staff | Claude Code | 等待 | 尚未派工 |
 | 數浪人 | manager | Claude Code | 等待 | 尚未派工 |
 | 遠望塔哨 | staff | Claude Code | 等待 | 尚未派工 |
 | 秤銀師 | staff | Claude Code | 等待 | 尚未派工 |
+| 觀潮令 | manager | Claude Code | 等待 | 尚未派工 |
+| 度量匠 | staff | Claude Code | 等待 | 尚未派工 |
+| 點星客 | staff | Claude Code | 等待 | 尚未派工 |
 
 ## 專案
 

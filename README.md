@@ -2,7 +2,7 @@
 
 獨立的工作室專案：用角色分工去「接」各個專案。工作室**只連接**專案的 repo，不搬檔案；專案資料留在原 repo。
 
-- 總規則：[AGENTS.md](AGENTS.md)（推 main、部署一定要老闆明確同意）
+- 總規則：[AGENTS.md](AGENTS.md)（推 main、部署一定要 Quan 明確同意；`.claude/settings.json` 的紅線守衛會在執行前擋下）
 - 目前狀態：[STATUS.md](STATUS.md)（自動產生）
 - 看板：`dashboard/index.html`（單檔網頁，直接開就能看；`npm run serve` 會即時更新）
 - 3D 辦公室：`dashboard/office3d.html`（4 層樓的工作室大樓，名冊上每一位都有一個 Q 版小人（人數與部門讀 `dashboard/roster.js`，由 `roles/*.json` 自動產生，新增職位會自動排進部門座位）頭上掛職位名牌，會自己走路、跑跳、說話、搭電梯換樓層、去茶水間或頂樓；天色、日照、作息與季節景物都跟著台灣時間（清晨、上午、中午、下午、晚上、凌晨；春夏秋冬）自動變化。角色之間會閒聊、交件（可能被退件挨罵）、開會，老闆會巡視；點小人會打開筆記本，看他今天做了什麼、日誌和決策。聲音：看整棟時播背景音樂，依時段（早上、下午、傍晚、深夜）與季節輪流換曲，共 22 首 Pixabay Music 的真人演奏器樂曲（可商用，來源與授權見 `dashboard/audio/source/SOURCES.md`；新增曲子後跑 `node tools/music/playlist.mjs` 更新清單）；單看一層時聽那層的音效，腳步聲和講話聲只聽鏡頭附近的人。右上角可以調音量並會記住；瀏覽器規定第一次點擊後才會出聲。左側 F1–F4 可單看一層，自由旋轉縮放。直接雙擊開就能看；`npm run serve` 時開 `/office3d.html` 會每 15 秒讀 `/data.json`，主狀態以資料為準，小動作自己換。網址加 `?debug` 會出現狀態圖鑑等測試按鈕，`?h=19.5&m=1` 可以指定時刻與月份來預覽）
@@ -42,7 +42,9 @@ npm run serve                                # http://127.0.0.1:4321/
 
 # 接任何項目（不需要 repo）
 node tools/studio.mjs take slogan --name 想一句標語 --kind creative --brief "幫工作室想一句標語" --assignee builder
-node tools/studio.mjs run task slogan --agents
+node tools/studio.mjs run task slogan --agents                    # 預設 minimal：只派負責人
+node tools/studio.mjs run task slogan --agents --rigor standard   # 加主管拆解、上級審、審查員（full 再加複核）
+node tools/studio.mjs take banner --name 改看板 --brief "…" --screen dashboard/index.html  # 有畫面：要截圖才算完成
 
 # 公司生活
 node tools/studio.mjs propose --role tester --title 測試先跑快的 --idea "先跑單元再跑 e2e"
@@ -51,6 +53,7 @@ node tools/studio.mjs journal verifier       # 看核驗員的日記；journal c
 node tools/studio.mjs reviews                # 到期要回顧的決策
 node tools/studio.mjs doctor                 # 工具櫃：每項免費工具有沒有裝好
 node tools/studio.mjs kit secrets . --role reviewer   # 用工具櫃做事，報告進作品集（docs/TOOLKIT.md）
+node tools/studio.mjs kit shot dashboard/index.html --role tester   # 畫面截圖，抓畫到視窗外的元素
 ```
 
 ## 怎麼加角色

@@ -306,7 +306,7 @@ th{color:var(--muted);font-weight:500}
     var rs = D.runs || [];
     $('runs').innerHTML = rs.length ? '<table><tr><th>時間</th><th>流程</th><th>專案</th><th>狀態</th><th>說明</th></tr>' + rs.map(function(r){
       var p = D.projects.find(function(x){ return x.id === r.projectId; });
-      return '<tr><td style="white-space:nowrap">' + esc(fmt(r.startedAt)) + '</td><td>' + esc(r.workflow) + '</td><td>' + esc(p ? p.name : r.projectId) + '</td><td>' + chip(r.status) + '</td><td>' + esc(r.message) + '</td></tr>';
+      return '<tr><td style="white-space:nowrap">' + esc(fmt(r.startedAt)) + '</td><td>' + esc(r.workflow) + '</td><td>' + esc(p ? p.name : r.projectId) + '</td><td>' + chip(r.status) + '</td><td>' + esc(r.message) + (r.dispatch ? '<br><small>' + esc(r.dispatch.text) + '</small>' : '') + '</td></tr>';
     }).join('') + '</table>' : '<div class="empty">還沒有執行紀錄</div>';
   }
 

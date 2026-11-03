@@ -436,6 +436,14 @@
     "maxRevisions": 2,
     "note": "--agents 時，步驟標 review:true 的成果會交給上級（reportsTo）審，上級可以退回修改，最多改 maxRevisions 次。"
   },
+  "rigor": {
+    "default": "minimal",
+    "note": "流程檔位：minimal 只派負責人（做完自己檢查）；standard 主管拆解＋上級審＋審查員；full 再加核驗員複核。studio run task <id> --rigor standard 可以單次調高，或在項目設定寫 rigor。借鏡 CCGS 實測：開工前多寫 29 份文件，成品沒有變好。"
+  },
+  "evidence": {
+    "maxAgeHours": 24,
+    "note": "項目有畫面（visual:true 或 screens 清單）時，任務與發布閘門都要有這段時間內的截圖才算完成；screens 會用 studio kit shot 自動截圖。"
+  },
   "creative": {
     "everyDays": 7,
     "prizes": [

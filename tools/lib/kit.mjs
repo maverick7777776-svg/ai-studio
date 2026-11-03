@@ -53,6 +53,15 @@ export const KITS = {
         body: rows.length ? `| 嚴重度 | 規則 | 說明 | 處數 | 例子 |\n|---|---|---|---|---|\n${rows.join('\n')}` : '' };
     },
   },
+  shot: {
+    name: '畫面截圖（真的看過才算完成）', tool: 'Playwright＋Chromium', needs: { npmGlobal: ['playwright'] },
+    roles: ['tester', 'frontend', 'ux'], usage: 'shot <網址或 html 檔> [--width 1280] [--height 800] [--png 輸出.png]',
+    run(target, flags) {
+      const role = flags.role || 'tester';
+      const png = path.resolve(String(flags.png || p('memory', 'works', role, 'evidence', `${today()}-${path.basename(String(target)).replace(/[^\w一-鿿.-]+/g, '_').replace(/\.html?$/i, '')}-${Date.now().toString(36)}.png`)));
+      return shoot(target, png, flags);
+    },
+  },
   lighthouse: {
     name: '網頁效能／SEO／無障礙分數', tool: 'lighthouse', needs: { bin: ['lighthouse'] },
     roles: ['frontend', 'growth', 'tester'], usage: 'lighthouse <網址或 html 檔>',
@@ -144,6 +153,19 @@ export const KITS = {
   },
 };
 
+/** 用 Playwright 截一張圖；回報頁面錯誤與畫到視窗外的元素（測試抓不到的跑版）。 */
+export function shoot(target, png, flags = {}) {
+  const argv = [p('tools/setup/shot.mjs'), String(target), png];
+  for (const k of ['width', 'height', 'wait']) if (flags[k]) argv.push(`--${k}`, String(flags[k]));
+  if (flags.full) argv.push('--full');
+  const r = run(process.execPath, argv);
+  let v; try { v = JSON.parse(r.stdout.trim().split('\n').pop()); } catch { return { ok: false, summary: '截圖失敗', body: (r.stderr || r.stdout || '').slice(-1500), file: null }; }
+  const rel = path.relative(ROOT, v.file).split(path.sep).join('/');
+  const probs = [...v.errors.map((e) => `頁面錯誤：${e}`), ...v.offscreen.map((e) => `畫到視窗外：${e}`)];
+  return { ok: v.ok, file: v.file, problems: probs, summary: `截圖 ${rel}${probs.length ? `；${probs.length} 個問題` : '；畫面正常'}`,
+    body: [`- 截圖檔：${rel}`, `- 頁面標題：${v.title || '（無）'}`, ...probs.map((x) => `- ${x}`)].join('\n') };
+}
+
 function pyKit(script, argv) {
   const r = run(PY, [kitPy(script), ...argv]);
   if (r.status !== 0 && !r.stdout.trim().startsWith('{')) return { ok: false, summary: `${script} 執行失敗`, body: (r.stderr || '').slice(-2000) };
@@ -198,7 +220,7 @@ export async function runKit(id, target, flags = {}, extra = []) {
   return { ...res, report };
 }
 
-function logWork(role, title, file, note) {
+export function logWork(role, title, file, note) {
   const dir = p('memory', 'works', role.id);
   const readme = path.join(dir, 'README.md');
   fs.mkdirSync(dir, { recursive: true });
