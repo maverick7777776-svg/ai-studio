@@ -73,14 +73,16 @@
       "評測集設計與回歸測試（改提示詞前後對比）",
       "技能（skill）與外掛撰寫",
       "依錯誤紀錄做培訓（PIP 第一階段）",
-      "新職位的能力盤點與工具選型"
+      "新職位的能力盤點與工具選型",
+      "每週技能回顧：把工作中的糾正與重複工作整理成技能修改或新技能"
     ],
     "ready": [
       "skill-creator",
       "claude-api",
       "plugin-authoring",
       "promptfoo（提示詞評測，免費）",
-      "propose_skills（提議新技能卡）"
+      "propose_skills（提議新技能卡）",
+      "task-observer（技能觀察與每週改良，vendor/task-observer）"
     ],
     "connectors": [],
     "needsQuan": [],

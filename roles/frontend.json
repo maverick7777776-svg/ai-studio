@@ -80,7 +80,8 @@
       "run",
       "Playwright＋Chromium（截圖、互動測試）",
       "lighthouse（效能與 SEO 分數）",
-      "axe-core（無障礙檢查，執行 node tools/setup/a11y-check.mjs）"
+      "axe-core（無障礙檢查，執行 node tools/setup/a11y-check.mjs）",
+      "ui-ux-pro-max（技術棧 UI 準則、shadcn＋Tailwind、design token，vendor/ui-ux-pro-max）"
     ],
     "connectors": [
       "Figma"

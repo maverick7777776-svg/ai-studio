@@ -83,7 +83,12 @@ export function buildDashboard() {
 
 /** 3D 辦公室的名冊（dashboard/roster.js）：從 roles/*.json 產生，file:// 直接開也讀得到；座位依部門自動排，不寫死人數。 */
 export function rosterData(roles = loadRoles()) {
-  return roles.map((r) => ({ id: r.id, name: r.name, post: r.post, dept: r.department, lead: ['boss', 'manager'].includes(r.level) ? 1 : 0, sup: r.reportsTo || null }));
+  const short = (x) => String(x).split(/[（(]/)[0].trim();
+  return roles.map((r) => ({
+    id: r.id, name: r.name, post: r.post, dept: r.department, lead: ['boss', 'manager'].includes(r.level) ? 1 : 0, sup: r.reportsTo || null,
+    // 筆記本裡顯示的專業與工具（技能包）
+    skills: (r.toolkit?.competencies || []).map(short), tools: (r.toolkit?.ready || []).map(short),
+  }));
 }
 export function buildRoster() {
   const out = p('dashboard', 'roster.js');

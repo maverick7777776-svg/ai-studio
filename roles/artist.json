@@ -84,7 +84,8 @@
       "pptx",
       "ImageMagick、inkscape、potrace（點陣轉向量）",
       "ffmpeg（影片）",
-      "Noto CJK 字型"
+      "Noto CJK 字型",
+      "ui-ux-pro-max（橫幅、品牌視覺、字型搭配；AI 出 Logo 需付費金鑰暫不用，vendor/ui-ux-pro-max）"
     ],
     "connectors": [
       "Figma"

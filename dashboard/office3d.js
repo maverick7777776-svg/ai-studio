@@ -60,7 +60,7 @@ function autoLook(id) {
 }
 const ROSTER = Array.isArray(window.__ROSTER__) && window.__ROSTER__.length ? window.__ROSTER__ : null;
 const ROLES = ROSTER
-  ? ROSTER.filter(r => DEPTS.some(d => d.id === r.dept)).map(r => ({ ...(LOOKS.find(x => x.id === r.id) || autoLook(r.id)), id: r.id, name: r.name, post: r.post, dept: r.dept, lead: r.lead ? 1 : 0 }))
+  ? ROSTER.filter(r => DEPTS.some(d => d.id === r.dept)).map(r => ({ ...(LOOKS.find(x => x.id === r.id) || autoLook(r.id)), id: r.id, name: r.name, post: r.post, dept: r.dept, lead: r.lead ? 1 : 0, skills: r.skills || [], tools: r.tools || [] }))
   : LOOKS;
 
 /* 職場動漫典型：與 roles/library/tropes.json、roles/<id>.json 的 quirks 一致（npm run serve 時以 /data.json 為準） */
@@ -118,6 +118,9 @@ const SIG = {
   researcher: { n: '遠望', say: '東南方，有新船。', m: 'eye', fx: ['ex'] },
   finance: { n: '秤銀', say: '這筆，不划算。', m: 'raise', fx: ['coin'] },
   composer: { n: '潮音指揮', say: '這一段，要像浪一樣慢慢湧上來。', m: 'raise', fx: ['note', 'sparkle'] },
+  'fin-chief': { n: '觀潮定盤', say: '先看大局，再看細節。', m: 'raise', fx: ['sparkle'] },
+  'fin-model': { n: '模型對帳', say: '假設改一格，估值差多少？', m: 'raise', fx: ['sweat', 'sparkle'] },
+  'fin-research': { n: '摘星選股', say: '這家的法說會有重點。', m: 'raise', fx: ['star'] },
 };
 
 /* ===================== 子狀態庫 =====================
@@ -1030,7 +1033,7 @@ function buildHair(style, color, g, seed) {
 /* ===================== 小人 ===================== */
 const dolls = [];
 function buildDoll(role, deskPos, parent, fi, room) {
-  const d = { role, sig: SIG[role.id], quirks: (QUIRKS[role.id] || []).map(q => ({ id: q, ...TROPES[q] })), phase: hashStr(role.id) * 10, meshes: [] };
+  const d = { role, sig: SIG[role.id] || { n: '埋頭苦幹', say: '交給我。', m: 'raise', fx: ['sparkle'] }, quirks: (QUIRKS[role.id] || []).map(q => ({ id: q, ...TROPES[q] })), phase: hashStr(role.id) * 10, meshes: [] };
   const station = new T.Group(); station.position.copy(deskPos); parent.add(station);
   d.station = station;
   const desk = buildDesk(station, role.lead); desk.g.position.set(0, 0, 0.55); d.screenMat = desk.screenMat;
@@ -2024,6 +2027,7 @@ function renderCard() {
     <div class="now"><span class="chip" style="background:${BASE[st.b].c}">${BASE[st.b].n}</span><span>${nm}</span></div>
     <div class="meta" id="cardWhere">現在在：${whereOf(d)}</div>
     <div class="arch">職場典型：${d.quirks.map(q => q.n).join('、') || '—'}${d.quirks[0] ? `　口頭禪「${d.quirks[0].say}」` : ''}<br>招牌動作：${d.sig.n}</div>${st.d ? `<div class="meta" style="margin-top:4px">${st.d}${st.effect ? `（${st.effect}）` : ''}</div>` : ''}
+    ${(d.role.skills || []).length || (d.role.tools || []).length ? `<div class="kit">${(d.role.skills || []).length ? `<h5>專業</h5><div>${d.role.skills.map(x => `<span>${esc(x)}</span>`).join('')}</div>` : ''}${(d.role.tools || []).length ? `<h5>技能與工具</h5><div>${d.role.tools.map(x => `<span class="t">${esc(x)}</span>`).join('')}</div>` : ''}</div>` : ''}
     <div class="book"><h4>今天在大樓裡</h4><div id="diaryNow">${diaryHtml(d)}</div>${journalHtml(d)}</div>
     <div class="target"><button id="btnDesel">關閉</button></div>`;
   document.getElementById('btnDesel').onclick = () => select(null);
