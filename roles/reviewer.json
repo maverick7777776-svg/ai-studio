@@ -34,7 +34,9 @@
     "code-review",
     "security-review",
     "simplify",
-    "design-critique"
+    "design-critique",
+    "verification-before-completion",
+    "auto-skill-finder"
   ],
   "duties": [
     "審查 PR、文章、設計；意見分「必改」與「建議」",
@@ -83,7 +85,9 @@
       "semgrep",
       "detect-secrets",
       "opencc（簡繁與台灣用語）",
-      "stop-slop（去 AI 腔，vendor/stop-slop）"
+      "stop-slop（去 AI 腔，vendor/stop-slop）",
+      "verification-before-completion",
+      "auto-skill-finder（缺技能時先找現成的：已安裝→未啟用→skills.sh；安裝新技能要 Quan 同意）"
     ],
     "connectors": [
       "GitHub"

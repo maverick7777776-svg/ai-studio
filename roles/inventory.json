@@ -32,7 +32,9 @@
   "skills": [
     "Explore 搜尋",
     "explore-data",
-    "tech-debt"
+    "tech-debt",
+    "documentation",
+    "auto-skill-finder"
   ],
   "duties": [
     "讀專案的狀態文件、分支與提交",
@@ -81,7 +83,9 @@
       "explore-data",
       "tech-debt",
       "ripgrep、jq",
-      "studio run inventory"
+      "studio run inventory",
+      "documentation",
+      "auto-skill-finder（缺技能時先找現成的：已安裝→未啟用→skills.sh；安裝新技能要 Quan 同意）"
     ],
     "connectors": [
       "GitHub"

@@ -32,7 +32,9 @@
   "skills": [
     "variance-analysis",
     "financial-statements",
-    "xlsx"
+    "xlsx",
+    "close-management",
+    "auto-skill-finder"
   ],
   "duties": [
     "秤每份報價與預算",
@@ -79,7 +81,9 @@
       "journal-entry",
       "reconciliation",
       "xlsx",
-      "pandas"
+      "pandas",
+      "close-management（每月結帳流程）",
+      "auto-skill-finder（缺技能時先找現成的：已安裝→未啟用→skills.sh；安裝新技能要 Quan 同意）"
     ],
     "connectors": [
       "Google 雲端硬碟"

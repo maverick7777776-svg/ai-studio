@@ -32,7 +32,11 @@
     "testing-strategy",
     "run",
     "Playwright 瀏覽器",
-    "accessibility-review"
+    "accessibility-review",
+    "skill-1",
+    "verification-before-completion",
+    "debug",
+    "auto-skill-finder"
   ],
   "duties": [
     "依專案設定執行測試指令",
@@ -82,7 +86,11 @@
       "accessibility-review",
       "Playwright＋Chromium",
       "axe-core（node tools/setup/a11y-check.mjs）",
-      "lighthouse"
+      "lighthouse",
+      "skill-1（萬象股界修改的驗收）",
+      "verification-before-completion",
+      "debug",
+      "auto-skill-finder（缺技能時先找現成的：已安裝→未啟用→skills.sh；安裝新技能要 Quan 同意）"
     ],
     "connectors": [],
     "needsQuan": [],

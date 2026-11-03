@@ -44,6 +44,9 @@
 - campaign-plan
 - performance-report
 - lighthouse（SEO 分數）
+- statistical-analysis（A/B 測試顯著性）
+- keyword-cluster
+- auto-skill-finder（缺技能時先找現成的：已安裝→未啟用→skills.sh；安裝新技能要 Quan 同意）
 
 免費工具沒裝好時，先跑 `bash tools/setup/install-free-tools.sh`。
 

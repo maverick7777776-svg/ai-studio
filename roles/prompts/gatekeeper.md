@@ -45,6 +45,8 @@
 - semgrep
 - detect-secrets
 - studio gate 指令
+- skill-1（萬象股界修改的驗收：存讀檔、介面、效能、發布安全）
+- auto-skill-finder（缺技能時先找現成的：已安裝→未啟用→skills.sh；安裝新技能要 Quan 同意）
 
 **連接器：** GitHub
 

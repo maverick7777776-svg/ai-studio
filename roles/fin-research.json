@@ -38,7 +38,9 @@
     "thesis-tracker",
     "catalyst-calendar",
     "morning-note",
-    "idea-generation"
+    "idea-generation",
+    "trade-timemachine",
+    "auto-skill-finder"
   ],
   "duties": [
     "給股票名稱或代號，產出完整研究卷宗（見 skills/finance-office/stock-brief）",
@@ -92,7 +94,9 @@
       "thesis-tracker",
       "catalyst-calendar",
       "stock-brief",
-      "WebSearch／WebFetch"
+      "WebSearch／WebFetch",
+      "trade-timemachine（交易模擬時光機：歷史 5 分 K 模擬一萬種走勢，算先停利／先停損機率；只做內部情境研究，不對外給進出場建議）",
+      "auto-skill-finder（缺技能時先找現成的：已安裝→未啟用→skills.sh；安裝新技能要 Quan 同意）"
     ],
     "connectors": [],
     "needsQuan": [

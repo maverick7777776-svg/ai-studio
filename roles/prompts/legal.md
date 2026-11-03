@@ -43,6 +43,9 @@
 - audit-support
 - tesseract 繁中 OCR（掃描合約）
 - pymupdf
+- docs（合約審閱意見寫成可留言文件）
+- auto-skill-finder（缺技能時先找現成的：已安裝→未啟用→skills.sh；安裝新技能要 Quan 同意）
+- （外部推薦、未安裝）anthropics/knowledge-work-plugins@review-contract：Anthropic 官方合約審閱技能，3.8K 安裝；要裝需 Quan 同意
 
 免費工具沒裝好時，先跑 `bash tools/setup/install-free-tools.sh`。
 

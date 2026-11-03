@@ -45,6 +45,9 @@
 - product-brainstorming
 - competitive-brief
 - metrics-review
+- wanxiang-learning-engine（萬象股界課程、知識樹、複習、XP 設計）
+- product-tracking-design-tracking-plan（上線指標與追蹤計畫）
+- auto-skill-finder（缺技能時先找現成的：已安裝→未啟用→skills.sh；安裝新技能要 Quan 同意）
 
 **連接器：** Notion、Figma
 

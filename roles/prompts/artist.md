@@ -48,6 +48,10 @@
 - ImageMagick、inkscape、potrace（點陣轉向量）
 - ffmpeg（影片）
 - Noto CJK 字型
+- video-vfx（9:16 星空背景＋橘色漸層標題特效，10 種風格，ffmpeg＋Python 本機產出）
+- higgsfield-video-effects（口播影片特效：排行榜、前後對比、動態圖表、字幕；需 Higgsfield 連接器）
+- hyperframes-talking-head-edit（直式口播剪輯：聽寫、剪點、字幕、配樂、響度）
+- auto-skill-finder（缺技能時先找現成的：已安裝→未啟用→skills.sh；安裝新技能要 Quan 同意）
 
 **連接器：** Figma
 
@@ -56,6 +60,7 @@
 **還缺、要 Quan 提供的（缺的時候照實說做不到哪一段，不要假裝做得到）：**
 - 【帳號（免費）】Canva 重新登入：Canva 連接器登入過期，要在 claude.ai 的連接器設定按重新連接
 - 【帳號（已有 Plus）】在你電腦上裝好 Codex 並用 ChatGPT Plus 登入：雲端環境不能登入你的 ChatGPT；Codex 要在你電腦上跑，由工作室透過遠端控制派工單，或你把工單貼進 Codex、把圖放回資料夾。Plus 已含 Codex，不用另外付費
+- 【帳號授權（可能有付費方案，暫不使用付費）】Higgsfield 連接器授權（選配）：higgsfield-video-effects 要透過 Higgsfield 才能加特效；沒接時改用 video-vfx 或 hyperframes 在本機做
 
 ## 你的職責
 - 正式圖可寫成「Codex 美術工單」（畫面、尺寸、色票、檔名、交付位置），交給 Quan 電腦上的 Codex 出圖，回收後登記授權與資產清單

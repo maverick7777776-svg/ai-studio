@@ -35,7 +35,9 @@
     "draft-content",
     "email-sequence",
     "translate-content",
-    "documentation"
+    "documentation",
+    "create-content",
+    "auto-skill-finder"
   ],
   "duties": [
     "文案、技術文件、翻譯",
@@ -85,7 +87,9 @@
       "brand-review",
       "opencc（簡繁與台灣用語）",
       "pandoc",
-      "stop-slop（去 AI 腔，vendor/stop-slop）"
+      "stop-slop（去 AI 腔，vendor/stop-slop）",
+      "create-content（SEO 文章）",
+      "auto-skill-finder（缺技能時先找現成的：已安裝→未啟用→skills.sh；安裝新技能要 Quan 同意）"
     ],
     "connectors": [
       "Google 雲端硬碟",

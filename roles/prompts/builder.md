@@ -45,6 +45,10 @@
 - deploy-checklist
 - psql、sqlite3、duckdb
 - semgrep、detect-secrets
+- receiving-code-review（收到審查意見先驗證再改）
+- verification-before-completion
+- testing-strategy
+- auto-skill-finder（缺技能時先找現成的：已安裝→未啟用→skills.sh；安裝新技能要 Quan 同意）
 
 **連接器：** GitHub
 

@@ -46,6 +46,8 @@
 - pandoc（文件轉檔）
 - LibreOffice（Word／Excel 轉 PDF）
 - tesseract 繁中 OCR（掃描件轉文字）
+- docs（可分享、可留言的 Claude 文件）
+- auto-skill-finder（缺技能時先找現成的：已安裝→未啟用→skills.sh；安裝新技能要 Quan 同意）
 
 **連接器：** Gmail、Google 行事曆、Google 雲端硬碟、Notion
 

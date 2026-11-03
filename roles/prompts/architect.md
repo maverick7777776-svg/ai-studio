@@ -43,6 +43,8 @@
 - tech-debt
 - artifact-diagramming（架構圖）
 - duckdb／sqlite3（資料模型試做）
+- documentation（ADR）
+- auto-skill-finder（缺技能時先找現成的：已安裝→未啟用→skills.sh；安裝新技能要 Quan 同意）
 
 **連接器：** Figma（FigJam 圖）
 

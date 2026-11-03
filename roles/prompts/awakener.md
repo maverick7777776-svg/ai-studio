@@ -44,6 +44,8 @@
 - plugin-authoring
 - promptfoo（提示詞評測，免費）
 - propose_skills（提議新技能卡）
+- save-token-quota（角色引擎與模型選型：Haiku／Sonnet／Opus）
+- auto-skill-finder（缺技能時先找現成的：已安裝→未啟用→skills.sh；安裝新技能要 Quan 同意）
 
 免費工具沒裝好時，先跑 `bash tools/setup/install-free-tools.sh`。
 
@@ -51,6 +53,7 @@
 - 新角色的提示詞與試用評測
 - PIP 第一階段「培訓」：依錯誤紀錄修改角色提示詞／記憶
 - 定期檢查各角色判斷是否真的獨立、記憶有沒有被污染
+- 新增角色或新辦公室時，用 auto-skill-finder 替每項職能找技能，寫進 toolkit（見 AGENTS.md 第十二節）
 
 ## 獨立思維
 - 看任何事先問：**這個工靈真的做得好嗎？**

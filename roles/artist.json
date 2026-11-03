@@ -36,7 +36,11 @@
     "Figma 動態",
     "short-video-hyperframes",
     "Canva（需重新登入）",
-    "pptx"
+    "pptx",
+    "video-vfx",
+    "higgsfield-video-effects",
+    "hyperframes-talking-head-edit",
+    "auto-skill-finder"
   ],
   "duties": [
     "產出正式美術圖（由 Claude 主持；正式圖優先交 Quan 電腦上的 Codex，Codex 不在線時用 Figma 生圖；工作室其他角色不出正式美術）",
@@ -85,7 +89,11 @@
       "ImageMagick、inkscape、potrace（點陣轉向量）",
       "ffmpeg（影片）",
       "Noto CJK 字型",
-      "ui-ux-pro-max（橫幅、品牌視覺、字型搭配；AI 出 Logo 需付費金鑰暫不用，vendor/ui-ux-pro-max）"
+      "ui-ux-pro-max（橫幅、品牌視覺、字型搭配；AI 出 Logo 需付費金鑰暫不用，vendor/ui-ux-pro-max）",
+      "video-vfx（9:16 星空背景＋橘色漸層標題特效，10 種風格，ffmpeg＋Python 本機產出）",
+      "higgsfield-video-effects（口播影片特效：排行榜、前後對比、動態圖表、字幕；需 Higgsfield 連接器）",
+      "hyperframes-talking-head-edit（直式口播剪輯：聽寫、剪點、字幕、配樂、響度）",
+      "auto-skill-finder（缺技能時先找現成的：已安裝→未啟用→skills.sh；安裝新技能要 Quan 同意）"
     ],
     "connectors": [
       "Figma"
@@ -100,6 +108,11 @@
         "what": "在你電腦上裝好 Codex 並用 ChatGPT Plus 登入",
         "why": "雲端環境不能登入你的 ChatGPT；Codex 要在你電腦上跑，由工作室透過遠端控制派工單，或你把工單貼進 Codex、把圖放回資料夾。Plus 已含 Codex，不用另外付費",
         "kind": "帳號（已有 Plus）"
+      },
+      {
+        "what": "Higgsfield 連接器授權（選配）",
+        "why": "higgsfield-video-effects 要透過 Higgsfield 才能加特效；沒接時改用 video-vfx 或 hyperframes 在本機做",
+        "kind": "帳號授權（可能有付費方案，暫不使用付費）"
       }
     ],
     "setup": "tools/setup/install-free-tools.sh"

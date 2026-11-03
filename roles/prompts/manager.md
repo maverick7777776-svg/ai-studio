@@ -45,6 +45,9 @@
 - roadmap-update
 - stakeholder-update
 - xlsx（甘特圖、進度表）
+- save-token-quota（排工前選對模型、減少重複讀檔，控每日用量）
+- task-management
+- auto-skill-finder（缺技能時先找現成的：已安裝→未啟用→skills.sh；安裝新技能要 Quan 同意）
 
 **連接器：** monday.com、Notion、Google 行事曆
 

@@ -35,7 +35,9 @@
     "tw-stock-research",
     "wanxiang-industry-data",
     "Bright Data 搜尋與爬取",
-    "competitive-brief"
+    "competitive-brief",
+    "synthesize-research",
+    "auto-skill-finder"
   ],
   "duties": [
     "市場、競品、產業研究（每個結論附來源）",
@@ -79,7 +81,9 @@
       "tw-stock-research",
       "wanxiang-industry-data",
       "competitive-brief",
-      "WebSearch／WebFetch"
+      "WebSearch／WebFetch",
+      "synthesize-research",
+      "auto-skill-finder（缺技能時先找現成的：已安裝→未啟用→skills.sh；安裝新技能要 Quan 同意）"
     ],
     "connectors": [],
     "needsQuan": [

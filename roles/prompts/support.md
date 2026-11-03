@@ -41,6 +41,8 @@
 - knowledge-base
 - ux-copy
 - pandoc
+- docs（知識庫文章）
+- auto-skill-finder（缺技能時先找現成的：已安裝→未啟用→skills.sh；安裝新技能要 Quan 同意）
 
 **連接器：** Gmail
 

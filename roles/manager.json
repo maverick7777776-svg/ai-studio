@@ -33,7 +33,10 @@
     "standup",
     "monday.com",
     "Notion",
-    "Google 行事曆"
+    "Google 行事曆",
+    "save-token-quota",
+    "task-management",
+    "auto-skill-finder"
   ],
   "duties": [
     "依 workflows/ 拆解任務、派工（任務流程的第一步）",
@@ -81,7 +84,10 @@
       "standup",
       "roadmap-update",
       "stakeholder-update",
-      "xlsx（甘特圖、進度表）"
+      "xlsx（甘特圖、進度表）",
+      "save-token-quota（排工前選對模型、減少重複讀檔，控每日用量）",
+      "task-management",
+      "auto-skill-finder（缺技能時先找現成的：已安裝→未啟用→skills.sh；安裝新技能要 Quan 同意）"
     ],
     "connectors": [
       "monday.com",

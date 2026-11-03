@@ -35,7 +35,9 @@
     "FluidSynth＋GM 音色庫",
     "lilypond",
     "ffmpeg／sox",
-    "short-video-hyperframes"
+    "short-video-hyperframes",
+    "hyperframes-talking-head-edit",
+    "auto-skill-finder"
   ],
   "duties": [
     "依需求作曲、編曲、配樂，交付 MP3／WAV、MIDI 與樂譜",
@@ -84,7 +86,9 @@
       "FluidSynth＋GM 音色庫（真實樂器音色）",
       "lilypond（正式樂譜）",
       "ffmpeg、sox（剪輯、轉檔、音量）",
-      "short-video-hyperframes（配進影片）"
+      "short-video-hyperframes（配進影片）",
+      "hyperframes-talking-head-edit（口播影片配樂、音效與響度自驗）",
+      "auto-skill-finder（缺技能時先找現成的：已安裝→未啟用→skills.sh；安裝新技能要 Quan 同意）"
     ],
     "connectors": [],
     "needsQuan": [
