@@ -90,7 +90,9 @@
       "ui-ux-pro-max（設計系統、配色、字型、UX 準則，vendor/ui-ux-pro-max）",
       "design-critique",
       "research-synthesis",
-      "auto-skill-finder（缺技能時先找現成的：已安裝→未啟用→skills.sh；安裝新技能要 Quan 同意）"
+      "auto-skill-finder（缺技能時先找現成的：已安裝→未啟用→skills.sh；安裝新技能要 Quan 同意）",
+      "工具櫃 studio kit a11y <網址或 html 檔>（無障礙檢查（WCAG 2.2 AA）；加 --role 自己的 id 會存報告並登記作品集）",
+      "工具櫃 studio kit vectorize <png/jpg> [--svg 輸出.svg] [--threshold 50]（點陣圖轉向量 SVG；加 --role 自己的 id 會存報告並登記作品集）"
     ],
     "connectors": [
       "Figma"

@@ -39,6 +39,8 @@
 - 設計稿轉程式並自己截圖驗收
 
 **現在就能用的工具：**
+- 工具櫃 studio kit a11y <網址或 html 檔>（無障礙檢查（WCAG 2.2 AA）；加 --role 自己的 id 會存報告並登記作品集）
+- 工具櫃 studio kit lighthouse <網址或 html 檔>（網頁效能／SEO／無障礙分數；加 --role 自己的 id 會存報告並登記作品集）
 - Figma 設計轉程式
 - artifact-design
 - run

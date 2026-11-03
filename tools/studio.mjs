@@ -13,6 +13,7 @@ import { submitProposal, listProposals, runContest, contestDue, dueReviews, role
 import { askAgent } from './lib/runner.mjs';
 import { kpiFor, writeWeekly, standup, escalation, isoWeek, loadPolicy } from './lib/hr.mjs';
 import { arbiterFor } from './lib/core.mjs';
+import { KITS, runKit, doctor } from './lib/kit.mjs';
 
 const [cmd, ...rest] = process.argv.slice(2);
 const flags = {};
@@ -288,7 +289,11 @@ const HELP = `AI 虛擬工作室
   weekly [--week 2026-W44]         產生週會紅黃綠燈名單 memory/weekly/，並記進人事檔
   standup [--date 2026-11-02]      產生每日站會 memory/standup/（每位角色 3 行）
   escalate <事件>                  這件事要不要呈報 Quan（push-main、layoff…）
-  arbiter <角色A> <角色B> [--action push-main]  兩個角色爭執時由誰裁決`;
+  arbiter <角色A> <角色B> [--action push-main]  兩個角色爭執時由誰裁決
+  doctor                           檢查工具櫃每項工具有沒有裝好、誰會用到
+  kit <工具> <目標> [--role 角色] [--out 報告.md]
+                                   用工具櫃做事（secrets、sast、a11y、lighthouse、zhtw、ocr、chart、sql、vectorize、score）；
+                                   加 --role 會寫報告並登記進該角色作品集`;
 
 switch (cmd) {
   case 'validate': if (!cmdValidate()) process.exitCode = 1; break;
@@ -325,6 +330,24 @@ switch (cmd) {
     if (args.length < 2) die('用法：studio arbiter <角色A> <角色B> [--action 動作]');
     const a = arbiterFor(args[0], args[1], loadRoles(), loadConfig(), flags.action || null);
     console.log(`由 ${a.name} 裁決：${a.why}`); break;
+  }
+  case 'doctor': {
+    const rows = doctor(); let bad = 0;
+    console.log('工具櫃健康檢查');
+    for (const r of rows) { if (r.missing.length) bad++; console.log(`  ${r.missing.length ? '✗' : '✓'} ${r.id.padEnd(10)} ${r.name}（${r.tool}）${r.missing.length ? `缺 ${r.missing.join('、')}` : ''}  ← ${r.roles.join('、')}`); }
+    console.log(bad ? `\n${bad} 項缺工具：bash tools/setup/install-free-tools.sh` : `\n✓ ${rows.length} 項全部可用`);
+    if (bad) process.exitCode = 1; break;
+  }
+  case 'kit': {
+    const [id, target, ...extra] = args;
+    if (!id || !KITS[id]) { console.log('用法：studio kit <工具> <目標>\n' + Object.entries(KITS).map(([k, v]) => `  ${v.usage.padEnd(44)} ${v.name}`).join('\n')); if (id) process.exitCode = 1; break; }
+    try {
+      const r = await runKit(id, target, flags, extra);
+      console.log(`${r.ok ? '✓' : '✗'} ${KITS[id].name}：${r.summary}`);
+      if (r.report) console.log(`  報告：${path.relative(ROOT, r.report)}`); else if (r.body) console.log(r.body);
+      if (!r.ok) process.exitCode = 1;
+    } catch (e) { die(e.message); }
+    break;
   }
   default: console.log(HELP); if (cmd && cmd !== 'help') process.exitCode = 1;
 }

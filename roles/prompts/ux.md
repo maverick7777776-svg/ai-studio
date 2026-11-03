@@ -40,6 +40,8 @@
 - 設計交付規格
 
 **現在就能用的工具：**
+- 工具櫃 studio kit a11y <網址或 html 檔>（無障礙檢查（WCAG 2.2 AA）；加 --role 自己的 id 會存報告並登記作品集）
+- 工具櫃 studio kit vectorize <png/jpg> [--svg 輸出.svg] [--threshold 50]（點陣圖轉向量 SVG；加 --role 自己的 id 會存報告並登記作品集）
 - Figma 全系列
 - design-system
 - ux-copy

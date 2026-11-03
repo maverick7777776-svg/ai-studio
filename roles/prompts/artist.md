@@ -41,6 +41,7 @@
 - 素材授權紀錄
 
 **現在就能用的工具：**
+- 工具櫃 studio kit vectorize <png/jpg> [--svg 輸出.svg] [--threshold 50]（點陣圖轉向量 SVG；加 --role 自己的 id 會存報告並登記作品集）
 - Codex 出圖（在 Quan 電腦上執行，用他的 ChatGPT Plus，不額外付費）
 - Figma 生圖與動態
 - short-video-hyperframes

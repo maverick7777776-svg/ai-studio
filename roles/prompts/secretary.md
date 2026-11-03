@@ -40,6 +40,7 @@
 - 文件歸檔與版本管理
 
 **現在就能用的工具：**
+- 工具櫃 studio kit ocr <pdf 或圖片> [--out 文字.md]（PDF／掃描檔轉文字；加 --role 自己的 id 會存報告並登記作品集）
 - morning
 - task-management
 - memory-management

@@ -1672,7 +1672,7 @@ function presence(h) { if (h < 5) return 0.22; if (h < 8) return 0.22 + (h - 5) 
 const onDuty = d => d.owl < presence(ENV.h);
 
 /* ===================== 角色之間的互動：閒聊、交件、開會、老闆巡視 ===================== */
-const SUP = { 'fin-chief': 'boss', 'fin-model': 'fin-chief', 'fin-research': 'fin-chief', composer: 'ux', analyst: 'boss', architect: 'boss', artist: 'ux', awakener: 'boss', builder: 'architect', copywriter: 'ux', finance: 'analyst', frontend: 'architect', gatekeeper: 'boss', growth: 'ux', inventory: 'gatekeeper', legal: 'gatekeeper', manager: 'boss', product: 'manager', proposal: 'manager', researcher: 'analyst', reviewer: 'gatekeeper', secretary: 'boss', support: 'manager', tester: 'gatekeeper', ux: 'boss', verifier: 'gatekeeper', composer: 'ux' };
+const SUP = { 'fin-chief': 'boss', 'fin-model': 'fin-chief', 'fin-research': 'fin-chief', composer: 'ux', analyst: 'boss', architect: 'boss', artist: 'ux', awakener: 'boss', builder: 'architect', copywriter: 'ux', finance: 'analyst', frontend: 'architect', gatekeeper: 'boss', growth: 'ux', inventory: 'gatekeeper', legal: 'gatekeeper', manager: 'boss', product: 'manager', proposal: 'manager', researcher: 'analyst', reviewer: 'gatekeeper', secretary: 'boss', support: 'manager', tester: 'gatekeeper', ux: 'boss', verifier: 'gatekeeper', composer: 'ux' }; // pragma: allowlist secret（角色 id「secretary」被誤判成密碼關鍵字）
 // 名冊有寫上級（roles/*.json 的 reportsTo）就以名冊為準
 if (ROSTER) ROSTER.forEach(x => { if (x.sup) SUP[x.id] = x.sup; });
 const CHATS = [

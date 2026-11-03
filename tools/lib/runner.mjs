@@ -5,6 +5,7 @@ import { p, readJSON, writeJSON, writeText, loadConfig, loadRoles, loadProject, 
 import { spawnSync } from 'node:child_process';
 import { mood, favoredMoods, pick, logEntry, logDecision, suspension, recordError, bonusRuns, submitProposal, modelFor } from './life.mjs';
 import { collect, verify, runTests, summarize, renderMarkdown } from './inventory.mjs';
+import { KITS, checkKit } from './kit.mjs';
 
 const LEDGER = () => p('memory', 'ledger');
 const LOCKS = () => p('memory', 'ledger', 'locks');
@@ -159,6 +160,15 @@ const ACTIONS = {
     const bad = ctx.inv.tests.filter((t) => !t.ok);
     if (bad.length) return { status: 'error', message: `${bad.length} 項測試失敗：${bad.map((b) => b.name).join('、')}`, stance: 'dissent', reasons: bad.map((b) => `${b.name}：exit ${b.exitCode}`) };
     return { status: 'done', message: `${ctx.inv.tests.length} 項測試全部通過`, stance: 'agree', reasons: ctx.inv.tests.map((t) => `${t.name}${t.total != null ? ` ${t.passed}/${t.total}` : ''}`) };
+  },
+  // 驗木師放閘前掃外洩金鑰（工具櫃 secrets）。真的找到就擋下；機器沒裝工具時照實說沒掃。
+  'reviewer.scan': (ctx) => {
+    const miss = checkKit('secrets');
+    if (miss.length) return { status: 'done', message: `這台機器沒裝 ${miss.join('、')}，這次沒掃金鑰`, stance: 'dissent', reasons: ['沒有實際掃過，不能當作沒有外洩；先跑 bash tools/setup/install-free-tools.sh'] };
+    const r = KITS.secrets.run(ctx.repo, {});
+    ctx.inv.secretScan = { at: new Date().toISOString(), ok: r.ok, summary: r.summary };
+    if (!r.ok) return { status: 'error', message: `外洩金鑰掃描：${r.summary}`, stance: 'veto', reasons: [r.body.split('\n').slice(2, 8).join('；') || r.summary] };
+    return { status: 'done', message: `外洩金鑰掃描：${r.summary}`, stance: 'agree', reasons: [] };
   },
   'secretary.record': (ctx) => {
     const dir = p('projects', ctx.project.id);

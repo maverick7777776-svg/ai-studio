@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AI 虛擬工作室看板</title>
+<meta name="description" content="AI 虛擬工作室的角色、專案盤點、用量與流程紀錄看板">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Ccircle cx=%228%22 cy=%228%22 r=%227%22 fill=%22%23e8c36a%22/%3E%3C/svg%3E">
 <style>
 :root{
   --bg:#060d24; --bg2:#0b1736; --panel:#0f1f47; --panel2:#132755; --line:#22386e;
@@ -105,11 +107,13 @@ th{color:var(--muted);font-weight:500}
 .empty{color:var(--muted);padding:16px;text-align:center}
 .tabs{display:flex;gap:6px;margin:14px 0 10px;flex-wrap:wrap}
 .tabs button[aria-selected=true]{border-color:var(--teal);color:var(--teal);box-shadow:var(--glow)}
+/* 資料畫好前先藏起區塊，避免版面跳動（lighthouse CLS 由 0.89 降下來） */
+.wrap.loading>section,.wrap.loading>.grid2{visibility:hidden}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<div class="wrap">
+<main class="wrap loading" id="wrap">
   <header>
     <h1 id="title">AI 虛擬工作室<small>狀態看板</small></h1>
     <span class="live"><span class="dot" id="liveDot"></span><span id="liveText"></span></span>
@@ -149,7 +153,7 @@ th{color:var(--muted);font-weight:500}
     <h2 id="h-runs">最近執行紀錄</h2>
     <div class="tblwrap" id="runs"></div>
   </section>
-</div>
+</main>
 
 <script>window.__STUDIO__ = /*__STUDIO_DATA__*/null;</script>
 <script>
@@ -325,7 +329,8 @@ th{color:var(--muted);font-weight:500}
     document.title = D.config.name + '看板';
     $('title').innerHTML = esc(D.config.name) + '<small>更新 ' + esc(fmt(D.generatedAt)) + '</small>';
     if (!selected && D.projects[0]) selected = D.projects[0].id;
-    meters(); org(); board(); plist(); detail(); runs();
+    try { meters(); org(); board(); plist(); detail(); runs(); }
+    finally { $('wrap').classList.remove('loading'); } // 出錯也要把畫面放出來
   }
 
   // 事件

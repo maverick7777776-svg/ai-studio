@@ -88,7 +88,8 @@
       "ffmpeg、sox（剪輯、轉檔、音量）",
       "short-video-hyperframes（配進影片）",
       "hyperframes-talking-head-edit（口播影片配樂、音效與響度自驗）",
-      "auto-skill-finder（缺技能時先找現成的：已安裝→未啟用→skills.sh；安裝新技能要 Quan 同意）"
+      "auto-skill-finder（缺技能時先找現成的：已安裝→未啟用→skills.sh；安裝新技能要 Quan 同意）",
+      "工具櫃 studio kit score <midi> [--pdf 輸出.pdf]（MIDI 排成樂譜 PDF；加 --role 自己的 id 會存報告並登記作品集）"
     ],
     "connectors": [],
     "needsQuan": [

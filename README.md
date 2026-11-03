@@ -49,6 +49,8 @@ node tools/studio.mjs propose --role tester --title 測試先跑快的 --idea "�
 node tools/studio.mjs contest --agents       # 創意大賽：每個角色自己投票、發獎
 node tools/studio.mjs journal verifier       # 看核驗員的日記；journal company 看公司決策日誌
 node tools/studio.mjs reviews                # 到期要回顧的決策
+node tools/studio.mjs doctor                 # 工具櫃：每項免費工具有沒有裝好
+node tools/studio.mjs kit secrets . --role reviewer   # 用工具櫃做事，報告進作品集（docs/TOOLKIT.md）
 ```
 
 ## 怎麼加角色

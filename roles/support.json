@@ -81,7 +81,8 @@
       "pandoc",
       "stop-slop（去 AI 腔，vendor/stop-slop）",
       "docs（知識庫文章）",
-      "auto-skill-finder（缺技能時先找現成的：已安裝→未啟用→skills.sh；安裝新技能要 Quan 同意）"
+      "auto-skill-finder（缺技能時先找現成的：已安裝→未啟用→skills.sh；安裝新技能要 Quan 同意）",
+      "工具櫃 studio kit zhtw <文字檔> [--write]（轉台灣正體用語；加 --role 自己的 id 會存報告並登記作品集）"
     ],
     "connectors": [
       "Gmail"

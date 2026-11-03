@@ -88,7 +88,9 @@
       "statistical-analysis（A/B 測試顯著性）",
       "keyword-cluster",
       "split-paper-poster（社群用 3:4 紙紋海報版型；出圖交紙紋師或本機 tools/poster/split_paper_poster.py，英文詩句可請吟籤人寫）",
-      "auto-skill-finder（缺技能時先找現成的：已安裝→未啟用→skills.sh；安裝新技能要 Quan 同意）"
+      "auto-skill-finder（缺技能時先找現成的：已安裝→未啟用→skills.sh；安裝新技能要 Quan 同意）",
+      "工具櫃 studio kit lighthouse <網址或 html 檔>（網頁效能／SEO／無障礙分數；加 --role 自己的 id 會存報告並登記作品集）",
+      "工具櫃 studio kit chart <csv> --x 欄 --y 欄[,欄] [--kind line|bar] [--png 輸出.png]（CSV 畫成圖表；加 --role 自己的 id 會存報告並登記作品集）"
     ],
     "connectors": [],
     "needsQuan": [

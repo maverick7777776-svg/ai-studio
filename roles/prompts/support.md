@@ -38,6 +38,7 @@
 - 客服紀錄與滿意度追蹤
 
 **現在就能用的工具：**
+- 工具櫃 studio kit zhtw <文字檔> [--write]（轉台灣正體用語；加 --role 自己的 id 會存報告並登記作品集）
 - knowledge-base
 - ux-copy
 - pandoc
