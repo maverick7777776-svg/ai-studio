@@ -108,17 +108,61 @@ export function loadModel(name) {
   }).catch(e => { console.warn('模型載入失敗', name, e); return null; });
   return modelCache[name];
 }
-export async function place(parent, name, { pos = [0, 0, 0], height = null, width = null, rotY = 0, shadow = true } = {}) {
-  const g = await loadModel(name); if (!g) return null;
-  const o = g.scene.clone(true);
-  const box = new THREE.Box3().setFromObject(o), size = box.getSize(new THREE.Vector3());
-  const s = height ? height / size.y : width ? width / Math.max(size.x, size.z) : 1;
-  o.scale.setScalar(s);
-  const b2 = new THREE.Box3().setFromObject(o), c = b2.getCenter(new THREE.Vector3());
-  const w = new THREE.Group(); o.position.set(-c.x, -b2.min.y, -c.z); w.add(o);
-  w.position.set(...pos); w.rotation.y = rotY;
-  if (!shadow) o.traverse(m => { if (m.isMesh) m.castShadow = false; });
-  parent.add(w); return w;
+/* 擺家具：先記下來，蓋完再一次合併成 InstancedMesh（同款家具只畫一次，省下上千次繪製） */
+const PENDING = [];
+export const PLACED = [];   // 擺好的家具外框（給自動檢查用：浮空、重疊）
+export function place(parent, name, { pos = [0, 0, 0], height = null, width = null, rotY = 0, shadow = true } = {}) {
+  PENDING.push({ parent, name, pos, height, width, rotY, shadow });
+  loadModel(name);   // 先開始下載
+  return Promise.resolve(null);
+}
+export async function flushPlacements(scene) {
+  const by = {}; PENDING.splice(0).forEach(r => (by[r.name] = by[r.name] || []).push(r));
+  const T = new THREE.Matrix4(), R = new THREE.Matrix4(), S = new THREE.Matrix4(), W = new THREE.Matrix4();
+  await Promise.all(Object.entries(by).map(async ([name, list]) => {
+    const g = await loadModel(name); if (!g) return;
+    const root = g.scene; root.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(root), size = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3());
+    const fix = new THREE.Matrix4().makeTranslation(-c.x, -box.min.y, -c.z);
+    const mats = list.map(r => {
+      const s = r.height ? r.height / size.y : r.width ? r.width / Math.max(size.x, size.z) : 1;
+      r.parent.updateMatrixWorld(true);
+      T.makeTranslation(r.pos[0], r.pos[1], r.pos[2]); R.makeRotationY(r.rotY); S.makeScale(s, s, s);
+      r.big = Math.max(size.x, size.y, size.z) * s > 1.6;
+      return W.copy(r.parent.matrixWorld).multiply(T).multiply(R).multiply(S).multiply(fix).clone();
+    });
+    const lb = new THREE.Box3(new THREE.Vector3(-size.x / 2, 0, -size.z / 2), new THREE.Vector3(size.x / 2, size.y, size.z / 2));
+    const recs = list.map((r, i) => { const R = new THREE.Matrix4().copy(mats[i]).multiply(new THREE.Matrix4().copy(fix).invert()); const rec = { name, box: lb.clone().applyMatrix4(R), ims: [], i }; PLACED.push(rec); return rec; });
+    // 小東西（杯子、書、燈）不投影，省陰影那一趟
+    const cast = list.some(r => r.big) && list.every(r => r.shadow);
+    root.traverse(o => {
+      if (!o.isMesh) return;
+      let geo = o.geometry; if (geo.morphAttributes && Object.keys(geo.morphAttributes).length) { geo = geo.clone(); geo.morphAttributes = {}; }   // 有變形動畫的模型（例如吊扇）實例化時不支援，拿掉
+      const im = new THREE.InstancedMesh(geo, o.material, list.length);
+      mats.forEach((m, i) => im.setMatrixAt(i, W.multiplyMatrices(m, o.matrixWorld)));
+      im.castShadow = cast; im.receiveShadow = true; im.name = name;
+      im.instanceMatrix.needsUpdate = true; im.computeBoundingSphere();
+      recs.forEach(rc => rc.ims.push(im));
+      scene.add(im);
+    });
+  }));
+}
+
+/* 落地：每件家具從底部往下找最近的表面（地板、地毯、桌面），差多少就移多少。
+ * 桌上的東西因此剛好貼在桌面，不會浮空或陷進去。掛在牆上、吊在天花板的不動。 */
+const HANG = /chandelier|industrial_lamp|picture_frame|mirror|wall_clock|television_02|ceiling|projector|wooden_lantern|street_lamp|boulder|outdoor_table/i;   // 戶外的另外對地形
+export function settle(scene) {
+  const rc = new THREE.Raycaster(), dn = new THREE.Vector3(0, -1, 0), m = new THREE.Matrix4(), t = new THREE.Matrix4(), moved = new Set(); let n = 0;
+  PLACED.slice().sort((a, b) => a.box.min.y - b.box.min.y).forEach(r => {
+    if (HANG.test(r.name)) return;
+    const c = r.box.getCenter(new THREE.Vector3()); rc.set(new THREE.Vector3(c.x, r.box.min.y + 0.35, c.z), dn); rc.far = 14;
+    const hit = rc.intersectObjects(scene.children, true).find(h => h.object.name !== r.name && h.object.visible && !(h.object.material && (h.object.material.transparent || h.object.material.isShaderMaterial)) && !h.object.userData.noSettle);
+    if (!hit) return;
+    const d = hit.point.y - r.box.min.y; if (Math.abs(d) < 0.005 || d < -12) return;
+    t.makeTranslation(0, d, 0); r.ims.forEach(im => { im.getMatrixAt(r.i, m); im.setMatrixAt(r.i, m.premultiply(t)); im.instanceMatrix.needsUpdate = true; im.computeBoundingSphere(); moved.add(im); });
+    r.box.translate(new THREE.Vector3(0, d, 0)); n++;
+  });
+  return n;
 }
 
 /* 幾何：世界座標 UV 的盒子（貼圖不會被拉長） */

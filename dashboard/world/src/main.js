@@ -9,7 +9,9 @@ import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPa
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { SMAAPass } from 'three/examples/jsm/postprocessing/SMAAPass.js';
 import { Sound } from './audio.js';
-import { A, M, buildMaterials, setAniso, place, PACKED, loadBytes } from './kit.js';
+import { furnMaterials, flushBooks, mergeStatic } from './furn.js';
+import { ANIM } from './screens.js';
+import { A, M, buildMaterials, setAniso, place, flushPlacements, settle, PACKED, loadBytes, PLACED } from './kit.js';
 import { buildIsland, instanceModel, scatter, inPoly, groundY, LV, P1, P2, P3 } from './island.js';
 import { buildArchitecture, lanterns, NIGHT } from './architecture.js';
 import { People, buildNav, DEPT, periodOf } from './people.js';
@@ -18,17 +20,26 @@ import { plantNiwaki } from './niwaki.js';
 const Q = new URLSearchParams(location.search);
 const FORCE_H = /^\d{1,2}$/.test(Q.get('h') || '') ? +Q.get('h') : null;
 const SHOT = Q.has('shot');   // 截圖用：不跑動畫迴圈，由外部呼叫 __world.step()
-const QUALITY = Q.get('q') || (matchMedia('(pointer:coarse)').matches ? 'mid' : 'high');
+// 畫質：low／mid／high。預設手機 low、電腦 mid；選過的會記住
+const savedQ = (() => { try { return localStorage.getItem('wm-quality'); } catch (e) { return null; } })();
+const QUALITY = ['low', 'mid', 'high'].includes(Q.get('q')) ? Q.get('q') : ['low', 'mid', 'high'].includes(savedQ) ? savedQ : (matchMedia('(pointer:coarse)').matches ? 'low' : 'mid');
+const QS = {
+  low:  { pr: 0.85, shadow: 1024, soft: false, bloom: false, smaa: false, gtao: false, lights: 2, trees: 0.6 },
+  mid:  { pr: 1.25, shadow: 2048, soft: false, bloom: true,  smaa: true,  gtao: false, lights: 4, trees: 1 },
+  high: { pr: 2,    shadow: 4096, soft: true,  bloom: true,  smaa: true,  gtao: true,  lights: 6, trees: 1 },
+}[QUALITY];
 const ROSTER = window.__ROSTER__ || [], TALK = window.__TALK__ || { talks: [] };
 const $ = s => document.querySelector(s);
 const status = t => { const el = $('#load b'); if (el) el.textContent = t; };
 
 /* ---------- 渲染器、場景、鏡頭 ---------- */
 const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(devicePixelRatio, QUALITY === 'high' ? 2 : 1.5));
+const basePR = Math.min(devicePixelRatio, QS.pr); let curPR = basePR;
+renderer.setPixelRatio(curPR);
 renderer.setSize(innerWidth, innerHeight);
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.9;
-renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = QS.soft ? THREE.PCFSoftShadowMap : THREE.PCFShadowMap;
+renderer.shadowMap.autoUpdate = false;   // 陰影不必每幀重算，見 frame()
 renderer.localClippingEnabled = true;
 $('#app').appendChild(renderer.domElement);
 setAniso(renderer.capabilities.getMaxAnisotropy());
@@ -47,12 +58,12 @@ let ENV = { ...twNow() }; ENV.period = periodOf(ENV.h);
 const PHASE = h => (h >= 7 && h < 16) ? 'day' : (h >= 16 && h < 19) || (h >= 5 && h < 7) ? 'dusk' : 'night';
 
 const sun = new THREE.DirectionalLight(0xffffff, 3);
-sun.castShadow = true; sun.shadow.mapSize.set(QUALITY === 'high' ? 4096 : 2048, QUALITY === 'high' ? 4096 : 2048);
+sun.castShadow = true; sun.shadow.mapSize.set(QS.shadow, QS.shadow);
 Object.assign(sun.shadow.camera, { left: -200, right: 200, top: 160, bottom: -160, near: 10, far: 900 });
 sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.04;
 scene.add(sun, sun.target);
 const hemi = new THREE.HemisphereLight(0xbfd6ff, 0x3a3226, 0.3); scene.add(hemi);
-const env = { sunDir: new THREE.Vector3(0.5, 0.6, 0.4).normalize() };
+const env = { sunDir: new THREE.Vector3(0.5, 0.6, 0.4).normalize(), waterRes: QUALITY === 'high' ? 1024 : 512 };
 
 const pmrem = new THREE.PMREMGenerator(renderer);
 const hdrCache = {};
@@ -83,9 +94,19 @@ async function applyTime() {
   if (isle) isle.clouds.forEach(c => c.material.color.set(L.night > 0.9 ? 0x6b7790 : L.night > 0.3 ? 0xf3d2bd : 0xf4f2ec));
   // 夜燈
   NIGHT.glow.forEach(m => { if (m.material.emissive) { if (!m.userData.own) { m.userData.screen = m.material === M.screenGlow; m.material = m.material.clone(); m.userData.own = 1; } m.material.emissiveIntensity = m.userData.screen ? 1.2 : 0.15 + L.night * 2.6; } });
-  NIGHT.lights.forEach(l => l.intensity = l.userData.on * L.night);
+  nightK = L.night; lightT = 0;
   M.glass.emissive.set(0xffb066); M.glass.emissiveIntensity = L.night * 0.55;   // 夜裡玻璃屋透出暖光
   $('#clock').innerHTML = `<b>${String(ENV.h).padStart(2, '0')}:${String(ENV.m).padStart(2, '0')}</b>台灣時間・${ENV.period}`;
+}
+/* 室內暖光：只用固定幾盞 PointLight，輪流照離鏡頭最近的位置（燈數不變，材質不必重新編譯） */
+let nightK = 0, lightT = 0;
+const lightPool = Array.from({ length: QS.lights }, () => { const l = new THREE.PointLight(0xffc98a, 0, 20, 2); scene.add(l); return l; });
+function updateLights(dt) {
+  lightT -= dt; if (lightT > 0) return; lightT = 0.5;
+  if (!NIGHT.lights.length) return;
+  if (!NIGHT.lights[0].world) NIGHT.lights.forEach(d => { d.parent.updateMatrixWorld(true); d.world = d.at.clone().applyMatrix4(d.parent.matrixWorld); });
+  const t = controls.target, ranked = nightK > 0 ? NIGHT.lights.slice().sort((a, b) => a.world.distanceToSquared(t) - b.world.distanceToSquared(t)) : [];
+  lightPool.forEach((l, i) => { const d = ranked[i]; if (d) { l.position.copy(d.world); l.distance = d.dist; l.intensity = d.on * nightK; } else l.intensity = 0; });
 }
 function placeSun() {   // 陰影跟著鏡頭目標走，近處陰影比較清楚
   const t = controls.target; sun.target.position.copy(t); sun.position.copy(t).addScaledVector(env.sunDir, 400);
@@ -97,15 +118,15 @@ function placeSun() {   // 陰影跟著鏡頭目標走，近處陰影比較清�
 const composer = new EffectComposer(renderer);
 composer.addPass(new RenderPass(scene, camera));
 let gtao = null;
-if (QUALITY === 'high') { gtao = new GTAOPass(scene, camera, innerWidth, innerHeight); gtao.output = GTAOPass.OUTPUT.Default; gtao.blendIntensity = 0.85; composer.addPass(gtao); }
-const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.35, 0.6, 0.9); composer.addPass(bloom);
+if (QS.gtao) { gtao = new GTAOPass(scene, camera, innerWidth, innerHeight); gtao.output = GTAOPass.OUTPUT.Default; gtao.blendIntensity = 0.85; composer.addPass(gtao); }
+const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth / 2, innerHeight / 2), 0.35, 0.6, 0.9); bloom.enabled = QS.bloom; composer.addPass(bloom);
 composer.addPass(new OutputPass());
-const smaa = new SMAAPass(innerWidth * renderer.getPixelRatio(), innerHeight * renderer.getPixelRatio()); composer.addPass(smaa);
+const smaa = new SMAAPass(innerWidth * renderer.getPixelRatio(), innerHeight * renderer.getPixelRatio()); smaa.enabled = QS.smaa; composer.addPass(smaa);
 
 /* ---------- 建構世界 ---------- */
 let people, halls = [], focus = null;
 async function build() {
-  status('準備材質'); buildMaterials();
+  status('準備材質'); buildMaterials(); furnMaterials();
   await applyTime();
   status('蓋島'); isle = buildIsland(scene, env); await applyTime();
   status('蓋建築'); const arch = await buildArchitecture(scene); halls = arch.halls;
@@ -117,9 +138,9 @@ async function build() {
   const blocked = (x, z) => fp.some(([a, b, c, d]) => x > a && x < c && z > b && z < d) || onRoad(x, z) || !inPoly(x, z, P1) || (inPoly(x, z, P3) && z > -24 && z < -14) || Math.abs(z + 20) < 4 && inPoly(x, z, P3);
   const nearEdge = (x, z, poly) => inPoly(x, z, poly) && (!inPoly(x + 9, z, poly) || !inPoly(x - 9, z, poly) || !inPoly(x, z + 9, poly) || !inPoly(x, z - 9, poly));
   status('種樹');
-  const pines = scatter(QUALITY === 'high' ? 110 : 80, [-190, -130, 185, 95], (x, z) => blocked(x, z) || (inPoly(x, z, P2) && !nearEdge(x, z, P2) && Math.random() < 0.55), 7, 7);
+  const pines = scatter(Math.round((QUALITY === 'high' ? 110 : 80) * QS.trees), [-190, -130, 185, 95], (x, z) => blocked(x, z) || (inPoly(x, z, P2) && !nearEdge(x, z, P2) && Math.random() < 0.55), 7, 7);
   const big = scatter(34, [-190, -130, 185, 95], (x, z) => blocked(x, z) || inPoly(x, z, P3), 13, 12);
-  const shrubs = scatter(420, [-190, -130, 185, 95], blocked, 23, 2.6);
+  const shrubs = scatter(Math.round(420 * QS.trees), [-190, -130, 185, 95], blocked, 23, 2.6);
   const rocks = []; P1.forEach(([x, z], i) => { const [x2, z2] = P1[(i + 1) % P1.length]; for (let t = 0; t < 1; t += 0.12) rocks.push([x + (x2 - x) * t, -1, z + (z2 - z) * t, 1 + Math.random(), Math.random() * 6]); });
   await Promise.all([
     instanceModel(scene, 'island_tree_01', big.slice(0, 10), { height: 11 }),
@@ -136,6 +157,16 @@ async function build() {
   status('點燈籠');
   await lanterns(scene, [[-150, LV.l1, 100], [-130, LV.l1, 98], [-110, LV.l1, 95], [-88, LV.l1 + 3, 84], [-74, LV.l2, 66], [-50, LV.l2, 46], [-26, LV.l2, 44], [8, LV.l2, 44], [-8, LV.l2, 44], [24, LV.l2, 44], [-8, LV.l3, -17], [8, LV.l3, -17], [40, LV.l2, 18], [60, LV.l2, 18]]);
   for (const [x, z] of [[-60, -18], [-30, -18], [30, -18], [60, -18], [90, -18], [120, -18]]) place(scene, 'street_lamp_02', { pos: [x, LV.l3, z], height: 4.2 });
+  status('擺家具'); await flushPlacements(scene); flushBooks(scene);
+  // 不會動、不會被藏起來的方塊依材質合併，繪製次數少一個數量級
+  const keep = [...NIGHT.glow]; halls.forEach(h => { const p = h.p || {}; keep.push(p.roof, p.ceil, h.skin, h.extraRoof && h.extraRoof.group, h.extraRoof && h.extraRoof.roof, h.extraRoof && h.extraRoof.ceil); (p.sides || []).forEach(s => keep.push(s.m, s.trim)); (h.extraRoof && h.extraRoof.sides || []).forEach(s => keep.push(s.m, s.trim)); });
+  mergeStatic(scene, keep.filter(Boolean));
+  settle(scene);   // 家具落地：貼齊桌面和地板
+  // 海面倒影要把整個場景再畫一次：室內家具、書、螢幕在倒影裡看不到，畫倒影時先藏起來；畫質中低時隔幾幀才更新一次
+  if (!Q.has('rawwater')) { const hide = new Set(); PLACED.forEach(r => r.ims.forEach(im => hide.add(im))); scene.traverse(o => { if (o.name === 'books' || o.userData.screen) hide.add(o); });
+    const w = isle.water, orig = w.onBeforeRender, every = QUALITY === 'high' ? 1 : QUALITY === 'mid' ? 2 : 4; let k = 0;
+    const lp = new THREE.Vector3(), lq = new THREE.Quaternion();
+    w.onBeforeRender = function (...a) { const cam = a[2]; const still = cam && lp.distanceToSquared(cam.position) < 1e-6 && Math.abs(lq.dot(cam.quaternion)) > 0.999999; if (still && k++ % every) return; if (cam) { lp.copy(cam.position); lq.copy(cam.quaternion); } const vis = []; hide.forEach(o => { vis.push(o.visible); o.visible = false; }); orig.apply(this, a); let i = 0; hide.forEach(o => { o.visible = vis[i++]; }); }; }
   await applyTime();
 
   status('叫大家來上班');
@@ -144,8 +175,10 @@ async function build() {
   await people.init(ENV);
   buildDock();
   if (location.hash.length > 1) go(location.hash.slice(1));
+  // 自動檢查用：從 (x,y,z) 往下找最近的表面（略過同名家具本身）
+  window.__gap = (x, y, z, name) => { const rc = new THREE.Raycaster(new THREE.Vector3(x, y, z), new THREE.Vector3(0, -1, 0), 0, 6); const h = rc.intersectObjects(scene.children, true).find(i => i.object.name !== name && i.object.visible && !(i.object.material && i.object.material.transparent)); return h ? h.distance - 0.03 : 9; };
   $('#load').classList.add('done');
-  window.__world = { scene, camera, controls, people, halls, go, renderer, step: (n = 1, fixed = 0.1) => { for (let i = 0; i < n; i++) { clock.getDelta(); stepDt = fixed; frame(); } stepDt = 0; } };
+  window.__world = { placed: PLACED, scene, camera, controls, people, halls, go, renderer, step: (n = 1, fixed = 0.1) => { for (let i = 0; i < n; i++) { clock.getDelta(); stepDt = fixed; frame(); } stepDt = 0; } };
 }
 
 /* ---------- 鏡頭飛行、點館、跟隨 ---------- */
@@ -172,11 +205,14 @@ function setRoofs(hideFor) {
 function go(id, instant = false) {
   follow = null; closeCard();
   const h = halls.find(x => x.id === id);
-  if (!h) { focus = null; setRoofs(null); flyTo(OVERVIEW.pos, OVERVIEW.target, instant ? 0.01 : 1.6); $('#crumb').textContent = ''; document.body.classList.remove('focus'); history.replaceState(null, '', location.pathname + location.search); markDock(); return; }
-  focus = h; setRoofs(h); flyTo(h.view, h.center, instant ? 0.01 : 1.6);
+  if (!h) { focus = null; setRoofs(null); flyTo(OVERVIEW.pos, OVERVIEW.target, instant ? 0.01 : 1.6); $('#crumb').textContent = ''; document.body.classList.remove('focus', 'drift'); history.replaceState(null, '', location.pathname + location.search); markDock(); return; }
+  focus = h; setRoofs(h); flyTo(h.view, h.center, instant ? 0.01 : 1.6); document.body.classList.toggle('drift', h.id === 'drift');
   $('#crumb').textContent = `${h.name}・${h.sub}`; document.body.classList.add('focus');
   history.replaceState(null, '', '#' + id); markDock();
 }
+/* 漂價廳裡打開完整的操盤室（同一份資料，trading-room.html） */
+function openTrading() { const o = $('#trading'); if (!o) return; const f = o.querySelector('iframe'); if (!f.src) f.src = 'trading-room.html'; o.classList.add('on'); }
+{ const o = $('#trading'); if (o) o.querySelector('.x').onclick = () => o.classList.remove('on'); const b = $('#openTR'); if (b) b.onclick = openTrading; }
 function buildDock() {
   $('#dock').innerHTML = `<button data-id="">全島</button>` + halls.map(h => `<button data-id="${h.id}" style="${h.dept ? `--c:${DEPT[h.dept].c}` : ''}">${h.name}</button>`).join('');
   $('#dock').querySelectorAll('button').forEach(b => b.onclick = () => go(b.dataset.id));
@@ -194,6 +230,7 @@ renderer.domElement.addEventListener('pointerup', e => {
   if (p) { follow = p; openCard(p); return; }
   const hit = ray.intersectObjects(scene.children, true).find(x => x.object.visible);
   if (!hit) return;
+  if (hit.object.userData.open === 'trading' && focus && focus.id === 'drift') { openTrading(); return; }
   const pt = hit.point;
   const h = halls.filter(h => h.p && h.p.w).find(h => Math.abs(pt.x - h.p.x) < h.p.w / 2 + 4 && Math.abs(pt.z - h.p.z) < h.p.d / 2 + 4);
   if (h && h !== focus) go(h.id);
@@ -257,21 +294,40 @@ function frame() {
   if (mv.lengthSq()) { mv.normalize().multiplyScalar(dt * Math.max(8, camera.position.distanceTo(controls.target) * 0.8)); camera.position.add(mv); controls.target.add(mv); fly = null; }
   controls.update();
   if (isle) { isle.water.material.uniforms.time.value += dt * 0.4; isle.clouds.forEach((c, i) => { c.material.map.offset.x += dt * 0.0012 * (i + 1); }); }
-  placeSun();
+  placeSun(); updateLights(dt);
+  // 陰影：鏡頭動了才重算，否則每秒 12 次就夠（人走路的影子）
+  shadowT -= dt; const moved = !camera.position.equals(lastCam) || !controls.target.equals(lastTgt);
+  if (moved || shadowT <= 0) { renderer.shadowMap.needsUpdate = true; shadowT = 1 / 12; lastCam.copy(camera.position); lastTgt.copy(controls.target); }
   if (people) {
     people.update(dt, camera, innerWidth, innerHeight, focus);
     errandT -= dt; if (errandT <= 0) { people.errand(); errandT = 6 + Math.random() * 10; }
   }
   minuteT -= dt; if (minuteT <= 0) { minuteT = 60; const n = twNow(); const per = periodOf(n.h); const changed = per !== ENV.period || PHASE(n.h) !== PHASE(ENV.h); ENV = { ...n, period: per }; if (changed) { applyTime(); people && people.replan(ENV); } else $('#clock').innerHTML = `<b>${String(ENV.h).padStart(2, '0')}:${String(ENV.m).padStart(2, '0')}</b>台灣時間・${ENV.period}`; }
   sound.update(dt, camera.position, ENV, PHASE(ENV.h), focus);
+  ANIM.forEach(f => f(dt));
   composer.render();
-  if (!SHOT) requestAnimationFrame(frame);
+  if (!SHOT) { adapt(dt); requestAnimationFrame(frame); }
 }
-addEventListener('resize', () => {
-  camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
-  renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight);
+/* 掉幀時自動降低解析度，順了再慢慢調回來 */
+let fpsAcc = 0, fpsN = 0, fpsT = 0, slow = 0, fast = 0;
+function adapt(dt) {
+  if (!people || document.hidden) return;
+  fpsAcc += dt; fpsN++; fpsT += dt; if (fpsT < 2) return;
+  const fps = fpsN / fpsAcc; fpsAcc = fpsN = fpsT = 0;
+  if (fps < 28) { slow++; fast = 0; } else if (fps > 52) { fast++; slow = 0; } else { slow = fast = 0; }
+  if (slow >= 1 && curPR > 0.55) { curPR = Math.max(0.55, curPR * 0.8); resizeAll(); slow = 0; }
+  else if (slow >= 1 && bloom.enabled) { bloom.enabled = false; if (gtao) gtao.enabled = false; slow = 0; }
+  else if (fast >= 3 && curPR < basePR) { curPR = Math.min(basePR, curPR + 0.1); resizeAll(); fast = 0; }
+}
+function resizeAll() {
+  renderer.setPixelRatio(curPR); renderer.setSize(innerWidth, innerHeight); composer.setPixelRatio(curPR); composer.setSize(innerWidth, innerHeight);
   if (gtao) gtao.setSize(innerWidth, innerHeight);
-});
+}
+const lastCam = new THREE.Vector3(), lastTgt = new THREE.Vector3(); let shadowT = 0;
+/* 畫質切換按鈕 */
+{ const b = $('#quality'); if (b) { const N = { low: '低', mid: '中', high: '高' }; b.textContent = '畫質：' + N[QUALITY];
+  b.onclick = () => { const nx = { low: 'mid', mid: 'high', high: 'low' }[QUALITY]; try { localStorage.setItem('wm-quality', nx); } catch (e) {} const u = new URL(location.href); u.searchParams.set('q', nx); location.href = u.toString(); }; } }
+addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); resizeAll(); });
 build().catch(e => { console.error(e); status('載入失敗：' + e.message); });
 loadLive(); setInterval(loadLive, 15000);
 if (!SHOT) requestAnimationFrame(frame);

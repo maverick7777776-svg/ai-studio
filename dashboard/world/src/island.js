@@ -88,7 +88,7 @@ export function buildIsland(scene, env) {
   // 海
   const waterNormals = new THREE.TextureLoader().load(A + 'tex/waternormals.jpg', t => { t.wrapS = t.wrapT = THREE.RepeatWrapping; });
   const water = new Water(new THREE.PlaneGeometry(6000, 6000), {
-    textureWidth: 1024, textureHeight: 1024, waterNormals, sunDirection: env.sunDir.clone(),
+    textureWidth: env.waterRes || 1024, textureHeight: env.waterRes || 1024, waterNormals, sunDirection: env.sunDir.clone(),
     sunColor: 0xffffff, waterColor: 0x0d2a33, distortionScale: 2.2, fog: true,
   });
   water.rotation.x = -Math.PI / 2; water.position.y = -0.4; g.add(water);
