@@ -673,11 +673,11 @@ function buildBuilding() {
     mesh(rbox(BW + 0.6, 0.9, BD + 0.6, 0.3), clay(C.cream2), 0, -0.52, 0, g).castShadow = false;
     mesh(rbox(BW, 0.22, BD, 0.1), clay(C.cream, { r: 0.9 }), 0, -0.05, 0, g).castShadow = false;
     floorPatch(g, BW - 0.6, CORR * 2, 0, 0.07, 0, TEX.tile, 0xffffff, 1.6);   // 走廊磁磚
-    buildShell(fl, fi, g); buildMark(fl, g);
+    buildShell(fl, fi, g); buildExterior(fl, fi);
     fl.rooms.forEach(r => {
       const dep = DEPTS.find(x => x.id === r.dept); const col = dep ? dep.color : (r.col || 0xe6d9bf);
       const tint = new T.Color(col).lerp(new T.Color(C.cream), dep ? 0.62 : 0.4);
-      if (dep) floorPatch(g, r.w - 0.3, r.d - 0.3, r.cx, 0.09, r.cz, TEX.carpet, tint, 2.5);
+      if (dep) { floorPatch(g, r.w - 0.3, r.d - 0.3, r.cx, 0.09, r.cz, TEX.wood, new T.Color(0xd9b48a), 4); floorPatch(g, r.w * 0.72, r.d * 0.62, r.cx, 0.1, r.cz, TEX.carpet, tint.clone().lerp(new T.Color(col), 0.35), 2.5); }   // 部門房：木地板＋部門色地毯（照剖面圖）
       else floorPatch(g, r.w - 0.3, r.d - 0.3, r.cx, 0.09, r.cz, TEX.wood, new T.Color(col).lerp(new T.Color(0xffffff), 0.72), 4);
       mesh(rbox(r.w - 0.14, 0.03, r.d - 0.14, 0.34), new T.MeshStandardMaterial({ color: col, roughness: 0.9 }), r.cx, 0.075, r.cz, g).castShadow = false;
       partitions(g, r, col); decorate(r, g);
@@ -685,8 +685,9 @@ function buildBuilding() {
     });
     // 錨門（原本的電梯廳）：走進去就從另一館的錨門出來
     const ex = 15.2, ez = -4.6;
-    mesh(rbox(3.0, 3.4, 2.4, 0.15), clay(C.silver, { r: 0.5, m: 0.2 }), ex, 1.78, ez, g);
-    [-1, 1].forEach(s => mesh(rbox(1.15, 2.6, 0.08, 0.03), clay(C.cream, { r: 0.4, m: 0.3 }), ex + s * 0.6, 1.4, ez + 1.22, g));
+    mesh(rbox(3.0, 3.6, 2.4, 0.15), clay(0xe4dccb, { r: 0.85 }), ex, 1.88, ez, g);   // 錨門：石框、木門、金錨
+    [-1, 1].forEach(s => mesh(rbox(1.15, 2.6, 0.08, 0.03), clay(C.wood2, { r: 0.6 }), ex + s * 0.6, 1.4, ez + 1.22, g));
+    mesh(new T.TorusGeometry(0.42, 0.07, 8, 20), clay(C.gold, { r: 0.35, m: 0.55 }), ex, 2.2, ez + 1.3, g);
     const sg = cvs(128, 64, x => { x.fillStyle = '#1d1b22'; x.fillRect(0, 0, 128, 64); txt(x, fl.s, 64, 34, 44, '#3ff0d0'); });
     const sp = mesh(new T.PlaneGeometry(1.0, 0.5), new T.MeshStandardMaterial({ map: sg, emissive: 0xffffff, emissiveMap: sg, emissiveIntensity: 0.8 }), ex, 3.0, ez + 1.25, g); sp.castShadow = false;
     makePlant(g, 16.2, 4.6, 1.1); makePlant(g, 14.2, 9.4, 0.9);
@@ -702,7 +703,7 @@ function buildBuilding() {
       const sgn = cvs(256, 64, x => { x.fillStyle = '#fbf3e2'; x.fillRect(0, 0, 256, 64); txt(x, '出入口', 128, 34, 36, '#5a4a6e'); });
       mesh(new T.PlaneGeometry(1.6, 0.4), new T.MeshStandardMaterial({ map: sgn }), -0.18, 3.0, 0, door).rotation.y = -Math.PI / 2;
     }
-    const fl2 = mkRoomLabel(fl.name, '#e8c36a', new T.Vector3(fl.ox - 17, 0.15, fl.oz + ROWZ + 1.0), 'floortag'); fl2.floor = fi; roomLabels.push(fl2);
+    const fl2 = mkRoomLabel(fl.name, '#e8c36a', new T.Vector3(fl.ox, fl.topY + 1.2, fl.oz), 'floortag'); fl2.floor = fi; roomLabels.push(fl2);
   });
   buildIsland();
 }
@@ -946,74 +947,172 @@ function buildIsland() {
     c.scale.set(9 + (i % 5) * 2.4, 2.6 + (i % 3), 7 + (i % 4) * 2); c.castShadow = false; c.receiveShadow = false; c.renderOrder = 2;
   }
 }
-/* 各館的地標：放在館的後方（-z），不擋鏡頭，也不算進走位地圖 */
-function buildMark(fl, g) {
-  const depth = { dome: 5.6, clock: 2.6, forge: 2.2, fort: 2.2, glasshouse: 4.8, glassdome: 5.4, portico: 2.6 }[fl.mark] ?? 3.2;
-  const m = new T.Group(); m.position.set(0, 0, -BD / 2 - 1.4 - depth); m.userData.nonav = true; g.add(m);
-  const room = fl.rooms.find(r => r.dept), dep = room && DEPTS.find(d => d.id === room.dept), col = dep ? dep.color : C.purple;
-  const gold = clay(C.gold, { r: 0.35, m: 0.55 }), stone = clay(0xe9e1d0, { r: 0.85 }), slate = clay(0x3a3646, { r: 0.6 });
-  const glass = new T.MeshPhysicalMaterial({ color: 0xd6ecff, transparent: true, opacity: 0.3, roughness: 0.05, depthWrite: false });
-  const banner = (x, y, z, h = 4.2) => { const b = mesh(new T.PlaneGeometry(1.5, h), new T.MeshStandardMaterial({ color: col, roughness: 0.8, side: T.DoubleSide }), x, y, z, m); b.castShadow = false; mesh(new T.RingGeometry(0.36, 0.48, 20), new T.MeshStandardMaterial({ color: C.gold, metalness: 0.4, roughness: 0.4, side: T.DoubleSide }), x, y + h * 0.12, z + 0.02, m).castShadow = false; mesh(cyl(0.05, 0.05, 1.9, 6), gold, x, y + h / 2 + 0.05, z, m).rotation.z = Math.PI / 2; };
+/* ===================== 館的外觀：外牆、窗、屋頂、地標（全島看時蓋著；點進某一館就掀開那館） =====================
+ * 造型照萬錨島全景圖（memory/works/artist/files/2026-11-04-萬錨島全景.jpg）。
+ * 外殼放在 office 底下、跟著館的位置；userData.hall 讓滑鼠點得到是哪一館，userData.nonav 不算進走位地圖。
+ */
+const facadeMats = [], hallShells = [];
+const SHELL_HX = BW / 2 + 0.55, SHELL_HZ = BD / 2 + 0.55;   // 外牆比樓板大一圈
+function repTex(t, rx, ry) { const c = t.clone(); c.wrapS = c.wrapT = T.RepeatWrapping; c.repeat.set(rx, ry); c.needsUpdate = true; return c; }
+function buildFacadeTextures() {
+  // 一個「開間」：4 單位寬的石牆，中間一扇拱窗；fac 是顏色，glow 是夜裡亮燈的遮罩
+  const bay = (stone, mortar, trim, glass) => cvs(256, 448, (x, w, h) => {
+    x.fillStyle = stone; x.fillRect(0, 0, w, h);
+    for (let r = 0; r < 14; r++) for (let c = -1; c < 3; c++) { const off = r % 2 ? 64 : 0, tone = rand(-10, 10); x.fillStyle = `rgba(${tone > 0 ? '255,255,255' : '0,0,0'},${Math.abs(tone) / 160})`; x.fillRect(c * 128 + off + 2, r * 32 + 2, 124, 28); }
+    x.strokeStyle = mortar; x.lineWidth = 2; for (let r = 0; r <= 14; r++) { x.beginPath(); x.moveTo(0, r * 32); x.lineTo(w, r * 32); x.stroke(); for (let c = -1; c < 3; c++) { const xx = c * 128 + (r % 2 ? 64 : 0); x.beginPath(); x.moveTo(xx, r * 32); x.lineTo(xx, r * 32 + 32); x.stroke(); } }
+    x.fillStyle = trim; x.fillRect(0, 0, w, 22); x.fillRect(0, h - 46, w, 46); x.fillStyle = 'rgba(0,0,0,.18)'; x.fillRect(0, 22, w, 4); x.fillRect(0, h - 50, w, 4);   // 簷口與牆基
+    const wx = 68, ww = 120, wy = 92, wh = 236;
+    x.fillStyle = trim; x.beginPath(); x.moveTo(wx - 12, wy + wh + 12); x.lineTo(wx - 12, wy + 50); x.arc(wx + ww / 2, wy + 50, ww / 2 + 12, Math.PI, 0); x.lineTo(wx + ww + 12, wy + wh + 12); x.fill();   // 窗框
+    const gg = x.createLinearGradient(0, wy, 0, wy + wh); gg.addColorStop(0, glass[0]); gg.addColorStop(1, glass[1]); x.fillStyle = gg;
+    x.beginPath(); x.moveTo(wx, wy + wh); x.lineTo(wx, wy + 50); x.arc(wx + ww / 2, wy + 50, ww / 2, Math.PI, 0); x.lineTo(wx + ww, wy + wh); x.fill();
+    x.strokeStyle = trim; x.lineWidth = 6; x.beginPath(); x.moveTo(wx + ww / 2, wy - 8); x.lineTo(wx + ww / 2, wy + wh); x.moveTo(wx, wy + 130); x.lineTo(wx + ww, wy + 130); x.moveTo(wx, wy + 50); x.lineTo(wx + ww, wy + 50); x.stroke();
+    x.fillStyle = 'rgba(255,255,255,.22)'; x.beginPath(); x.moveTo(wx + 10, wy + wh - 10); x.lineTo(wx + 34, wy + 60); x.lineTo(wx + 50, wy + 60); x.lineTo(wx + 26, wy + wh - 10); x.fill();   // 玻璃反光
+    x.fillStyle = trim; x.fillRect(wx - 20, wy + wh + 8, ww + 40, 14);   // 窗台
+  });
+  const mask = cvs(256, 448, (x, w, h) => { x.fillStyle = '#000'; x.fillRect(0, 0, w, h); const wx = 68, ww = 120, wy = 92, wh = 236; x.fillStyle = '#ffcf86'; x.beginPath(); x.moveTo(wx, wy + wh); x.lineTo(wx, wy + 50); x.arc(wx + ww / 2, wy + 50, ww / 2, Math.PI, 0); x.lineTo(wx + ww, wy + wh); x.fill(); });
+  TEX.glow = mask;
+  TEX.inner = cvs(256, 448, (x, w, h) => {   // 室內牆：上半灰泥、下半木護牆板、中間一條金色掛畫線
+    x.fillStyle = '#efe6d6'; x.fillRect(0, 0, w, h); for (let i = 0; i < 900; i++) { x.fillStyle = `rgba(${rand(0, 1) < 0.5 ? '0,0,0' : '255,255,255'},.035)`; x.fillRect(rand(0, w), rand(0, h * 0.62), 3, 3); }
+    x.fillStyle = '#d7c7a6'; x.fillRect(0, 0, w, 18);
+    const wy = h * 0.62; x.fillStyle = '#6e4b33'; x.fillRect(0, wy, w, h - wy); x.fillStyle = '#c9a05a'; x.fillRect(0, wy - 8, w, 8);
+    x.strokeStyle = 'rgba(30,18,10,.45)'; x.lineWidth = 3; [[14, wy + 18, 100, h - wy - 60], [142, wy + 18, 100, h - wy - 60]].forEach(([a, b, c2, d]) => x.strokeRect(a, b, c2, d));
+    x.fillStyle = 'rgba(255,230,190,.08)'; x.fillRect(0, wy, w, 20); x.fillStyle = '#4a3222'; x.fillRect(0, h - 26, w, 26);
+  });
+  TEX.fStone = bay('#e9e1d0', 'rgba(120,100,80,.35)', '#cdbf9f', ['#5d6f8c', '#2b3247']);
+  TEX.fGrey = bay('#d9d9de', 'rgba(90,90,110,.35)', '#b9b6c4', ['#5d6f8c', '#2b3247']);
+  TEX.fBrick = bay('#9a5a46', 'rgba(60,30,25,.5)', '#6e3f33', ['#d9a36a', '#5a3a2a']);
+  TEX.fLav = bay('#e2d8ee', 'rgba(110,90,140,.35)', '#b9a3d8', ['#6a5a9c', '#2b2347']);
+  TEX.fTeal = bay('#e6e2d6', 'rgba(80,110,110,.35)', '#3f8f92', ['#5d8c8c', '#21393f']);
+  TEX.slate = cvs(256, 256, (x, w, h) => {   // 魚鱗石板瓦
+    x.fillStyle = '#4a4656'; x.fillRect(0, 0, w, h);
+    for (let r = 0; r < 9; r++) for (let c = -1; c < 9; c++) { const cx = c * 32 + (r % 2 ? 16 : 0), cy = r * 30; const tone = rand(0, 34); x.fillStyle = `rgb(${128 + tone},${124 + tone},${146 + tone})`; x.beginPath(); x.moveTo(cx - 15, cy); x.lineTo(cx - 15, cy + 18); x.quadraticCurveTo(cx, cy + 34, cx + 15, cy + 18); x.lineTo(cx + 15, cy); x.fill(); x.strokeStyle = 'rgba(0,0,0,.35)'; x.lineWidth = 1.5; x.stroke(); x.fillStyle = 'rgba(255,255,255,.06)'; x.fillRect(cx - 13, cy + 2, 26, 3); }
+  });
+  TEX.metal = cvs(256, 256, (x, w, h) => { x.fillStyle = '#6b4a3c'; x.fillRect(0, 0, w, h); for (let i = 0; i < 16; i++) { x.fillStyle = i % 2 ? 'rgba(255,255,255,.07)' : 'rgba(0,0,0,.12)'; x.fillRect(i * 16, 0, 8, h); } for (let i = 0; i < 400; i++) { x.fillStyle = `rgba(${rand(120, 180)},${rand(60, 90)},40,.25)`; x.fillRect(rand(0, w), rand(0, h), rand(2, 8), rand(2, 6)); } });
+}
+const FAC = { dome: ['fStone', 0x3a3646], clock: ['fStone', 0x2f3e5c], forge: ['fBrick', 'metal'], fort: ['fStone', 0x4a3f50], glasshouse: ['fStone', 0x3e7d5e], glassdome: ['fTeal', 0x2f5f63], portico: ['fGrey', 0x55576a], orb: ['fLav', 0x5b3f86] };
+function facadeMat(key, len, h) {
+  const m = new T.MeshStandardMaterial({ map: repTex(TEX[key], len / 4, 1), emissive: 0xffc070, emissiveMap: repTex(TEX.glow, len / 4, 1), emissiveIntensity: 0.15, roughness: 0.85 });
+  facadeMats.push(m); return m;
+}
+function roofMat(c, rx = 6, ry = 3) { return c === 'metal' ? new T.MeshStandardMaterial({ map: repTex(TEX.metal, rx, ry), roughness: 0.6, metalness: 0.3 }) : new T.MeshStandardMaterial({ color: new T.Color(c).lerp(new T.Color(0xffffff), 0.5), map: repTex(TEX.slate, rx, ry), roughness: 0.7 }); }
+// 四坡屋頂（w ≥ d）：脊沿 x；gable=true 時兩端是直立的山牆（兩坡頂）
+function roofGeo(w, d, h, gable) {
+  const r = gable ? w / 2 : Math.max(0, (w - d) / 2), hw = w / 2, hd = d / 2, P = [], U = [];
+  const tri = (a, b, c, ua, ub, uc) => { P.push(...a, ...b, ...c); U.push(...ua, ...ub, ...uc); };
+  const sl = Math.hypot(hd, h) / 3;
+  tri([-hw, 0, hd], [hw, 0, hd], [r, h, 0], [-hw / 3, 0], [hw / 3, 0], [r / 3, sl]); tri([-hw, 0, hd], [r, h, 0], [-r, h, 0], [-hw / 3, 0], [r / 3, sl], [-r / 3, sl]);
+  tri([hw, 0, -hd], [-hw, 0, -hd], [-r, h, 0], [hw / 3, 0], [-hw / 3, 0], [-r / 3, sl]); tri([hw, 0, -hd], [-r, h, 0], [r, h, 0], [hw / 3, 0], [-r / 3, sl], [r / 3, sl]);
+  const s2 = Math.hypot(hw - r, h) / 3;
+  tri([hw, 0, hd], [hw, 0, -hd], [r, h, 0], [hd / 3, 0], [-hd / 3, 0], [0, s2]); tri([-hw, 0, -hd], [-hw, 0, hd], [-r, h, 0], [hd / 3, 0], [-hd / 3, 0], [0, s2]);
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(U, 2)); g.computeVertexNormals(); return g;
+}
+class ArcCurve extends T.Curve { constructor(R, H, x) { super(); this.R = R; this.H = H; this.x = x; } getPoint(t, v = new T.Vector3()) { const a = Math.PI * t; return v.set(this.x, Math.sin(a) * this.H, Math.cos(a) * this.R); } }
+function buildExterior(fl, fi) {
+  const sh = new T.Group(); sh.position.set(fl.ox, 0, fl.oz); sh.userData.hall = fi; sh.userData.nonav = true; office.add(sh); hallShells[fi] = sh; fl.shell = sh;
+  const room = fl.rooms.find(r => r.dept), dep = room && DEPTS.find(d => d.id === room.dept), col = dep ? dep.color : 0x9a7bd6;
+  const [fk, rc] = FAC[fl.mark] || FAC.orb, hx = SHELL_HX, hz = SHELL_HZ;
+  const H = { dome: 7.5, clock: 7, forge: 7, fort: 8.5, glasshouse: 1.8, glassdome: 6.5, portico: 7.5, orb: 6.5 }[fl.mark] ?? 7;
+  const gold = clay(C.gold, { r: 0.35, m: 0.55 }), stone = clay(0xe9e1d0, { r: 0.85 }), plinth = clay(0x9c8f86, { r: 0.9 }), dark = clay(0x2a2430, { r: 0.6 });
+  const glass = new T.MeshPhysicalMaterial({ color: 0xcfe6f5, transparent: true, opacity: 0.32, roughness: 0.05, metalness: 0.1, depthWrite: false });
+  // 牆基
+  mesh(rbox(hx * 2 + 0.8, 0.9, hz * 2 + 0.8, 0.12), plinth, 0, -0.55, 0, sh).userData.back = true;
+  // 四面外牆：外側那一面貼立面，其他面用素色
+  const wall = (len, x, z, ry, door) => {
+    const fm = facadeMat(fk, len, H), plain = new T.MeshStandardMaterial({ color: 0xe3dccd, roughness: 0.9 }), inner = new T.MeshStandardMaterial({ map: repTex(TEX.inner, len / 4, 1), roughness: 0.85 }), mats = [plain, plain, plain, plain, fm, inner];
+    const g = new T.Group(); g.position.set(x, 0, z); g.rotation.y = ry; sh.add(g);
+    if (!door) mesh(new T.BoxGeometry(len, H, 0.5), mats, 0, H / 2, 0, g);
+    else { const half = (len - 4.2) / 2; [-1, 1].forEach(s => { const m = facadeMat(fk, half, H); mesh(new T.BoxGeometry(half, H, 0.5), [plain, plain, plain, plain, m, inner], s * (half / 2 + 2.1), H / 2, 0, g); }); mesh(new T.BoxGeometry(4.2, H - 4.2, 0.5), mats, 0, H - (H - 4.2) / 2, 0, g); const ar = mesh(new T.TorusGeometry(2.1, 0.32, 8, 20, Math.PI), gold, 0, 3.0, 0.3, g); }
+    return g;
+  };
+  if (fl.mark !== 'glasshouse') {
+    wall(hx * 2, 0, hz, 0, false); wall(hz * 2, hx, 0, Math.PI / 2, fi === 0);
+    [wall(hx * 2, 0, -hz, Math.PI, false), wall(hz * 2, -hx, 0, -Math.PI / 2, false)].forEach((g, k) => {   // 後面兩道牆：點進館時留著，牆裡掛壁燈和部門旗
+      g.userData.back = true; const len = k ? hz * 2 : hx * 2;
+      for (let x = -len / 2 + 3; x < len / 2 - 1; x += 6) { mesh(rbox(0.3, 0.5, 0.25, 0.06), gold, x, 4.6, -0.35, g); mesh(sph(0.22, 12, 8), clay(0xfff1c2, { e: 0xffc970, ei: 1.6 }), x, 5.05, -0.45, g); }
+      [-len / 4, len / 4].forEach(x => { const b = mesh(new T.PlaneGeometry(1.5, 3.6), new T.MeshStandardMaterial({ color: col, roughness: 0.8, side: T.DoubleSide }), x + 3, H - 2.6, -0.3, g); b.castShadow = false; mesh(new T.RingGeometry(0.36, 0.48, 20), new T.MeshStandardMaterial({ color: C.gold, metalness: 0.4, roughness: 0.4, side: T.DoubleSide }), x + 3, H - 2.1, -0.32, g).castShadow = false; });
+    });
+    mesh(rbox(hx * 2 + 0.9, 0.45, hz * 2 + 0.9, 0.1), clay(0xcdbf9f, { r: 0.7 }), 0, H + 0.1, 0, sh);   // 簷口
+    mesh(rbox(hx * 2 + 1.0, 0.12, hz * 2 + 1.0, 0.04), gold, 0, H + 0.38, 0, sh);
+    if (fi !== 0) { mesh(rbox(3.0, 4.2, 0.2, 0.06), dark, 6, 2.1, hz + 0.32, sh); mesh(new T.TorusGeometry(1.5, 0.25, 8, 18, Math.PI), gold, 6, 4.2, hz + 0.35, sh); }   // 正面大門（裝飾）
+  }
+  // 部門旗：正面兩面、側面一面
+  const banner = (x, y, z, ry, h = 4.4) => { const g = new T.Group(); g.position.set(x, y, z); g.rotation.y = ry; sh.add(g); const b = mesh(new T.PlaneGeometry(1.6, h), new T.MeshStandardMaterial({ color: col, roughness: 0.8, side: T.DoubleSide }), 0, 0, 0, g); b.castShadow = false; mesh(new T.RingGeometry(0.38, 0.5, 20), new T.MeshStandardMaterial({ color: C.gold, metalness: 0.4, roughness: 0.4, side: T.DoubleSide }), 0, h * 0.14, 0.02, g).castShadow = false; mesh(cyl(0.06, 0.06, 2.0, 6), gold, 0, h / 2 + 0.06, 0, g).rotation.z = Math.PI / 2; };
+  if (fl.mark !== 'glasshouse') { [-11, -1].forEach(x => banner(x, H - 2.8, hz + 0.3, 0)); banner(hx + 0.3, H - 2.8, 6, Math.PI / 2); }
+  let top = H;
   switch (fl.mark) {
     case 'dome': {
-      mesh(cyl(5.2, 5.5, 5, 40), stone, 0, 1.5, 0, m);
-      for (let k = 0; k < 10; k++) { const a = Math.PI * (k / 9); mesh(rbox(0.9, 2.8, 0.2, 0.06), clay(0xffe2a6, { e: 0xffc970, ei: 0.5 }), Math.cos(a) * 5.45, 2.1, Math.sin(a) * 5.45, m).rotation.y = -a + Math.PI / 2; }
-      mesh(new T.SphereGeometry(5.2, 40, 18, 0, TAU, 0, Math.PI / 2), slate, 0, 4.0, 0, m);
-      mesh(new T.TorusGeometry(5.25, 0.18, 8, 48), gold, 0, 4.05, 0, m).rotation.x = Math.PI / 2;
-      const an = new T.Group(); an.position.set(0, 9.6, 0); m.add(an);   // 銅錨羅盤
-      mesh(cyl(0.22, 0.22, 4.4, 10), gold, 0, 0, 0, an); mesh(rbox(2.6, 0.3, 0.3, 0.1), gold, 0, 1.2, 0, an);
-      mesh(new T.TorusGeometry(0.5, 0.14, 8, 20), gold, 0, 2.5, 0, an);
-      const hook = mesh(new T.TorusGeometry(1.6, 0.2, 8, 24, Math.PI), gold, 0, -1.2, 0, an); hook.rotation.z = Math.PI;
-      mesh(new T.TorusGeometry(2.6, 0.08, 6, 40), gold, 0, 0.2, 0, an);
-      [-6.6, 6.6].forEach(x => banner(x, 3.4, 1.2)); break; }
+      const rf = mesh(roofGeo(hx * 2 + 1.6, hz * 2 + 1.6, 5, false), roofMat(rc, 12, 3), 0, H + 0.4, 0, sh);
+      mesh(cyl(5.4, 5.6, 4.5, 40), stone, 0, H + 4.6, 0, sh);
+      for (let k = 0; k < 16; k++) { const a = k / 16 * TAU; const w = mesh(rbox(0.9, 2.4, 0.2, 0.06), clay(0x45506a, { e: 0xffc970, ei: 0.2 }), Math.cos(a) * 5.5, H + 4.8, Math.sin(a) * 5.5, sh); w.rotation.y = -a + Math.PI / 2; }
+      mesh(new T.SphereGeometry(5.4, 40, 18, 0, TAU, 0, Math.PI / 2), roofMat(0x3a3646, 8, 3), 0, H + 6.85, 0, sh);
+      mesh(new T.TorusGeometry(5.45, 0.2, 8, 48), gold, 0, H + 6.9, 0, sh).rotation.x = Math.PI / 2;
+      const an = new T.Group(); an.position.set(0, H + 14.6, 0); sh.add(an);   // 銅錨羅盤
+      mesh(cyl(0.25, 0.25, 4.6, 10), gold, 0, 0, 0, an); mesh(rbox(2.8, 0.32, 0.32, 0.1), gold, 0, 1.3, 0, an); mesh(new T.TorusGeometry(0.5, 0.15, 8, 20), gold, 0, 2.6, 0, an);
+      mesh(new T.TorusGeometry(1.7, 0.22, 8, 24, Math.PI), gold, 0, -1.3, 0, an).rotation.z = Math.PI; mesh(new T.TorusGeometry(2.8, 0.09, 6, 40), gold, 0, 0.2, 0, an);
+      top = H + 17.5; break; }
     case 'clock': {
-      mesh(rbox(5, 15, 5, 0.2), stone, 0, 7.5, 0, m); mesh(new T.ConeGeometry(4.0, 4.4, 4), slate, 0, 17.2, 0, m).rotation.y = Math.PI / 4;
-      mesh(cyl(1.9, 1.9, 0.3, 32), clay(C.white, { e: 0xfff1c2, ei: 0.35 }), 0, 11.5, 2.55, m).rotation.x = Math.PI / 2;
-      mesh(new T.TorusGeometry(1.95, 0.16, 8, 32), gold, 0, 11.5, 2.7, m);
-      const hand = (l, a) => { const h = mesh(rbox(0.16, l, 0.1, 0.03), clay(C.ink), 0, 11.5, 2.78, m); h.geometry.translate(0, l / 2, 0); h.rotation.z = a; };
-      hand(1.3, -0.6); hand(1.7, 1.9);
-      [-4.6, 4.6].forEach(x => banner(x, 4.2, 0.6)); break; }
+      mesh(roofGeo(hx * 2 + 1.6, hz * 2 + 1.6, 5, false), roofMat(rc, 12, 3), 0, H + 0.4, 0, sh);
+      const tw = new T.Group(); tw.position.set(-hx - 1, 0, -hz - 1); tw.userData.back = true; sh.add(tw);
+      mesh(new T.BoxGeometry(6, 20, 6), [0, 1, 2, 3, 4, 5].map(() => facadeMat(fk, 6, 20)), 0, 10, 0, tw);
+      mesh(rbox(7, 0.6, 7, 0.1), clay(0xcdbf9f), 0, 20.2, 0, tw); mesh(new T.ConeGeometry(4.8, 6, 4), roofMat(rc, 4, 3), 0, 23.4, 0, tw).rotation.y = Math.PI / 4;
+      [[0, 3.05, 0], [3.05, 0, Math.PI / 2]].forEach(([dx, dz, ry]) => { const f = new T.Group(); f.position.set(dx, 16, dz); f.rotation.y = ry; tw.add(f); mesh(cyl(2.1, 2.1, 0.2, 32), clay(0xfbf3e2, { e: 0xfff1c2, ei: 0.35 }), 0, 0, 0, f).rotation.x = Math.PI / 2; mesh(new T.TorusGeometry(2.15, 0.18, 8, 32), gold, 0, 0, 0.1, f); const hand = (l, a) => { const h = mesh(rbox(0.18, l, 0.1, 0.03), clay(C.ink), 0, 0, 0.16, f); h.geometry.translate(0, l / 2, 0); h.rotation.z = a; }; hand(1.4, -0.6); hand(1.8, 1.9); });
+      top = 26.5; break; }
     case 'forge': {
-      mesh(rbox(16, 5, 4, 0.2), clay(0x8a5a4a, { r: 0.9 }), 0, 2.5, 0, m);
-      [-5, -1, 3].forEach((x, i) => { mesh(cyl(0.8, 1.0, 10 + i, 12), clay(0x7a4e40, { r: 0.9 }), x, 6 + i / 2, 0, m); for (let k = 0; k < 3; k++) { const p = mesh(sph(1 + k * 0.45, 10, 8), new T.MeshStandardMaterial({ color: 0x9a96a6, roughness: 1, transparent: true, opacity: 0.5 - k * 0.12, depthWrite: false }), x + k * 0.8, 11.8 + i + k * 1.6, 0, m); p.castShadow = false; } });
-      mesh(rbox(0.5, 9, 0.5, 0.1), clay(C.black), 7, 4.5, 0, m); mesh(rbox(6, 0.4, 0.4, 0.1), clay(C.black), 5, 9, 0, m);   // 吊臂
-      mesh(cyl(0.04, 0.04, 3, 6), clay(C.silver), 2.4, 7.5, 0, m); mesh(rbox(0.9, 0.9, 0.9, 0.1), clay(C.wood2), 2.4, 5.6, 0, m);
-      [-7.4, 7.4].forEach(x => banner(x, 2.6, 2.05)); break; }
+      mesh(roofGeo(hx * 2 + 1.6, hz * 2 + 1.6, 4.5, true), roofMat('metal', 8, 3), 0, H + 0.4, 0, sh);
+      [-1, 1].forEach(s => { const tri = new T.Shape([new T.Vector2(-hz - 0.8, 0), new T.Vector2(hz + 0.8, 0), new T.Vector2(0, 4.5)]); const gm = mesh(new T.ShapeGeometry(tri), new T.MeshStandardMaterial({ color: 0x8a5040, roughness: 0.9, side: T.DoubleSide }), s * (hx + 0.8), H + 0.4, 0, sh); gm.rotation.y = Math.PI / 2; });
+      for (let k = 0; k < 4; k++) mesh(rbox(3, 0.3, 1.6, 0.05), clay(0xffd59a, { e: 0xffb35a, ei: 0.5 }), -10 + k * 7, H + 2.7, 2.6, sh).rotation.x = -0.46;   // 天窗
+      [-9, -4, 1].forEach((x, i) => { mesh(cyl(0.9, 1.1, 12 + i * 2, 14), clay(0x7a4e40, { r: 0.9 }), x, H + 4 + i, -4, sh); mesh(cyl(1.15, 1.15, 0.5, 14), clay(0x5a3a30), x, H + 10 + i * 2, -4, sh); for (let k = 0; k < 4; k++) { const p = mesh(sph(1.1 + k * 0.55, 12, 8), new T.MeshStandardMaterial({ color: 0x9a96a6, roughness: 1, transparent: true, opacity: 0.55 - k * 0.12, depthWrite: false }), x + k * 0.9, H + 11.5 + i * 2 + k * 1.8, -4, sh); p.castShadow = false; p.userData.keep = true; } });
+      const cr = new T.Group(); cr.position.set(hx + 2.5, 0, -hz + 3); sh.add(cr);   // 吊臂
+      mesh(rbox(0.6, 15, 0.6, 0.1), clay(C.black), 0, 7.5, 0, cr); mesh(rbox(9, 0.5, 0.5, 0.1), clay(C.black), -3.5, 15, 0, cr); mesh(cyl(0.05, 0.05, 4, 6), clay(C.silver), -7, 13, 0, cr); mesh(rbox(1.4, 1.2, 1.4, 0.1), clay(C.wood2), -7, 10.6, 0, cr);
+      top = H + 14; break; }
     case 'fort': {
-      [-8, 8].forEach(x => { mesh(rbox(4, 11, 4, 0.2), stone, x, 5.5, 0, m); for (let k = 0; k < 3; k++) mesh(rbox(0.9, 1.0, 0.9, 0.08), stone, x - 1.3 + k * 1.3, 11.4, 1.55, m); banner(x, 6.0, 2.05, 5.4); });
-      mesh(rbox(12, 7, 2.5, 0.2), stone, 0, 3.5, 0, m); for (let k = 0; k < 6; k++) mesh(rbox(0.8, 0.9, 0.8, 0.08), stone, -5 + k * 2, 7.4, 0.9, m);
-      mesh(cyl(1.4, 1.4, 0.3, 28), clay(C.red, { r: 0.5 }), 0, 4.6, 1.3, m).rotation.x = Math.PI / 2; mesh(new T.TorusGeometry(1.45, 0.14, 8, 28), gold, 0, 4.6, 1.45, m); break; }
+      for (let x = -hx; x <= hx + 0.01; x += 2.2) [-1, 1].forEach(s => mesh(rbox(1.1, 1.2, 0.7, 0.06), stone, x, H + 0.9, s * hz, sh));
+      for (let z = -hz + 2.2; z <= hz - 2.2; z += 2.2) [-1, 1].forEach(s => mesh(rbox(0.7, 1.2, 1.1, 0.06), stone, s * hx, H + 0.9, z, sh));
+      mesh(rbox(hx * 2 - 0.4, 0.3, hz * 2 - 0.4, 0.05), roofMat(0x8a8494, 12, 8), 0, H + 0.2, 0, sh);
+      [[-hx, -hz], [hx, -hz], [-hx, hz], [hx, hz]].forEach(([x, z]) => { mesh(cyl(2.8, 3.0, H + 5, 20), stone, x, (H + 5) / 2, z, sh); mesh(new T.ConeGeometry(3.4, 5, 20), roofMat(0x7a2e3a, 4, 2), x, H + 7.5, z, sh); mesh(sph(0.3), gold, x, H + 10.2, z, sh); });
+      const gate = new T.Group(); gate.position.set(0, 0, hz + 0.4); sh.add(gate); mesh(rbox(9, H + 3, 1.2, 0.1), stone, 0, (H + 3) / 2, 0, gate); mesh(cyl(1.9, 1.9, 0.3, 28), clay(C.red, { r: 0.5 }), 0, H - 0.5, 0.7, gate).rotation.x = Math.PI / 2; mesh(new T.TorusGeometry(1.95, 0.16, 8, 28), gold, 0, H - 0.5, 0.85, gate); mesh(rbox(3.6, 4.6, 0.3, 0.05), dark, 0, 2.3, 0.6, gate);
+      top = H + 10.5; break; }
     case 'glasshouse': {
-      const gh = mesh(new T.CylinderGeometry(4.6, 4.6, 20, 28, 1, true, 0, Math.PI), glass, 0, 0.2, 0, m); gh.rotation.z = Math.PI / 2; gh.rotation.y = Math.PI / 2; gh.rotation.set(0, 0, Math.PI / 2); gh.castShadow = false; gh.renderOrder = 3;
-      for (let k = 0; k <= 6; k++) { const rib = mesh(new T.TorusGeometry(4.6, 0.09, 6, 28, Math.PI), clay(0x3e7d5e, { r: 0.5, m: 0.3 }), -10 + k * (20 / 6), 0.2, 0, m); rib.rotation.y = Math.PI / 2; }
-      mesh(rbox(20.4, 0.12, 0.12, 0.04), clay(0x3e7d5e, { r: 0.5, m: 0.3 }), 0, 4.8, 0, m);
-      for (let k = 0; k < 7; k++) mesh(lumpy(sph(0.9, 12, 8), 0.15, 5, k), seasonMats.leafA, -8 + k * 2.6, 0.8, (k % 2 ? 1 : -1) * 1.2, m);
-      const pav = new T.Group(); pav.position.set(-13, 0, 2); m.add(pav);   // 音樂亭
-      for (let k = 0; k < 6; k++) { const a = k / 6 * TAU; mesh(cyl(0.12, 0.12, 3.4, 8), stone, Math.cos(a) * 1.8, 1.7, Math.sin(a) * 1.8, pav); }
-      mesh(new T.ConeGeometry(2.4, 1.6, 6), clay(0x46a37a, { r: 0.5 }), 0, 4.1, 0, pav);
-      [11.5].forEach(x => banner(x, 3.0, 1.6)); break; }
+      mesh(rbox(hx * 2, H, hz * 2, 0.1), clay(0xe9e1d0, { r: 0.85 }), 0, H / 2 - 0.05, 0, sh).visible = false;
+      [[hx * 2, 0, hz], [hx * 2, 0, -hz]].forEach(([l, x, z]) => { const w = mesh(rbox(l, H, 0.5, 0.1), stone, x, H / 2, z, sh); if (z < 0) w.userData.back = true; }); [hx, -hx].forEach(x => { const w = mesh(rbox(0.5, H, hz * 2, 0.1), stone, x, H / 2, 0, sh); if (x < 0) w.userData.back = true; });
+      const vault = mesh(new T.CylinderGeometry(hz, hz, hx * 2, 36, 1, true, 0, Math.PI), glass, 0, H, 0, sh); vault.rotation.z = Math.PI / 2; vault.scale.set(9 / hz, 1, 1); vault.castShadow = false; vault.renderOrder = 4;
+      const frame = clay(0x2f6b4e, { r: 0.45, m: 0.4 });
+      for (let k = 0; k <= 8; k++) mesh(new T.TubeGeometry(new ArcCurve(hz, 9, -hx + k * (hx * 2 / 8)), 24, 0.13, 6), frame, 0, H, 0, sh);
+      [-1, 1].forEach(s => { mesh(new T.ShapeGeometry(new T.Shape(Array.from({ length: 25 }, (_, i) => { const a = Math.PI * i / 24; return new T.Vector2(Math.cos(a) * hz, Math.sin(a) * 9); }))), glass, s * hx, H, 0, sh).rotation.y = Math.PI / 2; });
+      for (let k = 0; k < 3; k++) mesh(rbox(hx * 2, 0.14, 0.14, 0.04), frame, 0, H + 9 * Math.sin(Math.PI * (k + 1) / 4) , hz * Math.cos(Math.PI * (k + 1) / 4), sh);
+      const pav = new T.Group(); pav.position.set(hx + 5, 0, hz - 3); sh.add(pav);   // 音樂亭
+      for (let k = 0; k < 6; k++) { const a = k / 6 * TAU; mesh(cyl(0.14, 0.14, 3.6, 8), stone, Math.cos(a) * 2, 1.8, Math.sin(a) * 2, pav); }
+      mesh(cyl(2.4, 2.4, 0.3, 6), stone, 0, 0.15, 0, pav); mesh(new T.ConeGeometry(2.8, 2, 6), roofMat(0x3e7d5e, 3, 2), 0, 4.6, 0, pav);
+      [-hx + 3, hx - 3].forEach(x => banner(x, 4.6, hz + 0.6, 0, 3.6));
+      top = H + 10.5; break; }
     case 'glassdome': {
-      mesh(cyl(5.2, 5.4, 2.4, 40), clay(col, { r: 0.6 }), 0, 1.2, 0, m);
-      const gd = mesh(new T.SphereGeometry(5.0, 36, 16, 0, TAU, 0, Math.PI / 2), glass, 0, 2.4, 0, m); gd.castShadow = false; gd.renderOrder = 3;
-      for (let k = 0; k < 6; k++) { const rib = mesh(new T.TorusGeometry(5.0, 0.1, 6, 36, Math.PI), gold, 0, 2.4, 0, m); rib.rotation.y = k / 6 * Math.PI; }
-      const globe = mesh(sph(2.0, 24, 16), clay(0x5aa0c8, { r: 0.4, e: 0x2a6f9a, ei: 0.4 }), 0, 4.6, 0, m);
-      mesh(new T.TorusGeometry(2.6, 0.08, 6, 36), gold, 0, 4.6, 0, m).rotation.x = 1.2;
-      [-7.6, 7.6].forEach(x => banner(x, 3.0, 1.6)); break; }
+      mesh(rbox(hx * 2 + 0.6, 0.5, hz * 2 + 0.6, 0.1), clay(0xd8d3c4), 0, H + 0.6, 0, sh);
+      for (let x = -hx; x <= hx + 0.01; x += 1.4) [-1, 1].forEach(s => mesh(cyl(0.12, 0.12, 1.0, 6), stone, x, H + 1.3, s * hz, sh));
+      mesh(cyl(8.6, 9, 2.6, 48), clay(col, { r: 0.6 }), 0, H + 2.1, 0, sh);
+      const gd = mesh(new T.SphereGeometry(8.4, 40, 18, 0, TAU, 0, Math.PI / 2), glass, 0, H + 3.4, 0, sh); gd.castShadow = false; gd.renderOrder = 4;
+      for (let k = 0; k < 8; k++) { const rib = mesh(new T.TorusGeometry(8.4, 0.13, 6, 40, Math.PI), gold, 0, H + 3.4, 0, sh); rib.rotation.y = k / 8 * Math.PI; }
+      [0.35, 0.7].forEach(f => mesh(new T.TorusGeometry(8.4 * Math.cos(Math.asin(f)), 0.1, 6, 48), gold, 0, H + 3.4 + 8.4 * f, 0, sh).rotation.x = Math.PI / 2);
+      mesh(sph(2.6, 24, 16), clay(0x5aa0c8, { r: 0.4, e: 0x2a6f9a, ei: 0.5 }), 0, H + 5.5, 0, sh);
+      mesh(cyl(0.6, 0.8, 1.4, 12), gold, 0, H + 12.3, 0, sh); top = H + 14; break; }
     case 'portico': {
-      mesh(rbox(16, 0.6, 5, 0.1), stone, 0, 0.3, 0, m);
-      for (let k = 0; k < 6; k++) mesh(cyl(0.45, 0.5, 6, 14), stone, -6.5 + k * 2.6, 3.6, 1.5, m);
-      mesh(rbox(16, 1.0, 5, 0.1), stone, 0, 7.1, 0, m);
-      const ped = mesh(new T.CylinderGeometry(2.4, 2.4, 16, 3), stone, 0, 8.3, 0, m); ped.rotation.z = Math.PI / 2; ped.scale.set(1, 1, 0.9);
-      mesh(rbox(14, 6, 1, 0.1), clay(0xcfc7d6, { r: 0.8 }), 0, 3.6, -1.6, m);
-      const sc = new T.Group(); sc.position.set(0, 8.4, 2.4); m.add(sc);   // 屋簷上的銅天秤
-      mesh(cyl(0.08, 0.08, 1.8, 8), gold, 0, 0.9, 0, sc); mesh(rbox(2.8, 0.1, 0.1, 0.03), gold, 0, 1.8, 0, sc);
-      [-1.3, 1.3].forEach(x => mesh(cyl(0.5, 0.35, 0.12, 16), gold, x, 1.2, 0, sc));
-      [-8.6, 8.6].forEach(x => banner(x, 3.4, 1.6)); break; }
-    default: {   // 心象館：浮著一顆紫色的光球
-      const orb = mesh(sph(2.4, 28, 18), clay(0xb99ae6, { e: 0x9a7bd6, ei: 1.0, t: true, op: 0.85 }), 0, 8, 0, m); orb.castShadow = false;
-      [0.4, 1.2, 2.0].forEach((a, k) => { const r = mesh(new T.TorusGeometry(3.2 + k * 0.6, 0.06, 6, 40), gold, 0, 8, 0, m); r.rotation.set(a, k, 0); });
-      mesh(cyl(2.2, 3.0, 1.4, 24), stone, 0, 0.7, 0, m); break; }
+      mesh(roofGeo(hx * 2 + 1.4, hz * 2 + 1.4, 4.2, true), roofMat(rc, 12, 3), 0, H + 0.4, 0, sh);
+      [-1, 1].forEach(s => { const tri = new T.Shape([new T.Vector2(-hz - 0.7, 0), new T.Vector2(hz + 0.7, 0), new T.Vector2(0, 4.2)]); mesh(new T.ShapeGeometry(tri), new T.MeshStandardMaterial({ color: 0xd9d9de, roughness: 0.85, side: T.DoubleSide }), s * (hx + 0.72), H + 0.4, 0, sh).rotation.y = Math.PI / 2; });
+      const po = new T.Group(); po.position.set(-2, 0, hz + 3.2); sh.add(po);   // 正面石柱廊＋山花
+      mesh(rbox(20, 0.7, 6.4, 0.1), clay(0xcfcfd6), 0, 0.0, 0, po);
+      for (let k = 0; k < 8; k++) { mesh(cyl(0.48, 0.55, H, 16), stone, -8.4 + k * 2.4, H / 2 + 0.3, 2.4, po); mesh(rbox(1.3, 0.35, 1.3, 0.05), stone, -8.4 + k * 2.4, H + 0.2, 2.4, po); }
+      mesh(rbox(20, 1.0, 6.4, 0.1), stone, 0, H + 0.6, 0, po);
+      const ped = new T.Shape([new T.Vector2(-10.2, 0), new T.Vector2(10.2, 0), new T.Vector2(0, 3.4)]); const pg = mesh(new T.ExtrudeGeometry(ped, { depth: 6.4, bevelEnabled: false }), roofMat(rc, 4, 2), 0, H + 1.1, -3.2, po);
+      const sc = new T.Group(); sc.position.set(0, H + 4.6, 3.3); po.add(sc); mesh(cyl(0.1, 0.1, 2.2, 8), gold, 0, 1.1, 0, sc); mesh(rbox(3.2, 0.12, 0.12, 0.03), gold, 0, 2.2, 0, sc); [-1.5, 1.5].forEach(x => mesh(cyl(0.6, 0.4, 0.14, 16), gold, x, 1.5, 0, sc));
+      top = H + 8; break; }
+    default: {   // 心象館
+      mesh(roofGeo(hx * 2 + 1.6, hz * 2 + 1.6, 5, false), roofMat(rc, 12, 3), 0, H + 0.4, 0, sh);
+      const orb = mesh(sph(2.6, 28, 18), clay(0xb99ae6, { e: 0x9a7bd6, ei: 1.0, t: true, op: 0.9 }), 0, H + 10, 0, sh); orb.castShadow = false;
+      [0.4, 1.2, 2.0].forEach((a, k) => { const r = mesh(new T.TorusGeometry(3.4 + k * 0.6, 0.07, 6, 40), gold, 0, H + 10, 0, sh); r.rotation.set(a, k, 0); });
+      top = H + 14; break; }
   }
+  fl.topY = top;
+  sh.traverse(o => { if (o.isMesh) o.userData.hall = fi; });
+  const cut = new T.Group(); [...sh.children].forEach(c => { if (!c.userData.back) cut.add(c); }); sh.add(cut); fl.cut = cut;   // 屋頂、前牆、地標：點進館時拿掉
 }
 const OUTLINE = new T.MeshBasicMaterial({ color: 0x1d1a24, side: T.BackSide });
 function addOutlines(root, skip) {
@@ -1748,12 +1847,12 @@ function think(d, tn) {
 /* ===================== 鏡頭：自由旋轉、縮放、平移；整棟／單層 ===================== */
 const DEBUG = /[?&]debug\b/.test(location.search);
 document.body.classList.toggle('debug', DEBUG);
-const controls = { target: new T.Vector3(0, 0, 4), az: Math.PI / 4, pol: 0.95, dist: 160, zoom: 0.3 };
+const controls = { target: new T.Vector3(0, 3, -1), az: Math.PI / 4, pol: 0.95, dist: 160, zoom: 0.3 };
 let focus = null, tween = null;
 function viewFor(fi) {
   const a = innerWidth / innerHeight;
-  const ISLAND_ZOOM = 0.42, hh = fi == null ? Math.max(30, (a < 0.8 ? 23 : 27) / a) : Math.max(13, (a < 0.8 ? 14 : 21) / a);  // 直式手機稍微裁邊，人才看得清楚
-  return { target: fi == null ? new T.Vector3(0, 0, 4) : new T.Vector3(FLOORS[fi].ox, 1, FLOORS[fi].oz + 0.5), zoom: 9.5 / hh * (fi == null ? ISLAND_ZOOM : 1) };
+  const ISLAND_ZOOM = 0.38, hh = fi == null ? Math.max(30, (a < 0.8 ? 23 : 27) / a) : Math.max(13, (a < 0.8 ? 14 : 21) / a);  // 直式手機稍微裁邊，人才看得清楚
+  return { target: fi == null ? new T.Vector3(0, 3, -1) : new T.Vector3(FLOORS[fi].ox, 1, FLOORS[fi].oz + 0.5), zoom: 9.5 / hh * (fi == null ? ISLAND_ZOOM : 1) };
 }
 function goTo(to, dur = 0.75) {
   const cur = tween ? tween.to : controls;   // 轉到一半又按別的鍵：接著原本要去的方向
@@ -1806,13 +1905,16 @@ addEventListener('keydown', e => { if (e.target.tagName === 'INPUT') return; if 
 const ray = new T.Raycaster(), ndc = new T.Vector2();
 function deepVisible(o) { while (o) { if (!o.visible) return false; o = o.parent; } return true; }
 function pickAt(e) { ndc.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(ndc, camera); const hits = ray.intersectObjects(office.children, true); const h = hits.find(h => h.object.userData.doll && deepVisible(h.object)); return h ? h.object.userData.doll : null; }
-function hover(e) { const d = pickAt(e); el.style.cursor = d ? 'pointer' : 'grab'; }
-function clickPick(e) { const d = pickAt(e); select(d); }
+// 全島看時點一棟館：縮放進那館裡面
+function pickHall(e) { if (focus != null) return null; ndc.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(ndc, camera); const h = ray.intersectObjects(hallShells.filter(Boolean), true).find(h => h.object.userData.hall != null && deepVisible(h.object)); return h ? h.object.userData.hall : null; }
+function hover(e) { const d = pickAt(e); el.style.cursor = d || pickHall(e) != null ? 'pointer' : 'grab'; }
+function clickPick(e) { const hall = pickHall(e); if (hall != null) { setFocus(hall); return; } const d = pickAt(e); select(d); }
 
 /* 只看某一館：其他館藏起來（島和橋留著），光影也跟著那一館 */
 function setFocus(fi, room) {
   focus = fi;
   floorGroups.forEach((g, i) => (g.visible = fi == null || i === fi));
+  FLOORS.forEach((f, i) => { if (f.cut) f.cut.visible = i !== fi; });   // 點進的那館掀開屋頂和前牆（像剖面圖），其他館照樣蓋著
   FLOORS.forEach(f => { if (f.pillars) f.pillars.visible = fi == null; });
   const v = viewFor(fi);
   if (room) { v.target.set(FLOORS[fi].ox + room.cx, 1, FLOORS[fi].oz + room.cz); v.zoom *= 1.8; }
@@ -1892,7 +1994,8 @@ function applyEnv(force) {
   if (sk.night < 0.6) sunOff.set(48 * Math.cos(a), 26 + 52 * Math.sin(a), 28); else sunOff.set(-30, 70, 22);
   key.position.copy(key.target.position).add(sunOff);
   ENV.night = sk.night;
-  floorLights.forEach(l => { l.intensity = sk.night * 90; l.visible = sk.night > 0.05; });   // 白天關掉，省效能
+  floorLights.forEach(l => { l.intensity = sk.night * 90; l.visible = sk.night > 0.05; });
+  facadeMats.forEach(m => { m.emissiveIntensity = 0.12 + sk.night * 1.6; });   // 晚上窗戶亮起來   // 白天關掉，省效能
   dolls.forEach(d => { if (!d.state || d.state.screen !== 'blue') d.screenMat.emissiveIntensity = 0.55 + sk.night * 0.75; });
   const sKey = se + (sk.night > 0.5 ? 'n' : 'd');
   if (force || sKey !== ENV.key) {           // 換季或日夜交替時換景
@@ -2470,7 +2573,7 @@ async function loadStudio() {
 setInterval(loadStudio, 15000);
 
 /* ===================== 啟動 ===================== */
-buildTextures(); buildTextures2(); buildTextures3(); if (window.OFFICE_EXT && OFFICE_EXT.textures) OFFICE_EXT.textures(EXT_H); buildBuilding(); layout(); buildNav(); scene.add(fallPts);
+buildTextures(); buildTextures2(); buildTextures3(); buildFacadeTextures(); if (window.OFFICE_EXT && OFFICE_EXT.textures) OFFICE_EXT.textures(EXT_H); buildBuilding(); layout(); buildNav(); scene.add(fallPts);
 FLOORS.forEach((fl, fi) => {    // 合併不會動的東西：小人、會切換顯示的道具、柱子另外處理
   const skip = new Set([fl.pillars]); dolls.forEach(d => { if (d.fi === fi) { skip.add(d.body); skip.add(d.deskProp); Object.values(d.extra).forEach(x => skip.add(x)); } });
   mergeStatic(fl.g, skip); if (fl.pillars) mergeStatic(fl.pillars, new Set());
@@ -2530,7 +2633,7 @@ function frame() {
   const far = controls.zoom < 0.55, nearNow = focus != null || controls.zoom > 0.6, cand = [], placed = [];
   dolls.forEach(d => {
     const anchor = d.head.getWorldPosition(av).add(UP);
-    const onShow = (focus == null || d.fi === focus) && !d.hidden && !d.riding && !occluded(anchor, d.fi);
+    const onShow = focus != null && d.fi === focus && !d.hidden && !d.riding && !occluded(anchor, d.fi);
     if (!onShow) { d.tag.classList.add('hidden'); d.say.classList.add('hidden'); return; }
     sv.copy(anchor).project(camera);
     cand.push({ d, x: (sv.x * 0.5 + 0.5) * innerWidth, y: (-sv.y * 0.5 + 0.5) * innerHeight, z: sv.z });
