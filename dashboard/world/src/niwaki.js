@@ -75,8 +75,8 @@ function variant(seed) {
 
 export function plantNiwaki(scene, list, height = 7) {
   // 內層暗色實心團塊擋住縫隙，外層是松針貼片
-  const foliageMat = new THREE.MeshStandardMaterial({ color: 0x1c2a19, roughness: 1 });
-  const leafMat = new THREE.MeshStandardMaterial({ map: needles(), alphaTest: 0.4, side: THREE.DoubleSide, roughness: 0.85, color: 0x9aa892 });
+  const foliageMat = new THREE.MeshStandardMaterial({ color: 0x1c2a19, roughness: 1, name: 'niwaki_foliage' });
+  const leafMat = new THREE.MeshStandardMaterial({ map: needles(), alphaTest: 0.4, side: THREE.DoubleSide, roughness: 0.85, color: 0x9aa892, name: 'niwaki_leaf' });
   const barkMat = pbr('rock_face', { size: 0.8, color: 0x8a7562 });
   const V = [variant(1), variant(2), variant(3)];
   V.forEach((v, k) => {

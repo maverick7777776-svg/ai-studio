@@ -20,8 +20,10 @@ MODELS = ['island_tree_01', 'island_tree_02', 'shrub_01', 'shrub_02', 'shrub_04'
   # 2026-11-04 室內補全
   'anthurium_botany_01', 'calathea_orbifolia_01', 'pachira_aquatica_01', 'bar_chair_round_01', 'ceiling_fan', 'coffee_table_round_01', 'fancy_picture_frame_01', 'fancy_picture_frame_02', 'hanging_picture_frame_02', 'hanging_picture_frame_03', 'horse_statue_01', 'mantel_clock_01', 'modern_wooden_cabinet', 'ornate_mirror_01', 'sofa_02', 'wine_bottles_01', 'wine_barrel_01', 'wooden_display_shelves_01', 'vintage_day_bed', 'side_table_tall_01', 'brass_candleholders', 'brass_goblets', 'ceramic_vase_01', 'ceramic_vase_03', 'sungka_board', 'carved_wooden_elephant', 'lambis_shell', 'television_02', 'gaming_console', 'retro_multimeter', 'chemistry_set', 'industrial_microscope', 'Rockingchair_01', 'round_wooden_table_01', 'lifebuoy', 'wooden_bowl_01', 'wicker_basket_01', 'wall_clock', 'dutch_ship_medium', 'chinese_commode', 'painted_wooden_sofa', 'small_wooden_table_01', 'industrial_wall_lamp', 'caged_hanging_light', 'metal_stool_02', 'Shelf_01', 'postcard_set_01', 'boombox', 'vintage_video_camera', 'Camera_01', 'GreenChair_01', 'WoodenTable_01', 'brass_pot_01', 'wooden_candlestick', 'pocket_watch', 'modern_coffee_table_02', 'painted_wooden_cabinet']
 # 注意：anthurium／calathea／pachira 一個檔案裡排了好幾盆，壓縮前先只留 _b 那一盆（tools/world/variant.mjs 原檔 輸出 _b），否則 optimize 會把整排併成一個網格
-HDRI = {'sky_day': ('kloofendal_48d_partly_cloudy_puresky', '2k'), 'sky_dusk': ('belfast_sunset_puresky', '2k'),
-        'sky_night': ('kloppenheim_02_puresky', '2k')}
+# 六個時段各一張天空（同一地點 qwantani 的一天，光線才連得起來）
+HDRI = {'sky_midnight': ('qwantani_night_puresky', '2k'), 'sky_sunrise': ('qwantani_sunrise_puresky', '2k'), 'sky_morning': ('qwantani_morning_puresky', '2k'),
+        'sky_noon': ('qwantani_noon_puresky', '2k'), 'sky_afternoon': ('qwantani_late_afternoon_puresky', '2k'), 'sky_dusk': ('qwantani_dusk_2_puresky', '2k'),
+        'sky_night': ('qwantani_moonrise_puresky', '2k')}
 
 def get(url, path):
     if os.path.exists(path) and os.path.getsize(path) > 0: return

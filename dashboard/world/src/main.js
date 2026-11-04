@@ -15,6 +15,8 @@ import { A, M, buildMaterials, setAniso, place, flushPlacements, settle, PACKED,
 import { buildIsland, instanceModel, scatter, inPoly, groundY, LV, P1, P2, P3 } from './island.js';
 import { buildArchitecture, lanterns, NIGHT } from './architecture.js';
 import { People, buildNav, DEPT, periodOf } from './people.js';
+import { seasonOf, diaryLoad } from './mind.js';
+import { slotOf, phaseOf, SEASONS, applySeason, Weather } from './season.js';
 import { plantNiwaki } from './niwaki.js';
 
 const Q = new URLSearchParams(location.search);
@@ -53,9 +55,10 @@ controls.maxPolarAngle = Math.PI * 0.47; controls.minDistance = 4; controls.maxD
 controls.screenSpacePanning = false;
 
 /* ---------- 時間與光 ---------- */
-function twNow() { const d = new Date(Date.now() + 8 * 3600e3); return { h: FORCE_H ?? d.getUTCHours(), m: FORCE_H === null ? d.getUTCMinutes() : 0, date: d.toISOString().slice(0, 10) }; }
+const SEASON_Q = { spring: '春', summer: '夏', autumn: '秋', fall: '秋', winter: '冬', 春: '春', 夏: '夏', 秋: '秋', 冬: '冬' }[Q.get('season') || ''] || null;
+function twNow() { const d = new Date(Date.now() + 8 * 3600e3); return { h: FORCE_H ?? d.getUTCHours(), m: FORCE_H === null ? d.getUTCMinutes() : 0, date: d.toISOString().slice(0, 10), season: SEASON_Q || seasonOf(d.getUTCMonth() + 1) }; }
 let ENV = { ...twNow() }; ENV.period = periodOf(ENV.h);
-const PHASE = h => (h >= 7 && h < 16) ? 'day' : (h >= 16 && h < 19) || (h >= 5 && h < 7) ? 'dusk' : 'night';
+const PHASE = phaseOf;
 
 const sun = new THREE.DirectionalLight(0xffffff, 3);
 sun.castShadow = true; sun.shadow.mapSize.set(QS.shadow, QS.shadow);
@@ -77,27 +80,26 @@ function loadSky(name) {
   if (!hdrCache[name]) hdrCache[name] = tex.then(t => { t.mapping = THREE.EquirectangularReflectionMapping; return { bg: t, env: pmrem.fromEquirectangular(t).texture }; });
   return hdrCache[name];
 }
-const LOOK = {
-  day:   { sky: 'sky_day',   sun: [0.35, 0.75, 0.45], sunC: 0xfff3e0, sunI: 3.2, exp: 0.85, envI: 1.0, bgI: 1.0, fog: 0xc9d6df, fogD: 0.0011, hemi: 0.35, night: 0 },
-  dusk:  { sky: 'sky_dusk',  sun: [-0.75, 0.2, 0.3], sunC: 0xffa66a, sunI: 3.0, exp: 0.9, envI: 1.0, bgI: 1.0, fog: 0xb99a8a, fogD: 0.0006, hemi: 0.2, night: 0.55 },
-  night: { sky: 'sky_night', sun: [0.4, 0.55, -0.5], sunC: 0x9fb4e8, sunI: 0.35, exp: 1.0, envI: 0.35, bgI: 0.6, fog: 0x161d2b, fogD: 0.0011, hemi: 0.08, night: 1 },
-};
 let isle;
 async function applyTime() {
-  const L = LOOK[PHASE(ENV.h)];
+  const L = slotOf(ENV.h), S = SEASONS[ENV.season];
   const sky = await loadSky(L.sky);
   scene.background = sky.bg; scene.environment = sky.env; scene.backgroundIntensity = L.bgI;
-  scene.fog = new THREE.FogExp2(L.fog, L.fogD);
-  env.sunDir.set(...L.sun).normalize();
-  sun.color.set(L.sunC); sun.intensity = L.sunI; hemi.intensity = L.hemi; renderer.toneMappingExposure = L.exp;
+  scene.fog = new THREE.FogExp2(new THREE.Color(L.fog).multiply(new THREE.Color(S.fogMul)), L.fogD * (ENV.season === '冬' ? 1.5 : ENV.season === '春' ? 1.2 : 1));
+  env.sunDir.set(...L.sun).normalize(); if (ENV.season === '冬') { env.sunDir.y *= 0.75; env.sunDir.normalize(); } if (ENV.season === '夏') { env.sunDir.y *= 1.15; env.sunDir.normalize(); }
+  sun.color.set(L.sunC).multiply(new THREE.Color(S.sunMul)); sun.intensity = L.sunI * S.sunK; hemi.intensity = L.hemi; renderer.toneMappingExposure = L.exp;
+  if (built) applySeason(scene, M, ENV.season);
+  if (weather) weather.set(S.fall, L.night);
   if (isle) isle.water.material.uniforms.sunDirection.value.copy(env.sunDir);
   if (isle) isle.clouds.forEach(c => c.material.color.set(L.night > 0.9 ? 0x6b7790 : L.night > 0.3 ? 0xf3d2bd : 0xf4f2ec));
   // 夜燈
-  NIGHT.glow.forEach(m => { if (m.material.emissive) { if (!m.userData.own) { m.userData.screen = m.material === M.screenGlow; m.material = m.material.clone(); m.userData.own = 1; } m.material.emissiveIntensity = m.userData.screen ? 1.2 : 0.15 + L.night * 2.6; } });
+  NIGHT.glow.forEach(m => { if (m.material.emissive) { if (!m.userData.own) { m.userData.screen = m.material === M.screenGlow; m.material = m.material.clone(); m.userData.own = 1; } m.material.emissiveIntensity = m.userData.screen ? 1.2 : 0.03 + L.night * 2.6; } });
   nightK = L.night; lightT = 0;
   M.glass.emissive.set(0xffb066); M.glass.emissiveIntensity = L.night * 0.55;   // 夜裡玻璃屋透出暖光
-  $('#clock').innerHTML = `<b>${String(ENV.h).padStart(2, '0')}:${String(ENV.m).padStart(2, '0')}</b>台灣時間・${ENV.period}`;
+  $('#clock').innerHTML = clockText();
 }
+const clockText = () => `<b>${String(ENV.h).padStart(2, '0')}:${String(ENV.m).padStart(2, '0')}</b>台灣時間・${ENV.season}・${ENV.period}`;
+let built = false, weather = null;
 /* 室內暖光：只用固定幾盞 PointLight，輪流照離鏡頭最近的位置（燈數不變，材質不必重新編譯） */
 let nightK = 0, lightT = 0;
 const lightPool = Array.from({ length: QS.lights }, () => { const l = new THREE.PointLight(0xffc98a, 0, 20, 2); scene.add(l); return l; });
@@ -159,7 +161,7 @@ async function build() {
   for (const [x, z] of [[-60, -18], [-30, -18], [30, -18], [60, -18], [90, -18], [120, -18]]) place(scene, 'street_lamp_02', { pos: [x, LV.l3, z], height: 4.2 });
   status('擺家具'); await flushPlacements(scene); flushBooks(scene);
   // 不會動、不會被藏起來的方塊依材質合併，繪製次數少一個數量級
-  const keep = [...NIGHT.glow]; halls.forEach(h => { const p = h.p || {}; keep.push(p.roof, p.ceil, h.skin, h.extraRoof && h.extraRoof.group, h.extraRoof && h.extraRoof.roof, h.extraRoof && h.extraRoof.ceil); (p.sides || []).forEach(s => keep.push(s.m, s.trim)); (h.extraRoof && h.extraRoof.sides || []).forEach(s => keep.push(s.m, s.trim)); });
+  const keep = [...NIGHT.glow]; scene.traverse(o => { if (o.userData.keep) keep.push(o); }); halls.forEach(h => { const p = h.p || {}; keep.push(p.roof, p.ceil, h.skin, h.extraRoof && h.extraRoof.group, h.extraRoof && h.extraRoof.roof, h.extraRoof && h.extraRoof.ceil); (p.sides || []).forEach(s => keep.push(s.m, s.trim)); (h.extraRoof && h.extraRoof.sides || []).forEach(s => keep.push(s.m, s.trim)); });
   mergeStatic(scene, keep.filter(Boolean));
   settle(scene);   // 家具落地：貼齊桌面和地板
   // 海面倒影要把整個場景再畫一次：室內家具、書、螢幕在倒影裡看不到，畫倒影時先藏起來；畫質中低時隔幾幀才更新一次
@@ -167,6 +169,7 @@ async function build() {
     const w = isle.water, orig = w.onBeforeRender, every = QUALITY === 'high' ? 1 : QUALITY === 'mid' ? 2 : 4; let k = 0;
     const lp = new THREE.Vector3(), lq = new THREE.Quaternion();
     w.onBeforeRender = function (...a) { const cam = a[2]; const still = cam && lp.distanceToSquared(cam.position) < 1e-6 && Math.abs(lq.dot(cam.quaternion)) > 0.999999; if (still && k++ % every) return; if (cam) { lp.copy(cam.position); lq.copy(cam.quaternion); } const vis = []; hide.forEach(o => { vis.push(o.visible); o.visible = false; }); orig.apply(this, a); let i = 0; hide.forEach(o => { o.visible = vis[i++]; }); }; }
+  weather = new Weather(scene); built = true;
   await applyTime();
 
   status('叫大家來上班');
@@ -246,23 +249,44 @@ function openCard(p) {
   const lv = people.live[r.id] || {};
   const hall = halls.find(h => h.id === (p.where === 'work' ? p.home : p.where));
   const where = p.away ? '已經下班回家' : `${hall ? hall.name : '島上'}${p.target ? '（走動中）' : p.talking ? '（聊天中）' : ''}`;
-  const log = p.log.slice(-12).reverse().map(e => `<li><time>${e.t}</time>${esc(e.text)}</li>`).join('');
+  const mind = p.mind, [moodN, moodE] = mind.mood, nd = mind.need;
+  const today = (diaryLoad(ENV.date)[r.id] || p.log).slice(-40).reverse();
+  const log = today.map(e => `<li class="${e.kind === 'think' ? 'th' : ''}"><time>${e.t}</time>${e.kind === 'think' ? '想：' : ''}${esc(e.text)}${e.mood ? `<small>心情：${esc(e.mood)}</small>` : ''}</li>`).join('');
   const jr = []; (lv.journal || []).slice().reverse().forEach(l => { let m;
     if ((m = l.match(/^## (\d{4}-\d{2}-\d{2})/))) jr.push(`<li class="day">${m[1]}</li>`);
     else if ((m = l.match(/^- (\d{2}:\d{2})｜(.*)$/))) { const [what, mood, next] = m[2].split('｜'); jr.push(`<li><time>${m[1]}</time>${esc(what)}${mood ? `<small>心情：${esc(mood)}${next ? '　下一步：' + esc(next) : ''}</small>` : ''}</li>`); }
     else if ((m = l.match(/^### (.*)$/))) jr.push(`<li>決策｜${esc(m[1])}</li>`); });
+  const keepScroll = $('#card').classList.contains('on') && follow === p ? $('#card').scrollTop : 0;
   $('#card').style.setProperty('--c', d.c);
   $('#cardBody').innerHTML = `<div class="hd"><img src="estate/p/${r.id}.jpg" alt=""><div><h3>${esc(r.name)}</h3><div class="post">${d.n}・${esc(r.post)}${r.lead ? '・館主' : ''}</div><div class="post">${sup ? '向 ' + esc(sup.name) + ' 回報' : ''}</div></div></div>
-    <div class="where">現在在：${where}</div>
+    <div class="where">現在在：${where}・${esc(p.away ? '下班' : mind.doing)}　${moodE} ${moodN}</div>
+    ${mind.thought ? `<div class="think">${esc(mind.thought)}</div>` : ''}
+    <div class="need"><b>體力</b><span style="--v:${Math.round(nd.energy * 100)}%"></span><b>專注</b><span style="--v:${Math.round(nd.focus * 100)}%"></span><b>想聊天</b><span style="--v:${Math.round(nd.social * 100)}%"></span><b>餓</b><span style="--v:${Math.round(nd.hunger * 100)}%"></span></div>
     <div class="msg">${esc(lv.message || lines[0] || '在座位上忙。')}</div>
     ${(r.skills || []).length ? `<span class="lbl">專業</span><div class="chips">${r.skills.map(x => `<span>${esc(x)}</span>`).join('')}</div>` : ''}
     ${(r.tools || []).length ? `<span class="lbl">技能與工具</span><div class="chips">${r.tools.map(x => `<span class="t">${esc(x)}</span>`).join('')}</div>` : ''}
-    <span class="lbl">今天在萬錨島上</span>${log ? `<ol>${log}</ol>` : '<div class="where">還沒有紀錄</div>'}
+    <span class="lbl">今日日記（自己寫的，存在這台裝置）</span>${log ? `<ol>${log}</ol>` : '<div class="where">還沒有紀錄</div>'}
     <span class="lbl">工作日記</span>${jr.length ? `<ol>${jr.slice(0, 30).join('')}</ol>` : `<div class="where">${location.protocol.startsWith('http') && !PACKED ? '這個月還沒有日記' : '用 npm run serve 開啟時，這裡會顯示 memory/journals 的工作日記與決策'}</div>`}
     <div class="tip">鏡頭會跟著他走；按 Esc 或「全島」離開。</div>`;
-  $('#card').classList.add('on');
+  $('#card').classList.add('on'); $('#card').scrollTop = keepScroll;
 }
 function closeCard() { $('#card').classList.remove('on'); follow = null; }
+/* 行員動態：33 人的所在、在做什麼、心情、想法；點一列就跟著他並打開日記 */
+let rosterF = 'all', rosterT = 0;
+function renderRoster() {
+  if (!people || !$('#roster').classList.contains('on')) return;
+  const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const F = $('#roster .flt');
+  if (!F.children.length) { F.innerHTML = [['all', '全部'], ...Object.entries(DEPT).map(([k, d]) => [k, d.n])].map(([k, n]) => `<button data-k="${k}">${n}</button>`).join('');
+    F.onclick = e => { const b = e.target.closest('button'); if (b) { rosterF = b.dataset.k; renderRoster(); } }; }
+  F.querySelectorAll('button').forEach(b => b.classList.toggle('cur', b.dataset.k === rosterF));
+  const list = people.list.filter(p => rosterF === 'all' || p.r.dept === rosterF).sort((a, b) => (a.away - b.away) || a.r.dept.localeCompare(b.r.dept));
+  $('#roster .list').innerHTML = list.map(p => { const h = halls.find(x => x.id === (p.where === 'work' ? p.home : p.where)), m = p.mind;
+    return `<div class="r${p.away ? ' away' : ''}" data-id="${p.r.id}" style="--c:${p.d.c}"><i></i><b>${esc(p.r.name)}</b><em>${p.away ? '下班了' : (h ? h.name : '') + '・' + esc(m.doing)} ${m.mood[1]}</em>${m.thought && !p.away ? `<small>💭 ${esc(m.thought)}</small>` : ''}</div>`; }).join('');
+}
+$('#roster').addEventListener('click', e => { const row = e.target.closest('.r'); if (!row) return; const p = people.list.find(x => x.r.id === row.dataset.id); if (!p) return;
+  if (!p.away) { follow = p; const t = p.o.position.clone(); flyTo(t.clone().add(new THREE.Vector3(5, 5, 7)), t.clone().setY(t.y + 1), 1.2); } openCard(p); });
+$('#rosterBtn').onclick = () => { $('#roster').classList.toggle('on'); renderRoster(); };
 $('#card .x').onclick = closeCard;
 
 /* ---------- 看板即時資料（npm run serve 才有） ---------- */
@@ -279,7 +303,7 @@ const sound = new Sound();
 if (!SHOT) { const go1 = () => { sound.start(); removeEventListener('pointerdown', go1); removeEventListener('keydown', go1); }; addEventListener('pointerdown', go1); addEventListener('keydown', go1); }
 
 /* ---------- 主迴圈 ---------- */
-const clock = new THREE.Clock(); let errandT = 8, minuteT = 0, stepDt = 0;
+const clock = new THREE.Clock(); let stepT = 0, errandT = 8, minuteT = 0, stepDt = 0;
 function frame() {
   const dt = stepDt || Math.min(clock.getDelta(), 0.1);
   if (fly) {
@@ -300,11 +324,12 @@ function frame() {
   if (moved || shadowT <= 0) { renderer.shadowMap.needsUpdate = true; shadowT = 1 / 12; lastCam.copy(camera.position); lastTgt.copy(controls.target); }
   if (people) {
     people.update(dt, camera, innerWidth, innerHeight, focus);
-    errandT -= dt; if (errandT <= 0) { people.errand(); errandT = 6 + Math.random() * 10; }
+    errandT -= dt; if (errandT <= 0) { people.errand(); errandT = 14 + Math.random() * 16; }
+    rosterT -= dt; if (rosterT <= 0) { rosterT = 2; renderRoster(); if (follow && $('#card').classList.contains('on') && Math.random() < 0.3) openCard(follow); }
   }
-  minuteT -= dt; if (minuteT <= 0) { minuteT = 60; const n = twNow(); const per = periodOf(n.h); const changed = per !== ENV.period || PHASE(n.h) !== PHASE(ENV.h); ENV = { ...n, period: per }; if (changed) { applyTime(); people && people.replan(ENV); } else $('#clock').innerHTML = `<b>${String(ENV.h).padStart(2, '0')}:${String(ENV.m).padStart(2, '0')}</b>台灣時間・${ENV.period}`; }
+  minuteT -= dt; if (minuteT <= 0) { minuteT = 60; const n = twNow(); const per = periodOf(n.h); const changed = per !== ENV.period || slotOf(n.h) !== slotOf(ENV.h) || n.season !== ENV.season; const rp = per !== ENV.period; ENV = { ...n, period: per }; if (changed) { applyTime(); if (rp && people) people.replan(ENV); } else $('#clock').innerHTML = clockText(); }
   sound.update(dt, camera.position, ENV, PHASE(ENV.h), focus);
-  ANIM.forEach(f => f(dt));
+  ANIM.forEach(f => f(dt)); if (weather) weather.update(dt, controls.target, clock.elapsedTime + (stepT += dt));
   composer.render();
   if (!SHOT) { adapt(dt); requestAnimationFrame(frame); }
 }

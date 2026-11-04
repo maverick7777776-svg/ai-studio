@@ -38,17 +38,27 @@
 #trading{position:fixed;inset:0;z-index:30;background:rgba(5,6,8,.7);display:none;padding:56px 14px 14px}#trading.on{display:block}
 #trading iframe{width:100%;height:100%;border:1px solid var(--line);border-radius:4px;background:#17141f}
 #trading .x{position:absolute;right:16px;top:12px;font-size:26px;background:none;border:0;color:var(--text);cursor:pointer}
-@media (max-width:640px){#help,#crumb,#title small{display:none}}
+.pb.think{background:rgba(20,22,28,.9);color:#e9e2d2;border:1px solid var(--line);font-style:normal}.pb.think::before{content:"💭 "}
+#roster{position:fixed;left:14px;top:70px;width:min(330px,calc(100vw - 28px));max-height:calc(100vh - 150px);overflow-y:auto;background:rgba(14,15,19,.92);border:1px solid var(--line);border-radius:3px;padding:10px 12px;transform:translateX(-120%);transition:transform .35s;z-index:12}
+#roster.on{transform:none}#roster h4{margin:2px 0 8px;font-family:var(--serif);font-weight:500;letter-spacing:.15em;color:var(--gold2);font-size:15px}
+#roster .r{display:grid;grid-template-columns:8px 1fr auto;gap:2px 8px;align-items:center;padding:7px 4px;border-bottom:1px solid rgba(255,255,255,.06);cursor:pointer}#roster .r:hover{background:rgba(255,255,255,.05)}
+#roster .r i{width:8px;height:8px;border-radius:50%;background:var(--c)}#roster .r b{font-family:var(--serif);font-weight:500;font-size:13px}#roster .r em{font-style:normal;font-size:11px;color:var(--muted);text-align:right}
+#roster .r small{grid-column:2/4;font-size:11.5px;color:#cfc6b4;line-height:1.5}#roster .r.away{opacity:.45}
+#roster .flt{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px}#roster .flt button{font:inherit;font-size:11px;padding:2px 7px;border:1px solid var(--line);background:none;color:var(--muted);border-radius:2px;cursor:pointer}#roster .flt button.cur{color:var(--gold2);border-color:var(--gold)}
+#card .need{display:grid;grid-template-columns:3em 1fr;gap:3px 8px;font-size:11px;color:var(--muted);margin-top:6px;align-items:center}#card .need span{height:5px;background:rgba(255,255,255,.08);border-radius:3px;overflow:hidden}#card .need span::after{content:"";display:block;height:100%;width:var(--v);background:var(--c)}
+#card .think{font-size:13px;line-height:1.6;margin-top:8px;color:#e9e2d2}#card .think::before{content:"💭 "}#card ol li.th{color:#cfc6b4}
+@media (max-width:640px){#help,#crumb,#title small{display:none}#roster{top:auto;bottom:64px;max-height:46vh}}
 </style>
 </head>
 <body>
 <div id="app"></div>
 <div id="labels"></div>
-<header id="top"><div id="title">萬錨莊園<small>漂域・萬錨行</small></div><span id="crumb"></span><div id="clock"></div><button id="quality" class="btn" title="畫面卡的話調低">畫質</button><a class="btn" href="estate.html">畫冊版</a><a class="btn" href="index.html">看板</a></header>
+<header id="top"><div id="title">萬錨莊園<small>漂域・萬錨行</small></div><span id="crumb"></span><div id="clock"></div><button id="rosterBtn" class="btn" title="每個人現在在哪、在做什麼、在想什麼">行員動態</button><button id="quality" class="btn" title="畫面卡的話調低">畫質</button><a class="btn" href="estate.html">畫冊版</a><a class="btn" href="index.html">看板</a></header>
 <div id="help">拖曳旋轉・右鍵或雙指平移・滾輪縮放・WASD 移動<br>點建築走進去，點人跟著他</div>
 <nav id="dock"></nav>
 <button id="openTR" class="btn">打開操盤室（完整版）</button>
 <div id="trading"><button class="x" aria-label="關閉">×</button><iframe title="萬錨行漂價廳"></iframe></div>
+<aside id="roster"><h4>行員動態</h4><div class="flt"></div><div class="list"></div></aside>
 <aside id="card"><button class="x" aria-label="關閉">×</button><div id="cardBody"></div></aside>
 <div id="load"><div><h1>萬錨莊園</h1><b>載入中</b></div></div>
 <script src="roster.js"></script>

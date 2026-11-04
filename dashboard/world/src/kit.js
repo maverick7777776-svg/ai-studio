@@ -38,6 +38,14 @@ export function pbr(name, { size = 4, repeat = null, color = 0xffffff, rough = 1
 }
 
 export const M = {};   // 共用材質（main 建好環境後呼叫 buildMaterials）
+/* 障子的木格（組子）：米色和紙＋深色細格 */
+function kumiko() {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 512; const x = c.getContext('2d');
+  x.fillStyle = '#efe6d2'; x.fillRect(0, 0, 256, 512); x.fillStyle = '#5a4634';
+  for (let i = 0; i <= 4; i++) x.fillRect(i * 64 - 3, 0, 6, 512); for (let j = 0; j <= 8; j++) x.fillRect(0, j * 64 - 3, 256, 6);
+  x.fillRect(0, 0, 256, 14); x.fillRect(0, 498, 256, 14); x.fillRect(0, 0, 14, 512); x.fillRect(242, 0, 14, 512);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+}
 export function buildMaterials() {
   Object.assign(M, {
     stone: pbr('japanese_stone_wall', { size: 4.6, normalScale: 1.5 }),
@@ -62,7 +70,7 @@ export function buildMaterials() {
     bronze: new THREE.MeshStandardMaterial({ color: 0x8c6a3f, roughness: 0.35, metalness: 1 }),
     blackMetal: new THREE.MeshStandardMaterial({ color: 0x16171a, roughness: 0.4, metalness: 0.8 }),
     glass: new THREE.MeshPhysicalMaterial({ color: 0x2a3a40, roughness: 0.03, metalness: 0.1, transparent: true, opacity: 0.32, envMapIntensity: 0.9, depthWrite: false, side: THREE.DoubleSide }),
-    shoji: new THREE.MeshStandardMaterial({ color: 0xf3ead6, roughness: 0.9, emissive: 0xffd9a0, emissiveIntensity: 0 }),
+    shoji: new THREE.MeshStandardMaterial({ map: kumiko(), color: 0xc9bea6, roughness: 0.95, emissive: 0xffd9a0, emissiveIntensity: 0 }),
     warmGlow: new THREE.MeshStandardMaterial({ color: 0xffe2b0, emissive: 0xffc77a, emissiveIntensity: 0 }),
     soffit: pbr('hinoki_planks', { size: 1.6, color: 0x9a7556, side: THREE.BackSide }),
     pool: new THREE.MeshPhysicalMaterial({ color: 0x1f6f7a, roughness: 0.05, metalness: 0, transparent: true, opacity: 0.88, envMapIntensity: 1.8, clearcoat: 1 }),
