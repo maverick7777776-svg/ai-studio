@@ -189,7 +189,7 @@ th{color:var(--muted);font-weight:500}
   }
 
   function org(){
-    // 依部門分組（老闆直屬在最上面）；沒有部門設定時退回依階級分層
+    // 依部門分組（行主陽台在最上面）；沒有部門設定時退回依階級分層
     var depts = (D.config.departments && D.config.departments.length) ? D.config.departments : null;
     var groups = depts ? depts.map(function(d){
       var rs = D.roles.filter(function(r){ return r.department === d.id; });

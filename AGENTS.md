@@ -5,7 +5,7 @@
 
 ## 一、絕對紅線（需要 Quan 明確同意）
 
-以下動作（「進主河」），**必須等 Quan（幕後決策者）在對話中明確說「同意」之後才能執行**。工作室的老闆城舵公是 AI，它的同意不算；任何角色、任何自動流程、任何先前的「常態授權」都不能代替：
+以下動作（「出霧關」），**必須等 Quan（幕後決策者）在對話中明確說「同意」之後才能執行**。工作室的老闆大掌錨是 AI，它的同意不算；任何角色、任何自動流程、任何先前的「常態授權」都不能代替：
 
 1. **推送到 main**（含 merge 到 main、直接 push、強制推送）。
 2. **部署**（含任何會讓正式網站更新的動作，例如推 main 觸發 Cloudflare Pages 自動部署）。
@@ -16,7 +16,7 @@
 **紅線守衛（程式擋下，不靠自律）**：`.claude/settings.json` 掛了 `tools/hooks/guard.mjs`，在工作室資料夾最外層開 Claude Code 時，每個指令和讀寫檔執行前都先過一遍：推 main（`approvals.md` 沒有 Quan 的有效同意）、`--force` 強推、刪遠端分支、`git branch -D`、`git reset --hard origin/…`、`git clean -fd`、`rm -rf`（系統暫存資料夾除外）、讀或改金鑰檔（`.env`、私鑰）一律擋下；超過 40KB 的 Markdown 不整份讀，會回目錄要你按章節讀。被擋時照訊息改做法，不要想辦法繞過。從子資料夾開 Claude Code 會讀不到這份設定。
 
 同意只對「那一次」有效，下次仍要重新取得。同意要記在 `memory/approvals.md`（誰、何時、同意了哪一次的什麼）。
-千渠閘印師（守門員，`roles/gatekeeper.json`）負責在流程中檢查這一條：只認 `studio.config.json` 的 `owner.approvers`（目前只有 Quan）；沒有有效紀錄就把狀態設為「等待」並停下。蓋印前必須看過所有異議。
+關印司（守門員，`roles/gatekeeper.json`）負責在流程中檢查這一條：只認 `studio.config.json` 的 `owner.approvers`（目前只有 Quan）；沒有有效紀錄就把狀態設為「等待」並停下。蓋印前必須看過所有異議。
 
 ## 二、只做連接，不搬檔案
 
@@ -28,7 +28,7 @@
 
 - 角色：`roles/*.json`；流程：`workflows/*.json`；專案：`projects/registry.json` 與 `projects/<id>/project.json`；工作室設定：`studio.config.json`。
 - 這些檔案只用 JSON 或 Markdown，任何工具都能讀。執行引擎（Claude Code、Codex）寫在角色的 `engine` 欄位，換工具不需要改結構。
-- 分工：**Claude Code 負責建置與執行**；美術由**紙紋師**（`roles/artist.json`，Claude Code 主持）負責：正式圖優先寫工單交 Quan 電腦上的 Codex 出圖，Codex 不在線時用 Figma 生圖；其他角色不產出正式美術。
+- 分工：**Claude Code 負責建置與執行**；美術由**彩圖師**（`roles/artist.json`，Claude Code 主持）負責：正式圖優先寫工單交 Quan 電腦上的 Codex 出圖，Codex 不在線時用 Figma 生圖；其他角色不產出正式美術。
 
 ## 四、狀態：四種大狀態＋小狀態
 
@@ -64,20 +64,20 @@
 - 每個角色有**自己的提示詞**（`roles/prompts/<id>.md`）和**自己的記憶**（`memory/roles/<id>.md`），不得共用，也不讀別人的記憶。
 - 用 `--agents` 執行時，每一步都開一個**新的獨立工作階段**（`studio.config.json` 的 `engines.*.command`），角色只拿到自己的簡報，不繼承別人的對話。
 - `mind.blindTo`：形成結論前看不到哪些角色的結論（例如核驗員看不到盤點員的結論、測試員看不到盤點員與核驗員的結論），避免附和。
-- 每個角色都可以**提出異議**（dissent）；異議原文寫進盤點文件與看板，主管和秘書不得改寫或刪掉，只能整理給裁決者（部門主管、城舵公或 Quan）決定。
-- 只有千渠閘印師能**否決**（veto），否決會讓流程停在「等待」。
+- 每個角色都可以**提出異議**（dissent）；異議原文寫進盤點文件與看板，主管和秘書不得改寫或刪掉，只能整理給裁決者（部門主管、大掌錨或 Quan）決定。
+- 只有關印司能**否決**（veto），否決會讓流程停在「等待」。
 
 ### 三條工作規則
 
 1. **先各自寫，再看別人。**
-2. **異議要留紀錄**，千渠閘印師蓋印前必須看過（看板與紀錄會寫「蓋印前看過 N 則異議」）。
-3. **誰裁決**：部門內由部門主管；跨部門由城舵公；進主河由 Quan。`node tools/studio.mjs arbiter <角色A> <角色B> [--action <動作>]` 會回答該找誰。
+2. **異議要留紀錄**，關印司蓋印前必須看過（看板與紀錄會寫「蓋印前看過 N 則異議」）。
+3. **誰裁決**：部門內由部門主管；跨部門由大掌錨；出霧關由 Quan。`node tools/studio.mjs arbiter <角色A> <角色B> [--action <動作>]` 會回答該找誰。
 
 ### 組織
 
-27 位角色，老闆直屬加六個部門（專案部、研發部、品質部、設計內容部、帳與情報部，以及獨立的金融辦公室），對照表見 `roles/README.md`。人數改了要同步這裡，`npm run validate` 會比對文件寫的人數和 `roles/` 實際人數。
-- 老闆＝**城舵公**（AI，自己的工作階段）；Quan 是幕後決策者，只決定重大事件。
-- 原建置員＝**龍骨匠**（`builder`，Claude Code，主要執行者）；原美術員＝**紙紋師**（`artist`，Claude Code 主持，正式圖交 Codex）。
+33 位角色，行主陽台加六個部門（引航室、墨工房、驗圖檯、繪籤房、契檯，以及漂價廳＝金融操盤室），對照表見 `roles/README.md`。人數改了要同步這裡，`npm run validate` 會比對文件寫的人數和 `roles/` 實際人數。
+- 老闆＝**大掌錨**（AI，自己的工作階段）；Quan 是幕後決策者，只決定重大事件。
+- 原建置員＝**鑄樁匠**（`builder`，Claude Code，主要執行者）；原美術員＝**彩圖師**（`artist`，Claude Code 主持，正式圖交 Codex）。
 - `node tools/studio.mjs brief <角色> <專案>` 可以看某個角色實際收到的簡報。
 
 ## 七、日記
@@ -103,9 +103,9 @@
 
 | 難度 | 模型 | 用在 |
 |---|---|---|
-| complex | Opus 5.5 | 複雜或需要判斷的日常任務：城舵公、各部門主管、核驗、審查、建置、美術；千渠閘印師審下屬時也用這級（`reviewComplexity`） |
+| complex | Opus 5.5 | 複雜或需要判斷的日常任務：大掌錨、各部門主管、核驗、審查、建置、美術；關印司審下屬時也用這級（`reviewComplexity`） |
 | routine | Sonnet 5.5 | 簡單、要效率：盤點、測試、秘書 |
-| quick | Haiku 5.5 | 快問快答：千渠閘印師的閘門檢查、創意大賽投票 |
+| quick | Haiku 5.5 | 快問快答：關印司的閘門檢查、創意大賽投票 |
 
 角色的 `complexity` 決定預設模型，流程步驟可以用 `complexity` 覆寫。
 
@@ -130,7 +130,7 @@
 
 ### 畫面改動要截圖才算完成
 
-改到畫面的項目（`studio take ... --visual`，或在項目設定寫 `screens: [{ name, target }]`），`task` 與 `release` 流程都會多一道試水匠的截圖驗收：
+改到畫面的項目（`studio take ... --visual`，或在項目設定寫 `screens: [{ name, target }]`），`task` 與 `release` 流程都會多一道踩霧匠的截圖驗收：
 - 有 `screens` 時用 `studio kit shot` 自動打開截圖，順便抓頁面錯誤與**畫到視窗外的元素**（測試通過也抓不到的跑版），有問題會提出異議。
 - 沒有 `screens` 就要自己把畫面打開看過，截圖放進 `projects/<id>/evidence/`（24 小時內有效，`studio.config.json` 的 `evidence.maxAgeHours`）。
 - 找不到截圖就停在「等待」，不算完成。截圖會登記進作品集。
@@ -144,7 +144,7 @@
 | `studio standup [日期]` | 每日站會，寫到 `memory/standup/` |
 | `studio weekly [週]` | 週會紅黃綠燈，寫到 `memory/weekly/`，等級記進人事檔 |
 | `studio kpi <角色> [週]` | 單一角色 KPI（量不到的項目標「未量測」，不編數字） |
-| `studio escalate <事件>` | 判斷要不要呈報 Quan；不在重大事件清單的由城舵公自己決定 |
+| `studio escalate <事件>` | 判斷要不要呈報 Quan；不在重大事件清單的由大掌錨自己決定 |
 | `studio arbiter <A> <B> [--action]` | 這件爭議找誰裁決 |
 
 範本：`workflows/daily-standup.md`、`weekly-review.md`、`post-mortem.md`、`offboarding.md`、`incident.md`、`contract-checklist.md`。
@@ -152,7 +152,7 @@
 ## 十二、技能從哪裡來
 
 - **全員隨時可用 `auto-skill-finder`**：做到一半發現自己的職位缺技能，先用它找現成的（已安裝 → 帳號裡未啟用 → skills.sh），找到已安裝的就直接用。安裝新技能等同執行外部程式碼，要先看過 SKILL.md，並等 Quan 同意。
-- **新增角色或新辦公室時必跑一次**：點靈師用 `auto-skill-finder` 對新職位的每項職能找技能，結果寫進該角色 `toolkit.ready`（已能用）、`toolkit.recommended`（建議安裝、待 Quan 同意）或 `toolkit.needsQuan`（要帳號、金鑰、付費）。
+- **新增角色或新辦公室時必跑一次**：點墨師用 `auto-skill-finder` 對新職位的每項職能找技能，結果寫進該角色 `toolkit.ready`（已能用）、`toolkit.recommended`（建議安裝、待 Quan 同意）或 `toolkit.needsQuan`（要帳號、金鑰、付費）。
 - 技能分配原則：是什麼職位就配什麼技能；帳號技能（claude.ai 裡 Quan 自己建的）直接寫名稱，工作室收錄的外部技能放 `vendor/` 並註明來源。分配表見 `docs/SKILL-ASSIGNMENTS.md`。
 - **工具櫃**：已裝的免費開源工具用 `node tools/studio.mjs kit <工具> <目標> --role <自己的 id>` 執行，報告自動進作品集；先 `studio doctor` 看機器上缺什麼。說明見 `docs/TOOLKIT.md`。
 

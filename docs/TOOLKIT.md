@@ -7,7 +7,7 @@
 ```bash
 node tools/studio.mjs doctor                         # 每項工具有沒有裝好、誰會用到
 node tools/studio.mjs kit                            # 列出全部工具與用法
-node tools/studio.mjs kit secrets . --role reviewer  # 驗木師掃整個工作室有沒有外洩金鑰
+node tools/studio.mjs kit secrets . --role reviewer  # 驗墨師掃整個工作室有沒有外洩金鑰
 ```
 
 - 加 `--role <角色 id>`：報告存到 `memory/works/<角色>/files/`，並在該角色作品集加一列；角色的第一件作品自動標「🎖 初作」。
@@ -18,22 +18,22 @@ node tools/studio.mjs kit secrets . --role reviewer  # 驗木師掃整個工作�
 
 | 指令 | 做什麼 | 底層工具 | 誰用 |
 |---|---|---|---|
-| `kit secrets <資料夾>` | 找外洩金鑰（自動略過 vendor、產生出來的看板與盤點檔） | detect-secrets | 驗木師、千渠閘印師、龍骨匠 |
-| `kit sast <資料夾> [--config p/javascript,p/python]` | 程式碼資安掃描，分必改／建議（規則要連 semgrep.dev） | semgrep | 驗木師、千渠閘印師、龍骨匠 |
-| `kit a11y <網址或 html>` | 無障礙檢查 WCAG 2.2 AA | axe-core＋Playwright | 試水匠、帆面匠、描舷師 |
-| `kit lighthouse <網址或 html>` | 效能、無障礙、最佳做法、SEO 分數；本機檔案會自動開臨時伺服器 | lighthouse | 帆面匠、放燈人、試水匠 |
-| `kit zhtw <文字檔> [--write]` | 中國用語改台灣正體（軟件→軟體、視頻→影片） | opencc s2twp | 吟籤人、驗木師、渡口守 |
-| `kit ocr <pdf 或圖片>` | PDF 取文字，掃描頁自動改用繁中 OCR | pymupdf＋tesseract | 契紋師、點艙師、掌燈書記、秤銀師 |
-| `kit chart <csv> --x 欄 --y 欄 [--kind bar]` | CSV 畫成圖表（中文字型、工作室配色）並附統計摘要 | pandas＋matplotlib | 數浪人、秤銀師、度量匠、放燈人 |
-| `kit sql <檔案> "SELECT … FROM data"` | 用 SQL 查 CSV／Parquet／JSON | duckdb | 數浪人、秤銀師、點星客 |
-| `kit vectorize <png/jpg> [--threshold 50]` | 點陣圖轉向量 SVG（單色線稿） | ImageMagick＋potrace | 紙紋師、描舷師 |
-| `kit score <midi> [--pdf 輸出.pdf]` | MIDI 排成樂譜 PDF，留 .ly 與 .musicxml 可手改 | music21＋LilyPond | 潮音師 |
-| `kit shot <網址或 html> [--width 1280] [--height 800]` | 畫面截圖，抓頁面錯誤與畫到視窗外的元素；截圖存進作品集 `evidence/` | Playwright＋Chromium | 試水匠、帆面匠、描舷師 |
+| `kit secrets <資料夾>` | 找外洩金鑰（自動略過 vendor、產生出來的看板與盤點檔） | detect-secrets | 驗墨師、關印司、鑄樁匠 |
+| `kit sast <資料夾> [--config p/javascript,p/python]` | 程式碼資安掃描，分必改／建議（規則要連 semgrep.dev） | semgrep | 驗墨師、關印司、鑄樁匠 |
+| `kit a11y <網址或 html>` | 無障礙檢查 WCAG 2.2 AA | axe-core＋Playwright | 踩霧匠、展圖匠、量步師 |
+| `kit lighthouse <網址或 html>` | 效能、無障礙、最佳做法、SEO 分數；本機檔案會自動開臨時伺服器 | lighthouse | 展圖匠、插旗人、踩霧匠 |
+| `kit zhtw <文字檔> [--write]` | 中國用語改台灣正體（軟件→軟體、視頻→影片） | opencc s2twp | 題籤人、驗墨師、關口守 |
+| `kit ocr <pdf 或圖片>` | PDF 取文字，掃描頁自動改用繁中 OCR | pymupdf＋tesseract | 刻契人、點屜師、掌屜書記、秤契師 |
+| `kit chart <csv> --x 欄 --y 欄 [--kind bar]` | CSV 畫成圖表（中文字型、工作室配色）並附統計摘要 | pandas＋matplotlib | 數漂人、秤契師、秤島匠、插旗人 |
+| `kit sql <檔案> "SELECT … FROM data"` | 用 SQL 查 CSV／Parquet／JSON | duckdb | 數漂人、秤契師、點島客 |
+| `kit vectorize <png/jpg> [--threshold 50]` | 點陣圖轉向量 SVG（單色線稿） | ImageMagick＋potrace | 彩圖師、量步師 |
+| `kit score <midi> [--pdf 輸出.pdf]` | MIDI 排成樂譜 PDF，留 .ly 與 .musicxml 可手改 | music21＋LilyPond | 聽霧師 |
+| `kit shot <網址或 html> [--width 1280] [--height 800]` | 畫面截圖，抓頁面錯誤與畫到視窗外的元素；截圖存進作品集 `evidence/` | Playwright＋Chromium | 踩霧匠、展圖匠、量步師 |
 
 ## 接進了哪些流程
 
-- **發布前閘門**（`workflows/release.json`）：測試之後多一步「驗木師掃外洩金鑰」，真的找到就否決、停在錯誤；機器沒裝工具會照實寫「沒掃」並記異議。
-- **截圖驗收**（`workflows/task.json`、`release.json`）：項目有畫面（`visual` 或 `screens`）時，試水匠用 `kit shot` 截圖；沒有截圖就停在等待，畫到視窗外會記異議。
+- **發布前閘門**（`workflows/release.json`）：測試之後多一步「驗墨師掃外洩金鑰」，真的找到就否決、停在錯誤；機器沒裝工具會照實寫「沒掃」並記異議。
+- **截圖驗收**（`workflows/task.json`、`release.json`）：項目有畫面（`visual` 或 `screens`）時，踩霧匠用 `kit shot` 截圖；沒有截圖就停在等待，畫到視窗外會記異議。
 - **角色工具箱**：上面 18 位角色的 `roles/<id>.json` 的 `toolkit.ready` 與提示詞「現在就能用的工具」都已寫入對應指令。
 
 ## 第一次體檢工作室（2026-11-03）

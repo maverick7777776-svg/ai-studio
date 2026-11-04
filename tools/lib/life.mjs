@@ -299,7 +299,7 @@ export function modelFor(role, step = {}, config = loadConfig()) {
 const KIND_LABEL = { daily: '日常', slacking: '摸魚', dozing: '打盹', queue: '等名額', approval: '等簽核', rejected: '被退回修改', approved: '過關', scolded: '挨罵、重做', suspended: '回家反省' };
 const KIND_WHEN = {
   daily: '隨機（依 seed 穩定）', slacking: '隨機', dozing: '隨機',
-  queue: '同時開工名額滿了', approval: '被千渠閘印師否決、等 Quan 同意', rejected: '上級退回（--agents，最多 review.maxRevisions 次）',
+  queue: '同時開工名額滿了', approval: '被關印司否決、等 Quan 同意', rejected: '上級退回（--agents，最多 review.maxRevisions 次）',
   approved: '上級審過', scolded: '當天第一次出錯，自動重做一次', suspended: '當天再出錯，回家反省到明天，期間不能派工',
 };
 

@@ -128,7 +128,7 @@
     if (capped) notes.push('<div class="warn">依風險可以買更多，但已經碰到帳戶資金上限，等於全部壓在一檔。</div>');
     else if (pos / cap > 0.3) notes.push('<div class="warn">這筆占帳戶超過 30%，集中度偏高。</div>');
     if (stopPct < atrPct * 0.6) notes.push(`<div class="warn">防守距離 ${fmt(stopPct)}% 比大盤一天的正常擺幅（約 ${fmt(atrPct)}%）還小，很容易被正常波動洗掉。</div>`);
-    if (!notes.length) notes.push('<div class="ok">度量匠：數字算好了。這只是部位大小的算術，不代表這筆該不該做。</div>');
+    if (!notes.length) notes.push('<div class="ok">秤島匠：數字算好了。這只是部位大小的算術，不代表這筆該不該做。</div>');
     msg.innerHTML = notes.join('');
   }
   ['#r-cap', '#r-pct', '#r-in', '#r-stop', '#r-tgt'].forEach(id => $(id).addEventListener('input', calc));
@@ -144,7 +144,7 @@
   /* 來源與歸檔 */
   $('#srcs').innerHTML = D.sources.map(s => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)}</a>${s.note ? `<small>（${esc(s.note)}）</small>` : ''}</li>`).join('') + `<li><small>核對時間 ${new Date(D.generatedAt).toLocaleString('zh-TW', { hour12: false, timeZone: 'Asia/Taipei' })}（台灣時間）・成交金額含零股、盤後、鉅額，會比看盤軟體的一般交易額大。</small></li>`;
   const ym = D.date.slice(0, 7);
-  $('#arch').innerHTML = `<ul class="src"><li>當日快照：<code>memory/finance-office/操盤室/${ym}/${D.date}.json</code></li><li>每日復盤：<code>memory/finance-office/股市複盤/${ym}/${D.date}-台股復盤.md</code><br><small>當天還沒有復盤稿時，腳本會先建一份官方數字草稿，盤勢與筆記由觀潮令補；已有的稿不會覆蓋。</small></li><li>更新方法：<code>node tools/finance/trading-room.mjs</code>（台灣時間 14:30 收盤資料出來後）</li></ul>`;
+  $('#arch').innerHTML = `<ul class="src"><li>當日快照：<code>memory/finance-office/操盤室/${ym}/${D.date}.json</code></li><li>每日復盤：<code>memory/finance-office/股市複盤/${ym}/${D.date}-台股復盤.md</code><br><small>當天還沒有復盤稿時，腳本會先建一份官方數字草稿，盤勢與筆記由觀漂令補；已有的稿不會覆蓋。</small></li><li>更新方法：<code>node tools/finance/trading-room.mjs</code>（台灣時間 14:30 收盤資料出來後）</li></ul>`;
 
   /* 3D 場景互動 */
   window.addEventListener('tr:focus', e => { const el = document.getElementById('desk-' + e.detail); if (!el) return; el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.classList.add('focus'); setTimeout(() => el.classList.remove('focus'), 1800); const t = D.talk.find(x => x.who === e.detail); if (t && window.TR3D) window.TR3D.say(e.detail, t.text); });

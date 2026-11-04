@@ -275,7 +275,7 @@
     'fin-research': desk(8.6, -3.6, Math.PI, [scr.research, scr.news], { plant: 1 }),
     'fin-model': desk(-6.6, 4.8, Math.PI, [scr.risk, scr.chart], { mug: 1 }),
   };
-  // 席位小物：聽風使的天線、點星客的書櫃、度量匠的小天秤、繪線師的畫架
+  // 席位小物：聽風使的天線、點島客的書櫃、秤島匠的小天秤、刻線師的畫架
   mesh(cyl(0.02, 0.02, 0.9, 6), SILV, -9.4, 1.35, 0.1); mesh(sph(0.08), mat(C.pur, { e: C.pur, ei: 0.8 }), -9.4, 1.83, 0.1);
   { const g = new T.Group(); g.position.set(11.3, 0, -1.6); scene.add(g); mesh(rbox(0.7, 3.0, 2.6, 0.12), mat(C.cream, { r: 0.9 }), 0, 1.5, 0, g); for (let r = 0; r < 4; r++) { mesh(rbox(0.62, 0.06, 2.4, 0.02), INKM, -0.04, 0.3 + r * 0.72, 0, g, false); for (let i = 0; i < 8; i++) mesh(rbox(0.36, 0.48 + ((r * 7 + i * 3) % 5) * 0.03, 0.2, 0.04), mat([C.pur, C.ink, C.lav, 0xf6efe2, C.pink][(r + i) % 5], { r: 0.8 }), -0.08, 0.6 + r * 0.72, -0.95 + i * 0.27, g, false); } }
   { const g = new T.Group(); g.position.set(-5.7, 0.88, 4.6); scene.add(g); const gm = mat(C.silver, { m: 0.7, r: 0.35 }); mesh(cyl(0.025, 0.03, 0.46, 8), gm, 0, 0.23, 0, g); const beam = mesh(rbox(0.6, 0.04, 0.04, 0.015), gm, 0, 0.46, 0, g); beam.rotation.z = 0.1; [-1, 1].forEach(s => mesh(cyl(0.1, 0.08, 0.03, 16), gm, s * 0.29, 0.36 - s * 0.03, 0, g)); mesh(sph(0.045), mat(C.pur), 0.29, 0.4, 0, g); }

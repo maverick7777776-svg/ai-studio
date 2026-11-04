@@ -1,4 +1,4 @@
-/* 浮渠城・瀾市 工作室：3D 等角辦公室預覽
+/* 漂域・萬錨行 工作室：3D 等角辦公室預覽
  * 全部由程式組出來（Three.js r160.1 UMD，放在 vendor/，file:// 可直接開）。
  * 沒有用任何外部模型或圖檔；漫畫符號與表情都是 canvas 即時畫的。
  */
@@ -8,12 +8,12 @@ const T = THREE;
 
 /* ===================== 角色名冊：人數與部門讀 roster.js（由 roles/*.json 產生），這裡只放外觀 ===================== */
 const DEPTS = [
-  { id: 'project', name: '專案部', color: 0x8cc3ee, css: '#8cc3ee', col: 0, row: 0 },
-  { id: 'direct', name: '老闆直屬', color: 0xe8c36a, css: '#e8c36a', col: 1, row: 0 },
-  { id: 'rnd', name: '研發部', color: 0x6fd3b8, css: '#6fd3b8', col: 2, row: 0 },
-  { id: 'quality', name: '品質部', color: 0x9a7bd6, css: '#9a7bd6', col: 0, row: 1 },
-  { id: 'design', name: '設計內容部', color: 0xf0a3c0, css: '#f0a3c0', col: 1, row: 1 },
-  { id: 'intel', name: '帳與情報部', color: 0xe6b56b, css: '#e6b56b', col: 2, row: 1 },
+  { id: 'project', name: '引航室', color: 0x8cc3ee, css: '#8cc3ee', col: 0, row: 0 },
+  { id: 'direct', name: '行主陽台', color: 0xe8c36a, css: '#e8c36a', col: 1, row: 0 },
+  { id: 'rnd', name: '墨工房', color: 0x6fd3b8, css: '#6fd3b8', col: 2, row: 0 },
+  { id: 'quality', name: '驗圖檯', color: 0x9a7bd6, css: '#9a7bd6', col: 0, row: 1 },
+  { id: 'design', name: '繪籤房', color: 0xf0a3c0, css: '#f0a3c0', col: 1, row: 1 },
+  { id: 'intel', name: '契檯', color: 0xe6b56b, css: '#e6b56b', col: 2, row: 1 },
   { id: 'fin', name: '金融辦公室', color: 0x5fc39a, css: '#5fc39a', col: 1, row: 2 },
 ];
 const C = {
@@ -23,33 +23,33 @@ const C = {
 };
 // hair: spiky/bob/long/bun/short ； outfit: jacket/hoodie/robe ； hat: 頭上配件 ； glasses ； prop: 招牌道具
 const LOOKS = [
-  { id: 'boss', name: '城舵公', post: '老闆', dept: 'direct', lead: 1, hair: 'spiky', hc: C.ink, outfit: 'jacket', top: C.black, hat: 'captain', prop: 'wheel' },
-  { id: 'secretary', name: '掌燈書記', post: '秘書', dept: 'direct', hair: 'bun', hc: C.ink, outfit: 'hoodie', top: C.cream, glasses: 1, prop: 'lantern' },
-  { id: 'awakener', name: '點靈師', post: '工作室管理', dept: 'direct', lead: 1, hair: 'long', hc: C.lav, outfit: 'robe', top: C.purple, prop: 'orb' },
-  { id: 'manager', name: '排舟令官', post: '專案經理', dept: 'project', lead: 1, hair: 'short', hc: C.ink, outfit: 'jacket', top: C.purple, hat: 'cap', prop: 'flag' },
-  { id: 'product', name: '問舟人', post: '產品經理', dept: 'project', hair: 'bob', hc: C.ink, outfit: 'hoodie', top: C.white, prop: 'qsign' },
-  { id: 'proposal', name: '迎港使', post: '提案顧問', dept: 'project', hair: 'short', hc: C.brown, outfit: 'jacket', top: C.cream, prop: 'scroll' },
-  { id: 'support', name: '渡口守', post: '客服', dept: 'project', hair: 'bob', hc: C.purple, outfit: 'hoodie', top: C.cream, hat: 'headset', prop: 'mug' },
-  { id: 'architect', name: '渠圖師', post: '架構師', dept: 'rnd', lead: 1, hair: 'spiky', hc: C.grey, outfit: 'jacket', top: C.black, glasses: 1, prop: 'blueprint' },
-  { id: 'frontend', name: '帆面匠', post: '前端工程師', dept: 'rnd', hair: 'spiky', hc: C.ink, outfit: 'hoodie', top: C.lav, hat: 'bandana', prop: 'sail' },
-  { id: 'builder', name: '龍骨匠', post: '後端工程師', dept: 'rnd', hair: 'short', hc: C.ink, outfit: 'hoodie', top: C.black, hat: 'hardhat', prop: 'wrench' },
-  { id: 'gatekeeper', name: '千渠閘印師', post: '守門員', dept: 'quality', lead: 1, hair: 'long', hc: C.ink, outfit: 'robe', top: C.black, hat: 'tall', prop: 'seal' },
-  { id: 'inventory', name: '點艙師', post: '盤點員', dept: 'quality', hair: 'bun', hc: C.brown, outfit: 'hoodie', top: C.cream, prop: 'clipboard' },
-  { id: 'verifier', name: '照艙鏡師', post: '核驗員', dept: 'quality', hair: 'bob', hc: C.white, outfit: 'jacket', top: C.purple, monocle: 1, prop: 'mirror' },
-  { id: 'tester', name: '試水匠', post: '測試員', dept: 'quality', hair: 'spiky', hc: C.brown, outfit: 'hoodie', top: C.white, hat: 'goggles', prop: 'flask' },
-  { id: 'reviewer', name: '驗木師', post: '審查員', dept: 'quality', hair: 'short', hc: C.ink, outfit: 'jacket', top: C.black, glasses: 1, prop: 'magnifier' },
-  { id: 'legal', name: '契紋師', post: '合約與法遵', dept: 'quality', hair: 'long', hc: C.brown, outfit: 'robe', top: C.cream, glasses: 1, prop: 'scroll' },
-  { id: 'ux', name: '描舷師', post: '體驗設計師', dept: 'design', lead: 1, hair: 'bob', hc: C.ink, outfit: 'jacket', top: C.cream, hat: 'beret', prop: 'pencil' },
-  { id: 'artist', name: '紙紋師', post: '視覺設計師', dept: 'design', hair: 'spiky', hc: C.purple, outfit: 'hoodie', top: C.white, hat: 'bandana', prop: 'brush' },
-  { id: 'copywriter', name: '吟籤人', post: '文案', dept: 'design', hair: 'long', hc: C.ink, outfit: 'hoodie', top: C.lav, prop: 'quill' },
-  { id: 'growth', name: '放燈人', post: '成長行銷', dept: 'design', hair: 'bun', hc: C.purple, outfit: 'hoodie', top: C.cream, prop: 'skylantern' },
-  { id: 'analyst', name: '數浪人', post: '資料分析師', dept: 'intel', lead: 1, hair: 'short', hc: C.white, outfit: 'jacket', top: C.black, glasses: 1, prop: 'chart' },
-  { id: 'researcher', name: '遠望塔哨', post: '研究員', dept: 'intel', hair: 'spiky', hc: C.ink, outfit: 'hoodie', top: C.purple, hat: 'cap', prop: 'telescope' },
-  { id: 'finance', name: '秤銀師', post: '財務分析師', dept: 'intel', hair: 'bob', hc: C.ink, outfit: 'jacket', top: C.cream, glasses: 1, prop: 'scale' },
-  { id: 'composer', name: '潮音師', post: '音樂創作師', dept: 'design', hair: 'long', hc: C.purple, outfit: 'hoodie', top: C.black, hat: 'headphones', prop: 'note' },
-  { id: 'fin-chief', name: '觀潮令', post: '金融辦公室主任', dept: 'fin', lead: 1, hair: 'short', hc: C.grey, outfit: 'jacket', top: C.black, glasses: 1, prop: 'chart' },
-  { id: 'fin-model', name: '度量匠', post: '估值建模師', dept: 'fin', hair: 'bob', hc: C.ink, outfit: 'jacket', top: C.cream, glasses: 1, prop: 'scale' },
-  { id: 'fin-research', name: '點星客', post: '股票研究員', dept: 'fin', hair: 'spiky', hc: C.lav, outfit: 'hoodie', top: C.purple, prop: 'telescope' },
+  { id: 'boss', name: '大掌錨', post: '老闆', dept: 'direct', lead: 1, hair: 'spiky', hc: C.ink, outfit: 'jacket', top: C.black, hat: 'captain', prop: 'wheel' },
+  { id: 'secretary', name: '掌屜書記', post: '秘書', dept: 'direct', hair: 'bun', hc: C.ink, outfit: 'hoodie', top: C.cream, glasses: 1, prop: 'lantern' },
+  { id: 'awakener', name: '點墨師', post: '工作室管理', dept: 'direct', lead: 1, hair: 'long', hc: C.lav, outfit: 'robe', top: C.purple, prop: 'orb' },
+  { id: 'manager', name: '引航令', post: '專案經理', dept: 'project', lead: 1, hair: 'short', hc: C.ink, outfit: 'jacket', top: C.purple, hat: 'cap', prop: 'flag' },
+  { id: 'product', name: '問霧人', post: '產品經理', dept: 'project', hair: 'bob', hc: C.ink, outfit: 'hoodie', top: C.white, prop: 'qsign' },
+  { id: 'proposal', name: '說契使', post: '提案顧問', dept: 'project', hair: 'short', hc: C.brown, outfit: 'jacket', top: C.cream, prop: 'scroll' },
+  { id: 'support', name: '關口守', post: '客服', dept: 'project', hair: 'bob', hc: C.purple, outfit: 'hoodie', top: C.cream, hat: 'headset', prop: 'mug' },
+  { id: 'architect', name: '繪界師', post: '架構師', dept: 'rnd', lead: 1, hair: 'spiky', hc: C.grey, outfit: 'jacket', top: C.black, glasses: 1, prop: 'blueprint' },
+  { id: 'frontend', name: '展圖匠', post: '前端工程師', dept: 'rnd', hair: 'spiky', hc: C.ink, outfit: 'hoodie', top: C.lav, hat: 'bandana', prop: 'sail' },
+  { id: 'builder', name: '鑄樁匠', post: '後端工程師', dept: 'rnd', hair: 'short', hc: C.ink, outfit: 'hoodie', top: C.black, hat: 'hardhat', prop: 'wrench' },
+  { id: 'gatekeeper', name: '關印司', post: '守門員', dept: 'quality', lead: 1, hair: 'long', hc: C.ink, outfit: 'robe', top: C.black, hat: 'tall', prop: 'seal' },
+  { id: 'inventory', name: '點屜師', post: '盤點員', dept: 'quality', hair: 'bun', hc: C.brown, outfit: 'hoodie', top: C.cream, prop: 'clipboard' },
+  { id: 'verifier', name: '對跡師', post: '核驗員', dept: 'quality', hair: 'bob', hc: C.white, outfit: 'jacket', top: C.purple, monocle: 1, prop: 'mirror' },
+  { id: 'tester', name: '踩霧匠', post: '測試員', dept: 'quality', hair: 'spiky', hc: C.brown, outfit: 'hoodie', top: C.white, hat: 'goggles', prop: 'flask' },
+  { id: 'reviewer', name: '驗墨師', post: '審查員', dept: 'quality', hair: 'short', hc: C.ink, outfit: 'jacket', top: C.black, glasses: 1, prop: 'magnifier' },
+  { id: 'legal', name: '刻契人', post: '合約與法遵', dept: 'quality', hair: 'long', hc: C.brown, outfit: 'robe', top: C.cream, glasses: 1, prop: 'scroll' },
+  { id: 'ux', name: '量步師', post: '體驗設計師', dept: 'design', lead: 1, hair: 'bob', hc: C.ink, outfit: 'jacket', top: C.cream, hat: 'beret', prop: 'pencil' },
+  { id: 'artist', name: '彩圖師', post: '視覺設計師', dept: 'design', hair: 'spiky', hc: C.purple, outfit: 'hoodie', top: C.white, hat: 'bandana', prop: 'brush' },
+  { id: 'copywriter', name: '題籤人', post: '文案', dept: 'design', hair: 'long', hc: C.ink, outfit: 'hoodie', top: C.lav, prop: 'quill' },
+  { id: 'growth', name: '插旗人', post: '成長行銷', dept: 'design', hair: 'bun', hc: C.purple, outfit: 'hoodie', top: C.cream, prop: 'skylantern' },
+  { id: 'analyst', name: '數漂人', post: '資料分析師', dept: 'intel', lead: 1, hair: 'short', hc: C.white, outfit: 'jacket', top: C.black, glasses: 1, prop: 'chart' },
+  { id: 'researcher', name: '遠鏡客', post: '研究員', dept: 'intel', hair: 'spiky', hc: C.ink, outfit: 'hoodie', top: C.purple, hat: 'cap', prop: 'telescope' },
+  { id: 'finance', name: '秤契師', post: '財務分析師', dept: 'intel', hair: 'bob', hc: C.ink, outfit: 'jacket', top: C.cream, glasses: 1, prop: 'scale' },
+  { id: 'composer', name: '聽霧師', post: '音樂創作師', dept: 'design', hair: 'long', hc: C.purple, outfit: 'hoodie', top: C.black, hat: 'headphones', prop: 'note' },
+  { id: 'fin-chief', name: '觀漂令', post: '金融辦公室主任', dept: 'fin', lead: 1, hair: 'short', hc: C.grey, outfit: 'jacket', top: C.black, glasses: 1, prop: 'chart' },
+  { id: 'fin-model', name: '秤島匠', post: '估值建模師', dept: 'fin', hair: 'bob', hc: C.ink, outfit: 'jacket', top: C.cream, glasses: 1, prop: 'scale' },
+  { id: 'fin-research', name: '點島客', post: '股票研究員', dept: 'fin', hair: 'spiky', hc: C.lav, outfit: 'hoodie', top: C.purple, prop: 'telescope' },
 ];
 // 名冊有、外觀表沒有的新角色：依 id 穩定地挑一套外觀，不會因為新增職位就少一個小人
 function autoLook(id) {
@@ -100,11 +100,11 @@ const SIG = {
   manager: { n: '揮旗排舟', say: '第三艘，出發！', m: 'wave', fx: ['speed'], bubble: 'shout' },
   product: { n: '問到底', say: '所以使用者真正要的是？', m: 'point', fx: ['q', 'q2'] },
   proposal: { n: '迎港一揖', say: '這是為您量身打造的方案。', m: 'bow', fx: ['sparkle'] },
-  support: { n: '熱線不打烊', say: '您好～渡口守為您服務♪', m: 'headset', fx: ['note', 'heart'] },
+  support: { n: '熱線不打烊', say: '您好～關口守為您服務♪', m: 'headset', fx: ['note', 'heart'] },
   architect: { n: '推眼鏡', say: '這個架構……有破綻。', m: 'glasses', fx: ['glint', 'focus'] },
   frontend: { n: '揚帆一刷', say: '畫面，換新帆！', m: 'sweep', fx: ['speed', 'sparkle'] },
   builder: { n: '龍骨敲打', say: '鏘！鏘！再加固一層。', m: 'hammer', fx: ['impact', 'star'] },
-  gatekeeper: { n: '一印千帆', say: '此舟，可入主河。', m: 'slam', fx: ['focus', 'impact'], bubble: 'shout' },
+  gatekeeper: { n: '一印千帆', say: '此舟，可入霧關外。', m: 'slam', fx: ['focus', 'impact'], bubble: 'shout' },
   inventory: { n: '點艙', say: '一、二、三……少一箱！', m: 'point', fx: ['num'] },
   verifier: { n: '照艙鏡', say: '鏡子不會說謊。', m: 'eye', fx: ['glint', 'sparkle'] },
   tester: { n: '試水', say: '下水看看會不會漏！', m: 'pour', fx: ['splash'] },
@@ -389,7 +389,7 @@ function buildTextures() {
 
 function buildTextures2() {
   TEX.kanban = cvs(512, 256, (x) => { x.fillStyle = '#fbf6ea'; x.fillRect(0, 0, 512, 256); x.strokeStyle = '#d8c9a8'; x.lineWidth = 6; x.strokeRect(3, 3, 506, 250); [['待辦', '#8cc3ee'], ['進行中', '#e8c36a'], ['完成', '#9fd36b']].forEach(([n, c], i) => { const cx = 20 + i * 166; x.fillStyle = c; x.fillRect(cx, 14, 150, 34); txt(x, n, cx + 75, 32, 24, '#2a2533'); for (let k = 0; k < 3 - (i === 1 ? 1 : 0); k++) { x.save(); x.translate(cx + 75, 100 + k * 52); x.rotate(k % 2 ? 0.05 : -0.05); x.fillStyle = ['#fff3a0', '#ffc7da', '#c9f0d8', '#d9ccff'][(i + k) % 4]; x.fillRect(-60, -22, 120, 44); x.strokeStyle = '#8a7a50'; x.lineWidth = 2; x.strokeRect(-60, -22, 120, 44); x.restore(); } }); });
-  TEX.logo = cvs(512, 112, (x) => { x.fillStyle = '#3a2f5c'; x.fillRect(0, 0, 512, 112); x.strokeStyle = '#e8c36a'; x.lineWidth = 6; x.strokeRect(5, 5, 502, 102); txt(x, '浮渠城・瀾市 工作室', 256, 58, 44, '#e8c36a'); });
+  TEX.logo = cvs(512, 112, (x) => { x.fillStyle = '#3a2f5c'; x.fillRect(0, 0, 512, 112); x.strokeStyle = '#e8c36a'; x.lineWidth = 6; x.strokeRect(5, 5, 502, 102); txt(x, '漂域・萬錨行 工作室', 256, 58, 44, '#e8c36a'); });
   TEX.books = cvs(512, 256, (x) => { x.fillStyle = '#7a5a3c'; x.fillRect(0, 0, 512, 256); for (let r = 0; r < 4; r++) { x.fillStyle = '#9a7650'; x.fillRect(0, r * 64 + 58, 512, 8); let px = 8; while (px < 500) { const w = rand(14, 30), h = rand(34, 52); x.fillStyle = pick(['#9a7bd6', '#e8c36a', '#46d9c0', '#f3a6c4', '#8cc3ee', '#fbf3e2', '#e35d6a', '#2a2733']); x.fillRect(px, r * 64 + 58 - h, w, h); px += w + 2; } } });
   TEX.charts = cvs(512, 224, (x) => { x.fillStyle = '#0b1736'; x.fillRect(0, 0, 512, 224); [[8, 8], [262, 8], [8, 116], [262, 116]].forEach(([ox, oy], q) => { x.strokeStyle = '#22386e'; x.lineWidth = 2; x.strokeRect(ox, oy, 242, 100); if (q % 2 === 0) { for (let i = 0; i < 8; i++) { const h = rand(15, 80); x.fillStyle = i % 2 ? '#3ff0d0' : '#e8c36a'; x.fillRect(ox + 14 + i * 28, oy + 92 - h, 18, h); } } else { x.strokeStyle = q === 1 ? '#3ff0d0' : '#e8c36a'; x.lineWidth = 4; x.beginPath(); for (let i = 0; i <= 8; i++) { const px = ox + 10 + i * 28, py = oy + 80 - rand(0, 60) - i * 3; i ? x.lineTo(px, py) : x.moveTo(px, py); } x.stroke(); } }); });
   TEX.paint = cvs(256, 256, (x) => { x.fillStyle = '#fbf3e2'; x.fillRect(0, 0, 256, 256); for (let i = 0; i < 14; i++) { x.fillStyle = pick(['#9a7bd6', '#e8c36a', '#46d9c0', '#f3a6c4', '#8cc3ee', '#2a2733']); x.globalAlpha = 0.8; x.beginPath(); x.ellipse(rand(30, 226), rand(30, 226), rand(20, 60), rand(10, 40), rand(0, 3), 0, TAU); x.fill(); } x.globalAlpha = 1; });
@@ -563,22 +563,22 @@ const rim = new T.DirectionalLight(0xd9c8ff, 0.9); rim.position.set(15, 30, -45)
 /* ===================== 大樓：4 層、每層分房間 ===================== */
 const BW = 34, BD = 22, FLH = 11, CORR = 1.8, ROWZ = 10.4, EXL = 13.5;
 const FLOORS = [
-  { n: 1, name: '港口層', note: '專案部・接待・茶水間', rooms: [
-    { id: 'project', name: '專案部', dept: 'project', row: 'back', x: [-16.5, -1], roles: [], deco: 'kanban' },
+  { n: 1, name: '港口層', note: '引航室・接待・茶水間', rooms: [
+    { id: 'project', name: '引航室', dept: 'project', row: 'back', x: [-16.5, -1], roles: [], deco: 'kanban' },
     { id: 'client', name: '客戶洽談室', row: 'back', x: [-1, EXL], deco: 'meeting', col: 0xbfd9f2 },
     { id: 'pantry', name: '茶水間', row: 'front', x: [-16.5, -3], deco: 'pantry', col: 0xf7d9a8 },
     { id: 'lobby', name: '接待大廳', row: 'front', x: [-3, EXL], deco: 'lobby', col: 0xd9c6e8 },
   ] },
-  { n: 2, name: '研發層', note: '研發部・品質部・會議室', rooms: [
-    { id: 'rnd', name: '研發部', dept: 'rnd', row: 'back', x: [-16.5, -3], roles: [], deco: 'servers' },
+  { n: 2, name: '研發層', note: '墨工房・驗圖檯・會議室', rooms: [
+    { id: 'rnd', name: '墨工房', dept: 'rnd', row: 'back', x: [-16.5, -3], roles: [], deco: 'servers' },
     { id: 'meet', name: '會議室', row: 'back', x: [-3, EXL], deco: 'meeting', col: 0xbfd9f2 },
-    { id: 'quality', name: '品質部', dept: 'quality', row: 'front', x: [-16.5, 8], roles: [], deco: 'seal' },
+    { id: 'quality', name: '驗圖檯', dept: 'quality', row: 'front', x: [-16.5, 8], roles: [], deco: 'seal' },
     { id: 'lab', name: '測試實驗室', row: 'front', x: [8, EXL], deco: 'lab', col: 0xc9e8ee },
   ] },
-  { n: 3, name: '創作與情報層', note: '設計內容部・帳與情報部・資料室', rooms: [
-    { id: 'design', name: '設計內容部', dept: 'design', row: 'back', x: [-16.5, -1], roles: [], deco: 'easel' },
+  { n: 3, name: '創作與情報層', note: '繪籤房・契檯・資料室', rooms: [
+    { id: 'design', name: '繪籤房', dept: 'design', row: 'back', x: [-16.5, -1], roles: [], deco: 'easel' },
     { id: 'archive', name: '資料室', row: 'back', x: [-1, EXL], deco: 'archive', col: 0xe8d8c0 },
-    { id: 'intel', name: '帳與情報部', dept: 'intel', row: 'front', x: [-16.5, -1], roles: [], deco: 'datawall' },
+    { id: 'intel', name: '契檯', dept: 'intel', row: 'front', x: [-16.5, -1], roles: [], deco: 'datawall' },
     { id: 'contest', name: '創意大賽舞台', row: 'front', x: [-1, EXL], deco: 'stage', col: 0xf1c9d8 },
   ] },
   { n: 4, name: '花園層', note: '老闆辦公室・點靈室・空中花園・金融辦公室', rooms: [
@@ -2066,7 +2066,7 @@ function ambTick() {
     if (Math.random() < 0.02) tone(t, rand(1800, 2600), 0.15, { vol: 0.02, fm: 2, fmRatio: 4.1, wet: 0.15 });   // 茶水間碗盤
   }
   if (f === 1) {
-    if (Math.random() < 0.015) { tone(t, 90, 0.18, { vol: 0.09, slide: 0.5, wet: 0.1 }); click(t, 0.05, { vol: 0.05, type: 'lowpass', f: 400 }); }   // 品質部蓋印「碰」
+    if (Math.random() < 0.015) { tone(t, 90, 0.18, { vol: 0.09, slide: 0.5, wet: 0.1 }); click(t, 0.05, { vol: 0.05, type: 'lowpass', f: 400 }); }   // 驗圖檯蓋印「碰」
     if (Math.random() < 0.02) for (let i = 0; i < 3; i++) tone(t + i * 0.12, rand(300, 520), 0.12, { vol: 0.025, slide: 1.6, wet: 0.2 });   // 實驗室冒泡
     if (Math.random() < 0.012) tone(t, 1320, 0.08, { type: 'square', vol: 0.01, lp: 3000, wet: 0.05 });   // 伺服器嗶
   }
@@ -2098,9 +2098,9 @@ const players = {};
 const MUSIC_MAX = 1, FLOOR_MUSIC_GAIN = 0.85;   // 單層時音樂稍微小一點，讓那層的音效聽得到
 // 每層自己的背景音樂：依那層在做什麼挑風格，四層的曲子互不重複（對檔名的關鍵字）
 const FLOOR_MUSIC = [
-  { mood: 'F1 港口層：接待大廳、茶水間、專案部，爵士咖啡館的熱鬧', songs: ['jazz-cafe-morning', 'chillhop-jazz-coffee-shop', 'bossa-nova-summer', 'rue-de-printemps', 'sundowners'] },
-  { mood: 'F2 研發層：研發部、品質部、實驗室，專心寫程式的 lo-fi', songs: ['lo-fi-chillhop', 'are-you-still-in-bed', 'piano-nocturne-lofi', 'autumn-autumn.mp3', 'golden-whisper'] },
-  { mood: 'F3 創作與情報層：設計內容部、資料室、創意舞台，鋼琴與音樂盒', songs: ['evening-all-piano-music', 'autumn-piano-music', 'clair-de-lune-music-box', 'snowmallow', 'chopin-nocturne'] },
+  { mood: 'F1 港口層：接待大廳、茶水間、引航室，爵士咖啡館的熱鬧', songs: ['jazz-cafe-morning', 'chillhop-jazz-coffee-shop', 'bossa-nova-summer', 'rue-de-printemps', 'sundowners'] },
+  { mood: 'F2 研發層：墨工房、驗圖檯、實驗室，專心寫程式的 lo-fi', songs: ['lo-fi-chillhop', 'are-you-still-in-bed', 'piano-nocturne-lofi', 'autumn-autumn.mp3', 'golden-whisper'] },
+  { mood: 'F3 創作與情報層：繪籤房、資料室、創意舞台，鋼琴與音樂盒', songs: ['evening-all-piano-music', 'autumn-piano-music', 'clair-de-lune-music-box', 'snowmallow', 'chopin-nocturne'] },
   { mood: 'F4 花園層：老闆辦公室、點靈室、空中花園、金融辦公室，安靜的木吉他與古典', songs: ['morning-garden', 'calm-morning', 'morning-spring-spring', 'winter-morning', 'warm-summer-evening', 'summer-night', 'holy-night'] },
   { mood: 'F5 心象層：人生博物館、腦內模型屋、概念圖展廊，像作夢的音樂盒與夜曲（暫時跟 F3 共用，之後再補新曲）', songs: ['clair-de-lune-music-box', 'chopin-nocturne', 'piano-nocturne-lofi'] },
 ];

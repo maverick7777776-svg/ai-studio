@@ -50,7 +50,7 @@ export function minds(roles = loadRoles()) {
   return out;
 }
 
-// 職責裡點名的合作：「每篇交照艙鏡師對過事實」→ 吟籤人去找照艙鏡師
+// 職責裡點名的合作：「每篇交對跡師對過事實」→ 題籤人去找對跡師
 function dutyLinks(M) {
   const byName = Object.fromEntries(Object.values(M).map((m) => [m.name, m.id]));
   const links = [];

@@ -17,17 +17,17 @@ const core = await import('../tools/lib/core.mjs');
 const hr = await import('../tools/lib/hr.mjs');
 test.after(() => fs.rmSync(TMP, { recursive: true, force: true }));
 
-test('名冊：27 位角色、7 個部門，主管與上級關係都對得上', () => {
+test('名冊：33 位角色、7 個部門，主管與上級關係都對得上', () => {
   const roles = core.loadRoles();
   const config = core.loadConfig();
-  assert.equal(roles.length, 27);
+  assert.equal(roles.length, 33);
   assert.equal(config.departments.length, 7);
   assert.deepEqual(core.validateDepartments(roles, config), []);
   const by = Object.fromEntries(roles.map((r) => [r.id, r]));
-  assert.equal(by.builder.name, '龍骨匠');
-  assert.equal(by.artist.name, '紙紋師');
+  assert.equal(by.builder.name, '鑄樁匠');
+  assert.equal(by.artist.name, '彩圖師');
   assert.equal(by.artist.engine, 'claude-code');
-  assert.equal(by.gatekeeper.name, '千渠閘印師');
+  assert.equal(by.gatekeeper.name, '關印司');
   assert.equal(by.gatekeeper.reviewComplexity, 'complex');
   for (const r of roles) {
     assert.ok(r.mind.asks && r.mind.values && r.mind.saysNoWhen, `${r.id} 缺獨立思維`);
@@ -46,12 +46,12 @@ test('名冊：arguesWith 指到不存在的角色會被擋下', () => {
   assert.ok(errs.some((e) => /arguesWith/.test(e)), JSON.stringify(errs));
 });
 
-test('裁決：部門內找主管、跨部門找城舵公、進主河找 Quan', () => {
+test('裁決：部門內找主管、跨部門找大掌錨、出霧關找 Quan', () => {
   const roles = core.loadRoles();
   const config = core.loadConfig();
-  assert.equal(core.arbiterFor('verifier', 'tester', roles, config).name, '千渠閘印師');
-  assert.equal(core.arbiterFor('copywriter', 'verifier', roles, config).name, '城舵公');
-  assert.equal(core.arbiterFor('gatekeeper', 'tester', roles, config).name, '城舵公'); // 牽涉主管本人
+  assert.equal(core.arbiterFor('verifier', 'tester', roles, config).name, '關印司');
+  assert.equal(core.arbiterFor('copywriter', 'verifier', roles, config).name, '大掌錨');
+  assert.equal(core.arbiterFor('gatekeeper', 'tester', roles, config).name, '大掌錨'); // 牽涉主管本人
   const main = core.arbiterFor('verifier', 'tester', roles, config, 'deploy');
   assert.equal(main.by, 'owner');
   assert.equal(main.name, 'Quan');
@@ -101,7 +101,7 @@ test('週會燈號：A/B 綠、第一次 D 黃、連續兩週 D 紅；不強制�
   assert.equal(JSON.parse(fs.readFileSync(lf, 'utf8')).grades.at(-1).week, '2026-W45');
 });
 
-test('呈報：推 main、部署是重大事件；日常人事由城舵公自己決定', () => {
+test('呈報：推 main、部署是重大事件；日常人事由大掌錨自己決定', () => {
   assert.equal(hr.escalation('push-main').escalate, true);
   assert.equal(hr.escalation('deploy').escalate, true);
   const fire = hr.escalation('fire');

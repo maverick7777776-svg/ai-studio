@@ -101,20 +101,26 @@
     "architect",
     "frontend",
     "builder",
+    "devops",
     "gatekeeper",
     "inventory",
     "verifier",
     "tester",
     "reviewer",
+    "security",
     "legal",
     "ux",
     "artist",
     "copywriter",
     "composer",
+    "video",
     "growth",
     "analyst",
     "researcher",
-    "finance"
+    "finance",
+    "fin-watch",
+    "fin-chart",
+    "fin-news"
   ],
   "independence": {
     "enabledByDefault": false,
@@ -495,42 +501,42 @@
     "approvers": [
       "Quan"
     ],
-    "note": "推 main、部署、刪除、付費只認 Quan 本人的同意；城舵公（AI 老闆）的授權不算。"
+    "note": "推 main、部署、刪除、付費只認 Quan 本人的同意；大掌錨（AI 老闆）的授權不算。"
   },
   "departments": [
     {
       "id": "direct",
-      "name": "老闆直屬",
+      "name": "行主陽台",
       "head": "boss"
     },
     {
       "id": "project",
-      "name": "專案部",
+      "name": "引航室",
       "head": "manager"
     },
     {
       "id": "rnd",
-      "name": "研發部",
+      "name": "墨工房",
       "head": "architect"
     },
     {
       "id": "quality",
-      "name": "品質部",
+      "name": "驗圖檯",
       "head": "gatekeeper"
     },
     {
       "id": "design",
-      "name": "設計內容部",
+      "name": "繪籤房",
       "head": "ux"
     },
     {
       "id": "intel",
-      "name": "帳與情報部",
+      "name": "契檯",
       "head": "analyst"
     },
     {
       "id": "fin",
-      "name": "金融辦公室",
+      "name": "漂價廳",
       "head": "fin-chief"
     }
   ],
@@ -546,7 +552,7 @@
       "deliver",
       "contract"
     ],
-    "note": "部門內由主管裁決；跨部門由城舵公裁決；會進主河的（上線、交付、花錢、簽約）由 Quan 最後決定。"
+    "note": "部門內由主管裁決；跨部門由大掌錨裁決；會出霧關的（上線、交付、花錢、簽約）由 Quan 最後決定。"
   },
   "moodsNote": "大狀態只有四種；小狀態每筆有 id（穩定識別）、text（顯示）、pose（姿勢代碼，給看板與 3D 辦公室用）、trope（漫畫效果，可省略）、effect（真的影響工作時才有）。完整清單與姿勢代碼見 docs/STATES.md。"
 }

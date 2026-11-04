@@ -76,7 +76,7 @@ test('測試失敗時，測試員標「錯誤」，流程仍把盤點寫完但�
   assert.equal(run.steps.find((s) => s.role === 'secretary').status, 'done');
 });
 
-test('千渠閘印師：沒有 Quan 的同意紀錄就停在「等待」；AI 老闆的授權不算；有有效紀錄才放行', () => {
+test('關印司：沒有 Quan 的同意紀錄就停在「等待」；AI 老闆的授權不算；有有效紀錄才放行', () => {
   clearLedger();
   const run = runner.runWorkflow('release', 'demo-project', { offline: true, withTests: true });
   assert.equal(run.status, 'waiting');
@@ -87,7 +87,7 @@ test('千渠閘印師：沒有 Quan 的同意紀錄就停在「等待」；AI �
   fs.appendFileSync(ap, '\n- 2026-11-01 | push-main | demo-project | PR #1 | 秘書 | 有效\n');
   assert.equal(runner.gateCheck('push-main', 'demo-project').allowed, false, '只有 Quan 的同意才算');
   fs.appendFileSync(ap, '- 2026-11-01 | push-main | demo-project | PR #1 | 老闆 | 有效\n');
-  assert.equal(runner.gateCheck('push-main', 'demo-project').allowed, false, '城舵公（AI 老闆）的授權不算');
+  assert.equal(runner.gateCheck('push-main', 'demo-project').allowed, false, '大掌錨（AI 老闆）的授權不算');
   fs.appendFileSync(ap, '- 2026-11-01 | push-main | other-project | PR #1 | Quan | 有效\n');
   assert.equal(runner.gateCheck('push-main', 'demo-project').allowed, false, '別的專案的同意不算');
   fs.appendFileSync(ap, '- 2026-11-01 | push-main | demo-project | PR #1 | Quan | 已使用\n');
@@ -167,10 +167,10 @@ test('獨立思維：每個角色有自己的提示詞與記憶，看不到 blin
   const t = runner.visibleData(roles.find((r) => r.id === 'tester'), ctx);
   assert.ok(!('inventory' in t) && !('verifier' in t));
   const brief = runner.buildBrief(roles.find((r) => r.id === 'verifier'), { name: 'x', repo: { github: 'a/b' } }, { action: 'verifier.check' }, ctx);
-  assert.match(brief, /照艙鏡師（核驗員）的獨立提示詞/);
+  assert.match(brief, /對跡師（核驗員）的獨立提示詞/);
   assert.match(brief, /看任何事先問：\*\*證據在哪？\*\*/);
   assert.match(brief, /memory\/roles\/verifier\.md/);
-  assert.doesNotMatch(brief, /點艙師（盤點員）的記憶/);
+  assert.doesNotMatch(brief, /點屜師（盤點員）的記憶/);
 });
 
 test('工具規則下也有獨立意見：核驗員看到高風險落差就提出異議，守門員否決', () => {
@@ -240,11 +240,11 @@ test('日記：每個角色一本（時間戳＋決策），公司另有一本�
   resetLife();
   runner.runWorkflow('inventory', 'demo-project', { offline: true });
   const inv = journal('inventory');
-  assert.match(inv, /^# 點艙師的工作日記/);
+  assert.match(inv, /^# 點屜師的工作日記/);
   assert.match(inv, /\n- \d{2}:\d{2}｜示範／專案盤點：盤點 3 項/);
   const ver = journal('verifier');
   for (const field of ['情境：', '問題：', '考慮過的選項：', '決定：**異議**', '理由：', '預期結果：', '當下狀態：', '回顧日：']) assert.ok(ver.includes(field), `缺 ${field}`);
-  assert.ok(!inv.includes('照艙鏡師'), '日記各寫各的');
+  assert.ok(!inv.includes('對跡師'), '日記各寫各的');
   runner.runWorkflow('release', 'demo-project', { offline: true });
   assert.match(journal('company'), /決策：否決：示範 的 push-main/);
   assert.deepEqual(life.dueReviews(core.loadConfig(), new Date()), [], '剛寫的決策還不到回顧日');
@@ -264,10 +264,10 @@ test('紀律：第一次出錯挨罵並重做；再錯就回家反省，明天�
   assert.equal(t.redo, true, '第一次錯誤要重做');
   assert.deepEqual(t.discipline.map((d) => d.consequence), ['scolded', 'suspended']);
   assert.equal(t.mood.kind, 'suspended');
-  assert.match(journal('company'), /試水匠回家反省/);
+  assert.match(journal('company'), /踩霧匠回家反省/);
   const next = runner.runWorkflow('inventory', 'demo-project', { offline: true, withTests: true });
   assert.equal(next.status, 'error');
-  assert.match(next.message, /試水匠回家反省中/);
+  assert.match(next.message, /踩霧匠回家反省中/);
   assert.ok(life.suspension('tester'));
 });
 
@@ -309,7 +309,7 @@ test('--agents 任務：依難度選模型、上級退回修改、成果寫進�
   assert.equal(step('work').role, 'artist');
   assert.equal(step('work').revisions, 1, '被上級退回一次');
   assert.equal(step('work').mood.kind, 'rejected');
-  assert.equal(step('work').review.by, 'ux', '紙紋師的上級是描舷師');
+  assert.equal(step('work').review.by, 'ux', '彩圖師的上級是量步師');
   assert.ok(step('work').mood.text && !/\{boss\}|\{n\}/.test(step('work').mood.text), '小狀態台詞是隨機抽的，只檢查有填好');
   assert.match(fs.readFileSync(path.join(STUDIO, 'projects', 'slogan', 'WORKLOG.md'), 'utf8'), /標語 v2/);
   assert.ok(step('work').proposal, '私下的想法變成提案');
@@ -381,7 +381,7 @@ test('流程檔位：預設 minimal 只派負責人，standard／full 逐檔加�
   assert.equal(ids(min), 'work,record', '小事只開一次 AI＋秘書記錄');
   assert.match(min.steps[0].message, /自己檢查過/, '輕檔要負責人自己檢查');
   assert.equal(min.steps[0].review, undefined, '輕檔沒有上級審稿');
-  assert.match(min.dispatch.text, /minimal 檔，派：.*；不派：.*排舟令官/);
+  assert.match(min.dispatch.text, /minimal 檔，派：.*；不派：.*引航令/);
   assert.match(fs.readFileSync(path.join(STUDIO, 'projects', 'memo', 'WORKLOG.md'), 'utf8'), /## 這次派工/);
   const std = withFakeAgent(() => runner.runWorkflow('task', 'memo', { agents: true, rigor: 'standard' }));
   assert.equal(ids(std), 'plan,work,check,record');
@@ -406,7 +406,7 @@ test('畫面改動要截圖才算完成：沒截圖停在等待，有截圖才�
   const ok = withFakeAgent(() => runner.runWorkflow('task', 'banner', { agents: true }));
   assert.equal(ok.status, 'done', ok.message);
   assert.match(fs.readFileSync(path.join(STUDIO, 'projects', 'banner', 'WORKLOG.md'), 'utf8'), /after\.png/);
-  // 沒有畫面的項目不派試水匠
+  // 沒有畫面的項目不派踩霧匠
   const plain = withFakeAgent(() => runner.runWorkflow('task', 'memo', { agents: true }));
   assert.ok(!plain.steps.some((s) => s.id === 'evidence'));
 });
