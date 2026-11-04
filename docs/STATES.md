@@ -57,8 +57,8 @@
 | 日常（daily） | 隨機（依 seed 穩定） | `energy-drink` | 喝了第三罐能量飲料，瞳孔變成星星 | `drink` | 星星眼 |  |
 | 等名額（queue） | 同時開工名額滿了 | `ticket` | 在門口排隊等開工名額，手上拿著號碼牌 | `queue-ticket` |  |  |
 | 等名額（queue） | 同時開工名額滿了 | `coffee-first` | 被告知名額滿了，先去沖杯咖啡 | `drink` |  |  |
-| 等簽核（approval） | 被千渠閘印師否決、等 Quan 同意 | `stand-at-door` | 拿著簽呈站在主管辦公室門口罰站 | `stand-holding-paper` |  |  |
-| 等簽核（approval） | 被千渠閘印師否決、等 Quan 同意 | `in-tray` | 把文件放進「待簽」盒，雙手合十祈禱 | `praying` |  |  |
+| 等簽核（approval） | 被關印司否決、等 Quan 同意 | `stand-at-door` | 拿著簽呈站在主管辦公室門口罰站 | `stand-holding-paper` |  |  |
+| 等簽核（approval） | 被關印司否決、等 Quan 同意 | `in-tray` | 把文件放進「待簽」盒，雙手合十祈禱 | `praying` |  |  |
 
 ## 完成（done）
 

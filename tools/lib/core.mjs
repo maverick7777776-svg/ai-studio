@@ -157,13 +157,13 @@ export function validateDepartments(roles, config) {
 }
 
 /**
- * 誰來裁決：部門內由主管；跨部門由城舵公（老闆）；會進主河的（上線、交付、花錢、簽約）由 Quan。
+ * 誰來裁決：部門內由主管；跨部門由大掌錨（老闆）；會出霧關的（上線、交付、花錢、簽約）由 Quan。
  * @returns {{ by: string, name: string, why: string }}
  */
 export function arbiterFor(roleA, roleB, roles, config, action = null) {
   const owner = config.owner?.name || 'Quan';
   if (action && (config.arbitration?.mainRiverActions || config.approvalRequired || []).includes(action)) {
-    return { by: 'owner', name: owner, why: `「${action}」會進主河，由 ${owner} 最後決定` };
+    return { by: 'owner', name: owner, why: `「${action}」會出霧關，由 ${owner} 最後決定` };
   }
   const boss = roles.find((r) => r.level === 'boss');
   const a = roles.find((r) => r.id === roleA);
@@ -173,7 +173,7 @@ export function arbiterFor(roleA, roleB, roles, config, action = null) {
     const head = roles.find((r) => r.id === d?.head);
     if (head && head.id !== a.id && head.id !== b.id) return { by: head.id, name: head.name, why: `同在${d.name}，由部門主管裁決` };
   }
-  return { by: boss?.id || 'boss', name: boss?.name || '老闆', why: '跨部門（或牽涉部門主管本人），由城舵公裁決' };
+  return { by: boss?.id || 'boss', name: boss?.name || '老闆', why: '跨部門（或牽涉部門主管本人），由大掌錨裁決' };
 }
 
 export function validateRoleTree(roles) {

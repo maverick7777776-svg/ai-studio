@@ -31,30 +31,30 @@
 
 | 角色 | 本命職業 | 典型 |
 |---|---|---|
-| boss | 城舵公 | 笑臉黑心老闆 |
-| secretary | 掌燈書記 | 八卦情報站、零食倉庫 |
-| awakener | 點靈師 | 中二病、植物系 |
-| manager | 排舟令官 | 永遠在開會的主管、咖啡成癮者 |
-| product | 問舟人 | 天然呆新人 |
-| proposal | 迎港使 | 熱血笨蛋 |
-| support | 渡口守 | 社畜過勞型 |
-| architect | 渠圖師 | 神祕前輩、面癱吐槽役 |
-| frontend | 帆面匠 | 完美主義潔癖 |
-| builder | 龍骨匠 | 社畜過勞型、咖啡成癮者 |
-| gatekeeper | 千渠閘印師 | 毒舌上司、規章背誦機 |
-| inventory | 點艙師 | 面癱吐槽役 |
-| verifier | 照艙鏡師 | 傲嬌 |
-| tester | 試水匠 | 悲觀預言家 |
-| reviewer | 驗木師 | 規章背誦機 |
-| legal | 契紋師 | 規章背誦機、面癱吐槽役 |
-| ux | 描舷師 | 植物系、完美主義潔癖 |
-| artist | 紙紋師 | 摸魚高手 |
-| copywriter | 吟籤人 | 中二病 |
-| composer | 潮音師 | 零食倉庫 |
-| growth | 放燈人 | 熱血笨蛋、八卦情報站 |
-| analyst | 數浪人 | 咖啡成癮者、悲觀預言家 |
-| researcher | 遠望塔哨 | 摸魚高手 |
-| finance | 秤銀師 | 傲嬌 |
+| boss | 大掌錨 | 笑臉黑心老闆 |
+| secretary | 掌屜書記 | 八卦情報站、零食倉庫 |
+| awakener | 點墨師 | 中二病、植物系 |
+| manager | 引航令 | 永遠在開會的主管、咖啡成癮者 |
+| product | 問霧人 | 天然呆新人 |
+| proposal | 說契使 | 熱血笨蛋 |
+| support | 關口守 | 社畜過勞型 |
+| architect | 繪界師 | 神祕前輩、面癱吐槽役 |
+| frontend | 展圖匠 | 完美主義潔癖 |
+| builder | 鑄樁匠 | 社畜過勞型、咖啡成癮者 |
+| gatekeeper | 關印司 | 毒舌上司、規章背誦機 |
+| inventory | 點屜師 | 面癱吐槽役 |
+| verifier | 對跡師 | 傲嬌 |
+| tester | 踩霧匠 | 悲觀預言家 |
+| reviewer | 驗墨師 | 規章背誦機 |
+| legal | 刻契人 | 規章背誦機、面癱吐槽役 |
+| ux | 量步師 | 植物系、完美主義潔癖 |
+| artist | 彩圖師 | 摸魚高手 |
+| copywriter | 題籤人 | 中二病 |
+| composer | 聽霧師 | 零食倉庫 |
+| growth | 插旗人 | 熱血笨蛋、八卦情報站 |
+| analyst | 數漂人 | 咖啡成癮者、悲觀預言家 |
+| researcher | 遠鏡客 | 摸魚高手 |
+| finance | 秤契師 | 傲嬌 |
 
 ## 規則
 

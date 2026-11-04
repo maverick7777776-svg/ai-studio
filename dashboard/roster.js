@@ -2,7 +2,7 @@
 window.__ROSTER__ = [
  {
   "id": "analyst",
-  "name": "數浪人",
+  "name": "數漂人",
   "post": "資料分析師",
   "dept": "intel",
   "lead": 1,
@@ -34,7 +34,7 @@ window.__ROSTER__ = [
  },
  {
   "id": "architect",
-  "name": "渠圖師",
+  "name": "繪界師",
   "post": "架構師",
   "dept": "rnd",
   "lead": 1,
@@ -58,7 +58,7 @@ window.__ROSTER__ = [
  },
  {
   "id": "artist",
-  "name": "紙紋師",
+  "name": "彩圖師",
   "post": "視覺設計師",
   "dept": "design",
   "lead": 0,
@@ -89,7 +89,7 @@ window.__ROSTER__ = [
  },
  {
   "id": "awakener",
-  "name": "點靈師",
+  "name": "點墨師",
   "post": "工作室管理",
   "dept": "direct",
   "lead": 1,
@@ -115,7 +115,7 @@ window.__ROSTER__ = [
  },
  {
   "id": "boss",
-  "name": "城舵公",
+  "name": "大掌錨",
   "post": "老闆",
   "dept": "direct",
   "lead": 1,
@@ -139,7 +139,7 @@ window.__ROSTER__ = [
  },
  {
   "id": "builder",
-  "name": "龍骨匠",
+  "name": "鑄樁匠",
   "post": "後端工程師",
   "dept": "rnd",
   "lead": 0,
@@ -168,7 +168,7 @@ window.__ROSTER__ = [
  },
  {
   "id": "composer",
-  "name": "潮音師",
+  "name": "聽霧師",
   "post": "音樂創作師",
   "dept": "design",
   "lead": 0,
@@ -194,7 +194,7 @@ window.__ROSTER__ = [
  },
  {
   "id": "copywriter",
-  "name": "吟籤人",
+  "name": "題籤人",
   "post": "文案",
   "dept": "design",
   "lead": 0,
@@ -222,9 +222,52 @@ window.__ROSTER__ = [
   ]
  },
  {
+  "id": "devops",
+  "name": "錨鏈工",
+  "post": "維運與部署工程師",
+  "dept": "rnd",
+  "lead": 0,
+  "sup": "architect",
+  "skills": [
+   "CI／CD 流程",
+   "部署清單與回復步驟",
+   "監控與告警",
+   "事故處理"
+  ],
+  "tools": [
+   "deploy-checklist",
+   "incident-response",
+   "testing-strategy",
+   "GitHub Actions",
+   "verification-before-completion",
+   "auto-skill-finder"
+  ]
+ },
+ {
+  "id": "fin-chart",
+  "name": "刻線師",
+  "post": "圖表與關鍵價",
+  "dept": "fin",
+  "lead": 0,
+  "sup": "fin-chief",
+  "skills": [
+   "K 線、均線、量能圖",
+   "支撐與壓力的判讀與標示",
+   "圖表標註計算方式與資料日期"
+  ],
+  "tools": [
+   "matplotlib、plotly",
+   "create-viz",
+   "dataviz",
+   "tw-stock-research",
+   "auto-skill-finder",
+   "工具櫃 studio kit chart \u003ccsv> --x 欄 --y 欄[,欄] [--kind line|bar] [--png 輸出.png]"
+  ]
+ },
+ {
   "id": "fin-chief",
-  "name": "觀潮令",
-  "post": "金融辦公室主任",
+  "name": "觀漂令",
+  "post": "漂價廳主任",
   "dept": "fin",
   "lead": 1,
   "sup": "boss",
@@ -247,7 +290,7 @@ window.__ROSTER__ = [
  },
  {
   "id": "fin-model",
-  "name": "度量匠",
+  "name": "秤島匠",
   "post": "估值建模師",
   "dept": "fin",
   "lead": 0,
@@ -274,8 +317,27 @@ window.__ROSTER__ = [
   ]
  },
  {
+  "id": "fin-news",
+  "name": "聽風使",
+  "post": "重大訊息",
+  "dept": "fin",
+  "lead": 0,
+  "sup": "fin-chief",
+  "skills": [
+   "重大訊息與公告追蹤",
+   "新聞查核與出處標註",
+   "事件時間表"
+  ],
+  "tools": [
+   "WebSearch／WebFetch",
+   "deep-research",
+   "tw-stock-research",
+   "auto-skill-finder"
+  ]
+ },
+ {
   "id": "fin-research",
-  "name": "點星客",
+  "name": "點島客",
   "post": "股票研究員",
   "dept": "fin",
   "lead": 0,
@@ -303,8 +365,27 @@ window.__ROSTER__ = [
   ]
  },
  {
+  "id": "fin-watch",
+  "name": "守漂哨",
+  "post": "盤中異動監看",
+  "dept": "fin",
+  "lead": 0,
+  "sup": "fin-chief",
+  "skills": [
+   "盤中資料監看",
+   "異動門檻設定與回報",
+   "時間序列比較"
+  ],
+  "tools": [
+   "tools/finance/trading-room.mjs",
+   "tw-stock-research",
+   "trade-timemachine",
+   "auto-skill-finder"
+  ]
+ },
+ {
   "id": "finance",
-  "name": "秤銀師",
+  "name": "秤契師",
   "post": "財務分析師",
   "dept": "intel",
   "lead": 0,
@@ -332,7 +413,7 @@ window.__ROSTER__ = [
  },
  {
   "id": "frontend",
-  "name": "帆面匠",
+  "name": "展圖匠",
   "post": "前端工程師",
   "dept": "rnd",
   "lead": 0,
@@ -363,7 +444,7 @@ window.__ROSTER__ = [
  },
  {
   "id": "gatekeeper",
-  "name": "千渠閘印師",
+  "name": "關印司",
   "post": "守門員",
   "dept": "quality",
   "lead": 1,
@@ -390,7 +471,7 @@ window.__ROSTER__ = [
  },
  {
   "id": "growth",
-  "name": "放燈人",
+  "name": "插旗人",
   "post": "成長行銷",
   "dept": "design",
   "lead": 0,
@@ -420,7 +501,7 @@ window.__ROSTER__ = [
  },
  {
   "id": "inventory",
-  "name": "點艙師",
+  "name": "點屜師",
   "post": "盤點員",
   "dept": "quality",
   "lead": 0,
@@ -445,7 +526,7 @@ window.__ROSTER__ = [
  },
  {
   "id": "legal",
-  "name": "契紋師",
+  "name": "刻契人",
   "post": "合約與法遵",
   "dept": "quality",
   "lead": 0,
@@ -471,7 +552,7 @@ window.__ROSTER__ = [
  },
  {
   "id": "manager",
-  "name": "排舟令官",
+  "name": "引航令",
   "post": "專案經理",
   "dept": "project",
   "lead": 1,
@@ -496,7 +577,7 @@ window.__ROSTER__ = [
  },
  {
   "id": "product",
-  "name": "問舟人",
+  "name": "問霧人",
   "post": "產品經理",
   "dept": "project",
   "lead": 0,
@@ -522,7 +603,7 @@ window.__ROSTER__ = [
  },
  {
   "id": "proposal",
-  "name": "迎港使",
+  "name": "說契使",
   "post": "提案顧問",
   "dept": "project",
   "lead": 0,
@@ -548,7 +629,7 @@ window.__ROSTER__ = [
  },
  {
   "id": "researcher",
-  "name": "遠望塔哨",
+  "name": "遠鏡客",
   "post": "研究員",
   "dept": "intel",
   "lead": 0,
@@ -572,7 +653,7 @@ window.__ROSTER__ = [
  },
  {
   "id": "reviewer",
-  "name": "驗木師",
+  "name": "驗墨師",
   "post": "審查員",
   "dept": "quality",
   "lead": 0,
@@ -602,7 +683,7 @@ window.__ROSTER__ = [
  },
  {
   "id": "secretary",
-  "name": "掌燈書記",
+  "name": "掌屜書記",
   "post": "秘書",
   "dept": "direct",
   "lead": 0,
@@ -627,8 +708,31 @@ window.__ROSTER__ = [
   ]
  },
  {
+  "id": "security",
+  "name": "守錨衛",
+  "post": "資安工程師",
+  "dept": "quality",
+  "lead": 0,
+  "sup": "gatekeeper",
+  "skills": [
+   "外洩金鑰掃描",
+   "程式碼弱點掃描",
+   "相依套件漏洞檢查",
+   "權限與設定檢查",
+   "事故通報與紀錄"
+  ],
+  "tools": [
+   "security-review",
+   "semgrep",
+   "detect-secrets",
+   "npm audit",
+   "verification-before-completion",
+   "auto-skill-finder"
+  ]
+ },
+ {
   "id": "support",
-  "name": "渡口守",
+  "name": "關口守",
   "post": "客服",
   "dept": "project",
   "lead": 0,
@@ -652,7 +756,7 @@ window.__ROSTER__ = [
  },
  {
   "id": "tester",
-  "name": "試水匠",
+  "name": "踩霧匠",
   "post": "測試員",
   "dept": "quality",
   "lead": 0,
@@ -682,7 +786,7 @@ window.__ROSTER__ = [
  },
  {
   "id": "ux",
-  "name": "描舷師",
+  "name": "量步師",
   "post": "體驗設計師",
   "dept": "design",
   "lead": 1,
@@ -713,7 +817,7 @@ window.__ROSTER__ = [
  },
  {
   "id": "verifier",
-  "name": "照艙鏡師",
+  "name": "對跡師",
   "post": "核驗員",
   "dept": "quality",
   "lead": 0,
@@ -733,6 +837,28 @@ window.__ROSTER__ = [
    "pymupdf",
    "tesseract 繁中 OCR",
    "skill-1",
+   "auto-skill-finder"
+  ]
+ },
+ {
+  "id": "video",
+  "name": "映霧師",
+  "post": "影片創作師",
+  "dept": "design",
+  "lead": 0,
+  "sup": "ux",
+  "skills": [
+   "分鏡與腳本",
+   "剪輯與轉場",
+   "字幕與排版",
+   "直式短影音與橫式影片輸出",
+   "素材授權紀錄"
+  ],
+  "tools": [
+   "ffmpeg",
+   "short-video-hyperframes",
+   "hyperframes-talking-head-edit",
+   "video-vfx",
    "auto-skill-finder"
   ]
  }

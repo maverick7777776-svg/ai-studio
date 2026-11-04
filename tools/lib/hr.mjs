@@ -54,7 +54,7 @@ export function kpiFor(roleId, week, { runs = loadRuns(), policy = loadPolicy(),
     unmeasured: Object.entries(parts).filter(([, v]) => v == null).map(([k]) => k) };
 }
 
-/** 北極星指標：本週通過千渠閘印師的交付數 */
+/** 北極星指標：本週通過關印司的交付數 */
 export function northStar(week, { runs = loadRuns(), tz = 'Asia/Taipei' } = {}) {
   return runs.flatMap((r) => r.steps).filter((s) => s.role === 'gatekeeper' && s.stance === 'agree' && s.startedAt && isoWeek(dateIn(s.startedAt, tz)) === week).length;
 }
@@ -92,14 +92,14 @@ export function writeWeekly(week, opts = {}) {
   const policy = opts.policy || loadPolicy();
   const rv = weeklyReview(week, { ...opts, policy });
   const L = [`# 週會 ${week}`, '',
-    `- 北極星指標（通過千渠閘印師的交付數）：**${rv.northStar}**`,
+    `- 北極星指標（通過關印司的交付數）：**${rv.northStar}**`,
     `- 數據由程式從任務紀錄算出，不由任何角色手填。等級線：A ≥ ${policy.grade_cutoffs.A}、B ≥ ${policy.grade_cutoffs.B}、C ≥ ${policy.grade_cutoffs.C}。${policy.forced_ranking ? '採強制排名。' : '不強制排名。'}`,
     `- 未量測的項目（權重按比例分給其他項目）：${[...new Set(rv.rows.flatMap((r) => r.unmeasured))].join('、') || '無'}`, '',
     '## 紅黃綠燈', '', '| 角色 | 崗位 | 派工 | 完成 | 錯誤 | 被退回 | 有理由的異議 | 分數 | 等級 | 燈號 | 備註 |', '|---|---|---|---|---|---|---|---|---|---|---|',
     ...rv.rows.map((r) => `| ${r.name} | ${r.post || ''} | ${r.assigned} | ${r.done} | ${r.errors} | ${r.reworked} | ${r.dissents} | ${r.score ?? '—'} | ${r.grade ?? '—'} | ${LIGHT[r.light]} | ${r.note} |`), '',
     '## 自評（各角色在自己的工作階段寫 3 行：做好了什麼、哪裡出錯、下週要改什麼）', '', '（待填；主管不得代寫）', '',
-    '## 申訴', '', `被評 C／D 的角色可在 24 小時內向城舵公申訴，城舵公須逐條書面回覆。`, '',
-    '## 城舵公裁示', '', '（解雇、裁員、調額度由城舵公當場裁決寫在這裡，不需 Quan 同意；重大事件才呈報 Quan。）', ''];
+    '## 申訴', '', `被評 C／D 的角色可在 24 小時內向大掌錨申訴，大掌錨須逐條書面回覆。`, '',
+    '## 大掌錨裁示', '', '（解雇、裁員、調額度由大掌錨當場裁決寫在這裡，不需 Quan 同意；重大事件才呈報 Quan。）', ''];
   const file = p('memory', 'weekly', `${week}.md`);
   writeText(file, L.join('\n'));
   for (const r of rv.rows.filter((x) => x.grade)) {
@@ -122,7 +122,7 @@ export function standup(dateStr, opts = {}) {
     const mine = runs.flatMap((x) => x.steps.map((s) => ({ ...s, projectId: x.projectId }))).filter((s) => s.role === r.id && s.startedAt);
     const did = mine.filter((s) => dateIn(s.startedAt, config.timezone) === yesterday && s.status === 'done');
     const stuck = mine.filter((s) => ['waiting', 'error'].includes(s.status)).slice(-1)[0];
-    return { role: r.id, name: r.name, did: did.map((s) => `${s.projectId}／${s.id}`), today: '待排舟令官派工', stuck: stuck ? `${stuck.projectId}／${stuck.id}：${stuck.message || stuck.status}` : '無' };
+    return { role: r.id, name: r.name, did: did.map((s) => `${s.projectId}／${s.id}`), today: '待引航令派工', stuck: stuck ? `${stuck.projectId}／${stuck.id}：${stuck.message || stuck.status}` : '無' };
   });
   const L = [`# 站會 ${dateStr}`, '', '每位角色 3 行；有阻礙的已經是「等待」，交給主管處理，不在站會裡解決。', '',
     ...rows.flatMap((r) => [`## ${r.name}`, `- 昨天完成：${r.did.join('、') || '無'}`, `- 今天要做：${r.today}`, `- 卡在哪裡：${r.stuck}`, ''])];
@@ -133,12 +133,12 @@ export function standup(dateStr, opts = {}) {
 
 const ALIAS = { 'push-main': 'push_main', 'paid-service': 'payment', 'paid_service': 'payment' };
 
-/** 這件事要不要呈報 Quan？不在清單上的，城舵公自己決定（問了會計入「不該問卻問」）。 */
+/** 這件事要不要呈報 Quan？不在清單上的，大掌錨自己決定（問了會計入「不該問卻問」）。 */
 export function escalation(event, policy = loadPolicy()) {
   const key = ALIAS[event] || String(event).replace(/-/g, '_');
   const list = policy.boss.escalate_to_quan;
   if (list.includes(key)) return { escalate: true, key, reason: `「${key}」是重大事件，呈報 Quan` };
-  if ((policy.boss.autonomous || []).includes(key)) return { escalate: false, key, reason: `「${key}」由城舵公自己決定，不問 Quan` };
-  return { escalate: false, key, reason: `「${key}」不在重大事件清單，由城舵公自己決定；問了會計入「不該問卻問」` };
+  if ((policy.boss.autonomous || []).includes(key)) return { escalate: false, key, reason: `「${key}」由大掌錨自己決定，不問 Quan` };
+  return { escalate: false, key, reason: `「${key}」不在重大事件清單，由大掌錨自己決定；問了會計入「不該問卻問」` };
 }
 

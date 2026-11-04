@@ -22,7 +22,7 @@ const bash = (command) => check({ tool_name: 'Bash', tool_input: { command } });
 test('推 main 沒有 Quan 的有效同意就擋，有了才放行', () => {
   for (const c of ['git push origin main', 'git push -u origin HEAD:main', 'git -C ../ai-studio push origin main', 'cd x && git push origin master', 'git push origin feature:refs/heads/main'])
     assert.match(bash(c) || '', /紅線|main/, c);
-  fs.appendFileSync(approvals, '- 2026-11-03 | push-main | ai-studio | 合併 PR #18 | 城舵公 | 有效\n');
+  fs.appendFileSync(approvals, '- 2026-11-03 | push-main | ai-studio | 合併 PR #18 | 大掌錨 | 有效\n');
   assert.ok(bash('git push origin main'), 'AI 老闆寫的同意不算');
   fs.appendFileSync(approvals, '- 2026-11-03 | push-main | ai-studio | 合併 PR #18 | Quan | 有效\n');
   assert.equal(bash('git push origin main'), null);

@@ -14,7 +14,7 @@ test('對話來自真實資料：職責點名的交接、工具櫃專長都有',
     assert.ok(x.lines.some(([w]) => w === 0) && x.lines.some(([w]) => w === 1), '兩個人都要開口');
     for (const [, s] of x.lines) assert.ok(s && !/undefined|null|\[object/.test(s), `壞掉的句子：${s}`);
   }
-  // 吟籤人的職責寫「每篇交照艙鏡師對過事實」，所以一定有她去找照艙鏡師的對話
+  // 題籤人的職責寫「每篇交對跡師對過事實」，所以一定有她去找對跡師的對話
   assert.ok(t.talks.some((x) => x.kind === 'help' && x.a === 'copywriter' && x.b === 'verifier'));
 });
 

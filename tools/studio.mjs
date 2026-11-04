@@ -96,7 +96,7 @@ function cmdStock() {
   const skill = fs.readFileSync(p('skills', 'finance-office', 'stock-brief', 'SKILL.md'), 'utf8').replace(/^---[\s\S]*?---\n/, '');
   const brief = `請為「${q}」整理研究卷宗。今天是 ${today()}（臺灣時間）。\n\n${skill}`;
   const reg = loadRegistry();
-  const item = { id, name: `股票研究卷宗：${q}`, kind: 'research', brief, assignee: 'fin-research', redLines: ['不給買賣建議、目標價；對外發布前需契紋師審稿；推 main、部署、刪除、付費需 Quan 明確同意'] };
+  const item = { id, name: `股票研究卷宗：${q}`, kind: 'research', brief, assignee: 'fin-research', redLines: ['不給買賣建議、目標價；對外發布前需刻契人審稿；推 main、部署、刪除、付費需 Quan 明確同意'] };
   const entry = { id, name: item.name, kind: 'research', config: `projects/${id}/project.json`, tags: ['finance-office', 'stock'], registeredAt: today() };
   const errors = validateProject(item, entry);
   if (errors.length) die(errors.join('\n'));

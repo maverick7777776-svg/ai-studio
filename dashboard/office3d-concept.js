@@ -1,4 +1,4 @@
-/* 浮渠城・瀾市 工作室：F5「心象層」（概念圖樓層）
+/* 漂域・萬錨行 工作室：F5「心象層」（概念圖樓層）
  * 依 Quan 給的三個提示詞（人生博物館、腦內模型屋、用你對我的了解填滿這個房間），
  * 把工作室對 Quan 的理解做成四個房間。不放真人圖、不放姓名與文字標語。
  * 由 office3d.js 透過 window.OFFICE_EXT 呼叫：floors（樓層資料）、textures（畫貼圖）、decorate（擺設）、tick（動畫）。
@@ -70,7 +70,7 @@ function textures(h) {
     x.fillStyle = 'rgba(63,240,208,.45)'; [[170, 200, 60, 40], [300, 190, 80, 50], [230, 300, 40, 60], [350, 300, 50, 30], [140, 320, 30, 40]].forEach(([cx, cy, a, b]) => { x.beginPath(); x.ellipse(cx, cy, a, b, rand(0, 3), 0, Math.PI * 2); x.fill(); });
     x.fillStyle = '#ffd23f'; for (let i = 0; i < 14; i++) { x.beginPath(); x.arc(rand(120, 400), rand(140, 380), 5, 0, Math.PI * 2); x.fill(); }
   });
-  // Q 版女孩（紙紋師的初作：奶油白長髮、紫眼）
+  // Q 版女孩（彩圖師的初作：奶油白長髮、紫眼）
   TEX.cQgirl = cvs(384, 512, (x, w, hh) => {
     sky(x, w, hh, [[0, '#f4ecdc'], [1, '#e3d4f5']]);
     for (let i = 0; i < 10; i++) star5(x, rand(20, 364), rand(20, 200), rand(6, 12), 'rgba(232,195,106,.7)');
