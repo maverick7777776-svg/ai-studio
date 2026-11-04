@@ -73,7 +73,9 @@
       "程式碼弱點掃描（SAST）",
       "相依套件漏洞檢查",
       "權限與設定檢查",
-      "事故通報與紀錄"
+      "事故通報與紀錄",
+      "上線前資安檢查清單",
+      "網頁前端安全（XSS、CSP、第三方腳本）"
     ],
     "ready": [
       "security-review",
@@ -81,6 +83,9 @@
       "detect-secrets",
       "npm audit",
       "verification-before-completion",
+      "工具櫃 studio kit secrets <資料夾>（找外洩金鑰）",
+      "工具櫃 studio kit sast <資料夾>（semgrep 程式碼掃描）",
+      "code-review",
       "auto-skill-finder（缺技能時先找現成的：已安裝→未啟用→skills.sh；安裝新技能要 Quan 同意）"
     ],
     "connectors": [

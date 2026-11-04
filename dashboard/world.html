@@ -24,12 +24,14 @@
 #dock button{flex:0 0 auto;font:inherit;font-family:var(--serif);font-size:13px;color:var(--text);background:none;border:0;border-bottom:2px solid var(--c,transparent);padding:6px 10px;cursor:pointer;opacity:.75}
 #dock button:hover,#dock button.cur{opacity:1;background:rgba(255,255,255,.07)}
 #help{position:fixed;left:18px;bottom:64px;font-size:12px;color:var(--muted);line-height:1.7;text-shadow:0 1px 6px #000;pointer-events:none}
-#card{position:fixed;right:14px;top:70px;width:min(320px,calc(100vw - 28px));background:rgba(14,15,19,.92);border:1px solid var(--line);border-radius:3px;padding:16px;transform:translateX(120%);transition:transform .35s}
+#card{position:fixed;right:14px;top:70px;width:min(340px,calc(100vw - 28px));max-height:calc(100vh - 140px);overflow-y:auto;background:rgba(14,15,19,.92);border:1px solid var(--line);border-radius:3px;padding:16px;transform:translateX(120%);transition:transform .35s}
 #card.on{transform:none}#card .x{position:absolute;right:8px;top:6px;border:0;background:none;color:var(--muted);font-size:20px;cursor:pointer}
 #card .hd{display:flex;gap:12px;align-items:center}#card img{width:68px;height:68px;border-radius:50%;border:2px solid var(--c);object-fit:cover}
 #card h3{margin:0;font-family:var(--serif);font-weight:500;font-size:20px;letter-spacing:.12em}#card .post{font-size:12px;color:var(--muted);margin-top:3px}
 #card .msg{margin:12px 0;padding:10px;border-left:2px solid var(--c);background:rgba(255,255,255,.04);font-size:13px;line-height:1.6}
 #card ul{margin:6px 0 0;padding-left:18px;font-size:12.5px;line-height:1.7}#card .lbl{font-size:11px;color:var(--gold);letter-spacing:.15em}#card .tip{margin-top:10px;font-size:11px;color:var(--muted)}
+#card .lbl{display:block;margin-top:12px}#card .chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}#card .chips span{font-size:11.5px;padding:2px 7px;border:1px solid var(--line);border-radius:2px;background:rgba(255,255,255,.04)}#card .chips span.t{color:var(--muted)}
+#card .where{font-size:12px;color:var(--muted);margin-top:8px}#card ol{list-style:none;margin:6px 0 0;padding:0;font-size:12px;line-height:1.6}#card ol time{color:var(--gold);margin-right:6px;font-variant-numeric:tabular-nums}#card ol li.day{color:var(--gold);margin-top:6px}#card ol small{display:block;color:var(--muted)}
 #load{position:fixed;inset:0;display:grid;place-items:center;background:#0b0d10;transition:opacity .8s;font-family:var(--serif);letter-spacing:.2em}
 #load.done{opacity:0;pointer-events:none}#load div{text-align:center}#load h1{font-weight:500;color:var(--gold2);margin:0 0 10px}#load b{font-weight:400;font-size:13px;color:var(--muted);letter-spacing:.1em}
 @media (max-width:640px){#help,#crumb,#title small{display:none}}
@@ -45,6 +47,7 @@
 <div id="load"><div><h1>萬錨莊園</h1><b>載入中</b></div></div>
 <script src="roster.js"></script>
 <script src="talk.js"></script>
+<script src="audio/playlist.js"></script>
 <script src="world/world.js"></script>
 </body>
 </html>

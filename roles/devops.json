@@ -33,6 +33,8 @@
     "deploy-checklist",
     "incident-response",
     "testing-strategy",
+    "code-review",
+    "verification-before-completion",
     "auto-skill-finder"
   ],
   "duties": [
@@ -71,7 +73,10 @@
       "CI／CD 流程（GitHub Actions）",
       "部署清單與回復步驟",
       "監控與告警",
-      "事故處理"
+      "事故處理",
+      "環境設定與安裝腳本（雲端環境 Setup script）",
+      "版本與發佈管理（分支、PR、回復）",
+      "部署後煙霧測試與效能檢查"
     ],
     "ready": [
       "deploy-checklist",
@@ -79,6 +84,14 @@
       "testing-strategy",
       "GitHub Actions",
       "verification-before-completion",
+      "tools/setup/install-free-tools.sh（一鍵裝齊免費工具）",
+      "GitHub（PR、Actions、檢查結果）",
+      "Playwright＋Chromium（部署後開頁面實測）",
+      "工具櫃 studio kit lighthouse <網址>（效能分數）",
+      "工具櫃 studio kit shot <網址>（截圖驗收）",
+      "工具櫃 studio kit secrets <資料夾>（上線前找外洩金鑰）",
+      "code-review",
+      "security-review",
       "auto-skill-finder（缺技能時先找現成的：已安裝→未啟用→skills.sh；安裝新技能要 Quan 同意）"
     ],
     "connectors": [

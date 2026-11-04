@@ -2,20 +2,21 @@
 用法：python3 tools/world/fetch-assets.py   已下載的檔案會略過。"""
 import json, os, sys, urllib.request
 
-ROOT = os.path.join(os.path.dirname(__file__), '..', '..', 'dashboard', 'world', 'assets')
+ROOT = os.environ.get('WORLD_RAW') or os.path.join(os.path.dirname(__file__), '..', '..', 'dashboard', 'world', 'assets')
 TEX = {  # 材質：漫射＋法線＋ARM（AO/粗糙/金屬）
-  'japanese_stone_wall': '2k', 'grey_roof_tiles': '1k', 'thatch_roof_angled': '1k', 'hinoki_planks': '1k',
-  'japanese_cedar_planks': '1k', 'dark_wooden_planks': '1k', 'tatami_mat': '1k', 'marble_01': '1k',
-  'granite_tile': '1k', 'leafy_grass': '1k', 'gravel_floor': '1k', 'rock_face': '1k', 'coast_sand_01': '1k',
-  'herringbone_pavement': '1k', 'plastered_wall': '1k', 'bamboo_wall': '1k',
+  'japanese_stone_wall': '2k', 'grey_roof_tiles': '2k', 'thatch_roof_angled': '1k', 'hinoki_planks': '2k',
+  'japanese_cedar_planks': '2k', 'dark_wooden_planks': '2k', 'tatami_mat': '2k', 'marble_01': '2k',
+  'granite_tile': '1k', 'leafy_grass': '2k', 'gravel_floor': '2k', 'rock_face': '1k', 'coast_sand_01': '1k',
+  'herringbone_pavement': '1k', 'plastered_wall': '2k', 'bamboo_wall': '1k',
 }
-MODELS = ['pine_tree_01', 'fir_tree_01', 'island_tree_01', 'island_tree_02', 'shrub_01', 'shrub_02', 'shrub_04',
+MODELS = ['island_tree_01', 'island_tree_02', 'shrub_01', 'shrub_02', 'shrub_04',
   'rock_moss_set_01', 'boulder_01', 'coastal_cliff_01', 'wooden_lantern_01', 'street_lamp_02', 'stone_fire_pit',
   'Sofa_01', 'sofa_03', 'ArmChair_01', 'modern_arm_chair_01', 'dining_table', 'dining_chair_02', 'Chandelier_02',
   'chinese_tea_table', 'chinese_armchair', 'chinese_screen_panels', 'chinese_cabinet', 'metal_office_desk',
   'desk_lamp_arm_01', 'potted_plant_02', 'potted_plant_04', 'modern_coffee_table_01', 'outdoor_table_chair_set_01',
   'tea_set_01', 'wooden_bookshelf_worn', 'vintage_grandfather_clock_01', 'brass_vase_01', 'classic_laptop',
-  'Television_01', 'modular_wooden_pier', 'ship_pinnace', 'seadogs_compass', 'book_encyclopedia_set_01']
+  'Television_01', 'modular_wooden_pier', 'seadogs_compass', 'book_encyclopedia_set_01',
+  'chess_set', 'decorative_book_set_01', 'marble_bust_01', 'chinese_chandelier', 'standing_picture_frame_01', 'katana_stand_01', 'bronze_whale_statue', 'antique_ceramic_vase_01', 'throw_pillows_01', 'mid_century_lounge_chair', 'ceramic_vase_02', 'hanging_picture_frame_01', 'side_table_01', 'potted_plant_01', 'lantern_chandelier_01', 'standing_chalkboard_01', 'drawer_cabinet', 'painted_wooden_shelves', 'planter_box_01', 'steel_frame_shelves_03', 'circuit_board', 'vintage_radio_transceiver', 'hanging_industrial_lamp', 'projector_screen', 'office_notepads', 'clipboard', 'vintage_cabinet_01', 'binder_notebook', 'stationery_supplies', 'magnifying_glass_01', 'vintage_microscope', 'chinese_sofa', 'ClassicNightstand_01', 'vintage_suitcase', 'vintage_oil_lamp', 'chinese_stool', 'ceramic_pot', 'painted_wooden_bench', 'bronze_shark_statue', 'vintage_binocular', 'modern_ceiling_lamp_01', 'chinese_console_table', 'Ottoman_01', 'tree_small_02', 'island_tree_03']
 HDRI = {'sky_day': ('kloofendal_48d_partly_cloudy_puresky', '2k'), 'sky_dusk': ('belfast_sunset_puresky', '2k'),
         'sky_night': ('kloppenheim_02_puresky', '2k')}
 
@@ -40,7 +41,9 @@ def main():
         print('材質', t)
     for m in MODELS:
         if only and m not in only: continue
-        g = files(m)['gltf']['1k']['gltf']
+        fm = files(m)
+        if 'gltf' not in fm: print('沒有 gltf，略過', m); continue
+        g = fm['gltf']['1k']['gltf']
         d = os.path.join(ROOT, 'models', m)
         get(g['url'], os.path.join(d, f'{m}.gltf'))
         for p, inc in g.get('include', {}).items(): get(inc['url'], os.path.join(d, p))

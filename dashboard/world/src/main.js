@@ -8,6 +8,7 @@ import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { SMAAPass } from 'three/examples/jsm/postprocessing/SMAAPass.js';
+import { Sound } from './audio.js';
 import { A, M, buildMaterials, setAniso, place, PACKED, loadBytes } from './kit.js';
 import { buildIsland, instanceModel, scatter, inPoly, groundY, LV, P1, P2, P3 } from './island.js';
 import { buildArchitecture, lanterns, NIGHT } from './architecture.js';
@@ -121,7 +122,6 @@ async function build() {
   const shrubs = scatter(420, [-190, -130, 185, 95], blocked, 23, 2.6);
   const rocks = []; P1.forEach(([x, z], i) => { const [x2, z2] = P1[(i + 1) % P1.length]; for (let t = 0; t < 1; t += 0.12) rocks.push([x + (x2 - x) * t, -1, z + (z2 - z) * t, 1 + Math.random(), Math.random() * 6]); });
   await Promise.all([
-    instanceModel(scene, 'pine_a', pines.filter((_, i) => i % 4 === 0), { height: 14 }),
     instanceModel(scene, 'island_tree_01', big.slice(0, 10), { height: 11 }),
     instanceModel(scene, 'island_tree_02', big.slice(10, QUALITY === 'high' ? 26 : 18), { height: 9 }),
     instanceModel(scene, 'shrub_02', shrubs.filter((_, i) => i % 3 === 0), { height: 1.4, shadow: false }),
@@ -130,7 +130,7 @@ async function build() {
     instanceModel(scene, 'boulder_01', rocks, { height: 9 }),
     instanceModel(scene, 'boulder_01', [[-100, LV.l2, 28, 0.25], [-90, LV.l2, 33, 0.18], [-104, LV.l2, -44, 0.22], [72, LV.l2, -38, 0.25], [80, LV.l2, -44, 0.16], [-122, LV.l2, 12, 0.2]], { height: 9 }),
   ]);
-  plantNiwaki(scene, pines.filter((_, i) => i % 4 !== 0), 8);
+  plantNiwaki(scene, pines, 8);   // 原本四分之一用 pine_a 模型，但那棵樹葉被抽稀後看起來像枯樹，全部改成造型松
   plantNiwaki(scene, scatter(60, [-150, -100, 150, 60], (x, z) => blocked(x, z) || !(inPoly(x, z, P2) && !inPoly(x, z, P3)), 41, 6), 5.5);
   plantNiwaki(scene, scatter(45, [-140, -102, 150, -14], (x, z) => blocked(x, z) || !inPoly(x, z, P3), 59, 5), 5);
   status('點燈籠');
@@ -164,7 +164,7 @@ function setRoofs(hideFor) {
     // 聚焦時把朝鏡頭那一面牆拿掉，像剖面模型
     if (h.p && h.p.sides) h.p.sides.forEach(s => {
       let v = true;
-      if (!show && h.view) { const dx = h.view[0] - h.p.x, dz = h.view[2] - h.p.z; v = !(s.ox * dx + s.oz * dz > 0); }
+      if (!show && s.slats) v = false; else if (!show && h.view) { const dx = h.view[0] - h.p.x, dz = h.view[2] - h.p.z; v = !(s.ox * dx + s.oz * dz > 0); }
       s.m.visible = v; if (s.trim) s.trim.visible = v;
     });
   });
@@ -205,10 +205,24 @@ const keys = {}; addEventListener('keydown', e => keys[e.key.toLowerCase()] = tr
 function openCard(p) {
   const r = p.r, d = p.d; const sup = ROSTER.find(x => x.id === r.sup);
   const lines = []; Object.values(TALK.meetings || {}).forEach(m => (m.items || []).forEach(([w, t]) => { if (w === r.id) lines.push(t); }));
+  const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const lv = people.live[r.id] || {};
+  const hall = halls.find(h => h.id === (p.where === 'work' ? p.home : p.where));
+  const where = p.away ? '已經下班回家' : `${hall ? hall.name : '島上'}${p.target ? '（走動中）' : p.talking ? '（聊天中）' : ''}`;
+  const log = p.log.slice(-12).reverse().map(e => `<li><time>${e.t}</time>${esc(e.text)}</li>`).join('');
+  const jr = []; (lv.journal || []).slice().reverse().forEach(l => { let m;
+    if ((m = l.match(/^## (\d{4}-\d{2}-\d{2})/))) jr.push(`<li class="day">${m[1]}</li>`);
+    else if ((m = l.match(/^- (\d{2}:\d{2})｜(.*)$/))) { const [what, mood, next] = m[2].split('｜'); jr.push(`<li><time>${m[1]}</time>${esc(what)}${mood ? `<small>心情：${esc(mood)}${next ? '　下一步：' + esc(next) : ''}</small>` : ''}</li>`); }
+    else if ((m = l.match(/^### (.*)$/))) jr.push(`<li>決策｜${esc(m[1])}</li>`); });
   $('#card').style.setProperty('--c', d.c);
-  $('#cardBody').innerHTML = `<div class="hd"><img src="estate/p/${r.id}.jpg" alt=""><div><h3>${r.name}</h3><div class="post">${d.n}・${r.post}${r.lead ? '・館主' : ''}</div><div class="post">${sup ? '向 ' + sup.name + ' 回報' : ''}</div></div></div>
-    <div class="msg">${(people.live[r.id] && people.live[r.id].message) || lines[0] || '在座位上忙。'}</div>
-    <div class="lbl">拿手</div><ul>${(r.skills || []).slice(0, 5).map(s => `<li>${s}</li>`).join('')}</ul><div class="tip">鏡頭會跟著他走；按 Esc 或「全島」離開。</div>`;
+  $('#cardBody').innerHTML = `<div class="hd"><img src="estate/p/${r.id}.jpg" alt=""><div><h3>${esc(r.name)}</h3><div class="post">${d.n}・${esc(r.post)}${r.lead ? '・館主' : ''}</div><div class="post">${sup ? '向 ' + esc(sup.name) + ' 回報' : ''}</div></div></div>
+    <div class="where">現在在：${where}</div>
+    <div class="msg">${esc(lv.message || lines[0] || '在座位上忙。')}</div>
+    ${(r.skills || []).length ? `<span class="lbl">專業</span><div class="chips">${r.skills.map(x => `<span>${esc(x)}</span>`).join('')}</div>` : ''}
+    ${(r.tools || []).length ? `<span class="lbl">技能與工具</span><div class="chips">${r.tools.map(x => `<span class="t">${esc(x)}</span>`).join('')}</div>` : ''}
+    <span class="lbl">今天在萬錨島上</span>${log ? `<ol>${log}</ol>` : '<div class="where">還沒有紀錄</div>'}
+    <span class="lbl">工作日記</span>${jr.length ? `<ol>${jr.slice(0, 30).join('')}</ol>` : `<div class="where">${location.protocol.startsWith('http') && !PACKED ? '這個月還沒有日記' : '用 npm run serve 開啟時，這裡會顯示 memory/journals 的工作日記與決策'}</div>`}
+    <div class="tip">鏡頭會跟著他走；按 Esc 或「全島」離開。</div>`;
   $('#card').classList.add('on');
 }
 function closeCard() { $('#card').classList.remove('on'); follow = null; }
@@ -219,9 +233,13 @@ async function loadLive() {
   if (!/^https?:/.test(location.protocol) || !people) return;
   try {
     const r = await fetch('/data.json', { cache: 'no-store' }); if (!r.ok) return; const data = await r.json();
-    (data.roles || []).forEach(x => { if (x && x.id) people.live[x.id] = { status: x.state && x.state.status, message: x.state && x.state.message }; });
+    (data.roles || []).forEach(x => { if (x && x.id) people.live[x.id] = { status: x.state && x.state.status, message: x.state && x.state.message, journal: Array.isArray(x.journal) ? x.journal : [] }; });
   } catch (e) { /* 沒有資料就照時間表 */ }
 }
+
+/* ---------- 聲音：第一次點擊或按鍵後開始 ---------- */
+const sound = new Sound();
+if (!SHOT) { const go1 = () => { sound.start(); removeEventListener('pointerdown', go1); removeEventListener('keydown', go1); }; addEventListener('pointerdown', go1); addEventListener('keydown', go1); }
 
 /* ---------- 主迴圈 ---------- */
 const clock = new THREE.Clock(); let errandT = 8, minuteT = 0, stepDt = 0;
@@ -245,6 +263,7 @@ function frame() {
     errandT -= dt; if (errandT <= 0) { people.errand(); errandT = 6 + Math.random() * 10; }
   }
   minuteT -= dt; if (minuteT <= 0) { minuteT = 60; const n = twNow(); const per = periodOf(n.h); const changed = per !== ENV.period || PHASE(n.h) !== PHASE(ENV.h); ENV = { ...n, period: per }; if (changed) { applyTime(); people && people.replan(ENV); } else $('#clock').innerHTML = `<b>${String(ENV.h).padStart(2, '0')}:${String(ENV.m).padStart(2, '0')}</b>台灣時間・${ENV.period}`; }
+  sound.update(dt, camera.position, ENV, PHASE(ENV.h), focus);
   composer.render();
   if (!SHOT) requestAnimationFrame(frame);
 }

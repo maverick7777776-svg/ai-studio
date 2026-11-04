@@ -100,7 +100,7 @@ export class People {
       const label = document.createElement('div'); label.className = 'pl'; label.style.setProperty('--c', d.c);
       label.innerHTML = `<b>${r.name}</b><i></i>`; this.layer.appendChild(label);
       const bub = document.createElement('div'); bub.className = 'pb'; this.layer.appendChild(bub);
-      const p = { r, d, o, mixer, act, cur: null, seat, home: d.hall, path: [], target: null, wait: 0, label, bub, bubT: 0, at: null, speed: 1.35 };
+      const p = { r, d, o, mixer, act, cur: null, seat, home: d.hall, path: [], target: null, wait: 0, label, bub, bubT: 0, at: null, speed: 1.35, log: [] };
       this.play(p, 'idle', 0);
       mixer.setTime(Math.random() * 3);
       this.list.push(p);
@@ -121,6 +121,8 @@ export class People {
     used.add(i); p.restKey = [where, i];
     const s = h.rest[i]; return { node: 'in:' + where, pos: new THREE.Vector3(s.x, s.y, s.z), r: s.r };
   }
+  note(p, text) { const d = new Date(Date.now() + 8 * 3600e3); p.log.push({ t: `${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}`, text }); if (p.log.length > 30) p.log.shift(); }
+  placeName(where) { if (where === 'work') return null; const h = this.halls[where]; return h ? h.name : null; }
   replan(env, instant = false) {
     this.usedRest = {};
     for (const p of this.list) {
@@ -129,8 +131,9 @@ export class People {
       let spot = this.spotFor(p, where);
       if (!spot && where !== 'home') spot = this.spotFor(p, 'work');
       p.away = !spot; p.o.visible = !!spot; p.label.style.display = spot ? '' : 'none';
-      if (!spot) continue;
-      p.goal = spot;
+      if (!spot) { if (p.where !== 'home') this.note(p, `${env.period}：下班回家`); p.where = 'home'; continue; }
+      p.goal = spot; p.where = where;
+      { const nm = where === 'work' ? (this.halls[p.home] ? this.halls[p.home].name : '自己的館') : this.placeName(where); if (nm) this.note(p, `${env.period}：${where === 'work' ? '回到' + nm + '的座位做事' : '到' + nm}`); }
       if (instant || !p.at) { p.o.position.copy(spot.pos); p.o.rotation.y = spot.r; p.at = spot.node; p.path = []; p.target = null; this.play(p, 'idle', 0); }
       else this.walkTo(p, spot);
     }
@@ -156,6 +159,7 @@ export class People {
   converse(a, b, t) {
     const lines = t ? t.lines.map(l => ({ who: l[0] ? (t.a === a.r.id ? b : a) : (t.a === a.r.id ? a : b), text: l[1] })) : [{ who: a, text: '這份我看一下，等等回你。' }, { who: b, text: '好，我先處理手上這件。' }];
     a.talking = b.talking = true;
+    this.note(a, `找 ${b.r.name} 聊${t && t.topic ? '「' + t.topic + '」' : '工作'}`); this.note(b, `${a.r.name} 來找我聊${t && t.topic ? '「' + t.topic + '」' : '工作'}`);
     const face = (x, y) => { x.o.rotation.y = Math.atan2(y.o.position.x - x.o.position.x, y.o.position.z - x.o.position.z); };
     face(a, b); face(b, a);
     let k = 0;

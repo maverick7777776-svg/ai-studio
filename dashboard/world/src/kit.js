@@ -40,7 +40,7 @@ export function pbr(name, { size = 4, repeat = null, color = 0xffffff, rough = 1
 export const M = {};   // 共用材質（main 建好環境後呼叫 buildMaterials）
 export function buildMaterials() {
   Object.assign(M, {
-    stone: pbr('japanese_stone_wall', { size: 3.2, normalScale: 1.4 }),
+    stone: pbr('japanese_stone_wall', { size: 4.6, normalScale: 1.5 }),
     roof: pbr('grey_roof_tiles', { size: 2.4, color: 0x6d7076, normalScale: 1.3 }),
     thatch: pbr('thatch_roof_angled', { size: 2.5, color: 0xb59a70 }),
     hinoki: pbr('hinoki_planks', { size: 2.2 }),
@@ -52,7 +52,7 @@ export function buildMaterials() {
     whiteMarble: pbr('marble_01', { size: 3, color: 0xe9e4da, rough: 0.3, env: 1.2 }),
     granite: pbr('granite_tile', { size: 2.5, color: 0xb9b4ab }),
     grass: pbr('leafy_grass', { size: 4.5, color: 0x8f9c74 }),
-    gravel: pbr('gravel_floor', { size: 2.5, color: 0xc4c2bd }),
+    gravel: pbr('gravel_floor', { size: 2.5, color: 0xa8aaa7 }),
     rock: pbr('rock_face', { size: 9, color: 0x9a948c, normalScale: 1.6 }),
     sand: pbr('coast_sand_01', { size: 5 }),
     paving: pbr('herringbone_pavement', { size: 3, color: 0xbdb5a8 }),
@@ -68,6 +68,7 @@ export function buildMaterials() {
     pool: new THREE.MeshPhysicalMaterial({ color: 0x1f6f7a, roughness: 0.05, metalness: 0, transparent: true, opacity: 0.88, envMapIntensity: 1.8, clearcoat: 1 }),
     poolTile: new THREE.MeshStandardMaterial({ color: 0x0f3b44, roughness: 0.6 }),
     koi: new THREE.MeshPhysicalMaterial({ color: 0x1d2f2a, roughness: 0.05, transparent: true, opacity: 0.92, envMapIntensity: 1.5, clearcoat: 1 }),
+    paper: new THREE.MeshStandardMaterial({ color: 0xf2dcb0, roughness: 0.9, emissive: 0xff9a48, emissiveIntensity: 0, side: THREE.DoubleSide }),
     screenGlow: new THREE.MeshStandardMaterial({ color: 0x0b1820, emissive: 0x3aa6c8, emissiveIntensity: 0.9, roughness: 0.3 }),
   });
   // 草地：用世界座標做大範圍的深淺斑塊，避免一整片同色

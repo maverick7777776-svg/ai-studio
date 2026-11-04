@@ -10,14 +10,14 @@ let html = fs.readFileSync(path.join(D, 'world.html'), 'utf8');
 html = html.replace('<script src="world/world.js">', '<script>window.__PACKED=1</script>\n<script src="world/world.js">')
   .replace(/<a class="btn" href="estate.html">畫冊版<\/a><a class="btn" href="index.html">看板<\/a>/, '');
 cp('world.html', html);
-['world/world.js', 'roster.js', 'talk.js'].forEach(f => cp(f));
+['world/world.js', 'roster.js', 'talk.js', 'audio/playlist.js'].forEach(f => cp(f));
 const files = [];
-for (const f of [...walk('world/assets'), ...walk('estate/p')]) {
+for (const f of [...walk('world/assets'), ...walk('estate/p'), ...walk('audio/source').filter(f => f.endsWith('.mp3'))]) {
   if (/\.(glb|hdr)$/.test(f)) {
     const b64 = fs.readFileSync(path.join(D, f)).toString('base64');
     cp(f + '.js', `__pk(${JSON.stringify(f.split(path.sep).join('/'))},"${b64}")`); files.push(f + '.js');
   } else { cp(f); files.push(f); }
 }
-files.push('world/world.js', 'roster.js', 'talk.js');
+files.push('world/world.js', 'roster.js', 'talk.js', 'audio/playlist.js');
 fs.writeFileSync(path.join(out, 'files.json'), JSON.stringify(files));
 console.log(files.length, 'files →', out);
