@@ -8,13 +8,14 @@ const T = THREE;
 
 /* ===================== 角色名冊：人數與部門讀 roster.js（由 roles/*.json 產生），這裡只放外觀 ===================== */
 const DEPTS = [
+  // 顏色＝角色設定圖的部門腰帶色（memory/works/artist/2026-11-04-萬錨行外觀設定.md）
   { id: 'project', name: '引航室', color: 0x8cc3ee, css: '#8cc3ee', col: 0, row: 0 },
-  { id: 'direct', name: '行主陽台', color: 0xe8c36a, css: '#e8c36a', col: 1, row: 0 },
-  { id: 'rnd', name: '墨工房', color: 0x6fd3b8, css: '#6fd3b8', col: 2, row: 0 },
-  { id: 'quality', name: '驗圖檯', color: 0x9a7bd6, css: '#9a7bd6', col: 0, row: 1 },
-  { id: 'design', name: '繪籤房', color: 0xf0a3c0, css: '#f0a3c0', col: 1, row: 1 },
-  { id: 'intel', name: '契檯', color: 0xe6b56b, css: '#e6b56b', col: 2, row: 1 },
-  { id: 'fin', name: '金融辦公室', color: 0x5fc39a, css: '#5fc39a', col: 1, row: 2 },
+  { id: 'direct', name: '行主陽台', color: 0xb99ae6, css: '#b99ae6', col: 1, row: 0 },
+  { id: 'rnd', name: '墨工房', color: 0xe8925a, css: '#e8925a', col: 2, row: 0 },
+  { id: 'quality', name: '驗圖檯', color: 0xd2606e, css: '#d2606e', col: 0, row: 1 },
+  { id: 'design', name: '繪籤房', color: 0x5fbf8a, css: '#5fbf8a', col: 1, row: 1 },
+  { id: 'intel', name: '契檯', color: 0xb7b9c6, css: '#b7b9c6', col: 2, row: 1 },
+  { id: 'fin', name: '漂價廳', color: 0x3fa5a8, css: '#3fa5a8', col: 1, row: 2 },
 ];
 const C = {
   cream: 0xf4ecdc, cream2: 0xe8dbc2, wall: 0xf7f0e3, black: 0x2a2731, ink: 0x1d1b22, purple: 0x9a7bd6, lav: 0xc9b5f3,
@@ -47,9 +48,15 @@ const LOOKS = [
   { id: 'researcher', name: '遠鏡客', post: '研究員', dept: 'intel', hair: 'spiky', hc: C.ink, outfit: 'hoodie', top: C.purple, hat: 'cap', prop: 'telescope' },
   { id: 'finance', name: '秤契師', post: '財務分析師', dept: 'intel', hair: 'bob', hc: C.ink, outfit: 'jacket', top: C.cream, glasses: 1, prop: 'scale' },
   { id: 'composer', name: '聽霧師', post: '音樂創作師', dept: 'design', hair: 'long', hc: C.purple, outfit: 'hoodie', top: C.black, hat: 'headphones', prop: 'note' },
-  { id: 'fin-chief', name: '觀漂令', post: '金融辦公室主任', dept: 'fin', lead: 1, hair: 'short', hc: C.grey, outfit: 'jacket', top: C.black, glasses: 1, prop: 'chart' },
+  { id: 'fin-chief', name: '觀漂令', post: '漂價廳主任', dept: 'fin', lead: 1, hair: 'short', hc: C.grey, outfit: 'jacket', top: C.black, glasses: 1, prop: 'chart' },
   { id: 'fin-model', name: '秤島匠', post: '估值建模師', dept: 'fin', hair: 'bob', hc: C.ink, outfit: 'jacket', top: C.cream, glasses: 1, prop: 'scale' },
   { id: 'fin-research', name: '點島客', post: '股票研究員', dept: 'fin', hair: 'spiky', hc: C.lav, outfit: 'hoodie', top: C.purple, prop: 'telescope' },
+  { id: 'fin-watch', name: '守漂哨', post: '盤中異動監看', dept: 'fin', hair: 'short', hc: C.ink, outfit: 'jacket', top: C.black, prop: 'mirror' },
+  { id: 'fin-chart', name: '刻線師', post: '圖表與關鍵價', dept: 'fin', hair: 'bun', hc: C.ink, outfit: 'robe', top: C.cream, prop: 'chart' },
+  { id: 'fin-news', name: '聽風使', post: '重大訊息', dept: 'fin', hair: 'long', hc: C.silver, outfit: 'robe', top: C.black, hat: 'headphones', prop: 'note' },
+  { id: 'security', name: '守錨衛', post: '資安工程師', dept: 'quality', hair: 'long', hc: C.ink, outfit: 'robe', top: C.black, hat: 'tall', prop: 'seal' },
+  { id: 'devops', name: '錨鏈工', post: '維運與部署工程師', dept: 'rnd', hair: 'bun', hc: C.ink, outfit: 'jacket', top: C.black, hat: 'goggles', prop: 'wrench' },
+  { id: 'video', name: '映霧師', post: '影片創作師', dept: 'design', hair: 'short', hc: C.ink, outfit: 'jacket', top: C.black, prop: 'lantern' },
 ];
 // 名冊有、外觀表沒有的新角色：依 id 穩定地挑一套外觀，不會因為新增職位就少一個小人
 function autoLook(id) {
@@ -94,33 +101,39 @@ const QUIRKS = {
 
 /* 各職業招牌動作 */
 const SIG = {
-  boss: { n: '一舵定航', say: '全員，轉舵！', m: 'turn', fx: ['focus', 'sparkle'], bubble: 'shout' },
-  secretary: { n: '掌燈照案', say: '這份我替您標好重點了。', m: 'raise', fx: ['sparkle'] },
-  awakener: { n: '點靈', say: '醒來吧，新同事。', m: 'raise', fx: ['focus', 'sparkle', 'sparkle2'] },
-  manager: { n: '揮旗排舟', say: '第三艘，出發！', m: 'wave', fx: ['speed'], bubble: 'shout' },
-  product: { n: '問到底', say: '所以使用者真正要的是？', m: 'point', fx: ['q', 'q2'] },
-  proposal: { n: '迎港一揖', say: '這是為您量身打造的方案。', m: 'bow', fx: ['sparkle'] },
-  support: { n: '熱線不打烊', say: '您好～關口守為您服務♪', m: 'headset', fx: ['note', 'heart'] },
-  architect: { n: '推眼鏡', say: '這個架構……有破綻。', m: 'glasses', fx: ['glint', 'focus'] },
-  frontend: { n: '揚帆一刷', say: '畫面，換新帆！', m: 'sweep', fx: ['speed', 'sparkle'] },
-  builder: { n: '龍骨敲打', say: '鏘！鏘！再加固一層。', m: 'hammer', fx: ['impact', 'star'] },
-  gatekeeper: { n: '一印千帆', say: '此舟，可入霧關外。', m: 'slam', fx: ['focus', 'impact'], bubble: 'shout' },
-  inventory: { n: '點艙', say: '一、二、三……少一箱！', m: 'point', fx: ['num'] },
-  verifier: { n: '照艙鏡', say: '鏡子不會說謊。', m: 'eye', fx: ['glint', 'sparkle'] },
-  tester: { n: '試水', say: '下水看看會不會漏！', m: 'pour', fx: ['splash'] },
-  reviewer: { n: '驗木凝視', say: '這一行，有蛀蟲。', m: 'eye', fx: ['focus', 'ex'] },
-  legal: { n: '契紋封印', say: '第七條，請再看一次。', m: 'bow', fx: ['glint'] },
-  ux: { n: '比框構圖', say: '這個角度，剛剛好。', m: 'frame', fx: ['sparkle'] },
-  artist: { n: '紙紋揮毫', say: '紫色，再多一點！', m: 'sweep', fx: ['splash', 'sparkle'] },
-  copywriter: { n: '吟籤', say: '一句話，要讓人記一輩子。', m: 'chest', fx: ['note', 'flower'] },
-  growth: { n: '放燈', say: '飛高一點，讓更多人看到！', m: 'raise', fx: ['sparkle', 'heart'] },
-  analyst: { n: '數浪推演', say: '浪，下週會轉向。', m: 'frame', fx: ['speed'] },
-  researcher: { n: '遠望', say: '東南方，有新船。', m: 'eye', fx: ['ex'] },
-  finance: { n: '秤銀', say: '這筆，不划算。', m: 'raise', fx: ['coin'] },
-  composer: { n: '潮音指揮', say: '這一段，要像浪一樣慢慢湧上來。', m: 'raise', fx: ['note', 'sparkle'] },
-  'fin-chief': { n: '觀潮定盤', say: '先看大局，再看細節。', m: 'raise', fx: ['sparkle'] },
-  'fin-model': { n: '模型對帳', say: '假設改一格，估值差多少？', m: 'raise', fx: ['sweat', 'sparkle'] },
-  'fin-research': { n: '摘星選股', say: '這家的法說會有重點。', m: 'raise', fx: ['star'] },
+  boss: { n: '一錨定局', say: '這一島，定了。', m: 'slam', fx: ['focus', 'impact'], bubble: 'shout' },
+  secretary: { n: '屜中有據', say: '第三排第七屜，證據在這。', m: 'raise', fx: ['sparkle'] },
+  awakener: { n: '覺墨', say: '醒來吧，新行員。', m: 'raise', fx: ['focus', 'sparkle', 'sparkle2'] },
+  manager: { n: '航程圖', say: '這張錨契，週五出霧關！', m: 'wave', fx: ['speed'], bubble: 'shout' },
+  product: { n: '三問破霧', say: '所以使用者真正要的是？', m: 'point', fx: ['q', 'q2'] },
+  proposal: { n: '看圖開價', say: '這張圖，值這個價。', m: 'bow', fx: ['sparkle'] },
+  support: { n: '回聲簿', say: '您好～關口守為您服務♪', m: 'headset', fx: ['note', 'heart'] },
+  architect: { n: '預見斷橋', say: '這座橋……三個月後會斷。', m: 'glasses', fx: ['glint', 'focus'] },
+  frontend: { n: '隨霧換圖', say: '畫面，換一張新圖！', m: 'sweep', fx: ['speed', 'sparkle'] },
+  builder: { n: '承重樁', say: '鏘！鏘！樁再打深一點。', m: 'hammer', fx: ['impact', 'star'] },
+  gatekeeper: { n: '一印千契', say: '此契，可出霧關。', m: 'slam', fx: ['focus', 'impact'], bubble: 'shout' },
+  inventory: { n: '全屜清單', say: '一、二、三……少一屜！', m: 'point', fx: ['num'] },
+  verifier: { n: '錨有跡', say: '腳印不會說謊。', m: 'eye', fx: ['glint', 'sparkle'] },
+  tester: { n: '千步試', say: '踩踩看這裡會不會塌！', m: 'pour', fx: ['splash'] },
+  reviewer: { n: '一眼斷墨', say: '這一行，墨暈了。', m: 'eye', fx: ['focus', 'ex'] },
+  legal: { n: '暗條', say: '第七條，請再看一次。', m: 'bow', fx: ['glint'] },
+  ux: { n: '足跡圖', say: '使用者會從這裡走過來。', m: 'frame', fx: ['sparkle'] },
+  artist: { n: '一色識島', say: '這座島，要再紫一點！', m: 'sweep', fx: ['splash', 'sparkle'] },
+  copywriter: { n: '三語籤', say: '一句話，要讓人記一輩子。', m: 'chest', fx: ['note', 'flower'] },
+  growth: { n: '旗路', say: '旗插到那裡，人就會來！', m: 'raise', fx: ['sparkle', 'heart'] },
+  analyst: { n: '漂後之因', say: '島漂走，是因為這個數字。', m: 'frame', fx: ['speed'] },
+  researcher: { n: '霧前三日', say: '東南方，三天後起霧。', m: 'eye', fx: ['ex'] },
+  finance: { n: '盈虧刻度', say: '這筆，不划算。', m: 'raise', fx: ['coin'] },
+  composer: { n: '譜霧', say: '這一段，要像霧一樣慢慢湧上來。', m: 'raise', fx: ['note', 'sparkle'] },
+  'fin-chief': { n: '漂信三核', say: '沒有出處的數字，不算數。', m: 'raise', fx: ['sparkle'] },
+  'fin-model': { n: '三情境量尺', say: '假設改一格，估值差多少？', m: 'raise', fx: ['sweat', 'sparkle'] },
+  'fin-research': { n: '一島成卷', say: '這家公司，一句話講完。', m: 'raise', fx: ['star'] },
+  'fin-watch': { n: '一晃即報', say: '霧圖動了！', m: 'eye', fx: ['ex', 'speed'], bubble: 'shout' },
+  'fin-chart': { n: '漂痕', say: '這條線，畫在這裡有理由。', m: 'frame', fx: ['glint'] },
+  'fin-news': { n: '風先至', say: '風來了，先查出處。', m: 'headset', fx: ['note', 'q'] },
+  security: { n: '驅獸', say: '陌生的連線，先擋下來。', m: 'slam', fx: ['focus', 'glint'] },
+  devops: { n: '連鏈', say: '同一件事做兩次，就寫成腳本。', m: 'hammer', fx: ['impact', 'sparkle'] },
+  video: { n: '映霧', say: '轉場要有理由。開機！', m: 'frame', fx: ['sparkle', 'speed'] },
 };
 
 /* ===================== 子狀態庫 =====================
@@ -155,7 +168,7 @@ const STATES = [
   { k: 'pineapple-cake', b: 'waiting', kind: '日常', pose: 'snack', n: '鳳梨酥配烏龍', d: '吃鳳梨酥配烏龍茶', say: '鳳梨酥配烏龍，讚。', seat: 'chair', face: 'yum', fx: ['sparkle', 'steam'], hold: 'cake' },
   { k: 'boba', b: 'waiting', kind: '日常', pose: 'drink', n: '珍奶半糖少冰', d: '喝珍珠奶茶半糖少冰，等名額', say: '半糖少冰，珍珠加倍。', seat: 'chair', face: 'yum', fx: ['heart'], hold: 'boba' },
   { k: 'onigiri', b: 'waiting', kind: '日常', pose: 'snack', n: '啃飯糰', d: '啃飯糰盯著進度條', say: '（嚼嚼……盯）', seat: 'chair', face: 'dot', fx: ['loading'], hold: 'onigiri' },
-  { k: 'rooftop-cat', b: 'waiting', kind: '日常', pose: 'feed-cat', n: '頂樓餵貓', d: '在頂樓餵貓', say: '來，吃飯飯～', seat: 'stand', face: 'shy', fx: ['heart', 'heart2'], prop2: 'cat' },
+  { k: 'rooftop-cat', b: 'waiting', kind: '日常', pose: 'feed-cat', n: '花園餵貓', d: '在觀霧花園餵貓', say: '來，吃飯飯～', seat: 'stand', face: 'shy', fx: ['heart', 'heart2'], prop2: 'cat' },
   { k: 'anime-chat', b: 'waiting', kind: '日常', pose: 'chat', n: '聊動畫結局', d: '跟隔壁同事聊昨晚的動畫結局', say: '那個結局你看了沒！？', seat: 'stand', face: 'joy', fx: ['ex', 'sparkle'] },
   { k: 'instant-noodles', b: 'waiting', kind: '日常', pose: 'noodle', n: '等泡麵三分鐘', d: '泡了一碗泡麵，等三分鐘的人生', say: '三分鐘……等不及了！', seat: 'chair', face: 'yum', fx: ['steam', 'steam2'], hold: 'bowl' },
   { k: 'oden', b: 'waiting', kind: '日常', pose: 'snack', n: '關東煮集點', d: '去便利商店買關東煮，順便集點', say: '再一點就可以換了！', seat: 'chair', face: 'yum', fx: ['steam', 'star'], hold: 'oden' },
@@ -560,36 +573,57 @@ key.shadow.bias = -0.0004; key.shadow.normalBias = 0.02; key.shadow.radius = 4; 
 const fill = new T.DirectionalLight(0x9ec5ff, 0.7); fill.position.set(40, 20, 15); scene.add(fill);
 const rim = new T.DirectionalLight(0xd9c8ff, 0.9); rim.position.set(15, 30, -45); scene.add(rim);
 
-/* ===================== 大樓：4 層、每層分房間 ===================== */
+/* ===================== 萬錨島：七館一島（加外掛的心象館共八館），每館一層、分前後兩間 =====================
+ * 每館是一個 floor（沿用原本的樓層資料結構），只是不再往上疊，而是排在島上的格子位置（pos）。
+ * 館與館之間用石橋連；行員走進「錨門」（原本的電梯）就會從另一館的錨門出來。
+ */
 const BW = 34, BD = 22, FLH = 11, CORR = 1.8, ROWZ = 10.4, EXL = 13.5;
+const FULL = [-16.5, EXL];
 const FLOORS = [
-  { n: 1, name: '港口層', note: '引航室・接待・茶水間', rooms: [
-    { id: 'project', name: '引航室', dept: 'project', row: 'back', x: [-16.5, -1], roles: [], deco: 'kanban' },
-    { id: 'client', name: '客戶洽談室', row: 'back', x: [-1, EXL], deco: 'meeting', col: 0xbfd9f2 },
+  { n: 1, s: '主', name: '主館', note: '行主陽台・點墨室・接待大廳・茶水間', mark: 'dome', rooms: [
+    { id: 'boss', name: '行主陽台', dept: 'direct', row: 'back', x: [-16.5, -1], roles: [], deco: 'bossroom' },
+    { id: 'spirit', name: '點墨室', dept: 'direct', row: 'back', x: [-1, EXL], roles: [], pin: ['awakener'], deco: 'spirit' },
     { id: 'pantry', name: '茶水間', row: 'front', x: [-16.5, -3], deco: 'pantry', col: 0xf7d9a8 },
     { id: 'lobby', name: '接待大廳', row: 'front', x: [-3, EXL], deco: 'lobby', col: 0xd9c6e8 },
   ] },
-  { n: 2, name: '研發層', note: '墨工房・驗圖檯・會議室', rooms: [
-    { id: 'rnd', name: '墨工房', dept: 'rnd', row: 'back', x: [-16.5, -3], roles: [], deco: 'servers' },
-    { id: 'meet', name: '會議室', row: 'back', x: [-3, EXL], deco: 'meeting', col: 0xbfd9f2 },
-    { id: 'quality', name: '驗圖檯', dept: 'quality', row: 'front', x: [-16.5, 8], roles: [], deco: 'seal' },
-    { id: 'lab', name: '測試實驗室', row: 'front', x: [8, EXL], deco: 'lab', col: 0xc9e8ee },
+  { n: 2, s: '引', name: '引航館', note: '引航室・客戶洽談室', mark: 'clock', rooms: [
+    { id: 'project', name: '引航室', dept: 'project', row: 'back', x: FULL, roles: [], deco: 'kanban' },
+    { id: 'client', name: '客戶洽談室', row: 'front', x: [-16.5, -1], deco: 'meeting', col: 0xbfd9f2 },
+    { id: 'waiting', name: '候客區', row: 'front', x: [-1, EXL], deco: 'lobby', col: 0xd6e4f2 },
   ] },
-  { n: 3, name: '創作與情報層', note: '繪籤房・契檯・資料室', rooms: [
-    { id: 'design', name: '繪籤房', dept: 'design', row: 'back', x: [-16.5, -1], roles: [], deco: 'easel' },
-    { id: 'archive', name: '資料室', row: 'back', x: [-1, EXL], deco: 'archive', col: 0xe8d8c0 },
-    { id: 'intel', name: '契檯', dept: 'intel', row: 'front', x: [-16.5, -1], roles: [], deco: 'datawall' },
-    { id: 'contest', name: '創意大賽舞台', row: 'front', x: [-1, EXL], deco: 'stage', col: 0xf1c9d8 },
+  { n: 3, s: '墨', name: '墨工館', note: '墨工房・會議室', mark: 'forge', rooms: [
+    { id: 'rnd', name: '墨工房', dept: 'rnd', row: 'back', x: FULL, roles: [], deco: 'servers' },
+    { id: 'meet', name: '會議室', row: 'front', x: [-16.5, -1], deco: 'meeting', col: 0xf2d2b8 },
+    { id: 'chainroom', name: '錨鏈機房', row: 'front', x: [-1, EXL], deco: 'servers', col: 0xe6d2c4 },
   ] },
-  { n: 4, name: '花園層', note: '老闆辦公室・點靈室・空中花園・金融辦公室', rooms: [
-    { id: 'boss', name: '老闆辦公室', dept: 'direct', row: 'back', x: [-16.5, -1], roles: [], deco: 'bossroom' },
-    { id: 'spirit', name: '點靈室', dept: 'direct', row: 'back', x: [-1, EXL], roles: [], pin: ['awakener'], deco: 'spirit' },
-    { id: 'garden', name: '空中花園', row: 'front', x: [-16.5, 1], deco: 'garden', col: 0xa9cf9f },
-    { id: 'fin', name: '金融辦公室', dept: 'fin', row: 'front', x: [1, EXL], roles: [], deco: 'datawall' },
+  { n: 4, s: '驗', name: '驗圖館', note: '驗圖檯・測試實驗室', mark: 'fort', rooms: [
+    { id: 'quality', name: '驗圖檯', dept: 'quality', row: 'back', x: FULL, roles: [], deco: 'seal' },
+    { id: 'lab', name: '測試實驗室', row: 'front', x: [-16.5, -1], deco: 'lab', col: 0xc9e8ee },
+    { id: 'sealvault', name: '印檔庫', row: 'front', x: [-1, EXL], deco: 'archive', col: 0xecd6d6 },
+  ] },
+  { n: 5, s: '繪', name: '繪籤館', note: '繪籤房・創意大賽舞台', mark: 'glasshouse', rooms: [
+    { id: 'design', name: '繪籤房', dept: 'design', row: 'back', x: FULL, roles: [], deco: 'easel' },
+    { id: 'contest', name: '創意大賽舞台', row: 'front', x: [-16.5, -1], deco: 'stage', col: 0xf1c9d8 },
+    { id: 'atelier', name: '畫材間', row: 'front', x: [-1, EXL], deco: 'easel', col: 0xd5ecd9 },
+  ] },
+  { n: 6, s: '漂', name: '漂價廳', note: '漂價廳・觀霧花園', mark: 'glassdome', rooms: [
+    { id: 'fin', name: '漂價廳', dept: 'fin', row: 'back', x: FULL, roles: [], deco: 'datawall' },
+    { id: 'garden', name: '觀霧花園', row: 'front', x: [-16.5, -1], deco: 'garden', col: 0xa9cf9f },
+    { id: 'pantry2', name: '茶水角', row: 'front', x: [-1, EXL], deco: 'pantry', col: 0xf7e2bf },
+  ] },
+  { n: 7, s: '契', name: '契檯館', note: '契檯・資料室', mark: 'portico', rooms: [
+    { id: 'intel', name: '契檯', dept: 'intel', row: 'back', x: FULL, roles: [], deco: 'datawall' },
+    { id: 'archive', name: '資料室', row: 'front', x: [-16.5, -1], deco: 'archive', col: 0xe8d8c0 },
+    { id: 'meet2', name: '密談室', row: 'front', x: [-1, EXL], deco: 'meeting', col: 0xdcdde6 },
   ] },
 ];
-if (window.OFFICE_EXT && OFFICE_EXT.floors) FLOORS.push(...OFFICE_EXT.floors.filter(f => !FLOORS.some(x => x.n === f.n)));   // 外掛樓層（office3d-concept.js）
-const MIDY = FLH * (FLOORS.length - 1) / 2;   // 整棟看時的鏡頭高度：跟著樓層數走
+if (window.OFFICE_EXT && OFFICE_EXT.floors) FLOORS.push(...OFFICE_EXT.floors.filter(f => !FLOORS.some(x => x.name === f.name)).map(f => ({ ...f, s: f.s || '心', name: f.name.replace('層', '館'), mark: f.mark || 'orb' })));   // 外掛館（office3d-concept.js）
+// 館在島上的位置：3×3 格子，正中央是主館，右下角留給出霧關與錨契碼頭
+const HX = 58, HZ = 48;
+const HALL_POS = [[0, 0], [-HX, -HZ], [0, -HZ], [HX, -HZ], [-HX, 0], [HX, 0], [-HX, HZ], [0, HZ]];
+FLOORS.forEach((f, i) => { const p = HALL_POS[i] || [-HX * 2, (i - 8) * HZ]; f.ox = p[0]; f.oz = p[1]; });
+const HALL_AMB = FLOORS.map(f => ({ 主: 0, 引: 0, 墨: 1, 驗: 1, 繪: 2, 契: 2, 漂: 3 })[f.s] ?? 2);   // 各館用哪一組環境音
+const MIDY = 0;
 // 依名冊把人分進部門房間：pin 指定的人坐專屬房間，其餘依部門坐部門房間（同部門多間時坐第一間）
 {
   const all = FLOORS.flatMap(f => f.rooms), pinned = new Set(all.flatMap(r => r.pin || []));
@@ -635,11 +669,11 @@ function partitions(g, r, col) {
 function buildBuilding() {
   const mkRoomLabel = (txt, css, pos, cls = 'dept') => { const el = document.createElement('div'); el.className = cls; el.textContent = txt; el.style.setProperty('--c', css); labelsEl.appendChild(el); return { el, pos }; };
   FLOORS.forEach((fl, fi) => {
-    const g = new T.Group(); g.position.y = fi * FLH; office.add(g); floorGroups.push(g); fl.g = g;
+    const g = new T.Group(); g.position.set(fl.ox, 0, fl.oz); office.add(g); floorGroups.push(g); fl.g = g;
     mesh(rbox(BW + 0.6, 0.9, BD + 0.6, 0.3), clay(C.cream2), 0, -0.52, 0, g).castShadow = false;
     mesh(rbox(BW, 0.22, BD, 0.1), clay(C.cream, { r: 0.9 }), 0, -0.05, 0, g).castShadow = false;
     floorPatch(g, BW - 0.6, CORR * 2, 0, 0.07, 0, TEX.tile, 0xffffff, 1.6);   // 走廊磁磚
-    buildShell(fl, fi, g); if (fi === 0) buildGround(g);
+    buildShell(fl, fi, g); buildMark(fl, g);
     fl.rooms.forEach(r => {
       const dep = DEPTS.find(x => x.id === r.dept); const col = dep ? dep.color : (r.col || 0xe6d9bf);
       const tint = new T.Color(col).lerp(new T.Color(C.cream), dep ? 0.62 : 0.4);
@@ -647,13 +681,13 @@ function buildBuilding() {
       else floorPatch(g, r.w - 0.3, r.d - 0.3, r.cx, 0.09, r.cz, TEX.wood, new T.Color(col).lerp(new T.Color(0xffffff), 0.72), 4);
       mesh(rbox(r.w - 0.14, 0.03, r.d - 0.14, 0.34), new T.MeshStandardMaterial({ color: col, roughness: 0.9 }), r.cx, 0.075, r.cz, g).castShadow = false;
       partitions(g, r, col); decorate(r, g);
-      const lb = mkRoomLabel(r.name, '#' + new T.Color(col).getHexString(), new T.Vector3(r.cx, fi * FLH + 0.15, r.row === 'back' ? r.z0 + 0.35 : r.z1 - 0.35)); lb.floor = fi; lb.room = r; roomLabels.push(lb);
+      const lb = mkRoomLabel(r.name, '#' + new T.Color(col).getHexString(), new T.Vector3(fl.ox + r.cx, 0.15, fl.oz + (r.row === 'back' ? r.z0 + 0.35 : r.z1 - 0.35))); lb.floor = fi; lb.room = r; roomLabels.push(lb);
     });
-    // 電梯廳
+    // 錨門（原本的電梯廳）：走進去就從另一館的錨門出來
     const ex = 15.2, ez = -4.6;
     mesh(rbox(3.0, 3.4, 2.4, 0.15), clay(C.silver, { r: 0.5, m: 0.2 }), ex, 1.78, ez, g);
     [-1, 1].forEach(s => mesh(rbox(1.15, 2.6, 0.08, 0.03), clay(C.cream, { r: 0.4, m: 0.3 }), ex + s * 0.6, 1.4, ez + 1.22, g));
-    const sg = cvs(128, 64, x => { x.fillStyle = '#1d1b22'; x.fillRect(0, 0, 128, 64); txt(x, 'F' + fl.n, 64, 34, 44, '#3ff0d0'); });
+    const sg = cvs(128, 64, x => { x.fillStyle = '#1d1b22'; x.fillRect(0, 0, 128, 64); txt(x, fl.s, 64, 34, 44, '#3ff0d0'); });
     const sp = mesh(new T.PlaneGeometry(1.0, 0.5), new T.MeshStandardMaterial({ map: sg, emissive: 0xffffff, emissiveMap: sg, emissiveIntensity: 0.8 }), ex, 3.0, ez + 1.25, g); sp.castShadow = false;
     makePlant(g, 16.2, 4.6, 1.1); makePlant(g, 14.2, 9.4, 0.9);
     miniChair(g, 15.2, 7.0, Math.PI, C.purple); miniChair(g, 16.0, 7.0, Math.PI, C.purple);
@@ -668,8 +702,9 @@ function buildBuilding() {
       const sgn = cvs(256, 64, x => { x.fillStyle = '#fbf3e2'; x.fillRect(0, 0, 256, 64); txt(x, '出入口', 128, 34, 36, '#5a4a6e'); });
       mesh(new T.PlaneGeometry(1.6, 0.4), new T.MeshStandardMaterial({ map: sgn }), -0.18, 3.0, 0, door).rotation.y = -Math.PI / 2;
     }
-    const fl2 = mkRoomLabel(`F${fl.n}　${fl.name}`, '#e8c36a', new T.Vector3(-17, fi * FLH + 0.15, ROWZ + 1.0), 'floortag'); fl2.floor = fi; roomLabels.push(fl2);
+    const fl2 = mkRoomLabel(fl.name, '#e8c36a', new T.Vector3(fl.ox - 17, 0.15, fl.oz + ROWZ + 1.0), 'floortag'); fl2.floor = fi; roomLabels.push(fl2);
   });
+  buildIsland();
 }
 
 /* 房間擺設 */
@@ -760,7 +795,7 @@ function decorate(r, g) {
 // 給外掛檔用的工具（外掛不能直接碰這個檔案裡的變數）
 const EXT_H = { T, TEX, C, GFX, cvs, txt, star5, cloud, mesh, rbox, cyl, sph, cap, clay, fuzz, gloss, lumpy, texBox, standBoard, makePlant, lamp, sofa, tableRound, miniChair, rand, pick, TAU };
 
-/* ===================== 質感：地板材質、大樓外殼、地面廣場、描邊、接地陰影 ===================== */
+/* ===================== 質感：地板材質、館的外殼、浮岩與石橋、描邊、接地陰影 ===================== */
 function buildTextures3() {
   const rep = t => { t.wrapS = t.wrapT = T.RepeatWrapping; return t; };
   TEX.wood = rep(cvs(512, 512, x => {
@@ -798,9 +833,9 @@ function floorPatch(g, w, d, x, y, z, tex, color, rpt = 3) {
   const m = mesh(new T.BoxGeometry(w, 0.05, d), new T.MeshStandardMaterial({ map: t, color, roughness: 0.92 }), x, y, z, g);
   m.castShadow = false; return m;
 }
-/* 大樓外殼：柱子、樓板金邊、玻璃欄杆、室內夜燈 */
+/* 館的外殼：柱子、樓板金邊、玻璃欄杆、室內夜燈 */
 function buildShell(fl, fi, g) {
-  const top = fi === FLOORS.length - 1, hx = BW / 2 + 0.05, hz = BD / 2 + 0.05;
+  const top = true, hx = BW / 2 + 0.05, hz = BD / 2 + 0.05;
   mesh(rbox(BW + 0.75, 0.08, BD + 0.75, 0.04), clay(C.gold, { r: 0.4, m: 0.35 }), 0, -0.12, 0, g).castShadow = false;   // 樓板金邊
   mesh(rbox(BW + 0.7, 0.12, BD + 0.7, 0.05), clay(0x4a3f60, { r: 0.7 }), 0, -0.98, 0, g).castShadow = false;            // 樓板底緣深色線
   if (!top) {
@@ -823,34 +858,162 @@ function buildShell(fl, fi, g) {
   if (fi === 0) { run(hx, -hz, hx, -1.7); run(hx, 1.7, hx, hz); } else run(hx, -hz, hx, hz);
   // 晚上室內亮燈
   const pl = new T.PointLight(0xffd9a0, 0, 34, 1.6); pl.position.set(-2, 4.2, 0); g.add(pl); floorLights.push(pl);
-  if (top) { // 頂樓：屋頂招牌
+  if (fi === 0) { // 主館：錨門上方的招牌
     const sign = new T.Group(); sign.position.set(15.2, 3.0, -4.6); g.add(sign);
     texBox(sign, 5.2, 1.15, 0.2, TEX.logo, 0, 1.25, 0, C.black, 0.6);
     [-1.8, 1.8].forEach(x => mesh(cyl(0.06, 0.06, 0.8, 8), clay(C.black), x, 0.4, 0, sign));
   }
 }
-/* 一樓地面：浮島廣場、步道、行道樹（跟季節換色）、路燈、大門雨棚 */
-function buildGround(g) {
-  const isl = mesh(cyl(38, 35.5, 2.4, 72), clay(0xd8ccb4, { r: 0.95 }), 6, -2.3, 0, g); isl.castShadow = false;
-  const pv = TEX.paving.clone(); pv.needsUpdate = true; pv.repeat.set(12, 12);
-  const top = mesh(new T.CircleGeometry(37.4, 72), new T.MeshStandardMaterial({ map: pv, roughness: 0.95 }), 6, -1.08, 0, g); top.rotation.x = -Math.PI / 2; top.castShadow = false;
-  const grass = new T.MeshStandardMaterial({ color: 0x9cc58a, roughness: 1 });
-  [[-22, -18, 12, 8], [-22, 18, 12, 8], [4, 22, 24, 6], [4, -22, 24, 6], [-28, 0, 4, 14]].forEach(([x, z, w, d]) => { const m = mesh(rbox(w, 0.25, d, 0.12), grass, x, -0.98, z, g); m.castShadow = false; });
-  floorPatch(g, 17, 4, 25.5, -1.03, 0, TEX.tile, 0xffffff, 2);                 // 大門前步道
-  mesh(rbox(8, 0.12, 36, 0.06), clay(0x5a5566, { r: 0.95 }), 38, -1.0, 0, g).castShadow = false;   // 馬路
-  for (let z = -15; z <= 15; z += 6) mesh(rbox(0.25, 0.02, 2.4, 0.01), clay(0xfbf3e2), 38, -0.93, z, g).castShadow = false;
-  const tree = (x, z, s = 1) => {
-    const t = new T.Group(); t.position.set(x, -1.0, z); t.scale.setScalar(s); g.add(t);
-    mesh(cyl(0.22, 0.3, 2.2, 10), clay(C.wood2), 0, 1.1, 0, t);
-    [[0, 2.8, 0, 1.3, 'leafA'], [-0.8, 2.3, 0.3, 0.95, 'leafB'], [0.8, 2.4, -0.3, 0.95, 'leafA'], [0.1, 3.5, 0.2, 0.8, 'leafB']].forEach(([dx, dy, dz, r, k], i) => mesh(lumpy(sph(r, 16, 12), 0.1, 5, x + i), seasonMats[k], dx, dy, dz, t));
-  };
-  [-22, -11, 11, 22].forEach(z => tree(31, z, 1.1));
-  [[-24, -18], [-22, 18], [-28, -6], [-28, 8], [10, 24], [-8, 24], [10, -24], [-8, -24]].forEach(([x, z], i) => tree(x, z, 0.9 + (i % 3) * 0.12));
-  [[23, -3], [23, 3], [30, -3], [30, 3]].forEach(([x, z]) => { mesh(cyl(0.07, 0.09, 3.6, 8), clay(C.black), x, 0.8, z, g); mesh(sph(0.28, 14, 10), clay(0xfff1c2, { e: 0xffd98a, ei: 1.4 }), x, 2.75, z, g); });
-  // 大門雨棚
-  mesh(rbox(4.2, 0.22, 5.2, 0.08), clay(C.purple, { r: 0.6 }), 19.0, 3.4, 0, g);
-  [-2.2, 2.2].forEach(z => mesh(cyl(0.08, 0.08, 3.4, 8), clay(C.black), 20.8, 1.7, z, g));
-  [-1, 1].forEach(s => makePlant(g, 18.4, s * 2.6, 1.3));
+/* 萬錨島：每座館蹲在自己的浮岩上，岩與岩之間用石橋連；右下角是出霧關與錨契碼頭。
+ * 島、橋、雲都直接放在 office 底下，單看一館時也留著，看得出這館在島上的哪裡。
+ */
+const ISLET_RX = 25, ISLET_RZ = 21, ISLET_DZ = -3;   // 浮岩比館大一圈，往後（-z）多留給地標
+function islet(x, z0, rx = ISLET_RX, rz = ISLET_RZ) {
+  const z = z0 + ISLET_DZ;
+  const top = mesh(cyl(1, 0.95, 1.6, 56), clay(0xd8ccb4, { r: 0.95 }), x, -1.9, z, office); top.scale.set(rx, 1, rz); top.castShadow = false;
+  const pv = TEX.paving.clone(); pv.needsUpdate = true; pv.repeat.set(rx / 3, rz / 3);
+  const pave = mesh(new T.CircleGeometry(1, 56), new T.MeshStandardMaterial({ map: pv, roughness: 0.95 }), x, -1.08, z, office); pave.rotation.x = -Math.PI / 2; pave.scale.set(rx - 0.4, rz - 0.4, 1); pave.castShadow = false;
+  const rim = mesh(new T.TorusGeometry(1, 0.012, 6, 64), new T.MeshStandardMaterial({ color: 0x9cc58a, roughness: 1 }), x, -1.06, z, office); rim.rotation.x = Math.PI / 2; rim.scale.set(rx - 0.9, rz - 0.9, 40); rim.castShadow = false;   // 邊緣一圈草
+  const rock = mesh(new T.ConeGeometry(1, 9, 28, 1), clay(0x7d7088, { r: 1 }), x, -7.2, z, office); rock.rotation.x = Math.PI; rock.scale.set(rx * 0.94, 1, rz * 0.94); rock.castShadow = false;
+  const rock2 = mesh(lumpy(sph(1, 18, 12), 0.18, 5, x + z), clay(0x8f829b, { r: 1 }), x + rx * 0.2, -6.0, z - rz * 0.1, office); rock2.scale.set(rx * 0.6, 3.2, rz * 0.55); rock2.castShadow = false;
+}
+function islandTree(x, z, s = 1) {
+  const t = new T.Group(); t.position.set(x, -1.0, z); t.scale.setScalar(s); office.add(t);
+  mesh(cyl(0.22, 0.3, 2.2, 10), clay(C.wood2), 0, 1.1, 0, t);
+  [[0, 2.8, 0, 1.3, 'leafA'], [-0.8, 2.3, 0.3, 0.95, 'leafB'], [0.8, 2.4, -0.3, 0.95, 'leafA'], [0.1, 3.5, 0.2, 0.8, 'leafB']].forEach(([dx, dy, dz, r, k], i) => mesh(lumpy(sph(r, 14, 10), 0.1, 5, x + i), seasonMats[k], dx, dy, dz, t));
+}
+function islandLamp(x, z) { mesh(cyl(0.07, 0.09, 3.6, 8), clay(C.black), x, 0.8, z, office); mesh(sph(0.28, 12, 8), clay(0xfff1c2, { e: 0xffd98a, ei: 1.4 }), x, 2.75, z, office); }
+function bridge(ax, az, bx, bz) {
+  const alongX = Math.abs(bx - ax) > Math.abs(bz - az), len = Math.hypot(bx - ax, bz - az), cx = (ax + bx) / 2, cz = (az + bz) / 2, w = 3.6;
+  const deck = mesh(rbox(alongX ? len : w, 0.5, alongX ? w : len, 0.12), clay(0xcfc2a8, { r: 0.9 }), cx, -1.3, cz, office); deck.castShadow = false;
+  floorPatch(office, alongX ? len : w - 0.6, alongX ? w - 0.6 : len, cx, -1.03, cz, TEX.tile, 0xffffff, 2);
+  [-1, 1].forEach(sd => {   // 欄杆
+    const ox = alongX ? 0 : sd * (w / 2 - 0.15), oz = alongX ? sd * (w / 2 - 0.15) : 0;
+    mesh(rbox(alongX ? len : 0.22, 0.7, alongX ? 0.22 : len, 0.08), clay(C.cream2, { r: 0.8 }), cx + ox, -0.7, cz + oz, office).castShadow = false;
+    mesh(rbox(alongX ? len : 0.3, 0.09, alongX ? 0.3 : len, 0.04), clay(C.gold, { r: 0.4, m: 0.35 }), cx + ox, -0.32, cz + oz, office).castShadow = false;
+  });
+  // 拱：兩根橋墩垂進霧裡
+  [-0.28, 0.28].forEach(k => { const px = alongX ? cx + k * len : cx, pz = alongX ? cz : cz + k * len; mesh(cyl(0.9, 1.3, 7, 12), clay(0x9a8ea6, { r: 1 }), px, -5.0, pz, office).castShadow = false; });
+  [-1, 1].forEach(e => { const px = alongX ? cx + e * (len / 2 - 0.6) : cx, pz = alongX ? cz : cz + e * (len / 2 - 0.6); [-1, 1].forEach(sd => islandLamp(px + (alongX ? 0 : sd * 1.6), pz + (alongX ? sd * 1.6 : 0))); });
+}
+function skyBoat(x, y, z, ry, s = 1) {
+  const b = new T.Group(); b.position.set(x, y, z); b.rotation.y = ry; b.scale.setScalar(s); office.add(b);
+  const hull = mesh(rbox(5, 1.0, 1.7, 0.4), clay(C.wood2, { r: 0.7 }), 0, 0, 0, b); hull.scale.set(1, 1, 1);
+  mesh(rbox(4.4, 0.12, 1.4, 0.05), clay(C.wood, { r: 0.7 }), 0, 0.52, 0, b);
+  mesh(cyl(0.07, 0.09, 4.2, 8), clay(C.wood2), 0.2, 2.6, 0, b);
+  const sail = mesh(new T.PlaneGeometry(2.6, 2.8), new T.MeshStandardMaterial({ color: 0x7d5bbf, roughness: 0.8, side: T.DoubleSide }), 0.2, 2.9, 0.08, b); sail.castShadow = false;
+  const emb = mesh(new T.RingGeometry(0.35, 0.48, 20), new T.MeshStandardMaterial({ color: C.gold, roughness: 0.4, metalness: 0.4, side: T.DoubleSide }), 0.2, 3.0, 0.1, b); emb.castShadow = false;
+  return b;
+}
+const driftBoats = [];
+function buildIsland() {
+  const slots = [...FLOORS.map(f => [f.ox, f.oz]), [HX, HZ]];   // 最後一格：出霧關與碼頭
+  slots.forEach(([x, z]) => islet(x, z));
+  // 相鄰（上下左右）的岩之間搭橋
+  const has = (x, z) => slots.some(([a, b]) => Math.abs(a - x) < 1 && Math.abs(b - z) < 1);
+  slots.forEach(([x, z]) => {
+    if (has(x + HX, z)) bridge(x + ISLET_RX - 2.5, z, x + HX - ISLET_RX + 2.5, z);
+    if (has(x, z + HZ)) bridge(x, z + ISLET_DZ + ISLET_RZ - 2.5, x, z + HZ + ISLET_DZ - ISLET_RZ + 2.5);
+  });
+  // 樹與路燈：每座館的岩上，避開館本體
+  FLOORS.forEach((f, i) => {
+    [[-21, -9], [-21, 9], [21, -12], [-8, 15], [10, 15], [-14, -15]].forEach(([dx, dz], k) => islandTree(f.ox + dx, f.oz + dz, 0.85 + ((i + k) % 3) * 0.12));
+    [[19.5, -3.2], [19.5, 3.2]].forEach(([dx, dz]) => islandLamp(f.ox + dx, f.oz + dz));
+  });
+  // 主館大門雨棚（大門朝東，正對通往漂價廳的橋）
+  mesh(rbox(4.2, 0.22, 5.2, 0.08), clay(C.purple, { r: 0.6 }), 19.0, 3.4, 0, office);
+  [-2.2, 2.2].forEach(z => mesh(cyl(0.08, 0.08, 3.4, 8), clay(C.black), 20.8, 1.7, z, office));
+  // 出霧關：石門＋往霧裡延伸的長橋
+  const gx = HX, gz = HZ, stone = clay(0xe4dccb, { r: 0.85 }), dark = clay(0x4a3f60, { r: 0.7 });
+  [-4.2, 4.2].forEach(dx => {
+    mesh(rbox(3.4, 11, 3.4, 0.2), stone, gx + dx, 4.5, gz - 2, office);
+    for (let k = 0; k < 3; k++) mesh(rbox(0.8, 0.9, 0.8, 0.08), stone, gx + dx - 1.1 + k * 1.1, 10.4, gz - 2 + 1.25, office);
+    const bn = mesh(new T.PlaneGeometry(1.6, 4.2), new T.MeshStandardMaterial({ color: 0x6b4aa8, roughness: 0.8, side: T.DoubleSide }), gx + dx, 6.4, gz - 2 + 1.75, office); bn.castShadow = false;
+    mesh(new T.RingGeometry(0.4, 0.52, 20), new T.MeshStandardMaterial({ color: C.gold, metalness: 0.4, roughness: 0.4, side: T.DoubleSide }), gx + dx, 6.9, gz - 2 + 1.77, office).castShadow = false;
+  });
+  mesh(rbox(12, 2.2, 3.4, 0.2), stone, gx, 9.0, gz - 2, office);
+  const arch = mesh(new T.TorusGeometry(2.6, 0.55, 10, 24, Math.PI), stone, gx, 5.9, gz - 2, office);
+  mesh(rbox(5.0, 6.6, 0.3, 0.05), dark, gx, 2.4, gz - 2.2, office);   // 關門
+  mesh(rbox(4.2, 0.5, 30, 0.1), clay(0xcfc2a8, { r: 0.9 }), gx, -1.3, gz + 24, office).castShadow = false;   // 往霧裡去的長橋
+  for (let k = 0; k < 4; k++) { mesh(cyl(0.9, 1.3, 7, 12), clay(0x9a8ea6, { r: 1 }), gx, -5, gz + 14 + k * 7, office).castShadow = false; [-1.9, 1.9].forEach(dx => islandLamp(gx + dx, gz + 12 + k * 7)); }
+  // 錨契碼頭與紫帆小舟（停在岩邊的霧上）
+  mesh(rbox(14, 0.4, 3, 0.1), clay(C.wood, { r: 0.8 }), gx + 22, -1.2, gz - 6, office).castShadow = false;
+  [[gx + 22, -1.6, gz - 1.5, 0.1], [gx + 25, -1.8, gz - 10.5, -0.15], [gx + 32, -2.4, gz + 6, 0.7]].forEach(([x, y, z, r], i) => driftBoats.push({ b: skyBoat(x, y, z, r, 1 + i * 0.1), y, ph: i * 1.7 }));
+  // 腳下的雲海
+  const cloudMat = new T.MeshStandardMaterial({ color: 0xffffff, roughness: 1, transparent: true, opacity: 0.82, depthWrite: false });
+  for (let i = 0; i < 46; i++) {
+    const a = i * 2.39996, r = 40 + (i % 9) * 11, c = mesh(sph(1, 12, 8), cloudMat, Math.cos(a) * r * 1.2, -11 - (i % 4) * 1.5, Math.sin(a) * r, office);
+    c.scale.set(9 + (i % 5) * 2.4, 2.6 + (i % 3), 7 + (i % 4) * 2); c.castShadow = false; c.receiveShadow = false; c.renderOrder = 2;
+  }
+}
+/* 各館的地標：放在館的後方（-z），不擋鏡頭，也不算進走位地圖 */
+function buildMark(fl, g) {
+  const depth = { dome: 5.6, clock: 2.6, forge: 2.2, fort: 2.2, glasshouse: 4.8, glassdome: 5.4, portico: 2.6 }[fl.mark] ?? 3.2;
+  const m = new T.Group(); m.position.set(0, 0, -BD / 2 - 1.4 - depth); m.userData.nonav = true; g.add(m);
+  const room = fl.rooms.find(r => r.dept), dep = room && DEPTS.find(d => d.id === room.dept), col = dep ? dep.color : C.purple;
+  const gold = clay(C.gold, { r: 0.35, m: 0.55 }), stone = clay(0xe9e1d0, { r: 0.85 }), slate = clay(0x3a3646, { r: 0.6 });
+  const glass = new T.MeshPhysicalMaterial({ color: 0xd6ecff, transparent: true, opacity: 0.3, roughness: 0.05, depthWrite: false });
+  const banner = (x, y, z, h = 4.2) => { const b = mesh(new T.PlaneGeometry(1.5, h), new T.MeshStandardMaterial({ color: col, roughness: 0.8, side: T.DoubleSide }), x, y, z, m); b.castShadow = false; mesh(new T.RingGeometry(0.36, 0.48, 20), new T.MeshStandardMaterial({ color: C.gold, metalness: 0.4, roughness: 0.4, side: T.DoubleSide }), x, y + h * 0.12, z + 0.02, m).castShadow = false; mesh(cyl(0.05, 0.05, 1.9, 6), gold, x, y + h / 2 + 0.05, z, m).rotation.z = Math.PI / 2; };
+  switch (fl.mark) {
+    case 'dome': {
+      mesh(cyl(5.2, 5.5, 5, 40), stone, 0, 1.5, 0, m);
+      for (let k = 0; k < 10; k++) { const a = Math.PI * (k / 9); mesh(rbox(0.9, 2.8, 0.2, 0.06), clay(0xffe2a6, { e: 0xffc970, ei: 0.5 }), Math.cos(a) * 5.45, 2.1, Math.sin(a) * 5.45, m).rotation.y = -a + Math.PI / 2; }
+      mesh(new T.SphereGeometry(5.2, 40, 18, 0, TAU, 0, Math.PI / 2), slate, 0, 4.0, 0, m);
+      mesh(new T.TorusGeometry(5.25, 0.18, 8, 48), gold, 0, 4.05, 0, m).rotation.x = Math.PI / 2;
+      const an = new T.Group(); an.position.set(0, 9.6, 0); m.add(an);   // 銅錨羅盤
+      mesh(cyl(0.22, 0.22, 4.4, 10), gold, 0, 0, 0, an); mesh(rbox(2.6, 0.3, 0.3, 0.1), gold, 0, 1.2, 0, an);
+      mesh(new T.TorusGeometry(0.5, 0.14, 8, 20), gold, 0, 2.5, 0, an);
+      const hook = mesh(new T.TorusGeometry(1.6, 0.2, 8, 24, Math.PI), gold, 0, -1.2, 0, an); hook.rotation.z = Math.PI;
+      mesh(new T.TorusGeometry(2.6, 0.08, 6, 40), gold, 0, 0.2, 0, an);
+      [-6.6, 6.6].forEach(x => banner(x, 3.4, 1.2)); break; }
+    case 'clock': {
+      mesh(rbox(5, 15, 5, 0.2), stone, 0, 7.5, 0, m); mesh(new T.ConeGeometry(4.0, 4.4, 4), slate, 0, 17.2, 0, m).rotation.y = Math.PI / 4;
+      mesh(cyl(1.9, 1.9, 0.3, 32), clay(C.white, { e: 0xfff1c2, ei: 0.35 }), 0, 11.5, 2.55, m).rotation.x = Math.PI / 2;
+      mesh(new T.TorusGeometry(1.95, 0.16, 8, 32), gold, 0, 11.5, 2.7, m);
+      const hand = (l, a) => { const h = mesh(rbox(0.16, l, 0.1, 0.03), clay(C.ink), 0, 11.5, 2.78, m); h.geometry.translate(0, l / 2, 0); h.rotation.z = a; };
+      hand(1.3, -0.6); hand(1.7, 1.9);
+      [-4.6, 4.6].forEach(x => banner(x, 4.2, 0.6)); break; }
+    case 'forge': {
+      mesh(rbox(16, 5, 4, 0.2), clay(0x8a5a4a, { r: 0.9 }), 0, 2.5, 0, m);
+      [-5, -1, 3].forEach((x, i) => { mesh(cyl(0.8, 1.0, 10 + i, 12), clay(0x7a4e40, { r: 0.9 }), x, 6 + i / 2, 0, m); for (let k = 0; k < 3; k++) { const p = mesh(sph(1 + k * 0.45, 10, 8), new T.MeshStandardMaterial({ color: 0x9a96a6, roughness: 1, transparent: true, opacity: 0.5 - k * 0.12, depthWrite: false }), x + k * 0.8, 11.8 + i + k * 1.6, 0, m); p.castShadow = false; } });
+      mesh(rbox(0.5, 9, 0.5, 0.1), clay(C.black), 7, 4.5, 0, m); mesh(rbox(6, 0.4, 0.4, 0.1), clay(C.black), 5, 9, 0, m);   // 吊臂
+      mesh(cyl(0.04, 0.04, 3, 6), clay(C.silver), 2.4, 7.5, 0, m); mesh(rbox(0.9, 0.9, 0.9, 0.1), clay(C.wood2), 2.4, 5.6, 0, m);
+      [-7.4, 7.4].forEach(x => banner(x, 2.6, 2.05)); break; }
+    case 'fort': {
+      [-8, 8].forEach(x => { mesh(rbox(4, 11, 4, 0.2), stone, x, 5.5, 0, m); for (let k = 0; k < 3; k++) mesh(rbox(0.9, 1.0, 0.9, 0.08), stone, x - 1.3 + k * 1.3, 11.4, 1.55, m); banner(x, 6.0, 2.05, 5.4); });
+      mesh(rbox(12, 7, 2.5, 0.2), stone, 0, 3.5, 0, m); for (let k = 0; k < 6; k++) mesh(rbox(0.8, 0.9, 0.8, 0.08), stone, -5 + k * 2, 7.4, 0.9, m);
+      mesh(cyl(1.4, 1.4, 0.3, 28), clay(C.red, { r: 0.5 }), 0, 4.6, 1.3, m).rotation.x = Math.PI / 2; mesh(new T.TorusGeometry(1.45, 0.14, 8, 28), gold, 0, 4.6, 1.45, m); break; }
+    case 'glasshouse': {
+      const gh = mesh(new T.CylinderGeometry(4.6, 4.6, 20, 28, 1, true, 0, Math.PI), glass, 0, 0.2, 0, m); gh.rotation.z = Math.PI / 2; gh.rotation.y = Math.PI / 2; gh.rotation.set(0, 0, Math.PI / 2); gh.castShadow = false; gh.renderOrder = 3;
+      for (let k = 0; k <= 6; k++) { const rib = mesh(new T.TorusGeometry(4.6, 0.09, 6, 28, Math.PI), clay(0x3e7d5e, { r: 0.5, m: 0.3 }), -10 + k * (20 / 6), 0.2, 0, m); rib.rotation.y = Math.PI / 2; }
+      mesh(rbox(20.4, 0.12, 0.12, 0.04), clay(0x3e7d5e, { r: 0.5, m: 0.3 }), 0, 4.8, 0, m);
+      for (let k = 0; k < 7; k++) mesh(lumpy(sph(0.9, 12, 8), 0.15, 5, k), seasonMats.leafA, -8 + k * 2.6, 0.8, (k % 2 ? 1 : -1) * 1.2, m);
+      const pav = new T.Group(); pav.position.set(-13, 0, 2); m.add(pav);   // 音樂亭
+      for (let k = 0; k < 6; k++) { const a = k / 6 * TAU; mesh(cyl(0.12, 0.12, 3.4, 8), stone, Math.cos(a) * 1.8, 1.7, Math.sin(a) * 1.8, pav); }
+      mesh(new T.ConeGeometry(2.4, 1.6, 6), clay(0x46a37a, { r: 0.5 }), 0, 4.1, 0, pav);
+      [11.5].forEach(x => banner(x, 3.0, 1.6)); break; }
+    case 'glassdome': {
+      mesh(cyl(5.2, 5.4, 2.4, 40), clay(col, { r: 0.6 }), 0, 1.2, 0, m);
+      const gd = mesh(new T.SphereGeometry(5.0, 36, 16, 0, TAU, 0, Math.PI / 2), glass, 0, 2.4, 0, m); gd.castShadow = false; gd.renderOrder = 3;
+      for (let k = 0; k < 6; k++) { const rib = mesh(new T.TorusGeometry(5.0, 0.1, 6, 36, Math.PI), gold, 0, 2.4, 0, m); rib.rotation.y = k / 6 * Math.PI; }
+      const globe = mesh(sph(2.0, 24, 16), clay(0x5aa0c8, { r: 0.4, e: 0x2a6f9a, ei: 0.4 }), 0, 4.6, 0, m);
+      mesh(new T.TorusGeometry(2.6, 0.08, 6, 36), gold, 0, 4.6, 0, m).rotation.x = 1.2;
+      [-7.6, 7.6].forEach(x => banner(x, 3.0, 1.6)); break; }
+    case 'portico': {
+      mesh(rbox(16, 0.6, 5, 0.1), stone, 0, 0.3, 0, m);
+      for (let k = 0; k < 6; k++) mesh(cyl(0.45, 0.5, 6, 14), stone, -6.5 + k * 2.6, 3.6, 1.5, m);
+      mesh(rbox(16, 1.0, 5, 0.1), stone, 0, 7.1, 0, m);
+      const ped = mesh(new T.CylinderGeometry(2.4, 2.4, 16, 3), stone, 0, 8.3, 0, m); ped.rotation.z = Math.PI / 2; ped.scale.set(1, 1, 0.9);
+      mesh(rbox(14, 6, 1, 0.1), clay(0xcfc7d6, { r: 0.8 }), 0, 3.6, -1.6, m);
+      const sc = new T.Group(); sc.position.set(0, 8.4, 2.4); m.add(sc);   // 屋簷上的銅天秤
+      mesh(cyl(0.08, 0.08, 1.8, 8), gold, 0, 0.9, 0, sc); mesh(rbox(2.8, 0.1, 0.1, 0.03), gold, 0, 1.8, 0, sc);
+      [-1.3, 1.3].forEach(x => mesh(cyl(0.5, 0.35, 0.12, 16), gold, x, 1.2, 0, sc));
+      [-8.6, 8.6].forEach(x => banner(x, 3.4, 1.6)); break; }
+    default: {   // 心象館：浮著一顆紫色的光球
+      const orb = mesh(sph(2.4, 28, 18), clay(0xb99ae6, { e: 0x9a7bd6, ei: 1.0, t: true, op: 0.85 }), 0, 8, 0, m); orb.castShadow = false;
+      [0.4, 1.2, 2.0].forEach((a, k) => { const r = mesh(new T.TorusGeometry(3.2 + k * 0.6, 0.06, 6, 40), gold, 0, 8, 0, m); r.rotation.set(a, k, 0); });
+      mesh(cyl(2.2, 3.0, 1.4, 24), stone, 0, 0.7, 0, m); break; }
+  }
 }
 const OUTLINE = new T.MeshBasicMaterial({ color: 0x1d1a24, side: T.BackSide });
 function addOutlines(root, skip) {
@@ -1210,7 +1373,7 @@ function setState(d, key, opts = {}) {
   const dest = opts.dest || destFor(d, st);
   d.plan = makePlan(d, dest);
   if (!opts.quiet) {   // 寫進這個角色今天的日記
-    const rm = dest.hide ? '（離開大樓）' : dest.pt ? (r => r ? `（F${FLOORS[dest.fi].n} ${r.name}）` : '')(roomAt(dest.fi, dest.pt.x, dest.pt.z)) : '';
+    const rm = dest.hide ? '（出了霧關）' : dest.pt ? (r => r ? `（${FLOORS[dest.fi].name} ${r.name}）` : '')(roomAt(dest.fi, dest.pt.x, dest.pt.z)) : '';
     logDiary(d, (opts.note ? opts.note + '：' : '') + (st.k === 'sig' ? `招牌動作「${d.sig.n}」` : st.n) + rm);
   }
   if (opts.instant) instantRun(d);
@@ -1390,7 +1553,7 @@ function animFx(d, e, t) {
 }
 const camDir = new T.Vector3(), qtmp = new T.Quaternion();
 
-/* ===================== 自主移動：走、跑、搭電梯、自己決定去哪 ===================== */
+/* ===================== 自主移動：走、跑、穿錨門換館、自己決定去哪 ===================== */
 let simOff = 0; const now = () => performance.now() / 1000 + simOff;
 const ELEV = new T.Vector3(15.2, 0.1, -2.9), DOORPT = new T.Vector3(16.3, 0.1, 0);
 const STATE_PLACE = { 'chairs-bed': 'pantry', 'pineapple-cake': 'pantry', 'boba': 'pantry', 'onigiri': 'pantry', 'instant-noodles': 'pantry', 'oden': 'pantry', 'energy-drink': 'pantry', 'coffee-first': 'pantry', 'pantry-gossip': 'pantry', 'anime-chat': 'pantry', 'x-chicken': 'pantry', 'x-pudding': 'pantry', 'rooftop-cat': 'garden', 'meeting-room': 'meet', 'stand-at-door': 'bossdoor', 'ticket': 'queue' };
@@ -1415,12 +1578,12 @@ const navGrids = [];
 function buildNav() {
   const skip = new Set(dolls.map(d => d.body)), bb = new T.Box3();
   FLOORS.forEach((fl, fi) => {
-    const grid = new Uint8Array(NAV_W * NAV_H), y0 = fl.g.position.y; fl.g.updateMatrixWorld(true);
+    const grid = new Uint8Array(NAV_W * NAV_H), y0 = fl.g.position.y, off = new T.Vector3(-fl.g.position.x, 0, -fl.g.position.z); fl.g.updateMatrixWorld(true);
     const visit = o => {
-      if (skip.has(o) || !o.visible || o.userData.outline || o.isSprite) return;
+      if (skip.has(o) || !o.visible || o.userData.outline || o.isSprite || o.userData.nonav) return;
       if (o.isMesh && o.geometry) {
         if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
-        bb.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld);
+        bb.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld).translate(off);
         const lo = bb.min.y - y0, hi = bb.max.y - y0;
         if (hi > 0.3 && lo < 1.4 && (bb.max.x - bb.min.x) < 20 && (bb.max.z - bb.min.z) < 20) {
           const i0 = Math.max(0, Math.floor((bb.min.x - NAV_R - NAV_X0) / NAV_C)), i1 = Math.min(NAV_W - 1, Math.floor((bb.max.x + NAV_R - NAV_X0) / NAV_C));
@@ -1510,7 +1673,7 @@ function destFor(d, st) {
   const h = d.home, sp = h.station.position;
   if (st.seat === 'walk' || st.seat === 'away') return { fi: 0, pt: DOORPT.clone(), hide: true };
   if (st.seat === 'chair') return { fi: h.fi, pt: sp.clone(), heading: 0, sit: true };
-  if (st.seat === 'floor' || st.seat === 'ghost') {   // 已經在房間裡就原地蹲；在走廊或電梯口就先走回自己座位旁
+  if (st.seat === 'floor' || st.seat === 'ghost') {   // 已經在房間裡就原地蹲；在走廊或錨門口就先走回自己座位旁
     const p = d.body.position;
     if (!d.hidden && !d.riding && roomAt(d.fi, p.x, p.z)) return { stay: true };
     return { fi: h.fi, pt: P(sp.x + 0.9, sp.z + 0.35), heading: rand(-0.6, 0.6) };
@@ -1585,12 +1748,12 @@ function think(d, tn) {
 /* ===================== 鏡頭：自由旋轉、縮放、平移；整棟／單層 ===================== */
 const DEBUG = /[?&]debug\b/.test(location.search);
 document.body.classList.toggle('debug', DEBUG);
-const controls = { target: new T.Vector3(0, MIDY - 0.05 * FLH, 0.5), az: Math.PI / 4, pol: 0.95, dist: 160, zoom: 0.3 };
+const controls = { target: new T.Vector3(0, 0, 4), az: Math.PI / 4, pol: 0.95, dist: 160, zoom: 0.3 };
 let focus = null, tween = null;
 function viewFor(fi) {
   const a = innerWidth / innerHeight;
-  const hh = fi == null ? Math.max(30, (a < 0.8 ? 23 : 27) / a) : Math.max(13, (a < 0.8 ? 14 : 21) / a);  // 直式手機稍微裁邊，人才看得清楚
-  return { target: new T.Vector3(0, fi == null ? MIDY - 0.05 * FLH : fi * FLH + 1, 0.5), zoom: 9.5 / hh * (fi == null ? 4 / Math.max(4, FLOORS.length + 0.6) * 1.12 : 1) };
+  const ISLAND_ZOOM = 0.42, hh = fi == null ? Math.max(30, (a < 0.8 ? 23 : 27) / a) : Math.max(13, (a < 0.8 ? 14 : 21) / a);  // 直式手機稍微裁邊，人才看得清楚
+  return { target: fi == null ? new T.Vector3(0, 0, 4) : new T.Vector3(FLOORS[fi].ox, 1, FLOORS[fi].oz + 0.5), zoom: 9.5 / hh * (fi == null ? ISLAND_ZOOM : 1) };
 }
 function goTo(to, dur = 0.75) {
   const cur = tween ? tween.to : controls;   // 轉到一半又按別的鍵：接著原本要去的方向
@@ -1646,24 +1809,24 @@ function pickAt(e) { ndc.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / inner
 function hover(e) { const d = pickAt(e); el.style.cursor = d ? 'pointer' : 'grab'; }
 function clickPick(e) { const d = pickAt(e); select(d); }
 
-/* 只看某一層：其他樓層藏起來，光影也跟著那一層 */
+/* 只看某一館：其他館藏起來（島和橋留著），光影也跟著那一館 */
 function setFocus(fi, room) {
   focus = fi;
   floorGroups.forEach((g, i) => (g.visible = fi == null || i === fi));
   FLOORS.forEach(f => { if (f.pillars) f.pillars.visible = fi == null; });
   const v = viewFor(fi);
-  if (room) { v.target.set(room.cx, fi * FLH + 1, room.cz); v.zoom *= 1.8; }
+  if (room) { v.target.set(FLOORS[fi].ox + room.cx, 1, FLOORS[fi].oz + room.cz); v.zoom *= 1.8; }
   goTo(v);
-  const ty = fi == null ? MIDY : fi * FLH, b = fi == null ? 40 + (FLOORS.length - 4) * 6 : 24;
-  key.target.position.set(0, ty, 0); key.position.copy(key.target.position).add(sunOff);
-  Object.assign(key.shadow.camera, { left: -b, right: b, top: b, bottom: -b, near: 1, far: 220 }); key.shadow.camera.updateProjectionMatrix();
+  const b = fi == null ? 95 : 24;
+  key.target.position.set(fi == null ? 0 : FLOORS[fi].ox, 0, fi == null ? 0 : FLOORS[fi].oz); key.position.copy(key.target.position).add(sunOff);
+  Object.assign(key.shadow.camera, { left: -b, right: b, top: b, bottom: -b, near: 1, far: 320 }); key.shadow.camera.updateProjectionMatrix();
   floorBtns.forEach((b2, i) => b2.classList.toggle('on', i === fi)); btnAll.classList.toggle('on', fi == null);
   if (selected && fi != null && selected.fi !== fi) select(null);
 }
 const floorsEl = document.getElementById('floors');
-const btnAll = document.createElement('button'); btnAll.className = 'fl all on'; btnAll.textContent = '全棟'; btnAll.onclick = () => setFocus(null);
-const floorBtns = FLOORS.map((f, i) => { const b = document.createElement('button'); b.className = 'fl'; b.title = `${f.name}：${f.note}`; b.textContent = `F${f.n}`; b.onclick = () => setFocus(focus === i ? null : i); return b; });
-floorsEl.append(...[...floorBtns].reverse(), btnAll);
+const btnAll = document.createElement('button'); btnAll.className = 'fl all on'; btnAll.textContent = '全島'; btnAll.onclick = () => setFocus(null);
+const floorBtns = FLOORS.map((f, i) => { const b = document.createElement('button'); b.className = 'fl'; b.title = `${f.name}：${f.note}`; b.textContent = f.s; b.onclick = () => setFocus(focus === i ? null : i); return b; });
+floorsEl.append(...floorBtns, btnAll);
 roomLabels.forEach(l => { if (l.room) l.el.onclick = () => setFocus(l.floor, l.room); });
 
 /* ===================== 台灣時間與季節：天色、日照、作息、季節景物 ===================== */
@@ -2027,7 +2190,7 @@ function click(t, dur, { vol = 0.05, f = 3000, q = 1, type = 'bandpass', f2 = 0,
   s.start(t, Math.random() * 1.5); s.stop(t + dur + 0.05);
 }
 
-/* ---------- 各層的持續聲：只有二樓機房的低鳴和夏天頂樓的蟬，都是純音，不用雜訊 ---------- */
+/* ---------- 各館的持續聲：只有墨工館與驗圖館的機房低鳴、夏天漂價廳花園的蟬，都是純音，不用雜訊 ---------- */
 function buildBeds() {
   for (let i = 0; i < FLOORS.length; i++) { const g = gn(0); g.connect(ambBus); floorHum.push(g); }
   [[55, 0.012], [110, 0.006], [165, 0.002]].forEach(([f, v]) => { const o = AC.createOscillator(); o.frequency.value = f; o.start(); const g = gn(v); o.connect(g); g.connect(floorHum[1]); });
@@ -2055,8 +2218,8 @@ function sfxTalk(d) {          // 漫畫式的嘰哩咕嚕講話聲，每個角�
 }
 function ambTick() {
   if (!AC || focus == null) return;
-  const t = AC.currentTime + rand(0, 0.2), f = focus, night = ENV.night > 0.5, se = ENV.season;
-  const here = dolls.filter(d => d.fi === f && !d.hidden && !d.riding);
+  const t = AC.currentTime + rand(0, 0.2), f = HALL_AMB[focus], night = ENV.night > 0.5, se = ENV.season;
+  const here = dolls.filter(d => d.fi === focus && !d.hidden && !d.riding);
   const typing = here.filter(d => d.arrived && !d.moving && d.state.seat === 'chair' && d.state.b === 'working' && nearEar(d) > 0).length;
   if (typing && Math.random() < 0.12 + typing * 0.04) { const n = 3 + Math.floor(Math.random() * 7); for (let i = 0; i < n; i++) click(t + i * rand(0.07, 0.13), 0.018, { vol: 0.03, f: rand(2200, 3200), q: 2, wet: 0.02 }); }
   if (here.some(d => ['cup', 'bigmug', 'boba'].includes(d.state.hold)) && Math.random() < 0.03) tone(t, rand(2400, 3200), 0.25, { vol: 0.025, fm: 1.5, fmRatio: 3.5, wet: 0.2 });   // 杯子碰撞
@@ -2096,13 +2259,16 @@ const SEASON_EN = { 春: 'spring', 夏: 'summer', 秋: 'autumn', 冬: 'winter' }
 const PLAYLIST = (window.OFFICE_PLAYLIST || []).map(x => { const f = x.f || x, [slot, season] = f.split('-'); return { f, slot, season, g: x.g || 0.6 }; });
 const players = {};
 const MUSIC_MAX = 1, FLOOR_MUSIC_GAIN = 0.85;   // 單層時音樂稍微小一點，讓那層的音效聽得到
-// 每層自己的背景音樂：依那層在做什麼挑風格，四層的曲子互不重複（對檔名的關鍵字）
-const FLOOR_MUSIC = [
-  { mood: 'F1 港口層：接待大廳、茶水間、引航室，爵士咖啡館的熱鬧', songs: ['jazz-cafe-morning', 'chillhop-jazz-coffee-shop', 'bossa-nova-summer', 'rue-de-printemps', 'sundowners'] },
-  { mood: 'F2 研發層：墨工房、驗圖檯、實驗室，專心寫程式的 lo-fi', songs: ['lo-fi-chillhop', 'are-you-still-in-bed', 'piano-nocturne-lofi', 'autumn-autumn.mp3', 'golden-whisper'] },
-  { mood: 'F3 創作與情報層：繪籤房、資料室、創意舞台，鋼琴與音樂盒', songs: ['evening-all-piano-music', 'autumn-piano-music', 'clair-de-lune-music-box', 'snowmallow', 'chopin-nocturne'] },
-  { mood: 'F4 花園層：老闆辦公室、點靈室、空中花園、金融辦公室，安靜的木吉他與古典', songs: ['morning-garden', 'calm-morning', 'morning-spring-spring', 'winter-morning', 'warm-summer-evening', 'summer-night', 'holy-night'] },
-  { mood: 'F5 心象層：人生博物館、腦內模型屋、概念圖展廊，像作夢的音樂盒與夜曲（暫時跟 F3 共用，之後再補新曲）', songs: ['clair-de-lune-music-box', 'chopin-nocturne', 'piano-nocturne-lofi'] },
+// 每館自己的背景音樂：依那館在做什麼挑風格（對檔名的關鍵字）
+const FLOOR_MUSIC = [   // 依館的順序（FLOORS）
+  { mood: '主館：接待大廳、茶水間、行主陽台，爵士咖啡館的熱鬧', songs: ['jazz-cafe-morning', 'chillhop-jazz-coffee-shop', 'bossa-nova-summer', 'sundowners'] },
+  { mood: '引航館：排航程、接客戶，輕快的 bossa nova', songs: ['rue-de-printemps', 'bossa-nova-summer', 'calm-morning'] },
+  { mood: '墨工館：專心寫程式的 lo-fi', songs: ['lo-fi-chillhop', 'are-you-still-in-bed', 'golden-whisper'] },
+  { mood: '驗圖館：安靜審圖，夜曲 lo-fi', songs: ['piano-nocturne-lofi', 'autumn-autumn.mp3', 'golden-whisper'] },
+  { mood: '繪籤館：畫圖寫籤，鋼琴與音樂盒', songs: ['evening-all-piano-music', 'clair-de-lune-music-box', 'snowmallow'] },
+  { mood: '漂價廳：看盤看花園，安靜的木吉他與古典', songs: ['morning-garden', 'morning-spring-spring', 'winter-morning', 'warm-summer-evening', 'summer-night'] },
+  { mood: '契檯館：翻契約讀資料，鋼琴', songs: ['autumn-piano-music', 'chopin-nocturne', 'holy-night'] },
+  { mood: '心象館：人生博物館、腦內模型屋，像作夢的音樂盒與夜曲', songs: ['clair-de-lune-music-box', 'chopin-nocturne', 'piano-nocturne-lofi'] },
 ];
 let curSong = null, chNow = '';
 const curBy = {}, playedBy = {};
@@ -2168,8 +2334,8 @@ function audioFrame(dt) {
   if (!AC) return;
   const t = AC.currentTime, whole = focus == null;
   ambBus.gain.setTargetAtTime(whole ? 0 : 1, t, 0.6);
-  floorHum.forEach((g, i) => g.gain.setTargetAtTime(i === focus ? 1 : 0, t, 0.4));
-  cicadaBed.gain.setTargetAtTime(!whole && ENV.season === '夏' && ENV.night < 0.5 ? (focus === 3 ? 0.012 : 0.004) : 0, t, 1);
+  floorHum.forEach((g, i) => g.gain.setTargetAtTime(focus != null && i === HALL_AMB[focus] ? 1 : 0, t, 0.4));
+  cicadaBed.gain.setTargetAtTime(!whole && ENV.season === '夏' && ENV.night < 0.5 ? (HALL_AMB[focus] === 3 ? 0.012 : 0.004) : 0, t, 1);
   audioT += dt; if (audioT > 0.25) { audioT = 0; ambTick(); }
   // 腳步聲：只聽鏡頭附近、正在走的人，最多同時三個
   if (focus != null) {
@@ -2202,12 +2368,12 @@ function select(d) {
 }
 function whereOf(d) {
   if (d.hidden) return '已經回家（明天再來）';
-  if (d.riding) return '搭電梯中';
+  if (d.riding) return '穿過錨門中';
   const r = roomAt(d.fi, d.body.position.x, d.body.position.z);
-  return `F${FLOORS[d.fi].n}・${r ? r.name : d.body.position.x > EXL ? '電梯廳' : '走廊'}${d.moving ? '（走動中）' : ''}`;
+  return `${FLOORS[d.fi].name}・${r ? r.name : d.body.position.x > EXL ? '錨門' : '走廊'}${d.moving ? '（走動中）' : ''}`;
 }
 function renderCard() {
-  if (!selected) { cardEl.innerHTML = `<h3>全員一覽</h3><div class="meta">23 位角色、4 層樓。點任何一位小人看資料。</div>`; return; }
+  if (!selected) { cardEl.innerHTML = `<h3>全員一覽</h3><div class="meta">${ROLES.length} 位行員、${FLOORS.length} 座館。點任何一位小人看資料。</div>`; return; }
   const d = selected, r = d.role, dep = DEPTS.find(x => x.id === r.dept), st = d.state;
   const nm = st.k === 'sig' ? `招牌動作「${d.sig.n}」` : st.n;
   cardEl.innerHTML = `<h3>${r.name}</h3><div class="meta">${r.post}・${dep.name}${r.lead ? '・主管' : ''}</div>
@@ -2215,7 +2381,7 @@ function renderCard() {
     <div class="meta" id="cardWhere">現在在：${whereOf(d)}</div>
     <div class="arch">職場典型：${d.quirks.map(q => q.n).join('、') || '—'}${d.quirks[0] ? `　口頭禪「${d.quirks[0].say}」` : ''}<br>招牌動作：${d.sig.n}</div>${st.d ? `<div class="meta" style="margin-top:4px">${st.d}${st.effect ? `（${st.effect}）` : ''}</div>` : ''}
     ${(d.role.skills || []).length || (d.role.tools || []).length ? `<div class="kit">${(d.role.skills || []).length ? `<h5>專業</h5><div>${d.role.skills.map(x => `<span>${esc(x)}</span>`).join('')}</div>` : ''}${(d.role.tools || []).length ? `<h5>技能與工具</h5><div>${d.role.tools.map(x => `<span class="t">${esc(x)}</span>`).join('')}</div>` : ''}</div>` : ''}
-    <div class="book"><h4>今天在大樓裡</h4><div id="diaryNow">${diaryHtml(d)}</div>${journalHtml(d)}</div>
+    <div class="book"><h4>今天在萬錨島上</h4><div id="diaryNow">${diaryHtml(d)}</div>${journalHtml(d)}</div>
     <div class="target"><button id="btnDesel">關閉</button></div>`;
   document.getElementById('btnDesel').onclick = () => select(null);
   d.diaryShown = d.diaryVer;
@@ -2331,8 +2497,8 @@ function project(pos, elx, dy = 0) {
   return vis;
 }
 const camDir2 = new T.Vector3();
-function occluded(p, fi) {   // 整棟時：頭頂到鏡頭之間有沒有上面的樓板
-  if (focus != null || camDir2.y <= 0.01) return false;
+function occluded(p, fi) {   // 每館只有一層，館頂不會擋到名牌
+  if (focus != null || camDir2.y <= 0.01 || BW > 0) return false;
   for (let k = fi + 1; k < FLOORS.length; k++) {
     const t = (k * FLH - 0.97 - p.y) / camDir2.y; if (t <= 0) continue;
     if (Math.abs(p.x + camDir2.x * t) < BW / 2 + 0.4 && Math.abs(p.z + camDir2.z * t) < BD / 2 + 0.4) return true;
@@ -2354,6 +2520,7 @@ function frame() {
   eventTick(tn);
   dolls.forEach(d => { think(d, tn); if (d.plan.length) stepNav(d, dt); poseDoll(d, t, dt); });
   updateCamera();
+  driftBoats.forEach(k => { k.b.position.y = k.y + Math.sin(t * 0.6 + k.ph) * 0.35; k.b.rotation.z = Math.sin(t * 0.5 + k.ph) * 0.03; });
   if (window.OFFICE_EXT && OFFICE_EXT.tick) OFFICE_EXT.tick(t, dt);
   adaptRes(dt);
   if (++shadowTick % 3 === 0 || tween) renderer.shadowMap.needsUpdate = true;
