@@ -1,0 +1,258 @@
+// 萬錨莊園 3D 世界：主程式
+import * as THREE from 'three';
+import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { RGBELoader } from 'three/examples/jsm/loaders/RGBELoader.js';
+import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
+import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js';
+import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
+import { SMAAPass } from 'three/examples/jsm/postprocessing/SMAAPass.js';
+import { A, M, buildMaterials, setAniso, place, PACKED, loadBytes } from './kit.js';
+import { buildIsland, instanceModel, scatter, inPoly, groundY, LV, P1, P2, P3 } from './island.js';
+import { buildArchitecture, lanterns, NIGHT } from './architecture.js';
+import { People, buildNav, DEPT, periodOf } from './people.js';
+import { plantNiwaki } from './niwaki.js';
+
+const Q = new URLSearchParams(location.search);
+const FORCE_H = /^\d{1,2}$/.test(Q.get('h') || '') ? +Q.get('h') : null;
+const SHOT = Q.has('shot');   // 截圖用：不跑動畫迴圈，由外部呼叫 __world.step()
+const QUALITY = Q.get('q') || (matchMedia('(pointer:coarse)').matches ? 'mid' : 'high');
+const ROSTER = window.__ROSTER__ || [], TALK = window.__TALK__ || { talks: [] };
+const $ = s => document.querySelector(s);
+const status = t => { const el = $('#load b'); if (el) el.textContent = t; };
+
+/* ---------- 渲染器、場景、鏡頭 ---------- */
+const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio, QUALITY === 'high' ? 2 : 1.5));
+renderer.setSize(innerWidth, innerHeight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.9;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.localClippingEnabled = true;
+$('#app').appendChild(renderer.domElement);
+setAniso(renderer.capabilities.getMaxAnisotropy());
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(38, innerWidth / innerHeight, 0.3, 9000);
+camera.position.set(-125, 115, 185);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(-5, 14, -25); controls.enableDamping = true; controls.dampingFactor = 0.07;
+controls.maxPolarAngle = Math.PI * 0.47; controls.minDistance = 4; controls.maxDistance = 900;
+controls.screenSpacePanning = false;
+
+/* ---------- 時間與光 ---------- */
+function twNow() { const d = new Date(Date.now() + 8 * 3600e3); return { h: FORCE_H ?? d.getUTCHours(), m: FORCE_H === null ? d.getUTCMinutes() : 0, date: d.toISOString().slice(0, 10) }; }
+let ENV = { ...twNow() }; ENV.period = periodOf(ENV.h);
+const PHASE = h => (h >= 7 && h < 16) ? 'day' : (h >= 16 && h < 19) || (h >= 5 && h < 7) ? 'dusk' : 'night';
+
+const sun = new THREE.DirectionalLight(0xffffff, 3);
+sun.castShadow = true; sun.shadow.mapSize.set(QUALITY === 'high' ? 4096 : 2048, QUALITY === 'high' ? 4096 : 2048);
+Object.assign(sun.shadow.camera, { left: -200, right: 200, top: 160, bottom: -160, near: 10, far: 900 });
+sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.04;
+scene.add(sun, sun.target);
+const hemi = new THREE.HemisphereLight(0xbfd6ff, 0x3a3226, 0.3); scene.add(hemi);
+const env = { sunDir: new THREE.Vector3(0.5, 0.6, 0.4).normalize() };
+
+const pmrem = new THREE.PMREMGenerator(renderer);
+const hdrCache = {};
+function loadSky(name) {
+  const url = A + 'hdri/' + name + '.hdr';
+  const tex = hdrCache[name] ? null : PACKED ? loadBytes(url).then(buf => {
+    const d = new RGBELoader().parse(buf);
+    const t = new THREE.DataTexture(d.data, d.width, d.height, THREE.RGBAFormat, d.type);
+    t.colorSpace = THREE.LinearSRGBColorSpace; t.minFilter = t.magFilter = THREE.LinearFilter; t.generateMipmaps = false; t.flipY = true; t.needsUpdate = true; return t;
+  }) : new RGBELoader().loadAsync(url);
+  if (!hdrCache[name]) hdrCache[name] = tex.then(t => { t.mapping = THREE.EquirectangularReflectionMapping; return { bg: t, env: pmrem.fromEquirectangular(t).texture }; });
+  return hdrCache[name];
+}
+const LOOK = {
+  day:   { sky: 'sky_day',   sun: [0.35, 0.75, 0.45], sunC: 0xfff3e0, sunI: 3.2, exp: 0.85, envI: 1.0, bgI: 1.0, fog: 0xc9d6df, fogD: 0.0011, hemi: 0.35, night: 0 },
+  dusk:  { sky: 'sky_dusk',  sun: [-0.75, 0.2, 0.3], sunC: 0xffa66a, sunI: 3.0, exp: 0.9, envI: 1.0, bgI: 1.0, fog: 0xb99a8a, fogD: 0.0006, hemi: 0.2, night: 0.55 },
+  night: { sky: 'sky_night', sun: [0.4, 0.55, -0.5], sunC: 0x9fb4e8, sunI: 0.35, exp: 1.0, envI: 0.35, bgI: 0.6, fog: 0x161d2b, fogD: 0.0011, hemi: 0.08, night: 1 },
+};
+let isle;
+async function applyTime() {
+  const L = LOOK[PHASE(ENV.h)];
+  const sky = await loadSky(L.sky);
+  scene.background = sky.bg; scene.environment = sky.env; scene.backgroundIntensity = L.bgI;
+  scene.fog = new THREE.FogExp2(L.fog, L.fogD);
+  env.sunDir.set(...L.sun).normalize();
+  sun.color.set(L.sunC); sun.intensity = L.sunI; hemi.intensity = L.hemi; renderer.toneMappingExposure = L.exp;
+  if (isle) isle.water.material.uniforms.sunDirection.value.copy(env.sunDir);
+  if (isle) isle.clouds.forEach(c => c.material.color.set(L.night > 0.9 ? 0x6b7790 : L.night > 0.3 ? 0xf3d2bd : 0xf4f2ec));
+  // 夜燈
+  NIGHT.glow.forEach(m => { if (m.material.emissive) { if (!m.userData.own) { m.userData.screen = m.material === M.screenGlow; m.material = m.material.clone(); m.userData.own = 1; } m.material.emissiveIntensity = m.userData.screen ? 1.2 : 0.15 + L.night * 2.6; } });
+  NIGHT.lights.forEach(l => l.intensity = l.userData.on * L.night);
+  M.glass.emissive.set(0xffb066); M.glass.emissiveIntensity = L.night * 0.55;   // 夜裡玻璃屋透出暖光
+  $('#clock').innerHTML = `<b>${String(ENV.h).padStart(2, '0')}:${String(ENV.m).padStart(2, '0')}</b>台灣時間・${ENV.period}`;
+}
+function placeSun() {   // 陰影跟著鏡頭目標走，近處陰影比較清楚
+  const t = controls.target; sun.target.position.copy(t); sun.position.copy(t).addScaledVector(env.sunDir, 400);
+  const span = Math.min(200, Math.max(40, camera.position.distanceTo(t) * 0.9));
+  Object.assign(sun.shadow.camera, { left: -span, right: span, top: span, bottom: -span }); sun.shadow.camera.updateProjectionMatrix();
+}
+
+/* ---------- 後製 ---------- */
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+let gtao = null;
+if (QUALITY === 'high') { gtao = new GTAOPass(scene, camera, innerWidth, innerHeight); gtao.output = GTAOPass.OUTPUT.Default; gtao.blendIntensity = 0.85; composer.addPass(gtao); }
+const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.35, 0.6, 0.9); composer.addPass(bloom);
+composer.addPass(new OutputPass());
+const smaa = new SMAAPass(innerWidth * renderer.getPixelRatio(), innerHeight * renderer.getPixelRatio()); composer.addPass(smaa);
+
+/* ---------- 建構世界 ---------- */
+let people, halls = [], focus = null;
+async function build() {
+  status('準備材質'); buildMaterials();
+  await applyTime();
+  status('蓋島'); isle = buildIsland(scene, env); await applyTime();
+  status('蓋建築'); const arch = await buildArchitecture(scene); halls = arch.halls;
+  // 佔地，樹不要種在建築或路上
+  const fp = halls.map(h => h.p).filter(p => p && p.w).map(p => [p.x - p.w / 2 - 5, p.z - p.d / 2 - 5, p.x + p.w / 2 + 5, p.z + p.d / 2 + 5]);
+  fp.push([-112, 21, -78, 39], [-112, -55, -88, -25], [58, -51, 92, -29], [-129, -1, -111, 21]);
+  fp.push([-12, -16, 12, 44], [-26, 10, 26, 40], [30, -6, 62, 18], [82, 26, 134, 50], [116, -46, 140, -24]);
+  const onRoad = (x, z) => isle.road.some(([x1, z1, x2, z2]) => { const L = Math.hypot(x2 - x1, z2 - z1), t = Math.max(0, Math.min(1, ((x - x1) * (x2 - x1) + (z - z1) * (z2 - z1)) / (L * L))); return Math.hypot(x - (x1 + t * (x2 - x1)), z - (z1 + t * (z2 - z1))) < 7; });
+  const blocked = (x, z) => fp.some(([a, b, c, d]) => x > a && x < c && z > b && z < d) || onRoad(x, z) || !inPoly(x, z, P1) || (inPoly(x, z, P3) && z > -24 && z < -14) || Math.abs(z + 20) < 4 && inPoly(x, z, P3);
+  const nearEdge = (x, z, poly) => inPoly(x, z, poly) && (!inPoly(x + 9, z, poly) || !inPoly(x - 9, z, poly) || !inPoly(x, z + 9, poly) || !inPoly(x, z - 9, poly));
+  status('種樹');
+  const pines = scatter(QUALITY === 'high' ? 110 : 80, [-190, -130, 185, 95], (x, z) => blocked(x, z) || (inPoly(x, z, P2) && !nearEdge(x, z, P2) && Math.random() < 0.55), 7, 7);
+  const big = scatter(34, [-190, -130, 185, 95], (x, z) => blocked(x, z) || inPoly(x, z, P3), 13, 12);
+  const shrubs = scatter(420, [-190, -130, 185, 95], blocked, 23, 2.6);
+  const rocks = []; P1.forEach(([x, z], i) => { const [x2, z2] = P1[(i + 1) % P1.length]; for (let t = 0; t < 1; t += 0.12) rocks.push([x + (x2 - x) * t, -1, z + (z2 - z) * t, 1 + Math.random(), Math.random() * 6]); });
+  await Promise.all([
+    instanceModel(scene, 'pine_a', pines.filter((_, i) => i % 4 === 0), { height: 14 }),
+    instanceModel(scene, 'island_tree_01', big.slice(0, 10), { height: 11 }),
+    instanceModel(scene, 'island_tree_02', big.slice(10, QUALITY === 'high' ? 26 : 18), { height: 9 }),
+    instanceModel(scene, 'shrub_02', shrubs.filter((_, i) => i % 3 === 0), { height: 1.4, shadow: false }),
+    instanceModel(scene, 'shrub_04', shrubs.filter((_, i) => i % 3 === 1), { height: 1.0, shadow: false }),
+    instanceModel(scene, 'rock_moss_set_01', shrubs.filter((_, i) => i % 3 === 2).slice(0, 30), { height: 1.2 }),
+    instanceModel(scene, 'boulder_01', rocks, { height: 9 }),
+    instanceModel(scene, 'boulder_01', [[-100, LV.l2, 28, 0.25], [-90, LV.l2, 33, 0.18], [-104, LV.l2, -44, 0.22], [72, LV.l2, -38, 0.25], [80, LV.l2, -44, 0.16], [-122, LV.l2, 12, 0.2]], { height: 9 }),
+  ]);
+  plantNiwaki(scene, pines.filter((_, i) => i % 4 !== 0), 8);
+  plantNiwaki(scene, scatter(60, [-150, -100, 150, 60], (x, z) => blocked(x, z) || !(inPoly(x, z, P2) && !inPoly(x, z, P3)), 41, 6), 5.5);
+  plantNiwaki(scene, scatter(45, [-140, -102, 150, -14], (x, z) => blocked(x, z) || !inPoly(x, z, P3), 59, 5), 5);
+  status('點燈籠');
+  await lanterns(scene, [[-150, LV.l1, 100], [-130, LV.l1, 98], [-110, LV.l1, 95], [-88, LV.l1 + 3, 84], [-74, LV.l2, 66], [-50, LV.l2, 46], [-26, LV.l2, 44], [8, LV.l2, 44], [-8, LV.l2, 44], [24, LV.l2, 44], [-8, LV.l3, -17], [8, LV.l3, -17], [40, LV.l2, 18], [60, LV.l2, 18]]);
+  for (const [x, z] of [[-60, -18], [-30, -18], [30, -18], [60, -18], [90, -18], [120, -18]]) place(scene, 'street_lamp_02', { pos: [x, LV.l3, z], height: 4.2 });
+  await applyTime();
+
+  status('叫大家來上班');
+  buildNav(halls);
+  people = new People(scene, halls, ROSTER, TALK, $('#labels'));
+  await people.init(ENV);
+  buildDock();
+  if (location.hash.length > 1) go(location.hash.slice(1));
+  $('#load').classList.add('done');
+  window.__world = { scene, camera, controls, people, halls, go, renderer, step: (n = 1, fixed = 0.1) => { for (let i = 0; i < n; i++) { clock.getDelta(); stepDt = fixed; frame(); } stepDt = 0; } };
+}
+
+/* ---------- 鏡頭飛行、點館、跟隨 ---------- */
+let fly = null, follow = null;
+function flyTo(pos, target, dur = 1.6) {
+  fly = { t: 0, dur, p0: camera.position.clone(), t0: controls.target.clone(), p1: new THREE.Vector3(...pos), t1: new THREE.Vector3(...target) };
+}
+const OVERVIEW = { pos: [-125, 115, 185], target: [-5, 12, -25] };
+function setRoofs(hideFor) {
+  halls.forEach(h => {
+    const show = !hideFor || h.p !== hideFor.p;
+    if (h.p && h.p.roof) h.p.roof.visible = show;
+    if (h.p && h.p.ceil) h.p.ceil.visible = show;
+    if (h.extraRoof) { h.extraRoof.group.visible = show; }
+    if (h.skin) h.skin.visible = show;
+    // 聚焦時把朝鏡頭那一面牆拿掉，像剖面模型
+    if (h.p && h.p.sides) h.p.sides.forEach(s => {
+      let v = true;
+      if (!show && h.view) { const dx = h.view[0] - h.p.x, dz = h.view[2] - h.p.z; v = !(s.ox * dx + s.oz * dz > 0); }
+      s.m.visible = v; if (s.trim) s.trim.visible = v;
+    });
+  });
+}
+function go(id, instant = false) {
+  follow = null; closeCard();
+  const h = halls.find(x => x.id === id);
+  if (!h) { focus = null; setRoofs(null); flyTo(OVERVIEW.pos, OVERVIEW.target, instant ? 0.01 : 1.6); $('#crumb').textContent = ''; document.body.classList.remove('focus'); history.replaceState(null, '', location.pathname + location.search); markDock(); return; }
+  focus = h; setRoofs(h); flyTo(h.view, h.center, instant ? 0.01 : 1.6);
+  $('#crumb').textContent = `${h.name}・${h.sub}`; document.body.classList.add('focus');
+  history.replaceState(null, '', '#' + id); markDock();
+}
+function buildDock() {
+  $('#dock').innerHTML = `<button data-id="">全島</button>` + halls.map(h => `<button data-id="${h.id}" style="${h.dept ? `--c:${DEPT[h.dept].c}` : ''}">${h.name}</button>`).join('');
+  $('#dock').querySelectorAll('button').forEach(b => b.onclick = () => go(b.dataset.id));
+  markDock();
+}
+function markDock() { $('#dock').querySelectorAll('button').forEach(b => b.classList.toggle('cur', (focus ? focus.id : '') === b.dataset.id)); }
+
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+let downAt = null;
+renderer.domElement.addEventListener('pointerdown', e => { downAt = [e.clientX, e.clientY]; });
+renderer.domElement.addEventListener('pointerup', e => {
+  if (!downAt || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 6) return;
+  ndc.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(ndc, camera);
+  const p = people && people.pick(ray);
+  if (p) { follow = p; openCard(p); return; }
+  const hit = ray.intersectObjects(scene.children, true).find(x => x.object.visible);
+  if (!hit) return;
+  const pt = hit.point;
+  const h = halls.filter(h => h.p && h.p.w).find(h => Math.abs(pt.x - h.p.x) < h.p.w / 2 + 4 && Math.abs(pt.z - h.p.z) < h.p.d / 2 + 4);
+  if (h && h !== focus) go(h.id);
+});
+addEventListener('keydown', e => { if (e.key === 'Escape') { if ($('#card').classList.contains('on')) closeCard(); else go(null); } });
+const keys = {}; addEventListener('keydown', e => keys[e.key.toLowerCase()] = true); addEventListener('keyup', e => keys[e.key.toLowerCase()] = false);
+
+/* ---------- 人物卡 ---------- */
+function openCard(p) {
+  const r = p.r, d = p.d; const sup = ROSTER.find(x => x.id === r.sup);
+  const lines = []; Object.values(TALK.meetings || {}).forEach(m => (m.items || []).forEach(([w, t]) => { if (w === r.id) lines.push(t); }));
+  $('#card').style.setProperty('--c', d.c);
+  $('#cardBody').innerHTML = `<div class="hd"><img src="estate/p/${r.id}.jpg" alt=""><div><h3>${r.name}</h3><div class="post">${d.n}・${r.post}${r.lead ? '・館主' : ''}</div><div class="post">${sup ? '向 ' + sup.name + ' 回報' : ''}</div></div></div>
+    <div class="msg">${(people.live[r.id] && people.live[r.id].message) || lines[0] || '在座位上忙。'}</div>
+    <div class="lbl">拿手</div><ul>${(r.skills || []).slice(0, 5).map(s => `<li>${s}</li>`).join('')}</ul><div class="tip">鏡頭會跟著他走；按 Esc 或「全島」離開。</div>`;
+  $('#card').classList.add('on');
+}
+function closeCard() { $('#card').classList.remove('on'); follow = null; }
+$('#card .x').onclick = closeCard;
+
+/* ---------- 看板即時資料（npm run serve 才有） ---------- */
+async function loadLive() {
+  if (!/^https?:/.test(location.protocol) || !people) return;
+  try {
+    const r = await fetch('/data.json', { cache: 'no-store' }); if (!r.ok) return; const data = await r.json();
+    (data.roles || []).forEach(x => { if (x && x.id) people.live[x.id] = { status: x.state && x.state.status, message: x.state && x.state.message }; });
+  } catch (e) { /* 沒有資料就照時間表 */ }
+}
+
+/* ---------- 主迴圈 ---------- */
+const clock = new THREE.Clock(); let errandT = 8, minuteT = 0, stepDt = 0;
+function frame() {
+  const dt = stepDt || Math.min(clock.getDelta(), 0.1);
+  if (fly) {
+    fly.t += dt / fly.dur; const k = fly.t >= 1 ? 1 : 1 - Math.pow(1 - fly.t, 3);
+    camera.position.lerpVectors(fly.p0, fly.p1, k); controls.target.lerpVectors(fly.t0, fly.t1, k); if (fly.t >= 1) fly = null;
+  } else if (follow) {
+    const t = follow.o.position.clone(); t.y += 1.2; const d = t.clone().sub(controls.target); controls.target.add(d.multiplyScalar(Math.min(1, dt * 3))); camera.position.add(d);
+  }
+  // WASD 平移
+  const mv = new THREE.Vector3(); const fwd = new THREE.Vector3().subVectors(controls.target, camera.position).setY(0).normalize(), right = new THREE.Vector3().crossVectors(fwd, new THREE.Vector3(0, 1, 0));
+  if (keys.w || keys.arrowup) mv.add(fwd); if (keys.s || keys.arrowdown) mv.sub(fwd); if (keys.d || keys.arrowright) mv.add(right); if (keys.a || keys.arrowleft) mv.sub(right);
+  if (mv.lengthSq()) { mv.normalize().multiplyScalar(dt * Math.max(8, camera.position.distanceTo(controls.target) * 0.8)); camera.position.add(mv); controls.target.add(mv); fly = null; }
+  controls.update();
+  if (isle) { isle.water.material.uniforms.time.value += dt * 0.4; isle.clouds.forEach((c, i) => { c.material.map.offset.x += dt * 0.0012 * (i + 1); }); }
+  placeSun();
+  if (people) {
+    people.update(dt, camera, innerWidth, innerHeight, focus);
+    errandT -= dt; if (errandT <= 0) { people.errand(); errandT = 6 + Math.random() * 10; }
+  }
+  minuteT -= dt; if (minuteT <= 0) { minuteT = 60; const n = twNow(); const per = periodOf(n.h); const changed = per !== ENV.period || PHASE(n.h) !== PHASE(ENV.h); ENV = { ...n, period: per }; if (changed) { applyTime(); people && people.replan(ENV); } else $('#clock').innerHTML = `<b>${String(ENV.h).padStart(2, '0')}:${String(ENV.m).padStart(2, '0')}</b>台灣時間・${ENV.period}`; }
+  composer.render();
+  if (!SHOT) requestAnimationFrame(frame);
+}
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight);
+  if (gtao) gtao.setSize(innerWidth, innerHeight);
+});
+build().catch(e => { console.error(e); status('載入失敗：' + e.message); });
+loadLive(); setInterval(loadLive, 15000);
+if (!SHOT) requestAnimationFrame(frame);
