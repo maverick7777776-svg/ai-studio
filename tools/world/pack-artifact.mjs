@@ -14,7 +14,7 @@ const EXTRA = ['world/world.js', 'roster.js', 'talk.js', 'audio/playlist.js', 'd
 EXTRA.forEach(f => cp(f));
 const files = [];
 for (const f of [...walk('world/assets'), ...walk('estate/p'), ...walk('audio/source').filter(f => f.endsWith('.mp3'))]) {
-  if (/\.(glb|hdr)$/.test(f)) {
+  if (/\.(glb|hdr)$/.test(f) || /people[\\/]clips_\w\.(bin|json)$/.test(f)) {
     const b64 = fs.readFileSync(path.join(D, f)).toString('base64');
     cp(f + '.js', `__pk(${JSON.stringify(f.split(path.sep).join('/'))},"${b64}")`); files.push(f + '.js');
   } else { cp(f); files.push(f); }

@@ -26,9 +26,9 @@ const SHOT = Q.has('shot');   // 截圖用：不跑動畫迴圈，由外部呼�
 const savedQ = (() => { try { return localStorage.getItem('wm-quality'); } catch (e) { return null; } })();
 const QUALITY = ['low', 'mid', 'high'].includes(Q.get('q')) ? Q.get('q') : ['low', 'mid', 'high'].includes(savedQ) ? savedQ : (matchMedia('(pointer:coarse)').matches ? 'low' : 'mid');
 const QS = {
-  low:  { pr: 0.85, shadow: 1024, soft: false, bloom: false, smaa: false, gtao: false, lights: 2, trees: 0.6 },
-  mid:  { pr: 1.25, shadow: 2048, soft: false, bloom: true,  smaa: true,  gtao: false, lights: 4, trees: 1 },
-  high: { pr: 2,    shadow: 4096, soft: true,  bloom: true,  smaa: true,  gtao: true,  lights: 6, trees: 1 },
+  low:  { pr: 1, floor: 0.8, shadow: 1024, soft: false, bloom: false, smaa: false, gtao: false, lights: 2, trees: 0.6 },
+  mid:  { pr: 1.5, floor: 1, shadow: 2048, soft: false, bloom: true,  smaa: true,  gtao: false, lights: 4, trees: 1 },
+  high: { pr: 2, floor: 1.5, shadow: 4096, soft: true,  bloom: true,  smaa: true,  gtao: true,  lights: 6, trees: 1 },
 }[QUALITY];
 const ROSTER = window.__ROSTER__ || [], TALK = window.__TALK__ || { talks: [] };
 const $ = s => document.querySelector(s);
@@ -36,7 +36,7 @@ const status = t => { const el = $('#load b'); if (el) el.textContent = t; };
 
 /* ---------- 渲染器、場景、鏡頭 ---------- */
 const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
-const basePR = Math.min(devicePixelRatio, QS.pr); let curPR = basePR;
+const basePR = Math.min(devicePixelRatio, QS.pr), minPR = Math.min(basePR, QS.floor); let curPR = basePR;
 renderer.setPixelRatio(curPR);
 renderer.setSize(innerWidth, innerHeight);
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.9;
@@ -117,7 +117,8 @@ function placeSun() {   // 陰影跟著鏡頭目標走，近處陰影比較清�
 }
 
 /* ---------- 後製 ---------- */
-const composer = new EffectComposer(renderer);
+// 高畫質：場景先用 4 倍多重取樣畫（邊緣不鋸齒），再加 SMAA
+const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(innerWidth * curPR, innerHeight * curPR, { type: THREE.HalfFloatType, samples: QUALITY === 'high' ? 4 : QUALITY === 'mid' ? 2 : 0 }));
 composer.addPass(new RenderPass(scene, camera));
 let gtao = null;
 if (QS.gtao) { gtao = new GTAOPass(scene, camera, innerWidth, innerHeight); gtao.output = GTAOPass.OUTPUT.Default; gtao.blendIntensity = 0.85; composer.addPass(gtao); }
@@ -340,9 +341,11 @@ function adapt(dt) {
   fpsAcc += dt; fpsN++; fpsT += dt; if (fpsT < 2) return;
   const fps = fpsN / fpsAcc; fpsAcc = fpsN = fpsT = 0;
   if (fps < 28) { slow++; fast = 0; } else if (fps > 52) { fast++; slow = 0; } else { slow = fast = 0; }
-  if (slow >= 1 && curPR > 0.55) { curPR = Math.max(0.55, curPR * 0.8); resizeAll(); slow = 0; }
-  else if (slow >= 1 && bloom.enabled) { bloom.enabled = false; if (gtao) gtao.enabled = false; slow = 0; }
-  else if (fast >= 3 && curPR < basePR) { curPR = Math.min(basePR, curPR + 0.1); resizeAll(); fast = 0; }
+  // 掉幀時先關最貴的效果（環境遮蔽、光暈），最後才降解析度，而且不低於這個畫質的下限（不再糊成一片）
+  if (slow >= 1 && gtao && gtao.enabled) { gtao.enabled = false; slow = 0; }
+  else if (slow >= 2 && bloom.enabled) { bloom.enabled = false; slow = 0; }
+  else if (slow >= 2 && curPR > minPR) { curPR = Math.max(minPR, curPR - 0.25); resizeAll(); slow = 0; }
+  else if (fast >= 3 && curPR < basePR) { curPR = Math.min(basePR, curPR + 0.25); resizeAll(); fast = 0; }
 }
 function resizeAll() {
   renderer.setPixelRatio(curPR); renderer.setSize(innerWidth, innerHeight); composer.setPixelRatio(curPR); composer.setSize(innerWidth, innerHeight);

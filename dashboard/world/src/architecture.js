@@ -291,9 +291,9 @@ export async function buildArchitecture(scene) {
   P('modern_coffee_table_02', 52, fyS, -49.6, { width: 1.3 }); rug(9, 4.5, 52, fyS, -50, 0x2e3a3f);
   warmLight(root, LX, fyS + 6, -63, 70, 30); warmLight(root, DX, fyS + 6, -60, 50, 22); warmLight(root, BX, fyS + 5, -70, 30, 14);
   HALLS.push({ id: 'study', name: '書房', sub: '行主陽台', dept: 'direct', p: main, center: [-4, fyS, -60], view: [-4, fyS + 26, -33],
-    seats: [{ x: -4, y: fyS, z: -67.4, r: 0 }, { x: 0.6, y: fyS, z: -55, r: -Math.PI / 2 }, { x: -8.6, y: fyS, z: -55, r: Math.PI / 2 }] });
+    seats: [{ x: -4, y: fyS, z: -67.4, r: 0 }, { x: 0.1, y: fyS, z: -55, r: -Math.PI / 2, act: 'stand' }, { x: -8.1, y: fyS, z: -55, r: Math.PI / 2, act: 'stand' }] });   // 沙盤旁沒有椅子，站著看
   HALLS.push({ id: 'living', name: '客廳・餐廳', sub: '主屋', p: main, center: [34, fyS, -60], view: [34, fyS + 28, -32],
-    rest: [[22, -60.7, Math.PI], [20.8, -60.7, Math.PI], [23.2, -60.7, Math.PI], [17.7, -64, Math.PI / 2], [26.3, -64, -Math.PI / 2], [46.7, -61.9, Math.PI / 2], [49.3, -61.9, -Math.PI / 2], [46.7, -59.4, Math.PI / 2], [49.3, -58.2, -Math.PI / 2], [37.5, -68.4, Math.PI, 'idle'], [39.3, -68.4, Math.PI, 'idle']].map(([x, z, r, act]) => ({ x, y: fyS, z, r, act: act || 'sit' })) });
+    rest: [[22, -60.7, Math.PI], [20.8, -60.7, Math.PI], [23.2, -60.7, Math.PI], [17.7, -64, Math.PI / 2], [26.3, -64, -Math.PI / 2], [46.7, -61.9, Math.PI / 2], [49.3, -61.9, -Math.PI / 2], [46.7, -59.4, Math.PI / 2], [49.3, -58.2, -Math.PI / 2], [37.5, -68.2, Math.PI, 'stand'], [39.3, -68.2, Math.PI, 'stand']].map(([x, z, r, act]) => ({ x, y: fyS, z, r, act: act || 'sit', in: Math.abs(x - 48) < 2 ? 'side' : 'front' })) });
 
   // ── 漂價廳：玻璃穹頂
   const dc = [-118, -58], dr = 12, dy = T3 + 0.4;
@@ -475,16 +475,17 @@ export async function buildArchitecture(scene) {
   bookcase(root, -56.6, fU, 49, Math.PI / 2, { w: 2.8, h: 2.2, n: 4, fill: 0.6 });
   HALLS.push({ id: 'audit', name: '驗圖館', sub: '驗圖檯', dept: 'quality', p: audit, extraRoof: up2, center: [-48, fU, 52], view: [-48, fU + 13, 74], seats: auditSeats });
 
-  /* ===== 茶室：矮茶几、四個坐墊、床之間掛軸與插花 ===== */
+  /* ===== 茶室：茶几、四張圓凳、床之間掛軸與插花 ===== */
   const pond = box(30, 0.5, 20, M.koi, 46, T2 + 0.05, 6, root); pond.receiveShadow = true;
   const tea = pavilion(root, { x: 46, z: 6, y: T2, w: 7, d: 7, h: 3, walls: 'shoji', roof: 'thatch', plinth: 0.8, floor: M.tatami, overhang: 1.6 });
   const fT = tea.floorY;
   P('chinese_tea_table', 46, fT, 6, { width: 1.3 }); P('tea_set_01', 46, fT + 0.42, 6, { width: 0.55 });
-  for (const [x, z] of [[44.8, 6], [47.2, 6], [46, 4.8], [46, 7.2]]) box(0.62, 0.08, 0.62, F.felt, x, fT + 0.04, z, root);
+  const TS = [[44.8, 6], [47.2, 6], [46, 4.8], [46, 7.2]];   // 圓凳（原本是坐墊，人坐上去像蹲著，改成凳子）
+  for (const [x, z] of TS) P('chinese_stool', x, fT, z, { height: 0.46, rotY: Math.atan2(46 - x, 6 - z) });
   painting(root, 46, fT + 1.7, 2.75, 0, 'ink', 0.9, 1.5); P('ceramic_vase_03', 46, fT, 3.1, { height: 0.55 });
   P('vintage_oil_lamp', 43.2, fT, 8.8, { height: 0.4 }); P('brass_pot_01', 48.7, fT, 3.3, { height: 0.3 }); P('wicker_basket_01', 43.3, fT, 3.3, { height: 0.3 });
   box(2.4, 0.18, 1.6, M.hinoki, 33, T2 + 0.6, 6, root);   // 橋
-  HALLS.push({ id: 'tea', name: '茶室', sub: '錦鯉池上', p: tea, center: [46, fT, 6], view: [46, fT + 9, 20], rest: [[44.8, 6], [47.2, 6], [46, 4.8], [46, 7.2]].map(([x, z]) => ({ x, y: fT, z, r: Math.atan2(46 - x, 6 - z) })) });
+  HALLS.push({ id: 'tea', name: '茶室', sub: '錦鯉池上', p: tea, center: [46, fT, 6], view: [46, fT + 9, 20], rest: TS.map(([x, z]) => ({ x, y: fT, z, r: Math.atan2(46 - x, 6 - z), act: 'sit', in: 'side' })) });
 
   /* ===== 健身房（懸崖玻璃屋）：北面鏡牆前一排有氧（跑步機×4、飛輪×2、划船機×2），
    * 東側重訓區（深蹲架＋舉重平台、纜繩訓練機、啞鈴架、兩張訓練椅），西南功能訓練（瑜伽墊、壺鈴、跳箱、藥球），沙袋、毛巾櫃、課程螢幕 ===== */
@@ -510,7 +511,7 @@ export async function buildArchitecture(scene) {
   P('potted_plant_01', 114, fY, 7.8, { height: 1.6 }); P('calathea_orbifolia_01', 89.8, fY, -4, { height: 1.1 }); P('wall_clock', 102, fY + 3.55, -4.7, { height: 0.5 });
   for (const x of [94, 102, 110]) P('modern_ceiling_lamp_01', x, fY + 4.4, 2, { height: 0.5 });
   HALLS.push({ id: 'gym', name: '健身房', sub: '懸崖玻璃屋', p: gym, center: [102, fY, 2], view: [102, fY + 11, 24],
-    rest: [[90.8, -2.2, Math.PI, 0.26], [92.3, -2.2, Math.PI, 0.26], [93.8, -2.2, Math.PI, 0.26], [95.3, -2.2, Math.PI, 0.26], [109.6, -1.0, Math.PI, 0.05], [91.2, 5.6, Math.PI, 0], [92.3, 5.6, Math.PI, 0], [104.6, 5.8, Math.PI, 0], [112.6, 2.2, Math.PI / 2, 0], [96.6, 4.6, Math.PI, 0]].map(([x, z, r, dy]) => ({ x, y: fY + dy, z, r, act: dy > 0.2 ? 'run' : 'idle' })) });
+    rest: [[90.8, -2.2, Math.PI, 0.26], [92.3, -2.2, Math.PI, 0.26], [93.8, -2.2, Math.PI, 0.26], [95.3, -2.2, Math.PI, 0.26], [109.6, -1.0, Math.PI, 0.05], [91.2, 5.6, Math.PI, 0], [92.3, 5.6, Math.PI, 0], [104.6, 5.8, Math.PI, 0], [112.6, 2.2, Math.PI / 2, 0], [96.6, 4.6, Math.PI, 0]].map(([x, z, r, dy]) => ({ x, y: fY + dy, z, r, act: dy > 0.2 ? 'run' : 'stand', gym: 1 })) });
 
   // ── 無邊際泳池
   const pool = new THREE.Group(); pool.position.set(108, T2, 40); root.add(pool);
@@ -528,7 +529,9 @@ export async function buildArchitecture(scene) {
   P('stone_fire_pit', 128, T2 + 0.2, 31.6, { width: 1.6 });
   for (const x of [104, 108, 112]) { cyl(0.35, 0.35, 0.5, F.oak, x, T2 + 0.45, 33.6, root); towelStack(root, x, T2 + 0.7, 33.6); }
   P('lifebuoy', 131.4, T2 + 0.2, 34, { height: 0.75, rotY: -Math.PI / 2 });
-  HALLS.push({ id: 'pool', name: '泳池露台', sub: '無邊際泳池', p: { x: 108, z: 40, w: 48, d: 16, floorY: T2 + 0.2, group: pool, roof: null }, center: [108, T2, 40], view: [108, T2 + 12, 66], rest: [[96, 39, -1.45, 'swim'], [110, 41.5, -1.45, 'swim'], [120, 38.5, -1.45, 'swim'], [89, 33.2, 0.2, 'idle'], [94.2, 33.2, 0.2, 'idle'], [100.2, 33.2, 0.2, 'idle'], [115.8, 33.2, 0.2, 'idle'], [128, 30.4, 0.2, 'idle']].map(([x, z, dy, act]) => ({ x, y: T2 + dy, z, r: act === 'swim' ? Math.PI / 2 : Math.PI, act })) });
+  HALLS.push({ id: 'pool', name: '泳池露台', sub: '無邊際泳池', p: { x: 108, z: 40, w: 48, d: 16, floorY: T2 + 0.2, group: pool, roof: null }, center: [108, T2, 40], view: [108, T2 + 12, 66], rest: [[96, 39, 0.02, 'swim'], [110, 41.5, 0.02, 'swim'], [120, 38.5, 0.02, 'swim'],
+    // 躺椅：側坐在椅邊、腳踩地，面向泳池
+    ...[89, 94.2, 115, 117.6].map(x => [x + 0.12, 33.5, 0.2, 'sit']), [128, 30.2, 0.2, 'stand']].map(([x, z, dy, act]) => ({ x, y: T2 + dy, z, r: act === 'swim' ? Math.PI / 2 : act === 'sit' ? Math.PI / 2 : Math.PI, act, in: 'front' })) });
 
   /* ===== 客房：三間以屏風隔開，各有被褥、矮几、床頭燈、掛軸；前廊會客椅 ===== */
   const guest = pavilion(root, { x: 106, z: -64, y: T3, w: 32, d: 16, h: 4.2, walls: 'shoji', floor: M.tatami, roofH: 6, plaque: '客房' });
@@ -555,7 +558,7 @@ export async function buildArchitecture(scene) {
   const ob = new THREE.Mesh(new THREE.CylinderGeometry(6, 6.4, 1.2, 28), M.rock); ob.position.y = 0.3; ob.receiveShadow = true; onsen.add(ob);
   waterSurface(onsen, 10.6, 10.6, 0, 0.92, 0, { color: 0x6fa9a0, round: true, repeat: 3, opacity: 0.85 });
   for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2; place(onsen, 'rock_moss_set_01', { pos: [Math.cos(a) * 5.9, 0.9, Math.sin(a) * 5.9], height: 0.6, rotY: a }); }
-  HALLS.push({ id: 'guest', name: '客房・湯屋', sub: '右翼', p: guest, center: [106, fG, -64], view: [112, fG + 14, -34], rest: [[95.33, -69.5, 0, 'sleep', 95.33], [106, -69.5, 0, 'sleep', 106], [116.67, -69.5, 0, 'sleep', 116.67], [98.6, -66.4, Math.PI * 1.2, 'idle'], [125.4, -35.2, 0.6, 'swim'], [130, -32.8, 3.4, 'swim']].map(([x, z, r, act, vx]) => ({ x, y: z > -40 ? T3 + 0.2 : fG, z, r, act, via: vx ? [vx, -59] : null })) });
+  HALLS.push({ id: 'guest', name: '客房・湯屋', sub: '右翼', p: guest, center: [106, fG, -64], view: [112, fG + 14, -34], rest: [[95.33, -69.5, 0, 'sleep', 95.33], [106, -69.5, 0, 'sleep', 106], [116.67, -69.5, 0, 'sleep', 116.67], [98.93, -66.2, -Math.PI * 0.8, 'sit'], [125.4, -35.2, 0.6, 'soak'], [130, -32.8, 3.4, 'soak']].map(([x, z, r, act, vx]) => ({ x, y: z > -40 ? T3 + 0.92 : fG, z, r, act, in: 'front', via: vx ? [vx, -59] : null })) });   // 湯池：坐在池裡泡
 
   // ── 前院銅門
   [-6, 6].forEach(sx => box(1.6, 7, 1.6, M.bronze, sx, T2 + 3.5, 38, root));

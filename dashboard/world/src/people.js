@@ -1,7 +1,7 @@
 // 33 位行員：會走路、上班、串門子、聊天；依台灣時間決定去哪裡
 import * as THREE from 'three';
 import * as SkeletonUtils from 'three/examples/jsm/utils/SkeletonUtils.js';
-import { loadModel } from './kit.js';
+import { assign, loadClips, loadAvatar } from './avatars.js';
 import { LV } from './island.js';
 import { Mind, periodOf as _periodOf, diaryAdd, diaryLoad } from './mind.js';
 
@@ -73,40 +73,41 @@ function whereFor(id, period, date) {
   }
 }
 const SIT = new Set(['study', 'atelier', 'forge', 'pilot', 'contract', 'audit', 'drift']);
-const qx = (a) => new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), a);
-const qz = (a) => new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), a);
-const DOING = { work: '在座位上做事', coffee: '去倒茶', stretch: '起來伸展', read: '去翻書', window: '看窗外', chat: '找人聊', walk: '走路中', run: '在跑步機上跑步', swim: '在游泳', sleep: '在睡覺', idle: '休息中', talk: '聊天中' };
+const DOING = { work: '在座位上做事', coffee: '去倒茶', stretch: '起來伸展', read: '去翻書', window: '看窗外', chat: '找人聊', walk: '走路中', run: '在跑步機上跑步', swim: '在游泳', soak: '在泡湯', sleep: '在睡覺', idle: '休息中', sit: '坐著休息', talk: '聊天中' };
+/* 每種狀態輪流播的真人動作 */
+const LOOP = { desk: ['desk', 'deskThink', 'desk', 'deskLook'], sit: ['sit', 'sitTalk', 'sit'], stand: ['idle', 'breathe', 'look', 'idle'], gym: ['stretch', 'breathe', 'stretch', 'idle'] };
+const TRIP_CLIP = { coffee: 'drink', stretch: 'stretch', read: 'look', window: 'breathe', chat: 'talk' };
+const WALK_SPEED = 1.25;   // 走路動作本身的步速（公尺／秒），移動速度不同時調播放速度，腳才不會滑
 
 export class People {
   constructor(scene, halls, roster, talk, labelLayer) {
     this.scene = scene; this.halls = Object.fromEntries(halls.map(h => [h.id, h])); this.roster = roster; this.talk = talk;
     this.layer = labelLayer; this.list = []; this.live = {};
-    this.usedRest = {};
+    this.usedRest = {}; this.ray = new THREE.Raycaster();
   }
   async init(env) {
-    const g = await loadModel('Xbot'); if (!g) return;
-    this.clips = Object.fromEntries(g.animations.map(a => [a.name, a]));
+    const AV = assign(this.roster);
+    const [cm, cf] = await Promise.all([loadClips('m'), loadClips('f')]);
+    this.clips = { m: cm, f: cf };
+    const models = {};
+    await Promise.all([...new Set(Object.values(AV).map(a => a.name))].map(async n => { models[n] = await loadAvatar(n); }));
     const seatIdx = {};
     for (const r of this.roster) {
-      const d = DEPT[r.dept] || DEPT.direct, hall = this.halls[d.hall];
+      const d = DEPT[r.dept] || DEPT.direct, hall = this.halls[d.hall], av = AV[r.id], g = models[av.name];
+      if (!g) continue;
       const i = seatIdx[d.hall] = (seatIdx[d.hall] ?? -1) + 1;
       const seat = hall.seats[i % hall.seats.length];
-      const o = SkeletonUtils.clone(g.scene);
-      o.traverse(m => {
-        if (!m.isMesh) return; m.castShadow = true; m.receiveShadow = true; m.frustumCulled = false;
-        m.material = m.material.clone();
-        if (/Joints/i.test(m.material.name)) { m.material.color.set(d.c); m.material.metalness = 0.4; m.material.roughness = 0.35; }
-        else { m.material.color.set(0x2c2d33); m.material.roughness = 0.6; m.material.metalness = 0.1; }
-      });
-      o.userData.personId = r.id;
+      // 外層 o 用公尺、管位置與朝向；裡面是 Rocketbox 原檔（公分），縮 0.01
+      const body = SkeletonUtils.clone(g.scene); body.scale.setScalar(0.01);
+      body.traverse(m => { if (!m.isMesh) return; m.castShadow = true; m.receiveShadow = true; m.frustumCulled = false;
+        const mt = m.material; if (mt && !mt.userData.fixed) { mt.userData.fixed = 1; if (mt.map) mt.map.anisotropy = 4; mt.envMapIntensity = 0.55; if (mt.name === 'head') mt.roughness = 0.5; } });
+      const o = new THREE.Group(); o.rotation.order = 'YXZ'; o.add(body); o.userData.personId = r.id;
       this.scene.add(o);
-      const mixer = new THREE.AnimationMixer(o), act = {};
-      for (const k of ['idle', 'walk', 'run', 'agree', 'headShake']) if (this.clips[k]) act[k] = mixer.clipAction(this.clips[k]);
+      const mixer = new THREE.AnimationMixer(body);
       const label = document.createElement('div'); label.className = 'pl'; label.style.setProperty('--c', d.c);
       label.innerHTML = `<b>${r.name}</b><i></i>`; this.layer.appendChild(label);
       const bub = document.createElement('div'); bub.className = 'pb'; this.layer.appendChild(bub);
-      const bones = {}; o.traverse(b => { if (b.isBone) { const n = b.name.replace(/^mixamorig:?/, ''); bones[n] = b; } });
-      const p = { r, d, o, mixer, act, cur: null, seat, home: d.hall, path: [], target: null, wait: 0, label, bub, bubT: 0, at: null, speed: 1.35, log: [], bones, pose: 'stand', act2: 'idle' };
+      const p = { r, d, o, body, g: av.g, avatar: av.name, mixer, act: {}, cur: null, seat, home: d.hall, path: [], target: null, wait: 0, label, bub, bubT: 0, at: null, speed: 1.3, log: [], pose: 'stand', loopK: 'stand', loopI: 0, loopT: 0 };
       p.mind = new Mind(p);
       this.play(p, 'idle', 0);
       mixer.setTime(Math.random() * 3);
@@ -114,19 +115,44 @@ export class People {
     }
     this.replan(env, true);
   }
-  play(p, name, fade = 0.35) {
-    const a = p.act[name]; if (!a || p.cur === name) return;
-    if (name === 'agree' || name === 'headShake') { a.reset(); a.setLoop(THREE.LoopRepeat, 2); a.clampWhenFinished = false; }
-    a.reset().fadeIn(fade).play(); if (p.cur && p.act[p.cur]) p.act[p.cur].fadeOut(fade); p.cur = name;
+  action(p, name) { if (!p.act[name]) { const c = this.clips[p.g][name]; if (!c) return null; p.act[name] = p.mixer.clipAction(c); } return p.act[name]; }
+  play(p, name, fade = 0.35, speed = 1) {
+    const a = this.action(p, name); if (!a) return;
+    a.timeScale = speed; if (p.cur === name) return;
+    a.reset().fadeIn(fade).play(); const old = p.cur && p.act[p.cur]; if (old) old.fadeOut(fade); p.cur = name;
+  }
+  /* 停著的時候輪流換動作：坐桌前打字→思考→看旁邊；站著呼吸→張望 */
+  loop(p, key, fade = 0.6) { p.loopK = key; p.loopI = Math.floor(Math.random() * 3); p.loopT = 4 + Math.random() * 8; this.play(p, LOOP[key][p.loopI % LOOP[key].length], fade); }
+  /* 場景裡的家具（不含人、粒子），射線用 */
+  solids() { return this.scene.children.filter(c => !c.userData.personId && !c.isPoints && c.visible); }
+  /* 從上往下打一條線，找這一點的家具／地板高度 */
+  surface(x, y, z, up = 1.4) {
+    this.ray.set(new THREE.Vector3(x, y + up, z), new THREE.Vector3(0, -1, 0)); this.ray.far = up + 0.4;
+    const h = this.ray.intersectObjects(this.solids(), true).find(i => i.object.visible && !(i.object.material && i.object.material.transparent && i.object.material.opacity < 0.5));
+    return h ? h.point.y - y : null;
+  }
+  /* 這一點能不能站人：正下方是地板，四周 0.3 米內也沒有家具 */
+  clear(x, y, z) {
+    for (const [dx, dz] of [[0, 0], [0.3, 0], [-0.3, 0], [0, 0.3], [0, -0.3]]) { const h = this.surface(x + dx, y, z + dz, 2.2); if (h === null || h > 0.12 || h < -0.3) return false; }
+    return true;
+  }
+  /* 這一點附近 0.8 米內有沒有別人（站著或正要走去的點） */
+  taken(v, self) { return this.list.some(q => q !== self && !q.away && ((q.target && q.path.length === 0 ? q.target : q.o.position).distanceTo(v) < 0.8)); }
+  /* 兩點之間膝蓋高度有沒有東西擋著 */
+  open(a, b, y) {
+    const d = new THREE.Vector3(b.x - a.x, 0, b.z - a.z), L = d.length(); if (L < 0.05) return true;
+    for (const hy of [0.35, 0.9]) { this.ray.set(new THREE.Vector3(a.x, y + hy, a.z), d.clone().normalize()); this.ray.far = L;
+      if (this.ray.intersectObjects(this.solids(), true).some(i => i.object.visible && !(i.object.material && i.object.material.transparent))) return false; }
+    return true;
   }
   spotFor(p, where) {
-    if (where === 'work') { const s = p.seat; return { node: 'in:' + p.home, pos: new THREE.Vector3(s.x, s.y, s.z), r: s.r, act: SIT.has(p.home) ? 'sit' : 'idle' }; }
+    if (where === 'work') { const s = p.seat; return { node: 'in:' + p.home, pos: new THREE.Vector3(s.x, s.y, s.z), r: s.r, act: s.act || (SIT.has(p.home) ? 'desk' : 'stand'), seat: s, in: s.in || 'side' }; }
     if (where === 'home') return null;
     const h = this.halls[where]; if (!h || !h.rest) return null;
     const used = this.usedRest[where] = this.usedRest[where] || new Set();
     const i = h.rest.findIndex((_, k) => !used.has(k)); if (i < 0) return null;
     used.add(i); p.restKey = [where, i];
-    const s = h.rest[i]; return { node: 'in:' + where, pos: new THREE.Vector3(s.x, s.y, s.z), r: s.r, act: s.act || (where === 'living' || where === 'tea' ? 'sit' : 'idle'), via: s.via };
+    const s = h.rest[i]; return { node: 'in:' + where, pos: new THREE.Vector3(s.x, s.y, s.z), r: s.r, act: s.act || 'stand', via: s.via, seat: s, in: s.in || 'front' };
   }
   note(p, text, kind = 'do') { const d = new Date(Date.now() + 8 * 3600e3), t = `${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}`; p.log.push({ t, text, kind }); if (p.log.length > 40) p.log.shift();
     if (this.env) diaryAdd(this.env.date, p.r.id, { t, text, kind, mood: p.mind ? p.mind.mood[0] : '' }); }
@@ -145,56 +171,77 @@ export class People {
       { const nm = where === 'work' ? (this.halls[p.home] ? this.halls[p.home].name : '自己的館') : this.placeName(where); if (nm) this.note(p, `${env.period}：${where === 'work' ? '回到' + nm + '的座位做事' : '到' + nm}`); }
       if (where !== 'work' && where !== 'home') p.mind.thought = p.mind.placeThought(where);
       p.trip = null;
-      if (instant || !p.at) { this.unpose(p); p.o.position.copy(spot.pos); p.o.rotation.y = spot.r; p.at = spot.node; p.path = []; p.target = null; this.arrive(p); }
+      if (instant || !p.at) { this.unpose(p); p.o.position.copy(spot.pos); p.o.rotation.y = spot.r; p.at = spot.node; p.path = []; p.target = null; p.arriveAs = spot; this.arrive(p, true); }
       else this.walkTo(p, spot);
     }
   }
+  /* 入座前的站位：桌椅從旁邊進、沙發凳子從前面坐下 */
+  approach(spot) {
+    const a = spot.act; if (a !== 'sit' && a !== 'desk' && a !== 'sleep') return null;
+    const fx = Math.sin(spot.r), fz = Math.cos(spot.r), s = spot.pos;
+    if (a === 'sleep') return null;
+    if (spot.in === 'front') return new THREE.Vector3(s.x + fx * 0.75, s.y, s.z + fz * 0.75);
+    // 側面：先試右邊，不行試左邊
+    for (const k of [1, -1]) { const v = new THREE.Vector3(s.x + fz * 0.75 * k - fx * 0.1, s.y, s.z - fx * 0.75 * k - fz * 0.1); if (this.clear(v.x, v.y, v.z)) return v; }
+    return new THREE.Vector3(s.x - fx * 0.9, s.y, s.z - fz * 0.9);   // 都擋住就從椅背後面
+  }
   walkTo(p, spot, direct = false) {
+    const from = p.o.position.clone();
     this.unpose(p);
+    // 從座位站起來：先退到入座點再走
+    const leave = p.leaveFrom; p.leaveFrom = null;
     const nodes = direct ? [] : route(p.at, spot.node);
-    p.path = nodes.map(n => N[n].clone()); if (spot.via) p.path.push(new THREE.Vector3(spot.via[0], spot.pos.y, spot.via[1])); p.path.push(spot.pos.clone()); p.finalR = spot.r; if (!direct) p.at = spot.node; p.arriveAs = spot;
-    p.target = p.path.shift(); this.play(p, 'walk'); p.mind.doing = DOING.walk;
+    p.path = []; if (leave) p.path.push(leave);
+    p.path.push(...nodes.map(n => N[n].clone()));
+    if (spot.via) p.path.push(new THREE.Vector3(spot.via[0], spot.pos.y, spot.via[1]));
+    const ap = this.approach(spot); if (ap) p.path.push(ap);
+    p.path.push(spot.pos.clone()); p.seatIn = !!ap;
+    p.finalR = spot.r; if (!direct) p.at = spot.node; p.arriveAs = spot;
+    if (from.distanceTo(p.path[0]) < 0.05) p.path.shift();
+    p.target = p.path.shift(); this.play(p, 'walk', 0.3, p.speed / WALK_SPEED); p.mind.doing = DOING.walk;
   }
-  /* 到了：依地點擺姿勢（坐下打字、跑步機、睡覺、游泳） */
-  arrive(p) {
-    const s = p.arriveAs || p.goal || {}; p.arriveAs = null; const a = s.act || 'idle';
+  /* 到了：依地點擺姿勢（坐桌前、坐沙發、跑步機、睡覺、游泳、泡湯） */
+  arrive(p, instant = false) {
+    const s = p.arriveAs || p.goal || {}; p.arriveAs = null; const a = s.act || 'stand';
     p.o.rotation.y = s.r ?? p.o.rotation.y;
-    p.pose = a === 'sit' ? 'sit' : a === 'sleep' ? 'sleep' : a === 'swim' ? 'swim' : a === 'run' ? 'run' : 'stand';
-    if (p.pose === 'sit') { p.baseY = p.o.position.y; p.o.position.y -= 0.36; this.play(p, 'idle'); }
-    else if (p.pose === 'sleep') { p.baseY = p.o.position.y; p.o.rotation.x = -Math.PI / 2; p.o.position.y += 0.66; this.play(p, 'idle'); }
-    else if (p.pose === 'swim') { p.baseY = p.o.position.y; p.o.position.y += 0.1; p.swim = { x0: p.o.position.x, dir: 1 }; this.play(p, 'walk'); }
-    else if (p.pose === 'run') this.play(p, 'run');
-    else this.play(p, 'idle');
-    p.mind.doing = p.trip ? DOING[p.trip.kind] : p.where === 'work' ? DOING.work : DOING[a === 'sit' ? 'idle' : a] || DOING.idle;
+    const pos = p.o.position, y0 = pos.y; p.baseY = y0; p.lift = 0;
+    if (a === 'sit' || a === 'desk') {
+      // 椅面高度用射線量，讓臀部剛好落在椅墊上（Rocketbox 坐姿骨盆約離地 0.6 米、椅面約 0.47）
+      const seat = s.seat || {}; if (seat.sh == null) { const h = this.surface(pos.x, y0, pos.z, 0.9); seat.sh = h !== null && h > 0.25 && h < 0.8 ? h : 0.45; }
+      p.lift = seat.sh - (p.g === 'f' ? 0.475 : 0.46); p.pose = 'sit';
+      p.leaveFrom = this.approach(s);
+      this.loop(p, a === 'desk' && p.where === 'work' ? 'desk' : 'sit', instant ? 0 : 0.6);
+    } else if (a === 'sleep') {
+      const h = this.surface(pos.x - Math.sin(p.o.rotation.y) * 0.8, y0, pos.z - Math.cos(p.o.rotation.y) * 0.8, 1.2); p.lift = (h !== null && h > 0.2 && h < 1 ? h : 0.6) + 0.1; p.pose = 'sleep'; p.o.rotation.x = -Math.PI / 2; this.play(p, 'breathe', instant ? 0 : 0.5, 0.6);
+    } else if (a === 'swim') { p.pose = 'swim'; p.o.rotation.x = Math.PI / 2 - 0.15; p.swim = { x0: pos.x, dir: 1 }; this.play(p, 'walk', 0.5, 0.7); }
+    else if (a === 'soak') { p.pose = 'soak'; p.lift = -0.88; this.play(p, 'sit', 0.5); }
+    else if (a === 'run') { p.pose = 'run'; this.play(p, 'run', 0.4, 1); }
+    else { p.pose = 'stand'; if (p.trip && TRIP_CLIP[p.trip.kind]) this.play(p, TRIP_CLIP[p.trip.kind], 0.5); else this.loop(p, s.gym ? 'gym' : 'stand', instant ? 0 : 0.6); }
+    p.liftT = instant ? 1 : 0;
+    p.mind.doing = p.trip ? DOING[p.trip.kind] : p.where === 'work' ? DOING.work : DOING[a] || DOING.idle;
   }
-  unpose(p) { if (p.baseY != null) { p.o.position.y = p.baseY; p.baseY = null; } p.o.rotation.x = 0; p.pose = 'stand'; p.swim = null; }
-  /* 座位上的人偶爾自己起來做點別的事（倒茶、伸展、翻書、看窗外、找同事），再回座位 */
+  unpose(p) { if (p.baseY != null) { p.o.position.y = p.baseY; p.baseY = null; } p.lift = 0; p.o.rotation.x = 0; p.pose = 'stand'; p.swim = null; }
+  /* 座位上的人偶爾自己起來做點別的事（倒茶、伸展、翻書、看窗外），先找一個不在家具裡、走得過去的點 */
   trip(p, kind) {
     const h = this.halls[p.home]; if (!h || !h.p || !h.p.w) return false;
-    const P = h.p, s = p.seat, cx = P.x, cz = P.z, hw = P.w / 2 - 1.6, hd = P.d / 2 - 1.4;
-    let pos, r;
-    if (kind === 'window') { pos = new THREE.Vector3(Math.max(cx - hw, Math.min(cx + hw, s.x + (Math.random() - 0.5) * 3)), s.y, cz + hd); r = 0; }
-    else if (kind === 'read' || kind === 'coffee') { pos = new THREE.Vector3(Math.max(cx - hw, Math.min(cx + hw, s.x + (Math.random() < 0.5 ? -2.5 : 2.5))), s.y, cz - hd + 0.4); r = Math.PI; }
-    else { pos = new THREE.Vector3(s.x + 0.9, s.y, s.z + 0.5); r = Math.random() * 6; }
-    if (h.id === 'drift') { const a = Math.random() * Math.PI * 2; pos = new THREE.Vector3(cx + Math.cos(a) * 8, s.y, cz + Math.sin(a) * 8); r = Math.atan2(-Math.cos(a), -Math.sin(a)); }
-    p.trip = { kind, t: kind === 'stretch' ? 6 : 8 + Math.random() * 8, back: { node: p.at, pos: new THREE.Vector3(s.x, s.y, s.z), r: s.r, act: SIT.has(p.home) ? 'sit' : 'idle' }, phase: 'go' };
-    this.think(p, p.mind.breakThought(kind));
-    this.walkTo(p, { node: p.at, pos, r, act: 'idle' }, true);
-    return true;
-  }
-  /* 姿勢：在動畫算完之後疊上去（坐姿、打字、睡姿） */
-  pose(p, t) {
-    const B = p.bones; if (!B.Hips) return;
-    if (p.pose === 'sit') {
-      for (const s of ['Left', 'Right']) { B[s + 'UpLeg'] && B[s + 'UpLeg'].quaternion.multiply(qx(-1.5)); B[s + 'Leg'] && B[s + 'Leg'].quaternion.multiply(qx(1.45)); }
-      if (p.where === 'work' && !p.trip) { const k = Math.sin(t * 9 + p.o.id) * 0.06;
-        for (const s of ['Left', 'Right']) { B[s + 'Arm'] && B[s + 'Arm'].quaternion.multiply(qx(-0.75)); B[s + 'ForeArm'] && B[s + 'ForeArm'].quaternion.multiply(qx(-0.5 + (s === 'Left' ? k : -k))); }
-        B.Spine && B.Spine.quaternion.multiply(qx(0.12)); B.Head && B.Head.quaternion.multiply(qx(0.1 + Math.sin(t * 0.7 + p.o.id) * 0.05)); }
-    } else if (p.pose === 'sleep') {
-      for (const s of ['Left', 'Right']) { B[s + 'Arm'] && B[s + 'Arm'].quaternion.multiply(qz(s === 'Left' ? 0.9 : -0.9)); }
-    } else if (p.pose === 'swim') {
-      for (const s of ['Left', 'Right']) { B[s + 'Arm'] && B[s + 'Arm'].quaternion.multiply(qx(-1.2 + Math.sin(t * 2.4 + (s === 'Left' ? 0 : Math.PI)) * 0.8)); }
+    const P = h.p, s = p.seat, cx = P.x, cz = P.z, hw = P.w / 2 - 1.2, hd = P.d / 2 - 1.0, y = s.y;
+    const start = p.leaveFrom || new THREE.Vector3(s.x, y, s.z);
+    let pick = null;
+    for (let k = 0; k < 24 && !pick; k++) {
+      let x, z, r;
+      if (h.id === 'drift') { const a = Math.random() * Math.PI * 2, R = 7.6 + Math.random() * 1.2; x = cx + Math.cos(a) * R; z = cz + Math.sin(a) * R; r = Math.atan2(-Math.cos(a), -Math.sin(a)); }
+      else if (kind === 'window') { x = cx + (Math.random() - 0.5) * 2 * hw; z = cz + hd - Math.random() * 0.8; r = 0; }
+      else if (kind === 'read' || kind === 'coffee') { x = cx + (Math.random() - 0.5) * 2 * hw; z = cz - hd + 0.6 + Math.random() * 1.2; r = Math.PI; }
+      else { const a = Math.random() * Math.PI * 2, R = 1.2 + Math.random() * 1.5; x = start.x + Math.cos(a) * R; z = start.z + Math.sin(a) * R; r = Math.random() * 6; }
+      x = Math.max(cx - hw, Math.min(cx + hw, x)); z = Math.max(cz - hd, Math.min(cz + hd, z));
+      const v = new THREE.Vector3(x, y, z);
+      if (!this.taken(v, p) && this.clear(x, y, z) && this.open(start, v, y)) pick = { pos: v, r };
     }
+    if (!pick) return false;
+    p.trip = { kind, t: kind === 'stretch' ? 7 : 8 + Math.random() * 8, back: { node: p.at, pos: new THREE.Vector3(s.x, s.y, s.z), r: s.r, act: s.act || (SIT.has(p.home) ? 'desk' : 'stand'), seat: s, in: s.in || 'side' }, phase: 'go' };
+    this.think(p, p.mind.breakThought(kind));
+    this.walkTo(p, { node: p.at, pos: pick.pos, r: pick.r, act: 'stand' }, true);
+    return true;
   }
   /* 偶爾串門子：走到同事桌邊聊一段，再回座 */
   errand() {
@@ -204,9 +251,12 @@ export class People {
     const pairs = (this.talk.talks || []).filter(t => t.a === a.r.id || t.b === a.r.id);
     const t = pairs.length ? pairs[Math.floor(Math.random() * pairs.length)] : null;
     const otherId = t ? (t.a === a.r.id ? t.b : t.a) : null;
-    const b = this.list.find(p => p.r.id === otherId && !p.away && !p.target) || free.find(p => p !== a && p.home === a.home);
+    const b = this.list.find(p => p.r.id === otherId && !p.away && !p.target && !p.trip && !p.talking) || free.find(p => p !== a && p.home === a.home);
     if (!b) return;
-    const spot = { node: b.at, pos: b.o.position.clone().add(new THREE.Vector3(Math.sin(b.o.rotation.y + 1.2) * 1.2, 0, Math.cos(b.o.rotation.y + 1.2) * 1.2)), r: 0 };
+    // 走到同事旁邊站著聊：繞著對方找一個不在家具裡的點
+    const bp = b.o.position, by = b.baseY ?? bp.y; let spot = null;
+    for (const da of [1.2, -1.2, 1.9, -1.9, 0.6, -0.6, 2.6, -2.6, Math.PI]) { const ang = b.o.rotation.y + da, v = new THREE.Vector3(bp.x + Math.sin(ang) * 1.1, by, bp.z + Math.cos(ang) * 1.1); if (!this.taken(v, a) && this.clear(v.x, by, v.z)) { spot = { node: b.at, pos: v, r: ang + Math.PI, act: 'stand' }; break; } }
+    if (!spot) return;
     a.back = a.goal; a.visit = { b, t }; this.walkTo(a, spot); a.mind.doing = '去找 ' + b.r.name;
   }
   converse(a, b, t) {
@@ -217,8 +267,8 @@ export class People {
     face(a, b); if (b.pose !== 'sit') face(b, a); a.mind.doing = b.mind.doing = DOING.talk;
     let k = 0;
     const step = () => {
-      if (k >= lines.length) { a.talking = b.talking = false; this.play(a, 'idle'); this.play(b, 'idle'); if (a.back) this.walkTo(a, a.back); a.back = null; b.mind.doing = b.where === 'work' ? DOING.work : DOING.idle; return; }
-      const l = lines[k++]; this.say(l.who, l.text); this.play(l.who, Math.random() < 0.7 ? 'agree' : 'headShake'); this.play(l.who === a ? b : a, 'idle');
+      if (k >= lines.length) { a.talking = b.talking = false; this.play(a, 'idle'); if (b.pose === 'sit') this.loop(b, b.where === 'work' && b.seat && !b.trip ? 'desk' : 'sit'); else this.play(b, 'idle'); if (a.back) this.walkTo(a, a.back); a.back = null; b.mind.doing = b.where === 'work' ? DOING.work : DOING.idle; return; }
+      const l = lines[k++]; this.say(l.who, l.text); const other = l.who === a ? b : a; this.play(l.who, l.who.pose === 'sit' ? 'sitTalk' : Math.random() < 0.5 ? 'talk' : 'talk2', 0.4); this.play(other, other.pose === 'sit' ? 'sit' : 'idle', 0.4);
       setTimeout(step, Math.min(5200, 1800 + l.text.length * 70));
     };
     step();
@@ -227,42 +277,52 @@ export class People {
   /* 一個人自己過日子：需求變化、做決定、想事情、游泳來回 */
   live1(p, dt) {
     const m = p.mind;
-    if (p.pose === 'swim' && p.swim) { const dx = p.swim.dir * dt * 0.55; p.o.position.x += dx; p.o.rotation.y = p.swim.dir > 0 ? Math.PI / 2 : -Math.PI / 2; if (Math.abs(p.o.position.x - p.swim.x0) > 2.5) p.swim.dir *= -1; }
-    if (p.trip) { p.trip.t -= dt; if (p.trip.t <= 0) { const back = p.trip.back; p.trip = null; this.walkTo(p, back, true); p.at = back.node; } return; }
+    if (p.pose === 'swim' && p.swim) { const dx = p.swim.dir * dt * 0.55; p.o.position.x += dx; const want = p.swim.dir > 0 ? Math.PI / 2 : -Math.PI / 2; let df = want - p.o.rotation.y; df = Math.atan2(Math.sin(df), Math.cos(df)); p.o.rotation.y += df * Math.min(1, dt * 2); if (Math.abs(p.o.position.x - p.swim.x0) > 3) p.swim.dir *= -1; }
+    if (p.trip) { if (p.target) return; p.trip.t -= dt; if (p.trip.t <= 0) { const back = p.trip.back; p.trip = null; this.walkTo(p, back, true); p.at = back.node; } return; }
     if (!m.tick(dt, p.where, p.pose === 'sit')) return;
     if (p.where === 'work') {
       const k = m.decide();
       if (k === 'work') { this.think(p, m.workThought()); m.doing = DOING.work; }
       else if (k === 'chat') this.wantChat = p;
-      else this.trip(p, k);
+      else if (!this.trip(p, k)) { this.think(p, m.workThought()); m.doing = DOING.work; }
     } else { m.t = 25 + Math.random() * 40; if (Math.random() < 0.6) this.think(p, m.placeThought(p.where)); }
   }
   update(dt, camera, W, H, focus) {
     const v = new THREE.Vector3();
     this.time = (this.time || 0) + dt;
     for (const p of this.list) {
-      p.mixer.update(dt); if (!p.target) this.pose(p, this.time);
-      if (!p.away && !p.target && !p.talking) this.live1(p, dt);
+      if (p.away) continue;
+      // 遠處的人不畫、不算骨架（省手機效能）
+      const far = p.o.position.distanceTo(camera.position) > (focus ? 90 : 170); p.o.visible = !far;
+      if (!far) p.mixer.update(dt);
+      if (p.baseY != null && p.liftT < 1) { p.liftT = Math.min(1, p.liftT + dt * 1.8); p.o.position.y = p.baseY + p.lift * p.liftT; }
+      else if (p.baseY != null) p.o.position.y = p.baseY + p.lift;
+      // 停著的人輪流換動作
+      if (!p.target && !p.talking && !p.trip && LOOP[p.loopK] && (p.pose === 'sit' || p.pose === 'stand')) { p.loopT -= dt; if (p.loopT <= 0) { p.loopI++; p.loopT = 5 + Math.random() * 9; this.play(p, LOOP[p.loopK][p.loopI % LOOP[p.loopK].length], 0.8); } }
+      if (!p.target && !p.talking) this.live1(p, dt);
       if (p.target) {
-        const pos = p.o.position, d = v.subVectors(p.target, pos), dist = d.length();
-        const run = p.path.length > 6 ? 1.6 : 1;
-        if (dist < 0.15) {
-          if (p.path.length) p.target = p.path.shift();
+        const pos = p.o.position, d = v.subVectors(p.target, pos); d.y = 0; const dist = d.length();
+        const last = !p.path.length, seatIn = last && p.seatIn;
+        const sp = seatIn ? 0.6 : p.path.length > 6 ? p.speed * 1.25 : p.speed;
+        if (dist < 0.08) {
+          pos.x = p.target.x; pos.z = p.target.z; pos.y = p.target.y;
+          if (p.path.length) { p.target = p.path.shift(); if (!p.path.length && p.seatIn) this.play(p, 'walkSlow', 0.3, 0.8); }
           else {
             p.target = null; this.play(p, 'idle');
             if (p.visit) { const { b, t } = p.visit; p.visit = null; this.converse(p, b, t); }
             else { p.o.rotation.y = p.finalR ?? p.o.rotation.y; this.arrive(p); }
           }
         } else {
-          const step = Math.min(dist, p.speed * run * dt);
-          pos.addScaledVector(d.normalize(), step);
-          const want = Math.atan2(d.x, d.z); let diff = want - p.o.rotation.y; diff = Math.atan2(Math.sin(diff), Math.cos(diff));
-          p.o.rotation.y += diff * Math.min(1, dt * 8);
+          const step = Math.min(dist, sp * dt);
+          pos.addScaledVector(d.normalize(), step); pos.y += (p.target.y - pos.y) * Math.min(1, dt * 6);
+          if (!seatIn) this.play(p, 'walk', 0.3, sp / WALK_SPEED);
+          // 入座的最後一小段：側身挪進椅子、臉朝座位方向
+          const want = seatIn ? p.finalR : Math.atan2(d.x, d.z); let diff = want - p.o.rotation.y; diff = Math.atan2(Math.sin(diff), Math.cos(diff));
+          p.o.rotation.y += diff * Math.min(1, dt * 7);
         }
       }
       // 名牌與對話泡泡
-      if (p.away) continue;
-      v.copy(p.o.position); v.y += 2.15; const dcam = v.distanceTo(camera.position);
+      v.copy(p.o.position); v.y += p.pose === 'sleep' || p.pose === 'swim' ? 0.9 : p.pose === 'sit' || p.pose === 'soak' ? 1.65 : 2.05; const dcam = v.distanceTo(camera.position);
       v.project(camera);
       const vis = v.z < 1 && Math.abs(v.x) < 1.1 && Math.abs(v.y) < 1.1 && dcam < (focus ? 60 : 140);
       const x = (v.x + 1) / 2 * W, y = (1 - v.y) / 2 * H;
