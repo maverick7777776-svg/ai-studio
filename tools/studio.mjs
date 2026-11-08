@@ -366,7 +366,7 @@ switch (cmd) {
         if (flags.json) { console.log(JSON.stringify(m, null, 2)); break; }
         console.log(`今天（${m.date}）的靈感種子，已開 ${m.todayCount}／${m.dailyMax} 張：`); m.seeds.forEach((s) => console.log(`  【${s.source}】${s.note}`));
       } else if (sub === 'idea') {
-        const c = atelier.idea({ title: id, kind: flags.kind, idea: flags.idea, spark: flags.spark, sparkNote: flags['spark-note'], force: !!flags.force, for: flags.for });
+        const c = atelier.idea({ title: id, kind: flags.kind, idea: flags.idea, spark: flags.spark, sparkNote: flags['spark-note'], force: !!flags.force, for: flags.for, knowQuan: !!flags['know-quan'] });
         show(c); console.log(`  工單：memory/works/${c.painter}/atelier/${c.id}/brief.md`);
       } else if (sub === 'brief') { if (!id) die('用法：studio atelier brief <作品 id>'); process.stdout.write(atelier.briefOf(id)); }
       else if (sub === 'submit') { if (!id || !file) die('用法：studio atelier submit <作品 id> <圖檔> [--note 一句話]'); show(atelier.submit(id, file, { note: flags.note })); atelier.buildGallery(); }

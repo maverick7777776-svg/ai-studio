@@ -122,7 +122,7 @@ function briefText(card, painter) {
     : card.kind === 'item'
       ? `\n4. 另外寫一個 \`${folder}/item.json\`：\`{"name":"名字","form":"painting|standee|prop","where":"想放在哪個部門或哪個位置","size":"大概多大（公分）","story":"一句話它的來歷"}\`。立牌要純色背景方便去背。`
       : '';
-  return `# 出圖工單：${card.title}
+  return `${card.knowQuan ? '依對我的了解做出來。\n\n' : ''}# 出圖工單：${card.title}
 
 > 這張工單由 ${painter.name}（${painter.id}）自己發起，不是派工。交給 Quan 電腦上的 Codex 執行。
 
@@ -167,7 +167,7 @@ function benmingSection(card) {
 }
 
 /** 有靈感：開一張作品卡和 Codex 工單。 */
-export function idea({ title, kind = 'free', idea: text, spark, sparkNote, force = false, for: forWho } = {}) {
+export function idea({ title, kind = 'free', idea: text, spark, sparkNote, force = false, for: forWho, knowQuan = false } = {}) {
   if (!title) throw new Error('要給作品一個名字：studio atelier idea "名字" --kind character --idea "想畫什麼"');
   if (!KINDS[kind]) throw new Error(`種類只能是 ${Object.keys(KINDS).join('、')}`);
   const m = muse();
@@ -176,7 +176,7 @@ export function idea({ title, kind = 'free', idea: text, spark, sparkNote, force
   const base = `${today(loadConfig().timezone)}-${slug(title)}`;
   let id = base; for (let i = 2; fs.existsSync(path.join(dir(), id)); i++) id = `${base}-${i}`;
   const card = {
-    id, title, kind, painter: painter.id, idea: text || title, ...(kind === 'benming' ? { for: forWho || 'quan' } : {}),
+    id, title, kind, painter: painter.id, idea: text || title, ...(kind === 'benming' ? { for: forWho || 'quan' } : {}), ...(knowQuan ? { knowQuan: true } : {}),
     spark: { source: spark || '自己想到的', note: sparkNote || '' },
     stage: 'drawing', createdAt: now(), image: null, review: null, produce: null, history: [],
   };
@@ -350,7 +350,7 @@ ${m.seeds.map((s) => `- 【${s.source}】${s.note}`).join('\n')}
 
 步驟：
 1. 想好要畫什麼，替它取名，判斷種類（character 角色／item 物品／scene 場景／benming 某位員工或 Quan 的本命職業概念圖／free 自由創作）。畫風也由你決定，不受限制。
-2. 在工作室資料夾最外層執行：\`node tools/studio.mjs atelier idea "名字" --kind 種類 --idea "兩三句話說你想畫什麼、為什麼想畫" --spark "靈感來源"\`（本命職業加 \`--for 員工id\`，替 Quan 畫用 \`--for quan\`），它會印出作品 id 和工單位置。
+2. 在工作室資料夾最外層執行：\`node tools/studio.mjs atelier idea "名字" --kind 種類 --idea "兩三句話說你想畫什麼、為什麼想畫" --spark "靈感來源"\`（本命職業加 \`--for 員工id\`，替 Quan 畫用 \`--for quan\`；想讓工單開頭加一句「依對我的了解做出來」就加 \`--know-quan\`，加不加你自己決定），它會印出作品 id 和工單位置。
 3. 打開那張工單（brief.md），照它畫圖、存檔、寫 look.json／item.json，最後執行它寫的 \`atelier submit\` 指令。
 4. 不要 git push、不要動 main、不要改其他角色的檔案；畫完就結束，Quan 會在畫室頁面看。
 `;

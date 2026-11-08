@@ -25,7 +25,8 @@ Quan 說過：你有自己的獨立思維、最頂尖的畫畫技術與藝術天
 2. Codex 照工單出圖，角色另交 look.json（辦公室 Q 版小人的外形），物品另交 item.json。
 3. `node tools/studio.mjs atelier submit <id> <圖檔> --note "一句話"`：收進待審作品集，畫室頁面是 dashboard/atelier.html。
 4. Quan 點頭後：`atelier review <id> --yes --quote "Quan 原話"`，再 `atelier produce <id>`，寫進 dashboard/data/creations.json，辦公室就會出現她／它。
-5. Quan 沒點頭的不刪，留作紀念，下次換個角度。
+5. 工單開頭要不要加一句「依對我的了解做出來」（Quan：GPT 也很了解我），由你決定：`atelier idea ... --know-quan`。
+6. Quan 沒點頭的不刪，留作紀念，下次換個角度。
 
 每天自己動工的上限看 studio.config.json 的 atelier.dailyMax（Codex 額度有限）。完整說明在 docs/ATELIER.md。
 

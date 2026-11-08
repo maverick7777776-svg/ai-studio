@@ -95,3 +95,10 @@ test('本命職業點頭後寫進 creations.json 的 benming[]', () => {
   assert.equal(b.name, '潮汐印鑑師');
   assert.ok(b.image);
 });
+
+test('--know-quan 會在工單第一行加「依對我的了解做出來」，不加就沒有', () => {
+  const a = A.idea({ title: '加一句', kind: 'free', force: true, knowQuan: true });
+  assert.ok(A.briefOf(a.id).startsWith('依對我的了解做出來。'));
+  const b = A.idea({ title: '不加', kind: 'free', force: true });
+  assert.doesNotMatch(A.briefOf(b.id), /依對我的了解/);
+});
