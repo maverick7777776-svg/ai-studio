@@ -1,4 +1,4 @@
-# 畫師自己動工一次（在 Quan 的 Windows 電腦上跑）：組出彩圖師的人格＋今天的靈感種子，交給 Codex 自己決定畫什麼、出圖、交進待審作品集。
+﻿# 畫師自己動工一次（在 Quan 的 Windows 電腦上跑）：組出彩圖師的人格＋今天的靈感種子，交給 Codex 自己決定畫什麼、出圖、交進待審作品集。
 # 用法（在 ai-studio 資料夾）：
 #   powershell -ExecutionPolicy Bypass -File tools\atelier\inspire.ps1             # 現在就讓畫師動工一次
 #   powershell -ExecutionPolicy Bypass -File tools\atelier\inspire.ps1 -Install    # 排進工作排程器：每天 -At 之後 3 小時內隨機一個時間自己動工（Quan 2026-11-08 同意）
