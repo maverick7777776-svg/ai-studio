@@ -274,6 +274,14 @@ renderer.domElement.addEventListener('pointerup', e => {
   ndc.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(ndc, camera);
   const p = people && people.pick(ray);
   if (p) { if (TOWER) enterHall(hallOf(p)); follow = p; if (officeUI) officeUI.select(p.r.id); else openCard(p); return; }
+  // 大樓裡已經在某一層：先看射線打到這一層地板的哪裡（上一層的屋簷、欄杆擋在前面也不會跳到別層）
+  if (TOWER && focus && focus.p && focus.p.floorY != null) {
+    const fp = ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), -focus.p.floorY), new THREE.Vector3());
+    if (fp && Math.abs(fp.x - focus.p.x) < focus.p.w / 2 && Math.abs(fp.z - focus.p.z) < focus.p.d / 2) {
+      follow = null; const to = fp.setY(controls.target.y), d = to.clone().sub(controls.target);
+      flyTo(camera.position.clone().add(d).toArray(), to.toArray(), 0.9); return;
+    }
+  }
   const hit = ray.intersectObjects(scene.children, true).find(x => x.object.visible);
   if (!hit) return;
   if (hit.object.userData.open === 'trading' && focus && focus.id === 'drift') { openTrading(); return; }
