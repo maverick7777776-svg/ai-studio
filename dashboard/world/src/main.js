@@ -33,7 +33,9 @@ const QS = {
   high: { pr: 2, floor: 1.5, shadow: 4096, soft: true,  bloom: true,  smaa: true,  gtao: true,  lights: 6, trees: 1 },
 }[QUALITY];
 const TOWER = !Q.has('island');   // 預設是辦公大樓；加 ?island 看莊園版
-const ROSTER = window.__ROSTER__ || [], TALK = window.__TALK__ || { talks: [] };
+const ROSTER = (window.__ROSTER__ || []).slice(), TALK = window.__TALK__ || { talks: [] };
+// 畫師的初作「雲朵女孩」也來上班（只在虛擬世界裡，還沒有正式職位檔）
+if (!ROSTER.some(r => r.id === 'cloud')) ROSTER.push({ id: 'cloud', name: '小雲', post: '見習畫師', dept: 'design', sup: 'ux', skills: ['柔光插畫', 'Q 版角色'], tools: [] });
 const $ = s => document.querySelector(s);
 const status = t => { const el = $('#load b'); if (el) el.textContent = t; };
 

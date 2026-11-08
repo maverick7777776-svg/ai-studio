@@ -1,7 +1,6 @@
 // 33 位行員：會走路、上班、串門子、聊天；依台灣時間決定去哪裡
 import * as THREE from 'three';
-import * as SkeletonUtils from 'three/examples/jsm/utils/SkeletonUtils.js';
-import { assign, loadClips, loadAvatar } from './avatars.js';
+import { makeDoll, poseDoll } from './chibi.js';
 import { LV } from './island.js';
 import { Mind, periodOf as _periodOf, diaryAdd, diaryLoad } from './mind.js';
 
@@ -93,41 +92,27 @@ export class People {
     this.usedRest = {}; this.ray = new THREE.Raycaster();
   }
   async init(env) {
-    const AV = assign(this.roster);
-    const [cm, cf] = await Promise.all([loadClips('m'), loadClips('f')]);
-    this.clips = { m: cm, f: cf };
-    const models = {};
-    await Promise.all([...new Set(Object.values(AV).map(a => a.name))].map(async n => { models[n] = await loadAvatar(n); }));
     const seatIdx = {};
     for (const r of this.roster) {
-      const d = DEPT[r.dept] || DEPT.direct, hall = this.halls[d.hall], av = AV[r.id], g = models[av.name];
-      if (!g) continue;
+      const d = DEPT[r.dept] || DEPT.direct, hall = this.halls[d.hall];
       const i = seatIdx[d.hall] = (seatIdx[d.hall] ?? -1) + 1;
       const seat = hall.seats[i % hall.seats.length];
-      // 外層 o 用公尺、管位置與朝向；裡面是 Rocketbox 原檔（公分），縮 0.01
-      const body = SkeletonUtils.clone(g.scene); body.scale.setScalar(0.01);
-      body.traverse(m => { if (!m.isMesh) return; m.castShadow = true; m.receiveShadow = true; m.frustumCulled = false;
-        const mt = m.material; if (mt && !mt.userData.fixed) { mt.userData.fixed = 1; if (mt.map) mt.map.anisotropy = 4; mt.envMapIntensity = 0.55; if (mt.name === 'head') mt.roughness = 0.5; } });
+      // Q 版小人（舊辦公室那套黏土風角色）；姿勢由 poseDoll 依動作名稱即時擺
+      const doll = makeDoll(r), body = doll.root; body.scale.setScalar(0.8);
       const o = new THREE.Group(); o.rotation.order = 'YXZ'; o.add(body); o.userData.personId = r.id;
       this.scene.add(o);
-      const mixer = new THREE.AnimationMixer(body);
       const label = document.createElement('div'); label.className = 'pl'; label.style.setProperty('--c', d.c);
       label.innerHTML = `<b>${r.name}</b><i></i>`; this.layer.appendChild(label);
       const bub = document.createElement('div'); bub.className = 'pb'; this.layer.appendChild(bub);
-      const p = { r, d, o, body, g: av.g, avatar: av.name, mixer, act: {}, cur: null, seat, home: d.hall, path: [], target: null, wait: 0, label, bub, bubT: 0, at: null, speed: 1.3, log: [], pose: 'stand', loopK: 'stand', loopI: 0, loopT: 0 };
+      const p = { r, d, o, body, doll, cur: 'idle', ts: 1, seat, home: d.hall, path: [], target: null, wait: 0, label, bub, bubT: 0, at: null, speed: 1.3, log: [], pose: 'stand', loopK: 'stand', loopI: 0, loopT: 0 };
+      p.mixer = { update: dt => poseDoll(doll, p.cur, dt, p.ts) };
       p.mind = new Mind(p);
-      this.play(p, 'idle', 0);
-      mixer.setTime(Math.random() * 3);
+      p.mixer.update(0);
       this.list.push(p);
     }
     this.replan(env, true);
   }
-  action(p, name) { if (!p.act[name]) { const c = this.clips[p.g][name]; if (!c) return null; p.act[name] = p.mixer.clipAction(c); } return p.act[name]; }
-  play(p, name, fade = 0.35, speed = 1) {
-    const a = this.action(p, name); if (!a) return;
-    a.timeScale = speed; if (p.cur === name) return;
-    a.reset().fadeIn(fade).play(); const old = p.cur && p.act[p.cur]; if (old) old.fadeOut(fade); p.cur = name;
-  }
+  play(p, name, fade = 0.35, speed = 1) { p.cur = name; p.ts = speed; }
   /* 停著的時候輪流換動作：坐桌前打字→思考→看旁邊；站著呼吸→張望 */
   loop(p, key, fade = 0.6) { p.loopK = key; p.loopI = Math.floor(Math.random() * 3); p.loopT = 4 + Math.random() * 8; this.play(p, LOOP[key][p.loopI % LOOP[key].length], fade); }
   /* 場景裡的家具（不含人、粒子），射線用 */
@@ -215,7 +200,7 @@ export class People {
     if (a === 'sit' || a === 'desk') {
       // 椅面高度用射線量，讓臀部剛好落在椅墊上（Rocketbox 坐姿骨盆約離地 0.6 米、椅面約 0.47）
       const seat = s.seat || {}; if (seat.sh == null) { const h = this.surface(pos.x, y0, pos.z, 0.9); seat.sh = h !== null && h > 0.25 && h < 0.8 ? h : 0.45; }
-      p.lift = seat.sh - (p.g === 'f' ? 0.475 : 0.46); p.pose = 'sit';
+      p.lift = seat.sh - 0.12; p.pose = 'sit';
       p.leaveFrom = this.approach(s);
       this.loop(p, a === 'desk' && p.where === 'work' ? 'desk' : 'sit', instant ? 0 : 0.6);
     } else if (a === 'sleep') {
@@ -329,7 +314,7 @@ export class People {
         }
       }
       // 名牌與對話泡泡
-      v.copy(p.o.position); v.y += p.pose === 'sleep' || p.pose === 'swim' ? 0.9 : p.pose === 'sit' || p.pose === 'soak' ? 1.65 : 2.05; const dcam = v.distanceTo(camera.position);
+      v.copy(p.o.position); v.y += p.pose === 'sleep' || p.pose === 'swim' ? 0.9 : p.pose === 'sit' || p.pose === 'soak' ? 1.2 : 1.55; const dcam = v.distanceTo(camera.position);
       v.project(camera);
       const vis = v.z < 1 && Math.abs(v.x) < 1.1 && Math.abs(v.y) < 1.1 && dcam < (focus ? 60 : 140);
       const x = (v.x + 1) / 2 * W, y = (1 - v.y) / 2 * H;
