@@ -482,3 +482,4 @@
   transition: max-height 0.3s ease, opacity 0.2s ease, margin 0.3s ease;
 }
 .wm-bottom.is-open .wm-bottom-body { max-height: 46vh; overflow-y: auto; opacity: 1; margin-top: 8px; pointer-events: auto; }
+.wm-search { display: none !important; }

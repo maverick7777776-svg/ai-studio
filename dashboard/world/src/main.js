@@ -26,7 +26,7 @@ const FORCE_H = /^\d{1,2}$/.test(Q.get('h') || '') ? +Q.get('h') : null;
 const SHOT = Q.has('shot');   // 截圖用：不跑動畫迴圈，由外部呼叫 __world.step()
 // 畫質：low／mid／high。預設手機 low、電腦 mid；選過的會記住
 const savedQ = (() => { try { return localStorage.getItem('wm-quality'); } catch (e) { return null; } })();
-const QUALITY = ['low', 'mid', 'high'].includes(Q.get('q')) ? Q.get('q') : ['low', 'mid', 'high'].includes(savedQ) ? savedQ : (matchMedia('(pointer:coarse)').matches ? 'low' : 'mid');
+const QUALITY = ['low', 'mid', 'high'].includes(Q.get('q')) ? Q.get('q') : 'high';   // 固定高畫質（?q= 只給測試用）
 const QS = {
   low:  { pr: 1, floor: 0.8, shadow: 1024, soft: false, bloom: false, smaa: false, gtao: false, lights: 2, trees: 0.6 },
   mid:  { pr: 1.5, floor: 1, shadow: 2048, soft: false, bloom: true,  smaa: true,  gtao: false, lights: 4, trees: 1 },
@@ -54,7 +54,7 @@ const camera = new THREE.PerspectiveCamera(38, innerWidth / innerHeight, 0.3, 90
 camera.position.set(...(TOWER ? (innerWidth / innerHeight < 1 ? [-100, 48, 152] : [-48, 24, 74]) : [-125, 115, 185]));
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.target.set(...(TOWER ? (innerWidth / innerHeight < 1 ? [0, 4, 0] : [0, 2, 0]) : [-5, 14, -25])); controls.enableDamping = true; controls.dampingFactor = 0.07;
-controls.maxPolarAngle = Math.PI * 0.47; controls.minDistance = 4; controls.maxDistance = 900;
+controls.maxPolarAngle = Math.PI * 0.47; controls.minDistance = 1.5; controls.maxDistance = 900;
 controls.screenSpacePanning = false;
 
 /* ---------- 時間與光 ---------- */
@@ -194,7 +194,7 @@ async function build() {
         return { id: p.r.id, where: p.away ? '' : hallName(p) || '大樓', doing: p.mind.doing, mood: p.mind.mood, needs: p.mind.need, thought: p.mind.thought,
           diary: (diaryLoad(ENV.date)[p.r.id] || p.log).slice(-40), live: { status: st, message: lv.message || '' } }; }),
       clock: () => ({ text: `${String(ENV.h).padStart(2, '0')}:${String(ENV.m).padStart(2, '0')}`, period: ENV.period, season: ENV.season }),
-      onSelect: id => { const p = people.list.find(x => x.r.id === id); if (p && !p.away) follow = p; },
+      onSelect: id => { const p = people.list.find(x => x.r.id === id); if (p && !p.away) { follow = p; const t = p.o.position.clone(); flyTo(t.clone().add(new THREE.Vector3(4, 3.2, 5)), t.clone().setY(t.y + 1), 1.2); } },
       onDept: d => { const hid = DEPT[d] && DEPT[d].hall; if (hid) go(hid); },
     };
     officeUI = mountUI($('#ui'), api); setInterval(() => officeUI.update(), 1000);
@@ -259,6 +259,10 @@ renderer.domElement.addEventListener('pointerup', e => {
   const pt = hit.point;
   const h = halls.filter(h => h.p && h.p.w).find(h => Math.abs(pt.x - h.p.x) < h.p.w / 2 + 4 && Math.abs(pt.z - h.p.z) < h.p.d / 2 + 4);
   if (h && h !== focus) go(h.id);
+  else if (focus && !follow) {   // 在部門裡：點地板＝走過去，可以在整棟裡自由逛
+    const d = pt.clone().setY(controls.target.y).sub(controls.target); const to = controls.target.clone().add(d);
+    flyTo(camera.position.clone().add(d).toArray(), to.toArray(), 0.9);
+  }
 });
 addEventListener('keydown', e => { if (e.key === 'Escape') { if ($('#card').classList.contains('on')) closeCard(); else go(null); } });
 const keys = {}; addEventListener('keydown', e => keys[e.key.toLowerCase()] = true); addEventListener('keyup', e => keys[e.key.toLowerCase()] = false);
