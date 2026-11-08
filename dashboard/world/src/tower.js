@@ -13,10 +13,10 @@ const alu = new THREE.MeshStandardMaterial({ color: 0x2c3035, roughness: 0.45, m
 
 /* 每層三區：[左, 中, 右]；id 對應 people.js 的 DEPT.hall 與去處 */
 const PLAN = [
-  [{ id: 'study', name: '行主陽台', sub: '一樓左', dept: 'direct' }, { id: 'living', name: '接待大廳', sub: '客廳沙發區' }, { id: 'tea', name: '茶水間', sub: '吧檯' }],
-  [{ id: 'pilot', name: '引航室', sub: '二樓左', dept: 'project' }, { id: 'atelier', name: '繪籤房', sub: '設計', dept: 'design' }, { id: 'contract', name: '契檯', sub: '情報', dept: 'intel' }],
-  [{ id: 'forge', name: '墨工房', sub: '三樓左', dept: 'rnd' }, { id: 'audit', name: '驗圖檯', sub: '品質', dept: 'quality' }, { id: 'meet', name: '會議室', sub: '三樓右' }],
-  [{ id: 'guest', name: '客房', sub: '四樓左' }, { id: 'drift', name: '漂價廳', sub: '操盤研究室', dept: 'fin', open: 'trading' }, { id: 'gym', name: '健身房', sub: '四樓右' }],
+  [{ id: 'study', name: '老闆辦公室', sub: '一樓', dept: 'direct' }, { id: 'living', name: '接待大廳', sub: '一樓' }, { id: 'tea', name: '茶水間', sub: '一樓' }],
+  [{ id: 'pilot', name: '專案部', sub: '二樓', dept: 'project' }, { id: 'atelier', name: '繪畫室', sub: '二樓', dept: 'design' }, { id: 'contract', name: '研究室', sub: '二樓', dept: 'intel' }],
+  [{ id: 'forge', name: '工程部', sub: '三樓', dept: 'rnd' }, { id: 'audit', name: '品管部', sub: '三樓', dept: 'quality' }, { id: 'meet', name: '會議室', sub: '三樓' }],
+  [{ id: 'guest', name: '員工休息室', sub: '四樓' }, { id: 'drift', name: '財經研究室', sub: '四樓', dept: 'fin', open: 'trading' }, { id: 'gym', name: '健身房', sub: '四樓' }],
 ];
 
 export async function buildTower(scene) {

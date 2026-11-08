@@ -5,10 +5,10 @@ import { LV } from './island.js';
 import { Mind, periodOf as _periodOf, diaryAdd, diaryLoad } from './mind.js';
 
 export const DEPT = {
-  direct: { n: '行主陽台', c: '#c7a0e8', hall: 'study' }, project: { n: '引航室', c: '#7cc4f0', hall: 'pilot' },
-  rnd: { n: '墨工房', c: '#e08a4a', hall: 'forge' }, quality: { n: '驗圖檯', c: '#d0505a', hall: 'audit' },
-  design: { n: '繪籤房', c: '#3fb58a', hall: 'atelier' }, intel: { n: '契檯', c: '#b9bec6', hall: 'contract' },
-  fin: { n: '漂價廳', c: '#36a3ad', hall: 'drift' },
+  direct: { n: '老闆辦公室', c: '#c7a0e8', hall: 'study' }, project: { n: '專案部', c: '#7cc4f0', hall: 'pilot' },
+  rnd: { n: '工程部', c: '#e08a4a', hall: 'forge' }, quality: { n: '品管部', c: '#d0505a', hall: 'audit' },
+  design: { n: '繪畫室', c: '#3fb58a', hall: 'atelier' }, intel: { n: '研究室', c: '#b9bec6', hall: 'contract' },
+  fin: { n: '財經研究室', c: '#36a3ad', hall: 'drift' },
 };
 
 /* 步道網：節點 [x, y, z]，邊雙向 */
@@ -160,7 +160,7 @@ export class People {
       p.away = !spot; p.o.visible = !!spot; p.label.style.display = spot ? '' : 'none';
       if (!spot) { if (p.where !== 'home') this.note(p, `${env.period}：下班回家`); p.where = 'home'; p.mind.doing = '下班回家'; this.unpose(p); continue; }
       p.goal = spot; p.where = where;
-      { const nm = where === 'work' ? (this.halls[p.home] ? this.halls[p.home].name : '自己的館') : this.placeName(where); if (nm) this.note(p, `${env.period}：${where === 'work' ? '回到' + nm + '的座位做事' : '到' + nm}`); }
+      { const nm = where === 'work' ? (this.halls[p.home] ? this.halls[p.home].name : '自己的部門') : this.placeName(where); if (nm) this.note(p, `${env.period}：${where === 'work' ? '回到' + nm + '的座位做事' : '到' + nm}`); }
       if (where !== 'work' && where !== 'home') p.mind.thought = p.mind.placeThought(where);
       p.trip = null;
       if (instant || !p.at) { this.unpose(p); p.o.position.copy(spot.pos); p.o.rotation.y = spot.r; p.at = spot.node; p.path = []; p.target = null; p.arriveAs = spot; this.arrive(p, true); }
@@ -316,7 +316,9 @@ export class People {
       // 名牌與對話泡泡
       v.copy(p.o.position); v.y += p.pose === 'sleep' || p.pose === 'swim' ? 0.9 : p.pose === 'sit' || p.pose === 'soak' ? 1.2 : 1.55; const dcam = v.distanceTo(camera.position);
       v.project(camera);
-      const vis = v.z < 1 && Math.abs(v.x) < 1.1 && Math.abs(v.y) < 1.1 && dcam < (focus ? 60 : 140);
+      // 名字和對話只顯示「點進去的那一層」的人；整棟看的時候都不顯示
+      const onFloor = focus && focus.center && Math.abs(p.o.position.y - (focus.center[1] - 1)) < 3;
+      const vis = onFloor && v.z < 1 && Math.abs(v.x) < 1.1 && Math.abs(v.y) < 1.1 && dcam < 60;
       const x = (v.x + 1) / 2 * W, y = (1 - v.y) / 2 * H;
       if (vis) { p.label.style.display = ''; p.label.style.transform = `translate(${x}px,${y}px) translate(-50%,-100%) scale(${Math.max(0.6, Math.min(1, 40 / dcam))})`; }
       else p.label.style.display = 'none';

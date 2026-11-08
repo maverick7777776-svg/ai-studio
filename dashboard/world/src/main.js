@@ -1,4 +1,5 @@
 // 萬錨莊園 3D 世界：主程式
+import { modernRoster, modernTalk } from './modern.js';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RGBELoader } from 'three/examples/jsm/loaders/RGBELoader.js';
@@ -33,9 +34,12 @@ const QS = {
   high: { pr: 2, floor: 1.5, shadow: 4096, soft: true,  bloom: true,  smaa: true,  gtao: true,  lights: 6, trees: 1 },
 }[QUALITY];
 const TOWER = !Q.has('island');   // 預設是辦公大樓；加 ?island 看莊園版
-const ROSTER = (window.__ROSTER__ || []).slice(), TALK = window.__TALK__ || { talks: [] };
+const ROSTER = (window.__ROSTER__ || []).slice();
 // 畫師的初作「雲朵女孩」也來上班（只在虛擬世界裡，還沒有正式職位檔）
 if (!ROSTER.some(r => r.id === 'cloud')) ROSTER.push({ id: 'cloud', name: '小雲', post: '見習畫師', dept: 'design', sup: 'ux', skills: ['柔光插畫', 'Q 版角色'], tools: [] });
+// 名字、職稱、對話都換成現代說法（modern.js）
+ROSTER.splice(0, ROSTER.length, ...modernRoster(ROSTER));
+const TALK = modernTalk(window.__TALK__ || { talks: [] }, ROSTER);
 const $ = s => document.querySelector(s);
 const status = t => { const el = $('#load b'); if (el) el.textContent = t; };
 
@@ -286,7 +290,7 @@ function openCard(p) {
     else if ((m = l.match(/^### (.*)$/))) jr.push(`<li>決策｜${esc(m[1])}</li>`); });
   const keepScroll = $('#card').classList.contains('on') && follow === p ? $('#card').scrollTop : 0;
   $('#card').style.setProperty('--c', d.c);
-  $('#cardBody').innerHTML = `<div class="hd"><img src="estate/p/${r.id}.jpg" alt=""><div><h3>${esc(r.name)}</h3><div class="post">${d.n}・${esc(r.post)}${r.lead ? '・館主' : ''}</div><div class="post">${sup ? '向 ' + esc(sup.name) + ' 回報' : ''}</div></div></div>
+  $('#cardBody').innerHTML = `<div class="hd"><img src="estate/p/${r.id}.jpg" alt=""><div><h3>${esc(r.name)}</h3><div class="post">${d.n}・${esc(r.post)}${r.lead ? '・主管' : ''}</div><div class="post">${sup ? '向 ' + esc(sup.name) + ' 回報' : ''}</div></div></div>
     <div class="where">現在在：${where}・${esc(p.away ? '下班' : mind.doing)}　${moodE} ${moodN}</div>
     ${mind.thought ? `<div class="think">${esc(mind.thought)}</div>` : ''}
     <div class="need"><b>體力</b><span style="--v:${Math.round(nd.energy * 100)}%"></span><b>專注</b><span style="--v:${Math.round(nd.focus * 100)}%"></span><b>想聊天</b><span style="--v:${Math.round(nd.social * 100)}%"></span><b>餓</b><span style="--v:${Math.round(nd.hunger * 100)}%"></span></div>
