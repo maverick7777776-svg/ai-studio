@@ -229,7 +229,7 @@ export function mountUI(root, api) {
 
   deptGrid.addEventListener('click', (e) => {
     const b = e.target.closest('[data-dept]');
-    if (b && api.onDept) api.onDept(b.dataset.dept);
+    if (b && api.onDept) { api.onDept(b.dataset.dept); setSheet(false); }
   });
   attnList.addEventListener('click', (e) => {
     const li = e.target.closest('[data-id]');
@@ -331,7 +331,7 @@ export function mountUI(root, api) {
             .join('') + (attnSorted.length > 5 ? `<li class="wm-more">還有 ${attnSorted.length - 5} 筆</li>` : '')
         : '<li class="wm-empty">目前沒有要處理的事 ✨</li>'
     );
-    setText(sheetSum, `在場 ${present.length} · 工作中 ${working} · 需要處理 ${attention.length}`);
+    setText(sheetSum, `部門 ▴ 　在場 ${present.length} · 工作中 ${working}`);
     handle.classList.toggle('is-alert', attention.length > 0);
 
     // 抽屜
