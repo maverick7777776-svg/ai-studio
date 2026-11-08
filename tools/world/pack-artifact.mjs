@@ -10,7 +10,7 @@ let html = fs.readFileSync(path.join(D, 'world.html'), 'utf8');
 html = html.replace('<script src="world/world.js">', '<script>window.__PACKED=1</script>\n<script src="world/world.js">')
   .replace(/<a class="btn" href="estate.html">畫冊版<\/a><a class="btn" href="index.html">看板<\/a>/, '');
 cp('world.html', html);
-const EXTRA = ['world/world.js', 'roster.js', 'talk.js', 'audio/playlist.js', 'data/trading-room.js', 'trading-room.html', 'trading-room.js', 'trading-room-3d.js', 'vendor/three.min.js', 'office/ui/office-ui.css'];   // 漂價廳可以直接打開完整操盤室
+const EXTRA = ['world/world.js', 'roster.js', 'talk.js', 'world/data/minds.js', 'audio/playlist.js', 'data/trading-room.js', 'trading-room.html', 'trading-room.js', 'trading-room-3d.js', 'vendor/three.min.js', 'office/ui/office-ui.css'];   // 漂價廳可以直接打開完整操盤室
 EXTRA.forEach(f => cp(f));
 const files = [];
 for (const f of [...walk('world/assets'), ...walk('estate/p'), ...walk('audio/source').filter(f => f.endsWith('.mp3'))]) {

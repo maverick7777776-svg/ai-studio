@@ -1,5 +1,6 @@
 // 萬錨莊園 3D 世界：主程式
-import { modernRoster, modernTalk } from './modern.js';
+import { modernRoster, modernTalk, modernize } from './modern.js';
+import { setFixer } from './mind.js';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RGBELoader } from 'three/examples/jsm/loaders/RGBELoader.js';
@@ -40,6 +41,7 @@ if (!ROSTER.some(r => r.id === 'cloud')) ROSTER.push({ id: 'cloud', name: '小�
 // 名字、職稱、對話都換成現代說法（modern.js）
 ROSTER.splice(0, ROSTER.length, ...modernRoster(ROSTER));
 const TALK = modernTalk(window.__TALK__ || { talks: [] }, ROSTER);
+setFixer(t => modernize(t, ROSTER));
 const $ = s => document.querySelector(s);
 const status = t => { const el = $('#load b'); if (el) el.textContent = t; };
 

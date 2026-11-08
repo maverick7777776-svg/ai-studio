@@ -35,6 +35,16 @@ const PLACE = {
   guest: ['在休息室躺一下，等等再回去。', '睡前把明天的三件事寫在紙上。'],
   home: ['下班回家了。', '今天就到這裡，明天繼續。'],
 };
+/* 不設限的腦內小劇場：動漫、漫畫式的內心戲（全部原創句子，不抄任何作品台詞） */
+const FREE = [
+  '（腦內 BGM 開始播放：現在是熱血漫的修行回）', '如果人生有存檔點，我想存在今天早上那杯咖啡之前。', '這個進度條如果是 HP 條，我已經在吃藥了。',
+  '（內心旁白：她不知道，這只是第一話的伏筆）', '我現在的技能冷卻時間還剩三分鐘。', '要是能召喚一個分身來開會就好了。',
+  '剛剛那一下靈感，應該要配上閃光特效才對。', '今天的我，等級好像升了 0.5。', '如果這是異世界轉生，我的外掛大概是「很會整理資料夾」。',
+  '（背景出現集中線）……不對，是我想太多。', '等這件事做完，我要去吃一碗很大的拉麵當作完結篇。', '偷偷許願：下一集讓我休假。',
+  '這種時候主角都會說「交給我吧」，那我也說一下。', '（眼睛發光）找到了，這就是答案！', '腦袋裡的小人們正在開緊急會議。',
+  '如果把今天畫成四格漫畫，第三格一定是我在抱頭。', '先深呼吸，進入「專注模式」。', '我不是在發呆，我在讀取中。',
+];
+export const freeThought = () => pick(FREE);
 const MOOD = [['疲憊', '😪'], ['平靜', '🙂'], ['專注', '🧐'], ['開心', '😄'], ['焦慮', '😣'], ['興奮', '🤩']];
 
 function finFill(t) {
@@ -44,6 +54,9 @@ function finFill(t) {
   return t.replace('{p}', (p > 0 ? '漲 ' : '跌 ') + Math.abs(p).toFixed(2) + '%').replace('{v}', v).replace('{s}', s ? s.name : '某個類股');
 }
 
+let fixer = t => t;
+export function setFixer(f) { fixer = f; }   // 舊名字→現代名字（main 設定）
+const fix = t => fixer(t);
 export class Mind {
   constructor(p) {
     this.p = p; const h = [...p.r.id].reduce((a, c) => a * 31 + c.charCodeAt(0) >>> 0, 7);
@@ -73,9 +86,11 @@ export class Mind {
     if (r < 0.2) return 'stretch';
     return 'work';
   }
-  workThought() { const t = pick(WORK[this.p.r.dept] || WORK.direct); return this.p.r.dept === 'fin' ? finFill(t) : t; }
-  breakThought(kind) { return pick(BREAK[kind] || BREAK.stretch); }
-  placeThought(where) { return pick(PLACE[where] || PLACE.living); }
+  /* 想法：大多來自自己的個性、口頭禪、招牌能力、本命職業（world/data/minds.js），也會亂想（不設限） */
+  own(kind) { const m = (window.__MINDS__ || {})[this.p.r.id]; const a = m && m[kind]; return a && a.length ? fix(pick(a)) : null; }
+  workThought() { const r = Math.random(); if (r < 0.6) { const o = this.own('work'); if (o) return o; } if (r < 0.8) return freeThought(); const t = pick(WORK[this.p.r.dept] || WORK.direct); return this.p.r.dept === 'fin' ? finFill(t) : t; }
+  breakThought(kind) { const r = Math.random(); if (r < 0.35) { const o = this.own('chill'); if (o) return o; } if (r < 0.6) return freeThought(); return pick(BREAK[kind] || BREAK.stretch); }
+  placeThought(where) { const r = Math.random(); if (r < 0.3) { const o = this.own('chill'); if (o) return o; } if (r < 0.5) return freeThought(); return pick(PLACE[where] || PLACE.living); }
 }
 
 /* 日記：每人每天一本，存在這台瀏覽器（重新整理還在） */
