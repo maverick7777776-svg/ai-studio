@@ -27,7 +27,7 @@
 
 `tools/atelier/inspire.ps1` 在 Quan 的 Windows 電腦上跑一次：用 `atelier prompt` 組出畫師的完整人格＋今天的靈感種子，交給 `codex exec`。畫什麼由 Codex 扮演的畫師自己決定，種子只是火花；它會自己開作品卡、出圖、交圖。Codex 只在 ai-studio 資料夾內可寫，不 push、不動 main。
 
-工作室也可以透過 Remote Control 叫它跑。要不要排成每天自動跑，由 Quan 決定（會吃他的 ChatGPT Plus 額度）。
+工作室也可以透過 Remote Control 叫它跑。Quan 2026-11-08 同意排成每天自動跑：`inspire.ps1 -Install` 排進 Windows 工作排程器（每天 14:00 之後 3 小時內隨機一個時間），`-Uninstall` 取消。
 
 ## 生產出來的東西去哪
 
