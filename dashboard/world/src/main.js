@@ -57,9 +57,9 @@ setAniso(renderer.capabilities.getMaxAnisotropy());
 
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(38, innerWidth / innerHeight, 0.3, 9000);
-camera.position.set(...(TOWER ? (innerWidth / innerHeight < 1 ? [-100, 48, 152] : [-48, 24, 74]) : [-125, 115, 185]));
+camera.position.set(...(TOWER ? (innerWidth / innerHeight < 1 ? [-104, 56, 160] : [-60, 32, 92]) : [-125, 115, 185]));
 const controls = new OrbitControls(camera, renderer.domElement);
-controls.target.set(...(TOWER ? (innerWidth / innerHeight < 1 ? [0, 4, 0] : [0, 2, 0]) : [-5, 14, -25])); controls.enableDamping = true; controls.dampingFactor = 0.07;
+controls.target.set(...(TOWER ? [0, 9, 0] : [-5, 14, -25])); controls.enableDamping = true; controls.dampingFactor = 0.07;
 controls.maxPolarAngle = Math.PI * 0.47; controls.minDistance = 1.5; controls.maxDistance = 900;
 controls.screenSpacePanning = false;
 
@@ -217,7 +217,7 @@ let fly = null, follow = null;
 function flyTo(pos, target, dur = 1.6) {
   fly = { t: 0, dur, p0: camera.position.clone(), t0: controls.target.clone(), p1: new THREE.Vector3(...pos), t1: new THREE.Vector3(...target) };
 }
-const OVERVIEW = TOWER ? { get pos() { return innerWidth / innerHeight < 1 ? [-100, 48, 152] : [-48, 24, 74]; }, get target() { return innerWidth / innerHeight < 1 ? [0, 4, 0] : [0, 2, 0]; } } : { pos: [-125, 115, 185], target: [-5, 12, -25] };
+const OVERVIEW = TOWER ? { get pos() { return innerWidth / innerHeight < 1 ? [-104, 56, 160] : [-60, 32, 92]; }, get target() { return innerWidth / innerHeight < 1 ? [0, 9, 0] : [0, 9, 0]; } } : { pos: [-125, 115, 185], target: [-5, 12, -25] };
 function setRoofs(hideFor) {
   halls.forEach(h => {
     const show = !hideFor || h.p !== hideFor.p;

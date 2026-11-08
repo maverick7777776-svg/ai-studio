@@ -1,4 +1,4 @@
-// 萬錨行辦公大樓（寫實版）：四層玻璃帷幕大樓，每層三區，七個部門＋大廳、茶水間、健身房、客房
+// 萬錨行辦公樓（木構水上樓閣版）：四層木構樓閣，每層三區，七個部門＋大廳、茶水間、健身房、客房
 import * as THREE from 'three';
 import { M, box, place, worldUV } from './kit.js';
 import { F, bookcase, painting, diningTable, pendant, desk, monitor } from './furn.js';
@@ -26,51 +26,82 @@ export async function buildTower(scene) {
   const rug = (g, w, d, x, z, c) => { const r = box(w, 0.03, d, new THREE.MeshStandardMaterial({ color: c, roughness: 1 }), x, 0.02, z, g); r.castShadow = false; r.receiveShadow = true; };
   const light = (g, x, y, z, on = 48, dist = 22) => NIGHT.lights.push({ parent: g, at: new THREE.Vector3(x, y, z), dist, on: on * 8 });
 
-  // ── 地面：草地、石板廣場、台基
-  const lawn = new THREE.Mesh(worldUV(new THREE.CircleGeometry(700, 48).rotateX(-Math.PI / 2)), M.grass); lawn.rotation.x = 0; lawn.position.y = -0.2; lawn.receiveShadow = true; scene.add(lawn);
-  box(96, 0.2, 76, M.whiteMarble, 0, -0.1, 4, root); box(W + 4, 0.5, D + 4, M.granite, 0, 0.0, 0, root);
-  for (const [x, z] of [[-44, 32], [44, 32], [-44, -30], [44, -30], [-30, 40], [30, 40], [0, -38]]) { box(5, 0.6, 2, M.whiteMarble, x, 0.3, z, root); P('pachira_aquatica_01', x, 0.6, z, { height: 3 }); }
-  for (const [x, z] of [[-60, 24], [58, 20], [-62, -22], [60, -26], [-52, 46], [50, 46]]) P('island_tree_01', x, 0, z, { height: 10 });
-  for (const x of [-36, -20, 20, 36]) P('street_lamp_02', x, 0.1, 38, { height: 4.2 });
-  for (const x of [-22, 22]) { for (let k = 0; k < 4; k++) P('shrub_02', x + (k - 1.5) * 2.2, 0.1, 30, { height: 1.2 }); }
+  // ── 水面、木平台與棧橋（參考 Codex 概念圖：水上木構樓閣，只借鏡不照抄）
+  const water = new THREE.Mesh(new THREE.CircleGeometry(700, 64).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x5fb9b4, roughness: 0.25, metalness: 0.05, envMapIntensity: 1.3 }));
+  water.position.y = -0.9; water.receiveShadow = true; scene.add(water);
+  const wood = M.cedar, light2 = M.hinoki, cream = new THREE.MeshStandardMaterial({ color: 0xf3ead8, roughness: 0.92 }), tile = new THREE.MeshStandardMaterial({ color: 0x55606e, roughness: 0.75 });
+  box(W + 10, 0.4, D + 10, light2, 0, -0.05, 2, root);                                   // 主平台
+  for (let x = -W / 2 - 4; x <= W / 2 + 4; x += 6) for (const z of [-D / 2 - 3, D / 2 + 7]) box(0.6, 1.4, 0.6, M.granite, x, -0.75, z, root);   // 石墩
+  box(8, 0.3, 14, light2, 0, -0.35, D / 2 + 14, root);                                    // 前方棧橋
+  for (let k = 0; k < 4; k++) box(8, 0.2, 0.9, light2, 0, -0.1 - k * 0.2, D / 2 + 7.4 + k * 0.9, root);   // 階梯
+  // 平台四周木欄杆
+  const rail = (x0, z0, x1, z1, y, g = root) => { const L = Math.hypot(x1 - x0, z1 - z0), n = Math.max(1, Math.round(L / 1.6)), ang = Math.atan2(x1 - x0, z1 - z0);
+    const top = box(0.14, 0.12, L, wood, (x0 + x1) / 2, y + 1.0, (z0 + z1) / 2, g); top.rotation.y = ang;
+    const mid = box(0.08, 0.08, L, wood, (x0 + x1) / 2, y + 0.5, (z0 + z1) / 2, g); mid.rotation.y = ang;
+    for (let k = 0; k <= n; k++) box(0.16, 1.1, 0.16, wood, x0 + (x1 - x0) * k / n, y + 0.55, z0 + (z1 - z0) * k / n, g); };
+  const ex = W / 2 + 5, ez0 = -D / 2 - 3, ez1 = D / 2 + 7;
+  rail(-ex, ez0, ex, ez0, 0.15); rail(-ex, ez0, -ex, ez1, 0.15); rail(ex, ez0, ex, ez1, 0.15); rail(-ex, ez1, -4, ez1, 0.15); rail(4, ez1, ex, ez1, 0.15);
+  // 荷葉與荷花
+  const lilyM = new THREE.MeshStandardMaterial({ color: 0x6f9f5a, roughness: 0.7 }), lotusM = new THREE.MeshStandardMaterial({ color: 0xf2b6c6, roughness: 0.6 });
+  for (let i = 0; i < 46; i++) { const a = Math.random() * Math.PI * 2, r = 36 + Math.random() * 30, x = Math.cos(a) * r * 1.2, z = Math.sin(a) * r * 0.9 + 4;
+    const l = new THREE.Mesh(new THREE.CircleGeometry(0.6 + Math.random() * 0.6, 14, 0.3, Math.PI * 1.85).rotateX(-Math.PI / 2), lilyM); l.position.set(x, -0.86, z); l.rotation.y = Math.random() * 6; root.add(l);
+    if (i % 4 === 0) { const f = new THREE.Mesh(new THREE.SphereGeometry(0.28, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2), lotusM); f.position.set(x + 0.3, -0.84, z); root.add(f); } }
+  for (const [x, z] of [[-ex + 1, ez1 - 1], [ex - 1, ez1 - 1], [-ex + 1, ez0 + 1], [ex - 1, ez0 + 1]]) P('pachira_aquatica_01', x, 0.15, z, { height: 3.2 });
+  for (const x of [-3.4, 3.4]) P('street_lamp_02', x, 0.15, D / 2 + 6.4, { height: 3.2 });
 
-  // ── 樓板：每層三塊，一塊歸一個部門，聚焦那一區時只掀開它上方的那塊板
+  // ── 樓板：木地板，每層三塊，一塊歸一個部門，聚焦那一區時只掀開它上方的那塊板
   const slabs = [];
-  for (let i = 0; i <= nF; i++) { slabs[i] = TW.cols.map(([a, b]) => { const mat = i === nF ? M.charred : i === 0 ? M.whiteMarble : M.granite;
-    const s = box(b - a, 0.5, D, mat, (a + b) / 2, floorY(i) - 0.25, 0, root); return s; }); }
-  // 屋頂：女兒牆、設備與綠化
-  for (const s of [-1, 1]) { box(W + 1, 0.6, 0.4, M.whiteMarble, 0, floorY(nF) + 0.3, s * (D / 2 + 0.1), root); }
-  for (const s of [-1, 1]) box(0.4, 0.6, D + 0.8, M.whiteMarble, s * (W / 2 + 0.1), floorY(nF) + 0.3, 0, root);
+  for (let i = 0; i <= nF; i++) { slabs[i] = TW.cols.map(([a, b]) => box(b - a, 0.5, D, i === nF ? M.darkwood : light2, (a + b) / 2, floorY(i) - 0.25, 0, root)); }
 
-  // ── 帷幕外牆：玻璃＋鋁框直欞，每層樓板邊緣有白色橫帶
-  const wallH = FH - 0.5, nB = 16;
-  const frontSides = [];
+  // ── 屋簷：每層外圍一圈斜出的灰瓦簷，四角起翹；頂層是歇山屋頂
+  const eaveRing = (y, out, drop, g = root) => {
+    const sides = [[0, D / 2, W + 2 * out, 0], [0, -D / 2, W + 2 * out, Math.PI], [W / 2, 0, D + 2 * out, -Math.PI / 2], [-W / 2, 0, D + 2 * out, Math.PI / 2]];
+    for (const [x, z, len, r] of sides) { const e = new THREE.Group(); e.position.set(x, y, z); e.rotation.y = r; g.add(e);
+      const t = box(len, 0.22, out * 1.2, tile, 0, -drop / 2, out * 0.55, e); t.rotation.x = Math.atan2(drop, out); t.castShadow = true;
+      box(len, 0.18, 0.18, wood, 0, -drop - 0.05, out * 1.08, e); }
+    for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { const c = new THREE.Mesh(new THREE.ConeGeometry(0.28, 1.6, 6), tile); c.position.set(sx * (W / 2 + out * 1.05), y - drop + 0.5, sz * (D / 2 + out * 1.05)); c.rotation.set(sz * 0.7, 0, -sx * 0.7); g.add(c); } };
+  for (let i = 1; i < nF; i++) eaveRing(floorY(i) + 0.1, 1.5, 0.55);
+  { const top = floorY(nF), g = new THREE.Group(); g.position.y = top; root.add(g);   // 歇山頂：兩面大坡＋正脊
+    const half = D / 2 + 3, h = 7, len = W + 6;
+    for (const s of [-1, 1]) { const pl = box(len, 0.35, Math.hypot(half, h), tile, 0, h / 2, s * half / 2, g); pl.rotation.x = s * Math.atan2(h, half); pl.castShadow = true; }
+    box(len + 1, 0.6, 0.7, M.darkwood, 0, h + 0.1, 0, g);
+    for (const s of [-1, 1]) { const gable = new THREE.Mesh(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, -half), new THREE.Vector3(0, 0, half), new THREE.Vector3(0, h, 0)]), cream); gable.geometry.computeVertexNormals(); gable.material = cream; gable.position.x = s * (len / 2 - 0.2); g.add(gable);
+      const c = new THREE.Mesh(new THREE.ConeGeometry(0.4, 2.4, 6), tile); c.position.set(s * (len / 2 + 0.6), h + 0.8, 0); c.rotation.z = -s * 0.9; g.add(c); }
+    eaveRing(top + 0.2, 3, 1.4); }
+
+  // ── 外牆：後牆與兩側是米白粉牆配木框格窗；前面每區是木欄杆＋燈籠（聚焦那一區時掀開）
+  const wallH = FH - 0.5;
+  const frontSides = [], latM = new THREE.MeshStandardMaterial({ color: 0xf4ead6, roughness: 0.9, emissive: 0xffd9a0, emissiveIntensity: 0.12 });
+  const lanternM = new THREE.MeshStandardMaterial({ color: 0xe7643c, emissive: 0xff9a50, emissiveIntensity: 0.9, roughness: 0.6 });
   for (let i = 0; i < nF; i++) {
     const y0 = floorY(i), cy = y0 + wallH / 2;
-    // 後牆：整片
-    { const gl = box(W, wallH, 0.06, glassMat, 0, cy, -D / 2, root); gl.castShadow = false; gl.renderOrder = 3;
-      for (let k = 0; k <= nB; k++) box(0.12, wallH, 0.2, alu, -W / 2 + W * k / nB, cy, -D / 2, root);
-      box(W + 0.4, 0.14, 0.24, alu, 0, y0 + 2.7, -D / 2, root); box(W + 0.5, 0.5, 0.5, M.whiteMarble, 0, y0 + wallH + 0.25, -D / 2 - 0.05, root); }
-    // 前牆：每區一片，聚焦那一區時掀開
-    TW.cols.forEach(([a, b], ci) => { const fg = new THREE.Group(); root.add(fg); const w = b - a, cx = (a + b) / 2, n = Math.round(w / 3);
-      const gl = box(w, wallH, 0.06, glassMat, cx, cy, D / 2, fg); gl.castShadow = false; gl.renderOrder = 3;
-      for (let k = 0; k <= n; k++) box(0.12, wallH, 0.2, alu, a + w * k / n, cy, D / 2, fg);
-      box(w, 0.14, 0.24, alu, cx, y0 + 2.7, D / 2, fg); frontSides[i * 3 + ci] = { m: fg, ox: 0, oz: 1 };
-      box(w, 0.5, 0.5, M.whiteMarble, cx, y0 + wallH + 0.25, D / 2 + 0.05, root); });
+    box(W, wallH, 0.3, cream, 0, cy, -D / 2, root);
+    for (let k = 0; k <= 8; k++) box(0.5, wallH + 0.4, 0.5, wood, -W / 2 + W * k / 8, cy, -D / 2 + 0.05, root);
+    box(W + 0.3, 0.35, 0.45, wood, 0, y0 + wallH, -D / 2 + 0.05, root);
     for (const s of [-1, 1]) {
-      const gl = box(0.06, wallH, D, glassMat, s * W / 2, cy, 0, root); gl.castShadow = false; gl.renderOrder = 3;
-      for (let k = 0; k <= 8; k++) box(0.2, wallH, 0.12, alu, s * W / 2, cy, -D / 2 + D * k / 8, root);
-      box(0.24, 0.14, D, alu, s * W / 2, y0 + 2.7, 0, root);
-      box(0.5, 0.5, D + 0.5, M.whiteMarble, s * (W / 2 + 0.05), y0 + wallH + 0.25, 0, root);
+      box(0.3, wallH, D, cream, s * W / 2, cy, 0, root);
+      for (const z of [-D / 4, D / 4]) { const win = box(0.32, 2.2, 5, latM, s * W / 2, y0 + 2.4, z, root); win.castShadow = false; box(0.4, 0.14, 5.3, wood, s * W / 2, y0 + 3.55, z, root); box(0.4, 0.14, 5.3, wood, s * W / 2, y0 + 1.25, z, root); }
+      for (const z of [-D / 2, 0, D / 2]) box(0.5, wallH + 0.4, 0.5, wood, s * W / 2, cy, z, root);
     }
+    TW.cols.forEach(([a, b], ci) => { const fg = new THREE.Group(); root.add(fg); const w = b - a, cx = (a + b) / 2;
+      rail(a + 0.4, D / 2 + 0.1, b - 0.4, D / 2 + 0.1, y0, fg);
+      frontSides[i * 3 + ci] = { m: fg, ox: 0, oz: 1 };
+      box(w, 0.35, 0.45, wood, cx, y0 + wallH, D / 2, root);                              // 楣樑
+      for (const x of [a, b]) box(0.55, wallH, 0.55, wood, x, cy, D / 2, root);           // 柱
+      for (const x of [a + 1.2, b - 1.2]) { const ln = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.6, 12), lanternM); ln.position.set(x, y0 + wallH - 0.75, D / 2 + 0.3); ln.userData.keep = 1; root.add(ln); box(0.03, 0.4, 0.03, M.post, x, y0 + wallH - 0.25, D / 2 + 0.3, root); }
+    });
   }
-  // 招牌：廣場上的石碑
-  { const c = document.createElement('canvas'); c.width = 1024; c.height = 220; const x = c.getContext('2d'); x.fillStyle = '#15171b'; x.fillRect(0, 0, 1024, 220); x.fillStyle = '#e2bf72'; x.font = 'bold 110px "Noto Serif TC","Songti TC",serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('萬　錨　行', 512, 118); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
-    box(9, 2.4, 0.5, M.whiteMarble, 0, 1.2, D / 2 + 12, root);
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(8.4, 1.8), new THREE.MeshStandardMaterial({ map: t, emissiveMap: t, emissive: 0xffffff, emissiveIntensity: 0.2, roughness: 0.5 })); m.position.set(0, 1.25, D / 2 + 12.27); m.userData.screen = 1; root.add(m); }
-  // 電梯井（玻璃）：每層在前廊中央
+  // 名牌：每區門楣上一塊木匾，寫現代名稱
+  const plaque = (text, x, y, z) => { const c = document.createElement('canvas'); c.width = 512; c.height = 160; const t2 = c.getContext('2d');
+    t2.fillStyle = '#e9cf9c'; t2.fillRect(0, 0, 512, 160); t2.strokeStyle = '#8a5a34'; t2.lineWidth = 14; t2.strokeRect(7, 7, 498, 146);
+    t2.fillStyle = '#3a2416'; t2.font = 'bold 74px "Noto Sans TC","Noto Serif TC",sans-serif'; t2.textAlign = 'center'; t2.textBaseline = 'middle'; t2.fillText(text, 256, 84);
+    const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 8;
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 1.12), new THREE.MeshStandardMaterial({ map: tx, roughness: 0.7 })); m.position.set(x, y, z); m.userData.keep = 1; root.add(m); };
+  PLAN.forEach((row, fi) => row.forEach((h, ci) => { const [a, b] = TW.cols[ci]; plaque(h.name, (a + b) / 2, floorY(fi) + wallH - 0.75, D / 2 + 0.45); }));
+  plaque('萬錨行', 0, 1.6, D / 2 + 14.5);
+  // 電梯（木框）：每層在前廊中央
   const shaft = box(3.4, nF * FH, 3.4, glassMat, 0, floorY(0) + nF * FH / 2, D / 2 - 1.9, root); shaft.castShadow = false;
-  for (const sx of [-1, 1]) for (const sz of [-1, 1]) box(0.16, nF * FH, 0.16, alu, sx * 1.7, floorY(0) + nF * FH / 2, D / 2 - 1.9 + sz * 1.7, root);
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) box(0.2, nF * FH, 0.2, wood, sx * 1.7, floorY(0) + nF * FH / 2, D / 2 - 1.9 + sz * 1.7, root);
   const cab = box(2.4, 2.6, 2.4, M.bronze, 0, floorY(1) + 1.3, D / 2 - 1.9, root); cab.userData.keep = 1;
 
   // ── 各區室內
