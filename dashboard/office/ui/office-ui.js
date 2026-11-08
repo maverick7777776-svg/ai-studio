@@ -189,6 +189,7 @@ export function mountUI(root, api) {
     drawer.classList.toggle('is-open', !!id);
     drawer.setAttribute('aria-hidden', id ? 'false' : 'true');
     root.classList.toggle('wm-has-drawer', !!id);
+    if (!id && api.onClose) api.onClose();
     if (id) {
       setHTML(d.avatar, avatarHTML(id));
       setSheet(false);
@@ -241,7 +242,7 @@ export function mountUI(root, api) {
     if (state.selected && api.onSelect) api.onSelect(state.selected);
   });
   const onKey = (e) => {
-    if (e.key === 'Escape' && state.selected && document.activeElement !== q.input) select(null);
+    if (e.key === 'Escape' && state.selected && document.activeElement !== q.input) { e.preventDefault(); select(null); }   // 先關抽屜，不要同時退回全景
   };
   document.addEventListener('keydown', onKey);
 

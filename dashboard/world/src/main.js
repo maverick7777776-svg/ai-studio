@@ -24,7 +24,7 @@ import { slotOf, phaseOf, SEASONS, applySeason, Weather } from './season.js';
 import { plantNiwaki } from './niwaki.js';
 
 const Q = new URLSearchParams(location.search);
-const FORCE_H = /^\d{1,2}$/.test(Q.get('h') || '') ? +Q.get('h') : null;
+const FORCE_H = /^\d{1,2}$/.test(Q.get('h') || '') && +Q.get('h') < 24 ? +Q.get('h') : null;   // 只收 0–23
 const SHOT = Q.has('shot');   // 截圖用：不跑動畫迴圈，由外部呼叫 __world.step()
 // 畫質：low／mid／high。預設手機 low、電腦 mid；選過的會記住
 const savedQ = (() => { try { return localStorage.getItem('wm-quality'); } catch (e) { return null; } })();
@@ -202,7 +202,8 @@ async function build() {
         return { id: p.r.id, where: p.away ? '' : hallName(p) || '大樓', doing: p.mind.doing, mood: p.mind.mood, needs: p.mind.need, thought: p.mind.thought,
           diary: (diaryLoad(ENV.date)[p.r.id] || p.log).slice(-40), live: { status: st, message: lv.message || '' } }; }),
       clock: () => ({ text: `${String(ENV.h).padStart(2, '0')}:${String(ENV.m).padStart(2, '0')}`, period: ENV.period, season: ENV.season }),
-      onSelect: id => { const p = people.list.find(x => x.r.id === id); if (p && !p.away) { follow = p; const t = p.o.position.clone(); flyTo(t.clone().add(new THREE.Vector3(4, 3.2, 5)), t.clone().setY(t.y + 1), 1.2); } },
+      onSelect: id => { const p = people.list.find(x => x.r.id === id); if (p && !p.away) { enterHall(hallOf(p)); follow = p; const t = p.o.position.clone(); flyTo(t.clone().add(new THREE.Vector3(4, 3.2, 5)), t.clone().setY(t.y + 1), 1.2); } },
+      onClose: () => { follow = null; },
       onDept: d => { const hid = DEPT[d] && DEPT[d].hall; if (hid) go(hid); },
     };
     officeUI = mountUI($('#ui'), api); setInterval(() => officeUI.update(), 1000);
@@ -211,7 +212,7 @@ async function build() {
   // 自動檢查用：從 (x,y,z) 往下找最近的表面（略過同名家具本身）
   window.__gap = (x, y, z, name) => { const rc = new THREE.Raycaster(new THREE.Vector3(x, y, z), new THREE.Vector3(0, -1, 0), 0, 6); const h = rc.intersectObjects(scene.children, true).find(i => i.object.name !== name && i.object.visible && !(i.object.material && i.object.material.transparent)); return h ? h.distance - 0.03 : 9; };
   $('#load').classList.add('done');
-  window.__world = { placed: PLACED, scene, camera, controls, people, halls, go, renderer, step: (n = 1, fixed = 0.1) => { for (let i = 0; i < n; i++) { clock.getDelta(); stepDt = fixed; frame(); } stepDt = 0; } };
+  window.__world = { follow: () => follow && follow.r.id, focus: () => focus && focus.id, placed: PLACED, scene, camera, controls, people, halls, go, renderer, step: (n = 1, fixed = 0.1) => { for (let i = 0; i < n; i++) { clock.getDelta(); stepDt = fixed; frame(); } stepDt = 0; } };
 }
 
 /* ---------- 鏡頭飛行、點館、跟隨 ---------- */
@@ -243,6 +244,18 @@ function go(id, instant = false) {
   $('#crumb').textContent = `${h.name}・${h.sub}`; document.body.classList.add('focus');
   history.replaceState(null, '', '#' + id); markDock();
 }
+/* 一個人現在所在的館；大樓裡同一欄的館 x/z 一樣，要看樓層高度 */
+function hallOf(p) { return halls.find(x => x.id === (p.where === 'work' ? p.home : p.where)) || hallAt(p.o.position); }
+function hallAt(pt) {
+  return halls.filter(h => h.p && h.p.w).find(h => Math.abs(pt.x - h.p.x) < h.p.w / 2 + 4 && Math.abs(pt.z - h.p.z) < h.p.d / 2 + 4
+    && (h.p.floorY == null || (pt.y > h.p.floorY - 0.8 && pt.y < h.p.floorY + (halls.floors && halls.floors.length > 1 ? halls.floors[1] - halls.floors[0] : 5.6) - 0.8)));
+}
+/* 只換聚焦的館（拿掉天花板、更新麵包屑），鏡頭不飛 */
+function enterHall(h) {
+  if (!h || h === focus) return;
+  focus = h; setRoofs(h); document.body.classList.toggle('drift', h.id === 'drift'); document.body.classList.add('focus');
+  $('#crumb').textContent = `${h.name}・${h.sub}`; history.replaceState(null, '', '#' + h.id); markDock();
+}
 /* 漂價廳裡打開完整的操盤室（同一份資料，trading-room.html） */
 function openTrading() { const o = $('#trading'); if (!o) return; const f = o.querySelector('iframe'); if (!f.src) f.src = 'trading-room.html'; o.classList.add('on'); }
 { const o = $('#trading'); if (o) o.querySelector('.x').onclick = () => o.classList.remove('on'); const b = $('#openTR'); if (b) b.onclick = openTrading; }
@@ -260,20 +273,25 @@ renderer.domElement.addEventListener('pointerup', e => {
   if (!downAt || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 6) return;
   ndc.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(ndc, camera);
   const p = people && people.pick(ray);
-  if (p) { follow = p; if (officeUI) officeUI.select(p.r.id); else openCard(p); return; }
+  if (p) { if (TOWER) enterHall(hallOf(p)); follow = p; if (officeUI) officeUI.select(p.r.id); else openCard(p); return; }
   const hit = ray.intersectObjects(scene.children, true).find(x => x.object.visible);
   if (!hit) return;
   if (hit.object.userData.open === 'trading' && focus && focus.id === 'drift') { openTrading(); return; }
   const pt = hit.point;
-  const h = halls.filter(h => h.p && h.p.w).find(h => Math.abs(pt.x - h.p.x) < h.p.w / 2 + 4 && Math.abs(pt.z - h.p.z) < h.p.d / 2 + 4);
-  if (h && h !== focus) go(h.id);
-  else if (focus && !follow) {   // 在部門裡：點地板＝走過去，可以在整棟裡自由逛
-    const d = pt.clone().setY(controls.target.y).sub(controls.target); const to = controls.target.clone().add(d);
+  const h = hallAt(pt);
+  if (h && h !== focus && !(TOWER && focus)) go(h.id);
+  else if (focus) {   // 在部門裡：點地板＝走過去，可以在整棟裡自由逛（大樓裡走到別間就順便換聚焦，不重新飛）
+    if (TOWER && !h) return;   // 點到大樓外面（天空、地面）不要飛走
+    follow = null; const other = h && h !== focus; if (other) enterHall(h);
+    const to = pt.clone().setY(other && h.center ? h.center[1] : controls.target.y), H = h || focus;
+    if (H.p && H.p.w) { to.x = Math.max(H.p.x - H.p.w / 2 + 1, Math.min(H.p.x + H.p.w / 2 - 1, to.x)); to.z = Math.max(H.p.z - H.p.d / 2 + 1, Math.min(H.p.z + H.p.d / 2 - 1, to.z)); }   // 不要走出牆外
+    const d = to.clone().sub(controls.target);
     flyTo(camera.position.clone().add(d).toArray(), to.toArray(), 0.9);
   }
 });
-addEventListener('keydown', e => { if (e.key === 'Escape') { if ($('#card').classList.contains('on')) closeCard(); else go(null); } });
+addEventListener('keydown', e => { if (e.key === 'Escape' && !e.defaultPrevented) { if ($('#card').classList.contains('on')) closeCard(); else go(null); } });
 const keys = {}; addEventListener('keydown', e => keys[e.key.toLowerCase()] = true); addEventListener('keyup', e => keys[e.key.toLowerCase()] = false);
+addEventListener('blur', () => { for (const k in keys) keys[k] = false; });   // 切到別的視窗時放開，鏡頭才不會一直滑
 
 /* ---------- 人物卡 ---------- */
 function openCard(p) {
@@ -344,6 +362,7 @@ function frame() {
     fly.t += dt / fly.dur; const k = fly.t >= 1 ? 1 : 1 - Math.pow(1 - fly.t, 3);
     camera.position.lerpVectors(fly.p0, fly.p1, k); controls.target.lerpVectors(fly.t0, fly.t1, k); if (fly.t >= 1) fly = null;
   } else if (follow) {
+    if (TOWER) enterHall(hallOf(follow));   // 他走到別層，天花板跟著換
     const t = follow.o.position.clone(); t.y += 1.2; const d = t.clone().sub(controls.target); controls.target.add(d.multiplyScalar(Math.min(1, dt * 3))); camera.position.add(d);
   }
   // WASD 平移

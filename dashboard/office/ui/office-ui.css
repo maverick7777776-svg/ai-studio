@@ -483,3 +483,13 @@
 }
 .wm-bottom.is-open .wm-bottom-body { max-height: 46vh; overflow-y: auto; opacity: 1; margin-top: 8px; pointer-events: auto; }
 .wm-search { display: none !important; }
+
+/* ── 手機修正（全面掃 bug）：拿掉搜尋後 KPI 往上靠；四張 KPI 一排放得下；部門條離開底邊與 iPhone 橫條 ── */
+@media (max-width: 699px) {
+  .wm-kpis { top: 62px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); overflow: visible; pointer-events: none; padding: 0 10px; }
+  .wm-kpi { min-width: 0; padding: 7px 8px; gap: 0; justify-content: center; text-align: center; }
+  .wm-kpi-icon { display: none; }
+  .wm-kpi-label { font-size: 11px; }
+  .wm-kpi-val { font-size: 16px; }
+  .wm-bottom { padding: 0 10px calc(10px + env(safe-area-inset-bottom)); }
+}
