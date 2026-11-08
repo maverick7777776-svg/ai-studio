@@ -14,7 +14,8 @@ import { ANIM } from './screens.js';
 import { A, M, buildMaterials, setAniso, place, flushPlacements, settle, PACKED, loadBytes, PLACED } from './kit.js';
 import { buildIsland, instanceModel, scatter, inPoly, groundY, LV, P1, P2, P3 } from './island.js';
 import { buildArchitecture, lanterns, NIGHT } from './architecture.js';
-import { People, buildNav, DEPT, periodOf } from './people.js';
+import { People, buildNav, buildNavTower, DEPT, periodOf } from './people.js';
+import { buildTower, floorY } from './tower.js';
 import { seasonOf, diaryLoad } from './mind.js';
 import { slotOf, phaseOf, SEASONS, applySeason, Weather } from './season.js';
 import { plantNiwaki } from './niwaki.js';
@@ -30,6 +31,7 @@ const QS = {
   mid:  { pr: 1.5, floor: 1, shadow: 2048, soft: false, bloom: true,  smaa: true,  gtao: false, lights: 4, trees: 1 },
   high: { pr: 2, floor: 1.5, shadow: 4096, soft: true,  bloom: true,  smaa: true,  gtao: true,  lights: 6, trees: 1 },
 }[QUALITY];
+const TOWER = !Q.has('island');   // 預設是辦公大樓；加 ?island 看莊園版
 const ROSTER = window.__ROSTER__ || [], TALK = window.__TALK__ || { talks: [] };
 const $ = s => document.querySelector(s);
 const status = t => { const el = $('#load b'); if (el) el.textContent = t; };
@@ -48,9 +50,9 @@ setAniso(renderer.capabilities.getMaxAnisotropy());
 
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(38, innerWidth / innerHeight, 0.3, 9000);
-camera.position.set(-125, 115, 185);
+camera.position.set(...(TOWER ? [-52, 30, 78] : [-125, 115, 185]));
 const controls = new OrbitControls(camera, renderer.domElement);
-controls.target.set(-5, 14, -25); controls.enableDamping = true; controls.dampingFactor = 0.07;
+controls.target.set(...(TOWER ? [0, 10, 0] : [-5, 14, -25])); controls.enableDamping = true; controls.dampingFactor = 0.07;
 controls.maxPolarAngle = Math.PI * 0.47; controls.minDistance = 4; controls.maxDistance = 900;
 controls.screenSpacePanning = false;
 
@@ -131,6 +133,7 @@ let people, halls = [], focus = null;
 async function build() {
   status('準備材質'); buildMaterials(); furnMaterials();
   await applyTime();
+  if (TOWER) { status('蓋大樓'); const arch = await buildTower(scene); halls = arch.halls; halls.nav = arch.halls.nav; halls.floors = arch.halls.floors; await applyTime(); } else {
   status('蓋島'); isle = buildIsland(scene, env); await applyTime();
   status('蓋建築'); const arch = await buildArchitecture(scene); halls = arch.halls;
   // 佔地，樹不要種在建築或路上
@@ -160,13 +163,14 @@ async function build() {
   status('點燈籠');
   await lanterns(scene, [[-150, LV.l1, 100], [-130, LV.l1, 98], [-110, LV.l1, 95], [-88, LV.l1 + 3, 84], [-74, LV.l2, 66], [-50, LV.l2, 46], [-26, LV.l2, 44], [8, LV.l2, 44], [-8, LV.l2, 44], [24, LV.l2, 44], [-8, LV.l3, -17], [8, LV.l3, -17], [40, LV.l2, 18], [60, LV.l2, 18]]);
   for (const [x, z] of [[-60, -18], [-30, -18], [30, -18], [60, -18], [90, -18], [120, -18]]) place(scene, 'street_lamp_02', { pos: [x, LV.l3, z], height: 4.2 });
+  }
   status('擺家具'); await flushPlacements(scene); flushBooks(scene);
   // 不會動、不會被藏起來的方塊依材質合併，繪製次數少一個數量級
   const keep = [...NIGHT.glow]; scene.traverse(o => { if (o.userData.keep) keep.push(o); }); halls.forEach(h => { const p = h.p || {}; keep.push(p.roof, p.ceil, h.skin, h.extraRoof && h.extraRoof.group, h.extraRoof && h.extraRoof.roof, h.extraRoof && h.extraRoof.ceil); (p.sides || []).forEach(s => keep.push(s.m, s.trim)); (h.extraRoof && h.extraRoof.sides || []).forEach(s => keep.push(s.m, s.trim)); });
   mergeStatic(scene, keep.filter(Boolean));
   settle(scene);   // 家具落地：貼齊桌面和地板
   // 海面倒影要把整個場景再畫一次：室內家具、書、螢幕在倒影裡看不到，畫倒影時先藏起來；畫質中低時隔幾幀才更新一次
-  if (!Q.has('rawwater')) { const hide = new Set(); PLACED.forEach(r => r.ims.forEach(im => hide.add(im))); scene.traverse(o => { if (o.name === 'books' || o.userData.screen) hide.add(o); });
+  if (!Q.has('rawwater') && isle) { const hide = new Set(); PLACED.forEach(r => r.ims.forEach(im => hide.add(im))); scene.traverse(o => { if (o.name === 'books' || o.userData.screen) hide.add(o); });
     const w = isle.water, orig = w.onBeforeRender, every = QUALITY === 'high' ? 1 : QUALITY === 'mid' ? 2 : 4; let k = 0;
     const lp = new THREE.Vector3(), lq = new THREE.Quaternion();
     w.onBeforeRender = function (...a) { const cam = a[2]; const still = cam && lp.distanceToSquared(cam.position) < 1e-6 && Math.abs(lq.dot(cam.quaternion)) > 0.999999; if (still && k++ % every) return; if (cam) { lp.copy(cam.position); lq.copy(cam.quaternion); } const vis = []; hide.forEach(o => { vis.push(o.visible); o.visible = false; }); orig.apply(this, a); let i = 0; hide.forEach(o => { o.visible = vis[i++]; }); }; }
@@ -174,7 +178,7 @@ async function build() {
   await applyTime();
 
   status('叫大家來上班');
-  buildNav(halls);
+  if (TOWER) buildNavTower(halls); else buildNav(halls);
   people = new People(scene, halls, ROSTER, TALK, $('#labels'));
   await people.init(ENV);
   buildDock();
@@ -190,7 +194,7 @@ let fly = null, follow = null;
 function flyTo(pos, target, dur = 1.6) {
   fly = { t: 0, dur, p0: camera.position.clone(), t0: controls.target.clone(), p1: new THREE.Vector3(...pos), t1: new THREE.Vector3(...target) };
 }
-const OVERVIEW = { pos: [-125, 115, 185], target: [-5, 12, -25] };
+const OVERVIEW = TOWER ? { pos: [-52, 30, 78], target: [0, 10, 0] } : { pos: [-125, 115, 185], target: [-5, 12, -25] };
 function setRoofs(hideFor) {
   halls.forEach(h => {
     const show = !hideFor || h.p !== hideFor.p;

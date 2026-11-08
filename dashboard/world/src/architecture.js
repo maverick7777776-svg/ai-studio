@@ -101,7 +101,7 @@ function plaque(text) {
 
 /* 室內：在館裡排座位（桌＋椅），回傳每個座位的世界座標 */
 /* 室內：在館裡排座位（木桌＋真螢幕＋椅子），回傳每個座位的世界座標。人站在桌子 +z 那一側面向桌子 */
-async function desks(g, p, n, { cols = 3, margin = 3, gapX = null, gapZ = null, cx = 0, cz = 0, screen = 'code', two = true, w = 1.8, props = [], chair = 'modern_arm_chair_01' } = {}) {
+export async function desks(g, p, n, { cols = 3, margin = 3, gapX = null, gapZ = null, cx = 0, cz = 0, screen = 'code', two = true, w = 1.8, props = [], chair = 'modern_arm_chair_01' } = {}) {
   const seats = [], rows = Math.ceil(n / cols), fy = p.floorY - p.group.position.y;
   const sx = gapX ?? (cols === 1 ? 0 : Math.min(4.2, (p.w - margin * 2) / (cols - 1))), sz = gapZ ?? (rows === 1 ? 0 : Math.min(4.6, (p.d - margin * 2) / (rows - 1)));
   for (let k = 0; k < n; k++) {
@@ -127,13 +127,13 @@ function restSpots(p, n, inset = 3) {
 }
 
 /* 室內佈置小件：長花台、休息角、大牆面螢幕、站立吧檯 */
-function planterRow(root, x, y, z, len, r = 0) {
+export function planterRow(root, x, y, z, len, r = 0) {
   const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = r; root.add(g);
   box(len, 0.55, 0.6, F.walnut, 0, 0.275, 0, g); box(len - 0.1, 0.04, 0.5, M.gravel, 0, 0.56, 0, g);
   const n = Math.max(2, Math.round(len / 1.1)); for (let i = 0; i < n; i++) place(g, i % 2 ? 'calathea_orbifolia_01' : 'anthurium_botany_01', { pos: [-len / 2 + (i + 0.5) * len / n, 0.56, 0], height: 0.9, rotY: i * 1.7 });
   return g;
 }
-function loungeNook(root, x, y, z, r = 0, rugC = 0x3a3330) {
+export function loungeNook(root, x, y, z, r = 0, rugC = 0x3a3330) {
   const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = r; root.add(g);
   const rg = box(4.4, 0.03, 3.6, new THREE.MeshStandardMaterial({ color: rugC, roughness: 1 }), 0, 0.015, 0, g); rg.castShadow = false;
   place(g, 'sofa_02', { pos: [0, 0, -1.1], width: 2.6 });
@@ -142,8 +142,8 @@ function loungeNook(root, x, y, z, r = 0, rugC = 0x3a3330) {
   place(g, 'potted_plant_02', { pos: [1.9, 0, -1.4], height: 1.4 });
   return g;
 }
-function wallScreen(root, x, y, z, r, key, paint, w = 3.6, h = 2.0) { return monitor(root, x, y, z, r, key, paint, { w, h, arm: 0 }); }
-function standBar(root, x, y, z, len, r = 0, stools = 4) {
+export function wallScreen(root, x, y, z, r, key, paint, w = 3.6, h = 2.0) { return monitor(root, x, y, z, r, key, paint, { w, h, arm: 0 }); }
+export function standBar(root, x, y, z, len, r = 0, stools = 4) {
   const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = r; root.add(g);
   box(len, 0.06, 0.6, F.walnut, 0, 1.05, 0, g); for (const s of [-1, 1]) box(0.06, 1.02, 0.5, M.blackMetal, s * (len / 2 - 0.1), 0.51, 0, g);
   for (let i = 0; i < stools; i++) place(g, 'bar_chair_round_01', { pos: [-len / 2 + (i + 0.5) * len / stools, 0, 0.6], height: 1.0, rotY: Math.PI });

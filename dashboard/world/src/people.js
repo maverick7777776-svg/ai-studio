@@ -51,6 +51,13 @@ export function buildNav(halls) {
   node('onsen', 128, T3 + 0.9, -36); edge('p128', 'onsen');
 }
 
+/* 大樓版：每區入口接到該層前廊，前廊搭電梯上下 */
+export function buildNavTower(halls) {
+  for (const n of halls.nav) { node('in:' + n.id, n.x, n.y, n.z); }
+  halls.floors.forEach((y, i) => { node('core:' + i, 0, y, 9); if (i) edge('core:' + i, 'core:' + (i - 1)); });
+  for (const n of halls.nav) edge('in:' + n.id, 'core:' + n.fi);
+  for (let i = 0; i < halls.nav.length; i++) for (let j = i + 1; j < halls.nav.length; j++) if (halls.nav[i].fi === halls.nav[j].fi) edge('in:' + halls.nav[i].id, 'in:' + halls.nav[j].id);
+}
 function route(from, to) {
   if (from === to) return [to];
   const prev = { [from]: null }, q = [from];
