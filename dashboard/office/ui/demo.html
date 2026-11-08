@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>萬錨行面板示範</title>
+<link rel="stylesheet" href="office-ui.css">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #e9e4f2; }
+  /* 假的 3D 場景：示範中間空白可以點到底下 */
+  #scene {
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse at 50% 120%, #c9bde6 0%, transparent 60%),
+      linear-gradient(180deg, #f3efe7 0%, #ddd5ee 100%);
+    display: grid;
+    place-items: center;
+    font: 14px system-ui, sans-serif;
+    color: #8d84a3;
+    cursor: crosshair;
+  }
+  #scene span { padding: 8px 14px; border: 1px dashed #b9afd0; border-radius: 12px; }
+  #toast {
+    position: fixed;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, 40px);
+    z-index: 20;
+    padding: 8px 14px;
+    border-radius: 12px;
+    background: #1d1b22;
+    color: #fbf8f2;
+    font: 13px system-ui, sans-serif;
+    opacity: 0;
+    transition: opacity 0.2s;
+    pointer-events: none;
+  }
+  #toast.show { opacity: 0.92; }
+</style>
+</head>
+<body>
+<div id="scene"><span>（3D 場景區）點這裡測試穿透</span></div>
+<div id="ui"></div>
+<div id="toast"></div>
+<script type="module">
+  import { mountUI } from './office-ui.js';
+
+  const depts = {
+    lead: { n: '引航室', c: '#9a7bd6' },
+    ink: { n: '墨工房', c: '#4f8fd9' },
+    qa: { n: '驗圖檯', c: '#e0a133' },
+  };
+  const roster = [
+    { id: 'anchor', name: '大掌錨', post: '老闆', dept: 'lead' },
+    { id: 'pilot', name: '引航使', post: '引航室主管', dept: 'lead' },
+    { id: 'secretary', name: '記潮書', post: '秘書', dept: 'lead' },
+    { id: 'builder', name: '鑄樁匠', post: '建置員', dept: 'ink' },
+    { id: 'artist', name: '彩圖師', post: '美術', dept: 'ink' },
+    { id: 'writer', name: '點墨師', post: '技能顧問', dept: 'ink' },
+    { id: 'tester', name: '踩霧匠', post: '測試員', dept: 'qa' },
+    { id: 'gatekeeper', name: '關印司', post: '守門員', dept: 'qa' },
+  ];
+
+  const PLACES = ['自己座位', '茶水間', '會議室', '頂樓陽台', '休息區', null];
+  const DOINGS = ['寫程式', '畫草圖', '開站會', '核對清單', '泡咖啡', '整理日記', '打盹', '看截圖'];
+  const MOODS = [['埋頭苦幹', '💪'], ['摸魚', '🐟'], ['喝飲料', '🧋'], ['背景火焰', '🔥'], ['漩渦眼', '😵‍💫'], ['上級點頭蓋章', '✅']];
+  const THOUGHTS = ['這個按鈕是不是該再大一點？', '午餐吃什麼…', '測試又紅了一個', '想提案換一張沙發', '等 Quan 回覆同意', null];
+  const STATUSES = ['working', 'working', 'working', 'waiting', 'done', 'error'];
+  const MESSAGES = { working: '正在處理工單', waiting: '等 Quan 同意推送', done: '已交給上級', error: '驗證沒過，重做中' };
+  const pick = (a) => a[Math.floor(Math.random() * a.length)];
+  const clamp = (v) => Math.max(0, Math.min(1, v));
+
+  let minutes = 9 * 60 + 12;
+  const stamp = () => `${String(Math.floor(minutes / 60) % 24).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
+
+  const people = roster.map((r, i) => {
+    const status = i === 3 ? 'error' : i === 7 ? 'waiting' : pick(STATUSES);
+    return {
+      id: r.id,
+      where: i === 5 ? null : pick(PLACES.slice(0, 5)),
+      doing: pick(DOINGS),
+      mood: pick(MOODS),
+      needs: { energy: Math.random(), focus: Math.random(), social: Math.random(), hunger: Math.random() },
+      thought: pick(THOUGHTS),
+      diary: [
+        { t: '08:55', text: '打卡進辦公室', kind: 'note' },
+        { t: '09:05', text: '看了一下今天的工單', kind: 'work' },
+      ],
+      live: { status, message: MESSAGES[status] },
+    };
+  });
+
+  const toast = (msg) => {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toast.h);
+    toast.h = setTimeout(() => t.classList.remove('show'), 1400);
+  };
+  document.getElementById('scene').addEventListener('click', () => toast('點到 3D 場景了（穿透正常）'));
+
+  const ui = mountUI(document.getElementById('ui'), {
+    roster,
+    depts,
+    avatar: () => null, // 示範用灰色圓圈；正式版預設讀 estate/p/<id>.jpg
+    people: () => people,
+    clock: () => {
+      const h = Math.floor(minutes / 60) % 24;
+      const period = h < 6 ? '深夜' : h < 11 ? '早上' : h < 14 ? '中午' : h < 18 ? '下午' : h < 21 ? '傍晚' : '夜晚';
+      return { text: stamp(), period, season: '秋' };
+    },
+    onSelect: (id) => toast(`鏡頭移到 ${roster.find((r) => r.id === id).name} 的座位`),
+    onDept: (id) => toast(`鏡頭移到 ${depts[id].n}`),
+  });
+
+  // 每秒隨機改一點資料，示範 update() 只更新數字
+  setInterval(() => {
+    minutes += 1;
+    for (const p of people) {
+      for (const k of Object.keys(p.needs)) p.needs[k] = clamp(p.needs[k] + (Math.random() - 0.5) * 0.08);
+      if (Math.random() < 0.08) p.doing = pick(DOINGS);
+      if (Math.random() < 0.05) p.mood = pick(MOODS);
+      if (Math.random() < 0.05) p.thought = pick(THOUGHTS);
+      if (Math.random() < 0.04) p.where = pick(PLACES);
+      if (Math.random() < 0.04) {
+        const s = pick(STATUSES);
+        p.live = { status: s, message: MESSAGES[s] };
+      }
+      if (Math.random() < 0.03) p.diary.push({ t: stamp(), text: `${p.doing}，心情${p.mood[0]}`, kind: pick(['note', 'work', 'rest', 'alert']) });
+    }
+    ui.update();
+  }, 1000);
+
+  window.ui = ui;
+</script>
+</body>
+</html>
