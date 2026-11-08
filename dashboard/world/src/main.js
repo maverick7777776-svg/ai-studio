@@ -96,7 +96,7 @@ async function applyTime() {
   const L = slotOf(ENV.h), S = SEASONS[ENV.season];
   const sky = await loadSky(L.sky);
   scene.background = sky.bg; scene.environment = sky.env; scene.backgroundIntensity = L.bgI;
-  scene.fog = new THREE.FogExp2(new THREE.Color(L.fog).multiply(new THREE.Color(S.fogMul)), L.fogD * (ENV.season === '冬' ? 1.5 : ENV.season === '春' ? 1.2 : 1));
+  scene.fog = new THREE.FogExp2(new THREE.Color(L.fog).multiply(new THREE.Color(S.fogMul)), L.fogD * (ENV.season === '冬' ? 1.5 : ENV.season === '春' ? 1.2 : 1) * (TOWER ? 0.35 : 1));
   env.sunDir.set(...L.sun).normalize(); if (ENV.season === '冬') { env.sunDir.y *= 0.75; env.sunDir.normalize(); } if (ENV.season === '夏') { env.sunDir.y *= 1.15; env.sunDir.normalize(); }
   sun.color.set(L.sunC).multiply(new THREE.Color(S.sunMul)); sun.intensity = L.sunI * S.sunK; hemi.intensity = L.hemi; renderer.toneMappingExposure = L.exp;
   if (built) applySeason(scene, M, ENV.season);

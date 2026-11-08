@@ -29,7 +29,7 @@ export async function buildTower(scene) {
   // ── 水面、木平台與棧橋（參考 Codex 概念圖：水上木構樓閣，只借鏡不照抄）
   const water = new THREE.Mesh(new THREE.CircleGeometry(700, 64).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x5fb9b4, roughness: 0.25, metalness: 0.05, envMapIntensity: 1.3 }));
   water.position.y = -0.9; water.receiveShadow = true; scene.add(water);
-  const wood = M.cedar, light2 = M.hinoki, cream = new THREE.MeshStandardMaterial({ color: 0xf3ead8, roughness: 0.92 }), tile = new THREE.MeshStandardMaterial({ color: 0x55606e, roughness: 0.75 });
+  const wood = M.cedar, light2 = M.hinoki, cream = new THREE.MeshStandardMaterial({ color: 0xf6eedd, roughness: 0.95, envMapIntensity: 0.35, emissive: 0x5a4632, emissiveIntensity: 0.35 }), tile = new THREE.MeshStandardMaterial({ color: 0x4d5868, roughness: 0.85, envMapIntensity: 0.25 });
   box(W + 10, 0.4, D + 10, light2, 0, -0.05, 2, root);                                   // 主平台
   for (let x = -W / 2 - 4; x <= W / 2 + 4; x += 6) for (const z of [-D / 2 - 3, D / 2 + 7]) box(0.6, 1.4, 0.6, M.granite, x, -0.75, z, root);   // 石墩
   box(8, 0.3, 14, light2, 0, -0.35, D / 2 + 14, root);                                    // 前方棧橋
@@ -59,7 +59,10 @@ export async function buildTower(scene) {
     for (const [x, z, len, r] of sides) { const e = new THREE.Group(); e.position.set(x, y, z); e.rotation.y = r; g.add(e);
       const t = box(len, 0.22, out * 1.2, tile, 0, -drop / 2, out * 0.55, e); t.rotation.x = Math.atan2(drop, out); t.castShadow = true;
       box(len, 0.18, 0.18, wood, 0, -drop - 0.05, out * 1.08, e); }
-    for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { const c = new THREE.Mesh(new THREE.ConeGeometry(0.28, 1.6, 6), tile); c.position.set(sx * (W / 2 + out * 1.05), y - drop + 0.5, sz * (D / 2 + out * 1.05)); c.rotation.set(sz * 0.7, 0, -sx * 0.7); g.add(c); } };
+    for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {   // 飛簷：四角往外往上翹
+      const cg = new THREE.Group(); cg.position.set(sx * (W / 2 + out * 0.9), y - drop, sz * (D / 2 + out * 0.9)); cg.rotation.y = Math.atan2(sx, sz); g.add(cg);
+      const c = new THREE.Mesh(new THREE.ConeGeometry(0.32, out * 1.9, 6), tile); c.rotation.x = 0.95; c.position.set(0, out * 0.45, out * 0.5); cg.add(c);
+      const ridge = box(0.22, 0.22, out * 1.4, wood, 0, 0.1, out * 0.2, cg); ridge.rotation.x = -0.35; } };
   for (let i = 1; i < nF; i++) eaveRing(floorY(i) + 0.1, 1.5, 0.55);
   { const top = floorY(nF), g = new THREE.Group(); g.position.y = top; root.add(g);   // 歇山頂：兩面大坡＋正脊
     const half = D / 2 + 3, h = 7, len = W + 6;
