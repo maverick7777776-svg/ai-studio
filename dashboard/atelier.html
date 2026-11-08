@@ -1,0 +1,28 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>彩圖師的畫室</title>
+<style>
+:root{--bg:#f7f0e3;--card:#fffaf2;--ink:#2a2731;--sub:#6d6878;--pur:#9a7bd6;--lav:#ece3fb;--line:#e6dccb}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#1d1b22;--card:#27242e;--ink:#f4ecdc;--sub:#b3adbf;--line:#3a3644;--lav:#352d48}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 system-ui,"Noto Sans TC",sans-serif;padding:20px 16px 60px}
+header{max-width:1100px;margin:0 auto 8px}h1{margin:0;font-size:24px}header p{margin:4px 0 0;color:var(--sub)}
+h2{max-width:1100px;margin:28px auto 10px;font-size:17px;display:flex;gap:8px;align-items:center}h2 span{background:var(--lav);color:var(--pur);border-radius:99px;padding:0 9px;font-size:13px}
+.g{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.c{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+.c.review{border-color:var(--pur);box-shadow:0 0 0 2px var(--lav)}.c.declined{opacity:.7}
+.img{aspect-ratio:1;background:var(--lav);display:grid;place-items:center;color:var(--sub)}.img img{width:100%;height:100%;object-fit:cover}
+.t{display:flex;justify-content:space-between;gap:8px;padding:10px 14px 0}.t i{font-style:normal;font-size:12px;color:var(--pur);white-space:nowrap}
+.c p{margin:6px 14px;font-size:14px}.c .m{color:var(--sub);font-size:12.5px}
+.say{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:6px 14px 14px;margin-top:auto}
+.say button{border:0;border-radius:99px;padding:6px 14px;background:var(--pur);color:#fff;font:inherit;cursor:pointer}.say button+button{background:var(--lav);color:var(--ink)}
+.say small{color:var(--sub);font-size:11.5px;width:100%}.empty{max-width:1100px;margin:40px auto;color:var(--sub)}
+</style></head><body>
+<header><h1>彩圖師的畫室</h1><p>有靈感就畫，畫好先給 Quan 看；Quan 點頭的才會生產成辦公室裡真正的角色或物品。共 1 件，等你看 0 件。</p></header>
+<h2>已生產進辦公室<span>1</span></h2><div class="g"><article class="c produced">
+  <div class="img"><img loading="lazy" src="../memory/works/artist/files/2026-11-02-初作-Q版女孩.png" alt="雲朵女孩小雲"></div>
+  <div class="t"><b>雲朵女孩小雲</b><i>已生產進辦公室</i></div>
+  <p>第一次透過 Codex 試畫的 Q 版女孩：奶油白長髮、紫色大眼、白色毛毛外套配紫色蝴蝶結，淡紫雲朵與星星背景。</p>
+  <p class="m">角色・靈感：Quan 的審美<br>畫師說：🎖 初作，原檔在 files/2026-11-02-初作-Q版女孩.png<br>Quan：畫師的 Q 版紫髮女孩要放進來當員工（2026-11-08）<br>已生產成員工（Q 版小人）（cloud）</p>
+  
+</article></div>
+<script>document.addEventListener('click',e=>{const b=e.target.closest('[data-copy]');if(!b)return;try{navigator.clipboard.writeText(b.dataset.copy);b.textContent='已複製 ✓'}catch(_){prompt('複製這句話',b.dataset.copy)}})</script>
+</body></html>

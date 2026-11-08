@@ -1,0 +1,16 @@
+{
+  "id": "cloud",
+  "name": "小雲",
+  "post": "見習畫師",
+  "dept": "design",
+  "hair": "long",
+  "hc": "#f6efe4",
+  "outfit": "robe",
+  "top": "#fbf6ee",
+  "bow": 1,
+  "iris": [
+    "#3d2a66",
+    "#a98ae6"
+  ],
+  "personality": "畫師初作長出來的見習畫師，柔光插畫、Q 版角色，總覺得自己還在雲上"
+}

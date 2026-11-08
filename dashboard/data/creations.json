@@ -1,0 +1,32 @@
+{
+  "note": "畫室生產出來的角色與物品；3D 辦公室讀這份。由 studio atelier produce 寫入，不要手改。",
+  "characters": [
+    {
+      "from": "2026-11-02-雲朵女孩小雲",
+      "title": "雲朵女孩小雲",
+      "image": "memory/works/artist/files/2026-11-02-初作-Q版女孩.png",
+      "approvedBy": "Quan",
+      "approvedAt": "2026-11-08T08:05:37.000Z",
+      "quote": "畫師的 Q 版紫髮女孩要放進來當員工（2026-11-08）",
+      "producedAt": "2026-11-08T08:05:37.000Z",
+      "id": "cloud",
+      "name": "小雲",
+      "post": "見習畫師",
+      "dept": "design",
+      "personality": "畫師初作長出來的見習畫師，柔光插畫、Q 版角色，總覺得自己還在雲上",
+      "look": {
+        "id": "cloud",
+        "hair": "long",
+        "hc": "#f6efe4",
+        "outfit": "robe",
+        "top": "#fbf6ee",
+        "bow": 1,
+        "iris": [
+          "#3d2a66",
+          "#a98ae6"
+        ]
+      }
+    }
+  ],
+  "items": []
+}

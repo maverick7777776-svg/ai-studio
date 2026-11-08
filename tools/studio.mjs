@@ -14,6 +14,7 @@ import { askAgent } from './lib/runner.mjs';
 import { kpiFor, writeWeekly, standup, escalation, isoWeek, loadPolicy } from './lib/hr.mjs';
 import { arbiterFor } from './lib/core.mjs';
 import { KITS, runKit, doctor } from './lib/kit.mjs';
+import * as atelier from './lib/atelier.mjs';
 
 const [cmd, ...rest] = process.argv.slice(2);
 const flags = {};
@@ -297,7 +298,10 @@ const HELP = `AI 虛擬工作室
   doctor                           檢查工具櫃每項工具有沒有裝好、誰會用到
   kit <工具> <目標> [--role 角色] [--out 報告.md]
                                    用工具櫃做事（secrets、sast、a11y、lighthouse、zhtw、ocr、chart、sql、vectorize、score）；
-                                   加 --role 會寫報告並登記進該角色作品集`;
+                                   加 --role 會寫報告並登記進該角色作品集
+  atelier <muse|idea|brief|submit|review|produce|list|gallery|prompt>
+                                   畫室：畫師有靈感就用 Codex 出圖 → 等 Quan 看 → 點頭才生產成辦公室裡的角色或物品
+                                   （詳見 docs/ATELIER.md）`;
 
 switch (cmd) {
   case 'validate': if (!cmdValidate()) process.exitCode = 1; break;
@@ -350,6 +354,35 @@ switch (cmd) {
       console.log(`${r.ok ? '✓' : '✗'} ${KITS[id].name}：${r.summary}`);
       if (r.report) console.log(`  報告：${path.relative(ROOT, r.report)}`); else if (r.body) console.log(r.body);
       if (!r.ok) process.exitCode = 1;
+    } catch (e) { die(e.message); }
+    break;
+  }
+  case 'atelier': {
+    const [sub, id, file] = args;
+    try {
+      const show = (c) => console.log(`✓ ${c.id}「${c.title}」：${atelier.STAGES[c.stage]}`);
+      if (sub === 'muse') {
+        const m = atelier.muse();
+        if (flags.json) { console.log(JSON.stringify(m, null, 2)); break; }
+        console.log(`今天（${m.date}）的靈感種子，已開 ${m.todayCount}／${m.dailyMax} 張：`); m.seeds.forEach((s) => console.log(`  【${s.source}】${s.note}`));
+      } else if (sub === 'idea') {
+        const c = atelier.idea({ title: id, kind: flags.kind, idea: flags.idea, spark: flags.spark, sparkNote: flags['spark-note'], force: !!flags.force });
+        show(c); console.log(`  工單：memory/works/${c.painter}/atelier/${c.id}/brief.md`);
+      } else if (sub === 'brief') { if (!id) die('用法：studio atelier brief <作品 id>'); process.stdout.write(atelier.briefOf(id)); }
+      else if (sub === 'submit') { if (!id || !file) die('用法：studio atelier submit <作品 id> <圖檔> [--note 一句話]'); show(atelier.submit(id, file, { note: flags.note })); atelier.buildGallery(); }
+      else if (sub === 'review') {
+        if (!id || (!flags.yes && !flags.no)) die('用法：studio atelier review <作品 id> --yes|--no --quote "Quan 的原話"');
+        show(atelier.review(id, { yes: !!flags.yes, quote: flags.quote, by: flags.by || 'Quan' })); atelier.buildGallery();
+      } else if (sub === 'produce') {
+        if (!id) die('用法：studio atelier produce <作品 id> [--as character|painting|standee|prop] [--name 名字] [--post 職位] [--dept 部門] [--where 位置]');
+        const c = atelier.produce(id, { as: flags.as, name: flags.name, post: flags.post, dept: flags.dept, where: flags.where }); show(c);
+        console.log(`  已寫進 dashboard/data/creations.json（${c.produce.target}）`); atelier.buildGallery();
+      } else if (sub === 'list') {
+        const cards = atelier.listCards(); if (!cards.length) console.log('畫室還空著');
+        for (const c of cards) console.log(`  ${atelier.STAGES[c.stage].padEnd(10)} ${c.id}「${c.title}」（${atelier.KINDS[c.kind]}）`);
+      } else if (sub === 'gallery') console.log(`✓ 已產生 ${path.relative(ROOT, atelier.buildGallery())}`);
+      else if (sub === 'prompt') { const r = atelier.selfStartPrompt(); if (!r.ok) { console.error(r.reason); process.exitCode = 3; } else process.stdout.write(r.text); }
+      else die('用法：studio atelier <muse|idea|brief|submit|review|produce|list|gallery|prompt>（見 docs/ATELIER.md）');
     } catch (e) { die(e.message); }
     break;
   }
