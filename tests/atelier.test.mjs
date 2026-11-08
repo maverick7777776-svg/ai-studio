@@ -68,3 +68,30 @@ test('自己動工的提示詞帶人格與種子；外形詞彙不認得會擋�
   A.review(c.id, { yes: true, quote: '好' });
   assert.throws(() => A.produce(c.id), /不認得/);
 });
+
+test('本命職業概念圖：工單帶 Quan 的提示詞與那位員工的人格；種子會點名同事', () => {
+  fs.mkdirSync(path.join(STUDIO, 'references'), { recursive: true });
+  fs.copyFileSync(path.join(REAL, 'references', '本命職業生成計畫.md'), path.join(STUDIO, 'references', '本命職業生成計畫.md'));
+  assert.ok(A.muse().seeds.some((s) => s.source === '本命職業'));
+  assert.throws(() => A.idea({ title: '亂點名', kind: 'benming', for: 'nobody', force: true }), /找不到員工/);
+  const c = A.idea({ title: '關印司的本命', kind: 'benming', for: 'gatekeeper', force: true });
+  assert.equal(c.for, 'gatekeeper');
+  const b = A.briefOf(c.id);
+  assert.match(b, /萬界百業/);
+  assert.match(b, /關印司/);
+  assert.match(b, /benming\.md/);
+  assert.doesNotMatch(b, /不畫寫實真人/);
+});
+
+test('本命職業點頭後寫進 creations.json 的 benming[]', () => {
+  const c = A.listCards().find((x) => x.kind === 'benming');
+  const dirc = path.join(STUDIO, 'memory', 'works', 'artist', 'atelier', c.id);
+  fs.writeFileSync(path.join(dirc, 'benming.json'), JSON.stringify({ name: '潮汐印鑑師', world: '漂域', duty: '替出關的船蓋印', ability: '看一眼就知道誰還沒同意', flaw: '不肯通融' }));
+  A.submit(c.id, png);
+  A.review(c.id, { yes: true, quote: '很像他' });
+  assert.equal(A.produce(c.id).produce.as, 'benming');
+  const m = JSON.parse(fs.readFileSync(A.MANIFEST(), 'utf8'));
+  const b = m.benming.find((x) => x.for === 'gatekeeper');
+  assert.equal(b.name, '潮汐印鑑師');
+  assert.ok(b.image);
+});

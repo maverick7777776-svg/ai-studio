@@ -9,9 +9,10 @@ import { logEntry, roleJournalPath } from './life.mjs';
 export const STAGES = {
   idea: '有靈感', drawing: 'Codex 出圖中', review: '等 Quan 看', approved: 'Quan 點頭了', produced: '已生產進辦公室', declined: 'Quan 沒點頭（留作紀念）',
 };
-export const KINDS = { character: '角色', item: '物品', scene: '場景', free: '自由創作' };
+export const KINDS = { character: '角色', item: '物品', scene: '場景', benming: '本命職業概念圖', free: '自由創作' };
+export const BENMING_PROMPT = () => p('references', '本命職業生成計畫.md');
 // 生產時能變成什麼：character＝辦公室裡會走會坐的 Q 版員工；painting＝牆上掛畫；standee＝去背立牌；prop＝桌上小物（用現成道具外形配色）
-export const FORMS = { character: '員工（Q 版小人）', painting: '掛畫', standee: '立牌', prop: '桌上小物' };
+export const FORMS = { character: '員工（Q 版小人）', painting: '掛畫', standee: '立牌', prop: '桌上小物', benming: '本命職業（寫進那位員工的設定）' };
 
 // 和 dashboard/world/src/chibi.js 的外形詞彙一致，Codex 交 look.json 時只能用這些
 export const LOOK_VOCAB = {
@@ -102,6 +103,9 @@ export function muse({ date = new Date() } = {}) {
     ...recentJournalLines().map((x) => ({ source: `${roles[x.who] || x.who}的日記`, note: x.line })),
     { source: '靈感骰子', note: ['subject', 'mood', 'material', 'light'].map((k) => pickBy(DICE[k], d + k)).join('・') },
   ];
+  const drawn = new Set(cards.filter((c) => c.kind === 'benming' && c.stage !== 'declined').map((c) => c.for));
+  const waiting = loadRoles().filter((r) => !drawn.has(r.id));
+  if (waiting.length) { const r = pickBy(waiting, d + 'benming'); seeds.push({ source: '本命職業', note: `${r.name}（${r.id}）還沒有本命職業概念圖；可以用 Quan 的「萬界百業生成計畫」替他畫（--kind benming --for ${r.id}），也可以用你自己的方法` }); }
   const last = cards.find((c) => c.stage === 'produced' || c.stage === 'approved');
   if (last) seeds.push({ source: '自己的舊作', note: `「${last.title}」已經在辦公室了，可以畫她／它的朋友、日常或續篇` });
   const declined = cards.filter((c) => c.stage === 'declined').slice(0, 2);
@@ -129,13 +133,13 @@ function briefText(card, painter) {
 
 ${card.idea}
 
-## 畫風底線（${painter.name}的品味，不是規定死的）
+## 畫風
 
-- 從 Quan 自己的畫風出發：當代兒童動畫電影的 3D CG 風，圓潤雕刻形體、大眼睛帶清晰高光、絲絨毛絨與消光材質、暖色主光＋冷藍補光＋輪廓光。
-- 配色以奶油白、黑、紫為主，每件作品可以有一個自己的副色。
-- 不畫寫實真人、不畫玻璃帷幕大樓、不抄任何現有作品或角色；別人的作品只借鏡質感。
-- 角色畫全身正面或四分之三側面，乾淨背景，方便之後做成 Q 版小人。
-
+畫風、題材、構圖、媒材都由你自己決定，不受限制（Quan 2026-11-08：「不要限制他們」）。寫實、東方奇幻、日式幻想、黑暗奇幻、科幻、古文明、Q 版、水彩都可以。
+- 唯一的底線：原創，不抄任何現有作品或角色，別人的作品只借鏡質感；不加水印。
+- 想參考 Quan 自己的畫風（奶油白／黑／紫、圓潤大眼、絲絨絨毛、暖陽藍天）可以，不是必須。
+- 之後要放進辦公室的，工作室會照 look.json／item.json 轉成辦公室的造型，所以原圖不用遷就辦公室。
+${benmingSection(card)}
 ## 交付
 
 1. 用你的生圖功能畫一張圖，至少 1024×1024，存成 \`${folder}/${card.id}.png\`。
@@ -146,8 +150,24 @@ ${card.idea}
 `;
 }
 
+// 本命職業概念圖：把 Quan 的「萬界百業生成計畫」提示詞，加上那位員工自己的人格、記憶與日記，一起交給 Codex
+function benmingSection(card) {
+  if (card.kind !== 'benming') return '';
+  const prompt = fs.existsSync(BENMING_PROMPT()) ? fs.readFileSync(BENMING_PROMPT(), 'utf8').split('\n').filter((l) => !l.startsWith('>')).join('\n').trim() : '';
+  let who = 'Quan（工作室的幕後決策者）：從你對他的長期印象推導，參考 references/README.md、memory/ 底下的紀錄';
+  if (card.for && card.for !== 'quan') {
+    const r = loadRoles().find((x) => x.id === card.for);
+    if (!r) throw new Error(`找不到員工 ${card.for}`);
+    const mem = fs.existsSync(p(r.mind?.memory || '')) ? fs.readFileSync(p(r.mind.memory), 'utf8').slice(-1500) : '';
+    const jf = roleJournalPath(r.id, loadConfig().timezone);
+    const jr = fs.existsSync(jf) ? fs.readFileSync(jf, 'utf8').split('\n').filter((l) => l.startsWith('- ')).slice(-6).join('\n') : '';
+    who = `${r.name}（${r.id}，${r.post}）\n\n- 人格：${r.persona.personality}；說話：${r.persona.tone}；判斷：${r.persona.decisionStyle}\n- 現在的能力：${r.ability?.name || ''}｜${r.ability?.desc || ''}（代價：${r.ability?.cost || ''}）\n- 弱點：${r.weakness || ''}\n- 先問：${r.mind?.asks || ''}；最重視：${r.mind?.values || ''}；說不的時候：${r.mind?.saysNoWhen || ''}\n- 座右銘：${r.motto || ''}${mem ? `\n\n他自己的記憶（節錄）：\n${mem}` : ''}${jr ? `\n\n他最近的日記：\n${jr}` : ''}\n\n他現在的名字與能力只是起點；本命職業要從他這個人身上長出來，可以和現在完全不同。`;
+  }
+  return `\n## 本命職業：為誰畫\n\n文中的「使用者」＝ ${who}\n\n另外寫兩個檔（放在同一個資料夾）：\`benming.md\` 記下完整設定（職業名稱、體系、世界觀、職責、日常、技能、工具、資源與報酬、環境、成長路線、專屬能力、優勢、缺陷、限制、風險、與他性格的連結）；\`benming.json\` 給辦公室用：\`{"name":"職業名稱","world":"所屬體系與世界一句話","duty":"核心職責一句話","ability":"專屬能力一句話","flaw":"缺陷或代價一句話"}\`。\n\n${prompt}\n`;
+}
+
 /** 有靈感：開一張作品卡和 Codex 工單。 */
-export function idea({ title, kind = 'free', idea: text, spark, sparkNote, force = false } = {}) {
+export function idea({ title, kind = 'free', idea: text, spark, sparkNote, force = false, for: forWho } = {}) {
   if (!title) throw new Error('要給作品一個名字：studio atelier idea "名字" --kind character --idea "想畫什麼"');
   if (!KINDS[kind]) throw new Error(`種類只能是 ${Object.keys(KINDS).join('、')}`);
   const m = muse();
@@ -156,7 +176,7 @@ export function idea({ title, kind = 'free', idea: text, spark, sparkNote, force
   const base = `${today(loadConfig().timezone)}-${slug(title)}`;
   let id = base; for (let i = 2; fs.existsSync(path.join(dir(), id)); i++) id = `${base}-${i}`;
   const card = {
-    id, title, kind, painter: painter.id, idea: text || title,
+    id, title, kind, painter: painter.id, idea: text || title, ...(kind === 'benming' ? { for: forWho || 'quan' } : {}),
     spark: { source: spark || '自己想到的', note: sparkNote || '' },
     stage: 'drawing', createdAt: now(), image: null, review: null, produce: null, history: [],
   };
@@ -190,6 +210,8 @@ export function submit(id, image, { note } = {}) {
   if (look) { const bad = validLook(look); card.look = look; if (bad.length) card.lookWarnings = bad; }
   const item = readJSON(path.join(folder, 'item.json'), null);
   if (item) card.item = item;
+  const bm = readJSON(path.join(folder, 'benming.json'), null);
+  if (bm) card.benming = bm;
   card.stage = 'review';
   save(card, note ? `交圖：${note}` : '交圖');
   registerWork(card);
@@ -215,14 +237,19 @@ export function review(id, { yes, quote, by = 'Quan' } = {}) {
 export function produce(id, { as, name, post, dept, where } = {}) {
   const card = getCard(id);
   if (card.stage !== 'approved' && card.stage !== 'produced') throw new Error(`「${card.title}」還沒經過 Quan 點頭（現在：${STAGES[card.stage]}），不能生產`);
-  const form = as || (card.kind === 'character' ? 'character' : card.item?.form || 'painting');
+  const form = as || (card.kind === 'character' ? 'character' : card.kind === 'benming' ? 'benming' : card.item?.form || 'painting');
   if (!FORMS[form]) throw new Error(`只能生產成 ${Object.keys(FORMS).join('、')}`);
   const imgRel = card.image ? rel(path.join(dir(), id, card.image)) : null;
-  const m = readJSON(MANIFEST(), { note: '畫室生產出來的角色與物品；3D 辦公室讀這份。由 studio atelier produce 寫入，不要手改。', characters: [], items: [] });
+  const m = readJSON(MANIFEST(), { note: '畫室生產出來的角色與物品；3D 辦公室讀這份。由 studio atelier produce 寫入，不要手改。', characters: [], items: [], benming: [] });
   const entry = {
     from: id, title: card.title, image: imgRel, approvedBy: card.review?.by, approvedAt: card.review?.at, quote: card.review?.quote, producedAt: now(),
   };
-  if (form === 'character') {
+  if (form === 'benming') {
+    if (!card.benming?.name) throw new Error('缺 benming.json（至少要有 name），先補上再生產');
+    const who = card.for || 'quan';
+    m.benming = (m.benming || []).filter((x) => x.for !== who).concat({ ...entry, for: who, ...card.benming });
+    card.produce = { as: 'benming', target: who, at: entry.producedAt };
+  } else if (form === 'character') {
     const look = { ...(card.look || {}) };
     if (card.lookWarnings?.length && !card.lookFixed) throw new Error(`look.json 有辦公室不認得的外形：${card.lookWarnings.join('、')}，先改 look.json 再生產`);
     const cid = card.produce?.target || look.id || slug(id).toLowerCase().replace(/[^a-z0-9-]/g, '') || `art-${Date.now()}`;
@@ -270,7 +297,7 @@ export function buildGallery() {
   <div class="img">${c.image ? `<img loading="lazy" src="${esc(imgSrc(c))}" alt="${esc(c.title)}">` : '<span>還在畫…</span>'}</div>
   <div class="t"><b>${esc(c.title)}</b><i>${STAGES[c.stage]}</i></div>
   <p>${esc(c.idea)}</p>
-  <p class="m">${KINDS[c.kind]}・靈感：${esc(c.spark?.source)}${c.note ? `<br>畫師說：${esc(c.note)}` : ''}${c.review ? `<br>Quan：${esc(c.review.quote)}` : ''}${c.produce ? `<br>已生產成${FORMS[c.produce.as]}（${esc(c.produce.target)}）` : ''}</p>
+  <p class="m">${KINDS[c.kind]}${c.for ? `（為 ${esc(c.for)}）` : ''}・靈感：${esc(c.spark?.source)}${c.note ? `<br>畫師說：${esc(c.note)}` : ''}${c.review ? `<br>Quan：${esc(c.review.quote)}` : ''}${c.produce ? `<br>已生產成${FORMS[c.produce.as]}（${esc(c.produce.target)}）` : ''}</p>
   ${say(c)}
 </article>`;
   const groups = order.map((s) => {
@@ -322,8 +349,8 @@ export function selfStartPrompt() {
 ${m.seeds.map((s) => `- 【${s.source}】${s.note}`).join('\n')}
 
 步驟：
-1. 想好要畫什麼，替它取名，判斷種類（character 角色／item 物品／scene 場景／free 自由創作）。
-2. 在工作室資料夾最外層執行：\`node tools/studio.mjs atelier idea "名字" --kind 種類 --idea "兩三句話說你想畫什麼、為什麼想畫" --spark "靈感來源"\`，它會印出作品 id 和工單位置。
+1. 想好要畫什麼，替它取名，判斷種類（character 角色／item 物品／scene 場景／benming 某位員工或 Quan 的本命職業概念圖／free 自由創作）。畫風也由你決定，不受限制。
+2. 在工作室資料夾最外層執行：\`node tools/studio.mjs atelier idea "名字" --kind 種類 --idea "兩三句話說你想畫什麼、為什麼想畫" --spark "靈感來源"\`（本命職業加 \`--for 員工id\`，替 Quan 畫用 \`--for quan\`），它會印出作品 id 和工單位置。
 3. 打開那張工單（brief.md），照它畫圖、存檔、寫 look.json／item.json，最後執行它寫的 \`atelier submit\` 指令。
 4. 不要 git push、不要動 main、不要改其他角色的檔案；畫完就結束，Quan 會在畫室頁面看。
 `;
