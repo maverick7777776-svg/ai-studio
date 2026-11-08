@@ -16,6 +16,7 @@ import { buildIsland, instanceModel, scatter, inPoly, groundY, LV, P1, P2, P3 } 
 import { buildArchitecture, lanterns, NIGHT } from './architecture.js';
 import { People, buildNav, buildNavTower, DEPT, periodOf } from './people.js';
 import { buildTower, floorY } from './tower.js';
+import { mountUI } from '../../office/ui/office-ui.js';
 import { seasonOf, diaryLoad } from './mind.js';
 import { slotOf, phaseOf, SEASONS, applySeason, Weather } from './season.js';
 import { plantNiwaki } from './niwaki.js';
@@ -50,9 +51,9 @@ setAniso(renderer.capabilities.getMaxAnisotropy());
 
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(38, innerWidth / innerHeight, 0.3, 9000);
-camera.position.set(...(TOWER ? [-52, 30, 78] : [-125, 115, 185]));
+camera.position.set(...(TOWER ? (innerWidth / innerHeight < 1 ? [-100, 48, 152] : [-48, 24, 74]) : [-125, 115, 185]));
 const controls = new OrbitControls(camera, renderer.domElement);
-controls.target.set(...(TOWER ? [0, 10, 0] : [-5, 14, -25])); controls.enableDamping = true; controls.dampingFactor = 0.07;
+controls.target.set(...(TOWER ? (innerWidth / innerHeight < 1 ? [0, 4, 0] : [0, 2, 0]) : [-5, 14, -25])); controls.enableDamping = true; controls.dampingFactor = 0.07;
 controls.maxPolarAngle = Math.PI * 0.47; controls.minDistance = 4; controls.maxDistance = 900;
 controls.screenSpacePanning = false;
 
@@ -129,7 +130,7 @@ composer.addPass(new OutputPass());
 const smaa = new SMAAPass(innerWidth * renderer.getPixelRatio(), innerHeight * renderer.getPixelRatio()); smaa.enabled = QS.smaa; composer.addPass(smaa);
 
 /* ---------- 建構世界 ---------- */
-let people, halls = [], focus = null;
+let people, halls = [], focus = null, officeUI = null;
 async function build() {
   status('準備材質'); buildMaterials(); furnMaterials();
   await applyTime();
@@ -182,6 +183,22 @@ async function build() {
   people = new People(scene, halls, ROSTER, TALK, $('#labels'));
   await people.init(ENV);
   buildDock();
+  if (TOWER) {
+    document.body.classList.add('office');
+    const depts = Object.fromEntries(Object.entries(DEPT).map(([k, v]) => [k, { n: v.n, c: v.c }]));
+    const hallName = p => { const h = halls.find(x => x.id === (p.where === 'work' ? p.home : p.where)); return h ? h.name : ''; };
+    const api = {
+      roster: ROSTER, depts,
+      people: () => people.list.map(p => { const lv = people.live[p.r.id] || {};
+        const st = ['working', 'waiting', 'done', 'error'].includes(lv.status) ? lv.status : (p.where === 'work' ? 'working' : 'done');
+        return { id: p.r.id, where: p.away ? '' : hallName(p) || '大樓', doing: p.mind.doing, mood: p.mind.mood, needs: p.mind.need, thought: p.mind.thought,
+          diary: (diaryLoad(ENV.date)[p.r.id] || p.log).slice(-40), live: { status: st, message: lv.message || '' } }; }),
+      clock: () => ({ text: `${String(ENV.h).padStart(2, '0')}:${String(ENV.m).padStart(2, '0')}`, period: ENV.period, season: ENV.season }),
+      onSelect: id => { const p = people.list.find(x => x.r.id === id); if (p && !p.away) follow = p; },
+      onDept: d => { const hid = DEPT[d] && DEPT[d].hall; if (hid) go(hid); },
+    };
+    officeUI = mountUI($('#ui'), api); setInterval(() => officeUI.update(), 1000);
+  }
   if (location.hash.length > 1) go(location.hash.slice(1));
   // 自動檢查用：從 (x,y,z) 往下找最近的表面（略過同名家具本身）
   window.__gap = (x, y, z, name) => { const rc = new THREE.Raycaster(new THREE.Vector3(x, y, z), new THREE.Vector3(0, -1, 0), 0, 6); const h = rc.intersectObjects(scene.children, true).find(i => i.object.name !== name && i.object.visible && !(i.object.material && i.object.material.transparent)); return h ? h.distance - 0.03 : 9; };
@@ -194,7 +211,7 @@ let fly = null, follow = null;
 function flyTo(pos, target, dur = 1.6) {
   fly = { t: 0, dur, p0: camera.position.clone(), t0: controls.target.clone(), p1: new THREE.Vector3(...pos), t1: new THREE.Vector3(...target) };
 }
-const OVERVIEW = TOWER ? { pos: [-52, 30, 78], target: [0, 10, 0] } : { pos: [-125, 115, 185], target: [-5, 12, -25] };
+const OVERVIEW = TOWER ? { get pos() { return innerWidth / innerHeight < 1 ? [-100, 48, 152] : [-48, 24, 74]; }, get target() { return innerWidth / innerHeight < 1 ? [0, 4, 0] : [0, 2, 0]; } } : { pos: [-125, 115, 185], target: [-5, 12, -25] };
 function setRoofs(hideFor) {
   halls.forEach(h => {
     const show = !hideFor || h.p !== hideFor.p;
@@ -235,7 +252,7 @@ renderer.domElement.addEventListener('pointerup', e => {
   if (!downAt || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 6) return;
   ndc.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(ndc, camera);
   const p = people && people.pick(ray);
-  if (p) { follow = p; openCard(p); return; }
+  if (p) { follow = p; if (officeUI) officeUI.select(p.r.id); else openCard(p); return; }
   const hit = ray.intersectObjects(scene.children, true).find(x => x.object.visible);
   if (!hit) return;
   if (hit.object.userData.open === 'trading' && focus && focus.id === 'drift') { openTrading(); return; }
