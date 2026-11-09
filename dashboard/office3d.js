@@ -1391,7 +1391,10 @@ function animFx(d, e, t) {
 const camDir = new T.Vector3(), qtmp = new T.Quaternion();
 
 /* ===================== 自主移動：走、跑、搭電梯、自己決定去哪 ===================== */
-let simOff = 0; const now = () => performance.now() / 1000 + simOff;
+let simOff = 0, simT = performance.now() / 1000; const now = () => simT + simOff;
+/* 世界時鐘（借自餘裕之境）：暫停、×1、×10、×60。世界時間決定天色、作息、預約；小人動作最多加速到 3 倍，免得看不清楚 */
+const WCLK = { ms: Date.now(), speed: 1 };
+const DOLL_RATE = { 0: 0, 1: 1, 10: 2, 60: 3 };
 const ELEV = new T.Vector3(15.2, 0.1, -2.9), DOORPT = new T.Vector3(16.3, 0.1, 0);
 const STATE_PLACE = { 'chairs-bed': 'pantry', 'pineapple-cake': 'pantry', 'boba': 'pantry', 'onigiri': 'pantry', 'instant-noodles': 'pantry', 'oden': 'pantry', 'energy-drink': 'pantry', 'coffee-first': 'pantry', 'pantry-gossip': 'pantry', 'anime-chat': 'pantry', 'x-chicken': 'pantry', 'x-pudding': 'pantry', 'rooftop-cat': 'garden', 'meeting-room': 'meet', 'stand-at-door': 'bossdoor', 'ticket': 'queue' };
 const RUN_FACES = ['panic', 'shock', 'angry', 'star', 'fire', 'joy'], SLOW_FACES = ['tired', 'dead', 'cry', 'sleep', 'white', 'spiral'];
@@ -1670,14 +1673,13 @@ roomLabels.forEach(l => { if (l.room) l.el.onclick = () => setFocus(l.floor, l.r
 const QS = new URLSearchParams(location.search);
 const WEEK = '日一二三四五六';
 function taipei() {
-  const p = {};
-  new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Taipei', hourCycle: 'h23', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', weekday: 'short' })
-    .formatToParts(new Date()).forEach(x => (p[x.type] = x.value));
-  let h = (+p.hour % 24) + +p.minute / 60, m = +p.month;
-  if (QS.has('h')) h = (((+QS.get('h') || 0) % 24) + 24) % 24;   // 測試用：?h=19.5&m=1
-  if (QS.has('m')) m = Math.min(12, Math.max(1, Math.round(+QS.get('m') || m)));
-  return { h, m, d: +p.day, wd: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(p.weekday), hh: p.hour.padStart(2, '0') % 24, mm: p.minute.padStart(2, '0') };
+  const z = new Date(WCLK.ms + 8 * 3600e3);   // 台灣沒有日光節約，UTC+8 直接算
+  const h = z.getUTCHours() + z.getUTCMinutes() / 60 + z.getUTCSeconds() / 3600;
+  let m = z.getUTCMonth() + 1;
+  if (QS.has('m')) m = Math.min(12, Math.max(1, Math.round(+QS.get('m') || m)));   // 測試用：?h=19.5&m=1
+  return { h, m, d: z.getUTCDate(), wd: z.getUTCDay(), hh: z.getUTCHours(), mm: String(z.getUTCMinutes()).padStart(2, '0') };
 }
+if (QS.has('h')) { const z = new Date(WCLK.ms + 8 * 3600e3); z.setUTCHours(0, 0, 0, 0); WCLK.ms = z.getTime() - 8 * 3600e3 + ((((+QS.get('h') || 0) % 24) + 24) % 24) * 3600e3; }
 const periodOf = h => h < 5 ? '凌晨' : h < 8 ? '清晨' : h < 11 ? '上午' : h < 13 ? '中午' : h < 18 ? '下午' : '晚上';
 const seasonOf = m => m >= 3 && m <= 5 ? '春' : m >= 6 && m <= 8 ? '夏' : m >= 9 && m <= 11 ? '秋' : '冬';   // 中央氣象署的季節劃分
 // 一天的天色：時刻、天空上中下、主光色、主光強度、天光、地光、環境光強度、曝光、夜晚程度
@@ -1729,7 +1731,7 @@ function applyEnv(force) {
   if (sk.night < 0.6) sunOff.set(48 * Math.cos(a), 26 + 52 * Math.sin(a), 28); else sunOff.set(-30, 70, 22);
   key.position.copy(key.target.position).add(sunOff);
   ENV.night = sk.night;
-  floorLights.forEach(l => { l.intensity = sk.night * 90; l.visible = sk.night > 0.05; });   // 白天關掉，省效能
+  lightsFollow(sk.night);
   dolls.forEach(d => { if (!d.state || d.state.screen !== 'blue') d.screenMat.emissiveIntensity = 0.55 + sk.night * 0.75; });
   const sKey = se + (sk.night > 0.5 ? 'n' : 'd');
   if (force || sKey !== ENV.key) {           // 換季或日夜交替時換景
@@ -1737,9 +1739,51 @@ function applyEnv(force) {
     seasonMats.leafA.color.set(S.leafA); seasonMats.leafB.color.set(S.leafB); seasonMats.lawn.color.set(S.lawn);
     setFall(se === '夏' && sk.night > 0.5 ? 'firefly' : S.fall);
   }
-  clockEl.textContent = `${tp.m}/${tp.d}（${WEEK[tp.wd] ?? ''}）${se}・${per} ${QS.has('h') ? String(Math.floor(tp.h)).padStart(2, '0') + ':' + String(Math.round(tp.h % 1 * 60)).padStart(2, '0') : String(tp.hh).padStart(2, '0') + ':' + tp.mm}`;
+  clockEl.textContent = `${tp.m}/${tp.d}（${WEEK[tp.wd] ?? ''}）${se}・${per} ${String(tp.hh).padStart(2, '0')}:${tp.mm}`;
 }
 const clockEl = document.getElementById('clock');
+const speedBtns = [...document.querySelectorAll('#speed button')];
+function setSpeed(v) {
+  if (v === 'now') { WCLK.ms = Date.now(); v = 1; }
+  WCLK.speed = v; speedBtns.forEach(b => b.classList.toggle('on', String(b.dataset.v) === String(v)));
+  applyEnv();
+}
+speedBtns.forEach(b => (b.onclick = () => setSpeed(b.dataset.v === 'now' ? 'now' : +b.dataset.v)));
+
+/* 燈跟著人走（借自餘裕之境的設備連動）：晚上只有有人的房間亮，下班後沒人的樓層整層暗下來 */
+let roomGlows = null;
+function glowTex() {
+  return cvs(128, 128, x => { const g = x.createRadialGradient(64, 64, 4, 64, 64, 64); g.addColorStop(0, 'rgba(255,214,150,.95)'); g.addColorStop(0.55, 'rgba(255,196,120,.45)'); g.addColorStop(1, 'rgba(255,190,110,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); });
+}
+function buildRoomGlows() {
+  const tex = glowTex(); roomGlows = [];
+  FLOORS.forEach((fl, fi) => fl.rooms.forEach(r => {
+    if (r.x0 == null) return;
+    const mat = new T.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0, depthWrite: false, blending: T.AdditiveBlending });
+    const w = r.x1 - r.x0, dz = r.z1 - r.z0, m = new T.Mesh(new T.PlaneGeometry(w * 1.05, dz * 1.05), mat);
+    m.rotation.x = -Math.PI / 2; m.position.set((r.x0 + r.x1) / 2, 0.1, (r.z0 + r.z1) / 2); m.renderOrder = 2; m.visible = false;
+    floorGroups[fi].add(m); roomGlows.push({ fi, r, m, k: 0 });
+  }));
+}
+const occ = { floor: [], room: new Map() };
+function countOccupancy() {
+  occ.floor = FLOORS.map(() => 0); occ.room.clear();
+  dolls.forEach(d => {
+    if (d.hidden || d.riding) return;
+    occ.floor[d.fi]++;
+    const r = roomAt(d.fi, d.body.position.x, d.body.position.z); if (r) occ.room.set(r, (occ.room.get(r) || 0) + 1);
+  });
+}
+function lightsFollow(night) {
+  if (!roomGlows) buildRoomGlows();
+  countOccupancy();
+  floorLights.forEach((l, fi) => { const n = occ.floor[fi] || 0, k = n ? Math.min(1, 0.35 + n * 0.12) : 0.04; l.intensity = night * 90 * k; l.visible = night > 0.05 && n > 0; });
+  roomGlows.forEach(g => { g.k = night > 0.05 && occ.room.get(g.r) ? night : 0; });
+}
+function stepGlows(dt) {   // 開燈關燈用淡入淡出，不要一下跳
+  if (!roomGlows) return;
+  roomGlows.forEach(g => { const o = g.m.material.opacity, tgt = g.k * 0.55; if (Math.abs(o - tgt) < 0.005) { g.m.material.opacity = tgt; g.m.visible = tgt > 0; return; } g.m.material.opacity = o + (tgt - o) * Math.min(1, dt * 3); g.m.visible = true; });
+}
 
 /* 季節飄落物：春天花瓣、夏天光點（晚上螢火蟲）、秋天落葉、冬天東北季風細雨 */
 const FALL_N = 420, fallPos = new Float32Array(FALL_N * 3), fallVel = new Float32Array(FALL_N * 3);
@@ -2321,7 +2365,7 @@ side.classList.toggle('closed', !DEBUG); btnSide.classList.toggle('on', DEBUG);
 setFocus(null); tween = null;
 resize(); renderCard(); renderLib(); loadStudio();
 
-const clock = new T.Clock(); let countT = 0;
+const clock = new T.Clock(); let countT = 0, animT = 0;
 const sv = new T.Vector3(), av = new T.Vector3(), UP = new T.Vector3(0, 0.62, 0);
 function project(pos, elx, dy = 0) {
   sv.copy(pos).project(camera);
@@ -2349,10 +2393,14 @@ function adaptRes(dt) {
   if (d !== fps.dpr && !document.hidden) { fps.dpr = d; renderer.setPixelRatio(d); resize(); }
 }
 function frame() {
-  const dt = Math.min(clock.getDelta(), 0.1), t = clock.elapsedTime, tn = now();
+  const dt = Math.min(clock.getDelta(), 0.1), t = clock.elapsedTime;
+  const pn = performance.now(); WCLK.ms += Math.min(pn - (WCLK.last ?? pn), 5000) * WCLK.speed; WCLK.last = pn;   // 世界時鐘用真實經過時間，畫面卡也不會慢
+  const rate = DOLL_RATE[WCLK.speed] ?? 1, sdt = dt * rate, steps = Math.max(1, Math.ceil(rate));
+  for (let k = 0; k < steps && rate > 0; k++) { simT += sdt / steps; const tk = now(); eventTick(tk); dolls.forEach(d => { think(d, tk); if (d.plan.length) stepNav(d, sdt / steps); }); }
+  animT += sdt; const tn = now();
   stepTween(dt);
-  eventTick(tn);
-  dolls.forEach(d => { think(d, tn); if (d.plan.length) stepNav(d, dt); poseDoll(d, t, dt); });
+  dolls.forEach(d => poseDoll(d, animT, sdt));
+  stepGlows(dt);
   updateCamera();
   if (window.OFFICE_EXT && OFFICE_EXT.tick) OFFICE_EXT.tick(t, dt);
   adaptRes(dt);
@@ -2389,10 +2437,10 @@ function frame() {
   });
   stepFall(dt, t);
   audioFrame(dt);
-  countT += dt; if (countT > 1) { countT = 0; applyEnv(); if (selected) { const w = document.getElementById('cardWhere'); if (w) w.textContent = '現在在：' + whereOf(selected); if (selected.diaryShown !== selected.diaryVer) { const dn = document.getElementById('diaryNow'); if (dn) dn.innerHTML = diaryHtml(selected); selected.diaryShown = selected.diaryVer; } } }
+  countT += dt; if (countT > (WCLK.speed > 1 ? 0.25 : 1)) { countT = 0; applyEnv(); if (selected) { const w = document.getElementById('cardWhere'); if (w) w.textContent = '現在在：' + whereOf(selected); if (selected.diaryShown !== selected.diaryVer) { const dn = document.getElementById('diaryNow'); if (dn) dn.innerHTML = diaryHtml(selected); selected.diaryShown = selected.diaryVer; } } }
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
 window.__navBlocked = (fi, p) => !navFree(navGrids[fi], p);
-window.__office = { GFX, get dpr() { return renderer.getPixelRatio(); }, renderer, scene, sim(sec) { for (let k = 0; k < sec / 0.05; k++) { simOff += 0.05; const tn = now(); eventTick(tn); dolls.forEach(d => { think(d, tn); if (d.plan.length) stepNav(d, 0.05); }); } }, dolls, setState, STATES, select, controls, resetView, setFocus, rotateBy, goTo, FLOORS, get focus() { return focus; }, get audio() { return AC; }, music: () => Object.entries(players).map(([n, a]) => ({ n, paused: a.paused, t: +a.currentTime.toFixed(1), v: +a.v.toFixed(2), err: a.error && a.error.code })) };
+window.__office = { WCLK, setSpeed, get occ() { return occ; },GFX, get dpr() { return renderer.getPixelRatio(); }, renderer, scene, sim(sec) { for (let k = 0; k < sec / 0.05; k++) { simOff += 0.05; const tn = now(); eventTick(tn); dolls.forEach(d => { think(d, tn); if (d.plan.length) stepNav(d, 0.05); }); } }, dolls, setState, STATES, select, controls, resetView, setFocus, rotateBy, goTo, FLOORS, get focus() { return focus; }, get audio() { return AC; }, music: () => Object.entries(players).map(([n, a]) => ({ n, paused: a.paused, t: +a.currentTime.toFixed(1), v: +a.v.toFixed(2), err: a.error && a.error.code })) };
 })();
