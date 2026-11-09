@@ -1709,8 +1709,8 @@ let focus = null, tween = null;
 function viewFor(fi) {
   const a = innerWidth / innerHeight;
   if (fi == null) {   // 整棟：外觀比較矮胖，剖面比較高，依實際高度決定縮放
-    const s = spanY(), need = ((s.hi - s.lo) * 0.82 + 17.4) / 2 * (LAYOUT.mode === 'ext' ? 1.25 : 1.12), hh = Math.max(need, 30 / Math.min(1, a * 0.75));
-    return { target: new T.Vector3(LAYOUT.mode === 'ext' ? 3 : 0, midY() - (LAYOUT.mode === 'ext' ? 2 : 0), 0.5), zoom: 9.5 / hh };
+    const s = spanY(), need = ((s.hi - s.lo) * 0.82 + 17.4) / 2 * (LAYOUT.mode === 'ext' ? 1.45 : 1.32), hh = Math.max(need, 30 / Math.min(1, a * 0.75));
+    return { target: new T.Vector3(LAYOUT.mode === 'ext' ? 3 : 0, midY() + (LAYOUT.mode === 'ext' ? 3 : 2), 0.5), zoom: 9.5 / hh };
   }
   const hh = Math.max(13, (a < 0.8 ? 14 : 21) / a);  // 直式手機稍微裁邊，人才看得清楚
   return { target: new T.Vector3(0, floorY(fi) + 1, 0.5), zoom: 9.5 / hh };
@@ -2501,9 +2501,10 @@ setInterval(loadStudio, 15000);
 /* ===================== 啟動 ===================== */
 buildTextures(); buildTextures2(); buildTextures3(); if (window.OFFICE_EXT && OFFICE_EXT.textures) OFFICE_EXT.textures(EXT_H); buildBuilding(); layout(); buildNav(); buildFacade(); refreshVis(); scene.add(fallPts);
 FLOORS.forEach((fl, fi) => {    // 合併不會動的東西：小人、會切換顯示的道具、柱子另外處理
-  const skip = new Set([fl.pillars]); dolls.forEach(d => { if (d.fi === fi) { skip.add(d.body); skip.add(d.deskProp); Object.values(d.extra).forEach(x => skip.add(x)); } });
+  const skip = new Set([fl.pillars, siteG]); dolls.forEach(d => { if (d.fi === fi) { skip.add(d.body); skip.add(d.deskProp); Object.values(d.extra).forEach(x => skip.add(x)); } });
   mergeStatic(fl.g, skip); if (fl.pillars) mergeStatic(fl.pillars, new Set());
 });
+if (siteG) mergeStatic(siteG, new Set());   // 地面另外合併，剖面時才能整組藏起來
 const OPENING = ['focus', 'fired-up', 'peek-boss', 'snot-bubble', 'boba', 'meeting-room', 'highest-praise', 'sig', 'sweat', 'glasses-glint', 'energy-drink', 'mobile-game', 'red-circles', 'sparkle', 'soul-leaving', 'whiteboard', 'sig', 'mushroom-corner', 'instant-noodles', 'stone', 'angel-devil', 'pantry-gossip', 'rooftop-cat'];
 dolls.forEach((d, i) => setState(d, OPENING[i % OPENING.length], { instant: true }));
 setState(dolls.find(d => d.role.id === 'gatekeeper'), 'sig', { instant: true });
@@ -2594,5 +2595,5 @@ function frame() {
 }
 requestAnimationFrame(frame);
 window.__navBlocked = (fi, p) => !navFree(navGrids[fi], p);
-window.__office = { WCLK, setSpeed, get occ() { return occ; },GFX, get dpr() { return renderer.getPixelRatio(); }, renderer, scene, sim(sec) { for (let k = 0; k < sec / 0.05; k++) { simOff += 0.05; const tn = now(); eventTick(tn); dolls.forEach(d => { think(d, tn); if (d.plan.length) stepNav(d, 0.05); }); } }, dolls, setState, STATES, select, controls, resetView, setFocus, rotateBy, goTo, FLOORS, get focus() { return focus; }, get audio() { return AC; }, music: () => Object.entries(players).map(([n, a]) => ({ n, paused: a.paused, t: +a.currentTime.toFixed(1), v: +a.v.toFixed(2), err: a.error && a.error.code })) };
+window.__office = { WCLK, setSpeed, setLayout, get siteG() { return siteG; }, LAYOUT, get occ() { return occ; },GFX, get dpr() { return renderer.getPixelRatio(); }, renderer, scene, sim(sec) { for (let k = 0; k < sec / 0.05; k++) { simOff += 0.05; const tn = now(); eventTick(tn); dolls.forEach(d => { think(d, tn); if (d.plan.length) stepNav(d, 0.05); }); } }, dolls, setState, STATES, select, controls, resetView, setFocus, rotateBy, goTo, FLOORS, get focus() { return focus; }, get audio() { return AC; }, music: () => Object.entries(players).map(([n, a]) => ({ n, paused: a.paused, t: +a.currentTime.toFixed(1), v: +a.v.toFixed(2), err: a.error && a.error.code })) };
 })();
