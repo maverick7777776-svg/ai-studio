@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<title>工作室 3D 辦公室</title>
+<title>餘裕之境 3D 辦公大樓</title>
 <style>
 :root{
   --bg:#060d24; --panel:rgba(15,31,71,.86); --line:#2a4180; --text:#e6ecff; --muted:#9fb0d8;
@@ -88,7 +88,9 @@ button.on{border-color:var(--teal);box-shadow:0 0 0 1px var(--teal) inset;color:
 .st.cur{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}
 .target{display:flex;gap:6px;align-items:center;color:var(--muted);font-size:12px;margin:4px 0}
 #floors{position:fixed;left:12px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:6px;z-index:2}
-.fl{min-width:64px;padding:7px 12px;font-size:16px;font-weight:800;color:var(--gold);text-align:center}
+.fl{min-width:56px;padding:3px 10px;font-size:14px;font-weight:800;color:var(--gold);text-align:center}
+#floors{gap:4px!important}
+.fl.mode{color:var(--teal);font-size:13px}
 .fl.all{font-size:13px;color:var(--text)}
 .fl.on{color:var(--teal)}
 .speed{display:flex;gap:2px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:3px;backdrop-filter:blur(6px)}
@@ -117,7 +119,7 @@ body:not(.debug) #side{bottom:auto;max-height:calc(100vh - 76px);max-height:calc
 <div id="labels"></div>
 
 <div class="hud">
-  <div class="brand"><b>漂域・萬錨行 工作室</b><small>3D 辦公室預覽（程式生成原型）</small></div>
+  <div class="brand"><b>餘裕之境</b><small>漂域・萬錨行 工作室</small></div>
   <div class="clock" id="clock"></div>
   <div class="speed" id="speed" title="世界時鐘"><button data-v="0" aria-label="暫停">⏸</button><button data-v="1" class="on">×1</button><button data-v="10">×10</button><button data-v="60">×60</button><button data-v="now" title="回到現在的台灣時間">現在</button></div>
   <label class="vol" title="音量"><span id="volIco">♪</span><input id="vol" type="range" min="0" max="100" aria-label="音量"></label>
@@ -138,6 +140,7 @@ body:not(.debug) #side{bottom:auto;max-height:calc(100vh - 76px);max-height:calc
 <script src="talk.js"></script>
 <script src="audio/playlist.js"></script>
 <script src="office3d-concept.js"></script>
+<script src="office3d-facade.js" onerror="this.remove()"></script>
 <script src="office3d.js"></script>
 </body>
 </html>
