@@ -261,8 +261,9 @@ function build(ctx) {
   // ---- 玻璃：貼暖光室內圖（天花線燈、桌椅、盆栽），從外面看得到裡面亮著；1F 主入口、北面實牆處切開 ----
   for (const [k, F] of Object.entries(FACES)) {
     for (let f = 0; f < 8; f++) {
-      const m = 'glass' + f, z0 = f ? Lv[f] + 0.25 : 0.12, z1 = Lv[f + 1] - 0.25, v = z => (z - z0) / (z1 - z0);
-      const gq = (a, b, za, zb) => fquad(m, F, a, b, 0, za, zb, [[a / 16, v(za)], [b / 16, v(za)], [b / 16, v(zb)], [a / 16, v(zb)]]);
+      // 貼圖橫向週期：辦公樓層 7 m 三組座位、1F 大廳 24 m（鏡射一組）
+      const m = 'glass' + f, z0 = f ? Lv[f] + 0.25 : 0.12, z1 = Lv[f + 1] - 0.25, v = z => (z - z0) / (z1 - z0), U = f ? 7 : 24;
+      const gq = (a, b, za, zb) => fquad(m, F, a, b, 0, za, zb, [[a / U, v(za)], [b / U, v(za)], [b / U, v(zb)], [a / U, v(zb)]]);
       if (f === 0 && k === 'S') { gq(0, 15, z0, z1); gq(17, 32, z0, z1); gq(15, 17, 3.28, z1); gq(15, 17, 0.12, 3.2); }
       else if (f === 0 && k === 'N') { gq(0, 9, z0, z1); gq(15, 32, z0, z1); }
       else gq(0, F.L, z0, z1);
@@ -573,6 +574,18 @@ function build(ctx) {
   }
   fans.forEach(f => f.children.forEach(b => { b.castShadow = true; b.raycast = () => {}; }));
 
+  /* ===================== GPT（Quan 電腦上的 Codex）畫的貼圖：載到就換上，載不到留程式畫的 =====================
+   * 原圖在 yuyu/tex/*.png（1536×1024），這裡用的是裁成可平鋪、調淡、縮小過的 jpg（做法見 yuyu/tex/make-tex.py） */
+  {
+    const TL = new T.TextureLoader(), base = ctx.texBase || 'yuyu/tex/';
+    const load = (n, fn) => TL.load(base + n, t => { t.colorSpace = T.SRGBColorSpace; t.anisotropy = ANI; t.wrapS = t.wrapT = T.RepeatWrapping; fn(t); }, undefined, () => {});
+    const setMap = (m, t, emis) => { m.map = t; if (emis) m.emissiveMap = t; m.needsUpdate = true; };
+    load('office.jpg', t => { t.wrapT = T.ClampToEdgeWrapping; glassMats.slice(1).forEach(m => { m.userData.gpt = true; setMap(m, t, true); applyGlass(m, lastN); }); });
+    load('lobby.jpg', t => { t.wrapT = T.ClampToEdgeWrapping; setMap(glassMats[0], t, true); });
+    load('fin.jpg', t => { t.repeat.set(2, 1); M.fin.color.set(0xe9e0d4); setMap(M.fin, t); });
+    load('stone.jpg', t => { t.repeat.set(1 / 1.2, 1 / 1.2); M.stoneF.color.set(0xdedcd6); setMap(M.stoneF, t); });
+  }
+
   /* ===================== 戶外走位資料：給 office3d.js 的 1F 格子地圖用（全部換成場景座標） ===================== */
   const W2 = (X, Y) => ({ x: (X - 16) * sx, z: -(Y - 12) * sz });
   const RW = ([x0, x1, y0, y1]) => { const a = W2(x0, y1), b = W2(x1, y0); return [a.x, b.x, a.z, b.z]; };   // → [xmin, xmax, zmin, zmax]
@@ -599,7 +612,13 @@ function build(ctx) {
   };
 
   let lastN = 0;
-  const applyGlass = (m, n) => { const k = m.userData.k ?? 0.3; m.emissiveIntensity = 0.5 + k * 0.25 + n * (0.25 + k * 0.45); m.envMapIntensity = 0.45 - n * 0.35; };
+  const EM_DAY = new T.Color(0xfff2e2), EM_NIGHT = new T.Color(0xffc890);
+  const applyGlass = (m, n) => {
+    const k = m.userData.k ?? 0.3;
+    if (m.userData.gpt) { m.emissive.lerpColors(EM_DAY, EM_NIGHT, n); m.emissiveIntensity = 0.5 + k * 0.25 + n * (k * 0.3 - 0.05); }   // GPT 室內圖本身就亮，夜裡只加一點、轉暖黃
+    else m.emissiveIntensity = 0.5 + k * 0.25 + n * (0.25 + k * 0.45);
+    m.envMapIntensity = 0.45 - n * 0.35;
+  };
   return {
     group, env, building, site,
     setFloorGlow(i, k) { const m = glassMats[i]; if (m) { m.userData.k = k; applyGlass(m, lastN); } },
