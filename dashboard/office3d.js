@@ -1832,8 +1832,7 @@ function setFocus(fi, room) {
 function buildFacade() {
   if (!window.OFFICE_FACADE) return;
   try {
-    if (!window.YUYU_OBJ) return;
-    FACADE = OFFICE_FACADE.build({ THREE: T, W: BW, D: BD, name: '餘裕之境' });
+    FACADE = OFFICE_FACADE.build({ THREE: T, W: BW, D: BD, renderer, name: '餘裕之境' });   // 照 BD01 外觀建模圖程式建模
     office.add(FACADE.group);
     if (siteG) siteG.children.slice().forEach(o => { if (!o.userData.keep) siteG.remove(o); });   // 外牆檔自己有地面、樹和馬路，舊的拿掉
   } catch (e) { console.error('外牆載入失敗', e); FACADE = null; }
