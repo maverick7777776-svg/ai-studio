@@ -1666,13 +1666,58 @@ function finishArrive(d, s) {
   d.sayUntil = d.say.dataset.empty ? 0 : now() + sayDur(d.say.textContent);
   if (d.onArrive) { const f = d.onArrive; d.onArrive = null; f(); }
 }
+/* ===================== 電梯排隊（借自餘裕之境的電梯模擬器）=====================
+ * 三部車 L1～L3，每部最多 8 人。按了電梯的人在電梯口排隊，車來了才進去；尖峰時看得到人龍。
+ * 派車：空車去最近、還沒有車要去的叫車樓層；車上有人就先送最近的目的樓層，順路停靠能載的人。
+ */
+const LIFT = { cars: [0, 1, 2].map(i => ({ id: 'L' + (i + 1), f: GF, target: null, door: 0, riders: [] })), queue: [], speed: 1 / 0.9, cap: 8, doorT: 1.4, maxWait: 0 };
+function liftCall(d, from, to) { const q = { d, from, to, state: 'wait', t0: now() }; LIFT.queue.push(q); return q; }
+function liftCancel(d) { const q = d.lift; if (!q) return; if (q.state === 'in') LIFT.cars.forEach(c => { c.riders = c.riders.filter(x => x !== q); }); LIFT.queue = LIFT.queue.filter(x => x !== q); d.lift = null; d.riding = false; }
+function liftStep(dt) {
+  // 改變主意的人（計畫已經不是搭電梯）退出排隊
+  LIFT.queue = LIFT.queue.filter(q => { if (q.state !== 'wait') return q.state === 'in'; const ok = q.d.lift === q && q.d.plan[0] && q.d.plan[0].t === 'ride'; if (!ok && q.d.lift === q) q.d.lift = null; return ok; });
+  const waiting = LIFT.queue.filter(q => q.state === 'wait');
+  LIFT.maxWait = waiting.reduce((m, q) => Math.max(m, now() - q.t0), 0);
+  for (const c of LIFT.cars) {
+    if (c.door > 0) { c.door -= dt; continue; }
+    if (c.target == null) {
+      if (c.riders.length) c.target = c.riders.reduce((b, q) => Math.abs(q.to - c.f) < Math.abs(b - c.f) ? q.to : b, c.riders[0].to);
+      else { const taken = new Set(LIFT.cars.filter(o => o !== c && o.target != null).map(o => o.target)); const w = waiting.filter(q => !taken.has(q.from)).sort((a, b) => Math.abs(a.from - c.f) - Math.abs(b.from - c.f))[0]; if (w) c.target = w.from; }
+      if (c.target == null) continue;
+    }
+    const dir = Math.sign(c.target - c.f), stepF = LIFT.speed * dt;
+    // 經過的樓層有人要上（同方向、還有位子）就順路停
+    const nextFloor = dir > 0 ? Math.floor(c.f + 1e-6) + 1 : Math.ceil(c.f - 1e-6) - 1;
+    if (dir !== 0 && Math.abs(nextFloor - c.f) <= stepF && nextFloor !== c.target && c.riders.length < LIFT.cap && waiting.some(q => q.from === nextFloor && Math.sign(q.to - q.from) === dir)) { c.f = nextFloor; liftStop(c); continue; }
+    if (Math.abs(c.target - c.f) <= stepF) { c.f = c.target; c.target = null; liftStop(c); } else c.f += dir * stepF;
+  }
+}
+function liftStop(c) {
+  const fl = Math.round(c.f); let moved = false;
+  c.riders = c.riders.filter(q => { if (q.to === fl) { q.state = 'out'; moved = true; return false; } return true; });
+  for (const q of LIFT.queue) if (q.state === 'wait' && q.from === fl && c.riders.length < LIFT.cap) { q.state = 'in'; c.riders.push(q); moved = true; }
+  LIFT.queue = LIFT.queue.filter(q => q.state !== 'out');
+  if (moved) c.door = LIFT.doorT;
+}
+let liftFeedT = 0;
+function liftFeed() {   // 排隊太久就在動態報一下
+  const w = LIFT.queue.filter(q => q.state === 'wait'); if (w.length < 5 || now() - liftFeedT < 40) return; liftFeedT = now();
+  const byF = {}; w.forEach(q => (byF[q.from] = (byF[q.from] || 0) + 1)); const [fi, n] = Object.entries(byF).sort((a, b) => b[1] - a[1])[0];
+  feed(`【電梯】${FLOORS[+fi].tag} 有 ${n} 人在排隊，最久等了 ${Math.round(LIFT.maxWait)} 秒`, w.find(q => q.from === +fi).d);
+}
 function stepNav(d, dt) {
   const s = d.plan[0]; if (!s) { d.moving = false; return; }
   switch (s.t) {
-    case 'show': d.hidden = false; d.root.visible = true; d.plan.shift(); break;
-    case 'hide': d.hidden = true; d.root.visible = false; d.homeAt = now(); d.moving = false; d.plan.shift(); break;
-    case 'ride': d.moving = false; d.riding = true; d.root.visible = false; d.rideT = (d.rideT || 0) + dt;
-      if (d.rideT > 1.5) { d.rideT = 0; d.riding = false; placeOnFloor(d, s.fi, ELEV); d.heading = 0; d.body.rotation.y = 0; d.root.visible = true; d.plan.shift(); } break;
+    case 'show': d.hidden = false; d.root.visible = true; d.plan.shift(); feed(`${d.role.name}到公司了`, d); break;
+    case 'hide': d.hidden = true; d.root.visible = false; d.homeAt = now(); d.moving = false; d.plan.shift(); feed(`${d.role.name}離開大樓`, null); break;
+    case 'ride': {   // 按電梯、排隊、等車來、進電梯、到樓層出來（電梯模擬見 LIFT）
+      d.moving = false;
+      if (!d.lift || d.lift.to !== s.fi) { if (d.lift) liftCancel(d); d.lift = liftCall(d, d.fi, s.fi); }
+      const q = d.lift;
+      if (q.state === 'wait') { const k = LIFT.queue.filter(x => x.from === q.from && x.state === 'wait').indexOf(q); const tz = ELEV.z + 0.9 + Math.max(0, k) * 0.75; d.body.position.x += (ELEV.x - d.body.position.x) * Math.min(1, dt * 4); d.body.position.z += (tz - d.body.position.z) * Math.min(1, dt * 4); d.heading = Math.PI; d.body.rotation.y = Math.PI; }
+      else if (q.state === 'in') { d.riding = true; d.root.visible = false; }
+      else if (q.state === 'out') { d.lift = null; d.riding = false; placeOnFloor(d, s.fi, ELEV); d.heading = 0; d.body.rotation.y = 0; d.root.visible = true; d.plan.shift(); }
+      break; }
     case 'walk': {
       const p = d.body.position, tg = s.pts[0], dx = tg.x - p.x, dz = tg.z - p.z, dist = Math.hypot(dx, dz), step = d.speed * dt;
       if (dist <= step) { p.x = tg.x; p.z = tg.z; s.pts.shift(); if (!s.pts.length) d.plan.shift(); }
@@ -1682,6 +1727,7 @@ function stepNav(d, dt) {
   }
 }
 function instantRun(d) {
+  if (d.lift) liftCancel(d);
   while (d.plan.length) {
     const s = d.plan.shift();
     if (s.t === 'show') { d.hidden = false; d.root.visible = true; }
@@ -2058,8 +2104,33 @@ function speak(d, text, bubble = '') {
 }
 const isFree = d => !d.hidden && !d.event && !d.plan.length && !d.riding && onDuty(d) && !d.liveAbsent;
 const byId = id => dolls.find(d => d.role.id === id);
+/* ===================== 事件串流（借自餘裕之境的 /v1/stream）=====================
+ * 左下角一條小小的動態：誰找誰、開會、交件、上下班。點一則，鏡頭飛到那個人所在的樓層並選取他。
+ * 平常只露最新一則，點標題才展開最近幾則，避免擋畫面。
+ */
+const FEED = { list: [], open: false, el: null };
+function feed(text, d) {
+  FEED.list.unshift({ t: hm(), text, d }); if (FEED.list.length > 30) FEED.list.pop();
+  renderFeed();
+}
+function renderFeed() {
+  if (!FEED.el) {
+    const el = document.createElement('div'); el.id = 'feed'; document.body.appendChild(el); FEED.el = el;
+    el.addEventListener('click', e => {
+      const it = e.target.closest('[data-i]');
+      if (!it) { if (e.target.closest('.fh')) { FEED.open = !FEED.open; renderFeed(); } return; }
+      const x = FEED.list[+it.dataset.i]; if (!x || !x.d) return;
+      const d = x.d; if (d.hidden) return;
+      setFocus(d.fi); select(d);
+    });
+  }
+  const n = FEED.open ? 8 : 1, esc = t => t.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+  FEED.el.innerHTML = `<div class="fh">動態 ${FEED.open ? '▾' : '▸'}</div>` + FEED.list.slice(0, n).map((x, i) => `<div class="fi" data-i="${i}"><time>${x.t}</time>${esc(x.text)}</div>`).join('');
+}
+const FEED_TXT = { talk: (a, b) => `${a}找${b}討論`, chat: (a, b) => `${a}和${b}閒聊`, handover: (a, b) => `${a}把成果交給${b}`, meeting: a => `${a}在訪客洽談區開臨時會`, patrol: a => `${a}巡視各部門` };
 function joinEvent(list, name, maxSec = 70) {
   const ev = { name, list, done: false };
+  if (FEED_TXT[name] && maxSec < 1e5) feed(FEED_TXT[name](list[0].role.name, list[1] && list[1].role.name), list[0]);
   list.forEach(d => (d.event = ev));
   after(maxSec, () => endEvent(ev));
   return ev;
@@ -2116,7 +2187,7 @@ function evHandover() {
   return true;
 }
 function evMeeting() {
-  const f = findRoom(Math.random() < 0.65 ? 'meet' : 'client'), r = f.room;
+  const f = findRoom('client'), r = f.room;   // 會議室改走預約；臨時的會只在訪客洽談區
   const free = dolls.filter(isFree); if (free.length < 3) return false;
   const host = free.find(d => d.role.lead) || pick(free);
   const rest = free.filter(d => d !== host).sort((a, b) => (b.role.dept === host.role.dept) - (a.role.dept === host.role.dept) || Math.random() - 0.5).slice(0, 2 + Math.floor(Math.random() * 3));
@@ -2134,6 +2205,96 @@ function evMeeting() {
     after(talk.length * 3.6 + 1, () => endEvent(ev));
   });
   return true;
+}
+/* ===================== 會議室預約（借自餘裕之境的預約流程）=====================
+ * 每天早上幫幾位主管排會：誰主持、誰參加、哪間會議室、幾點到幾點。
+ * 時間到了（世界時鐘，可快轉），主持人和與會者自己走去會議室；門口的牌子顯示「使用中」，散會才空出來。
+ * 預約以世界時間為準，會議中途人會留在會議室，偶爾發言；時間到才散會。
+ */
+const BOOK = { day: '', list: [], rooms: ['meet', 'meet2'] };
+const BOOK_TOPICS = ['週進度對齊', '新案子啟動', '上線前檢查', '客戶回饋整理', '下季規劃', '風險盤點', '作品評審', '流程改善'];
+const fmtH = h => String(Math.floor(h)).padStart(2, '0') + ':' + String(Math.round(h % 1 * 60)).padStart(2, '0');
+function planBookings() {
+  const tp = taipei(), key = tp.m + '/' + tp.d; if (BOOK.day === key) return; BOOK.day = key; BOOK.list = [];
+  if (tp.wd === 0 || tp.wd === 6) { refreshBookSigns(); return; }   // 週末不排會
+  const hosts = ['boss', 'manager', 'architect', 'gatekeeper', 'ux', 'fin-chief'].map(byId).filter(Boolean);
+  const slots = [9.5, 10.5, 11, 14, 15, 16, 16.5], busy = { meet: [], meet2: [] };
+  hosts.forEach((host, i) => {
+    const mt = TALK.meetings[host.role.id];
+    let members = mt ? [...new Set(mt.items.map(([id]) => id))].map(byId).filter(Boolean) : [];
+    dolls.forEach(d => { if (members.length < 4 && d !== host && !members.includes(d) && (SUP[d.role.id] === host.role.id || d.role.dept === host.role.dept)) members.push(d); });
+    members = members.filter(d => d !== host).slice(0, 5); if (members.length < 2) return;
+    const dur = pick([0.5, 0.5, 1, 1]);
+    for (const st of slots.slice(i % 3).concat(slots)) {
+      const room = BOOK.rooms.find(r => !busy[r].some(([a, b]) => st < b && st + dur > a)); if (!room) continue;
+      busy[room].push([st, st + dur]);
+      const b = { id: host.role.id + key, room, start: st, end: st + dur, host, members, topic: mt ? '各組進度' : pick(BOOK_TOPICS), state: 'booked' };
+      BOOK.list.push(b); feed(`【預約】${fmtH(st)} ${findRoom(room).room.name}：${host.role.name}「${b.topic}」`, host); [host, ...members].forEach(d => logDiary(d, `今天 ${fmtH(st)} 在${findRoom(room).room.name}有會：${host.role.name}的「${b.topic}」`));
+      break;
+    }
+  });
+  BOOK.list.sort((a, b) => a.start - b.start); refreshBookSigns();
+}
+function startBooking(b) {
+  const f = findRoom(b.room), r = f.room;
+  [b.host, ...b.members].forEach(d => { if (d.event && d.event.name !== 'meeting') endEvent(d.event); });   // 預約優先：閒聊、巡視先放下
+  const host = !b.host.hidden && !b.host.event ? b.host : null;
+  const rest = b.members.filter(d => !d.event && !d.hidden && onDuty(d)).slice(0, 7);
+  if (!host || rest.length < 1) { b.state = 'cancel'; logDiary(b.host, `${fmtH(b.start)} 的會沒開成（人不齊）`); feed(`【會議室】${b.host.role.name}的「${b.topic}」人不齊，取消`, b.host); refreshBookSigns(); return; }
+  feed(`【會議室】${f.room.name}使用中：${host.role.name}「${b.topic}」到 ${fmtH(b.end)}`, host);
+  const L = Math.min(8, r.w * 0.5), seats = [];
+  for (let i = 0; i < 4; i++) { const x = r.cx - L * 0.38 + i * L * 0.25; seats.push([x, r.cz - 1.5, 0], [x, r.cz + 1.5, Math.PI]); }
+  const ev = joinEvent([host, ...rest], 'meeting', 1e6); b.ev = ev; b.state = 'in-use'; b.talked = 0;
+  setState(host, 'x-meeting', { dest: { fi: f.fi, pt: P(r.cx - L / 2 - 0.9, r.cz), heading: Math.PI / 2 }, say: '', note: `在${r.name}主持「${b.topic}」（預約 ${fmtH(b.start)}–${fmtH(b.end)}）` });
+  rest.forEach((d, i) => { const s2 = seats[i]; setState(d, 'x-meeting-listen', { dest: { fi: f.fi, pt: P(s2[0], s2[1]), heading: s2[2] }, say: '', note: `到${r.name}開${host.role.name}的「${b.topic}」` }); });
+  whenAll(ev, () => { b.arrived = true; meetingTalk(b, host, rest); });
+  refreshBookSigns();
+}
+function meetingTalk(b, host, rest) {
+  if (b.ev.done) return;
+  const mt = TALK.meetings[host.role.id], mine = mt ? mt.items.filter(([id]) => rest.some(d => d.role.id === id)) : [];
+  const first = !b.talked++;
+  const talk = first && mine.length ? [[host, mt.open], ...mine.slice(0, 3).map(([id, t]) => [rest.find(d => d.role.id === id), t])]
+    : first ? [[host, `今天的主題是「${b.topic}」，大家輪流講`], [pick(rest), '我這邊先報告……'], [host, '好，下一位']]
+    : [[pick(rest), pick(['我補充一點', '這個我會後整理成文件', '時間差不多了嗎？', '（偷偷打了個呵欠）', '這樣排可以'])], [host, pick(['好，記下來', '還有誰要補充？', '這點很重要', '先這樣定'])]];
+  talk.forEach(([d, t], i) => after(i * 3.6, () => { if (!b.ev.done) speak(d, t); }));
+  after(talk.length * 3.6 + rand(12, 22), () => meetingTalk(b, host, rest));
+}
+function endBooking(b) {
+  b.state = 'done'; feed(`【會議室】${findRoom(b.room).room.name}散會，空出來了`, b.host);
+  if (b.ev && !b.ev.done) { const mt = TALK.meetings[b.host.role.id]; speak(b.host, mt ? mt.close : '那就這樣，散會！'); endEvent(b.ev); }
+  refreshBookSigns();
+}
+function bookingTick() {
+  planBookings();
+  const h = ENV.h;
+  BOOK.list.forEach(b => {
+    if (b.state === 'booked' && h >= b.start - 5 / 60 && h < b.end) startBooking(b);   // 提早五分鐘出發
+    else if (b.state === 'in-use' && h >= b.end) endBooking(b);
+  });
+}
+// 會議室門口的牌子：使用中／下一場幾點／今天沒有預約
+const bookSigns = new Map();
+function bookSign(id) {
+  if (bookSigns.has(id)) return bookSigns.get(id);
+  const f = findRoom(id); if (!f) return null; const r = f.room;
+  const cv = document.createElement('canvas'); cv.width = 256; cv.height = 96; const tex = new T.CanvasTexture(cv); tex.colorSpace = T.SRGBColorSpace;
+  const m = new T.Mesh(new T.PlaneGeometry(1.9, 0.72), new T.MeshStandardMaterial({ map: tex, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.6, roughness: 0.6 }));
+  const zc = r.row === 'back' ? r.z1 + 0.13 : r.z0 - 0.13; m.position.set(r.cx + 2.2, 1.55, zc); if (r.row !== 'back') m.rotation.y = Math.PI;
+  floorGroups[f.fi].add(m); const sg = { cv, tex, m, txt: '' }; bookSigns.set(id, sg); return sg;
+}
+function refreshBookSigns() {
+  BOOK.rooms.forEach(id => {
+    const sg = bookSign(id); if (!sg) return;
+    const cur = BOOK.list.find(b => b.room === id && b.state === 'in-use');
+    const next = BOOK.list.find(b => b.room === id && b.state === 'booked');
+    const [line1, line2, col] = cur ? ['使用中', `${cur.host.role.name}・${fmtH(cur.start)}–${fmtH(cur.end)}`, '#e35d6a'] : next ? ['空', `下一場 ${fmtH(next.start)} ${next.host.role.name}`, '#46b98a'] : ['空', '今天沒有預約了', '#46b98a'];
+    const txt = line1 + line2; if (txt === sg.txt) return; sg.txt = txt;
+    const x = sg.cv.getContext('2d'); x.fillStyle = '#1d1b22'; x.fillRect(0, 0, 256, 96); x.fillStyle = col; x.fillRect(0, 0, 14, 96);
+    x.textAlign = 'left'; x.textBaseline = 'middle'; x.fillStyle = col; x.font = '800 38px sans-serif'; x.fillText(line1, 28, 32); x.fillStyle = '#f4ecdc'; x.font = '600 24px sans-serif'; x.fillText(line2, 28, 72);
+    sg.tex.needsUpdate = true;
+    const lb = roomLabels.find(l => l.room && l.room.id === id); if (lb) lb.el.textContent = `${lb.room.name}・${cur ? '使用中' : next ? '下一場 ' + fmtH(next.start) : '空'}`;
+  });
 }
 function evPatrol() {
   const boss = byId('boss'); if (!boss || !isFree(boss)) return false;
@@ -2161,7 +2322,7 @@ function eventTick(tn) {
   add(evChat, per === '中午' || per === '下午' ? 4 : 2);
   add(evTalk, per === '凌晨' ? 1 : 5);   // 有內容的對話：求助、分享、問進度
   add(evHandover, per === '凌晨' ? 0 : 3);
-  add(evMeeting, per === '上午' || per === '下午' ? 2 : 0);
+  add(evMeeting, per === '上午' || per === '下午' ? 1 : 0);
   add(evPatrol, per === '凌晨' || per === '晚上' ? 0 : 1);
   if (w.length) pick(w)();
 }
@@ -2550,7 +2711,7 @@ function frame() {
   const dt = Math.min(clock.getDelta(), 0.1), t = clock.elapsedTime;
   const pn = performance.now(); WCLK.ms += Math.min(pn - (WCLK.last ?? pn), 5000) * WCLK.speed; WCLK.last = pn;   // 世界時鐘用真實經過時間，畫面卡也不會慢
   const rate = DOLL_RATE[WCLK.speed] ?? 1, sdt = dt * rate, steps = Math.max(1, Math.ceil(rate));
-  for (let k = 0; k < steps && rate > 0; k++) { simT += sdt / steps; const tk = now(); eventTick(tk); dolls.forEach(d => { think(d, tk); if (d.plan.length) stepNav(d, sdt / steps); }); }
+  for (let k = 0; k < steps && rate > 0; k++) { simT += sdt / steps; const tk = now(); eventTick(tk); liftStep(sdt / steps); dolls.forEach(d => { think(d, tk); if (d.plan.length) stepNav(d, sdt / steps); }); }
   animT += sdt; const tn = now();
   stepTween(dt);
   dolls.forEach(d => poseDoll(d, animT, sdt));
@@ -2592,10 +2753,10 @@ function frame() {
   });
   stepFall(dt, t);
   audioFrame(dt);
-  countT += dt; if (countT > (WCLK.speed > 1 ? 0.25 : 1)) { countT = 0; applyEnv(); if (selected) { const w = document.getElementById('cardWhere'); if (w) w.textContent = '現在在：' + whereOf(selected); if (selected.diaryShown !== selected.diaryVer) { const dn = document.getElementById('diaryNow'); if (dn) dn.innerHTML = diaryHtml(selected); selected.diaryShown = selected.diaryVer; } } }
+  countT += dt; if (countT > (WCLK.speed > 1 ? 0.25 : 1)) { countT = 0; applyEnv(); bookingTick(); liftFeed(); if (selected) { const w = document.getElementById('cardWhere'); if (w) w.textContent = '現在在：' + whereOf(selected); if (selected.diaryShown !== selected.diaryVer) { const dn = document.getElementById('diaryNow'); if (dn) dn.innerHTML = diaryHtml(selected); selected.diaryShown = selected.diaryVer; } } }
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
 window.__navBlocked = (fi, p) => !navFree(navGrids[fi], p);
-window.__office = { WCLK, setSpeed, setLayout, get siteG() { return siteG; }, LAYOUT, get occ() { return occ; },GFX, get dpr() { return renderer.getPixelRatio(); }, renderer, scene, sim(sec) { for (let k = 0; k < sec / 0.05; k++) { simOff += 0.05; const tn = now(); eventTick(tn); dolls.forEach(d => { think(d, tn); if (d.plan.length) stepNav(d, 0.05); }); } }, dolls, setState, STATES, select, controls, resetView, setFocus, rotateBy, goTo, FLOORS, get focus() { return focus; }, get audio() { return AC; }, music: () => Object.entries(players).map(([n, a]) => ({ n, paused: a.paused, t: +a.currentTime.toFixed(1), v: +a.v.toFixed(2), err: a.error && a.error.code })) };
+window.__office = { LIFT, BOOK, WCLK, setSpeed, setLayout, get siteG() { return siteG; }, LAYOUT, get occ() { return occ; },GFX, get dpr() { return renderer.getPixelRatio(); }, renderer, scene, sim(sec) { for (let k = 0; k < sec / 0.05; k++) { simOff += 0.05; const tn = now(); eventTick(tn); liftStep(0.05); dolls.forEach(d => { think(d, tn); if (d.plan.length) stepNav(d, 0.05); }); } }, dolls, setState, STATES, select, controls, resetView, setFocus, rotateBy, goTo, FLOORS, get focus() { return focus; }, get audio() { return AC; }, music: () => Object.entries(players).map(([n, a]) => ({ n, paused: a.paused, t: +a.currentTime.toFixed(1), v: +a.v.toFixed(2), err: a.error && a.error.code })) };
 })();

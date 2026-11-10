@@ -99,6 +99,13 @@ button.on{border-color:var(--teal);box-shadow:0 0 0 1px var(--teal) inset;color:
 .vol{display:flex;align-items:center;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:4px 10px;color:var(--gold);backdrop-filter:blur(6px)}
 .vol input{width:84px;accent-color:var(--gold)}
 .vol span{font-weight:800;min-width:12px;text-align:center}
+#feed{position:fixed;left:88px;bottom:12px;width:300px;max-width:calc(100vw - 24px);background:rgba(15,31,71,.72);border:1px solid var(--line);border-radius:12px;padding:4px 8px 6px;font-size:12px;backdrop-filter:blur(6px);z-index:3}
+#feed .fh{color:var(--gold);font-weight:800;cursor:pointer;letter-spacing:.1em;font-size:11px;padding:2px 0}
+#feed .fi{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;color:var(--text);padding:1px 0;border-top:1px dashed rgba(159,176,216,.2)}
+#feed .fi:hover{color:var(--teal)}
+#feed time{color:var(--muted);margin-right:6px;font-variant-numeric:tabular-nums}
+@media (max-width:720px){#feed{width:auto;right:12px}.brand small{display:none}}  /* 手機：動態放底部，不蓋住上方工具列 */
+@media (max-height:640px){#floors{gap:2px!important}.fl{padding:1px 8px;font-size:12px}.fl.mode,.fl.all{font-size:11px}}  /* 矮螢幕：樓層鈕縮小，不跟上方工具列疊在一起 */
 .dbg{display:none!important}
 body.debug .dbg{display:inline-block!important}
 body.debug #lib{display:block}
