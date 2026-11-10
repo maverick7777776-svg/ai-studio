@@ -627,7 +627,8 @@ const FLOORS = [
 const GF = FLOORS.findIndex(f => f.tag === '1F');   // 一樓（地面層）的索引
 /* 兩種排法：外觀（樓層貼著疊、外牆蓋上、地下室藏在地面下）／剖面（各層拉開，看得到每層） */
 const LAYOUT = { mode: 'ext' };
-const layoutY = (fi, mode = LAYOUT.mode) => (fi - GF) * (mode === 'ext' ? STOREY : FLH);
+const YLEV = window.YUYU_LEVELS;   // 外觀建模（office3d-facade.js）的 1F…屋頂高度；沒載到就用固定樓高
+const layoutY = (fi, mode = LAYOUT.mode) => mode === 'ext' && YLEV && fi >= GF && YLEV[fi - GF] != null ? YLEV[fi - GF] : (fi - GF) * (mode === 'ext' ? STOREY : FLH);
 const floorY = fi => layoutY(fi);
 function spanY(mode = LAYOUT.mode) { const lo = mode === 'ext' ? 0 : layoutY(0, mode); return { lo, hi: layoutY(FLOORS.length - 1, mode) + 3 }; }
 const midY = () => { const s = spanY(); return (s.lo + s.hi) / 2; };
@@ -821,7 +822,7 @@ function decorate(r, g) {
       mesh(rbox(4.2, 1.0, 0.9, 0.08), clay(C.wood), cx + 2.5, 0.6, cz, g); mesh(rbox(4.3, 0.08, 1.0, 0.04), clay(C.cream), cx + 2.5, 1.12, cz, g); [0, 1, 2].forEach(k => mesh(rbox(0.7, 0.5, 0.5, 0.04), clay(0xd2a66b), cx + 1.5 + k * 0.9, 1.4, cz, g)); makePlant(g, x1 - 0.8, inZ, 0.9); break; }
     case 'booths': {    // 訪客洽談：兩座玻璃靜音包廂
       const glass = new T.MeshPhysicalMaterial({ color: 0xdff2ff, transparent: true, opacity: 0.28, roughness: 0.05, depthWrite: false });
-      [-1, 1].forEach(s2 => { const x = cx + s2 * 3.6, z = cz; mesh(rbox(4.2, 0.12, 3.6, 0.04), clay(C.ink), x, 3.0, z, g); [[-2.05, 0], [2.05, 0]].forEach(([dx]) => mesh(rbox(0.1, 2.9, 3.6, 0.03), clay(C.ink), x + dx, 1.5, z, g)); const gb = mesh(new T.BoxGeometry(4.0, 2.8, 3.4), glass, x, 1.5, z, g); gb.castShadow = false; gb.renderOrder = 3;
+      [-1, 1].forEach(s2 => { const x = cx + s2 * 3.6, z = cz; mesh(rbox(4.2, 0.12, 3.6, 0.04), clay(C.wood), x, 3.0, z, g); [[-2.05, -1.75], [-2.05, 1.75], [2.05, -1.75], [2.05, 1.75]].forEach(([dx, dz]) => mesh(rbox(0.12, 2.9, 0.12, 0.03), clay(C.wood2), x + dx, 1.5, z + dz, g)); const gb = mesh(new T.BoxGeometry(4.0, 2.8, 3.4), glass, x, 1.5, z, g); gb.castShadow = false; gb.renderOrder = 3;
         sofa(g, x, z - sgn * 0.9, r.row === 'back' ? 0 : Math.PI, 0xe9dcc7); tableRound(g, x, z + sgn * 0.5, 0.6); lamp(g, x + 1.4, 1.0, z + sgn * 0.8); });
       makePlant(g, x0 + 0.8, outZ, 1.1); break; }
     case 'showcase': {  // 作品展示牆
@@ -1785,7 +1786,8 @@ function setFocus(fi, room) {
 function buildFacade() {
   if (!window.OFFICE_FACADE) return;
   try {
-    FACADE = OFFICE_FACADE.build({ THREE: T, W: BW, D: BD, storey: STOREY, floors: FLOORS.length - GF - 1, name: '餘裕之境' });
+    if (!window.YUYU_OBJ) return;
+    FACADE = OFFICE_FACADE.build({ THREE: T, W: BW, D: BD, name: '餘裕之境' });
     office.add(FACADE.group);
     if (siteG) siteG.children.slice().forEach(o => { if (!o.userData.keep) siteG.remove(o); });   // 外牆檔自己有地面、樹和馬路，舊的拿掉
   } catch (e) { console.error('外牆載入失敗', e); FACADE = null; }
@@ -1794,9 +1796,9 @@ function buildFacade() {
 let FACADE = null, siteG = null, layoutMoving = 0;
 function refreshVis() {
   const ext = LAYOUT.mode === 'ext' && focus == null;
-  floorGroups.forEach((g, i) => (g.visible = focus == null ? (LAYOUT.mode === 'cut' || i >= GF) : i === focus));
+  floorGroups.forEach((g, i) => (g.visible = focus == null ? (LAYOUT.mode === 'cut' || (i >= GF && !(FACADE && FLOORS[i].roof))) : i === focus));
   FLOORS.forEach(f => { if (f.pillars) f.pillars.visible = focus == null && LAYOUT.mode === 'cut'; });
-  if (FACADE) FACADE.group.visible = ext;
+  if (FACADE) { FACADE.building.visible = ext; FACADE.env.visible = ext || focus === GF; }
   if (siteG) siteG.visible = focus == null ? LAYOUT.mode === 'ext' : focus === GF;
   if (btnMode) btnMode.textContent = LAYOUT.mode === 'ext' ? '剖面' : '外觀';
 }
@@ -2564,7 +2566,7 @@ function frame() {
   const far = controls.zoom < 0.55, nearNow = focus != null || controls.zoom > 0.6, cand = [], placed = [];
   dolls.forEach(d => {
     const anchor = d.head.getWorldPosition(av).add(UP);
-    const onShow = (focus == null || d.fi === focus) && !d.hidden && !d.riding && !occluded(anchor, d.fi);
+    const onShow = focus != null && d.fi === focus && !d.hidden && !d.riding;   // 全棟時不顯示名牌與職位，點進那層才顯示
     if (!onShow) { d.tag.classList.add('hidden'); d.say.classList.add('hidden'); return; }
     sv.copy(anchor).project(camera);
     cand.push({ d, x: (sv.x * 0.5 + 0.5) * innerWidth, y: (-sv.y * 0.5 + 0.5) * innerHeight, z: sv.z });
@@ -2585,7 +2587,7 @@ function frame() {
   // 遠看時關掉描邊，省一半的繪製
   if (nearNow !== lastNear) { lastNear = nearNow; dolls.forEach(d => d.outlines.forEach(o => (o.visible = nearNow))); }
   roomLabels.forEach(l => {
-    const on = l.room ? focus === l.floor : focus == null && LAYOUT.mode === 'cut';
+    const on = !!l.room && focus === l.floor;   // 全棟時不掛樓層牌，進到那層才顯示房間名
     l.el.classList.toggle('hidden', !on); if (on) { l.pos.copy(l.local); l.pos.y += floorGroups[l.floor].position.y; project(l.pos, l.el, 12); }
   });
   stepFall(dt, t);

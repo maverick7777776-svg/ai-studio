@@ -1,0 +1,276 @@
+{
+  "version": "EX-01",
+  "purpose": "virtual exterior modelling reference, not measured construction drawings",
+  "units": "m",
+  "coordinates": {
+    "origin": "southwest ground-floor corner",
+    "x": "east",
+    "y": "north",
+    "z": "up"
+  },
+  "width_x": 32,
+  "depth_y": 24,
+  "above_ground_floors": 8,
+  "floor_levels_z": [
+    0,
+    4.8,
+    9,
+    13.2,
+    17.4,
+    21.6,
+    25.8,
+    30,
+    34.2
+  ],
+  "roof_level_z": 34.2,
+  "roof_screen_top_z": 37.2,
+  "basements": {
+    "levels": [
+      -4.2,
+      -8.4
+    ],
+    "visible_in_exterior": false
+  },
+  "facade": {
+    "glass_bay_width": 4,
+    "column_width": 0.2,
+    "slab_band_depth": 0.25,
+    "materials": [
+      "charcoal frame",
+      "warm bronze paired fins",
+      "light warm glazing",
+      "warm gray stone base"
+    ],
+    "south_entry": {
+      "x_range": [
+        11,
+        21
+      ],
+      "y_range": [
+        -2.4,
+        0
+      ],
+      "canopy_top_z": 4.35
+    },
+    "fin_groups_south_north_x": [
+      4,
+      12,
+      20,
+      28
+    ],
+    "fin_groups_east_west_y": [
+      4,
+      12,
+      20
+    ],
+    "fins_per_group": 2,
+    "fin_depth": 0.45,
+    "fin_width": 0.08
+  },
+  "roof": {
+    "solar_zone_xywh": [
+      2,
+      2,
+      14,
+      20
+    ],
+    "mechanical_screen_xywh": [
+      22,
+      14,
+      8,
+      8
+    ],
+    "screen_height": 3,
+    "planted_edge_width": 0.6
+  },
+  "cameras": [
+    {
+      "id": "SOUTH",
+      "position": [
+        16,
+        -75,
+        17
+      ],
+      "target": [
+        16,
+        12,
+        17
+      ],
+      "projection": "orthographic",
+      "up": [
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "id": "NORTH",
+      "position": [
+        16,
+        99,
+        17
+      ],
+      "target": [
+        16,
+        12,
+        17
+      ],
+      "projection": "orthographic",
+      "up": [
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "id": "WEST",
+      "position": [
+        -75,
+        12,
+        17
+      ],
+      "target": [
+        16,
+        12,
+        17
+      ],
+      "projection": "orthographic",
+      "up": [
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "id": "EAST",
+      "position": [
+        107,
+        12,
+        17
+      ],
+      "target": [
+        16,
+        12,
+        17
+      ],
+      "projection": "orthographic",
+      "up": [
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "id": "SW",
+      "position": [
+        -50,
+        -50,
+        43
+      ],
+      "target": [
+        16,
+        12,
+        17
+      ],
+      "projection": "perspective",
+      "up": [
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "id": "SE",
+      "position": [
+        82,
+        -50,
+        43
+      ],
+      "target": [
+        16,
+        12,
+        17
+      ],
+      "projection": "perspective",
+      "up": [
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "id": "NW",
+      "position": [
+        -50,
+        74,
+        43
+      ],
+      "target": [
+        16,
+        12,
+        17
+      ],
+      "projection": "perspective",
+      "up": [
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "id": "NE",
+      "position": [
+        82,
+        74,
+        43
+      ],
+      "target": [
+        16,
+        12,
+        17
+      ],
+      "projection": "perspective",
+      "up": [
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "id": "ROOF",
+      "position": [
+        16,
+        12,
+        95
+      ],
+      "target": [
+        16,
+        12,
+        34.2
+      ],
+      "projection": "orthographic",
+      "up": [
+        0,
+        1,
+        0
+      ]
+    }
+  ],
+  "source_boundary": "south/front and visible left exterior from user image; unseen north/east and roof layout are proposed coherent completions",
+  "authority": "JSON and starter OBJ control dimensions/counts; AI images convey appearance and may have local perspective/detail inconsistencies",
+  "starter_model_limitations": "exterior blockout only, simplified planar glazing, no interiors, no UV textures, no animation or application logic",
+  "integration_with_ID02": {
+    "preserve_existing_ids": true,
+    "main_door_center": [
+      16,
+      0,
+      0
+    ],
+    "existing_entry_node_local_xy": [
+      11,
+      0
+    ],
+    "connection": "Add exterior approach (16,-2,0) -> main door (16,0,0) -> foyer (16,3,0) -> existing SCD (12,3,0) -> SCJ (11,3,0). Do not route through lift shafts. Existing ENTRY UUID may remain as secondary entrance.",
+    "collisions": "starter OBJ glass is visual only; create explicit door opening/collider portal at x15..17 on south face, not a sealed glass collider"
+  }
+}
