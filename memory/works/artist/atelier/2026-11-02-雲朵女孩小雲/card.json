@@ -1,0 +1,64 @@
+{
+  "id": "2026-11-02-雲朵女孩小雲",
+  "title": "雲朵女孩小雲",
+  "kind": "character",
+  "painter": "artist",
+  "idea": "第一次透過 Codex 試畫的 Q 版女孩：奶油白長髮、紫色大眼、白色毛毛外套配紫色蝴蝶結，淡紫雲朵與星星背景。",
+  "spark": {
+    "source": "Quan 的審美",
+    "note": "測試 Codex 能不能出圖時順手畫的"
+  },
+  "stage": "produced",
+  "createdAt": "2026-11-02T10:00:00.000Z",
+  "image": "../../files/2026-11-02-初作-Q版女孩.png",
+  "review": {
+    "by": "Quan",
+    "at": "2026-11-08T08:05:37.000Z",
+    "yes": true,
+    "quote": "畫師的 Q 版紫髮女孩要放進來當員工（2026-11-08）"
+  },
+  "produce": {
+    "as": "character",
+    "target": "cloud",
+    "at": "2026-11-08T08:05:37.000Z"
+  },
+  "history": [
+    {
+      "at": "2026-11-02T10:00:00.000Z",
+      "stage": "idea",
+      "note": "測試 Codex 能不能出圖時順手畫的（🎖 初作）"
+    },
+    {
+      "at": "2026-11-02T10:00:00.000Z",
+      "stage": "review",
+      "note": "交圖：1254×1254"
+    },
+    {
+      "at": "2026-11-08T08:05:37.000Z",
+      "stage": "approved",
+      "note": "Quan：畫師的 Q 版紫髮女孩要放進來當員工"
+    },
+    {
+      "at": "2026-11-08T08:05:37.000Z",
+      "stage": "produced",
+      "note": "生產成員工（cloud），補登：畫室上線前已由辦公室那條線放進繪籤房"
+    }
+  ],
+  "note": "🎖 初作，原檔在 files/2026-11-02-初作-Q版女孩.png",
+  "look": {
+    "id": "cloud",
+    "name": "小雲",
+    "post": "見習畫師",
+    "dept": "design",
+    "hair": "long",
+    "hc": "#f6efe4",
+    "outfit": "robe",
+    "top": "#fbf6ee",
+    "bow": 1,
+    "iris": [
+      "#3d2a66",
+      "#a98ae6"
+    ],
+    "personality": "畫師初作長出來的見習畫師，柔光插畫、Q 版角色，總覺得自己還在雲上"
+  }
+}

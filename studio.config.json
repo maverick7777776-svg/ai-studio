@@ -554,5 +554,10 @@
     ],
     "note": "部門內由主管裁決；跨部門由大掌錨裁決；會出霧關的（上線、交付、花錢、簽約）由 Quan 最後決定。"
   },
-  "moodsNote": "大狀態只有四種；小狀態每筆有 id（穩定識別）、text（顯示）、pose（姿勢代碼，給看板與 3D 辦公室用）、trope（漫畫效果，可省略）、effect（真的影響工作時才有）。完整清單與姿勢代碼見 docs/STATES.md。"
+  "moodsNote": "大狀態只有四種；小狀態每筆有 id（穩定識別）、text（顯示）、pose（姿勢代碼，給看板與 3D 辦公室用）、trope（漫畫效果，可省略）、effect（真的影響工作時才有）。完整清單與姿勢代碼見 docs/STATES.md。",
+  "atelier": {
+    "painter": "artist",
+    "dailyMax": 1,
+    "note": "畫室：畫師自己動工的上限（Codex 用 Quan 的 ChatGPT Plus，額度有限）。改大屬於用量變更，先問 Quan。"
+  }
 }
