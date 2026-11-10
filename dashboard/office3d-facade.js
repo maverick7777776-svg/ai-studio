@@ -9,7 +9,8 @@
  * （南面朝 +z、東面朝 +x，鏡頭從東南方看）。垂直放大 SV 倍讓 Q 版室內放得下；
  * 樹、座椅、路燈這些圓的或有比例的東西另外補償，保持等比例（PS 倍）。
  *
- * 介面：window.OFFICE_FACADE.build(ctx) → { group, env, building, setFloorGlow(i,k), setNight(n), tick(t,dt) }
+ * 介面：window.OFFICE_FACADE.build(ctx) → { group, env, building, site, setFloorGlow(i,k), setNight(n), tick(t,dt) }
+ *   site＝戶外走位資料（可走範圍、障礙、長椅座位、散步點、上下班出入點），場景座標
  *   ctx = { THREE, W, D, renderer }（有 renderer 才做環境反射）
  */
 (function () {
@@ -572,10 +573,35 @@ function build(ctx) {
   }
   fans.forEach(f => f.children.forEach(b => { b.castShadow = true; b.raycast = () => {}; }));
 
+  /* ===================== 戶外走位資料：給 office3d.js 的 1F 格子地圖用（全部換成場景座標） ===================== */
+  const W2 = (X, Y) => ({ x: (X - 16) * sx, z: -(Y - 12) * sz });
+  const RW = ([x0, x1, y0, y1]) => { const a = W2(x0, y1), b = W2(x1, y0); return [a.x, b.x, a.z, b.z]; };   // → [xmin, xmax, zmin, zmax]
+  const site = {
+    // 可以走的地：環繞大樓的鋪面、西側草地花園、北側草地、人行道、坡口、斑馬線
+    walk: [[-3.5, 33.75, -5, 27.1], [-8, -3.5, -5, 32], [-3.5, 33.75, 27.1, 29.4], [-16, 33.6, -7.8, -5], [13, 19, -8, -7.8], [13.3, 18.7, -20, -8]].map(RW),
+    // 走不過去的：大樓牆腳一圈（花帶、落地銅鰭、石柱，主入口前那段空出來）、花槽、雨水花園、車道、座椅、分類桶、車架、雕塑、導引牌
+    block: [[-1.6, 11, -1.25, 0.2], [21, 33.4, -1.25, 0.2], [-1.6, 0.2, -1.25, 25.3], [-1.6, 33.4, 23.8, 25.3], [31.8, 33.4, -1.25, 25.3],
+      [0, 9, -4.3, -1.9], [22, 32, -4.3, -1.9], [0, 32, 29.5, 31.5], [-7.5, -4.5, 20.5, 25.5], [33.6, 40.4, -8, 16.4],
+      [-6.86, -5.24, 1.72, 2.28], [-6.7, -3.3, 9.83, 10.17], [-6.45, -4.55, 14.35, 15.65], [9.56, 10.44, -4.57, -4.43],
+      ...BD.benches.map(([X, Y, deg]) => { const a = deg * Math.PI / 180, hw = 0.95 * PS, hd = 0.36 * PS, ex = Math.abs(Math.cos(a)) * hw + Math.abs(Math.sin(a)) * hd, ey = Math.abs(Math.sin(a)) * hw + Math.abs(Math.cos(a)) * hd; return [X - ex, X + ex, Y - ey, Y + ey]; })].map(RW),
+    // 圓形障礙 [x, z, 半徑]：草地上的樹連樹穴花圈、路燈、步道燈、車阻
+    posts: [...BD.trees.filter(([, Y]) => !(Y < -2 && Y > -4.5)).map(([X, Y]) => [X, Y, 1.0]), ...BD.lamps.map(([X, Y]) => [X, Y, 0.2]), ...BD.pathLights.map(([X, Y]) => [X, Y, 0.18]), ...BD.bollards.map(([X, Y]) => [X, Y, 0.15])]
+      .map(([X, Y, r]) => { const w = W2(X, Y); return [w.x, w.z, r * (sx + sz) / 2]; }),
+    // 長椅座位（花園那三張，前庭兩張貼著花槽只當擺設）：每張兩個位子，面向椅子前方；lift＝座面比辦公椅高多少
+    seats: BD.benches.slice(0, 3).flatMap(([X, Y, deg], bi) => { const a = deg * Math.PI / 180; return [-0.45, 0.45].map(lx => { const ly = 0.02, w = W2(X + PS * (lx * Math.cos(a) - ly * Math.sin(a)), Y + PS * (lx * Math.sin(a) + ly * Math.cos(a))); return { x: w.x, z: w.z, h: Math.atan2(Math.sin(a) * sx, Math.cos(a) * sz), lift: 0.455 * PS - 0.38, id: bi * 2 + (lx > 0) }; }); }),
+    art: Object.assign(W2(BD.art[0] + 1.7, BD.art[1]), { h: -Math.PI / 2 }),   // 站在雕塑東側往西看
+    // 散步、聊天的好地方
+    spots: [[-2.5, 5], [-2.5, 13], [-2.5, 21], [-6.2, 6], [-6.2, 18], [-6.6, 26.8], [3, 26.2], [10, 26.2], [16, 26.2], [24, 26.2], [12.5, -3], [19.5, -3], [16, -4.2], [-2.6, -3.2], [11, 28.4], [26, 28.3]].map(([X, Y]) => W2(X, Y)),
+    // 上下班從哪裡出現、消失：斑馬線對面、人行道兩頭
+    spawns: [[16, -19.4], [-15.4, -6.4], [33.2, -6.4]].map(([X, Y]) => W2(X, Y)),
+    door: W2(16, 0),
+    nameAt(x, z) { const X = x / sx + 16, Y = 12 - z / sz; return Y < -7.8 ? '斑馬線' : Y < -5 ? '人行道' : X < -3.5 ? '西側花園' : Y > 27.1 ? '北側草地' : Y > 24 ? '北側步道' : X < 0 ? '西側步道' : X > 32 ? '東側步道' : '前庭廣場'; },
+  };
+
   let lastN = 0;
   const applyGlass = (m, n) => { const k = m.userData.k ?? 0.3; m.emissiveIntensity = 0.5 + k * 0.25 + n * (0.25 + k * 0.45); m.envMapIntensity = 0.45 - n * 0.35; };
   return {
-    group, env, building,
+    group, env, building, site,
     setFloorGlow(i, k) { const m = glassMats[i]; if (m) { m.userData.k = k; applyGlass(m, lastN); } },
     setNight(n) {
       lastN = n;

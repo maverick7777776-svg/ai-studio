@@ -577,7 +577,7 @@ const FLOORS = [
     { id: 'contest', name: '活動舞台', row: 'back', x: [-16.5, -1], deco: 'stage', col: 0xf1c9d8 },
     { id: 'client', name: '訪客洽談（靜音包廂）', row: 'back', x: [-1, EXL], deco: 'booths', col: 0xbfd9f2 },
     { id: 'gallery1', name: '作品展示牆', row: 'front', x: [-16.5, -3], deco: 'showcase', col: 0xe8dcc4 },
-    { id: 'lobby', name: '接待大廳', row: 'front', x: [-3, EXL], deco: 'lobby', col: 0xd9c6e8 },
+    { id: 'lobby', name: '接待大廳', row: 'front', x: [-3, EXL], deco: 'lobby', col: 0xd9c6e8, gate: [-1.25, 1.25] },   // gate：外側矮牆對著南面正門留缺口
   ] },
   { n: 2, tag: '2F', name: '學習層', note: 'AI 學習教室・會議室', rooms: [
     { id: 'classroom', name: 'AI 學習教室', row: 'back', x: [-16.5, -1], deco: 'classroom', col: 0xcfe0f5 },
@@ -667,13 +667,16 @@ function partitions(g, r, col) {
   const gap = 2.6;
   const zc = r.row === 'back' ? r.z1 : r.z0;                         // 走廊側：中間留門
   wallSeg(g, (r.x0 + r.cx - gap / 2) / 2, zc, r.cx - gap / 2 - r.x0, 'x', col); wallSeg(g, (r.x1 + r.cx + gap / 2) / 2, zc, r.x1 - r.cx - gap / 2, 'x', col);
-  const zo = r.row === 'back' ? r.z0 : r.z1; wallSeg(g, r.cx, zo, r.w, 'x', col, 0.45);  // 外側矮欄
+  const zo = r.row === 'back' ? r.z0 : r.z1;   // 外側矮欄（大廳對著正門那段空出來）
+  if (r.gate) { const [a, b] = r.gate; wallSeg(g, (r.x0 + a) / 2, zo, a - r.x0, 'x', col, 0.45); wallSeg(g, (b + r.x1) / 2, zo, r.x1 - b, 'x', col, 0.45); }
+  else wallSeg(g, r.cx, zo, r.w, 'x', col, 0.45);
   const dz = r.row === 'back' ? r.z1 - 1.8 : r.z0 + 1.8, g0 = 2.0;  // 與右鄰房之間的隔板：靠走廊留門
   const za = r.z0, zb = r.z1, ga = dz - g0 / 2, gb = dz + g0 / 2;
   wallSeg(g, r.x1, (za + ga) / 2, ga - za, 'z', col); wallSeg(g, r.x1, (gb + zb) / 2, zb - gb, 'z', col);
   if (r.x0 <= -16.4) wallSeg(g, r.x0, r.cz, r.d, 'z', col, 0.45);
 }
 
+let oldDoor = null;
 function buildBuilding() {
   const mkRoomLabel = (txt, css, pos, cls = 'dept') => { const el = document.createElement('div'); el.className = cls; el.textContent = txt; el.style.setProperty('--c', css); labelsEl.appendChild(el); return { el, local: pos, pos: pos.clone() }; };
   FLOORS.forEach((fl, fi) => {
@@ -702,7 +705,7 @@ function buildBuilding() {
     // 走廊上的綠植
     makePlant(g, -16.2, 0, 0.9); makePlant(g, 6, 0.0, 0.8);
     if (fi === GF) { // 大門
-      const door = new T.Group(); door.position.set(16.85, 0.08, 0); g.add(door);
+      const door = new T.Group(); door.position.set(16.85, 0.08, 0); g.add(door); oldDoor = door;   // 舊的東側大門：外觀檔載入後拿掉（正門在南面正中）
       mesh(rbox(0.3, 2.9, 0.3, 0.1), clay(C.black), 0, 1.45, -1.4, door); mesh(rbox(0.3, 2.9, 0.3, 0.1), clay(C.black), 0, 1.45, 1.4, door);
       mesh(rbox(0.4, 0.4, 3.2, 0.14), clay(C.black), 0, 3.0, 0, door);
       mesh(rbox(0.1, 2.6, 1.3, 0.05), clay(C.purple, { r: 0.7 }), -0.1, 1.3, 0.62, door); mesh(sph(0.07), clay(C.gold, { r: 0.3, m: 0.6 }), -0.2, 1.3, 0.2, door);
@@ -1324,7 +1327,9 @@ function setState(d, key, opts = {}) {
   // 自己決定要走去哪裡
   d.riding = false; d.rideT = 0; d.arrived = false; d.sayUntil = 0;
   d.speed = speedFor(st) * rand(0.9, 1.12);
+  const prevSeat = d.seatAt; d.seatAt = null;   // 長椅位子：換狀態就讓出來，destFor 選到長椅會再佔
   const dest = opts.dest || destFor(d, st);
+  if (dest.stay && prevSeat && st.seat === 'chair') d.seatAt = prevSeat;   // 原地換狀態、還是坐著：繼續坐長椅
   d.plan = makePlan(d, dest);
   if (!opts.quiet) {   // 寫進這個角色今天的日記
     const rm = dest.hide ? '（離開大樓）' : dest.pt ? (r => r ? `（${FLOORS[dest.fi].tag} ${r.name}）` : '')(roomAt(dest.fi, dest.pt.x, dest.pt.z)) : '';
@@ -1355,9 +1360,10 @@ function poseDoll(d, t, dt) {
   aL.rotation.set(0, 0, -0.12); aR.rotation.set(0, 0, 0.12); lL.rotation.set(0, 0, 0); lR.rotation.set(0, 0, 0);
   const breathe = Math.sin(tt * 2) * 0.012; To.scale.set(1, 1 + breathe, 1);
   const seated = st.seat === 'chair' && d.arrived && !d.moving;
-  R.visible = !d.hidden && !d.riding; d.blob.visible = R.visible && st.seat !== 'ghost';
+  // 在戶外的人：剖面模式沒有地面，除非正在看 1F，不然先藏起來
+  R.visible = !d.hidden && !d.riding && (!(d.fi === GF && isOutside(d.body.position)) || LAYOUT.mode === 'ext' || focus === GF); d.blob.visible = R.visible && st.seat !== 'ghost';
   d.chair.position.set(0, 0, 0); d.chair.rotation.y = 0;
-  if (seated) { R.position.set(0, 0.06, 0); lL.rotation.x = lR.rotation.x = -1.45; }
+  if (seated) { R.position.set(0, 0.06 + (d.seatAt && d.fi === GF ? d.seatAt.lift : 0), 0); lL.rotation.x = lR.rotation.x = -1.45; }
   else R.position.copy(d.standPos);
   const arm = (a, s, fwd, out = 0.12, twist = 0) => { a.rotation.set(fwd, twist, s * out); };
   const S = Math.sin, Cc = Math.cos;
@@ -1530,7 +1536,8 @@ function routeRooms(fi, a, b) {   // 備援：格子地圖找不到路時，照�
  * 啟動時（合併網格之前）掃過每層的靜態網格，高度落在小人身高範圍內的就當障礙，再往外加小人半徑。
  * 起點或終點在桌椅裡（坐著、站在桌邊）時，先直線走到最近的空地，再用 A* 找路，最後拉直成少數幾個轉折點。
  */
-const NAV_C = 0.2, NAV_X0 = -17.4, NAV_Z0 = -11.4, NAV_W = Math.ceil(34.8 / NAV_C), NAV_H = Math.ceil(22.8 / NAV_C), NAV_R = 0.3;
+// 格子蓋到整個基地（1F 的人會走到戶外）；其他樓層大樓外面全部當牆
+const NAV_C = 0.2, NAV_X0 = -34.6, NAV_Z0 = -20.6, NAV_W = Math.ceil(69.2 / NAV_C), NAV_H = Math.ceil(50.4 / NAV_C), NAV_R = 0.3;
 const navGrids = [];
 function buildNav() {
   const skip = new Set(dolls.map(d => d.body)), bb = new T.Box3();
@@ -1551,11 +1558,50 @@ function buildNav() {
       o.children.forEach(visit);
     };
     visit(fl.g);
-    // 四周的邊界也當牆
-    for (let i = 0; i < NAV_W; i++) { grid[i] = 1; grid[(NAV_H - 1) * NAV_W + i] = 1; }
-    for (let j = 0; j < NAV_H; j++) { grid[j * NAV_W] = 1; grid[j * NAV_W + NAV_W - 1] = 1; }
+    // 外牆：玻璃在 x=±17、z=±11，格子中心超過 ±16.75／±10.75 就當牆（以前邊界在 ±17.2，小人會半個身子穿出玻璃）
+    for (let j = 0; j < NAV_H; j++) for (let i = 0; i < NAV_W; i++) { const x = NAV_X0 + (i + 0.5) * NAV_C, z = NAV_Z0 + (j + 0.5) * NAV_C; if (Math.abs(x) > 16.75 || Math.abs(z) > 10.75) grid[j * NAV_W + i] = 1; }
     navGrids[fi] = grid;
   });
+}
+/* 戶外：外觀檔給的可走範圍、障礙、長椅、散步點；1F 的格子地圖把基地補上，正門打通 */
+let SITE = null;
+function buildOutdoorNav() {
+  SITE = FACADE && FACADE.site; const grid = navGrids[GF]; if (!SITE || !grid) { SITE = null; return; }
+  const R = NAV_R, inR = (x, z, r, pad) => x >= r[0] - pad && x <= r[1] + pad && z >= r[2] - pad && z <= r[3] + pad;
+  for (let j = 0; j < NAV_H; j++) for (let i = 0; i < NAV_W; i++) {
+    const x = NAV_X0 + (i + 0.5) * NAV_C, z = NAV_Z0 + (j + 0.5) * NAV_C;
+    if (Math.abs(x) < 17.3 && Math.abs(z) < 11.3) continue;   // 大樓裡照室內
+    let ok = SITE.walk.some(r => inR(x, z, r, 0));
+    if (ok && SITE.block.some(r => inR(x, z, r, R))) ok = false;
+    if (ok && SITE.posts.some(([px, pz, pr]) => (x - px) ** 2 + (z - pz) ** 2 < (pr + R) ** 2)) ok = false;
+    grid[j * NAV_W + i] = ok ? 0 : 1;
+  }
+  const dx = SITE.door.x;   // 正門：大廳矮牆缺口 → 玻璃門 → 門外雨棚下
+  for (let z = 10.1; z <= 12.3; z += NAV_C / 2) for (let x = dx - 0.75; x <= dx + 0.75; x += NAV_C / 2) { const c = navCell({ x, z }); if (c >= 0) grid[c] = 0; }
+}
+const isOutside = p => Math.abs(p.x) > 17.05 || Math.abs(p.z) > 11.05;
+const pickSpawn = () => { const s = pick(SITE.spawns); return P(s.x, s.z); };
+// 休息時去不去外面：白天比較常去，冬天、晚上少一點
+const outChance = () => ENV.night > 0.6 ? 0.05 : ENV.night > 0.3 ? 0.15 : ENV.season === '冬' ? 0.22 : 0.38;
+function freeSpot(grid) {   // 找一個有空、沒人站的散步點（稍微錯開）
+  for (let k = 0; k < 8; k++) {
+    const s = pick(SITE.spots), q = P(s.x + rand(-0.5, 0.5), s.z + rand(-0.5, 0.5));
+    if (!navFree(grid, q)) continue;
+    if (dolls.some(o => o.fi === GF && !o.hidden && o.body.position.distanceTo(q) < 1.2)) continue;
+    return q;
+  }
+  return null;
+}
+function outdoorDest(d, st) {
+  const grid = navGrids[GF]; if (!SITE || !grid) return null;
+  if (st.seat === 'chair') {   // 坐的：找一張還有空位的長椅
+    const seat = SITE.seats.filter(s => !dolls.some(o => o !== d && o.seatAt === s)).sort(() => Math.random() - 0.5)[0];
+    if (!seat) return null;
+    d.seatAt = seat; return { fi: GF, pt: P(seat.x, seat.z), heading: seat.h, exact: true };
+  }
+  if (st.seat !== 'stand') return null;
+  if (Math.random() < 0.3 && !dolls.some(o => o !== d && o.fi === GF && o.body.position.distanceTo(P(SITE.art.x, SITE.art.z)) < 1)) return { fi: GF, pt: P(SITE.art.x, SITE.art.z), heading: SITE.art.h };   // 看雕塑
+  const q = freeSpot(grid); return q ? { fi: GF, pt: q, heading: rand(0, TAU) } : null;
 }
 const navCell = p => { const i = Math.floor((p.x - NAV_X0) / NAV_C), j = Math.floor((p.z - NAV_Z0) / NAV_C); return (i < 0 || j < 0 || i >= NAV_W || j >= NAV_H) ? -1 : j * NAV_W + i; };
 const navPt = c => P(NAV_X0 + (c % NAV_W + 0.5) * NAV_C, NAV_Z0 + (Math.floor(c / NAV_W) + 0.5) * NAV_C);
@@ -1628,7 +1674,8 @@ function routePts(fi, a, b) {
 }
 function destFor(d, st) {
   const h = d.home, sp = h.station.position;
-  if (st.seat === 'walk' || st.seat === 'away') return { fi: GF, pt: DOORPT.clone(), hide: true };
+  if (st.seat === 'walk' || st.seat === 'away') return { fi: GF, pt: SITE ? pickSpawn() : DOORPT.clone(), hide: true };   // 走出正門，到斑馬線對面或人行道盡頭才消失
+  if (st.seat === 'chair' && SITE && STATE_PLACE[st.k] === 'pantry' && Math.random() < outChance() * 0.7) { const o = outdoorDest(d, st); if (o) return o; }   // 點心便當偶爾拿到外面長椅吃
   if (st.seat === 'chair') return { fi: h.fi, pt: sp.clone(), heading: 0, sit: true };
   if (st.seat === 'floor' || st.seat === 'ghost') {   // 已經在房間裡就原地蹲；在走廊或電梯口就先走回自己座位旁
     const p = d.body.position;
@@ -1636,6 +1683,7 @@ function destFor(d, st) {
     return { fi: h.fi, pt: P(sp.x + 0.9, sp.z + 0.35), heading: rand(-0.6, 0.6) };
   }
   const pl = STATE_PLACE[st.k];
+  if (SITE && (pl === 'pantry' || st.k === 'stretch') && st.k !== 'chairs-bed' && Math.random() < outChance()) { const o = outdoorDest(d, st); if (o) return o; }   // 休息時走到戶外：長椅、花園、雕塑
   if (pl === 'pantry') { const f = findRoom('pantry'), r = f.room; if (st.k === 'chairs-bed') return { fi: f.fi, pt: P(r.x0 + 2.1, r.inZ - r.sgn * 0.2), heading: Math.PI / 2 }; return { fi: f.fi, pt: P(rand(r.x0 + 3, r.x1 - 1.8), r.cz + r.sgn * rand(-0.2, 1.2)), heading: rand(0, TAU) }; }
   if (pl === 'garden') { const f = findRoom('garden'), r = f.room; return { fi: f.fi, pt: P(r.cx + 5.0, r.cz + 0.2), heading: 0 }; }
   if (pl === 'meet') { const f = findRoom('meet'), r = f.room; return { fi: f.fi, pt: P(r.cx + rand(-2, 2), r.cz + (Math.random() < 0.5 ? -2.4 : 2.4)), heading: 0 }; }
@@ -1644,12 +1692,16 @@ function destFor(d, st) {
   return { fi: h.fi, pt: P(sp.x + 0.78, sp.z + 0.05), heading: 0 };
 }
 function makePlan(d, dest) {
-  if (dest.stay) return [{ t: 'arrive', dest }];
+  if (dest.stay) {   // 原地換狀態；但人在戶外的長椅或障礙裡又要站起來：先往前站到最近的空地
+    const g = navGrids[d.fi], p = d.body.position;
+    if (SITE && d.fi === GF && !d.seatAt && g && isOutside(p) && !navFree(g, p)) { const c = nearestFree(g, p); if (c >= 0) return [{ t: 'walk', pts: [navPt(c)], fi: GF }, { t: 'arrive', dest: { heading: d.heading } }]; }
+    return [{ t: 'arrive', dest }];
+  }
   const steps = []; let fi = d.fi, cur = P(d.body.position.x, d.body.position.z);
-  if (d.hidden) steps.push({ t: 'show' });
+  if (d.hidden) { steps.push({ t: 'show' }); if (SITE && !dest.hide) { const s = pickSpawn(); placeOnFloor(d, GF, s); fi = GF; cur = s.clone(); } }   // 上班從人行道或斑馬線走進來
   const walk = (f, a, b) => { if (a.distanceTo(b) < 0.15) return; steps.push({ t: 'walk', pts: routePts(f, a, b), fi: f }); };
   // 目的地落在桌子、沙發、圓桌裡（坐自己椅子除外）：改站到旁邊最近的空地，不要站進傢俱
-  if (dest.pt && !dest.sit && !dest.hide && navGrids[dest.fi] && !navFree(navGrids[dest.fi], dest.pt)) { const c = nearestFree(navGrids[dest.fi], dest.pt); if (c >= 0) { const q = navPt(c); dest.pt = P(q.x, q.z); } }
+  if (dest.pt && !dest.sit && !dest.hide && !dest.exact && navGrids[dest.fi] && !navFree(navGrids[dest.fi], dest.pt)) { const c = nearestFree(navGrids[dest.fi], dest.pt); if (c >= 0) { const q = navPt(c); dest.pt = P(q.x, q.z); } }
   if (fi !== dest.fi) { walk(fi, cur, ELEV); steps.push({ t: 'ride', fi: dest.fi }); fi = dest.fi; cur = ELEV.clone(); }
   walk(fi, cur, dest.pt);
   if (dest.hide) steps.push({ t: 'hide' });
@@ -1663,6 +1715,7 @@ function finishArrive(d, s) {
   d.arrived = true; d.moving = false;
   const dest = s.dest || {}; if (dest.heading != null) { d.heading = dest.heading; d.body.rotation.y = d.heading; }
   if (dest.sit) { d.body.position.set(d.home.station.position.x, 0.08, d.home.station.position.z); }
+  if (SITE && d.fi === GF && !d.hidden && isOutside(d.body.position)) d.nextThink = Math.max(d.nextThink, now() + rand(30, 60));   // 走那麼遠出來，多待一下再回去
   d.sayUntil = d.say.dataset.empty ? 0 : now() + sayDur(d.say.textContent);
   if (d.onArrive) { const f = d.onArrive; d.onArrive = null; f(); }
 }
@@ -1835,6 +1888,7 @@ function buildFacade() {
     FACADE = OFFICE_FACADE.build({ THREE: T, W: BW, D: BD, renderer, name: '餘裕之境' });   // 照 BD01 外觀建模圖程式建模
     office.add(FACADE.group);
     if (siteG) siteG.children.slice().forEach(o => { if (!o.userData.keep) siteG.remove(o); });   // 外牆檔自己有地面、樹和馬路，舊的拿掉
+    if (oldDoor && oldDoor.parent) oldDoor.parent.remove(oldDoor);
   } catch (e) { console.error('外牆載入失敗', e); FACADE = null; }
 }
 /* 外觀／剖面：外觀時外牆蓋上、地下室藏在地面下；剖面時拆掉外牆、各層拉開
@@ -2146,11 +2200,15 @@ function evChat() {
   if (Math.random() < 0.8 && evTalk()) return true;   // 多半聊真的工作，偶爾才閒聊
   const free = dolls.filter(isFree); if (free.length < 2) return false;
   const a = pick(free), others = free.filter(x => x !== a), b = others.find(x => x.role.dept === a.role.dept && Math.random() < 0.6) || pick(others);
-  const f = findRoom('pantry'), r = f.room, tx = r.cx + 0.5 + rand(-0.4, 0.4), tz = r.cz + 0.2 * r.sgn + rand(-0.6, 0.6);
+  const f = findRoom('pantry'), r = f.room; let fi = f.fi, tx = r.cx + 0.5 + rand(-0.4, 0.4), tz = r.cz + 0.2 * r.sgn + rand(-0.6, 0.6), where = '茶水間';
+  if (SITE && Math.random() < outChance() * 0.8) {   // 有時候約到外面聊
+    const g = navGrids[GF], q = freeSpot(g);
+    if (q && navFree(g, P(q.x - 0.75, q.z)) && navFree(g, P(q.x + 0.75, q.z))) { fi = GF; tx = q.x; tz = q.z; where = SITE.nameAt(q.x, q.z); }
+  }
   const ev = joinEvent([a, b], 'chat');
   const lines = pick([...CHATS, ...(CHATS_SEASON[ENV.season] || [])]);
-  setState(a, 'pantry-gossip', { dest: { fi: f.fi, pt: P(tx - 0.75, tz), heading: Math.PI / 2 }, say: '', note: `去茶水間找${b.role.name}聊天` });
-  setState(b, 'anime-chat', { dest: { fi: f.fi, pt: P(tx + 0.75, tz), heading: -Math.PI / 2 }, say: '', note: `被${a.role.name}拉去茶水間聊天` });
+  setState(a, 'pantry-gossip', { dest: { fi, pt: P(tx - 0.75, tz), heading: Math.PI / 2 }, say: '', note: `去${where}找${b.role.name}聊天` });
+  setState(b, 'anime-chat', { dest: { fi, pt: P(tx + 0.75, tz), heading: -Math.PI / 2 }, say: '', note: `被${a.role.name}拉去${where}聊天` });
   whenAll(ev, () => {
     lines.forEach((ln, i) => after(i * 3.2, () => { if (!ev.done) speak(i % 2 ? b : a, ln); }));
     after(lines.length * 3.2 + 1.5, () => endEvent(ev));
@@ -2561,6 +2619,7 @@ function select(d) {
 function whereOf(d) {
   if (d.hidden) return '已經回家（明天再來）';
   if (d.riding) return '搭電梯中';
+  if (SITE && d.fi === GF && isOutside(d.body.position)) return `戶外・${SITE.nameAt(d.body.position.x, d.body.position.z)}${d.seatAt && d.arrived ? '長椅' : ''}${d.moving ? '（走動中）' : ''}`;
   const r = roomAt(d.fi, d.body.position.x, d.body.position.z);
   return `${FLOORS[d.fi].tag}・${r ? r.name : d.body.position.x > EXL ? '電梯廳' : '走廊'}${d.moving ? '（走動中）' : ''}`;
 }
@@ -2662,7 +2721,7 @@ async function loadStudio() {
 setInterval(loadStudio, 15000);
 
 /* ===================== 啟動 ===================== */
-buildTextures(); buildTextures2(); buildTextures3(); if (window.OFFICE_EXT && OFFICE_EXT.textures) OFFICE_EXT.textures(EXT_H); buildBuilding(); layout(); buildNav(); buildFacade(); refreshVis(); scene.add(fallPts);
+buildTextures(); buildTextures2(); buildTextures3(); if (window.OFFICE_EXT && OFFICE_EXT.textures) OFFICE_EXT.textures(EXT_H); buildBuilding(); layout(); buildNav(); buildFacade(); buildOutdoorNav(); refreshVis(); scene.add(fallPts);
 FLOORS.forEach((fl, fi) => {    // 合併不會動的東西：小人、會切換顯示的道具、柱子另外處理
   const skip = new Set([fl.pillars, siteG]); dolls.forEach(d => { if (d.fi === fi) { skip.add(d.body); skip.add(d.deskProp); Object.values(d.extra).forEach(x => skip.add(x)); } });
   mergeStatic(fl.g, skip); if (fl.pillars) mergeStatic(fl.pillars, new Set());
@@ -2758,5 +2817,5 @@ function frame() {
 }
 requestAnimationFrame(frame);
 window.__navBlocked = (fi, p) => !navFree(navGrids[fi], p);
-window.__office = { LIFT, BOOK, WCLK, setSpeed, setLayout, get siteG() { return siteG; }, LAYOUT, get occ() { return occ; },GFX, get dpr() { return renderer.getPixelRatio(); }, renderer, scene, sim(sec) { for (let k = 0; k < sec / 0.05; k++) { simOff += 0.05; const tn = now(); eventTick(tn); liftStep(0.05); dolls.forEach(d => { think(d, tn); if (d.plan.length) stepNav(d, 0.05); }); } }, dolls, setState, STATES, select, controls, resetView, setFocus, rotateBy, goTo, FLOORS, get focus() { return focus; }, get audio() { return AC; }, music: () => Object.entries(players).map(([n, a]) => ({ n, paused: a.paused, t: +a.currentTime.toFixed(1), v: +a.v.toFixed(2), err: a.error && a.error.code })) };
+window.__office = { LIFT, BOOK, WCLK, setSpeed, setLayout, get siteG() { return siteG; }, get SITE() { return SITE; }, navGrids, routePts, whereOf, NAV: { C: NAV_C, X0: NAV_X0, Z0: NAV_Z0, W: NAV_W, H: NAV_H }, LAYOUT, get occ() { return occ; },GFX, get dpr() { return renderer.getPixelRatio(); }, renderer, scene, sim(sec) { for (let k = 0; k < sec / 0.05; k++) { simOff += 0.05; const tn = now(); eventTick(tn); liftStep(0.05); dolls.forEach(d => { think(d, tn); if (d.plan.length) stepNav(d, 0.05); }); } }, dolls, setState, STATES, select, controls, resetView, setFocus, rotateBy, goTo, FLOORS, get focus() { return focus; }, get audio() { return AC; }, music: () => Object.entries(players).map(([n, a]) => ({ n, paused: a.paused, t: +a.currentTime.toFixed(1), v: +a.v.toFixed(2), err: a.error && a.error.code })) };
 })();
