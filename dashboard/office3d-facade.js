@@ -24,12 +24,21 @@ const RF = 34.2;
 const BD = {
   pvX: [2, 5.5, 9, 12.5], pvY: [2, 6, 10, 14, 18], pvW: 3.1, pvD: 3.4, pvTop: 34.65,   // B06
   mech: { x0: 18.5, x1: 29.5, y0: 4, y1: 20, top: 37.2, fans: [[21, 8.5], [24, 8.5], [27, 8.5], [21, 15.5], [24, 15.5], [27, 15.5]] },   // R01：東半部大百葉設備屋
-  trees: [[-5.5, -2], [-5.5, 8], [-5.5, 20], [-5.5, 29], [5, 29], [16, 29], [28, 29], [3, -3.1], [28, -3.1], [37, 28]],   // B14
+  // R03 基地平面 T01–T10＋R01 四向圖裡的小喬木、粉花樹：[X, Y, 種類, 種在花槽裡]
+  //   big＝大喬木 H7.2／冠 4.4（R03 ①）、young＝前庭小喬木 H6.0／冠 3.2、bloom＝粉花樹 H4.8／冠 3.2
+  trees: [
+    [24.5, -3.1, 'young', 1], [44, -1, 'big'], [44, 8, 'big'], [44, 17, 'big'], [-10.2, 5.5, 'big'], [-10.2, 15.5, 'big'],   // T01–T06
+    [-6.4, 30.6, 'big'], [4, 30.5, 'big', 1], [20.5, 30.5, 'big', 1], [37.2, 31.2, 'big'],                                // T07–T10
+    [2, -3.1, 'young', 1], [7, -3.1, 'young', 1], [29.5, -3.1, 'young', 1],                                                 // 前庭花槽
+    [-13.2, 1, 'bloom'], [-12.8, 10.5, 'bloom'], [-13.2, 20.5, 'bloom'], [-11.6, 27.6, 'bloom'], [45.2, 25.5, 'bloom'], [12.2, 30.6, 'bloom', 1], [-13.4, 31, 'big'],
+  ],
   benches: [[-5, 5, 90], [8, 27.5, 180], [24, 27.5, 180], [8, -1, 0], [26, -1, 0]],
-  lamps: [[-2, -4.5], [31, -4.5], [-7.2, 8], [-7.2, 24], [7.5, 31], [28.5, 31]],
-  pathLights: [[-1, -4.8], [10, -4.8], [22, -4.8], [33, -4.8]],
+  lamps: [[-2, -4.5], [31, -4.5], [-9.0, 8.5], [-7.2, 24], [7.5, 31], [28.5, 31]],
+  pathLights: [[-1, -4.8], [5, -4.8], [10, -4.8], [22, -4.8], [27, -4.8], [33, -4.8], [-5.2, -4.8], [41, 1], [41, 9], [41, 17], [41, 24]],
   bollards: [[12, -5.25], [20, -5.25]],
-  bins: [[-6.5, 2, '回收'], [-5.6, 2, '一般']], bike: [-5, 10], art: [-5.5, 15], wayfind: [10, -4.5],
+  bins: [[-6.5, 2, '回收'], [-5.6, 2, '一般']], bike: [-5, 10], art: [-8.2, -1.4], wayfind: [10, -4.5],
+  plaza: { x: -8.2, y: -1.4, r: 2.4 },                                                   // R03：雕塑在西南角的圓形小廣場
+  gardenPath: [[-8.2, 1], [-8.1, 5], [-7.7, 10], [-7.6, 15], [-6.8, 19.6]],             // 西側花園彎曲步道
 };
 
 /* 固定亂數：每次開都長得一樣 */
@@ -160,14 +169,17 @@ function build(ctx) {
     asphalt: MS({ color: 0x7a8380, roughness: 0.96, map: TX.asphalt }),
     paint: MS({ color: 0xf0efe8, roughness: 0.7 }),
     tactile: MS({ color: 0xe2b43c, roughness: 0.7 }),
-    lawn: MS({ color: 0xa6c48a, roughness: 1, map: TX.lawn }),
+    lawn: MS({ color: 0x9cc477, roughness: 1, map: TX.lawn }),
     soil: MS({ color: 0x6e5a48, roughness: 1, map: TX.stone }),
     pebble: MS({ color: 0xa4aaa8, roughness: 0.85, map: TX.stone }),
     plinth: MS({ color: 0x5c625e, roughness: 0.9, map: TX.stone }),
     trunk: MS({ color: 0x6e5440, roughness: 0.9 }),
-    leafD: MS({ color: 0x4b6a41, roughness: 0.85 }),                                      // 植栽：深中淺三層綠
-    leafM: MS({ color: 0x6a8758, roughness: 0.85 }),
-    leafL: MS({ color: 0x9ab47c, roughness: 0.85 }),
+    leafD: MS({ color: 0x4a7330, roughness: 0.85 }),                                      // 植栽：深中淺三層綠（R03 是新綠帶黃，比之前鮮）
+    leafM: MS({ color: 0x6c9638, roughness: 0.85 }),
+    leafL: MS({ color: 0xa3c457, roughness: 0.85 }),
+    leafT: MS({ color: 0x86b23e, roughness: 0.82 }), leafS: MS({ color: 0x3d6328, roughness: 0.9 }),   // 樹冠受光面、內側陰影
+    bloomA: MS({ color: 0xf2b4c8, roughness: 0.8 }), bloomB: MS({ color: 0xe48aac, roughness: 0.8 }), bloomC: MS({ color: 0xf9d9e3, roughness: 0.8 }),   // 粉花樹
+    binG: MS({ color: 0x5f8c3c, roughness: 0.7 }), binK: MS({ color: 0x4a4d4b, roughness: 0.7 }),   // 分類桶前板：回收綠、一般灰（R03 ⑥）
     leafV: MS({ color: 0x4f8f3a, roughness: 0.8 }), leafW: MS({ color: 0x7db552, roughness: 0.8 }),   // 陽台、屋頂綠帶：比基地樹鮮一點
     fPink: MS({ color: 0xec9bb8, roughness: 0.8 }), fLav: MS({ color: 0xa88fda, roughness: 0.8 }),
     fWhite: MS({ color: 0xf5f1e6, roughness: 0.8 }), fYel: MS({ color: 0xf1c75b, roughness: 0.8 }),
@@ -255,8 +267,10 @@ function build(ctx) {
     S: [[4.5, 5, 0], [12.4, 5, 1], [19.6, 5, 1], [24.8, 5, 1], [28.4, 5, 0]],
     E: [2.6, 5.4, 8.2, 11, 13.8, 16.6, 19.4, 22.2].map(t => [t, 2, 0]),
     N: [[3.6, 3, 0], [8, 3, 0], [16, 3, 0], [21.5, 3, 0], [27.4, 3, 0]],
-    W: [[3.8, 3, 0], [9.2, 3, 0], [14.8, 3, 0], [20.2, 3, 0]],
+    W: [2, 6, 10, 14, 18, 22].map(t => [t, 2, 0]),
   };
+  // 西面（R01 SW 圖）：每 4 m 一根石材壁柱突出到陽台外緣，柱和柱中間一對銅鰭，整面是深格子
+  const PIL = { W: [4, 8, 12, 16, 20] }, PW = 0.27;
   const FG = 0.36, finSpan = ([tc, n]) => [tc - (n - 1) * FG / 2 - 0.1, tc + (n - 1) * FG / 2 + 0.1];
   // ---- 玻璃：貼暖光室內圖（天花線燈、桌椅、盆栽），從外面看得到裡面亮著；1F 主入口、北面實牆處切開 ----
   for (const [k, F] of Object.entries(FACES)) {
@@ -296,7 +310,7 @@ function build(ctx) {
   {
     const rp = rng(77), LEAF = ['leafV', 'leafW', 'leafV', 'leafM'];
     for (const [k, F] of Object.entries(FACES)) {
-      const spans = SPEC[k].map(finSpan);
+      const spans = [...SPEC[k].map(finSpan), ...(PIL[k] || []).map(t => [t - PW - 0.1, t + PW + 0.1])];
       for (let f = 1; f < 8; f++) {
         for (let t = CW + 0.9; t < F.L - CW - 0.7; t += 1.3 + rp() * 0.8) {
           if (spans.some(([a, b]) => t > a - 0.75 && t < b + 0.75)) continue;
@@ -322,8 +336,10 @@ function build(ctx) {
   // ---- 銅木鰭：每片厚 0.10、深 0.36、間距 0.36，掛在陽台外緣前面（片和片之間看得到縫），從地面（或二樓）一路到女兒牆頂，束和束之間是寬窗 ----
   for (const [k, F] of Object.entries(FACES)) SPEC[k].forEach(([tc, n, sf]) => {
     const z0 = sf ? Lv[1] - 0.2 : 0, z1 = PAR - 0.1;
-    for (let i = 0; i < n; i++) { const t = tc + (i - (n - 1) / 2) * FG; fbox('fin', F, t - 0.05, t + 0.05, OUT - 0.06, OUT + 0.3, z0, z1); }
+    for (let i = 0; i < n; i++) { const t = tc + (i - (n - 1) / 2) * FG; fbox('fin', F, t - 0.05, t + 0.05, OUT - 0.06, OUT + 0.39, z0, z1); }   // R02 ①：單片深 0.45
+    if (n <= 3) for (let f = 1; f < 8; f++) fbox('bronze', F, tc - (n - 1) * FG / 2, tc + (n - 1) * FG / 2, OUT - 0.3, OUT - 0.06, Lv[f] + 0.25, Lv[f] + 0.33);   // 鰭掛在樓板邊的托架
   });
+  for (const [k, ts] of Object.entries(PIL)) ts.forEach(t => fbox('stoneF', FACES[k], t - PW, t + PW, 0, OUT + 0.22, 0, PAR, 'i'));
   // ---- 主入口（B09）：中心 (16,0)，雙扇玻璃門淨寬 2、高 3.2，門把 1.00–1.65 ----
   box('bronze', 14.84, 15.0, -0.12, 0.08, 0, 3.32); box('bronze', 17.0, 17.16, -0.12, 0.08, 0, 3.32); box('bronze', 14.84, 17.16, -0.12, 0.08, 3.2, 3.32);   // 銅色門框（R02）
   box('frame', 15.97, 16.03, -0.05, 0.05, 0, 3.2);
@@ -412,21 +428,39 @@ function build(ctx) {
   [[-16, 13], [19, 33.75], [40.25, 48]].forEach(([a, b]) => flat('walk', a, b, -7.8, -5, 0));
   quad('walk', [13, -8, -0.12], [19, -8, -0.12], [19, -7, 0], [13, -7, 0]); flat('walk', 13, 19, -7, -5, 0);
   flat('tactile', 13.2, 18.8, -6.95, -6.35, 0.012);
-  // ---- 東側服務車道：X34–40、寬 6，由 Y=−8 降到 Y=16、Z 0 → −4.2（坡度 17.5%），兩側擋牆頂 Z0.30，車庫門在坡底 ----
-  quad('asphalt', [34, -8, 0], [40, -8, 0], [40, 16, -4.2], [34, 16, -4.2]);
-  quad('asphalt', [34, -8.4, -0.12], [40, -8.4, -0.12], [40, -8, 0], [34, -8, 0]);
-  const rampZ = y => -4.2 * (y + 8) / 24 + 0.012;
-  [[36.85, 37.15, -2, 2.2]].forEach(([a, b, y0, y1]) => { quad('paint', [a, y0, rampZ(y0)], [b, y0, rampZ(y0)], [b, y1, rampZ(y1)], [a, y1, rampZ(y1)]); quad('paint', [36.4, y1, rampZ(y1)], [37.6, y1, rampZ(y1)], [37.0, y1 + 1.2, rampZ(y1 + 1.2)], [37.0, y1 + 1.2, rampZ(y1 + 1.2)]); });   // 往下的箭頭
-  [[34.2, 34.34], [39.66, 39.8]].forEach(([a, b]) => quad('tactile', [a, -8, 0.012], [b, -8, 0.012], [b, 15.8, rampZ(15.8)], [a, 15.8, rampZ(15.8)]));   // 車道兩側黃線
-  box('charcoal', 33.75, 34, -8, 16.3, -4.3, 0.3, 'b'); box('charcoal', 40, 40.25, -8, 16.3, -4.3, 0.3, 'b');
-  box('charcoal', 34, 40, 16, 16.3, -4.3, 0.3, 'bn');
-  box('door', 34.6, 39.4, 15.94, 16, -4.2, -1.25, 'n');
-  for (let z = -4.1; z < -1.3; z += 0.22) box('louver', 34.6, 39.4, 15.91, 15.94, z, z + 0.05, 'n');
-  box('charcoal', 34.45, 39.55, 15.88, 16, -1.25, -1.05, 'n');
+  // ---- 東側服務車道（R03 SERVICE DRIVE (EAST)）：X34–40、寬 6、跟地面同高，從南側道路往北開，北端圓弧轉向大樓東北角的後勤口；
+  //      兩側黃邊線、往北白箭頭、路緣石；東側一排步道燈和 T02–T04 ----
+  const DRV = { x0: 34, x1: 40, yEnd: 23, rad: 5.2 };
+  flat('asphalt', DRV.x0, DRV.x1, -8, DRV.yEnd, 0.004);
+  quad('asphalt', [DRV.x0, -8.4, -0.12], [DRV.x1, -8.4, -0.12], [DRV.x1, -8, 0.004], [DRV.x0, -8, 0.004]);
+  {
+    const cx = DRV.x1 - DRV.rad, cy = DRV.yEnd, N = 16;   // 北端：東北角圓弧，西側接後勤口
+    flat('asphalt', DRV.x0, cx, DRV.yEnd, DRV.yEnd + DRV.rad, 0.004);
+    for (let i = 0; i < N; i++) {
+      const a0 = i / N * Math.PI / 2, a1 = (i + 1) / N * Math.PI / 2;
+      quad('asphalt', [cx, cy, 0.004], [cx + DRV.rad * Math.cos(a0), cy + DRV.rad * Math.sin(a0), 0.004], [cx + DRV.rad * Math.cos(a1), cy + DRV.rad * Math.sin(a1), 0.004], [cx + DRV.rad * Math.cos(a1), cy + DRV.rad * Math.sin(a1), 0.004]);
+      const ro = DRV.rad + 0.22, A = [cx + DRV.rad * Math.cos(a0), cy + DRV.rad * Math.sin(a0)], B = [cx + DRV.rad * Math.cos(a1), cy + DRV.rad * Math.sin(a1)], C = [cx + ro * Math.cos(a1), cy + ro * Math.sin(a1)], D = [cx + ro * Math.cos(a0), cy + ro * Math.sin(a0)];
+      quad('curb', [A[0], A[1], 0.15], [D[0], D[1], 0.15], [C[0], C[1], 0.15], [B[0], B[1], 0.15]);
+      quad('curb', [D[0], D[1], 0], [C[0], C[1], 0], [C[0], C[1], 0.15], [D[0], D[1], 0.15]);
+      const ri = DRV.rad - 0.45, P = a => [cx + ri * Math.cos(a), cy + ri * Math.sin(a)], p0 = P(a0), p1 = P(a1), q0 = [cx + (ri - 0.12) * Math.cos(a0), cy + (ri - 0.12) * Math.sin(a0)], q1 = [cx + (ri - 0.12) * Math.cos(a1), cy + (ri - 0.12) * Math.sin(a1)];
+      quad('tactile', [q0[0], q0[1], 0.014], [p0[0], p0[1], 0.014], [p1[0], p1[1], 0.014], [q1[0], q1[1], 0.014]);   // 外側黃線跟著轉
+    }
+    box('curb', DRV.x1, DRV.x1 + 0.22, -5, DRV.yEnd, 0, 0.15, 'b');                           // 東側路緣石
+    box('curb', DRV.x0 - 0.25, DRV.x0, -5, 24.6, 0, 0.15, 'b');                               // 西側路緣石（北端留給後勤口）
+    box('curb', 31.6, cx, DRV.yEnd + DRV.rad, DRV.yEnd + DRV.rad + 0.22, 0, 0.15, 'b');        // 北緣
+  }
+  [[34.45, 34.57], [39.43, 39.55]].forEach(([a, b]) => flat('tactile', a, b, -7.6, DRV.yEnd, 0.014));   // 黃邊線
+  [[37, -2], [37, 11]].forEach(([x, y]) => {   // 往北的白箭頭（長 3.2）
+    flat('paint', x - 0.12, x + 0.12, y, y + 2.2, 0.014);
+    quad('paint', [x - 0.6, y + 2.2, 0.014], [x + 0.6, y + 2.2, 0.014], [x, y + 3.2, 0.014], [x, y + 3.2, 0.014]);
+  });
+  // 後勤口地坪：車道西北角接大樓北面步道；圓弧外角補草地
+  flat('lawn', DRV.x0 + 0.8, DRV.x1, DRV.yEnd, DRV.yEnd + DRV.rad + 0.3, 0);
+  flat('paving', 31.6, DRV.x0, 24.6, DRV.yEnd + DRV.rad, 0.002);
   // ---- 基地鋪面（大樓底下不鋪，免得進一樓時跟地板打架） ----
   flat('paving', -3.5, 33.75, -5, 0, 0); flat('paving', -3.5, 0, 0, 24, 0); flat('paving', 32, 33.75, 0, 24, 0); flat('paving', -3.5, 33.75, 24, 27.1, 0);
   flat('path', -3.5, -1.5, -5, 27.1, 0.006); flat('path', -1.5, 33.75, 25.2, 27.1, 0.006); flat('path', 32.3, 33.75, -5, 25.2, 0.006); flat('path', 14.5, 17.5, -5, -0.02, 0.006);   // 主動線：環繞步道＋入口軸線
-  flat('lawn', -16, -3.5, -5, 34, 0); flat('lawn', -3.5, 33.75, 27.1, 34, 0); flat('lawn', 33.75, 48, 16.3, 34, 0); flat('lawn', 40.25, 48, -5, 16.3, 0);
+  flat('lawn', -16, -3.5, -5, 34, 0); flat('lawn', -3.5, 31.6, 27.1, 34, 0); flat('lawn', 31.6, 48, 28.2, 34, 0); flat('lawn', 40, 48, -5, 28.2, 0); flat('lawn', 33.75, 34, -5, 24.6, 0);
 
   // ---- 花槽：前景地被 0.15 → 花草 0.45 → 灌木 0.80（B13），back＝灌木那一側 ----
   const FL = ['fPink', 'fLav', 'fWhite', 'fYel'];
@@ -467,23 +501,106 @@ function build(ctx) {
     for (let i = 0; i < 9; i++) lumpAt('pebble', I4, x0 + 0.3 + r() * 2.4, y0 + 0.3 + r() * 4.4, 0.06, 0.1 + r() * 0.08, 700 + i, 0, 0.6);
   }
 
-  // ---- 10 棵基地樹（B13）：總高 7.2、樹冠約 4.4、幹徑 0.32、冠下淨空 3；主幹＋可見分枝，深中淺三層綠 ----
-  const LOBES = [[0, 0, 5.5, 1.45, 'leafM'], [1.15, 0.35, 4.85, 1.1, 'leafD'], [-1.05, 0.5, 4.95, 1.15, 'leafD'], [0.25, -1.15, 4.75, 1.05, 'leafD'], [-0.5, -0.55, 6.15, 1.0, 'leafM'],
-    [0.65, 0.75, 6.1, 0.95, 'leafL'], [0.05, 0.1, 6.55, 0.68, 'leafL'], [-0.95, -0.85, 4.35, 0.85, 'leafD'], [0.95, -0.55, 4.3, 0.85, 'leafM'], [-0.2, 1.15, 5.6, 0.85, 'leafM']];
-  BD.trees.forEach(([X, Y], ti) => {
-    const r = rng(100 + ti), Mx = PM(X, Y, 0, r() * 360), s = 0.94 + r() * 0.06, V = (x, y, z) => new T.Vector3(x * s, y * s, z * s);
-    const onLawn = !(Y < -2 && Y > -4.5);   // 前庭兩棵種在花槽裡
-    if (onLawn) { pcyl('soil', Mx, 0, 0, 0, 0.95, 0.95, 0.05, 22); for (let k = 0; k < 9; k++) { const a = k / 9 * Math.PI * 2 + r() * 0.3; lumpAt(k % 3 ? 'leafM' : FL[r() * 4 | 0], Mx, Math.cos(a) * 0.72, Math.sin(a) * 0.72, 0.1, k % 3 ? 0.17 : 0.1, 300 + ti * 10 + k, k % 3 ? 1 : 0, 0.7); } }
-    pseg('trunk', Mx, V(0, 0, 0), V(0, 0, 0.35), 0.26, 0.16, 9);
-    pseg('trunk', Mx, V(0, 0, 0.3), V(0.06, 0.03, 4.7), 0.16, 0.085, 9);
-    [[1, 3.1], [2, 3.35], [3, 2.95], [8, 3.5], [9, 3.8]].forEach(([li, h]) => { const l = LOBES[li]; pseg('trunk', Mx, V(0.02, 0.01, h), V(l[0] * 0.75, l[1] * 0.75, l[2] - 0.15), 0.075, 0.04, 6); });
-    LOBES.forEach(([x, y, z, rad, k], li) => { const j = 0.9 + r() * 0.18; lumpAt(k, Mx, x * s + (r() - 0.5) * 0.15, y * s + (r() - 0.5) * 0.15, z * s, rad * s * j, ti * 50 + li, rad > 0.9 ? 2 : 1, 0.92); });
+  // ---- 西南角雕塑圓廣場（R03）：直徑 4.8 的圓形鋪面、低石緣，西半圈花帶；南接人行道、東接西側步道 ----
+  {
+    const { x: cx, y: cy, r: R } = BD.plaza, N = 40, rr = rng(81);
+    for (let i = 0; i < N; i++) { const a0 = i / N * Math.PI * 2, a1 = (i + 1) / N * Math.PI * 2; quad('paving', [cx, cy, 0.008], [cx + R * Math.cos(a0), cy + R * Math.sin(a0), 0.008], [cx + R * Math.cos(a1), cy + R * Math.sin(a1), 0.008], [cx + R * Math.cos(a1), cy + R * Math.sin(a1), 0.008]); }
+    for (let i = 0; i < N; i++) {   // 石緣 0.18 寬、高 0.06
+      const a0 = i / N * Math.PI * 2, a1 = (i + 1) / N * Math.PI * 2, o = R + 0.18, A = [cx + R * Math.cos(a0), cy + R * Math.sin(a0)], B = [cx + R * Math.cos(a1), cy + R * Math.sin(a1)], C = [cx + o * Math.cos(a1), cy + o * Math.sin(a1)], D = [cx + o * Math.cos(a0), cy + o * Math.sin(a0)];
+      quad('curb', [A[0], A[1], 0.06], [D[0], D[1], 0.06], [C[0], C[1], 0.06], [B[0], B[1], 0.06]); quad('curb', [D[0], D[1], 0], [C[0], C[1], 0], [C[0], C[1], 0.06], [D[0], D[1], 0.06]);
+    }
+    for (let a = Math.PI * 0.55; a < Math.PI * 1.45; a += 0.13) {   // 西半圈花帶：灌木在外、花在內
+      const d1 = R + 0.75, d2 = R + 0.42, x1 = cx + d1 * Math.cos(a), y1 = cy + d1 * Math.sin(a), x2 = cx + d2 * Math.cos(a + 0.06), y2 = cy + d2 * Math.sin(a + 0.06);
+      lumpAt(rr() < 0.5 ? 'leafD' : 'leafM', I4, x1, y1, 0.42, 0.42 + rr() * 0.1, 820 + a * 31, 1, 0.85);
+      lumpAt('leafM', I4, x2, y2, 0.2, 0.2, 860 + a * 17, 0, 0.8);
+      for (let k = 0; k < 3; k++) lumpAt(['fPink', 'fLav', 'fPink', 'fWhite'][rr() * 4 | 0], I4, x2 + (rr() - 0.5) * 0.3, y2 + (rr() - 0.5) * 0.3, 0.32 + rr() * 0.08, 0.07, 900 + a * 13 + k, 0, 0.9);
+    }
+    flat('path', cx - 0.8, cx + 0.8, -5, cy - R + 0.05, 0.006);   // 南接人行道
+    flat('path', cx + R - 0.05, -3.5, cy - 0.8, cy + 0.8, 0.006); // 東接西側步道
+  }
+  // ---- 西側花園彎曲步道（R03）：從雕塑廣場往北繞過 T05、T06 到雨水花園，寬 1.3 ----
+  {
+    const C = new T.CatmullRomCurve3(BD.gardenPath.map(([x, y]) => new T.Vector3(x, y, 0))), N = 60, w = 0.65, L = [], Rt = [];
+    for (let i = 0; i <= N; i++) { const p = C.getPoint(i / N), tg = C.getTangent(i / N); L.push([p.x - tg.y * w, p.y + tg.x * w]); Rt.push([p.x + tg.y * w, p.y - tg.x * w]); }
+    for (let i = 0; i < N; i++) quad('path', [Rt[i][0], Rt[i][1], 0.007], [Rt[i + 1][0], Rt[i + 1][1], 0.007], [L[i + 1][0], L[i + 1][1], 0.007], [L[i][0], L[i][1], 0.007]);
+  }
+  // ---- 四周綠籬（R03 基地平面整圈都是綠）：灌木帶＋零星花叢；車道東側一條矮灌木帶 ----
+  function hedge(x0, y0, x1, y1, seed, h = 0.8, gap = null) {
+    const r = rng(seed), Ln = Math.hypot(x1 - x0, y1 - y0), n = Math.round(Ln / 0.62);
+    for (let i = 0; i <= n; i++) {
+      const t = i / n, x = x0 + (x1 - x0) * t + (r() - 0.5) * 0.2, y = y0 + (y1 - y0) * t + (r() - 0.5) * 0.2;
+      if (gap && gap(x, y)) continue;
+      const k = r(); lumpAt(k < 0.4 ? 'leafD' : k < 0.8 ? 'leafM' : 'leafT', I4, x, y, h * 0.55, h * (0.55 + r() * 0.15), seed * 37 + i, 1, 0.82);
+      if (r() < 0.22) for (let j = 0; j < 4; j++) lumpAt(['fPink', 'fLav', 'fYel', 'fWhite'][r() * 4 | 0], I4, x + (r() - 0.5) * 0.5, y - 0.35 + (r() - 0.5) * 0.3, h * 0.75 + r() * 0.2, 0.08, seed * 53 + i * 5 + j, 0, 0.9);
+    }
+  }
+  hedge(-15.4, -4.6, -15.4, 33.5, 61, 0.95);
+  hedge(-15.2, 33.4, 47.6, 33.4, 62, 0.95, (x) => Math.abs(x - 37.2) < 1.2 || Math.abs(x + 13.4) < 1.2);
+  hedge(47.4, -4.6, 47.4, 33.2, 63, 0.95);
+  hedge(40.75, -4.4, 40.75, 22.6, 64, 0.6, (x, y) => BD.pathLights.some(([px, py]) => Math.abs(px - 41) < 0.1 && Math.abs(py - y) < 0.7) || [-1, 8, 17].some(ty => Math.abs(ty - y) < 1.5));
+  // 西側花園：幾叢開花灌木（粉、紫）
+  [[-12.4, 7.8], [-12.6, 13.4], [-5.4, 12.8], [-12.2, 25.2], [-4.6, 28.8]].forEach(([x, y], i) => {
+    const r = rng(970 + i);
+    for (let k = 0; k < 6; k++) { const a = k / 6 * 6.28 + r(), d = 0.55 + r() * 0.3; lumpAt(r() < 0.6 ? 'leafM' : 'leafD', I4, x + Math.cos(a) * d, y + Math.sin(a) * d, 0.3, 0.36 + r() * 0.1, 980 + i * 10 + k, 1, 0.85); }
+    for (let k = 0; k < 10; k++) lumpAt(i % 2 ? 'fLav' : 'fPink', I4, x + (r() - 0.5) * 1.5, y + (r() - 0.5) * 1.5, 0.55 + r() * 0.2, 0.1 + r() * 0.04, 1100 + i * 20 + k, 0, 0.9);
+  });
+
+  // ---- 基地樹（R03 ① 與 T01–T10）：主幹在 2.4–2.8 m 分叉成四、五根主枝，再分到二十多團葉簇，樹冠是蓬鬆的圓頂；
+  //      新綠帶黃、受光面淺、裡面深；草地上的樹有一圈石緣樹穴，種薰衣草、粉花、黃花和地被 ----
+  const TREE = {
+    big: { h: 7.2, cr: 2.2, fork: 2.7, n: 42, lr: [0.42, 0.66], keys: ['leafT', 'leafM', 'leafL', 'leafD', 'leafT'], ring: 1.35 },
+    young: { h: 6.0, cr: 1.6, fork: 2.5, n: 28, lr: [0.34, 0.52], keys: ['leafT', 'leafL', 'leafM', 'leafT'], ring: 0 },
+    bloom: { h: 4.8, cr: 1.6, fork: 1.6, n: 30, lr: [0.32, 0.5], keys: ['bloomA', 'bloomB', 'bloomA', 'bloomC', 'leafL'], ring: 1.1 },
+  };
+  function flowerRing(Mx, R, seed) {   // 樹穴：石緣＋土＋一圈花（薰衣草細長、粉花、黃花、白花）＋地被
+    const r = rng(seed);
+    pcyl('curb', Mx, 0, 0, 0, R, R, 0.16, 32, true); addGeo('curb', new T.RingGeometry(R - 0.12, R, 32), Mx.clone().multiply(L4(0, 0, 0.16)));
+    pcyl('soil', Mx, 0, 0, 0, R - 0.12, R - 0.12, 0.13, 32);
+    const n = Math.round(R * 14);
+    for (let k = 0; k < n; k++) {
+      const a = k / n * Math.PI * 2 + r() * 0.2, rr = R * (0.55 + r() * 0.3), x = Math.cos(a) * rr, y = Math.sin(a) * rr, c = r();
+      if (c < 0.3) { for (let j = 0; j < 3; j++) lumpAt('fLav', Mx, x + (r() - 0.5) * 0.18, y + (r() - 0.5) * 0.18, 0.32 + r() * 0.08, 0.06, seed * 9 + k * 5 + j, 0, 2.6); }
+      else if (c < 0.75) { lumpAt('leafM', Mx, x, y, 0.2, 0.17, seed * 7 + k, 0, 0.8); for (let j = 0; j < 3; j++) lumpAt(['fPink', 'fYel', 'fWhite', 'fPink'][r() * 4 | 0], Mx, x + (r() - 0.5) * 0.2, y + (r() - 0.5) * 0.2, 0.3 + r() * 0.06, 0.06, seed * 11 + k * 3 + j, 0, 0.9); }
+      else lumpAt(r() < 0.5 ? 'leafL' : 'leafD', Mx, x, y, 0.2, 0.2 + r() * 0.06, seed * 13 + k, 0, 0.75);
+    }
+  }
+  const _v = (x, y, z) => new T.Vector3(x, y, z);
+  BD.trees.forEach(([X, Y, kind, inBed], ti) => {
+    const S = TREE[kind], r = rng(100 + ti * 7), Mx = PM(X, Y, 0, r() * 360), s = 0.94 + r() * 0.1;
+    const zc = S.fork + (S.h - S.fork) * 0.55, rz = (S.h - S.fork) * 0.5;       // 樹冠中心與上下半徑
+    if (!inBed && S.ring) flowerRing(Mx, S.ring, 400 + ti * 3);
+    // 主幹：根部略粗，往上收
+    pseg('trunk', Mx, _v(0, 0, 0), _v(0, 0, 0.3), kind === 'big' ? 0.22 : 0.16, kind === 'big' ? 0.16 : 0.11, 9);
+    const top = _v((r() - 0.5) * 0.15, (r() - 0.5) * 0.15, S.fork);
+    pseg('trunk', Mx, _v(0, 0, 0.28), top, kind === 'big' ? 0.16 : 0.11, kind === 'big' ? 0.12 : 0.085, 9);
+    // 葉簇位置：圓頂殼上平均撒，下半部少、外側多
+    const pts = [];
+    for (let i = 0; i < S.n; i++) {
+      const u = (i + 0.5) / S.n, el = -0.35 + u * 1.75 * (0.85 + r() * 0.15), az = i * 2.39996 + r() * 0.4;   // 黃金角繞一圈
+      const e = Math.min(1.35, el), cr = Math.cos(e), rad = 0.66 + r() * 0.36;
+      pts.push([Math.cos(az) * cr * S.cr * rad * s, Math.sin(az) * cr * S.cr * rad * s, zc + Math.sin(e) * rz * rad * s]);
+    }
+    // 主枝：四、五根從分叉點斜伸到外圈葉簇，每根再分一枝
+    const nb = kind === 'big' ? 5 : 4;
+    for (let b = 0; b < nb; b++) {
+      const az = b / nb * Math.PI * 2 + r() * 0.5, L = S.cr * (0.62 + r() * 0.15);
+      const end = _v(Math.cos(az) * L, Math.sin(az) * L, zc - rz * 0.1 + r() * rz * 0.5);
+      pseg('trunk', Mx, top, end, kind === 'big' ? 0.085 : 0.06, 0.035, 6);
+      const mid = top.clone().lerp(end, 0.55), az2 = az + (r() < 0.5 ? -0.7 : 0.7);
+      pseg('trunk', Mx, mid, _v(Math.cos(az2) * L * 0.8, Math.sin(az2) * L * 0.8, end.z + 0.5), 0.04, 0.02, 5);
+    }
+    // 葉簇：外層受光淺綠、上面最亮；內側補幾團深色讓樹冠有厚度
+    pts.forEach(([x, y, z], i) => {
+      const up = (z - zc) / rz, k = up > 0.55 && kind !== 'bloom' ? (r() < 0.6 ? 'leafL' : 'leafT') : S.keys[r() * S.keys.length | 0];
+      lumpAt(k, Mx, x, y, z, (S.lr[0] + r() * (S.lr[1] - S.lr[0])) * s, ti * 97 + i * 7, 1, 0.82);
+    });
+    for (let i = 0; i < 4; i++) { const a = r() * 6.28, d = S.cr * 0.35; lumpAt(kind === 'bloom' ? 'bloomB' : 'leafS', Mx, Math.cos(a) * d, Math.sin(a) * d, zc - rz * 0.15 + r() * rz * 0.4, S.lr[1] * 1.15 * s, ti * 131 + i, 1, 0.85); }
   });
 
   // ---- 座椅 ×5（B11）：1.80×0.65、座高 0.45、背高 1.00；木條間留 0.02 細縫；0° 面向南 ----
   BD.benches.forEach(([X, Y, deg]) => {
     const Mx = PM(X, Y, 0, deg);
-    [-0.75, 0.75].forEach(x => { pbox('metal', Mx, x, -0.22, 0, 0.05, 0.05, 0.42); pbox('metal', Mx, x, 0.27, 0, 0.05, 0.05, 1.0); pbox('metal', Mx, x, 0.02, 0.38, 0.05, 0.6, 0.04); });
+    [-0.78, 0.78].forEach(x => { pbox('metal', Mx, x, 0.01, 0, 0.08, 0.6, 0.42); pbox('metal', Mx, x, 0.28, 0.42, 0.06, 0.07, 0.56); });   // R03 ②：深色金屬實心側板＋椅背立柱
     [-0.24, -0.1, 0.04, 0.18].forEach(y => pbox('wood', Mx, 0, y, 0.42, 1.8, 0.12, 0.035));
     [0.62, 0.76, 0.9].forEach(z => pbox('wood', Mx, 0, 0.31, z, 1.8, 0.03, 0.1));
   });
@@ -501,8 +618,8 @@ function build(ctx) {
   pools.push([16, -1.3, 4.5, 2.2]);   // 雨棚下
   pools.push([20, 25.1, 1.6]);        // 後勤門口
   halos.push([20, 24.42, 3.18, 0.7, 1]);
-  // ---- 分類桶 ×2（B12）：0.65×0.50×0.95，黑灰桶身、木色前板、深色投入口 ----
-  BD.bins.forEach(([X, Y]) => { const Mx = PM(X, Y, 0); pbox('metal', Mx, 0, 0, 0, 0.65, 0.5, 0.95); pbox('wood', Mx, 0, -0.255, 0.12, 0.55, 0.02, 0.56); pbox('dark', Mx, 0, -0.255, 0.76, 0.42, 0.02, 0.09); });
+  // ---- 分類桶 ×2（R03 ⑥）：0.65×0.50×0.95，木色桶身、前板回收綠／一般灰、金屬頂蓋和投入口 ----
+  BD.bins.forEach(([X, Y], i) => { const Mx = PM(X, Y, 0); pbox('wood', Mx, 0, 0, 0, 0.65, 0.5, 0.95); pbox(i ? 'binK' : 'binG', Mx, 0, -0.255, 0.1, 0.53, 0.02, 0.74); pbox('metal', Mx, 0, 0, 0.95, 0.67, 0.52, 0.03); pbox('dark', Mx, 0, 0, 0.98, 0.42, 0.28, 0.006); });
   // ---- 自行車架 4 格（B12）：整組寬 3.0、U 型環高 0.85、管徑 0.07、底座固定板 ----
   {
     const Mx = PM(BD.bike[0], BD.bike[1], 0); pbox('metal', Mx, 0, 0, 0, 3.1, 0.3, 0.03);
@@ -511,12 +628,15 @@ function build(ctx) {
       const tor = new T.TorusGeometry(0.24, 0.035, 8, 16, Math.PI); tor.rotateX(Math.PI / 2); tor.translate(x, 0, 0.61); addGeo('alu', tor, Mx); tor.dispose();
     });
   }
-  // ---- 導引牌 WAYFIND-01：0.80×1.30×0.12，深色牌身、木色底帶 ----
-  { const Mx = PM(BD.wayfind[0], BD.wayfind[1], 0); pbox('metal', Mx, 0, 0, 0, 0.8, 0.12, 1.3); pbox('wood', Mx, 0, -0.061, 0.08, 0.72, 0.01, 0.1); }
+  // ---- 導引牌 WAYFIND-01（R03 ⑦）：0.80×1.30×0.12，深灰石牌身、左側木紋邊條、腳下一叢花 ----
+  { const Mx = PM(BD.wayfind[0], BD.wayfind[1], 0), r = rng(95); pbox('charcoal', Mx, 0.03, 0, 0, 0.74, 0.12, 1.3); pbox('wood', Mx, -0.37, 0, 0, 0.07, 0.13, 1.3);
+    for (let k = 0; k < 8; k++) { const x = -0.5 + k * 0.14 + (r() - 0.5) * 0.06, y = -0.18 + (r() - 0.5) * 0.08; lumpAt('leafM', Mx, x, y, 0.1, 0.13, 1600 + k, 0, 0.8); lumpAt(k % 2 ? 'fPink' : 'fWhite', Mx, x, y, 0.2, 0.05, 1650 + k, 0, 0.9); } }
   // ---- 原創帶狀雕塑 ART-01：寬 1.5、總高 2.2、石材基座；正面是 8 字形、側面扭轉 ----
   {
-    const Mx = PM(BD.art[0], BD.art[1], 0, 20); pbox('stone', Mx, 0, 0, 0, 1.5, 0.62, 0.2);
-    const N = 160, pos = [], P = t => new T.Vector3(0.5 * Math.sin(2 * t), 0.2 * Math.sin(t), 0.2 + (1 - Math.cos(t)));
+    const Mx = PM(BD.art[0], BD.art[1], 0, 20), rr = rng(88);
+    pcyl('stone', Mx, 0, 0, 0, 0.88, 0.88, 0.3, 40); pcyl('curb', Mx, 0, 0, 0.3, 0.9, 0.9, 0.03, 40);   // R03 ⑧：圓形石座
+    for (let k = 0; k < 22; k++) { const a = k / 22 * 6.28 + rr() * 0.2, d = 1.05 + rr() * 0.2; lumpAt(k % 3 ? 'leafM' : 'leafD', Mx, Math.cos(a) * d, Math.sin(a) * d, 0.16, 0.2 + rr() * 0.06, 1500 + k, 0, 0.8); lumpAt(['fPink', 'fWhite', 'fPink', 'fLav'][rr() * 4 | 0], Mx, Math.cos(a) * d, Math.sin(a) * d, 0.32, 0.075, 1550 + k, 0, 0.9); }
+    const N = 160, pos = [], P = t => new T.Vector3(0.5 * Math.sin(2 * t), 0.2 * Math.sin(t), 0.3 + (1 - Math.cos(t)) * 0.95);
     const Y0 = new T.Vector3(0, 1, 0), prev = [];
     for (let i = 0; i <= N; i++) {
       const t = i / N * Math.PI * 2, p = P(t), tg = P(t + 0.01).sub(P(t - 0.01)).normalize();
@@ -553,9 +673,14 @@ function build(ctx) {
   const signMat = new T.MeshStandardMaterial({ transparent: true, roughness: 0.35, metalness: 0.6, color: 0xffffff, emissive: 0xffd9a0, emissiveIntensity: 0.06, envMap: envTex, envMapIntensity: 1 });
   textMesh(2.4, 0.6, 1024, 256, (x, w, h) => { x.clearRect(0, 0, w, h); x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = '700 152px "Noto Serif TC","Songti TC","PMingLiU","MingLiU",serif'; x.fillStyle = 'rgba(20,18,14,.6)'; x.fillText('餘裕之境', w / 2 + 3, h / 2 + 9); x.fillStyle = '#e8c27e'; x.fillText('餘裕之境', w / 2, h / 2 + 6); },
     new T.Matrix4().makeTranslation(22.5, -0.515, 2.75).multiply(new T.Matrix4().makeScale(PS / sx, 1, PS / SV)), building, signMat);
-  textMesh(0.66, 0.5, 256, 192, (x, w, h) => { x.clearRect(0, 0, w, h); x.fillStyle = '#eef0ea'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = '700 64px "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif'; x.fillText('入口 →', w / 2, h * 0.42); x.fillStyle = '#c9a56d'; x.fillRect(w * 0.2, h * 0.72, w * 0.6, 4); },
-    PM(BD.wayfind[0], BD.wayfind[1], 0).multiply(L4(0, -0.062, 0.95)), env);
-  BD.bins.forEach(([X, Y, label]) => textMesh(0.4, 0.2, 256, 128, (x, w, h) => { x.clearRect(0, 0, w, h); x.fillStyle = '#3b3326'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = '700 70px "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif'; x.fillText(label, w / 2, h / 2 + 4); },
+  textMesh(0.62, 1.0, 256, 412, (x, w, h) => {
+    x.clearRect(0, 0, w, h); x.textBaseline = 'middle';
+    x.fillStyle = '#e2bd7c'; x.textAlign = 'center'; x.font = '700 58px "Noto Serif TC","Songti TC","PMingLiU",serif'; x.fillText('餘裕之境', w / 2, 62);
+    x.fillStyle = '#c9a56d'; x.fillRect(w * 0.12, 112, w * 0.76, 3);
+    x.fillStyle = '#eef0ea'; x.textAlign = 'left'; x.font = '600 38px "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';
+    ['→ 主入口', '→ 辦公樓層', '→ 後勤服務'].forEach((t, i) => x.fillText(t, 34, 180 + i * 66));
+  }, PM(BD.wayfind[0], BD.wayfind[1], 0).multiply(L4(0.03, -0.062, 0.72)), env);
+  BD.bins.forEach(([X, Y, label]) => textMesh(0.4, 0.2, 256, 128, (x, w, h) => { x.clearRect(0, 0, w, h); x.fillStyle = '#f4f1e8'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = '700 70px "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif'; x.fillText(label, w / 2, h / 2 + 4); },
     PM(X, Y, 0).multiply(L4(0, -0.267, 0.42)), env));
 
   /* ===================== 合併成網格 ===================== */
@@ -582,8 +707,8 @@ function build(ctx) {
     const setMap = (m, t, emis) => { m.map = t; if (emis) m.emissiveMap = t; m.needsUpdate = true; };
     load('office.jpg', t => { t.wrapT = T.ClampToEdgeWrapping; glassMats.slice(1).forEach(m => { m.userData.gpt = true; setMap(m, t, true); applyGlass(m, lastN); }); });
     load('lobby.jpg', t => { t.wrapT = T.ClampToEdgeWrapping; setMap(glassMats[0], t, true); });
-    load('fin.jpg', t => { t.repeat.set(2, 1); M.fin.color.set(0xe9e0d4); setMap(M.fin, t); });
-    load('stone.jpg', t => { t.repeat.set(1 / 1.2, 1 / 1.2); M.stoneF.color.set(0xdedcd6); setMap(M.stoneF, t); });
+    load('fin.jpg', t => { t.repeat.set(2, 1); M.fin.color.set(0xf4e2c6); setMap(M.fin, t); });
+    load('stone.jpg', t => { t.repeat.set(1 / 1.2, 1 / 1.2); M.stoneF.color.set(0xc9c5bf); setMap(M.stoneF, t); });
   }
 
   /* ===================== 戶外走位資料：給 office3d.js 的 1F 格子地圖用（全部換成場景座標） ===================== */
@@ -591,20 +716,20 @@ function build(ctx) {
   const RW = ([x0, x1, y0, y1]) => { const a = W2(x0, y1), b = W2(x1, y0); return [a.x, b.x, a.z, b.z]; };   // → [xmin, xmax, zmin, zmax]
   const site = {
     // 可以走的地：環繞大樓的鋪面、西側草地花園、北側草地、人行道、坡口、斑馬線
-    walk: [[-3.5, 33.75, -5, 27.1], [-8, -3.5, -5, 32], [-3.5, 33.75, 27.1, 29.4], [-16, 33.6, -7.8, -5], [13, 19, -8, -7.8], [13.3, 18.7, -20, -8]].map(RW),
+    walk: [[-3.5, 33.75, -5, 27.1], [-8.9, -3.5, -5, 32], [-10.4, -3.5, -3.6, 0.8], [-3.5, 33.75, 27.1, 29.4], [-16, 33.6, -7.8, -5], [13, 19, -8, -7.8], [13.3, 18.7, -20, -8]].map(RW),
     // 走不過去的：大樓牆腳一圈（花帶、落地銅鰭、石柱，主入口前那段空出來）、花槽、雨水花園、車道、座椅、分類桶、車架、雕塑、導引牌
     block: [[-1.6, 11, -1.25, 0.2], [21, 33.4, -1.25, 0.2], [-1.6, 0.2, -1.25, 25.3], [-1.6, 33.4, 23.8, 25.3], [31.8, 33.4, -1.25, 25.3],
-      [0, 9, -4.3, -1.9], [22, 32, -4.3, -1.9], [0, 32, 29.5, 31.5], [-7.5, -4.5, 20.5, 25.5], [33.6, 40.4, -8, 16.4],
-      [-6.86, -5.24, 1.72, 2.28], [-6.7, -3.3, 9.83, 10.17], [-6.45, -4.55, 14.35, 15.65], [9.56, 10.44, -4.57, -4.43],
+      [0, 9, -4.3, -1.9], [22, 32, -4.3, -1.9], [0, 32, 29.5, 31.5], [-7.5, -4.5, 20.5, 25.5], [33.6, 40.4, -8, 28.4],
+      [-6.86, -5.24, 1.72, 2.28], [-6.7, -3.3, 9.83, 10.17], [9.56, 10.44, -4.57, -4.43], [-6.6, -4.2, 11.6, 14], [-5.8, -3.5, 27.8, 29.8],
       ...BD.benches.map(([X, Y, deg]) => { const a = deg * Math.PI / 180, hw = 0.95 * PS, hd = 0.36 * PS, ex = Math.abs(Math.cos(a)) * hw + Math.abs(Math.sin(a)) * hd, ey = Math.abs(Math.sin(a)) * hw + Math.abs(Math.cos(a)) * hd; return [X - ex, X + ex, Y - ey, Y + ey]; })].map(RW),
     // 圓形障礙 [x, z, 半徑]：草地上的樹連樹穴花圈、路燈、步道燈、車阻
-    posts: [...BD.trees.filter(([, Y]) => !(Y < -2 && Y > -4.5)).map(([X, Y]) => [X, Y, 1.0]), ...BD.lamps.map(([X, Y]) => [X, Y, 0.2]), ...BD.pathLights.map(([X, Y]) => [X, Y, 0.18]), ...BD.bollards.map(([X, Y]) => [X, Y, 0.15])]
+    posts: [...BD.trees.filter(t => !t[3]).map(([X, Y, k]) => [X, Y, k === 'big' ? 1.45 : 1.2]), [BD.art[0], BD.art[1], 1.35], ...BD.lamps.map(([X, Y]) => [X, Y, 0.2]), ...BD.pathLights.map(([X, Y]) => [X, Y, 0.18]), ...BD.bollards.map(([X, Y]) => [X, Y, 0.15])]
       .map(([X, Y, r]) => { const w = W2(X, Y); return [w.x, w.z, r * (sx + sz) / 2]; }),
     // 長椅座位（花園那三張，前庭兩張貼著花槽只當擺設）：每張兩個位子，面向椅子前方；lift＝座面比辦公椅高多少
     seats: BD.benches.slice(0, 3).flatMap(([X, Y, deg], bi) => { const a = deg * Math.PI / 180; return [-0.45, 0.45].map(lx => { const ly = 0.02, w = W2(X + PS * (lx * Math.cos(a) - ly * Math.sin(a)), Y + PS * (lx * Math.sin(a) + ly * Math.cos(a))); return { x: w.x, z: w.z, h: Math.atan2(Math.sin(a) * sx, Math.cos(a) * sz), lift: 0.455 * PS - 0.38, id: bi * 2 + (lx > 0) }; }); }),
-    art: Object.assign(W2(BD.art[0] + 1.7, BD.art[1]), { h: -Math.PI / 2 }),   // 站在雕塑東側往西看
+    art: Object.assign(W2(BD.art[0] + 1.75, BD.art[1] - 0.4), { h: -Math.PI / 2 }),   // 站在廣場東側往西看雕塑
     // 散步、聊天的好地方
-    spots: [[-2.5, 5], [-2.5, 13], [-2.5, 21], [-6.2, 6], [-6.2, 18], [-6.6, 26.8], [3, 26.2], [10, 26.2], [16, 26.2], [24, 26.2], [12.5, -3], [19.5, -3], [16, -4.2], [-2.6, -3.2], [11, 28.4], [26, 28.3]].map(([X, Y]) => W2(X, Y)),
+    spots: [[-2.5, 5], [-2.5, 13], [-2.5, 21], [-7.9, 7.4], [-7.4, 17.4], [-6.6, 26.8], [-8.2, -3.3], [-6.6, 0.2], [3, 26.2], [10, 26.2], [16, 26.2], [24, 26.2], [12.5, -3], [19.5, -3], [16, -4.2], [-2.6, -3.2], [11, 28.4], [26, 28.3]].map(([X, Y]) => W2(X, Y)),
     // 上下班從哪裡出現、消失：斑馬線對面、人行道兩頭
     spawns: [[16, -19.4], [-15.4, -6.4], [33.2, -6.4]].map(([X, Y]) => W2(X, Y)),
     door: W2(16, 0),
