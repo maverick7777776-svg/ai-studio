@@ -1,7 +1,10 @@
 /* 餘裕之境：大樓外觀＋基地環境（照 Quan 2026-11-10 給的 BD01「完整外觀建模圖」重做）
  *
- * BD01 的規則：概念圖定風格，尺寸圖定幾何、層數、方向和物件位置（數字優先於參考圖）。
- * 所以這支檔案直接用 BD01 的公尺數字建模：X 東、Y 北、Z 上，原點在大樓西南角，大樓 32×24，屋頂 +34.20。
+ * BD01 的規則：概念圖定風格，尺寸圖定幾何、層數、方向和物件位置。
+ * 2026-11-10 晚 Quan 看過說「和全方位外觀對照圖不一樣、顏色結構細節密點」，所以外觀風格改照 R01 全方位外觀對照圖：
+ * 淺灰石材轉角寬柱與頂帶、成束銅木鰭（南面 5 片一束、東面成對密排）、每層深色樓板帶當陽台＋玻璃欄杆＋花台、
+ * 窗後是暖光室內（天花線燈、桌椅、盆栽）、屋頂西側斜光電＋東側大百葉設備屋、牆腳花帶。大小、層高、位置仍照 BD01。
+ * 座標直接用 BD01 的公尺數字：X 東、Y 北、Z 上，原點在大樓西南角，大樓 32×24，屋頂 +34.20。
  * 最後整組轉成辦公室場景座標：x = (X−16)·W/32、y = Z·SV、z = −(Y−12)·D/24
  * （南面朝 +z、東面朝 +x，鏡頭從東南方看）。垂直放大 SV 倍讓 Q 版室內放得下；
  * 樹、座椅、路燈這些圓的或有比例的東西另外補償，保持等比例（PS 倍）。
@@ -18,9 +21,8 @@ const RF = 34.2;
 
 /* ---------- BD01 數字（括號是圖號） ---------- */
 const BD = {
-  finX: [4, 12, 20, 28], finY: [4, 12, 20],                // B01–B04：成對遮陽在每隔一根直框
   pvX: [2, 5.5, 9, 12.5], pvY: [2, 6, 10, 14, 18], pvW: 3.1, pvD: 3.4, pvTop: 34.65,   // B06
-  mech: { x0: 22, y0: 14, s: 8, top: 37.2, fans: [[24, 18], [27.8, 18]], fanTop: 37.35 },
+  mech: { x0: 18.5, x1: 29.5, y0: 4, y1: 20, top: 37.2, fans: [[21, 8.5], [24, 8.5], [27, 8.5], [21, 15.5], [24, 15.5], [27, 15.5]] },   // R01：東半部大百葉設備屋
   trees: [[-5.5, -2], [-5.5, 8], [-5.5, 20], [-5.5, 29], [5, 29], [16, 29], [28, 29], [3, -3.1], [28, -3.1], [37, 28]],   // B14
   benches: [[-5, 5, 90], [8, 27.5, 180], [24, 27.5, 180], [8, -1, 0], [26, -1, 0]],
   lamps: [[-2, -4.5], [31, -4.5], [-7.2, 8], [-7.2, 24], [7.5, 31], [28.5, 31]],
@@ -77,10 +79,41 @@ function build(ctx) {
       x.fillStyle = 'rgba(190,210,240,.5)'; for (let i = 0; i <= 12; i++) x.fillRect(i * w / 12 - 0.5, 0, 1, h); for (let j = 0; j <= 16; j++) x.fillRect(0, j * h / 16 - 0.5, w, 1);
       x.fillStyle = '#c9cfd6'; x.fillRect(w / 2 - 2, 0, 4, h); x.fillRect(0, h / 2 - 2, w, 4);
     }),
+    // 室內：16 m 一張，天花兩排線燈、暖色牆、桌椅螢幕、盆栽（從外面看玻璃後面亮著，R01 的暖光室內）
+    interior: ctex(1024, 256, (x, w, h) => {
+      const r = rng(61), cl = h * 0.24;
+      let g = x.createLinearGradient(0, 0, 0, cl); g.addColorStop(0, '#fff4e2'); g.addColorStop(1, '#f3dfbf'); x.fillStyle = g; x.fillRect(0, 0, w, cl);
+      x.fillStyle = 'rgba(255,253,246,1)';
+      for (let row = 0; row < 2; row++) for (let i = 0; i < 18; i++) { const cx = i * 58 + r() * 12, y0 = h * (row ? 0.13 : 0.045), y1 = y0 + h * 0.03, k = row ? 10 : 6; x.beginPath(); x.moveTo(cx, y0); x.lineTo(cx + 40, y0); x.lineTo(cx + 40 - k, y1); x.lineTo(cx - k, y1); x.fill(); }
+      g = x.createLinearGradient(0, cl, 0, h); g.addColorStop(0, '#f6dfb6'); g.addColorStop(0.45, '#e7c08a'); g.addColorStop(1, '#a87d50'); x.fillStyle = g; x.fillRect(0, cl, w, h - cl);
+      x.fillStyle = 'rgba(120,78,36,.35)'; x.fillRect(0, cl, w, 4);
+      for (let i = 0; i < 5; i++) { const px = i * 205 + 60 + r() * 60; x.fillStyle = 'rgba(160,104,52,.28)'; x.fillRect(px, cl, 16, h - cl); }   // 室內柱
+      for (let i = 0; i < 9; i++) { const px = r() * w, pw = 60 + r() * 90; x.fillStyle = 'rgba(176,118,62,.22)'; for (let k = 0; k < pw; k += 7) x.fillRect(px + k, cl + 8, 3, h * 0.36); }   // 木格柵牆
+      for (let i = 0; i < 26; i++) {
+        const dx = r() * w, dw = 52 + r() * 70, ty = h * (0.62 + r() * 0.05);
+        if (r() < 0.75) { x.fillStyle = 'rgba(38,38,44,.92)'; x.fillRect(dx + dw * 0.25, ty - 21, 24, 17); x.fillRect(dx + dw * 0.25 + 10, ty - 5, 4, 5); }   // 螢幕
+        x.fillStyle = 'rgba(92,66,46,.92)'; x.fillRect(dx, ty, dw, 5); x.fillRect(dx + 4, ty + 5, 3, h - ty); x.fillRect(dx + dw - 7, ty + 5, 3, h - ty);   // 桌
+        x.fillStyle = 'rgba(52,48,50,.93)'; x.beginPath(); x.ellipse(dx + dw * (0.3 + r() * 0.4), ty + 20, 12, 19, 0, 0, Math.PI * 2); x.fill();   // 椅背
+      }
+      for (let i = 0; i < 7; i++) {   // 室內盆栽
+        const px = r() * w, py = h * 0.78; x.fillStyle = 'rgba(120,96,70,.95)'; x.fillRect(px - 9, py, 18, h - py);
+        for (let k = 0; k < 7; k++) { x.fillStyle = k % 2 ? 'rgba(84,128,62,.95)' : 'rgba(112,156,80,.95)'; x.beginPath(); x.arc(px + (r() - 0.5) * 26, py - 8 - r() * 34, 9 + r() * 7, 0, Math.PI * 2); x.fill(); }
+      }
+    }),
+    // 銅木鰭：直向木紋＋金屬拉絲
+    finWood: ctex(256, 256, (x, w, h) => {
+      const r = rng(23); x.fillStyle = '#f4e1c2'; x.fillRect(0, 0, w, h);
+      for (let i = 0; i < 160; i++) { const px = r() * w, a = 0.06 + r() * 0.22, lw = 1 + r() * 3.5; x.fillStyle = r() < 0.75 ? `rgba(140,86,34,${a})` : `rgba(255,246,222,${a + 0.1})`; x.fillRect(px, 0, lw, h); }
+    }, 1),
+    // 石材外框板：1.2 m 一塊，留細縫
+    stoneP: ctex(512, 512, (x, w, h) => {
+      const r = rng(4); x.fillStyle = '#efeeea'; x.fillRect(0, 0, w, h); speck(x, w, h, r, 24000, 150, 255, 0.18, 0.5, 1);
+      x.fillStyle = 'rgba(50,50,48,.42)'; x.fillRect(0, 0, w, 4); x.fillRect(0, 0, 4, h);
+    }, 1.2),
     glow: ctex(128, 128, (x, w, h) => { const g = x.createRadialGradient(64, 64, 2, 64, 64, 64); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.35, 'rgba(255,255,255,.55)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, w, h); }),
   };
   TX.pv.wrapS = TX.pv.wrapT = T.ClampToEdgeWrapping; TX.glow.wrapS = TX.glow.wrapT = T.ClampToEdgeWrapping;
-  TX.wood.repeat.set(1, 1);
+  TX.wood.repeat.set(1, 1); TX.interior.wrapT = T.ClampToEdgeWrapping; TX.interior.repeat.set(1, 1);
 
   /* ===================== 環境反射：一個簡單的天空球，給玻璃和金屬反射 ===================== */
   let envTex = null;
@@ -100,7 +133,11 @@ function build(ctx) {
   const MS = (o, refl) => new T.MeshStandardMaterial(Object.assign(refl && envTex ? { envMap: envTex, envMapIntensity: refl } : {}, o));
   const M = {
     frame: MS({ color: 0x38423f, roughness: 0.48, metalness: 0.65 }, 1),                 // 框架：黑灰霧面金屬
-    fin: MS({ color: 0x997747, roughness: 0.42, metalness: 0.65, map: TX.brushed }, 1),  // 遮陽：金銅色拉絲
+    fin: MS({ color: 0xd6a566, roughness: 0.38, metalness: 0.22, map: TX.finWood }, 0.7),  // 銅木鰭：暖金木色（R01 Bronze Fins）
+    stoneF: MS({ color: 0xaeaca5, roughness: 0.84, map: TX.stoneP }, 0.15),               // 石材外框：轉角柱、頂帶、招牌牆
+    slab: MS({ color: 0x4b504f, roughness: 0.55, metalness: 0.35 }, 0.6),                // 樓板外緣帶、雨棚
+    mull: MS({ color: 0x343939, roughness: 0.45, metalness: 0.5 }, 0.6),                 // 窗框、扶手、立柱
+    balGlass: new T.MeshStandardMaterial({ color: 0xe2efea, transparent: true, opacity: 0.26, roughness: 0.08, metalness: 0.1, envMap: envTex, envMapIntensity: 1.2, depthWrite: false, side: T.DoubleSide }),
     bronze: MS({ color: 0xa8824f, roughness: 0.36, metalness: 0.7, map: TX.brushed }, 1), // 雨棚、女兒牆蓋、門把
     bronze2: MS({ color: 0xb08a50, roughness: 0.3, metalness: 0.75, side: T.DoubleSide }, 1),   // 雕塑
     charcoal: MS({ color: 0x4a514d, roughness: 0.8, metalness: 0.05, map: TX.stone }, 0.25),   // 轉角石柱、基座、女兒牆、擋牆
@@ -109,9 +146,10 @@ function build(ctx) {
     planter: MS({ color: 0x555c58, roughness: 0.85, map: TX.stone }),
     pv: MS({ color: 0xffffff, roughness: 0.22, metalness: 0.4, map: TX.pv }, 1),
     alu: MS({ color: 0xc8cdce, roughness: 0.32, metalness: 0.85 }, 1),
-    louver: MS({ color: 0x4a534f, roughness: 0.5, metalness: 0.55 }, 0.8),
+    louver: MS({ color: 0x6e7673, roughness: 0.5, metalness: 0.5 }, 0.8),
     dark: MS({ color: 0x23282a, roughness: 0.7, metalness: 0.3 }, 0.4),
     wood: MS({ color: 0xb28a58, roughness: 0.8, map: TX.wood }),
+    soffit: MS({ color: 0xe0ac6a, roughness: 0.7, map: TX.wood, emissive: 0xffb466, emissiveIntensity: 0.15 }),   // 雨棚底暖木
     metal: MS({ color: 0x3a4840, roughness: 0.5, metalness: 0.55 }, 0.8),
     door: MS({ color: 0x5a645f, roughness: 0.55, metalness: 0.35 }, 0.6),
     paving: MS({ color: 0xdedbd2, roughness: 0.92, map: TX.paving }),
@@ -129,17 +167,17 @@ function build(ctx) {
     leafD: MS({ color: 0x4b6a41, roughness: 0.85 }),                                      // 植栽：深中淺三層綠
     leafM: MS({ color: 0x6a8758, roughness: 0.85 }),
     leafL: MS({ color: 0x9ab47c, roughness: 0.85 }),
+    leafV: MS({ color: 0x4f8f3a, roughness: 0.8 }), leafW: MS({ color: 0x7db552, roughness: 0.8 }),   // 陽台、屋頂綠帶：比基地樹鮮一點
     fPink: MS({ color: 0xec9bb8, roughness: 0.8 }), fLav: MS({ color: 0xa88fda, roughness: 0.8 }),
     fWhite: MS({ color: 0xf5f1e6, roughness: 0.8 }), fYel: MS({ color: 0xf1c75b, roughness: 0.8 }),
     lamp: MS({ color: 0xfff4de, emissive: 0xffc489, emissiveIntensity: 0.2, roughness: 0.4 }),     // 路燈 3500K
     pathLamp: MS({ color: 0xfff0d8, emissive: 0xffb46b, emissiveIntensity: 0.2, roughness: 0.4 }), // 步道燈 3000K
     strip: MS({ color: 0xfff4de, emissive: 0xffc489, emissiveIntensity: 0.3, roughness: 0.4 }),    // 雨棚線性燈
   };
-  const REFL = ['frame', 'fin', 'bronze', 'bronze2', 'pv', 'alu', 'louver', 'metal', 'door'];
-  // 玻璃每層一個材質：晚上有人的樓層，窗子透出暖光（B13 玻璃 #C4DAD5、粗糙 0.12、折射率 1.45）
-  const glassMats = LEVELS.slice(0, 8).map(() => new T.MeshPhysicalMaterial({
-    color: 0xc4dad5, roughness: 0.12, metalness: 0, ior: 1.45, transparent: true, opacity: 0.34, depthWrite: false, side: T.DoubleSide,
-    emissive: 0xffc27a, emissiveIntensity: 0, envMap: envTex, envMapIntensity: 1.4,
+  const REFL = ['frame', 'fin', 'bronze', 'bronze2', 'pv', 'alu', 'louver', 'metal', 'door', 'slab', 'mull', 'stoneF'];
+  // 窗：每層一個材質，貼暖光室內圖並自己發光；晚上、有人的樓層更亮（不透明，全棟只看外觀）
+  const glassMats = LEVELS.slice(0, 8).map(() => new T.MeshStandardMaterial({
+    color: 0x5a524a, map: TX.interior, emissive: 0xffdcb0, emissiveMap: TX.interior, emissiveIntensity: 0.6, roughness: 0.14, metalness: 0.1, envMap: envTex, envMapIntensity: 0.45,
   }));
   glassMats.forEach(m => (m.userData.k = 0.3));
   const poolMat = new T.MeshBasicMaterial({ map: TX.glow, color: 0xffd3a0, transparent: true, opacity: 0, depthWrite: false, blending: T.AdditiveBlending });
@@ -199,116 +237,158 @@ function build(ctx) {
   // BD01 座標 → 場景座標
   group.rotation.x = -Math.PI / 2; group.scale.set(sx, sz, SV); group.position.set(-16 * sx, 0, 12 * sz);
 
-  /* ===================== 大樓 ===================== */
+  /* ===================== 大樓（照 R01 全方位外觀對照圖：石材外框、成束銅木鰭、每層陽台花台、暖光室內） ===================== */
   TG = 'b';
-  const Lv = LEVELS;
-  // ---- 玻璃（B07：窗下緣高於樓地板 0.12，窗頂避開上層外緣帶）；主入口、後勤門的位置挖開 ----
-  const gS = (m, x0, x1, z0, z1) => quad(m, [x0, 0, z0], [x1, 0, z0], [x1, 0, z1], [x0, 0, z1]);
-  const gN = (m, x0, x1, z0, z1) => quad(m, [x1, 24, z0], [x0, 24, z0], [x0, 24, z1], [x1, 24, z1]);
-  const gW = (m, y0, y1, z0, z1) => quad(m, [0, y1, z0], [0, y0, z0], [0, y0, z1], [0, y1, z1]);
-  const gE = (m, y0, y1, z0, z1) => quad(m, [32, y0, z0], [32, y1, z0], [32, y1, z1], [32, y0, z1]);
-  for (let f = 0; f < 8; f++) {
-    const m = 'glass' + f, z0 = Lv[f] + 0.12, z1 = Lv[f + 1] - 0.13;
-    if (f === 0) { gS(m, 0, 15, z0, z1); gS(m, 17, 32, z0, z1); gS(m, 15, 17, 3.28, z1); gS(m, 15, 17, 0, 3.2); }   // 主入口雙扇玻璃門
-    else gS(m, 0, 32, z0, z1);
-    if (f === 0) { gN(m, 0, 19.1, z0, z1); gN(m, 20.9, 32, z0, z1); gN(m, 19.1, 20.9, 2.76, z1); }
-    else gN(m, 0, 32, z0, z1);
-    gW(m, 0, 24, z0, z1); gE(m, 0, 24, z0, z1);
+  const Lv = LEVELS, OUT = 0.8, CW = 1.2, PAR = RF + 1.0;   // 陽台外突、轉角石柱每面寬、女兒牆頂
+  // 四個立面共用「沿面 t、往外 o、高度 z」：從外面看 t 由左往右
+  const FACES = {
+    S: { L: 32, P: (t, o, z) => [t, -o, z], A: (t0, t1, o0, o1) => [t0, t1, -o1, -o0], in: 'n', ends: 'ew' },
+    E: { L: 24, P: (t, o, z) => [32 + o, t, z], A: (t0, t1, o0, o1) => [32 + o0, 32 + o1, t0, t1], in: 'w', ends: 'sn' },
+    N: { L: 32, P: (t, o, z) => [32 - t, 24 + o, z], A: (t0, t1, o0, o1) => [32 - t1, 32 - t0, 24 + o0, 24 + o1], in: 's', ends: 'ew' },
+    W: { L: 24, P: (t, o, z) => [-o, 24 - t, z], A: (t0, t1, o0, o1) => [-o1, -o0, 24 - t1, 24 - t0], in: 'e', ends: 'sn' },
+  };
+  const fbox = (m, F, t0, t1, o0, o1, z0, z1, skip = '') => { const [x0, x1, y0, y1] = F.A(t0, t1, o0, o1); box(m, x0, x1, y0, y1, z0, z1, skip.replace('i', F.in).replace('a', F.ends)); };
+  const fquad = (m, F, t0, t1, o, z0, z1, uv) => quad(m, F.P(t0, o, z0), F.P(t1, o, z0), F.P(t1, o, z1), F.P(t0, o, z1), uv);
+  // 銅木鰭束 [沿面位置, 片數, 0＝落地／1＝二樓起]；南面主立面 5 片一束，北、西 3 片，東面成對密排（R01 四向圖）
+  const SPEC = {
+    S: [[4.5, 5, 0], [12.4, 5, 1], [19.6, 5, 1], [24.8, 5, 1], [28.4, 5, 0]],
+    E: [2.6, 5.4, 8.2, 11, 13.8, 16.6, 19.4, 22.2].map(t => [t, 2, 0]),
+    N: [[3.6, 3, 0], [8, 3, 0], [16, 3, 0], [21.5, 3, 0], [27.4, 3, 0]],
+    W: [[3.8, 3, 0], [9.2, 3, 0], [14.8, 3, 0], [20.2, 3, 0]],
+  };
+  const FG = 0.36, finSpan = ([tc, n]) => [tc - (n - 1) * FG / 2 - 0.1, tc + (n - 1) * FG / 2 + 0.1];
+  // ---- 玻璃：貼暖光室內圖（天花線燈、桌椅、盆栽），從外面看得到裡面亮著；1F 主入口、北面實牆處切開 ----
+  for (const [k, F] of Object.entries(FACES)) {
+    for (let f = 0; f < 8; f++) {
+      const m = 'glass' + f, z0 = f ? Lv[f] + 0.25 : 0.12, z1 = Lv[f + 1] - 0.25, v = z => (z - z0) / (z1 - z0);
+      const gq = (a, b, za, zb) => fquad(m, F, a, b, 0, za, zb, [[a / 16, v(za)], [b / 16, v(za)], [b / 16, v(zb)], [a / 16, v(zb)]]);
+      if (f === 0 && k === 'S') { gq(0, 15, z0, z1); gq(17, 32, z0, z1); gq(15, 17, 3.28, z1); gq(15, 17, 0.12, 3.2); }
+      else if (f === 0 && k === 'N') { gq(0, 9, z0, z1); gq(15, 32, z0, z1); }
+      else gq(0, F.L, z0, z1);
+      // 直框每 1 m、橫框在窗高 3/4；北面 1F 實牆後面不做
+      for (let t = 1; t < F.L; t += 1) {
+        if (t < CW || t > F.L - CW) continue;
+        if (f === 0 && k === 'N' && t > 8.9 && t < 15.1) continue;
+        if (f === 0 && k === 'S' && t > 14.8 && t < 17.2) continue;
+        fbox('mull', F, t - 0.03, t + 0.03, 0, 0.07, z0, z1, 'tb');
+      }
+      const zt = f ? z0 + (z1 - z0) * 0.74 : 3.36;
+      fbox('mull', F, CW, F.L - CW, 0, 0.06, zt, zt + 0.06, 'a');
+    }
   }
-  // ---- 直框：4 m 模數，面寬 0.18、深 0.12（B08）；入口和後勤門那根只做到門頂上方 ----
-  for (let x = 4; x < 32; x += 4) {
-    box('frame', x - 0.09, x + 0.09, -0.06, 0.06, x === 16 ? 3.28 : 0, RF, 'tb');
-    box('frame', x - 0.09, x + 0.09, 23.94, 24.06, x === 20 ? 2.76 : 0, RF, 'tb');
-  }
-  for (let y = 4; y < 24; y += 4) { box('frame', -0.06, 0.06, y - 0.09, y + 0.09, 0, RF, 'tb'); box('frame', 31.94, 32.06, y - 0.09, y + 0.09, 0, RF, 'tb'); }
-  // ---- 橫框：每層離地約 1.1 m 一道細框（B01 立面上的細線） ----
-  for (let f = 0; f < 8; f++) {
-    const z = Lv[f] + (f ? 1.1 : 1.2), z1 = z + 0.05;
-    if (f === 0) { box('frame', 0, 15, -0.04, 0.04, z, z1, 'ew'); box('frame', 17, 32, -0.04, 0.04, z, z1, 'ew'); box('frame', 0, 19.1, 23.96, 24.04, z, z1, 'ew'); box('frame', 20.9, 32, 23.96, 24.04, z, z1, 'ew'); }
-    else { box('frame', 0, 32, -0.04, 0.04, z, z1, 'ew'); box('frame', 0, 32, 23.96, 24.04, z, z1, 'ew'); }
-    box('frame', -0.04, 0.04, 0, 24, z, z1, 'sn'); box('frame', 31.96, 32.04, 0, 24, z, z1, 'sn');
-  }
-  // ---- 樓板外緣帶 0.25 m、基座、女兒牆、銅蓋 ----
+  // ---- 每層樓板外緣帶（深灰，外突 0.8 當陽台）＋玻璃欄板、扶手、立柱 ----
   const ring = (m, z0, z1, out, inn) => {
     box(m, -out, 32 + out, -out, inn, z0, z1); box(m, -out, 32 + out, 24 - inn, 24 + out, z0, z1);
     box(m, -out, inn, inn, 24 - inn, z0, z1, 'sn'); box(m, 32 - inn, 32 + out, inn, 24 - inn, z0, z1, 'sn');
   };
-  for (let f = 1; f < 8; f++) ring('frame', Lv[f] - 0.13, Lv[f] + 0.12, 0.09, 0.25);
-  ring('charcoal', 0, 0.12, 0.1, 0.3);
-  ring('charcoal', RF - 0.13, RF + 0.25, 0.1, 0.25);            // 女兒牆
-  ring('bronze', RF + 0.25, RF + 0.29, 0.12, 0.27);             // 女兒牆銅蓋
-  // ---- 轉角柱：連接兩側框架，兩面玻璃退入柱內（B08 ③） ----
-  [[0, 0], [32, 0], [0, 24], [32, 24]].forEach(([cx, cy]) => {
-    const ix = cx ? -1 : 1, iy = cy ? -1 : 1, xa = cx - ix * 0.13, xb = cx + ix * 0.22, ya = cy - iy * 0.13, yb = cy + iy * 0.22;
-    box('charcoal', Math.min(xa, xb), Math.max(xa, xb), Math.min(ya, yb), Math.max(ya, yb), 0, RF + 0.25);
-  });
-  // ---- 成對遮陽：2F–8F，每組 2 片，面寬 0.08、外突 0.45、中心距 0.32；支架在每層上下端，不跨層 ----
-  for (let f = 1; f < 8; f++) {
-    const z0 = Lv[f] + 0.12, z1 = Lv[f + 1] - 0.13;
-    const pair = (fin, brk) => [-0.16, 0.16].forEach(o => { fin(o); brk(o, z0, z0 + 0.09); brk(o, z1 - 0.09, z1); });
-    BD.finX.forEach(x => {
-      pair(o => box('fin', x + o - 0.04, x + o + 0.04, -0.51, -0.12, z0, z1), (o, a, b) => box('frame', x + o - 0.015, x + o + 0.015, -0.12, -0.06, a, b, 'n'));
-      pair(o => box('fin', x + o - 0.04, x + o + 0.04, 24.12, 24.51, z0, z1), (o, a, b) => box('frame', x + o - 0.015, x + o + 0.015, 24.06, 24.12, a, b, 's'));
-    });
-    BD.finY.forEach(y => {
-      pair(o => box('fin', -0.51, -0.12, y + o - 0.04, y + o + 0.04, z0, z1), (o, a, b) => box('frame', -0.12, -0.06, y + o - 0.015, y + o + 0.015, a, b, 'e'));
-      pair(o => box('fin', 32.12, 32.51, y + o - 0.04, y + o + 0.04, z0, z1), (o, a, b) => box('frame', 32.06, 32.12, y + o - 0.015, y + o + 0.015, a, b, 'w'));
-    });
+  for (let f = 1; f < 8; f++) ring('slab', Lv[f] - 0.25, Lv[f] + 0.25, OUT, 0.3);
+  for (const [k, F] of Object.entries(FACES)) {
+    for (let f = 1; f < 8; f++) {
+      const zb = Lv[f] + 0.25, zr = zb + 1.0;
+      fbox('mull', F, CW, F.L - CW, OUT - 0.09, OUT - 0.02, zr, zr + 0.06, 'a');            // 扶手
+      fquad('balGlass', F, CW, F.L - CW, OUT - 0.055, zb, zr);                              // 玻璃欄板
+      for (let t = CW + 1; t < F.L - CW; t += 1) fbox('mull', F, t - 0.018, t + 0.018, OUT - 0.08, OUT - 0.03, zb, zr, 'tb');   // 立柱
+    }
   }
+  // ---- 陽台花台：寬窗前面放長花槽，灌木高過扶手一點（R01 每層窗前都有綠） ----
+  {
+    const rp = rng(77), LEAF = ['leafV', 'leafW', 'leafV', 'leafM'];
+    for (const [k, F] of Object.entries(FACES)) {
+      const spans = SPEC[k].map(finSpan);
+      for (let f = 1; f < 8; f++) {
+        for (let t = CW + 0.9; t < F.L - CW - 0.7; t += 1.3 + rp() * 0.8) {
+          if (spans.some(([a, b]) => t > a - 0.75 && t < b + 0.75)) continue;
+          if (rp() < 0.18) continue;
+          const z = Lv[f] + 0.25, o = 0.42, w = 0.4 + rp() * 0.25;
+          fbox('planter', F, t - w, t + w, o - 0.18, o + 0.18, z, z + 0.3, 'b');
+          const [x, y] = F.P(t, o, 0), [x2, y2] = F.P(t + w * 0.55, o, 0), [x3, y3] = F.P(t - w * 0.5, o, 0);
+          lumpAt(LEAF[rp() * 4 | 0], I4, x, y, z + 0.72, 0.4 + rp() * 0.12, 3000 + f * 131 + t * 17 + k.charCodeAt(0), 1, 1.15);
+          lumpAt(LEAF[rp() * 4 | 0], I4, x2, y2, z + 0.55, 0.3 + rp() * 0.06, 5000 + f * 37 + t * 13, 0, 1.1);
+          lumpAt(LEAF[rp() * 4 | 0], I4, x3, y3, z + 0.52, 0.28 + rp() * 0.06, 7000 + f * 41 + t * 11, 0, 1.1);
+        }
+      }
+    }
+  }
+  // ---- 石材外框：轉角寬柱（每面 1.2）、頂部石帶（女兒牆）、銅蓋、基座 ----
+  [[0, 0], [32, 0], [0, 24], [32, 24]].forEach(([cx, cy]) => {
+    const xa = cx ? 32 - CW : -OUT - 0.05, xb = cx ? 32 + OUT + 0.05 : CW, ya = cy ? 24 - CW : -OUT - 0.05, yb = cy ? 24 + OUT + 0.05 : CW;
+    box('stoneF', xa, xb, ya, yb, 0, PAR);
+  });
+  ring('stoneF', Lv[8] - 0.25, PAR, OUT, 0.3);
+  ring('bronze', PAR, PAR + 0.06, OUT + 0.04, 0.34);
+  ring('charcoal', 0, 0.12, 0.12, 0.3);
+  // ---- 銅木鰭：每片厚 0.10、深 0.36、間距 0.36，掛在陽台外緣前面（片和片之間看得到縫），從地面（或二樓）一路到女兒牆頂，束和束之間是寬窗 ----
+  for (const [k, F] of Object.entries(FACES)) SPEC[k].forEach(([tc, n, sf]) => {
+    const z0 = sf ? Lv[1] - 0.2 : 0, z1 = PAR - 0.1;
+    for (let i = 0; i < n; i++) { const t = tc + (i - (n - 1) / 2) * FG; fbox('fin', F, t - 0.05, t + 0.05, OUT - 0.06, OUT + 0.3, z0, z1); }
+  });
   // ---- 主入口（B09）：中心 (16,0)，雙扇玻璃門淨寬 2、高 3.2，門把 1.00–1.65 ----
-  box('frame', 14.9, 15.0, -0.08, 0.08, 0, 3.28); box('frame', 17.0, 17.1, -0.08, 0.08, 0, 3.28); box('frame', 14.9, 17.1, -0.08, 0.08, 3.2, 3.28);
+  box('bronze', 14.84, 15.0, -0.12, 0.08, 0, 3.32); box('bronze', 17.0, 17.16, -0.12, 0.08, 0, 3.32); box('bronze', 14.84, 17.16, -0.12, 0.08, 3.2, 3.32);   // 銅色門框（R02）
   box('frame', 15.97, 16.03, -0.05, 0.05, 0, 3.2);
   [15.88, 16.12].forEach(x => { box('bronze', x - 0.02, x + 0.02, -0.14, -0.1, 1.0, 1.65); [1.08, 1.55].forEach(z => box('bronze', x - 0.01, x + 0.01, -0.1, -0.02, z, z + 0.03)); });
   box('dark', 14.6, 17.4, -1.6, -0.1, 0, 0.012, 'b');           // 入口地墊
-  // 雨棚 10×2.4、厚 0.2、頂標高 4.35；底部木銅色細格柵間距 0.25；兩側藏線性暖光
-  box('bronze', 11, 21, -2.4, 0.0, 4.15, 4.35);
-  for (let k = 0; k < 9; k++) { const y = -2.25 + k * 0.25; box('wood', 11.1, 20.9, y - 0.03, y + 0.03, 4.09, 4.15, 't'); }
-  box('strip', 11.1, 20.9, -2.37, -2.31, 4.11, 4.15, 't'); box('strip', 11.1, 20.9, -0.17, -0.11, 4.11, 4.15, 't');
-  // 招牌牆：寬 3、厚 0.5、高 3.8，石材
-  box('stone', 21, 24, -0.5, 0, 0, 3.8, 'n');
-  // ---- 北側後勤門（B09 ③）：中心 (20,24)，寬 1.8、高 2.7，深灰齊平門片、右側讀卡器、上方低亮壁燈 ----
-  box('frame', 19.0, 19.1, 23.92, 24.08, 0, 2.76); box('frame', 20.9, 21.0, 23.92, 24.08, 0, 2.76); box('frame', 19.0, 21.0, 23.92, 24.08, 2.7, 2.76);
+  // 雨棚 10×2.4、厚 0.25：深色外框、底部暖木格柵、兩條線性暖光
+  box('slab', 11, 21, -2.4, 0.0, 4.1, 4.38);
+  box('bronze', 11, 21, -2.43, -2.4, 4.12, 4.36, 'n');
+  for (let k = 0; k < 9; k++) { const y = -2.25 + k * 0.25; box('soffit', 11.1, 20.9, y - 0.05, y + 0.05, 4.04, 4.1, 't'); }
+  box('strip', 11.2, 20.8, -1.75, -1.68, 4.02, 4.05, 't'); box('strip', 11.2, 20.8, -0.75, -0.68, 4.02, 4.05, 't');
+  // 招牌牆：寬 3、厚 0.5、高 3.8，深色石材＋金色字（R03）
+  box('charcoal', 21, 24, -0.5, 0, 0, 3.8, 'n');
+  // ---- 北側後勤（B09 ③）：1F 中段是石材實牆，門在 (20,24) 寬 1.8、高 2.7，深灰齊平門片、讀卡器、小雨遮、壁燈 ----
+  { const F = FACES.N; fbox('stoneF', F, 9, 11, 0, 0.35, 0, Lv[1] - 0.2, 'b'); fbox('stoneF', F, 13, 15, 0, 0.35, 0, Lv[1] - 0.2, 'b'); fbox('stoneF', F, 11, 13, 0, 0.35, 2.76, Lv[1] - 0.2); }
+  box('frame', 19.0, 19.1, 23.92, 24.36, 0, 2.76); box('frame', 20.9, 21.0, 23.92, 24.36, 0, 2.76); box('frame', 19.0, 21.0, 23.92, 24.36, 2.7, 2.76);
   box('door', 19.1, 20.9, 23.96, 24.04, 0, 2.7, 'tb'); box('dark', 19.993, 20.007, 24.04, 24.046, 0.02, 2.68, 'tb');
-  box('dark', 18.7, 18.84, 24.08, 24.12, 1.15, 1.38);           // 讀卡器（從外面看在右手邊＝西側）
-  box('bronze', 19.3, 20.7, 24.08, 24.72, 2.97, 3.03);           // 小雨遮
-  box('pathLamp', 19.86, 20.14, 24.08, 24.16, 3.12, 3.2);        // 壁燈
-  // ---- 屋頂（B06）：防水層、0.6 m 綠帶低灌木、光電 20 片、設備屏 ----
-  box('deck', 0.25, 31.75, 0.25, 23.75, RF - 0.25, RF, 'bsnew');
+  box('dark', 18.6, 18.74, 24.35, 24.39, 1.15, 1.38);           // 讀卡器（從外面看在右手邊）
+  box('slab', 19.2, 20.8, 24.35, 25.0, 2.97, 3.05);             // 小雨遮
+  box('pathLamp', 19.86, 20.14, 24.35, 24.43, 3.14, 3.22);       // 壁燈
+  // ---- 屋頂：防水層、女兒牆內綠帶（灌木冒出牆頂）、西側斜光電 20 片、東側百葉設備屋 ----
+  box('deck', 0.3, 31.7, 0.3, 23.7, RF - 0.25, RF, 'bsnew');
   {
-    const a = 0.25, b = 0.85;   // 綠帶花槽
-    box('planter', a, 32 - a, a, b, RF, RF + 0.32, 'b'); box('planter', a, 32 - a, 24 - b, 24 - a, RF, RF + 0.32, 'b');
-    box('planter', a, b, b, 24 - b, RF, RF + 0.32, 'bsn'); box('planter', 32 - b, 32 - a, b, 24 - b, RF, RF + 0.32, 'bsn');
-    const r = rng(31), keys = ['leafD', 'leafM', 'leafM', 'leafL'], c = 0.55, z = RF + 0.3;
-    const row = (x0, y0, x1, y1) => { const L = Math.hypot(x1 - x0, y1 - y0), n = Math.round(L / 0.62); for (let i = 0; i <= n; i++) { const t = i / n; lumpAt(keys[r() * 4 | 0], I4, x0 + (x1 - x0) * t + (r() - 0.5) * 0.1, y0 + (y1 - y0) * t + (r() - 0.5) * 0.1, z + 0.12, 0.28 + r() * 0.1, 900 + i + x0 * 7 + y0 * 3, 1, 0.75); } };
-    row(c, c, 32 - c, c); row(c, 24 - c, 32 - c, 24 - c); row(c, c + 0.6, c, 24 - c - 0.6); row(32 - c, c + 0.6, 32 - c, 24 - c - 0.6);
+    const a = 0.3, b = 1.35, top = RF + 0.72;
+    box('planter', a, 32 - a, a, b, RF, top, 'b'); box('planter', a, 32 - a, 24 - b, 24 - a, RF, top, 'b');
+    box('planter', a, b, b, 24 - b, RF, top, 'bsn'); box('planter', 32 - b, 32 - a, b, 24 - b, RF, top, 'bsn');
+    const r = rng(31), keys = ['leafV', 'leafW', 'leafM', 'leafV'], c = 0.82;
+    const row = (x0, y0, x1, y1) => { const L = Math.hypot(x1 - x0, y1 - y0), n = Math.round(L / 0.7); for (let i = 0; i <= n; i++) { const t = i / n; lumpAt(keys[r() * 4 | 0], I4, x0 + (x1 - x0) * t + (r() - 0.5) * 0.12, y0 + (y1 - y0) * t + (r() - 0.5) * 0.12, top + 0.12, 0.38 + r() * 0.14, 900 + i + x0 * 7 + y0 * 3, 1, 0.8); } };
+    row(c, c, 32 - c, c); row(c, 24 - c, 32 - c, 24 - c); row(c, c + 0.7, c, 24 - c - 0.7); row(32 - c, c + 0.7, 32 - c, 24 - c - 0.7);
+    [[1.3, 1.3], [30.7, 1.3], [1.3, 22.7], [30.7, 22.7], [16, 1.0], [9, 23]].forEach(([x, y], i) => { lumpAt('leafM', I4, x, y, top + 0.55, 0.75, 1200 + i, 1, 0.85); lumpAt('leafL', I4, x + 0.25, y - 0.2, top + 0.95, 0.45, 1300 + i, 1, 0.85); });
   }
-  // 光電：4 列×5 排，單片 3.10×3.40，板面標高 34.65，本版平置
-  BD.pvX.forEach(x0 => BD.pvY.forEach(y0 => {
-    const x1 = x0 + BD.pvW, y1 = y0 + BD.pvD, top = BD.pvTop;
-    [y0 + 0.55, y1 - 0.55].forEach(y => { box('alu', x0 + 0.12, x1 - 0.12, y - 0.04, y + 0.04, RF + 0.14, top - 0.05, 'b'); [x0 + 0.35, x1 - 0.35].forEach(x => box('curb', x - 0.18, x + 0.18, y - 0.13, y + 0.13, RF, RF + 0.14, 'b')); });
-    pbox('pv', I4, (x0 + x1) / 2, (y0 + y1) / 2, top - 0.05, BD.pvW - 0.08, BD.pvD - 0.08, 0.04);
-    box('alu', x0, x1, y0, y0 + 0.04, top - 0.06, top + 0.004, 'b'); box('alu', x0, x1, y1 - 0.04, y1, top - 0.06, top + 0.004, 'b');
-    box('alu', x0, x0 + 0.04, y0 + 0.04, y1 - 0.04, top - 0.06, top + 0.004, 'bsn'); box('alu', x1 - 0.04, x1, y0 + 0.04, y1 - 0.04, top - 0.06, top + 0.004, 'bsn');
-  }));
-  // 設備屏：左下角 (22,14)、8×8、高 3（頂 +37.20）；格柵條寬 0.08、淨縫 0.10；風機在屏內，風機罩最高 +37.35
+  // 光電：4 列×5 排，單片 3.10×3.40，朝南傾 15°，前緣 +0.8；鋁支架＋配重塊
+  {
+    const tilt = 15 * Math.PI / 180, rx = new T.Matrix4().makeRotationX(tilt), lift = 0.8;
+    BD.pvX.forEach(x0 => BD.pvY.forEach(y0 => {
+      const w = BD.pvW, d = BD.pvD, cx = x0 + w / 2, cy = y0 + d / 2, zc = RF + lift + d / 2 * Math.sin(tilt), x1 = x0 + w, y1 = y0 + d;
+      const Mx = L4(cx, cy, zc).multiply(rx);
+      addGeo('pv', new T.BoxGeometry(w - 0.06, d * Math.cos(0) - 0.06, 0.05), Mx);
+      addGeo('alu', new T.BoxGeometry(w, d, 0.05), Mx.clone().multiply(L4(0, 0, -0.05)));
+      [[y0 + 0.4, RF + lift + 0.4 * Math.sin(tilt)], [y1 - 0.4, RF + lift + (d - 0.4) * Math.sin(tilt)]].forEach(([y, zt]) => [x0 + 0.4, x1 - 0.4].forEach(x => {
+        box('alu', x - 0.04, x + 0.04, y - 0.04, y + 0.04, RF + 0.14, zt - 0.06, 'b'); box('curb', x - 0.2, x + 0.2, y - 0.14, y + 0.14, RF, RF + 0.14, 'b');
+      }));
+    }));
+  }
+  // 設備屋：東側 X18.5–29.5、Y4–20、高 3（頂 +37.20），四面橫百葉、立柱每 2 m，頂上 6 台風機會轉
   const fans = [];
   {
-    const { x0, y0, s, top } = BD.mech, x1 = x0 + s, y1 = y0 + s;
-    box('dark', x0 + 0.1, x1 - 0.1, y0 + 0.1, y1 - 0.1, RF, RF + 0.12, 'b');
-    for (let v = 0; v <= s; v += 2) { [[x0 + v, y0], [x0 + v, y1], [x0, y0 + v], [x1, y0 + v]].forEach(([x, y]) => box('louver', x - 0.06, x + 0.06, y - 0.06, y + 0.06, RF, top)); }
-    box('louver', x0 - 0.06, x1 + 0.06, y0 - 0.06, y0 + 0.06, top - 0.1, top + 0.02); box('louver', x0 - 0.06, x1 + 0.06, y1 - 0.06, y1 + 0.06, top - 0.1, top + 0.02);
-    box('louver', x0 - 0.06, x0 + 0.06, y0 + 0.06, y1 - 0.06, top - 0.1, top + 0.02, 'sn'); box('louver', x1 - 0.06, x1 + 0.06, y0 + 0.06, y1 - 0.06, top - 0.1, top + 0.02, 'sn');
-    for (let z = RF + 0.32; z + 0.08 <= top - 0.12; z += 0.18) {
-      box('louver', x0, x1, y0 - 0.025, y0 + 0.025, z, z + 0.08, 'ew'); box('louver', x0, x1, y1 - 0.025, y1 + 0.025, z, z + 0.08, 'ew');
-      box('louver', x0 - 0.025, x0 + 0.025, y0, y1, z, z + 0.08, 'sn'); box('louver', x1 - 0.025, x1 + 0.025, y0, y1, z, z + 0.08, 'sn');
+    const { x0, x1, y0, y1, top } = BD.mech;
+    box('dark', x0, x1, y0, y1, RF, RF + 0.2, 'b');
+    box('slab', x0 + 0.18, x1 - 0.18, y0 + 0.18, y1 - 0.18, RF + 0.2, top - 0.2, 'b');
+    const posts = [];
+    for (let x = x0; x <= x1 + 0.01; x += (x1 - x0) / Math.round((x1 - x0) / 2)) posts.push([x, y0], [x, y1]);
+    for (let y = y0 + 2; y < y1 - 0.01; y += (y1 - y0) / Math.round((y1 - y0) / 2)) posts.push([x0, y], [x1, y]);
+    posts.forEach(([x, y]) => box('louver', x - 0.07, x + 0.07, y - 0.07, y + 0.07, RF + 0.2, top));
+    for (let z = RF + 0.32; z + 0.12 <= top - 0.08; z += 0.22) {
+      box('louver', x0, x1, y0 - 0.06, y0 + 0.04, z, z + 0.12, 'ew'); box('louver', x0, x1, y1 - 0.04, y1 + 0.06, z, z + 0.12, 'ew');
+      box('louver', x0 - 0.06, x0 + 0.04, y0, y1, z, z + 0.12, 'sn'); box('louver', x1 - 0.04, x1 + 0.06, y0, y1, z, z + 0.12, 'sn');
     }
+    box('louver', x0 - 0.08, x1 + 0.08, y0 - 0.08, y0 + 0.08, top - 0.08, top + 0.04); box('louver', x0 - 0.08, x1 + 0.08, y1 - 0.08, y1 + 0.08, top - 0.08, top + 0.04);
+    box('louver', x0 - 0.08, x0 + 0.08, y0 + 0.08, y1 - 0.08, top - 0.08, top + 0.04, 'sn'); box('louver', x1 - 0.08, x1 + 0.08, y0 + 0.08, y1 - 0.08, top - 0.08, top + 0.04, 'sn');
+    for (let y = y0 + 0.6; y < y1 - 0.3; y += 0.45) box('louver', x0 + 0.2, x1 - 0.2, y - 0.04, y + 0.04, top - 0.22, top - 0.16, 'ew');   // 頂部格柵
     BD.mech.fans.forEach(([fx, fy]) => {
-      box('alu', fx - 1.05, fx + 1.05, fy - 1.05, fy + 1.05, RF + 0.12, BD.mech.fanTop - 0.5, 'b');
-      pcyl('louver', I4, fx, fy, BD.mech.fanTop - 0.5, 0.86, 0.86, 0.5, 28, true);
-      pcyl('dark', I4, fx, fy, BD.mech.fanTop - 0.42, 0.84, 0.84, 0.02, 28);
-      pcyl('dark', I4, fx, fy, BD.mech.fanTop - 0.4, 0.12, 0.12, 0.25, 12);
-      const fan = new T.Group(); fan.position.set(fx, fy, BD.mech.fanTop - 0.17);
-      for (let i = 0; i < 5; i++) { const bl = new T.Mesh(new T.BoxGeometry(0.72, 0.17, 0.02), M.louver); bl.position.set(0.42 * Math.cos(i * 1.2566), 0.42 * Math.sin(i * 1.2566), 0); bl.rotation.set(0.35, 0, i * 1.2566); fan.add(bl); }
+      const zb = top - 0.2;
+      pcyl('alu', I4, fx, fy, zb, 1.0, 1.0, 0.42, 28, true);
+      pcyl('dark', I4, fx, fy, zb + 0.06, 0.98, 0.98, 0.02, 28);
+      pcyl('dark', I4, fx, fy, zb + 0.08, 0.13, 0.13, 0.24, 12);
+      const fan = new T.Group(); fan.position.set(fx, fy, zb + 0.3);
+      for (let i = 0; i < 5; i++) { const bl = new T.Mesh(new T.BoxGeometry(0.8, 0.2, 0.02), M.louver); bl.position.set(0.47 * Math.cos(i * 1.2566), 0.47 * Math.sin(i * 1.2566), 0); bl.rotation.set(0.35, 0, i * 1.2566); fan.add(bl); }
       building.add(fan); fans.push(fan);
     });
   }
@@ -335,6 +415,7 @@ function build(ctx) {
   quad('asphalt', [34, -8.4, -0.12], [40, -8.4, -0.12], [40, -8, 0], [34, -8, 0]);
   const rampZ = y => -4.2 * (y + 8) / 24 + 0.012;
   [[36.85, 37.15, -2, 2.2]].forEach(([a, b, y0, y1]) => { quad('paint', [a, y0, rampZ(y0)], [b, y0, rampZ(y0)], [b, y1, rampZ(y1)], [a, y1, rampZ(y1)]); quad('paint', [36.4, y1, rampZ(y1)], [37.6, y1, rampZ(y1)], [37.0, y1 + 1.2, rampZ(y1 + 1.2)], [37.0, y1 + 1.2, rampZ(y1 + 1.2)]); });   // 往下的箭頭
+  [[34.2, 34.34], [39.66, 39.8]].forEach(([a, b]) => quad('tactile', [a, -8, 0.012], [b, -8, 0.012], [b, 15.8, rampZ(15.8)], [a, 15.8, rampZ(15.8)]));   // 車道兩側黃線
   box('charcoal', 33.75, 34, -8, 16.3, -4.3, 0.3, 'b'); box('charcoal', 40, 40.25, -8, 16.3, -4.3, 0.3, 'b');
   box('charcoal', 34, 40, 16, 16.3, -4.3, 0.3, 'bn');
   box('door', 34.6, 39.4, 15.94, 16, -4.2, -1.25, 'n');
@@ -361,6 +442,20 @@ function build(ctx) {
     for (let x = x0 + 0.45; x < x1 - 0.35; x += 0.7) lumpAt(r() < 0.6 ? 'leafD' : 'leafM', I4, x + (r() - 0.5) * 0.2, yA(0.82), 0.5, 0.4 + r() * 0.06, seed * 13 + x * 11, 1, 0.82);   // 灌木 0.8
   }
   bed(4.5, -3.1, 9, 2.4, +1, 1); bed(27, -3.1, 10, 2.4, +1, 2); bed(16, 30.5, 32, 2, +1, 3);
+  // 牆腳花帶（R01 四向圖大樓腳下都有一圈花草灌木）：沿面 t、離牆 o0–o1，灌木靠牆、花草在中間、地被在外緣
+  function faceBed(F, t0, t1, o0, o1, seed) {
+    const r = rng(seed), e = 0.1, d = o1 - o0, at = (t, f) => F.P(t, o1 - e - f * (d - e), 0);
+    fbox('curb', F, t0, t1, o1 - e, o1, 0, 0.2, 'b'); fbox('curb', F, t0, t0 + e, o0, o1 - e, 0, 0.2, 'b'); fbox('curb', F, t1 - e, t1, o0, o1 - e, 0, 0.2, 'b');
+    quad('soil', F.P(t0 + e, o1 - e, 0.15), F.P(t1 - e, o1 - e, 0.15), F.P(t1 - e, o0, 0.15), F.P(t0 + e, o0, 0.15));
+    for (let t = t0 + 0.3; t < t1 - 0.2; t += 0.45) { const [x, y] = at(t + (r() - 0.5) * 0.15, 0.08 + r() * 0.1); lumpAt(r() < 0.5 ? 'leafM' : 'leafL', I4, x, y, 0.2, 0.2 + r() * 0.05, seed * 31 + t * 7, 1, 0.5); }
+    for (let t = t0 + 0.35; t < t1 - 0.3; t += 0.42) {
+      const [x, y] = at(t, 0.38 + r() * 0.2); lumpAt('leafM', I4, x, y, 0.27, 0.16, seed * 17 + t * 13, 0, 0.8);
+      const c = FL[r() * 4 | 0]; for (let k = 0; k < 3; k++) lumpAt(c, I4, x + (r() - 0.5) * 0.24, y + (r() - 0.5) * 0.2, 0.36 + r() * 0.1, 0.06 + r() * 0.03, seed * 7 + t * 19 + k, 0, 0.9);
+    }
+    for (let t = t0 + 0.45; t < t1 - 0.35; t += 0.72) { const [x, y] = at(t + (r() - 0.5) * 0.2, 0.84); lumpAt(r() < 0.6 ? 'leafD' : 'leafV', I4, x, y, 0.5, 0.4 + r() * 0.08, seed * 13 + t * 11, 1, 0.85); }
+  }
+  const BASE_BEDS = [['S', 1.3, 10.6, 0.15, 0.62], ['S', 24.3, 30.7, 0.15, 0.62], ['W', 1.3, 22.7, 0.15, 1.4], ['N', 1.3, 10.4, 0.4, 1.15], ['N', 13.6, 30.7, 0.4, 1.15]];
+  BASE_BEDS.forEach(([k, t0, t1, o0, o1], i) => faceBed(FACES[k], t0, t1, o0, o1, 50 + i));
   // 雨水花園 RAIN-W：下凹的卵石床＋水生草叢
   {
     const x0 = -7.5, x1 = -4.5, y0 = 20.5, y1 = 25.5, r = rng(41);
@@ -402,8 +497,8 @@ function build(ctx) {
   BD.pathLights.forEach(([X, Y]) => { const Mx = PM(X, Y, 0); pbox('metal', Mx, 0, 0, 0, 0.16, 0.16, 0.5); pbox('pathLamp', Mx, 0, 0, 0.5, 0.14, 0.14, 0.1); pbox('metal', Mx, 0, 0, 0.6, 0.2, 0.2, 0.05); pools.push([X, Y, 1.3]); halos.push([X, Y, 0.55, 0.75]); });
   BD.bollards.forEach(([X, Y]) => { const Mx = PM(X, Y, 0); pcyl('metal', Mx, 0, 0, 0, 0.1, 0.09, 0.85, 14); pcyl('bronze', Mx, 0, 0, 0.7, 0.101, 0.101, 0.05, 14); });
   pools.push([16, -1.3, 4.5, 2.2]);   // 雨棚下
-  pools.push([20, 24.9, 1.6]);        // 後勤門口
-  halos.push([20, 24.14, 3.16, 0.7, 1]);
+  pools.push([20, 25.1, 1.6]);        // 後勤門口
+  halos.push([20, 24.42, 3.18, 0.7, 1]);
   // ---- 分類桶 ×2（B12）：0.65×0.50×0.95，黑灰桶身、木色前板、深色投入口 ----
   BD.bins.forEach(([X, Y]) => { const Mx = PM(X, Y, 0); pbox('metal', Mx, 0, 0, 0, 0.65, 0.5, 0.95); pbox('wood', Mx, 0, -0.255, 0.12, 0.55, 0.02, 0.56); pbox('dark', Mx, 0, -0.255, 0.76, 0.42, 0.02, 0.09); });
   // ---- 自行車架 4 格（B12）：整組寬 3.0、U 型環高 0.85、管徑 0.07、底座固定板 ----
@@ -454,7 +549,7 @@ function build(ctx) {
   };
   // 招牌字「餘裕之境」：字高 0.36、字厚 0.015，貼在招牌牆南面
   const signMat = new T.MeshStandardMaterial({ transparent: true, roughness: 0.35, metalness: 0.6, color: 0xffffff, emissive: 0xffd9a0, emissiveIntensity: 0.06, envMap: envTex, envMapIntensity: 1 });
-  textMesh(2.4, 0.6, 1024, 256, (x, w, h) => { x.clearRect(0, 0, w, h); x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = '700 152px "Noto Serif TC","Songti TC","PMingLiU","MingLiU",serif'; x.fillStyle = 'rgba(40,36,28,.55)'; x.fillText('餘裕之境', w / 2 + 4, h / 2 + 10); x.fillStyle = '#f6e7c4'; x.fillText('餘裕之境', w / 2, h / 2 + 6); },
+  textMesh(2.4, 0.6, 1024, 256, (x, w, h) => { x.clearRect(0, 0, w, h); x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = '700 152px "Noto Serif TC","Songti TC","PMingLiU","MingLiU",serif'; x.fillStyle = 'rgba(20,18,14,.6)'; x.fillText('餘裕之境', w / 2 + 3, h / 2 + 9); x.fillStyle = '#e8c27e'; x.fillText('餘裕之境', w / 2, h / 2 + 6); },
     new T.Matrix4().makeTranslation(22.5, -0.515, 2.75).multiply(new T.Matrix4().makeScale(PS / sx, 1, PS / SV)), building, signMat);
   textMesh(0.66, 0.5, 256, 192, (x, w, h) => { x.clearRect(0, 0, w, h); x.fillStyle = '#eef0ea'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = '700 64px "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif'; x.fillText('入口 →', w / 2, h * 0.42); x.fillStyle = '#c9a56d'; x.fillRect(w * 0.2, h * 0.72, w * 0.6, 4); },
     PM(BD.wayfind[0], BD.wayfind[1], 0).multiply(L4(0, -0.062, 0.95)), env);
@@ -462,7 +557,7 @@ function build(ctx) {
     PM(X, Y, 0).multiply(L4(0, -0.267, 0.42)), env));
 
   /* ===================== 合併成網格 ===================== */
-  const NO_CAST = new Set(['paving', 'path', 'walk', 'asphalt', 'paint', 'tactile', 'lawn', 'soil', 'pebble', 'plinth', 'deck', 'strip', 'lamp', 'pathLamp']);
+  const NO_CAST = new Set(['balGlass', 'paving', 'path', 'walk', 'asphalt', 'paint', 'tactile', 'lawn', 'soil', 'pebble', 'plinth', 'deck', 'strip', 'lamp', 'pathLamp']);
   for (const [k, o] of acc) {
     const [tg, m] = k.split('|');
     const g = new T.BufferGeometry();
@@ -470,22 +565,22 @@ function build(ctx) {
     g.computeBoundingSphere();
     const glass = m.startsWith('glass'), mat = glass ? glassMats[+m.slice(5)] : M[m];
     const me = new T.Mesh(g, mat); me.name = 'yuyu-' + m;
-    me.castShadow = !glass && !NO_CAST.has(m); me.receiveShadow = !glass;
-    if (glass) me.renderOrder = 4;
+    me.castShadow = !NO_CAST.has(m); me.receiveShadow = m !== 'balGlass';
+    if (m === 'balGlass') me.renderOrder = 4;
     me.raycast = () => {};   // 點選只找娃娃，外牆不參加，滑鼠移動才不會卡
     (tg === 'b' ? building : env).add(me);
   }
   fans.forEach(f => f.children.forEach(b => { b.castShadow = true; b.raycast = () => {}; }));
 
   let lastN = 0;
-  const applyGlass = (m, n) => { m.emissiveIntensity = n * 0.7 * (m.userData.k ?? 0.3); m.envMapIntensity = 1.4 - n * 1.0; m.opacity = 0.34 + n * 0.1; };
+  const applyGlass = (m, n) => { const k = m.userData.k ?? 0.3; m.emissiveIntensity = 0.5 + k * 0.25 + n * (0.25 + k * 0.45); m.envMapIntensity = 0.45 - n * 0.35; };
   return {
     group, env, building,
     setFloorGlow(i, k) { const m = glassMats[i]; if (m) { m.userData.k = k; applyGlass(m, lastN); } },
     setNight(n) {
       lastN = n;
       glassMats.forEach(m => applyGlass(m, n));
-      M.lamp.emissiveIntensity = 0.15 + n * 2.8; M.pathLamp.emissiveIntensity = 0.12 + n * 2.4; M.strip.emissiveIntensity = 0.25 + n * 2.6;
+      M.lamp.emissiveIntensity = 0.15 + n * 2.8; M.pathLamp.emissiveIntensity = 0.12 + n * 2.4; M.strip.emissiveIntensity = 0.8 + n * 2.2; M.soffit.emissiveIntensity = 0.15 + n * 0.45;
       signMat.emissiveIntensity = 0.04 + n * 1.2;
       poolMat.opacity = n * 0.85; poolMesh.visible = n > 0.03; haloMat.opacity = n * 0.9; haloG.visible = n > 0.03;
       if (envTex) REFL.forEach(k => { const m = M[k]; if (m.userData.e0 == null) m.userData.e0 = m.envMapIntensity; m.envMapIntensity = m.userData.e0 * (1 - n * 0.7); });

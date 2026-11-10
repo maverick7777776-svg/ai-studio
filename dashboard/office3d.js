@@ -1837,11 +1837,12 @@ function buildFacade() {
     if (siteG) siteG.children.slice().forEach(o => { if (!o.userData.keep) siteG.remove(o); });   // 外牆檔自己有地面、樹和馬路，舊的拿掉
   } catch (e) { console.error('外牆載入失敗', e); FACADE = null; }
 }
-/* 外觀／剖面：外觀時外牆蓋上、地下室藏在地面下；剖面時拆掉外牆、各層拉開 */
+/* 外觀／剖面：外觀時外牆蓋上、地下室藏在地面下；剖面時拆掉外牆、各層拉開
+ * 外牆窗是不透明的暖光室內圖，所以外觀時只留 1F（娃娃會走到戶外），其他樓層不畫，省下大半效能 */
 let FACADE = null, siteG = null, layoutMoving = 0;
 function refreshVis() {
   const ext = LAYOUT.mode === 'ext' && focus == null;
-  floorGroups.forEach((g, i) => (g.visible = focus == null ? (LAYOUT.mode === 'cut' || (i >= GF && !(FACADE && FLOORS[i].roof))) : i === focus));
+  floorGroups.forEach((g, i) => (g.visible = focus == null ? (LAYOUT.mode === 'cut' || (FACADE ? i === GF : i >= GF)) : i === focus));
   FLOORS.forEach(f => { if (f.pillars) f.pillars.visible = focus == null && LAYOUT.mode === 'cut'; });
   if (FACADE) { FACADE.building.visible = ext; FACADE.env.visible = ext || focus === GF; }
   if (siteG) siteG.visible = focus == null ? LAYOUT.mode === 'ext' : focus === GF;
