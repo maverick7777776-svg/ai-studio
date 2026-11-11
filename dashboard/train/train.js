@@ -17,7 +17,7 @@ catch (e) { $('fail').style.display = 'grid'; const b = $('boot'); if (b) b.remo
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, LOW ? 1.5 : 2));
 renderer.outputColorSpace = T.SRGBColorSpace;
 renderer.toneMapping = T.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.15;
+renderer.toneMappingExposure = 1.0;
 
 const scene = new T.Scene();
 const camera = new T.PerspectiveCamera(58, 1, 0.05, 700);
@@ -160,7 +160,7 @@ M.wood = std(0xffffff, { map: TEX.wood, roughness: .5, envMapIntensity: 1.1 });
 M.woodDark = std(0x8a6a56, { map: TEX.wood, roughness: .45, envMapIntensity: 1.1 });
 M.floor = std(0xffffff, { map: TEX.floor, roughness: .42, envMapIntensity: 1.2 });
 M.leather = std(0xffffff, { map: TEX.leather, roughness: .45, envMapIntensity: 1.1 });
-M.paper = std(0xffffff, { map: TEX.paper, roughness: .9 });
+M.paper = std(0xcfc3a8, { map: TEX.paper, roughness: .9 });
 M.plaster = std(0xffffff, { map: TEX.plaster, roughness: .95 });
 M.rug = std(0xffffff, { map: TEX.rug, roughness: .95 });
 M.brass = std(0xcfa653, { metalness: 1, roughness: .28, envMapIntensity: 1.5 });
@@ -182,7 +182,7 @@ M.streaks = new T.MeshBasicMaterial({ map: TEX.streaks, transparent: true, depth
 M.blob = new T.MeshBasicMaterial({ map: TEX.blob, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
 M.arch = std(0xffffff, { map: TEX.plaster, roughness: .95, side: T.DoubleSide });
 M.archWood = std(0xffffff, { map: TEX.wood, roughness: .5, side: T.DoubleSide });
-M.paperD = std(0xffffff, { map: TEX.paper, roughness: .9, side: T.DoubleSide });
+M.paperD = std(0xcfc3a8, { map: TEX.paper, roughness: .9, side: T.DoubleSide });
 
 /* 環境反射：一個小小的暖光房間，讓黃銅與皮革有東西可以反射 */
 (function () {
@@ -489,7 +489,7 @@ const needles = [];
   dialsZ.forEach((z, i) => { const n = new T.Mesh(new T.BoxGeometry(.006, .003, .075), new T.MeshBasicMaterial({ color: 0x2a1a10 })); const g = new T.Group(); g.position.set(X0 + .6, .962, z); n.position.z = -.03; g.add(n); dyn.add(g); needles.push(g); });
   // 座鐘
   const cc = document.createElement('canvas'); cc.width = cc.height = 256; const cg = cc.getContext('2d'); const ct = new T.CanvasTexture(cc); ct.colorSpace = T.SRGBColorSpace;
-  const face = new T.Mesh(new T.CircleGeometry(.21, 32), new T.MeshBasicMaterial({ map: ct })); face.position.set(-2.0, 1.75, HW - .125); face.rotation.y = Math.PI; dyn.add(face);
+  const face = new T.Mesh(new T.CircleGeometry(.21, 32), new T.MeshBasicMaterial({ map: ct })); face.position.set(-2.0, 1.75, HW - .132); face.rotation.y = Math.PI; dyn.add(face);
   dyn.userData.clock = { cg, ct };
   // 路線圖（鉛筆草圖）
   const mapT = ctex(512, 384, (g, w, h) => {
@@ -523,7 +523,7 @@ scene.add(new T.HemisphereLight(0x6a78c8, 0x4a3020, .55));
 const lights = [];
 function warm(x, y, z, I, D) { const l = new T.PointLight(0xffb468, I, D, 1.6); l.position.set(x, y, z); scene.add(l); lights.push(l); return l; }
 (LOW ? [2.6, 7, 11.5] : [1.8, 5.2, 8.6, 12.0]).forEach(x => warm(x, 2.45, 0, 14, 9));
-warm(-1.6, 2.2, 0, 11, 8); if (!LOW) warm(-3.0, 1.7, 0, 5, 5);
+warm(-1.6, 2.3, 0, 5.5, 7); if (!LOW) warm(-3.0, 1.7, 0, 2.5, 5);
 const moon = new T.DirectionalLight(0x7f95d8, .35); moon.position.set(-3, 8, 5); scene.add(moon);
 // 發光暈（吊燈與壁燈）
 const glowMat = new T.SpriteMaterial({ map: TEX.glow, color: 0xffffff, transparent: true, depthWrite: false, blending: T.AdditiveBlending, opacity: .85 });
