@@ -534,7 +534,7 @@ const moon = new T.DirectionalLight(0x7f95d8, .35); moon.position.set(-3, 8, 5);
 // 發光暈（吊燈與壁燈）
 const glowMat = new T.SpriteMaterial({ map: TEX.glow, color: 0xffffff, transparent: true, depthWrite: false, blending: T.AdditiveBlending, opacity: .85 });
 function glow(x, y, z, s) { const sp = new T.Sprite(glowMat); sp.position.set(x, y, z); sp.scale.set(s, s, 1); scene.add(sp); return sp; }
-SCONCES.forEach(s => glow(s[0], s[1], s[2], .55));
+const carGlows = SCONCES.map(s => glow(s[0], s[1], s[2], .55));
 // 吊燈
 const pendants = [];
 [2.0, 5.4, 8.8, 12.0].forEach(x => {
@@ -627,8 +627,8 @@ const IMG_LAYERS = Q.has('noimg') ? [] : ['mountains', 'town', 'near'];
 });
 // 地面、鐵軌、枕木（往車頭方向延伸、朝車身流過來）
 const ground = new T.Mesh(new T.PlaneGeometry(600, 600), new T.MeshBasicMaterial({ color: 0x07091a })); ground.rotation.x = -Math.PI / 2; ground.position.y = -1.3; scene.add(ground);
-const bed = new T.Mesh(new T.PlaneGeometry(400, 3.6), new T.MeshStandardMaterial({ color: 0x1a1d2c, roughness: 1 })); bed.rotation.x = -Math.PI / 2; bed.position.set(-150, -1.0, 0); scene.add(bed);
-[.72, -.72].forEach(z => { const r = new T.Mesh(new T.BoxGeometry(400, .08, .07), new T.MeshStandardMaterial({ color: 0x70788c, metalness: .7, roughness: .35 })); r.position.set(-150, -.93, z); scene.add(r); });
+const bed = new T.Mesh(new T.PlaneGeometry(400, 3.6), new T.MeshStandardMaterial({ color: 0x1a1d2c, roughness: 1 })); bed.rotation.x = -Math.PI / 2; bed.position.set(-150, -1.0, 0); scene.add(bed); const trackBits = [bed];
+[.72, -.72].forEach(z => { const r = new T.Mesh(new T.BoxGeometry(400, .08, .07), new T.MeshStandardMaterial({ color: 0x70788c, metalness: .7, roughness: .35 })); r.position.set(-150, -.93, z); scene.add(r); trackBits.push(r); });
 const SLP = 150; const sleepers = new T.InstancedMesh(new T.BoxGeometry(.22, .09, 2.3), new T.MeshStandardMaterial({ color: 0x2b1d14, roughness: 1 }), SLP); scene.add(sleepers);
 const dummy = new T.Object3D(); const sleeperX = []; for (let i = 0; i < SLP; i++) sleeperX.push(-i * .8 + 6);
 // 路邊電線桿（近景，快速掠過）
@@ -708,7 +708,7 @@ function collide(x, z) {
     const nx = Math.max(c[0], Math.min(x, c[1])), nz = Math.max(c[2], Math.min(z, c[3])); let dx = x - nx, dz = z - nz; const d2 = dx * dx + dz * dz;
     if (d2 < PR * PR) { if (d2 > 1e-8) { const d = Math.sqrt(d2), k = (PR - d) / d; x += dx * k; z += dz * k; } else { const l = x - c[0], r = c[1] - x, t = z - c[2], b = c[3] - z, m = Math.min(l, r, t, b); if (m === l) x = c[0] - PR; else if (m === r) x = c[1] + PR; else if (m === t) z = c[2] - PR; else z = c[3] + PR; } }
   }
-  x = Math.max(X0 + .25, Math.min(X1 - .3, x)); z = Math.max(-HW + .3, Math.min(HW - .3, z)); return [x, z];
+  x = Math.max(BND[0], Math.min(BND[1], x)); z = Math.max(BND[2], Math.min(BND[3], z)); return [x, z];
 }
 // NPC 當作障礙
 function npcCollide(x, z) { if (!npc.visible) return [x, z]; const dx = x - npc.position.x, dz = z - npc.position.z, d = Math.hypot(dx, dz), R = .5; if (d < R && d > 1e-6) { x = npc.position.x + dx / d * R; z = npc.position.z + dz / d * R; } return [x, z]; }
@@ -742,7 +742,7 @@ $('bMute').addEventListener('click', toggleMute);
 $('vol').addEventListener('input', e => { initAudio(); volume = e.target.value / 100; if (volume > 0) muted = false; applyVol(); saveAudio(); });
 applyVol();
 function thump(t, f, g, d) { const o = AC.createOscillator(), a = AC.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * .55, t + d); a.gain.setValueAtTime(g, t); a.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(a); a.connect(master); o.start(t); o.stop(t + d + .02); }
-function clack() {
+function clack() { if (speedT === 0) return;
   if (!AC || AC.state !== 'running' || muted) return; const t = AC.currentTime;
   thump(t, 92, .22, .11); thump(t + .0, 190, .06, .04); thump(t + .17, 84, .15, .1); thump(t + .17, 170, .04, .035);
 }
@@ -762,7 +762,7 @@ function togglePerf() { perfOn = !perfOn; $('perf').textContent = ''; }
 function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = w / h < .8 ? 70 : 58; camera.updateProjectionMatrix(); }
 addEventListener('resize', resize); resize();
 let tPrev = performance.now(), sim = 0, walkPhase = 0, facing = Math.PI / 2, camPos = new T.Vector3(), clockT = 0, hourT = 0, booted = false;
-const camTarget = new T.Vector3(); const speedV = 15;   // 視覺上的列車速度（公尺/秒）
+const camTarget = new T.Vector3(); let speedV = 15, speedT = 15;   // 視覺上的列車速度（公尺/秒）
 
 function frame(now) {
   requestAnimationFrame(frame);
@@ -793,13 +793,14 @@ function frame(now) {
   const cp = Math.cos(camPitch), spn = Math.sin(camPitch);
   let cx = camTarget.x - Math.cos(camYaw) * cp * camDist, cy = camTarget.y + spn * camDist + .25, cz = camTarget.z - Math.sin(camYaw) * cp * camDist;
   // 車廂很窄：把鏡頭限制在車廂內部，保持不穿牆
-  cx = Math.max(camMinX, Math.min(X1 - .12, cx)); cz = Math.max(-HW + .18, Math.min(HW - .18, cz)); cy = Math.max(.3, Math.min(2.7, cy));
+  cx = Math.max(CAMB[0], Math.min(CAMB[1], cx)); cz = Math.max(CAMB[2], Math.min(CAMB[3], cz)); cy = Math.max(.3, Math.min(CAMB[4], cy));
   camPos.lerp(new T.Vector3(cx, cy, cz), Math.min(1, dt * 14)); if (camPos.distanceTo(new T.Vector3(cx, cy, cz)) > 3) camPos.set(cx, cy, cz);
   const swayR = Math.sin(sim * .9) * .0035 + Math.sin(sim * 2.3) * .0018, swayP = Math.sin(sim * 1.3 + 1) * .0022;
   camera.position.copy(camPos); camera.position.y += Math.sin(sim * 5.3) * .0012; camera.lookAt(camTarget.x, camTarget.y + .1, camTarget.z); camera.rotation.z += swayR; camera.rotation.x += swayP;
   // 玩家離鏡頭太近時變透明感：直接隱藏
   player.visible = camPos.distanceTo(camTarget) > .55;
   // 場景動畫
+  speedV += (speedT - speedV) * Math.min(1, dt * 1.5); { const cc = CARS[curCar]; if (cc.tick) cc.tick(dt, sim); }
   sky.material.uniforms.uTime.value = sim; M.streaks.map.offset.y -= dt * .06; M.drops.map.offset.y -= dt * .004;
   layers.forEach(L => { L.t.offset.x += (L.sg > 0 ? 1 : -1) * L.speed * speedV * dt; });
   for (let i = 0; i < SLP; i++) { sleeperX[i] += speedV * dt; if (sleeperX[i] > 8) sleeperX[i] -= SLP * .8; dummy.position.set(sleeperX[i], -.97, 0); dummy.rotation.set(0, 0, 0); dummy.updateMatrix(); sleepers.setMatrixAt(i, dummy.matrix); }
@@ -919,7 +920,7 @@ const CARS = [
     wallBoard(7.0, 1, ['檢修車', '巡檢紀錄：無', '批次 6 上工'], '#2a3338');
     this.acts = [{ x: 3.2, z: .5, r: 1.6, tip: '按 E：看工作檯', fn: () => say('工作檯：狀態報告與夜間巡檢在批次 6 上工，現在沒有紀錄。', 4000) }, { x: 6.0, z: -.9, r: 1.2, tip: '按 E：看氣閥', fn: () => say('氣閥：省電車廂的開關會接在這裡（批次 6）。') }];
   } },
-  { name: '守車', light: 0xff8a4a, hemi: 0x3a4a7a, dim: .7, note: '車尾到了。暖爐燒著，後面就是鐵軌和夜。', build() {
+  { name: '守車', light: 0xff8a4a, hemi: 0x3a4a7a, dim: .7, note: '車尾到了。暖爐燒著，車尾門可以下車到燈籠渡口。', build() {
     cyl(M.iron, .3, .34, .9, 2.0, .5, -1.1, 16); cyl(M.iron, .34, .36, .06, 2.0, .03, -1.1, 16); cyl(M.iron, .1, .1, 2.2, 2.0, 2.0, -1.1, 10); box(M.lampOnHot, .22, .16, .02, 2.0, .5, -.765); box(M.iron, .28, .22, .015, 2.0, .5, -.772); col(1.6, 2.4, -1.5, -.72); blob(2.0, -1.1, 1.3, 1.3);
     for (let i = 0; i < 6; i++) cyl(M.bagA, .07, .07, .5, 2.9 + (i % 3) * .16, .08 + ((i / 3) | 0) * .14, -1.3, 8, [Math.PI / 2, 0, 0]); col(2.7, 3.4, -HW, -1.0);
     box(M.wood, 1.6, .05, .66, 2.4, .76, 1.22, .6); [[-.72, -.26], [.72, -.26], [-.72, .26], [.72, .26]].forEach(a => box(M.woodDark, .05, .74, .05, 2.4 + a[0], .37, 1.22 + a[1])); box(C(0x3a2a20), .44, .03, .32, 2.3, .8, 1.2, null, [0, .1, 0]); box(M.cream, .4, .012, .28, 2.3, .82, 1.2, null, [0, .1, 0]); tableLamp(1.85, .785, 1.35, 1.1); cyl(M.ceramic, .042, .032, .06, 2.85, .815, 1.1, 12); col(1.6, 3.2, .88, HW); blob(2.4, 1.22, 2, 1.2);
@@ -929,12 +930,64 @@ const CARS = [
     [[11.0, 1.3], [11.5, 1.2], [11.2, -1.3]].forEach(([x, z], i) => { cyl(M.brass, .07, .08, .04, x, .02, z, 10); cyl(M.iron, .06, .06, .2, x, .14, z, 8); sph(i === 2 ? new T.MeshBasicMaterial({ color: 0xff4a3a }) : M.lampOnHot, .055, x, .14, z); cyl(M.brass, .075, .03, .05, x, .27, z, 10); }); col(10.8, 11.7, 1.0, HW);
     for (let i = 0; i < 3; i++) crate(12.6, i * .42, -1.25 + (i % 2) * .04, .42, i % 2 ? C(0xa07a4a) : M.wood); col(12.3, 12.9, -HW, -1.0); plant(12.9, 1.3, 1.6);
     [-.9, .9].forEach(z => { sph(new T.MeshBasicMaterial({ color: 0xff3a2a }), .07, X1 - .16, 2.0, z); });
-    wallBoard(4.8, 1, ['守車', '車尾平台尚未開放', '批次 5 開門'], '#3a2420');
+    wallBoard(4.8, 1, ['守車', '車尾門通往月台', '本站：燈籠渡口'], '#3a2420');
     this.acts = [{ x: 2.0, z: -.5, r: 1.1, tip: '按 E：烤火', fn: () => say('暖爐：暖暖的。') }, { x: 2.4, z: .68, r: 1.0, tip: '按 E：看行車日誌', fn: () => life('log', '行車日誌：模組沒有載入。') }];
+  } },
+  { name: '燈籠渡口', outdoor: true, light: 0xffb468, hemi: 0x5a6aa8, bounds: [.4, 25.6, -2.15, 8.6], camY: 3.1, note: '列車靠站了。棧橋可以放水燈，戳章台可以蓋到站章。', build() {
+    const ex = []; this.extra = ex;
+    const plank = M.floor.clone(); plank.map = TEX.floor.clone(); plank.map.repeat.set(13, 2.5); plank.map.needsUpdate = true;
+    const stone = C(0x4a4f5a), tile = std(0x25303c, { roughness: .6 }), green = std(0x1c3a2e, { roughness: .35, envMapIntensity: 1.2 }), paperL = new T.MeshBasicMaterial({ color: new T.Color(1.35, .55, .2) }), paperY = new T.MeshBasicMaterial({ color: new T.Color(1.3, .95, .5) });
+    // 月台與石砌邊
+    B.add(new T.PlaneGeometry(26, 5), plank, [13, 0, 0], [-Math.PI / 2, 0, 0]); box(stone, 26, .7, .3, 13, -.36, 2.6); box(stone, 26.4, .9, 5.3, 13, -.47, 0); box(M.brassDull, 26, .03, .08, 13, .015, -2.3);
+    // 停靠的列車（外觀）：深綠車身、亮著的車窗、黃銅腰線、弧形車頂
+    box(green, 30, 2.7, 3.0, 13, 1.75, -4.2); box(C(0x14171c), 30, .5, 2.6, 13, .2, -4.2); box(M.brass, 30, .05, .04, 13, 1.25, -2.69); box(M.brass, 30, .05, .04, 13, 2.55, -2.69);
+    B.add(new T.CylinderGeometry(1.5, 1.5, 30, 20, 1, false, 0, Math.PI), C(0x15241e), [13, 3.1, -4.2], [0, 0, Math.PI / 2], [1, 1, .45]);
+    for (let x = -1; x < 28; x += 2.2) { if (Math.abs(x - 1.2) < 1) continue; B.add(new T.PlaneGeometry(1.3, 1.0), M.lampOn, [x + .9, 1.95, -2.69]); box(M.brass, 1.4, .05, .05, x + .9, 2.47, -2.68); box(M.brass, 1.4, .05, .05, x + .9, 1.43, -2.68); box(M.velvet, .22, 1.0, .03, x + .36, 1.95, -2.685); }
+    for (let x = 0; x < 27; x += 3.4) cyl(C(0x101216), .42, .42, .3, x + 1.2, .05, -2.95, 16, [Math.PI / 2, 0, 0]);
+    box(C(0x2a1a14), 1.0, 2.0, .06, 1.2, 1.25, -2.68, .6); box(M.brass, 1.1, .05, .08, 1.2, 2.27, -2.67); box(M.lampOn, .5, .5, .02, 1.2, 1.8, -2.66); box(M.brassDull, 1.2, .12, .5, 1.2, .14, -2.45);
+    col(-1, 27, -3.2, -2.42);
+    // 木造雨棚：柱、橫樑、一整排紙燈籠
+    for (let x = 1; x <= 25; x += 4) { box(M.woodDark, .22, 3.3, .22, x, 1.65, 2.2, .6); box(stone, .4, .25, .4, x, .12, 2.2); col(x - .16, x + .16, 2.04, 2.36); box(M.wood, .16, .16, 4.6, x, 3.2, 0, .6); box(M.wood, .14, .9, .14, x, 2.85, 1.7, .6, [.75, 0, 0]); }
+    box(M.woodDark, 25, .2, .2, 13, 3.32, 2.2, .8); box(M.woodDark, 25, .2, .2, 13, 3.32, -2.1, .8); box(tile, 26, .08, 5.6, 13, 3.62, .1, null, [.1, 0, 0]);
+    const lan = []; for (let x = 2; x <= 24; x += 2) { const y = 2.75 + Math.sin(x * 1.3) * .08; cyl(M.brassDull, .006, .006, .45, x, y + .34, 1.2, 4); B.add(new T.SphereGeometry(.2, 14, 10), x % 4 ? paperL : paperY, [x, y, 1.2], null, [1, 1.25, 1]); cyl(C(0x2a1a14), .1, .1, .04, x, y + .23, 1.2, 10); cyl(C(0x2a1a14), .08, .08, .04, x, y - .24, 1.2, 10); lan.push([x, y, 1.2]); }
+    // 站名牌、長椅、行李、石燈、戳章台
+    box(M.woodDark, 2.6, .9, .12, 13, 2.2, -2.2, .6); B.add(new T.PlaneGeometry(2.4, .72), new T.MeshBasicMaterial({ map: signTex(['燈籠渡口', '夜航 第一站'], 1024, 308, '#1f2a26') }), [13, 2.2, -2.13]); [11.62, 14.38].forEach(x => box(M.woodDark, .12, 2.2, .12, x, 1.1, -2.2));
+    [[5, -1.75], [17.5, -1.75]].forEach(([x, z]) => { box(M.wood, 1.8, .07, .5, x, .45, z, .6); box(M.wood, 1.8, .5, .06, x, .8, z - .24, .6, [-.12, 0, 0]); [[-.8, 0], [.8, 0]].forEach(a => box(M.iron, .06, .45, .46, x + a[0], .225, z)); col(x - .9, x + .9, z - .3, z + .28); blob(x, z, 2.1, .9); });
+    for (let i = 0; i < 4; i++) { box(i % 2 ? M.bagA : M.bagB, .6, .36, .4, 8.2 + (i % 2) * .2, .18 + ((i / 2) | 0) * .36, -1.7 + (i % 2) * .1, .5); box(M.brass, .04, .37, .41, 8.2 + (i % 2) * .2, .18 + ((i / 2) | 0) * .36, -1.7 + (i % 2) * .1); } col(7.8, 8.8, -2.0, -1.4);
+    [[3, 1.5], [23, 1.5]].forEach(([x, z]) => { cyl(stone, .22, .28, .3, x, .15, z, 8); cyl(stone, .1, .12, .7, x, .65, z, 8); box(stone, .4, .08, .4, x, 1.04, z); box(paperY, .26, .26, .26, x, 1.21, z); B.add(new T.ConeGeometry(.36, .3, 4), stone, [x, 1.5, z], [0, Math.PI / 4, 0]); col(x - .25, x + .25, z - .25, z + .25); lan.push([x, 1.21, z]); });
+    box(M.woodDark, .9, .9, .6, 6.8, .45, 1.5, .6); box(M.wood, 1.0, .05, .7, 6.8, .92, 1.5, .6); box(M.cream, .34, .012, .24, 6.65, .952, 1.5, null, [0, .2, 0]); cyl(C(0x8a2a2a), .05, .06, .12, 7.05, 1.0, 1.45, 10); cyl(M.wood, .03, .03, .1, 7.05, 1.1, 1.45, 8); box(C(0x8a2a2a), .2, .03, .14, 7.05, .955, 1.62); col(6.35, 7.25, 1.2, 1.8); blob(6.8, 1.5, 1.3, 1);
+    // 售票亭
+    box(M.wood, 2.6, 2.4, 2.2, 21.5, 1.2, -.9, .8); box(M.woodDark, 2.8, .12, 2.4, 21.5, 2.45, -.9); B.add(new T.ConeGeometry(2.3, 1.1, 4), tile, [21.5, 3.05, -.9], [0, Math.PI / 4, 0]); box(M.lampOn, 1.3, .8, .04, 21.5, 1.55, .21); box(M.brass, 1.5, .06, .1, 21.5, 1.1, .24); box(M.brass, 1.5, .06, .1, 21.5, 2.0, .24); box(M.woodDark, 1.7, .08, .4, 21.5, 1.05, .35); B.add(new T.PlaneGeometry(1.4, .36), boardMat(['渡船票', '尚未開賣'], '#3a1f1a'), [21.5, 2.24, .22]); col(20.2, 22.8, -2.0, .5); blob(21.5, -.9, 3.2, 2.8);
+    // 棧橋與繫船柱
+    B.add(new T.PlaneGeometry(3, 6.4), plank, [12.5, -.02, 5.7], [-Math.PI / 2, 0, 0]); box(M.woodDark, 3.1, .16, 6.4, 12.5, -.12, 5.7, .8);
+    for (let z = 3; z <= 8.8; z += 1.45) [11, 14].forEach(x => { cyl(M.woodDark, .11, .13, 2.2, x, -.2, z, 8); cyl(M.brassDull, .12, .12, .05, x, .9, z, 8); if (((z * 2) | 0) % 2 === 0) { box(paperL, .2, .26, .2, x, 1.08, z); box(C(0x2a1a14), .24, .03, .24, x, 1.22, z); lan.push([x, 1.08, z]); } });
+    [11, 14].forEach(x => { for (const y of [.5, .85]) box(M.wood, .05, .05, 5.8, x, y, 5.9, .6); });
+    col(0, 11, 2.55, 10); col(14, 26, 2.55, 10); col(10.6, 11.02, 2.9, 9); col(13.98, 14.4, 2.9, 9); col(11, 14, 8.75, 9.2);
+    // 河面
+    const water = new T.Mesh(new T.PlaneGeometry(400, 200), std(0x0a1834, { roughness: .12, metalness: .7, envMapIntensity: 1.6 })); water.rotation.x = -Math.PI / 2; water.position.set(13, -.75, 102); ex.push(water);
+    // 渡船（會隨水輕晃）
+    const boat = new T.Group(); boat.position.set(16.2, -.55, 6.6); const hull = new T.Mesh(new T.CylinderGeometry(.9, .9, 4.4, 14, 1, false, Math.PI / 2, Math.PI), M.woodDark); hull.rotation.z = Math.PI / 2; hull.scale.set(.7, 1, 1); boat.add(hull);
+    [-2.2, 2.2].forEach(x => { const p = new T.Mesh(new T.ConeGeometry(.63, 1.1, 10, 1, false, 0, Math.PI), M.woodDark); p.rotation.z = x > 0 ? -Math.PI / 2 : Math.PI / 2; p.rotation.x = x > 0 ? 0 : Math.PI; p.position.set(x + Math.sign(x) * .55, 0, 0); p.scale.set(1, 1, .7); boat.add(p); });
+    const deck = new T.Mesh(new T.BoxGeometry(4.2, .05, 1.6), M.wood); deck.position.y = .02; boat.add(deck); const cab = new T.Mesh(new T.BoxGeometry(1.6, .9, 1.1), M.wood); cab.position.set(-.4, .5, 0); boat.add(cab); const rf = new T.Mesh(new T.BoxGeometry(2.0, .08, 1.4), tile); rf.position.set(-.4, 1.0, 0); boat.add(rf);
+    const bl = new T.Mesh(new T.SphereGeometry(.16, 12, 10), paperL); bl.position.set(1.5, 1.0, 0); bl.scale.y = 1.25; boat.add(bl); const pole = new T.Mesh(new T.CylinderGeometry(.02, .02, 1.3, 6), M.woodDark); pole.position.set(1.5, .6, 0); boat.add(pole); const bg = new T.Sprite(glowMat); bg.scale.set(1.4, 1.4, 1); bg.position.set(1.5, 1.0, 0); boat.add(bg); ex.push(boat);
+    // 水燈：前六盞本來就在，之後每放一盞多一盞
+    const fl = []; const R = rng(77); const fg = new T.BoxGeometry(.22, .16, .22), fb = new T.CylinderGeometry(.17, .17, .03, 8);
+    for (let i = 0; i < 30; i++) { const g = new T.Group(); const b = new T.Mesh(fb, M.woodDark), l = new T.Mesh(fg, i % 3 ? paperL : paperY); l.position.y = .1; const s = new T.Sprite(glowMat); s.scale.set(.6, .6, 1); s.position.y = .12; g.add(b, l, s); g.userData = { x: 2 + R() * 22, z: 10 + R() * 16, ph: R() * 6.28, sp: .05 + R() * .08 }; if (i >= 6) { g.userData.x = 10.5 + R() * 4; g.userData.z = 9.8 + (i - 6) * .55 + R() * .4; } fl.push(g); ex.push(g); }
+    lan.forEach((p, i) => { if (i % 2 === 0) { const s = new T.Sprite(glowMat); s.scale.set(1.1, 1.1, 1); s.position.set(p[0], p[1], p[2]); ex.push(s); } });
+    [[4, 2.6, .6, 16, 11], [12.5, 2.6, .6, 16, 11], [21, 2.6, .6, 16, 11], [12.5, 1.5, 6.5, 9, 8]].forEach(a => { const l = new T.PointLight(0xffa858, a[3], a[4], 1.6); l.position.set(a[0], a[1], a[2]); ex.push(l); });
+    this.tick = (dt, sim) => { boat.position.y = -.55 + Math.sin(sim * .9) * .03; boat.rotation.x = Math.sin(sim * .7) * .025; boat.rotation.z = Math.sin(sim * .5 + 1) * .012; const n = 6 + (LIFE && LIFE.lanternCount ? LIFE.lanternCount() : 0);
+      fl.forEach((g, i) => { g.visible = i < n; if (!g.visible) return; const u = g.userData; u.x += u.sp * dt * (i % 2 ? 1 : .6); if (u.x > 30) u.x = -4; g.position.set(u.x, -.72 + Math.sin(sim * 1.3 + u.ph) * .015, u.z + Math.sin(sim * .3 + u.ph) * .2); g.rotation.y = sim * .1 + u.ph; }); };
+    this.acts = [
+      { x: 1.2, z: -1.9, r: 1.3, tip: '按 E：回列車（守車）', fn: () => goCar(curCar - 1, true) },
+      { x: 6.8, z: .9, r: 1.2, tip: '按 E：蓋到站戳章', fn: () => life('stamp', '戳章台：模組沒有載入。') },
+      { x: 12.5, z: 7.9, r: 1.5, tip: '按 E：放一盞水燈', fn: () => life('lantern', '水燈：模組沒有載入。') },
+      { x: 21.5, z: 1.0, r: 1.2, tip: '按 E：看售票亭', fn: () => say('售票亭：渡船票還沒開賣。對岸的鎮子在之後的批次才能去。', 4200) },
+      { x: 15.2, z: 6.6, r: 1.3, tip: '按 E：看渡船', fn: () => say('渡船繫在棧橋邊，船頭掛著一盞燈。船夫還沒上工。', 3800) },
+    ];
   } },
 ];
 CARS[0].parts = [car0a, car0b, car0c];
-let curCar = 0, activeCols = [], camMinX = X0 + .12, switching = false;
+let curCar = 0, activeCols = [], camMinX = X0 + .12, switching = false, BND = [X0 + .25, X1 - .3, -HW + .3, HW - .3], CAMB = [X0 + .12, X1 - .12, -HW + .18, HW - .18, 2.7];
 const ceilLiner = part(() => { B.add(archGeo(.66, Math.PI - .66, 0, X1, .03, 14, 1, 1.2, 1.2), M.arch); [1.2, Math.PI / 2, Math.PI - 1.2].forEach(a => { for (let x = 1.2; x < X1; x += 2.8) box(M.brass, .5, .02, .16, x, SPR + (VH - .05) * Math.sin(a), (HW - .05) * Math.cos(a), null, [-(a - Math.PI / 2), 0, 0]); }); });
 const frontDoor = part(() => { box(M.woodDark, .08, 2.09, 1.2, 0, 1.045, 0, .6); box(M.wood, .1, .7, .8, 0, 1.45, 0, .5); box(M.wood, .1, .7, .8, 0, .55, 0, .5); box(M.brass, .12, .1, .04, .02, 1.0, -.42); col(-.1, .1, -.62, .62); });
 const signGeo = new T.PlaneGeometry(.9, .22); const signCache = {};
@@ -944,21 +997,25 @@ const frontSign = new T.Mesh(signGeo, signM('車頭|駕駛室')); frontSign.posi
 const fade = document.createElement('div'); fade.style.cssText = 'position:fixed;inset:0;background:#05060a;opacity:0;pointer-events:none;transition:opacity .22s;z-index:5'; document.body.appendChild(fade);
 const baseLight = lights.map(l => l.intensity);
 function showCar(i, fromRear) {
-  const c = CARS[i]; if (!c.parts) { c.parts = []; if (c.build) c.parts.push(part(() => c.build())); }
+  const c = CARS[i]; if (!c.parts) { c.parts = []; if (c.build) { const pp = part(() => c.build()); (c.extra || []).forEach(o => pp.g.add(o)); c.parts.push(pp); } }
+  const out = !!c.outdoor;
   CARS.forEach((k, j) => (k.parts || []).forEach(p => p.g.visible = j === i));
-  const first = i === 0; cabPart.g.visible = dyn.visible = npc.visible = first; frontDoor.g.visible = !first; ceilLiner.g.visible = !first; cabLights.forEach(l => l.visible = first);
-  activeCols = colliders.concat(first ? cabPart.cols : frontDoor.cols); c.parts.forEach(p => activeCols = activeCols.concat(p.cols));
+  const first = i === 0; cabPart.g.visible = dyn.visible = npc.visible = first; frontDoor.g.visible = !first && !out; ceilLiner.g.visible = !first && !out; lights.forEach(l => l.visible = !out); cabLights.forEach(l => l.visible = first);
+  root.visible = rearSign.visible = !out; pendants.forEach(g => g.visible = !out); carGlows.forEach(g => g.visible = !out); sleepers.visible = poleMesh.visible = poleLamp.visible = !out; layers.forEach(L => { if (L.kind === 2 || (L.kind === 1 && L.sg < 0)) L.m.visible = !out; }); trackBits.forEach(o => o.visible = !out);
+  speedT = out ? 0 : 15; if (out) speedV = 0;
+  activeCols = out ? [] : colliders.concat(first ? cabPart.cols : frontDoor.cols); c.parts.forEach(p => activeCols = activeCols.concat(p.cols));
+  BND = out ? c.bounds : [X0 + .25, X1 - .3, -HW + .3, HW - .3]; CAMB = out ? [c.bounds[0] - 1.5, c.bounds[1] + 1.5, -2.3, c.bounds[3] + 3, c.camY || 5] : [first ? X0 + .12 : .16, X1 - .12, -HW + .18, HW - .18, 2.7];
   camMinX = first ? X0 + .12 : .16;
   lights.forEach((l, k) => { if (cabLights.indexOf(l) < 0) { l.color.setHex(c.light); l.intensity = baseLight[k] * (c.dim || 1); } }); hemi.color.setHex(c.hemi);
-  rearSign.material = signM(i < CARS.length - 1 ? CARS[i + 1].name + '|往車尾' : '車尾平台|尚未開放'); frontSign.material = signM(i > 0 ? CARS[i - 1].name + '|往車頭' : '車頭|駕駛室'); frontSign.visible = true;
-  curCar = i; $('title').innerHTML = '夜 航<small>' + c.name + ' · 批次 3 委託與備份</small>';
+  rearSign.material = signM(i < CARS.length - 1 ? CARS[i + 1].name + '|往車尾' : '車尾平台|尚未開放'); frontSign.material = signM(i > 0 ? CARS[i - 1].name + '|往車頭' : '車頭|駕駛室'); frontSign.visible = !out;
+  curCar = i; $('title').innerHTML = '夜 航<small>' + c.name + ' · 批次 4 第一站</small>';
   if (fromRear != null) { const x = fromRear ? X1 - 2.2 : 2.0, yaw = fromRear ? Math.PI : 0; player.position.set(x, 0, 0); facing = fromRear ? -Math.PI / 2 : Math.PI / 2; player.rotation.y = facing; camYaw = yaw; camPos.set(1e3, 1e3, 1e3); }
   try { localStorage.setItem('train.car', String(i)); } catch (e) { }
 }
 function goCar(i, fromRear) { if (switching || i < 0 || i >= CARS.length) return; switching = true; fade.style.opacity = 1; doorSound(); setTimeout(() => { showCar(i, fromRear); fade.style.opacity = 0; switching = false; if (CARS[i].note) say(CARS[i].name + '：' + CARS[i].note, 4600); else say(CARS[i].name); }, 260); }
 ACTS.push(
-  { get x() { return X1 - .6; }, z: 0, r: 1.2, car: -1, get tip() { return curCar < CARS.length - 1 ? '按 E：往 ' + CARS[curCar + 1].name : '按 E：看車尾門'; }, fn: () => { if (curCar < CARS.length - 1) goCar(curCar + 1, false); else say('車尾平台還沒開放（批次 5）。門外是鐵軌和夜。', 3800); } },
-  { x: .65, z: 0, get r() { return curCar > 0 ? 1.1 : 0; }, car: -1, get tip() { return '按 E：往 ' + CARS[curCar - 1].name; }, fn: () => goCar(curCar - 1, true) }
+  { get x() { return X1 - .6; }, z: 0, get r() { return CARS[curCar].outdoor ? 0 : 1.2; }, car: -1, get tip() { return curCar < CARS.length - 1 ? (CARS[curCar + 1].outdoor ? '按 E：下車，' : '按 E：往 ') + CARS[curCar + 1].name : '按 E：看車尾門'; }, fn: () => { if (curCar < CARS.length - 1) goCar(curCar + 1, false); else say('車尾平台還沒開放（批次 5）。門外是鐵軌和夜。', 3800); } },
+  { x: .65, z: 0, get r() { return curCar > 0 && !CARS[curCar].outdoor ? 1.1 : 0; }, car: -1, get tip() { return '按 E：往 ' + CARS[curCar - 1].name; }, fn: () => goCar(curCar - 1, true) }
 );
 function doorSound() { initAudio(); if (!AC || muted) return; const t = AC.currentTime; thump(t, 140, .18, .09); thump(t + .16, 70, .25, .16); }
 function tone(f, t, d, g, type) { const o = AC.createOscillator(), a = AC.createGain(); o.type = type || 'triangle'; o.frequency.value = f; a.gain.setValueAtTime(0, t); a.gain.linearRampToValueAtTime(g, t + .02); a.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(a); a.connect(master); o.start(t); o.stop(t + d + .05); }
