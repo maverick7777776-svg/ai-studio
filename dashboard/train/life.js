@@ -3,11 +3,26 @@
 (function () {
   'use strict';
   const KEY = 'train.life.v1';
-  const load = () => { try { return Object.assign({ shop: [], notes: [] }, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { return { shop: [], notes: [] }; } };
+  const ROUT0 = () => [{ id: 'r1', n: '每週採買：看本週菜單、整理買菜清單', every: 'week', at: 5 }, { id: 'r2', n: '每週回顧：整理研究筆記', every: 'week', at: 6 }, { id: 'r3', n: '每月預算回顧', every: 'month', at: 1 }, { id: 'r4', n: '每月備份：到郵務車匯出備份檔', every: 'month', at: 1 }];
+  const blank = () => ({ shop: [], notes: [], tasks: [], routines: ROUT0(), log: [], mail: [] });
+  const norm = o => { const b = blank(); o = o && typeof o === 'object' ? o : {}; ['shop', 'notes', 'tasks', 'log', 'mail'].forEach(k => { b[k] = Array.isArray(o[k]) ? o[k] : []; }); if (Array.isArray(o.routines) && o.routines.length) b.routines = o.routines; return b; };
+  const load = () => { try { return norm(JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { return blank(); } };
   let S = load();
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); return true; } catch (e) { return false; } };
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const taipei = () => { const d = new Date(Date.now() + 8 * 3600e3); return { y: d.getUTCFullYear(), m: d.getUTCMonth() + 1, d: d.getUTCDate(), w: d.getUTCDay(), days: Math.floor((Date.now() + 8 * 3600e3) / 864e5) }; };
+  const taipei = () => { const d = new Date(Date.now() + 8 * 3600e3); return { y: d.getUTCFullYear(), m: d.getUTCMonth() + 1, d: d.getUTCDate(), w: d.getUTCDay(), hh: d.getUTCHours(), mm: d.getUTCMinutes(), days: Math.floor((Date.now() + 8 * 3600e3) / 864e5) }; };
+  const p2 = n => String(n).padStart(2, '0');
+  const ymd = () => { const t = taipei(); return `${t.y}-${p2(t.m)}-${p2(t.d)}`; };
+  const stamp = () => { const t = taipei(); return `${ymd()} ${p2(t.hh)}:${p2(t.mm)}`; };
+  const uid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+  function logIt(t) { S.log.push({ d: stamp(), t }); if (S.log.length > 300) S.log = S.log.slice(-300); }
+  function mailIt(t) { S.mail.push({ d: stamp(), t, read: false }); if (S.mail.length > 100) S.mail = S.mail.slice(-100); }
+  const CREW = ['我自己', '乘務員', '廚師', '圖書員', '郵務員', '檢修員'];
+  /* 例行事項：照真實台灣日期到期。week 的 at 是星期一起算第幾天（0 到 6），month 的 at 是幾號 */
+  function periodKey(r, t) { return r.every === 'week' ? 'w' + Math.floor((t.days + 3) / 7) : 'm' + (t.y * 12 + t.m); }
+  function isDue(r, t) { return r.every === 'week' ? ((t.w + 6) % 7) >= r.at : t.d >= r.at; }
+  function fire(r, test) { S.tasks.push({ id: uid('t'), t: r.n + (test ? '（測試觸發）' : ''), who: '我自己', due: ymd(), done: false, src: r.id }); mailIt((test ? '測試觸發：' : '例行到期：') + r.n); logIt((test ? '測試觸發例行：' : '例行自動開單：') + r.n); }
+  function checkRoutines() { const t = taipei(); let n = 0; S.routines.forEach(r => { const k = periodKey(r, t); if (r.last !== k && isDue(r, t)) { r.last = k; fire(r, false); n++; } }); if (n) save(); return n; }
 
   /* 食譜：家常菜，份量都是 2 人份 */
   const R = [
@@ -52,15 +67,15 @@
   const MAP = [
     { car: 0, n: '駕駛室：汽笛', s: 'ok', k: '喇叭 聲音' }, { car: 0, n: '駕駛室：真實台灣時間座鐘', s: 'ok', k: '時間 時鐘' },
     { car: 0, n: '駕駛室：路線圖與舵輪', s: 'b3', k: '路線 車站 規劃' }, { car: 0, n: '駕駛室：油表（模型用量與預算）', s: 'wait', k: '用量 預算 金鑰' },
-    { car: 0, n: '觀景圓頂車：乘務員', s: 'b3', k: '角色 對話 記憶' },
+    { car: 0, n: '觀景圓頂車：乘務員對話（要接 AI）', s: 'wait', k: '角色 對話 記憶' },
     { car: 1, n: '圖書車：功能地圖與搜尋', s: 'ok', k: '導覽 搜尋 地圖' }, { car: 1, n: '圖書車：研究筆記', s: 'ok', k: '筆記 研究卡 記憶' },
     { car: 2, n: '餐車：每日菜單與食譜', s: 'ok', k: '菜單 食譜 煮菜 料理' }, { car: 2, n: '餐車：買菜清單', s: 'ok', k: '買菜 採買 清單' },
-    { car: 3, n: '工作車：委託板（任務）', s: 'b3', k: '任務 委託 派工' }, { car: 3, n: '工作車：品牌功能與簡報產生器', s: 'b5', k: '品牌 簡報 設計' }, { car: 3, n: '工作車：每週與每月例行（測試觸發）', s: 'b5', k: '排程 例行 週 月' },
-    { car: 4, n: '郵務車：角色信箱', s: 'b3', k: '信 信箱 訊息' }, { car: 4, n: '郵務車：備份匯出與還原（不含金鑰）', s: 'b5', k: '備份 匯出 還原' },
+    { car: 3, n: '工作車：委託板（任務、到期日、行事曆檔）', s: 'ok', k: '任務 委託 派工 待辦 行事曆 ics' }, { car: 3, n: '工作車：品牌功能與簡報產生器', s: 'b5', k: '品牌 簡報 設計' }, { car: 3, n: '工作車：每週與每月例行（可測試觸發）', s: 'ok', k: '排程 例行 週 月 測試' }, { car: 3, n: '工作車：角色自己執行委託（要接 AI）', s: 'wait', k: '角色 自動 協作 AI' },
+    { car: 4, n: '郵務車：信箱（到期與完成通知）', s: 'ok', k: '信 信箱 訊息 通知' }, { car: 4, n: '郵務車：備份匯出與還原（不含金鑰）', s: 'ok', k: '備份 匯出 還原' },
     { car: 5, n: '臥鋪車：角色床位與省電車廂', s: 'b6', k: '休息 省電' },
     { car: 6, n: '唱片車：留聲機試聽與鋼琴', s: 'ok', k: '音樂 唱片' }, { car: 6, n: '全車：音量滑桿與靜音（會記住）', s: 'ok', k: '音量 靜音 聲音' },
     { car: 7, n: '檢修車：狀態報告與夜間巡檢', s: 'b6', k: '巡檢 報告 狀態' },
-    { car: 8, n: '守車：行車日誌', s: 'b5', k: '日誌 紀錄' }, { car: 8, n: '車站：燈籠渡口等四站', s: 'b4', k: '車站 下車 探索' },
+    { car: 8, n: '守車：行車日誌', s: 'ok', k: '日誌 紀錄 記憶' }, { car: 8, n: '車站：燈籠渡口等四站', s: 'b4', k: '車站 下車 探索' },
   ];
   const CARN = ['1 號 觀景圓頂車', '2 號 圖書車', '3 號 餐車', '4 號 工作車', '5 號 郵務車', '6 號 臥鋪車', '7 號 唱片車', '8 號 檢修車', '守車'];
   const ST = { ok: ['可以用', 'ok'], wait: ['待串接', 'wait'], b3: ['批次 3', 'todo'], b4: ['批次 4', 'todo'], b5: ['批次 5', 'todo'], b6: ['批次 6', 'todo'] };
@@ -77,7 +92,7 @@
 #life .row{display:flex;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid rgba(244,234,210,.1)}#life .row .g{flex:1;min-width:0}#life small,#life .dim{color:rgba(244,234,210,.62);font-size:13px}
 #life h4{margin:14px 0 4px;color:#d8b36a;font-size:14px;letter-spacing:.06em}#life ol,#life ul{margin:4px 0;padding-left:22px}#life li{margin:3px 0}
 #life input[type=text],#life textarea{width:100%;box-sizing:border-box;font:inherit;color:#f4ead2;background:rgba(0,0,0,.35);border:1px solid rgba(216,179,106,.4);border-radius:8px;padding:8px 10px}
-#life textarea{min-height:90px;resize:vertical}#life .tag{font-size:12px;border-radius:99px;padding:1px 9px;border:1px solid;white-space:nowrap}#life .tag.ok{color:#9be0a8;border-color:#9be0a8}#life .tag.wait{color:#f0b46a;border-color:#f0b46a}#life .tag.todo{color:rgba(244,234,210,.6);border-color:rgba(244,234,210,.35)}
+#life textarea{min-height:90px;resize:vertical}#life select,#life input[type=date],#life input[type=file]{font:inherit;color:#f4ead2;background:rgba(0,0,0,.35);border:1px solid rgba(216,179,106,.4);border-radius:8px;padding:6px 8px;max-width:100%;color-scheme:dark}#life .tag{font-size:12px;border-radius:99px;padding:1px 9px;border:1px solid;white-space:nowrap}#life .tag.ok{color:#9be0a8;border-color:#9be0a8}#life .tag.wait{color:#f0b46a;border-color:#f0b46a}#life .tag.todo{color:rgba(244,234,210,.6);border-color:rgba(244,234,210,.35)}
 #life label.ck{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid rgba(244,234,210,.1);cursor:pointer}#life label.ck input{width:20px;height:20px;accent-color:#d8b36a}#life label.ck.done span{text-decoration:line-through;opacity:.5}
 #life .bar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}`;
     document.head.appendChild(css);
@@ -89,14 +104,17 @@
     addEventListener('keydown', e => { if (e.code === 'Escape' && panel.classList.contains('on')) close(); });
   }
   const $b = () => panel.querySelector('.body');
-  function open(kind, a) { ensure(); api = a || api; view = { kind }; panel.classList.add('on'); render(); }
+  function open(kind, a) { ensure(); api = a || api; view = { kind }; checkRoutines(); panel.classList.add('on'); render(); }
   function close() { if (panel) { panel.classList.remove('on'); const f = document.activeElement; if (f && panel.contains(f)) f.blur(); } }
   function head(title, tabs, cur) { panel.querySelector('header b').textContent = title; panel.querySelector('.tabs').innerHTML = (tabs || []).map(t => `<button data-a="tab" data-k="${t[0]}" class="${t[0] === cur ? 'on' : ''}">${t[1]}</button>`).join(''); }
   function render() {
     const k = view.kind;
     if (k === 'menu' || k === 'recipe' || k === 'all' || k === 'shop') head('3 號 餐車', [['menu', '今日菜單'], ['all', '全部食譜'], ['shop', `買菜清單${S.shop.filter(i => !i.done).length ? '（' + S.shop.filter(i => !i.done).length + '）' : ''}`]], k === 'recipe' ? view.from : k);
+    else if (k === 'board' || k === 'rout') head('4 號 工作車', [['board', `委託板${S.tasks.filter(x => !x.done).length ? '（' + S.tasks.filter(x => !x.done).length + '）' : ''}`], ['rout', '每週每月例行']], k);
+    else if (k === 'mail' || k === 'backup') head('5 號 郵務車', [['mail', `信箱${S.mail.filter(x => !x.read).length ? '（' + S.mail.filter(x => !x.read).length + '）' : ''}`], ['backup', '備份']], k);
+    else if (k === 'log') head('守車', [['log', '行車日誌']], k);
     else head('2 號 圖書車', [['map', '功能地圖'], ['notes', `研究筆記${S.notes.length ? '（' + S.notes.length + '）' : ''}`]], k === 'note' ? 'notes' : k);
-    ({ menu: vMenu, all: vAll, recipe: vRecipe, shop: vShop, map: vMap, notes: vNotes, note: vNote }[k])();
+    ({ menu: vMenu, all: vAll, recipe: vRecipe, shop: vShop, map: vMap, notes: vNotes, note: vNote, board: vBoard, rout: vRout, mail: vMail, backup: vBackup, log: vLog }[k])();
   }
   function vMenu() {
     const t = taipei(), off = view.off || 0, m = menuFor(t.days + off), d = new Date((t.days + off) * 864e5);
@@ -141,6 +159,46 @@
     const n = S.notes.find(x => x.id === view.id) || { t: '', b: '' };
     $b().innerHTML = `<div class="bar"><button data-a="tab" data-k="notes">返回</button></div><h4>標題</h4><input type="text" id="lfT" maxlength="60" value="${esc(n.t)}"><h4>內容</h4><textarea id="lfB" maxlength="4000">${esc(n.b)}</textarea><div class="bar"><button class="pri" data-a="savenote">儲存</button>${view.id ? '<button data-a="delnote">刪除</button>' : ''}</div>`;
   }
+  function vBoard() {
+    const today = ymd(), open = S.tasks.filter(x => !x.done).sort((a, b) => (a.due || '9') < (b.due || '9') ? -1 : 1), done = S.tasks.filter(x => x.done).slice(-8).reverse();
+    $b().innerHTML = `<h4>新增委託</h4><input type="text" id="lfTk" placeholder="要做什麼，例如：週六前訂好餐廳" maxlength="60"><div class="bar"><select id="lfWho">${CREW.map(c => `<option>${c}</option>`).join('')}</select><input type="date" id="lfDue" min="${today}"><button class="pri" data-a="taskadd">貼上委託板</button></div>` +
+      `<h4>進行中</h4>` + (open.length ? open.map(x => `<div class="row"><div class="g">${esc(x.t)}<br><small>${esc(x.who)}${x.due ? '　到期 ' + x.due + (x.due < today ? '（已過期）' : x.due === today ? '（今天）' : '') : ''}</small></div><button data-a="taskdone" data-id="${x.id}">完成</button><button data-a="taskdel" data-id="${x.id}">刪</button></div>`).join('') : '<p class="dim">沒有進行中的委託。</p>') +
+      (done.length ? `<h4>最近完成</h4>` + done.map(x => `<div class="row"><div class="g" style="opacity:.6"><s>${esc(x.t)}</s><br><small>${esc(x.who)}　${x.doneAt || ''}</small></div></div>`).join('') : '') +
+      `<div class="bar"><button data-a="ics">匯出行事曆檔（.ics）</button></div><div class="dim">有到期日的委託可以匯出，匯入手機或電腦的行事曆。指派給角色目前只是分類：角色自己動手做要接 AI，還是待串接。完成的委託會寫進守車的行車日誌。</div>`;
+  }
+  function vRout() {
+    const t = taipei(), wd = '一二三四五六日';
+    $b().innerHTML = `<div class="dim">到期時會自動在委託板開一張單（照真實台灣日期，打開列車時檢查）。「測試觸發」會立刻開一張標明測試的單，不影響正常週期。</div>` +
+      S.routines.map(r => `<div class="row"><div class="g">${esc(r.n)}<br><small>${r.every === 'week' ? '每週' + wd[r.at] : '每月 ' + r.at + ' 號'}　${r.last === periodKey(r, t) ? '這期已開單' : isDue(r, t) ? '到期' : '這期還沒到'}</small></div><button data-a="routtest" data-id="${r.id}">測試觸發</button><button data-a="routdel" data-id="${r.id}">刪</button></div>`).join('') +
+      `<h4>新增例行</h4><input type="text" id="lfRn" placeholder="例如：每週整理發票" maxlength="40"><div class="bar"><select id="lfRe"><option value="week">每週</option><option value="month">每月</option></select><select id="lfRa">${[0, 1, 2, 3, 4, 5, 6].map(i => `<option value="${i}">星期${wd[i]}</option>`).join('')}</select><button class="pri" data-a="routadd">新增</button></div>`;
+  }
+  function vMail() {
+    const list = S.mail.slice().reverse();
+    $b().innerHTML = (list.length ? list.map(m => `<div class="row"><div class="g">${m.read ? '' : '● '}${esc(m.t)}<br><small>${m.d}</small></div></div>`).join('') + '<div class="bar"><button data-a="mailclear">清空信箱</button></div>' : '<p class="dim">沒有信。例行事項到期、委託完成時，這裡會收到通知。</p>') + '<div class="dim">這是列車內的通知，不會寄出真正的電子郵件。</div>';
+    if (S.mail.some(m => !m.read)) { S.mail.forEach(m => m.read = true); save(); }
+  }
+  function vBackup() {
+    $b().innerHTML = `<h4>匯出</h4><p class="dim">把買菜清單、筆記、委託、例行、日誌與音量設定存成一個檔案。裡面沒有任何金鑰或密碼。</p><div class="bar"><button class="pri" data-a="export">下載備份檔</button></div><h4>還原</h4><p class="dim">選一個之前下載的備份檔。還原會蓋掉這台裝置現在的資料。</p><input type="file" id="lfFile" accept=".json,application/json"><div id="lfRest" class="bar"></div>`;
+  }
+  function vLog() {
+    const list = S.log.slice().reverse();
+    $b().innerHTML = list.length ? list.map(l => `<div class="row"><div class="g">${esc(l.t)}<br><small>${l.d}</small></div></div>`).join('') + '<div class="dim">只留最近 300 筆。</div>' : '<p class="dim">今晚還是空白頁。完成委託、觸發例行、匯出或還原備份，都會記在這裡。</p>';
+  }
+  function download(name, text, type) { try { const u = URL.createObjectURL(new Blob([text], { type })); const a = document.createElement('a'); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); return true; } catch (e) { return false; } }
+  function makeBackup() { let audio = null; try { audio = JSON.parse(localStorage.getItem('train.audio') || 'null'); } catch (e) { } return { app: 'night-train', v: 1, at: stamp(), life: S, audio }; }
+  function makeIcs() {
+    const ev = S.tasks.filter(x => !x.done && x.due); if (!ev.length) return null;
+    const e = s => String(s).replace(/([\\;,])/g, '\\$1').replace(/\n/g, ' '); const now = new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z';
+    const next = d => { const x = new Date(d + 'T00:00:00Z'); x.setUTCDate(x.getUTCDate() + 1); return x.toISOString().slice(0, 10).replace(/-/g, ''); };
+    return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//night-train//TW', 'CALSCALE:GREGORIAN'].concat(...ev.map(x => ['BEGIN:VEVENT', 'UID:' + x.id + '@night-train', 'DTSTAMP:' + now, 'DTSTART;VALUE=DATE:' + x.due.replace(/-/g, ''), 'DTEND;VALUE=DATE:' + next(x.due), 'SUMMARY:' + e(x.t), 'DESCRIPTION:' + e('夜航列車委託，負責：' + x.who), 'END:VEVENT']), ['END:VCALENDAR']).join('\r\n');
+  }
+  let pending = null;
+  function onFile(f) {
+    const box = document.getElementById('lfRest'); pending = null; if (!f) return;
+    if (f.size > 2e6) { box.innerHTML = '<span class="dim">檔案太大，不像是這裡的備份檔。</span>'; return; }
+    const rd = new FileReader(); rd.onload = () => { try { const o = JSON.parse(rd.result); if (!o || o.app !== 'night-train' || !o.life || typeof o.life !== 'object') throw 0; pending = o; const L = norm(o.life); box.innerHTML = `<span class="dim">備份時間 ${esc(o.at || '不明')}：買菜 ${L.shop.length} 項、筆記 ${L.notes.length} 則、委託 ${L.tasks.length} 張、日誌 ${L.log.length} 筆。</span><button class="pri" data-a="restore">用這個檔還原</button>`; } catch (e) { box.innerHTML = '<span class="dim">這不是夜航列車的備份檔，沒有還原任何東西。</span>'; } };
+    rd.onerror = () => { box.innerHTML = '<span class="dim">讀不到這個檔案。</span>'; }; rd.readAsText(f);
+  }
   function addIng(names) {
     let n = 0; names.forEach(name => { const r = R.find(x => x.n === name); if (!r) return; r.ing.forEach(t => { if (!S.shop.some(i => i.t === t && i.from === r.n)) { S.shop.push({ t, from: r.n, done: false }); n++; } }); });
     const ok = save(); if (api) api.say(ok ? (n ? `加了 ${n} 項到買菜清單。` : '這些材料已經在清單裡了。') : '存不進瀏覽器，清單這次不會被記住。', 3200);
@@ -159,13 +217,24 @@
     if (a === 'clearall') { if (b.dataset.sure) { S.shop = []; save(); return render(); } b.dataset.sure = 1; b.textContent = '再按一次確定清空'; return; }
     if (a === 'copy') { const txt = S.shop.filter(i => !i.done).map(i => '□ ' + i.t + (i.from ? '（' + i.from + '）' : '')).join('\n') || '（清單是空的）'; const done = ok => api && api.say(ok ? '清單已複製，可以貼到備忘錄或訊息。' : '這個瀏覽器不讓我複製，請手動選取。', 3200); if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(() => done(true), () => done(false)); else done(false); return; }
     if (a === 'go') { const c = +b.dataset.c; close(); if (api) { if (api.cur() === c) api.say('就在這一節。'); else api.goCar(c, false); } return; }
+    if (a === 'taskadd') { const t = document.getElementById('lfTk').value.trim(); if (!t) { api && api.say('先寫要做什麼。'); return; } S.tasks.push({ id: uid('t'), t, who: document.getElementById('lfWho').value, due: document.getElementById('lfDue').value || '', done: false }); logIt('新委託：' + t); save(); return render(); }
+    if (a === 'taskdone') { const x = S.tasks.find(k => k.id === b.dataset.id); if (x) { x.done = true; x.doneAt = stamp(); logIt('完成委託：' + x.t + '（' + x.who + '）'); mailIt('委託完成：' + x.t); save(); api && api.say('完成了，已寫進守車的行車日誌。'); } return render(); }
+    if (a === 'taskdel') { if (b.dataset.sure) { S.tasks = S.tasks.filter(k => k.id !== b.dataset.id); save(); return render(); } b.dataset.sure = 1; b.textContent = '確定'; return; }
+    if (a === 'ics') { const txt = makeIcs(); if (!txt) { api && api.say('沒有帶到期日的進行中委託，沒東西可以匯出。', 3600); return; } const ok = download('night-train-' + ymd() + '.ics', txt, 'text/calendar'); api && api.say(ok ? '行事曆檔已下載，用手機或電腦的行事曆打開就能匯入。' : '這個瀏覽器擋住下載了。', 4200); return; }
+    if (a === 'routtest') { const r = S.routines.find(k => k.id === b.dataset.id); if (r) { fire(r, true); save(); api && api.say('已測試觸發，委託板多了一張標明測試的單。', 3800); } return render(); }
+    if (a === 'routdel') { if (b.dataset.sure) { S.routines = S.routines.filter(k => k.id !== b.dataset.id); if (!S.routines.length) S.routines = []; save(); return render(); } b.dataset.sure = 1; b.textContent = '確定'; return; }
+    if (a === 'routadd') { const n = document.getElementById('lfRn').value.trim(); if (!n) return; const ev = document.getElementById('lfRe').value, at = +document.getElementById('lfRa').value; S.routines.push({ id: uid('r'), n, every: ev, at: ev === 'week' ? at : Math.max(1, Math.min(28, at + 1)) }); save(); return render(); }
+    if (a === 'mailclear') { S.mail = []; save(); return render(); }
+    if (a === 'export') { logIt('匯出備份'); save(); const ok = download('night-train-backup-' + ymd() + '.json', JSON.stringify(makeBackup(), null, 1), 'application/json'); api && api.say(ok ? '備份檔已下載。裡面沒有金鑰或密碼。' : '這個瀏覽器擋住下載了。', 4000); return; }
+    if (a === 'restore') { if (!pending) return; if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = '再按一次：蓋掉現在的資料'; return; } S = norm(pending.life); logIt('從備份還原（備份時間 ' + (pending.at || '不明') + '）'); const ok = save(); if (pending.audio && typeof pending.audio === 'object') { try { localStorage.setItem('train.audio', JSON.stringify({ muted: !!pending.audio.muted, vol: +pending.audio.vol || 0 })); } catch (e) { } } pending = null; api && api.say(ok ? '還原好了。音量設定下次開啟時生效。' : '存不進瀏覽器，還原沒有成功。', 4200); view = { kind: 'log' }; return render(); }
     if (a === 'newnote') { view = { kind: 'note', id: null }; return render(); }
     if (a === 'note') { view = { kind: 'note', id: b.dataset.id }; return render(); }
     if (a === 'savenote') { const t = document.getElementById('lfT').value.trim() || '未命名筆記', bd = document.getElementById('lfB').value; const tp = taipei(), d = `${tp.y}-${String(tp.m).padStart(2, '0')}-${String(tp.d).padStart(2, '0')}`; const n = S.notes.find(x => x.id === view.id); if (n) { n.t = t; n.b = bd; n.d = d; } else S.notes.push({ id: 'n' + Date.now().toString(36), t, b: bd, d }); const ok = save(); if (api) api.say(ok ? '筆記存好了。' : '存不進瀏覽器，這次不會被記住。'); view = { kind: 'notes' }; return render(); }
     if (a === 'delnote') { if (b.dataset.sure) { S.notes = S.notes.filter(x => x.id !== view.id); save(); view = { kind: 'notes' }; return render(); } b.dataset.sure = 1; b.textContent = '再按一次確定刪除'; return; }
   }
-  function onChange(e) { const c = e.target; if (c.type === 'checkbox' && c.dataset.i != null) { S.shop[+c.dataset.i].done = c.checked; save(); render(); } }
+  function onChange(e) { const c = e.target; if (c.id === 'lfFile') return onFile(c.files[0]); if (c.id === 'lfRe') { const wd = '一二三四五六日', ra = document.getElementById('lfRa'); ra.innerHTML = c.value === 'week' ? [0, 1, 2, 3, 4, 5, 6].map(i => `<option value="${i}">星期${wd[i]}</option>`).join('') : Array.from({ length: 28 }, (_, i) => `<option value="${i}">${i + 1} 號</option>`).join(''); return; } if (c.type === 'checkbox' && c.dataset.i != null) { S.shop[+c.dataset.i].done = c.checked; save(); render(); } }
   function onInput(e) { if (e.target.id === 'lfQ') { view.q = e.target.value; vMap(); } }
 
-  window.TRAIN_LIFE = { open, close, todayMenu, isOpen: () => !!(panel && panel.classList.contains('on')), _recipes: R, _state: () => S };
+  checkRoutines();
+  window.TRAIN_LIFE = { open, close, todayMenu, _backup: makeBackup, _ics: makeIcs, _restore: o => { S = norm(o.life); save(); }, unread: () => S.mail.filter(m => !m.read).length, isOpen: () => !!(panel && panel.classList.contains('on')), _recipes: R, _state: () => S };
 })();

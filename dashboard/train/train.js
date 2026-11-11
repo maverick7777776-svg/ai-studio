@@ -677,7 +677,7 @@ npc.position.set(8.3, 0, 1.18); scene.add(npc);
 
 /* ---------- 控制 ---------- */
 const keys = {}; const joy = { x: 0, y: 0 };
-addEventListener('keydown', e => { if (/INPUT|TEXTAREA/.test(e.target.tagName)) return; keys[e.code] = true; if (e.code === 'KeyE' || e.code === 'Space') { interact(); e.preventDefault(); } if (e.code === 'KeyF') togglePerf(); if (e.code === 'KeyM') toggleMute(); });
+addEventListener('keydown', e => { if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return; keys[e.code] = true; if (e.code === 'KeyE' || e.code === 'Space') { interact(); e.preventDefault(); } if (e.code === 'KeyF') togglePerf(); if (e.code === 'KeyM') toggleMute(); });
 addEventListener('keyup', e => { keys[e.code] = false; });
 let camYaw = 0, camPitch = .28, camDist = 3.0, drag = null, lastDrag = 0;
 const cv = $('view');
@@ -861,17 +861,17 @@ const CARS = [
     wallBoard(7.0, -1, LIFE ? ['今日菜單'].concat(LIFE.todayMenu().slice(1, 5).map(m => m.r.n)) : ['今日菜單', '模組沒有載入'], '#3a1f1a', .8, .6); plant(6.5, 1.3, 1.5); plant(12.9, -1.3, 1.7);
     this.acts = [{ x: 3.6, z: -.5, r: 1.4, tip: '按 E：看食譜與買菜清單', fn: () => life('menu', '吧台：菜單模組沒有載入。') }, { x: 7.0, z: -.9, r: 1.0, tip: '按 E：看今日菜單', fn: () => life('menu', '菜單板：菜單模組沒有載入。') }];
   } },
-  { name: '4 號 工作車', light: 0xffd08a, hemi: 0x5a7a9a, note: '書桌與委託板就位，委託在批次 3 開始派。', build() {
+  { name: '4 號 工作車', light: 0xffd08a, hemi: 0x5a7a9a, note: '車尾的委託板可以記待辦、設例行事項、匯出行事曆檔。', build() {
     [1.6, 4.4, 7.2].forEach((x, i) => [1, -1].forEach(sg => { const z = sg * 1.22; box(M.wood, 1.5, .05, .66, x, .76, z, .6); [[-.68, -.26], [.68, -.26], [-.68, .26], [.68, .26]].forEach(a => box(M.woodDark, .05, .74, .05, x + a[0], .37, z + a[1])); box(M.woodDark, .4, .5, .6, x + .5, .5, z, .5); for (let k = 0; k < 2; k++) sph(M.brass, .018, x + .5, .38 + k * .22, z - sg * .31);
       tableLamp(x - .5, .785, z + sg * .15, 1.1); box(M.cream, .3, .008, .22, x - .05, .79, z - sg * .05, null, [0, .2 * sg, 0]); box(M.cream, .3, .008, .22, x + .05, .797, z, null, [0, -.1, 0]); cyl(C(0x2a4a6a), .03, .03, .1, x + .3, .84, z + sg * .2, 10);
       cyl(M.brass, .02, .02, .42, x, .21, sg * .72, 6); cyl(M.brass, .16, .18, .02, x, .01, sg * .72, 12); cyl(M.leather, .19, .19, .07, x, .45, sg * .72, 16); col(x - .16, x + .16, sg * .72 - .16, sg * .72 + .16);
       blob(x, z, 1.9, 1.2); col(x - .75, x + .75, sg * .88, sg * HW); }));
     box(M.wood, 1.3, .9, .04, 10.2, 1.25, 1.3, .6, [-.5, 0, 0]); box(M.cream, 1.15, .78, .01, 10.2, 1.27, 1.27, null, [-.5, 0, 0]); box(M.woodDark, .08, .9, .5, 9.7, .45, 1.3); box(M.woodDark, .08, .9, .5, 10.7, .45, 1.3); col(9.5, 10.9, .95, HW); blob(10.2, 1.25, 1.7, 1);
-    wallBoard(9.2, -1, ['委託板', '目前沒有委託', '批次 3 開始派工'], '#2a2a3a', .8, .56); wallBoard(11.4, -1, ['每週 · 每月例行', '測試觸發在批次 5'], '#2a3a2a');
+    wallBoard(9.2, -1, ['委託板', '待辦 · 到期日', '行事曆檔匯出'], '#2a2a3a', .8, .56); wallBoard(11.4, -1, ['每週 · 每月例行', '到期自動開單', '可測試觸發'], '#2a3a2a');
     box(M.woodDark, 1.0, 1.5, .45, 12.8, .75, 1.3, .7); for (let i = 0; i < 5; i++) { box(M.wood, .88, .24, .02, 12.8, .2 + i * .28, 1.07, .5); box(M.brass, .14, .02, .02, 12.8, .2 + i * .28, 1.055); } col(12.3, 13.3, 1.05, HW); plant(12.9, -1.3, 1.6);
-    this.acts = [{ x: 9.2, z: -.9, r: 1.1, tip: '按 E：看委託板', fn: () => say('委託板：任務會變成一封封委託，在批次 3 開始派。現在是空的。', 4200) }, { x: 10.2, z: .7, r: 1.0, tip: '按 E：看製圖桌', fn: () => say('製圖桌：品牌與簡報工具會擺在這（批次 5）。') }];
+    this.acts = [{ x: 9.2, z: -.9, r: 1.1, tip: '按 E：看委託板', fn: () => life('board', '委託板：模組沒有載入。') }, { x: 10.2, z: .7, r: 1.0, tip: '按 E：看製圖桌', fn: () => say('製圖桌：品牌與簡報工具會擺在這（批次 5）。') }];
   } },
-  { name: '5 號 郵務車', light: 0xffc890, hemi: 0x6a6a7a, note: '分信格與包裹堆好了，信件在批次 3 開始進出。', build() {
+  { name: '5 號 郵務車', light: 0xffc890, hemi: 0x6a6a7a, note: '分信格是信箱，包裹堆可以匯出與還原備份。', build() {
     [2.6, 4.8, 7.0].forEach((x, i) => { const sg = i % 2 ? -1 : 1; box(M.woodDark, 1.9, 1.95, .05, x, .975, sg * 1.52, .7); for (let r = 0; r <= 6; r++) box(M.wood, 1.9, .025, .3, x, .08 + r * .31, sg * 1.38, .5); for (let c = 0; c <= 6; c++) box(M.wood, .025, 1.9, .3, x - .94 + c * .313, .98, sg * 1.38, .5);
       const R = rng(90 + i); for (let r = 0; r < 6; r++) for (let c = 0; c < 6; c++) if (R() < .55) box(R() < .7 ? M.cream : C(0xb8926a), .2, .02 + R() * .12, .22, x - .78 + c * .313, .11 + r * .31 + .05, sg * 1.36, null, [0, R() * .3 - .15, 0]);
       blob(x, sg * 1.3, 2.2, .9); col(x - .96, x + .96, sg * 1.2, sg * HW); });
@@ -880,8 +880,8 @@ const CARS = [
     const R = rng(5); for (let i = 0; i < 9; i++) { const x = 9.4 + (i % 3) * .62 + R() * .1, sg = i < 5 ? 1 : -1, s = .34 + R() * .18; crate(x, i > 5 ? 0 : (i % 2 ? 0 : 0), sg * (1.3 - (i % 2) * .05), s, R() < .5 ? M.wood : C(0xb8926a)); if (R() < .5) crate(x, s, sg * 1.3, s * .7, C(0xa07a4a)); }
     col(9.1, 11.1, .95, HW); col(9.1, 11.1, -HW, -.95);
     [[12.2, 1.25], [12.7, 1.1], [12.5, -1.25]].forEach(([x, z]) => { B.add(new T.SphereGeometry(.26, 12, 10), C(0x9a8a6a), [x, .24, z], null, [1, .95, 1]); cyl(C(0x9a8a6a), .08, .14, .14, x, .5, z, 10); cyl(C(0x6b4630), .085, .085, .03, x, .47, z, 10); blob(x, z, .8, .8); }); col(11.9, 13.0, .85, HW); col(12.2, 12.8, -HW, -1.0);
-    wallBoard(9.2, 1, ['郵務車', '收件 0 · 寄件 0', '批次 3 開始收發'], '#2a2f3a');
-    this.acts = [{ x: 4.8, z: 0, r: 1.8, tip: '按 E：看分信格', fn: () => say('分信格：每一格對應一位角色的信箱（批次 3），現在沒有信。', 4000) }, { x: 10.1, z: 0, r: 1.2, tip: '按 E：看包裹', fn: () => say('包裹：備份匯出與還原會從這裡寄出與收回（批次 5），不含任何金鑰。', 4400) }];
+    wallBoard(9.2, 1, ['郵務車', '信箱 · 通知', '備份匯出與還原'], '#2a2f3a');
+    this.acts = [{ x: 4.8, z: 0, r: 1.8, tip: '按 E：看信箱', fn: () => life('mail', '信箱：模組沒有載入。') }, { x: 10.1, z: 0, r: 1.2, tip: '按 E：備份匯出與還原', fn: () => life('backup', '備份：模組沒有載入。') }];
   } },
   { name: '6 號 臥鋪車', light: 0xff9a52, hemi: 0x4a558a, dim: .55, note: '上下鋪鋪好了，燈比較暗，小聲一點。', build() {
     const bl = [C(0x2f3f58), C(0x6c1f2e), C(0x3a5a3a), C(0x8a6a2a)];
@@ -923,7 +923,7 @@ const CARS = [
     for (let i = 0; i < 3; i++) crate(12.6, i * .42, -1.25 + (i % 2) * .04, .42, i % 2 ? C(0xa07a4a) : M.wood); col(12.3, 12.9, -HW, -1.0); plant(12.9, 1.3, 1.6);
     [-.9, .9].forEach(z => { sph(new T.MeshBasicMaterial({ color: 0xff3a2a }), .07, X1 - .16, 2.0, z); });
     wallBoard(4.8, 1, ['守車', '車尾平台尚未開放', '批次 5 開門'], '#3a2420');
-    this.acts = [{ x: 2.0, z: -.5, r: 1.1, tip: '按 E：烤火', fn: () => say('暖爐：暖暖的。') }, { x: 2.4, z: .68, r: 1.0, tip: '按 E：看行車日誌', fn: () => say('行車日誌：今晚的紀錄與狀態報告會寫在這裡（批次 5），現在是空白頁。', 4200) }];
+    this.acts = [{ x: 2.0, z: -.5, r: 1.1, tip: '按 E：烤火', fn: () => say('暖爐：暖暖的。') }, { x: 2.4, z: .68, r: 1.0, tip: '按 E：看行車日誌', fn: () => life('log', '行車日誌：模組沒有載入。') }];
   } },
 ];
 CARS[0].parts = [car0a, car0b, car0c];
@@ -944,7 +944,7 @@ function showCar(i, fromRear) {
   camMinX = first ? X0 + .12 : .16;
   lights.forEach((l, k) => { if (cabLights.indexOf(l) < 0) { l.color.setHex(c.light); l.intensity = baseLight[k] * (c.dim || 1); } }); hemi.color.setHex(c.hemi);
   rearSign.material = signM(i < CARS.length - 1 ? CARS[i + 1].name + '|往車尾' : '車尾平台|尚未開放'); frontSign.material = signM(i > 0 ? CARS[i - 1].name + '|往車頭' : '車頭|駕駛室'); frontSign.visible = true;
-  curCar = i; $('title').innerHTML = '夜 航<small>' + c.name + ' · 批次 2 生活車廂</small>';
+  curCar = i; $('title').innerHTML = '夜 航<small>' + c.name + ' · 批次 3 委託與備份</small>';
   if (fromRear != null) { const x = fromRear ? X1 - 2.2 : 2.0, yaw = fromRear ? Math.PI : 0; player.position.set(x, 0, 0); facing = fromRear ? -Math.PI / 2 : Math.PI / 2; player.rotation.y = facing; camYaw = yaw; camPos.set(1e3, 1e3, 1e3); }
   try { localStorage.setItem('train.car', String(i)); } catch (e) { }
 }
