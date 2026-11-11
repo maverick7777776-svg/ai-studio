@@ -39,14 +39,19 @@ body.touch #stick{display:block}
 <div id="stick"><i></i></div>
 <div id="tools">
   <button class="b" id="bAct" title="互動 (E)">互動</button>
+  <button class="b" id="bMusic" title="配樂開關">♪</button>
   <button class="b" id="bMute" title="聲音">🔊</button>
-  <input id="vol" type="range" min="0" max="100" value="60" aria-label="音量">
+  <input id="vol" type="range" min="0" max="100" value="70" aria-label="音量">
 </div>
+<div id="sndTip" class="hud" style="left:50%;top:max(54px,env(safe-area-inset-top));transform:translateX(-50%);padding:6px 14px;border-radius:999px;background:rgba(10,16,34,.82);border:1px solid rgba(216,179,106,.5);white-space:nowrap">🔈 點一下畫面或按任意鍵，聲音就會打開</div>
 <div id="boot">夜航 · 出車中</div>
 <div id="fail"><div><p>這台裝置不支援 3D 繪圖（WebGL）。</p><p>換一個瀏覽器，或之後使用「省電車廂」簡化版。</p></div></div>
 <script src="vendor/three.min.js"></script>
+<script src="train/sound.js"></script>
+<script src="train/fx.js"></script>
 <script src="train/life.js"></script>
 <script src="train/studio.js"></script>
+<script src="train/station.js"></script>
 <script src="train/train.js"></script>
 </body>
 </html>
