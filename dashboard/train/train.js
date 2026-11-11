@@ -610,13 +610,20 @@ function layerTex(kind) {
   }, { clamp: false });
 }
 const layers = [];
-[[0, 160, 640, 120, 8, -10], [1, 36, 150, 24, 1, -4], [2, 10, 60, 10, 1, -1.5]].forEach(([kind, dist, W, H, sp, y0]) => {
+// 手繪圖層（Codex 依參考圖拆的三層：遠山、城鎮、近景），載不到就留著程式畫的剪影
+const IMG_LAYERS = Q.has('noimg') ? [] : ['mountains', 'town', 'near'];
+[[0, 160, 640, 120, 8, -12], [1, 36, 150, 24, 1, -4.5], [2, 10, 60, 10, 1, -1.6]].forEach(([kind, dist, W, H, sp, y0]) => {
+  const pair = [];
   [1, -1].forEach(sg => {
     const t = layerTex(kind); t.repeat.set(1, 1);
     const m = new T.Mesh(new T.PlaneGeometry(W, H), new T.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, fog: false }));
     m.position.set(0, y0 + H / 2, sg * dist); m.rotation.y = sg > 0 ? Math.PI : 0; m.renderOrder = -5 + kind; scene.add(m);
-    layers.push({ t, sg, speed: sp / W, kind });
+    const L = { t, sg, speed: sp / W, kind, m }; layers.push(L); pair.push(L);
   });
+  if (IMG_LAYERS[kind]) new T.TextureLoader().load('train/img/' + IMG_LAYERS[kind] + '.webp', tex => {
+    tex.colorSpace = T.SRGBColorSpace; tex.wrapS = T.RepeatWrapping; tex.anisotropy = 4; const rep = Math.max(1, Math.round(W / (H * 16 / 9)));
+    pair.forEach((L, i) => { const t2 = i ? tex.clone() : tex; t2.repeat.set(rep, 1); t2.offset.x = i * .37; t2.needsUpdate = true; L.m.material.map = t2; L.m.material.color.setScalar(kind === 2 ? .8 : 1); L.m.material.needsUpdate = true; L.t.dispose(); L.t = t2; L.speed = sp / W * rep; });
+  }, undefined, () => { });
 });
 // 地面、鐵軌、枕木（往車頭方向延伸、朝車身流過來）
 const ground = new T.Mesh(new T.PlaneGeometry(600, 600), new T.MeshBasicMaterial({ color: 0x07091a })); ground.rotation.x = -Math.PI / 2; ground.position.y = -1.3; scene.add(ground);
