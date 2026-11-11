@@ -220,7 +220,7 @@ function boxG(w, h, d, tm) {
   if (tm) { const uv = g.attributes.uv; const dims = [[d, h], [d, h], [w, d], [w, d], [w, h], [w, h]]; for (let f = 0; f < 6; f++) for (let v = 0; v < 4; v++) { const i = f * 4 + v; uv.setXY(i, uv.getX(i) * dims[f][0] / tm, uv.getY(i) * dims[f][1] / tm); } }
   return g;
 }
-const B = new Batch();
+let B = new Batch();
 const box = (mat, w, h, d, x, y, z, tm, r) => B.add(boxG(w, h, d, tm), mat, [x, y, z], r);
 const cyl = (mat, rt, rb, h, x, y, z, seg, r) => B.add(new T.CylinderGeometry(rt, rb, h, seg || 14), mat, [x, y, z], r);
 const sph = (mat, rad, x, y, z, s) => B.add(new T.SphereGeometry(rad, 14, 10), mat, [x, y, z], null, s);
@@ -229,8 +229,9 @@ function blob(x, z, w, d, y) { B.add(new T.PlaneGeometry(w, d), M.blob, [x, y ||
 
 /* ---------- 車廂外殼尺寸 ---------- */
 const HW = 1.6, SPR = 2.35, VH = 0.95, X0 = -4, X1 = 14;
-const colliders = [];   // [x0,x1,z0,z1]
+let colliders = [];   // [x0,x1,z0,z1]
 const col = (x0, x1, z0, z1) => colliders.push([Math.min(x0, x1), Math.max(x0, x1), Math.min(z0, z1), Math.max(z0, z1)]);
+function part(fn) { const pB = B, pC = colliders; B = new Batch(); colliders = []; fn(); const g = new T.Group(); B.build(g); scene.add(g); const o = { g, cols: colliders }; B = pB; colliders = pC; return o; }
 
 function archGeo(a0, a1, x0, x1, inset, segA, segX, tmU, tmV) {
   const pos = [], nor = [], uv = [], idx = [], R = HW - inset, H = VH - inset;
@@ -343,12 +344,12 @@ sideWall(X0, 0, CAB_WINS, 1.0, [-1.2]);
   box(M.woodDark, .06, 2.0, 1.0, X1 - .11, 1.0, 0, .6);
   box(M.brass, .08, .04, 1.1, X1 - .11, 2.02, 0); box(M.brass, .08, 2.0, .04, X1 - .11, 1.0, .53); box(M.brass, .08, 2.0, .04, X1 - .11, 1.0, -.53);
   box(M.brass, .08, .1, .04, X1 - .13, 1.0, .35);
-  B.add(new T.PlaneGeometry(.9, .22), signTex(['2 號圖書車', '尚未連結'], 512, 128), [X1 - .15, 2.18, 0], [0, -Math.PI / 2, 0]);
   col(X1 - .1, X1, -HW, HW);
 })();
 
 /* ---------- 車廂家具 ---------- */
 const SECTIONS = [[1.0, 4.2], [4.8, 8.0], [8.6, 11.8]];
+const car0a = part(() => {
 SECTIONS.forEach(([xs, xe]) => {
   const len = xe - xs, xc = (xs + xe) / 2;
   [1, -1].forEach(sg => {
@@ -376,6 +377,7 @@ SECTIONS.forEach(([xs, xe]) => {
   });
 });
 
+});
 // 座位之間的空隙：植栽
 function plant(x, z, s) {
   cyl(M.pot, .13 * s, .1 * s, .22 * s, x, .11 * s, z, 12); cyl(M.brass, .135 * s, .135 * s, .02, x, .22 * s, z, 12);
@@ -387,6 +389,7 @@ function plant(x, z, s) {
   }
   blob(x, z, .5 * s, .5 * s); col(x - .14 * s, x + .14 * s, z - .14 * s, z + .14 * s);
 }
+const car0b = part(() => {
 plant(4.5, 1.32, 1.5); plant(4.5, -1.32, 1.5); plant(8.3, -1.3, 1.7); plant(12.3, 1.3, 2.0);
 // 吊籃藤蔓（掛在肋條上）
 [[2.4, 1.35], [6.4, -1.35], [10.4, 1.35]].forEach(([x, z]) => {
@@ -405,6 +408,7 @@ for (let i = 0; i < 4; i++) B.add(new T.CylinderGeometry(.012, .012, .18, 5), M.
 B.add(new T.ConeGeometry(.2, .6, 12), M.velvet, [13.55, 1.45, 1.3 + .12], [.15, 0, 0]);
 col(13.4, 13.7, 1.15, 1.45);
 
+});
 // 行李架（黃銅欄與皮箱）
 [1, -1].forEach(sg => {
   const z = sg * 1.38;
@@ -413,12 +417,14 @@ col(13.4, 13.7, 1.15, 1.45);
   const R = rng(sg + 7);
   for (let x = 1.4; x < 13; x += 1.6 + R() * 1.4) { const w = .35 + R() * .3; box(R() < .5 ? M.bagA : M.bagB, w, .2 + R() * .1, .22, x, 2.7, z + sg * .05, .5); box(M.brass, .03, .22, .23, x, 2.7, z + sg * .05); }
 });
+const car0c = part(() => {
 // 窗間小畫
 [2.6, 4.8, 7.0, 9.2, 11.4].forEach((x, i) => {
   [1, -1].forEach((sg, k) => {
     const m = new T.MeshStandardMaterial({ map: paintTex((i + k) % 3), roughness: .6 });
     box(M.brass, .5, .66, .03, x, 1.6, sg * (HW - .075)); B.add(new T.PlaneGeometry(.42, .58), m, [x, 1.6, sg * (HW - .092)], [0, sg > 0 ? Math.PI : 0, 0]);
   });
+});
 });
 // 壁燈（只有發光，不加光源）
 const SCONCES = [];
@@ -427,7 +433,7 @@ const SCONCES = [];
 });
 
 /* ---------- 駕駛室 ---------- */
-(function () {
+const cabPart = part(function () {
   // 前牆與擋風玻璃
   box(M.wood, .1, 1.35, HW * 2, X0 + .05, .675, 0, .8);
   box(M.brass, .12, .04, HW * 2, X0 + .06, 1.35, 0);
@@ -472,7 +478,7 @@ const SCONCES = [];
   [[-.4, 0xff5a4a], [0, 0xffd36a], [.4, 0x6aff9a]].forEach(([z, c]) => { B.add(new T.SphereGeometry(.04, 10, 8), new T.MeshBasicMaterial({ color: new T.Color(c) }), [X0 + .3, 2.1, z]); });
   // 牆上座鐘座
   cyl(M.brass, .24, .24, .05, -2.0, 1.75, HW - .1, 28, [Math.PI / 2, 0, 0]);
-})();
+});
 
 /* 可動件：舵輪、儀表針、拉桿、座鐘、路線圖 */
 const dyn = new T.Group(); scene.add(dyn);
@@ -519,11 +525,11 @@ function drawClock() {
 B.build(root);
 
 /* ---------- 燈光 ---------- */
-scene.add(new T.HemisphereLight(0x6a78c8, 0x4a3020, .55));
+const hemi = new T.HemisphereLight(0x6a78c8, 0x4a3020, .55); scene.add(hemi);
 const lights = [];
 function warm(x, y, z, I, D) { const l = new T.PointLight(0xffb468, I, D, 1.6); l.position.set(x, y, z); scene.add(l); lights.push(l); return l; }
 (LOW ? [2.6, 7, 11.5] : [1.8, 5.2, 8.6, 12.0]).forEach(x => warm(x, 2.45, 0, 14, 9));
-warm(-1.6, 2.3, 0, 5.5, 7); if (!LOW) warm(-3.0, 1.7, 0, 2.5, 5);
+const cabLights = [warm(-1.6, 2.3, 0, 5.5, 7)]; if (!LOW) cabLights.push(warm(-3.0, 1.7, 0, 2.5, 5));
 const moon = new T.DirectionalLight(0x7f95d8, .35); moon.position.set(-3, 8, 5); scene.add(moon);
 // 發光暈（吊燈與壁燈）
 const glowMat = new T.SpriteMaterial({ map: TEX.glow, color: 0xffffff, transparent: true, depthWrite: false, blending: T.AdditiveBlending, opacity: .85 });
@@ -691,14 +697,14 @@ $('bAct').addEventListener('click', () => { initAudio(); interact(); });
 /* 碰撞：圓形玩家對 AABB */
 const PR = .26;
 function collide(x, z) {
-  for (let it = 0; it < 2; it++) for (const c of colliders) {
+  for (let it = 0; it < 2; it++) for (const c of activeCols) {
     const nx = Math.max(c[0], Math.min(x, c[1])), nz = Math.max(c[2], Math.min(z, c[3])); let dx = x - nx, dz = z - nz; const d2 = dx * dx + dz * dz;
     if (d2 < PR * PR) { if (d2 > 1e-8) { const d = Math.sqrt(d2), k = (PR - d) / d; x += dx * k; z += dz * k; } else { const l = x - c[0], r = c[1] - x, t = z - c[2], b = c[3] - z, m = Math.min(l, r, t, b); if (m === l) x = c[0] - PR; else if (m === r) x = c[1] + PR; else if (m === t) z = c[2] - PR; else z = c[3] + PR; } }
   }
   x = Math.max(X0 + .25, Math.min(X1 - .3, x)); z = Math.max(-HW + .3, Math.min(HW - .3, z)); return [x, z];
 }
 // NPC 當作障礙
-function npcCollide(x, z) { const dx = x - npc.position.x, dz = z - npc.position.z, d = Math.hypot(dx, dz), R = .5; if (d < R && d > 1e-6) { x = npc.position.x + dx / d * R; z = npc.position.z + dz / d * R; } return [x, z]; }
+function npcCollide(x, z) { if (!npc.visible) return [x, z]; const dx = x - npc.position.x, dz = z - npc.position.z, d = Math.hypot(dx, dz), R = .5; if (d < R && d > 1e-6) { x = npc.position.x + dx / d * R; z = npc.position.z + dz / d * R; } return [x, z]; }
 
 /* ---------- 互動 ---------- */
 const hint = $('hint'); let hintT = 0;
@@ -709,11 +715,10 @@ const ACTS = [
   { x: -1.8, z: 0, r: 1.25, tip: '按 E：看路線圖', fn: () => say('路線圖：燈籠渡口已有輪廓，其餘三站還只是鉛筆草圖。', 4200) },
   { x: -2.0, z: HW - .3, r: 1.2, tip: '按 E：看座鐘', fn: () => { const t = taipei(); say(`座鐘走的是真實台灣時間：${String(t.h).padStart(2, '0')}:${String(t.m).padStart(2, '0')}。`); } },
   { x: X0 + .6, z: -.85, r: 1.1, tip: '按 E：看儀表', fn: () => say('儀表：油表是模型用量與預算，批次 5 才會接上，現在是待串接。', 4400) },
-  { get x() { return npc.position.x; }, get z() { return npc.position.z; }, r: 1.3, tip: '按 E：和乘務員說話', fn: () => say('乘務員：「車長，今晚的路線還只是草圖呢。」（示意對話，尚未接上角色記憶）', 4800) },
-  { x: X1 - .6, z: 0, r: 1.2, tip: '按 E：看車尾門', fn: () => say('前方施工中：2 號圖書車會在批次 1 連上。') },
+  { get x() { return npc.position.x; }, get z() { return npc.position.z; }, get r() { return 1.3; }, tip: '按 E：和乘務員說話', fn: () => say('乘務員：「車長，今晚的路線還只是草圖呢。」（示意對話，尚未接上角色記憶）', 4800) },
 ];
 function interact() { initAudio(); const a = nearest(); if (a) a.fn(); }
-function nearest() { let best = null, bd = 1e9; for (const a of ACTS) { const d = Math.hypot(player.position.x - a.x, player.position.z - a.z); if (d < a.r && d < bd) { bd = d; best = a; } } return best; }
+function nearest() { let best = null, bd = 1e9; const extra = CARS[curCar].acts || []; for (const a of ACTS.concat(extra)) { if (a.car !== -1 && extra.indexOf(a) < 0 && curCar !== 0) continue; const d = Math.hypot(player.position.x - a.x, player.position.z - a.z); if (d < a.r && d < bd) { bd = d; best = a; } } return best; }
 const lever = { t: 0 };
 
 /* ---------- 聲音：真的音量滑桿、靜音（記憶在瀏覽器）。軌道節奏用短促低音脈衝，不鋪噪音底 ---------- */
@@ -781,7 +786,7 @@ function frame(now) {
   const cp = Math.cos(camPitch), spn = Math.sin(camPitch);
   let cx = camTarget.x - Math.cos(camYaw) * cp * camDist, cy = camTarget.y + spn * camDist + .25, cz = camTarget.z - Math.sin(camYaw) * cp * camDist;
   // 車廂很窄：把鏡頭限制在車廂內部，保持不穿牆
-  cx = Math.max(X0 + .12, Math.min(X1 - .12, cx)); cz = Math.max(-HW + .18, Math.min(HW - .18, cz)); cy = Math.max(.3, Math.min(2.7, cy));
+  cx = Math.max(camMinX, Math.min(X1 - .12, cx)); cz = Math.max(-HW + .18, Math.min(HW - .18, cz)); cy = Math.max(.3, Math.min(2.7, cy));
   camPos.lerp(new T.Vector3(cx, cy, cz), Math.min(1, dt * 14)); if (camPos.distanceTo(new T.Vector3(cx, cy, cz)) > 3) camPos.set(cx, cy, cz);
   const swayR = Math.sin(sim * .9) * .0035 + Math.sin(sim * 2.3) * .0018, swayP = Math.sin(sim * 1.3 + 1) * .0022;
   camera.position.copy(camPos); camera.position.y += Math.sin(sim * 5.3) * .0012; camera.lookAt(camTarget.x, camTarget.y + .1, camTarget.z); camera.rotation.z += swayR; camera.rotation.x += swayP;
@@ -811,9 +816,149 @@ function frame(now) {
   if (!booted) { booted = true; const b = $('boot'); b.classList.add('off'); setTimeout(() => b.remove(), 800); setTimeout(() => say(TOUCH ? '左下搖桿移動，拖曳畫面轉視角，右下「互動」' : 'WASD 移動，拖曳轉視角，按 E 互動，M 靜音，F 看效能', 6000), 900); }
   if (perfOn) { fpsAcc += dt; fpsN++; if (fpsAcc > .5) { fpsShow = Math.round(fpsN / fpsAcc); fpsAcc = 0; fpsN = 0; const i = renderer.info; $('perf').textContent = `${fpsShow} fps\n${i.render.calls} calls\n${(i.render.triangles / 1000).toFixed(0)}k tris\ndpr ${renderer.getPixelRatio().toFixed(2)}${LOW ? ' 低畫質' : ''}`; } }
 }
+
+/* ---------- 批次 1：全車編組。一次只畫一節車廂，穿過車門換下一節（省效能，手機也順） ---------- */
+const CM = {}; const C = hex => CM[hex] || (CM[hex] = std(hex, { roughness: .75 }));
+const BOOKC = [0x7a2a2a, 0x2a4a6a, 0x3a5a3a, 0x8a6a2a, 0x4a2a5a, 0xc8b88a, 0x2a2a34, 0x9a4a2a];
+function books(x0, x1, y, z, seed) { const R = rng(seed); let x = x0; while (x < x1 - .06) { const w = .035 + R() * .04, h = .19 + R() * .08; box(C(BOOKC[(R() * BOOKC.length) | 0]), w, h, .16, x + w / 2, y + h / 2, z); x += w + .004; if (R() < .06) x += .08; } }
+function lowCase(xa, xb, sg, seed, rows) { const len = xb - xa, xc = (xa + xb) / 2; box(M.woodDark, len, .95, .04, xc, .475, sg * 1.53, .6); [.03, .35, .65, .95].forEach(y => box(M.wood, len, .03, .36, xc, y, sg * 1.37, .6)); [xa + .015, xb - .015].forEach(x => box(M.wood, .03, .95, .36, x, .475, sg * 1.37, .6)); for (let r = 0; r < (rows || 3); r++) books(xa + .05, xb - .05, .045 + r * .31 + (r ? .01 : 0), sg * 1.36, seed + r * 7); blob(xc, sg * 1.3, len + .3, .9); col(xa, xb, sg * 1.18, sg * HW); }
+function tallCase(x, sg, seed, w) { w = w || .8; box(M.woodDark, w, .98, .04, x, 1.46, sg * 1.5, .6); [1.3, 1.62, 1.95].forEach(y => box(M.wood, w, .03, .24, x, y, sg * 1.42, .6)); [x - w / 2 + .015, x + w / 2 - .015].forEach(xx => box(M.wood, .03, .98, .24, xx, 1.46, sg * 1.42, .6)); [.97, 1.315, 1.635].forEach((y, r) => books(x - w / 2 + .04, x + w / 2 - .04, y, sg * 1.42, seed + r * 5)); }
+function armchair(x, z, sg, mat) { mat = mat || M.leather; box(M.woodDark, .66, .16, .62, x, .1, z, .5); box(mat, .6, .22, .58, x, .3, z, .7); box(mat, .6, .62, .14, x, .62, z + sg * .25, .7, [sg * -.1, 0, 0]); [-.33, .33].forEach(d => box(mat, .1, .26, .56, x + d, .5, z, .7)); blob(x, z, 1, 1); col(x - .36, x + .36, z - .34, z + .34); }
+function roundTable(x, z, r, top) { cyl(top || M.wood, r, r, .05, x, .72, z, 24); cyl(M.brass, .025, .025, .68, x, .36, z, 8); cyl(M.brass, r * .55, r * .6, .03, x, .015, z, 20); blob(x, z, r * 3, r * 3); col(x - r, x + r, z - r, z + r); }
+function tableLamp(x, y, z, s) { s = s || 1; cyl(M.brass, .045 * s, .055 * s, .02, x, y + .01, z, 14); cyl(M.brass, .01, .01, .2 * s, x, y + .11 * s, z, 6); B.add(new T.ConeGeometry(.08 * s, .1 * s, 16, 1, true), M.lampOn, [x, y + .23 * s, z]); }
+function floorLamp(x, z) { cyl(M.brass, .12, .14, .03, x, .015, z, 14); cyl(M.brass, .015, .015, 1.5, x, .76, z, 6); B.add(new T.ConeGeometry(.2, .24, 18, 1, true), M.lampOn, [x, 1.6, z]); col(x - .12, x + .12, z - .12, z + .12); }
+function crate(x, y, z, s, mat) { box(mat || M.wood, s, s, s, x, y + s / 2, z, .5); box(M.brassDull, s + .01, .03, s + .01, x, y + s * .25, z); box(M.brassDull, s + .01, .03, s + .01, x, y + s * .75, z); }
+function boardMat(lines, bg) { return new T.MeshBasicMaterial({ map: signTex(lines, 512, 384, bg) }); }
+function wallBoard(x, sg, lines, bg, w, h) { w = w || .7; h = h || .52; box(M.brass, w + .06, h + .06, .03, x, 1.58, sg * (HW - .075)); B.add(new T.PlaneGeometry(w, h), boardMat(lines, bg), [x, 1.58, sg * (HW - .092)], [0, sg > 0 ? Math.PI : 0, 0]); }
+function booth(x, sg) { const z = sg * 1.22; box(M.woodDark, .8, .05, .66, x, .74, z, .5); box(M.cream, .76, .012, .62, x, .772, z); cyl(M.brass, .03, .03, .72, x, .37, z, 8); cyl(M.ceramic, .1, .1, .012, x - .18, .785, z, 18); cyl(M.ceramic, .1, .1, .012, x + .18, .785, z, 18); tableLamp(x, .778, z + sg * .2, .8);
+  [-.72, .72].forEach(d => { box(M.woodDark, .42, .2, .66, x + d, .12, z, .5); box(M.leather, .4, .2, .64, x + d, .32, z, .7); box(M.leather, .12, .7, .64, x + d + Math.sign(d) * .2, .72, z, .7); }); blob(x, z, 2.2, 1.1); col(x - .95, x + .95, sg * .88, sg * HW); }
+function bunk(x, sg, col1, col2) { const z = sg * 1.2, len = 1.9; [.42, 1.38].forEach((y, k) => { box(M.woodDark, len, .1, .76, x, y, z, .6); box(M.cream, len - .08, .12, .7, x, y + .11, z); box(k ? col2 : col1, len * .62, .08, .72, x + .3, y + .2, z); box(M.ceramic, .36, .1, .5, x - .7, y + .22, z, null, [0, 0, .08]); box(M.wood, len, .16, .04, x, y + .13, z - sg * .38, .6); });
+  [x - len / 2, x + len / 2].forEach(xx => box(M.wood, .06, 2.0, .78, xx, 1.0, z, .6)); for (let i = 0; i < 4; i++) cyl(M.brass, .012, .012, .9, x + len / 2 - .12, .5 + i * .01 + .45, z - sg * .41, 6); for (let i = 0; i < 4; i++) box(M.brass, .2, .02, .03, x + len / 2 - .2, .62 + i * .22, z - sg * .41);
+  const g = new T.PlaneGeometry(.45, .85, 10, 1); const p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, Math.sin(p.getX(i) * 26) * .03); g.computeVertexNormals(); B.add(g, M.velvet, [x - len / 2 + .28, 1.86, z - sg * .4], [0, sg > 0 ? Math.PI : 0, 0]);
+  blob(x, z, len + .3, 1.1); col(x - len / 2, x + len / 2, sg * .8, sg * HW); }
+
+const CARS = [
+  { name: '1 號 觀景圓頂車', light: 0xffb468, hemi: 0x6a78c8 },
+  { name: '2 號 圖書車', light: 0xffc27a, hemi: 0x58708a, note: '書架已上架，研究卡與記憶在批次 2 收進來。', build() {
+    [[.6, 4.6], [5.0, 9.0]].forEach(([a, b], i) => [1, -1].forEach(sg => lowCase(a, b, sg, 11 + i * 31 + sg)));
+    [2.6, 4.8, 7.0].forEach((x, i) => [1, -1].forEach(sg => tallCase(x, sg, 50 + i * 13 + sg)));
+    armchair(10.3, 1.2, 1, M.leather); armchair(11.9, -1.2, -1, M.leather); roundTable(11.2, 1.05, .28); tableLamp(11.2, .745, 1.05); box(C(0x7a2a2a), .2, .03, .14, 11.05, .76, .95, null, [0, .4, 0]);
+    floorLamp(9.55, 1.3); plant(9.6, -1.3, 1.6); sph(C(0x3a6a8a), .2, 12.9, 1.02, -1.25); cyl(M.brass, .03, .05, .8, 12.9, .4, -1.25, 8); cyl(M.brass, .16, .18, .03, 12.9, .015, -1.25, 14); col(12.7, 13.1, -1.45, -1.05);
+    box(M.woodDark, .9, 1.1, .45, 13.1, .55, 1.3, .6); for (let i = 0; i < 4; i++) for (let k = 0; k < 3; k++) { box(M.wood, .26, .22, .02, 12.8 + k * .3, .2 + i * .25, 1.07, .4); sph(M.brass, .015, 12.8 + k * .3, .2 + i * .25, 1.055); } col(12.65, 13.55, 1.05, HW);
+    wallBoard(9.2, 1, ['圖書車', '研究卡 · 記憶 · 借閱', '批次 2 開放'], '#22302a');
+    this.acts = [{ x: 3.6, z: 0, r: 1.6, tip: '按 E：看書架', fn: () => say('書架：之後每一本是一張研究卡或一段記憶（批次 2，目前是空殼）。', 4200) }, { x: 13.0, z: .9, r: 1.0, tip: '按 E：看卡片櫃', fn: () => say('卡片櫃：搜尋與功能地圖會放在這裡（批次 2）。', 3800) }];
+  } },
+  { name: '3 號 餐車', light: 0xffa95a, hemi: 0x7a6a8a, note: '吧台與卡座擺好了，每日菜單在批次 2 上菜。', build() {
+    box(M.woodDark, 5.0, .9, .5, 3.6, .45, -1.3, .8); box(M.cream, 5.1, .04, .58, 3.6, .92, -1.28); box(M.brass, 5.1, .02, .03, 3.6, .9, -1.0); col(1.1, 6.1, -HW, -1.0); blob(3.6, -1.2, 5.4, 1.2);
+    for (let i = 0; i < 5; i++) { const x = 1.6 + i * 1.0; cyl(M.brass, .02, .02, .6, x, .3, -.78, 6); cyl(M.brass, .13, .15, .02, x, .01, -.78, 12); cyl(M.leather, .16, .16, .07, x, .63, -.78, 16); col(x - .14, x + .14, -.92, -.64); }
+    cyl(M.iron, .15, .13, .16, 1.6, 1.02, -1.3, 16); cyl(M.iron, .16, .16, .015, 1.6, 1.11, -1.3, 16); cyl(C(0xb5532e), .12, .1, .14, 2.2, 1.01, -1.32, 14); cyl(M.brass, .09, .11, .18, 2.9, 1.03, -1.3, 14); B.add(new T.ConeGeometry(.09, .08, 14), M.brass, [2.9, 1.16, -1.3]);
+    for (let i = 0; i < 5; i++) cyl(M.ceramic, .11, .11, .012, 3.8, .95 + i * .014, -1.3, 18); for (let i = 0; i < 3; i++) cyl(M.ceramic, .042, .032, .06, 4.3 + i * .12, .97, -1.3, 12);
+    cyl(M.wood, .16, .1, .07, 5.2, .975, -1.3, 16); [[0, 0, 0xc0392b], [.07, .03, 0xe0a030], [-.06, .04, 0x8ab04a], [.01, -.06, 0xd0602a]].forEach(([dx, dz, c]) => sph(C(c), .05, 5.2 + dx, 1.04, -1.3 + dz));
+    booth(2.2, 1); booth(4.9, 1); booth(8.0, 1); booth(8.0, -1); booth(11.0, 1); booth(11.0, -1);
+    wallBoard(7.0, -1, ['今日菜單', '尚未開伙', '批次 2 上菜'], '#3a1f1a'); plant(6.5, 1.3, 1.5); plant(12.9, -1.3, 1.7);
+    this.acts = [{ x: 3.6, z: -.5, r: 1.4, tip: '按 E：看吧台', fn: () => say('吧台：每日菜單與食譜會在批次 2 上菜，現在還沒開伙。', 4000) }, { x: 7.0, z: -.9, r: 1.0, tip: '按 E：看菜單板', fn: () => say('菜單板：今天還是空的（批次 2）。') }];
+  } },
+  { name: '4 號 工作車', light: 0xffd08a, hemi: 0x5a7a9a, note: '書桌與委託板就位，委託在批次 3 開始派。', build() {
+    [1.6, 4.4, 7.2].forEach((x, i) => [1, -1].forEach(sg => { const z = sg * 1.22; box(M.wood, 1.5, .05, .66, x, .76, z, .6); [[-.68, -.26], [.68, -.26], [-.68, .26], [.68, .26]].forEach(a => box(M.woodDark, .05, .74, .05, x + a[0], .37, z + a[1])); box(M.woodDark, .4, .5, .6, x + .5, .5, z, .5); for (let k = 0; k < 2; k++) sph(M.brass, .018, x + .5, .38 + k * .22, z - sg * .31);
+      tableLamp(x - .5, .785, z + sg * .15, 1.1); box(M.cream, .3, .008, .22, x - .05, .79, z - sg * .05, null, [0, .2 * sg, 0]); box(M.cream, .3, .008, .22, x + .05, .797, z, null, [0, -.1, 0]); cyl(C(0x2a4a6a), .03, .03, .1, x + .3, .84, z + sg * .2, 10);
+      cyl(M.brass, .02, .02, .42, x, .21, sg * .72, 6); cyl(M.brass, .16, .18, .02, x, .01, sg * .72, 12); cyl(M.leather, .19, .19, .07, x, .45, sg * .72, 16); col(x - .16, x + .16, sg * .72 - .16, sg * .72 + .16);
+      blob(x, z, 1.9, 1.2); col(x - .75, x + .75, sg * .88, sg * HW); }));
+    box(M.wood, 1.3, .9, .04, 10.2, 1.25, 1.3, .6, [-.5, 0, 0]); box(M.cream, 1.15, .78, .01, 10.2, 1.27, 1.27, null, [-.5, 0, 0]); box(M.woodDark, .08, .9, .5, 9.7, .45, 1.3); box(M.woodDark, .08, .9, .5, 10.7, .45, 1.3); col(9.5, 10.9, .95, HW); blob(10.2, 1.25, 1.7, 1);
+    wallBoard(9.2, -1, ['委託板', '目前沒有委託', '批次 3 開始派工'], '#2a2a3a', .8, .56); wallBoard(11.4, -1, ['每週 · 每月例行', '測試觸發在批次 5'], '#2a3a2a');
+    box(M.woodDark, 1.0, 1.5, .45, 12.8, .75, 1.3, .7); for (let i = 0; i < 5; i++) { box(M.wood, .88, .24, .02, 12.8, .2 + i * .28, 1.07, .5); box(M.brass, .14, .02, .02, 12.8, .2 + i * .28, 1.055); } col(12.3, 13.3, 1.05, HW); plant(12.9, -1.3, 1.6);
+    this.acts = [{ x: 9.2, z: -.9, r: 1.1, tip: '按 E：看委託板', fn: () => say('委託板：任務會變成一封封委託，在批次 3 開始派。現在是空的。', 4200) }, { x: 10.2, z: .7, r: 1.0, tip: '按 E：看製圖桌', fn: () => say('製圖桌：品牌與簡報工具會擺在這（批次 5）。') }];
+  } },
+  { name: '5 號 郵務車', light: 0xffc890, hemi: 0x6a6a7a, note: '分信格與包裹堆好了，信件在批次 3 開始進出。', build() {
+    [2.6, 4.8, 7.0].forEach((x, i) => { const sg = i % 2 ? -1 : 1; box(M.woodDark, 1.9, 1.95, .05, x, .975, sg * 1.52, .7); for (let r = 0; r <= 6; r++) box(M.wood, 1.9, .025, .3, x, .08 + r * .31, sg * 1.38, .5); for (let c = 0; c <= 6; c++) box(M.wood, .025, 1.9, .3, x - .94 + c * .313, .98, sg * 1.38, .5);
+      const R = rng(90 + i); for (let r = 0; r < 6; r++) for (let c = 0; c < 6; c++) if (R() < .55) box(R() < .7 ? M.cream : C(0xb8926a), .2, .02 + R() * .12, .22, x - .78 + c * .313, .11 + r * .31 + .05, sg * 1.36, null, [0, R() * .3 - .15, 0]);
+      blob(x, sg * 1.3, 2.2, .9); col(x - .96, x + .96, sg * 1.2, sg * HW); });
+    [[2.6, -1], [4.8, 1], [7.0, -1]].forEach(([x, sg], i) => { const z = sg * 1.25; box(M.wood, 1.7, .06, .62, x, .8, z, .6); [[-.78, -.25], [.78, -.25], [-.78, .25], [.78, .25]].forEach(a => box(M.woodDark, .06, .78, .06, x + a[0], .39, z + a[1])); const R = rng(40 + i); for (let k = 0; k < 7; k++) box(M.cream, .22, .012, .14, x - .6 + R() * 1.2, .84 + k * .003, z + R() * .3 - .15, null, [0, R() * 3, 0]);
+      cyl(M.brass, .05, .06, .1, x + .6, .88, z, 10); box(C(0x8a2a2a), .1, .06, .1, x - .65, .86, z + sg * .15); blob(x, z, 2, 1.1); col(x - .86, x + .86, sg * .92, sg * HW); });
+    const R = rng(5); for (let i = 0; i < 9; i++) { const x = 9.4 + (i % 3) * .62 + R() * .1, sg = i < 5 ? 1 : -1, s = .34 + R() * .18; crate(x, i > 5 ? 0 : (i % 2 ? 0 : 0), sg * (1.3 - (i % 2) * .05), s, R() < .5 ? M.wood : C(0xb8926a)); if (R() < .5) crate(x, s, sg * 1.3, s * .7, C(0xa07a4a)); }
+    col(9.1, 11.1, .95, HW); col(9.1, 11.1, -HW, -.95);
+    [[12.2, 1.25], [12.7, 1.1], [12.5, -1.25]].forEach(([x, z]) => { B.add(new T.SphereGeometry(.26, 12, 10), C(0x9a8a6a), [x, .24, z], null, [1, .95, 1]); cyl(C(0x9a8a6a), .08, .14, .14, x, .5, z, 10); cyl(C(0x6b4630), .085, .085, .03, x, .47, z, 10); blob(x, z, .8, .8); }); col(11.9, 13.0, .85, HW); col(12.2, 12.8, -HW, -1.0);
+    wallBoard(9.2, 1, ['郵務車', '收件 0 · 寄件 0', '批次 3 開始收發'], '#2a2f3a');
+    this.acts = [{ x: 4.8, z: 0, r: 1.8, tip: '按 E：看分信格', fn: () => say('分信格：每一格對應一位角色的信箱（批次 3），現在沒有信。', 4000) }, { x: 10.1, z: 0, r: 1.2, tip: '按 E：看包裹', fn: () => say('包裹：備份匯出與還原會從這裡寄出與收回（批次 5），不含任何金鑰。', 4400) }];
+  } },
+  { name: '6 號 臥鋪車', light: 0xff9a52, hemi: 0x4a558a, dim: .55, note: '上下鋪鋪好了，燈比較暗，小聲一點。', build() {
+    const bl = [C(0x2f3f58), C(0x6c1f2e), C(0x3a5a3a), C(0x8a6a2a)];
+    [1.7, 4.1, 6.5, 8.9].forEach((x, i) => { bunk(x, 1, bl[i % 4], bl[(i + 1) % 4]); bunk(x, -1, bl[(i + 2) % 4], bl[(i + 3) % 4]); });
+    box(M.woodDark, .9, .8, .45, 11.0, .4, 1.3, .6); tableLamp(11.0, .8, 1.3, 1.2); col(10.5, 11.5, 1.05, HW); cyl(M.ceramic, .16, .12, .1, 11.0, .85, -1.3, 16); box(M.woodDark, .7, .8, .45, 11.0, .4, -1.3, .6); cyl(M.brass, .012, .012, .25, 11.2, .95, -1.42, 6); col(10.6, 11.4, -HW, -1.05);
+    for (let i = 0; i < 3; i++) { box(i % 2 ? M.bagB : M.bagA, .5, .32, .3, 12.4 + (i % 2) * .15, .16 + i * .32, 1.32, .5); box(M.brass, .04, .33, .31, 12.4 + (i % 2) * .15, .16 + i * .32, 1.32); } col(12.1, 12.9, 1.1, HW); plant(12.9, -1.3, 1.5);
+    this.acts = [{ x: 5.3, z: 0, r: 2.2, tip: '按 E：看臥鋪', fn: () => say('臥鋪：每位角色有自己的床位，夜間巡檢與省電車廂在批次 6 接上。', 4200) }];
+  } },
+  { name: '7 號 唱片車', light: 0xff8f6a, hemi: 0x6a4a8a, note: '留聲機可以試聽一小段，音量照右下角的滑桿。', build() {
+    box(M.woodDark, .7, .85, .6, 2.0, .425, 1.25, .6); box(M.wood, .5, .12, .46, 2.0, .91, 1.25, .5); cyl(C(0x15151a), .2, .2, .012, 2.0, .98, 1.25, 28); cyl(C(0xb0302e), .06, .06, .014, 2.0, .982, 1.25, 16); cyl(M.brass, .012, .012, .3, 2.22, 1.05, 1.42, 6); B.add(new T.ConeGeometry(.3, .5, 20, 1, true), M.brass, [2.3, 1.42, 1.2], [.5, 0, -.9]); col(1.6, 2.4, .9, HW); blob(2.0, 1.25, 1.2, 1.1);
+    [4.8, 7.0].forEach((x, i) => [1, -1].forEach(sg => { box(M.woodDark, 1.6, .95, .04, x, .475, sg * 1.53, .6); [.03, .35, .65, .95].forEach(y => box(M.wood, 1.6, .03, .36, x, y, sg * 1.37, .6)); const R = rng(x * 9 + sg); for (let r = 0; r < 3; r++) for (let k = 0; k < 36; k++) box(C([0x15151a, 0x7a2a2a, 0x2a4a6a, 0xc8b88a, 0x3a5a3a][(R() * 5) | 0]), .012, .27, .27, x - .74 + k * .041, .19 + r * .31 + (r ? .005 : 0), sg * 1.36); col(x - .8, x + .8, sg * 1.18, sg * HW); blob(x, sg * 1.3, 1.9, .9); }));
+    box(C(0x1a1414), 1.5, 1.2, .5, 9.6, .6, -1.3, .8); box(C(0x1a1414), 1.5, .06, .3, 9.6, .74, -.95); for (let k = 0; k < 22; k++) box(M.ceramic, .055, .02, .22, 8.95 + k * .062, .78, -.95); for (let k = 0; k < 15; k++) box(C(0x101010), .03, .025, .13, 9.0 + k * .09, .795, -1.0); box(M.cream, .4, .3, .01, 9.6, 1.36, -1.03, null, [.2, 0, 0]); col(8.8, 10.4, -HW, -.78); blob(9.6, -1.2, 1.9, 1.2);
+    cyl(M.leather, .2, .2, .08, 9.6, .46, -.5, 16); cyl(M.brass, .02, .02, .42, 9.6, .21, -.5, 6); col(9.45, 9.75, -.65, -.35);
+    box(M.woodDark, 2.2, .2, .7, 11.6, .14, 1.25, .5); box(M.velvet, 2.1, .22, .66, 11.6, .36, 1.25); box(M.velvet, 2.1, .6, .16, 11.6, .72, 1.5, null, [-.12, 0, 0]); [10.52, 12.68].forEach(x => box(M.velvet, .14, .34, .66, x, .52, 1.25)); col(10.4, 12.8, .9, HW); blob(11.6, 1.25, 2.6, 1.1);
+    roundTable(12.2, -1.05, .26); tableLamp(12.2, .745, -1.05); floorLamp(3.2, -1.3); plant(13.2, 1.3, 1.6);
+    wallBoard(2.6, -1, ['唱片車', '試聽一小段', '音量看右下角'], '#3a1f2f');
+    this.acts = [{ x: 2.0, z: .7, r: 1.2, tip: '按 E：放一段唱片', fn: () => { playTune(); say('留聲機：放了一小段。音量與靜音照右下角的滑桿，會記住。', 4200); } }, { x: 9.6, z: -.5, r: 1.0, tip: '按 E：彈一個和弦', fn: () => { chord(); say('鋼琴：叮。'); } }];
+  } },
+  { name: '8 號 檢修車', light: 0xe8d0a0, hemi: 0x4a6a7a, note: '工具牆與管線就位，夜間巡檢在批次 6 上工。', build() {
+    box(M.iron, 4.2, .08, .7, 3.2, .86, 1.22); [[1.2, .95], [5.2, .95], [1.2, 1.5], [5.2, 1.5], [3.2, .95], [3.2, 1.5]].forEach(a => box(M.iron, .07, .84, .07, a[0], .42, a[1])); box(M.iron, 4.1, .04, .6, 3.2, .3, 1.22); col(1.1, 5.3, .86, HW); blob(3.2, 1.2, 4.6, 1.2);
+    box(M.iron, .3, .16, .2, 1.6, .98, 1.3); cyl(M.brassDull, .015, .015, .4, 1.6, 1.0, 1.1, 6, [Math.PI / 2, 0, 0]); for (let i = 0; i < 4; i++) crate(2.4 + i * .5, .32, 1.25, .26, i % 2 ? C(0x4a5a6a) : C(0x7a4a2a)); cyl(C(0xb0302e), .09, .09, .26, 4.6, 1.03, 1.3, 12); B.add(new T.ConeGeometry(.04, .1, 8), C(0xb0302e), [4.6, 1.2, 1.3]);
+    box(C(0x3a4048), 3.0, .9, .03, 3.2, 1.6, 1.5); [[2.0, .5, .05], [2.3, .42, .04], [2.6, .56, .05], [2.95, .3, .1], [3.4, .46, .04], [3.75, .38, .06], [4.1, .5, .04], [4.4, .3, .12]].forEach(([x, l, w], i) => { box(i % 3 ? M.brassDull : M.iron, w, l, .03, x, 1.62 + (i % 2) * .08, 1.47); box(C(0x7a3a24), w * .8, .14, .035, x, 1.62 + (i % 2) * .08 - l / 2 - .05, 1.47); });
+    [1.9, 2.3].forEach((y, i) => { cyl(i ? M.brassDull : C(0x8a3a2a), .05, .05, 12.6, 6.9, y, -1.48, 10, [0, 0, Math.PI / 2]); for (let x = 1.2; x < 13; x += 2.2) cyl(M.iron, .065, .065, .08, x + i * .6, y, -1.48, 10, [0, 0, Math.PI / 2]); });
+    [3.0, 6.0, 9.0].forEach((x, i) => { cyl(M.brassDull, .04, .04, .9, x, 1.45, -1.46, 8); B.add(new T.TorusGeometry(.13, .02, 8, 20), C(0xb0302e), [x, 1.2, -1.36]); for (let k = 0; k < 4; k++) cyl(C(0xb0302e), .012, .012, .26, x, 1.2, -1.36, 5, [0, 0, k * Math.PI / 4]); cyl(M.brass, .11, .11, .03, x + .5, 1.6, -1.44, 18, [Math.PI / 2, 0, 0]); B.add(new T.CircleGeometry(.095, 20), M.ceramic, [x + .5, 1.6, -1.42]); });
+    [[7.0, -1.2], [7.7, -1.25], [7.3, -.8 - .3]].forEach(([x, z], i) => { cyl(i % 2 ? C(0x3a5a4a) : C(0x7a4a2a), .26, .26, .8, x, .4, z, 16); [.1, .4, .7].forEach(y => cyl(M.iron, .268, .268, .03, x, y, z, 16)); blob(x, z, .9, .9); }); col(6.7, 8.0, -HW, -.9);
+    [10.0, 10.75, 11.5].forEach((x, i) => { box(C([0x4a5a6a, 0x5a6a5a, 0x6a5a4a][i]), .7, 1.9, .5, x, .95, 1.32); box(M.brass, .04, .12, .02, x + .22, 1.0, 1.06); for (let k = 0; k < 4; k++) box(M.iron, .4, .015, .02, x, 1.55 + k * .06, 1.065); }); col(9.6, 11.9, 1.05, HW); blob(10.75, 1.3, 2.6, 1);
+    for (let i = 0; i < 4; i++) crate(12.4 + (i % 2) * .55, 0, -1.25, .5, i % 2 ? M.wood : C(0xa07a4a)); crate(12.65, .5, -1.25, .42, C(0xb8926a)); col(12.1, 13.3, -HW, -.95);
+    wallBoard(7.0, 1, ['檢修車', '巡檢紀錄：無', '批次 6 上工'], '#2a3338');
+    this.acts = [{ x: 3.2, z: .5, r: 1.6, tip: '按 E：看工作檯', fn: () => say('工作檯：狀態報告與夜間巡檢在批次 6 上工，現在沒有紀錄。', 4000) }, { x: 6.0, z: -.9, r: 1.2, tip: '按 E：看氣閥', fn: () => say('氣閥：省電車廂的開關會接在這裡（批次 6）。') }];
+  } },
+  { name: '守車', light: 0xff8a4a, hemi: 0x3a4a7a, dim: .7, note: '車尾到了。暖爐燒著，後面就是鐵軌和夜。', build() {
+    cyl(M.iron, .3, .34, .9, 2.0, .5, -1.1, 16); cyl(M.iron, .34, .36, .06, 2.0, .03, -1.1, 16); cyl(M.iron, .1, .1, 2.2, 2.0, 2.0, -1.1, 10); box(M.lampOnHot, .22, .16, .02, 2.0, .5, -.765); box(M.iron, .28, .22, .015, 2.0, .5, -.772); col(1.6, 2.4, -1.5, -.72); blob(2.0, -1.1, 1.3, 1.3);
+    for (let i = 0; i < 6; i++) cyl(M.bagA, .07, .07, .5, 2.9 + (i % 3) * .16, .08 + ((i / 3) | 0) * .14, -1.3, 8, [Math.PI / 2, 0, 0]); col(2.7, 3.4, -HW, -1.0);
+    box(M.wood, 1.6, .05, .66, 2.4, .76, 1.22, .6); [[-.72, -.26], [.72, -.26], [-.72, .26], [.72, .26]].forEach(a => box(M.woodDark, .05, .74, .05, 2.4 + a[0], .37, 1.22 + a[1])); box(C(0x3a2a20), .44, .03, .32, 2.3, .8, 1.2, null, [0, .1, 0]); box(M.cream, .4, .012, .28, 2.3, .82, 1.2, null, [0, .1, 0]); tableLamp(1.85, .785, 1.35, 1.1); cyl(M.ceramic, .042, .032, .06, 2.85, .815, 1.1, 12); col(1.6, 3.2, .88, HW); blob(2.4, 1.22, 2, 1.2);
+    cyl(M.leather, .19, .19, .07, 2.4, .45, .68, 16); cyl(M.brass, .02, .02, .42, 2.4, .21, .68, 6); col(2.25, 2.55, .53, .83);
+    [[5.6, 1], [5.6, -1], [8.6, 1], [8.6, -1]].forEach(([x, sg]) => { const zc = sg * 1.29; box(M.woodDark, 2.4, .2, .62, x, .16, zc, .5); box(M.leather, 2.3, .2, .6, x, .38, zc, .7); box(M.leather, 2.3, .72, .16, x, .82, sg * 1.5, .7, [sg * -.12, 0, 0]); blob(x, zc, 2.8, 1.1); col(x - 1.2, x + 1.2, sg * .98, sg * HW); });
+    roundTable(7.1, .95, .26); tableLamp(7.1, .745, .95);
+    [[11.0, 1.3], [11.5, 1.2], [11.2, -1.3]].forEach(([x, z], i) => { cyl(M.brass, .07, .08, .04, x, .02, z, 10); cyl(M.iron, .06, .06, .2, x, .14, z, 8); sph(i === 2 ? new T.MeshBasicMaterial({ color: 0xff4a3a }) : M.lampOnHot, .055, x, .14, z); cyl(M.brass, .075, .03, .05, x, .27, z, 10); }); col(10.8, 11.7, 1.0, HW);
+    for (let i = 0; i < 3; i++) crate(12.6, i * .42, -1.25 + (i % 2) * .04, .42, i % 2 ? C(0xa07a4a) : M.wood); col(12.3, 12.9, -HW, -1.0); plant(12.9, 1.3, 1.6);
+    [-.9, .9].forEach(z => { sph(new T.MeshBasicMaterial({ color: 0xff3a2a }), .07, X1 - .16, 2.0, z); });
+    wallBoard(4.8, 1, ['守車', '車尾平台尚未開放', '批次 5 開門'], '#3a2420');
+    this.acts = [{ x: 2.0, z: -.5, r: 1.1, tip: '按 E：烤火', fn: () => say('暖爐：暖暖的。') }, { x: 2.4, z: .68, r: 1.0, tip: '按 E：看行車日誌', fn: () => say('行車日誌：今晚的紀錄與狀態報告會寫在這裡（批次 5），現在是空白頁。', 4200) }];
+  } },
+];
+CARS[0].parts = [car0a, car0b, car0c];
+let curCar = 0, activeCols = [], camMinX = X0 + .12, switching = false;
+const ceilLiner = part(() => { B.add(archGeo(.66, Math.PI - .66, 0, X1, .03, 14, 1, 1.2, 1.2), M.arch); [1.2, Math.PI / 2, Math.PI - 1.2].forEach(a => { for (let x = 1.2; x < X1; x += 2.8) box(M.brass, .5, .02, .16, x, SPR + (VH - .05) * Math.sin(a), (HW - .05) * Math.cos(a), null, [-(a - Math.PI / 2), 0, 0]); }); });
+const frontDoor = part(() => { box(M.woodDark, .08, 2.09, 1.2, 0, 1.045, 0, .6); box(M.wood, .1, .7, .8, 0, 1.45, 0, .5); box(M.wood, .1, .7, .8, 0, .55, 0, .5); box(M.brass, .12, .1, .04, .02, 1.0, -.42); col(-.1, .1, -.62, .62); });
+const signGeo = new T.PlaneGeometry(.9, .22); const signCache = {};
+const signM = t => signCache[t] || (signCache[t] = new T.MeshBasicMaterial({ map: signTex(t.split('|'), 512, 128) }));
+const rearSign = new T.Mesh(signGeo, signM('2 號 圖書車|往車尾')); rearSign.position.set(X1 - .15, 2.2, 0); rearSign.rotation.y = -Math.PI / 2; scene.add(rearSign);
+const frontSign = new T.Mesh(signGeo, signM('車頭|駕駛室')); frontSign.position.set(.115, 2.22, 0); frontSign.rotation.y = Math.PI / 2; scene.add(frontSign);
+const fade = document.createElement('div'); fade.style.cssText = 'position:fixed;inset:0;background:#05060a;opacity:0;pointer-events:none;transition:opacity .22s;z-index:5'; document.body.appendChild(fade);
+const baseLight = lights.map(l => l.intensity);
+function showCar(i, fromRear) {
+  const c = CARS[i]; if (!c.parts) { c.parts = []; if (c.build) c.parts.push(part(() => c.build())); }
+  CARS.forEach((k, j) => (k.parts || []).forEach(p => p.g.visible = j === i));
+  const first = i === 0; cabPart.g.visible = dyn.visible = npc.visible = first; frontDoor.g.visible = !first; ceilLiner.g.visible = !first; cabLights.forEach(l => l.visible = first);
+  activeCols = colliders.concat(first ? cabPart.cols : frontDoor.cols); c.parts.forEach(p => activeCols = activeCols.concat(p.cols));
+  camMinX = first ? X0 + .12 : .16;
+  lights.forEach((l, k) => { if (cabLights.indexOf(l) < 0) { l.color.setHex(c.light); l.intensity = baseLight[k] * (c.dim || 1); } }); hemi.color.setHex(c.hemi);
+  rearSign.material = signM(i < CARS.length - 1 ? CARS[i + 1].name + '|往車尾' : '車尾平台|尚未開放'); frontSign.material = signM(i > 0 ? CARS[i - 1].name + '|往車頭' : '車頭|駕駛室'); frontSign.visible = true;
+  curCar = i; $('title').innerHTML = '夜 航<small>' + c.name + ' · 批次 1 全車編組</small>';
+  if (fromRear != null) { const x = fromRear ? X1 - 2.2 : 2.0, yaw = fromRear ? Math.PI : 0; player.position.set(x, 0, 0); facing = fromRear ? -Math.PI / 2 : Math.PI / 2; player.rotation.y = facing; camYaw = yaw; camPos.set(1e3, 1e3, 1e3); }
+  try { localStorage.setItem('train.car', String(i)); } catch (e) { }
+}
+function goCar(i, fromRear) { if (switching || i < 0 || i >= CARS.length) return; switching = true; fade.style.opacity = 1; doorSound(); setTimeout(() => { showCar(i, fromRear); fade.style.opacity = 0; switching = false; if (CARS[i].note) say(CARS[i].name + '：' + CARS[i].note, 4600); else say(CARS[i].name); }, 260); }
+ACTS.push(
+  { get x() { return X1 - .6; }, z: 0, r: 1.2, car: -1, get tip() { return curCar < CARS.length - 1 ? '按 E：往 ' + CARS[curCar + 1].name : '按 E：看車尾門'; }, fn: () => { if (curCar < CARS.length - 1) goCar(curCar + 1, false); else say('車尾平台還沒開放（批次 5）。門外是鐵軌和夜。', 3800); } },
+  { x: .65, z: 0, get r() { return curCar > 0 ? 1.1 : 0; }, car: -1, get tip() { return '按 E：往 ' + CARS[curCar - 1].name; }, fn: () => goCar(curCar - 1, true) }
+);
+function doorSound() { initAudio(); if (!AC || muted) return; const t = AC.currentTime; thump(t, 140, .18, .09); thump(t + .16, 70, .25, .16); }
+function tone(f, t, d, g, type) { const o = AC.createOscillator(), a = AC.createGain(); o.type = type || 'triangle'; o.frequency.value = f; a.gain.setValueAtTime(0, t); a.gain.linearRampToValueAtTime(g, t + .02); a.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(a); a.connect(master); o.start(t); o.stop(t + d + .05); }
+function playTune() { initAudio(); if (!AC || muted) return; const t = AC.currentTime, N = [392, 494, 587, 494, 440, 523, 659, 523, 392, 494, 587, 784, 659, 587, 494, 392]; N.forEach((f, i) => { tone(f, t + i * .26, .5, .12); if (i % 4 === 0) tone(f / 4, t + i * .26, 1.0, .1, 'sine'); }); }
+function chord() { initAudio(); if (!AC || muted) return; const t = AC.currentTime;[262, 330, 392, 523].forEach((f, i) => tone(f, t + i * .03, 1.4, .1)); }
+{ let s = 0; if (Q.has('car')) s = parseInt(Q.get('car'), 10) || 0; showCar(Math.max(0, Math.min(CARS.length - 1, s))); if (s > 0) showCar(s, false); }
+
 applyTime(nowHour()); drawClock();
 requestAnimationFrame(frame);
 
 // 給測試與之後批次用的小接口
-window.__train = { THREE: T, scene, camera, renderer, player, npc, colliders, setView(x, z, yaw, pitch, dist) { player.position.set(x, 0, z); facing = yaw; player.rotation.y = yaw; camYaw = yaw; camPitch = pitch == null ? .28 : pitch; camDist = dist || 3; camPos.set(1e3, 1e3, 1e3); }, setHour(h) { HOUR_OVERRIDE = h; applyTime(h); }, ACTS };
+window.__train = { THREE: T, scene, camera, renderer, player, npc, colliders, setView(x, z, yaw, pitch, dist) { player.position.set(x, 0, z); facing = yaw; player.rotation.y = yaw; camYaw = yaw; camPitch = pitch == null ? .28 : pitch; camDist = dist || 3; camPos.set(1e3, 1e3, 1e3); }, setHour(h) { HOUR_OVERRIDE = h; applyTime(h); }, ACTS, CARS, showCar, goCar, get car() { return curCar; } };
 })();
