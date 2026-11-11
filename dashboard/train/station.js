@@ -443,6 +443,6 @@ def.onShow = function () {
   K.layers.forEach(L => { if (L.kind === 1 && L.sg > 0) { L.m.visible = true; L.m.position.z = 150; L.m.scale.setScalar(3.4); L.m.position.y = 26; L.m.material.color.setRGB(.2, .24, .4); } else if (L.kind === 0) { L.m.material.color.setRGB(.5, .56, .8); } else L.m.visible = false; });
   if (TIER > 0) K.renderer.shadowMap.autoUpdate = TIER > 1; K.renderer.shadowMap.needsUpdate = true;
 };
-def.onHide = function () { if (!saved) return; K.hemi.intensity = saved.hi; K.hemi.groundColor.setHex(saved.g); K.FX.grade.set(1, 1, 1); K.FX.vig = .9; K.layers.forEach((L, i) => { const s = saved.lay[i]; L.m.visible = s.v; L.m.position.z = s.z; L.m.position.y = s.y; L.m.scale.setScalar(s.s); L.m.material.color.setHex(s.c); }); K.renderer.shadowMap.autoUpdate = true; saved = null; };
+def.onHide = function () { if (!saved) return; K.hemi.intensity = saved.hi; K.hemi.groundColor.setHex(saved.g); K.FX.grade.set(1, 1, 1); K.FX.vig = .9; K.layers.forEach((L, i) => { const s = saved.lay[i]; L.m.visible = s.v; L.m.position.z = s.z; L.m.position.y = s.y; L.m.scale.setScalar(s.s); L.m.material.color.setHex(s.c); }); K.renderer.shadowMap.autoUpdate = TIER > 1; saved = null; };
 return def;
 };

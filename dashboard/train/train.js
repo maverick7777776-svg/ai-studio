@@ -191,6 +191,19 @@ M.arch = std(0xffffff, { map: TEX.plaster, roughness: .95, side: T.DoubleSide })
 M.archWood = std(0xffffff, { map: TEX.wood, roughness: .5, side: T.DoubleSide });
 M.paperD = std(0xcfc3a8, { map: TEX.paper, roughness: .9, side: T.DoubleSide });
 
+/* 凹凸：從每張程式貼圖的明暗算出法線貼圖，木紋、皮革、地毯、壁紙受光時才有立體感 */
+const bumpCache = new Map();
+function withBump(mat, k) {
+  const tex = mat.map; if (!tex || !tex.image || !tex.image.getContext) return mat; const key = tex.image;
+  let cv = bumpCache.get(key);
+  if (!cv) { const c = tex.image, w = c.width, h = c.height, d = c.getContext('2d').getImageData(0, 0, w, h).data; cv = document.createElement('canvas'); cv.width = w; cv.height = h; const g = cv.getContext('2d'), im = g.createImageData(w, h);
+    const L = (x, y) => { const i = (((y + h) % h) * w + ((x + w) % w)) * 4; return (d[i] * .3 + d[i + 1] * .59 + d[i + 2] * .11) / 255; };
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const dx = (L(x + 1, y) - L(x - 1, y)) * k, dy = (L(x, y + 1) - L(x, y - 1)) * k, l = 1 / Math.hypot(dx, dy, 1), o = (y * w + x) * 4; im.data[o] = (-dx * l * .5 + .5) * 255; im.data[o + 1] = (dy * l * .5 + .5) * 255; im.data[o + 2] = (l * .5 + .5) * 255; im.data[o + 3] = 255; }
+    g.putImageData(im, 0, 0); bumpCache.set(key, cv); }
+  const t = new T.CanvasTexture(cv); t.wrapS = tex.wrapS; t.wrapT = tex.wrapT; t.repeat.copy(tex.repeat); t.offset.copy(tex.offset); t.anisotropy = tex.anisotropy; mat.normalMap = t; mat.needsUpdate = true; return mat;
+}
+if (!LOW) { withBump(M.wood, 3); withBump(M.woodDark, 3); withBump(M.leather, 4); withBump(M.paper, 2.5); withBump(M.plaster, 2); withBump(M.rug, 4); withBump(M.arch, 2); withBump(M.archWood, 3); withBump(M.paperD, 2.5); withBump(M.floor, 2.5); }
+
 /* 環境反射：一個小小的暖光房間，讓黃銅與皮革有東西可以反射 */
 (function () {
   const pm = new T.PMREMGenerator(renderer); const es = new T.Scene();
@@ -217,7 +230,7 @@ class Batch {
       const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), uv = new Float32Array(n * 2); let o = 0;
       gs.forEach(g => { const c = g.attributes.position.count; pos.set(g.attributes.position.array, o * 3); if (g.attributes.normal) nor.set(g.attributes.normal.array, o * 3); if (g.attributes.uv) uv.set(g.attributes.uv.array, o * 2); o += c; g.dispose(); });
       const bg = new T.BufferGeometry(); bg.setAttribute('position', new T.BufferAttribute(pos, 3)); bg.setAttribute('normal', new T.BufferAttribute(nor, 3)); bg.setAttribute('uv', new T.BufferAttribute(uv, 2));
-      const mesh = new T.Mesh(bg, mat); mesh.frustumCulled = false; if (mat.transparent) mesh.renderOrder = 2; parent.add(mesh); out.push(mesh);
+      const mesh = new T.Mesh(bg, mat); mesh.frustumCulled = false; if (mat.isMeshStandardMaterial && !mat.transparent) { mesh.castShadow = true; mesh.receiveShadow = true; } if (mat.transparent) mesh.renderOrder = 2; parent.add(mesh); out.push(mesh);
     }
     return out;
   }
@@ -306,12 +319,12 @@ sideWall(X0, 0, CAB_WINS, 1.0, [-1.2]);
 // 地板
 (function () {
   const t = TEX.floor.clone(); t.repeat.set((X1 - X0) / 2, HW * 2 / 2); t.needsUpdate = true;
-  const fm = M.floor.clone(); fm.map = t;
+  const fm = M.floor.clone(); fm.map = t; if (!LOW) withBump(fm, 2.5);
   B.add(new T.PlaneGeometry(X1 - X0, HW * 2), fm, [(X0 + X1) / 2, 0, 0], [-Math.PI / 2, 0, 0]);
-  const rt = TEX.rug.clone(); rt.repeat.set(11.4, 1); rt.needsUpdate = true; const rm = M.rug.clone(); rm.map = rt;
+  const rt = TEX.rug.clone(); rt.repeat.set(11.4, 1); rt.needsUpdate = true; const rm = M.rug.clone(); rm.map = rt; if (!LOW) withBump(rm, 4);
   B.add(new T.PlaneGeometry(11.4, 1.0), rm, [6.9, .006, 0], [-Math.PI / 2, 0, 0]);
   [.5, -.5].forEach(z => box(M.brass, 11.4, .012, .025, 6.9, .009, z * 1.0 + (z > 0 ? .02 : -.02)));
-  const rt2 = TEX.rug.clone(); rt2.repeat.set(1.6, 1.2); rt2.needsUpdate = true; const rm2 = M.rug.clone(); rm2.map = rt2;
+  const rt2 = TEX.rug.clone(); rt2.repeat.set(1.6, 1.2); rt2.needsUpdate = true; const rm2 = M.rug.clone(); rm2.map = rt2; if (!LOW) withBump(rm2, 4);
   B.add(new T.PlaneGeometry(1.6, 1.2), rm2, [-1.8, .006, 0], [-Math.PI / 2, 0, 0]);
 })();
 
@@ -537,6 +550,9 @@ const lights = [];
 function warm(x, y, z, I, D) { const l = new T.PointLight(0xffb468, I, D, 1.6); l.position.set(x, y, z); scene.add(l); lights.push(l); return l; }
 (LOW ? [2.6, 7, 11.5] : [1.8, 5.2, 8.6, 12.0]).forEach(x => warm(x, 2.45, 0, 14, 9));
 const cabLights = [warm(-1.6, 2.3, 0, 5.5, 7)]; if (!LOW) cabLights.push(warm(-3.0, 1.7, 0, 2.5, 5));
+// 車廂內的實體陰影：最高畫質兩盞主燈投影，標準一盞
+if (TIER > 0) lights.slice(1, TIER > 1 ? 3 : 2).forEach(l => { l.castShadow = true; l.shadow.mapSize.set(1024, 1024); l.shadow.camera.near = .12; l.shadow.camera.far = 10; l.shadow.bias = -.004; l.shadow.normalBias = .03; l.shadow.radius = 3; });
+if (TIER === 1) renderer.shadowMap.autoUpdate = false;
 const moon = new T.DirectionalLight(0x7f95d8, .35); moon.position.set(-3, 8, 5); scene.add(moon);
 // 發光暈（吊燈與壁燈）
 const glowMat = new T.SpriteMaterial({ map: TEX.glow, color: 0xffffff, transparent: true, depthWrite: false, blending: T.AdditiveBlending, opacity: .85 });
@@ -647,6 +663,12 @@ const RAIN = LOW ? 160 : 320; const rainPos = new Float32Array(RAIN * 6); const 
 const rainGeo = new T.BufferGeometry(); rainGeo.setAttribute('position', new T.BufferAttribute(rainPos, 3));
 const rain = new T.LineSegments(rainGeo, new T.LineBasicMaterial({ color: 0x9fb6e8, transparent: true, opacity: .28, fog: false })); rain.frustumCulled = false; scene.add(rain);
 
+// 車廂裡的浮塵：燈下慢慢飄的小亮點
+const dust = (function () { const N = LOW ? 0 : 260, p = new Float32Array(N * 3), R = rng(61); for (let i = 0; i < N * 3; i++) p[i] = R(); const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(p, 3));
+  const m = new T.Points(g, new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, uniforms: { uT: { value: 0 }, uS: { value: 1 } },
+    vertexShader: 'uniform float uT,uS; varying float vA; void main(){ vec3 p=vec3(position.x*17.6-3.8,position.y*2.6+0.2,position.z*2.8-1.4); p.y=mod(p.y+uT*0.03*(0.5+position.x),2.6)+0.2; p.x+=sin(uT*0.3+position.z*20.0)*0.15; p.z+=cos(uT*0.24+position.x*30.0)*0.1; vec4 mv=viewMatrix*vec4(p,1.0); gl_Position=projectionMatrix*mv; gl_PointSize=uS*(2.0+position.z*5.0)/max(0.3,-mv.z); vA=(0.25+0.75*abs(sin(uT*0.7+position.y*40.0)))*smoothstep(0.25,0.9,-mv.z); }',
+    fragmentShader: 'varying float vA; void main(){ float d=length(gl_PointCoord-0.5); gl_FragColor=vec4(vec3(1.0,0.78,0.5)*smoothstep(0.5,0.0,d)*vA*0.55,1.0); }' })); m.frustumCulled = false; m.renderOrder = 3; scene.add(m); return m; })();
+
 /* ---------- Q 版黏土人偶 ---------- */
 function chibi(o) {
   const g = new T.Group();
@@ -683,6 +705,7 @@ function chibi(o) {
 const player = chibi({ coat: 0x1f2a4a, scarf: 0xb0302e, hair: 0x3a2314, cap: true });
 player.position.set(1.0, 0, 0); player.rotation.y = Math.PI / 2; scene.add(player);
 const npc = chibi({ coat: 0x7a2432, scarf: 0xe8d9ae, hair: 0x2a1a22, skin: 0xf3cfb0, cap: false });
+[player, npc].forEach(o => o.traverse(m => { if (m.isMesh && !m.material.transparent) m.castShadow = true; }));
 npc.position.set(8.3, 0, 1.18); scene.add(npc);
 { // 乘務員的提燈
   const lantern = new T.Group(); const b = new T.Mesh(new T.CylinderGeometry(.04, .045, .1, 8), M.brass); const gl = new T.Mesh(new T.SphereGeometry(.05, 10, 8), M.lampOnHot); gl.position.y = .07; lantern.add(b, gl);
@@ -754,7 +777,7 @@ function togglePerf() { perfOn = !perfOn; $('perf').textContent = ''; }
 function resize() { const w = innerWidth, h = innerHeight; renderer.setPixelRatio(DPR0 * dprScale); renderer.setSize(w, h, false); { const d = renderer.getDrawingBufferSize(new T.Vector2()); FX.setSize(d.x, d.y); } camera.aspect = w / h; camera.fov = w / h < .8 ? 70 : 58; camera.updateProjectionMatrix(); }
 addEventListener('resize', resize); resize();
 /* 動態解析度：連續掉到 30 fps 以下就把解析度降一階，回到 55 以上再升回來。?fix 可關閉 */
-let adT = 0, adN = 0; const ADAPT = !Q.has('fix');
+let shN = 0, adT = 0, adN = 0; const ADAPT = !Q.has('fix');
 function adapt(dt) { if (!ADAPT) return; adT += dt; adN++; if (adT < 2.5) return; const f = adN / adT; adT = 0; adN = 0; let k = dprScale; if (f < 30) k = Math.max(.5, k * .84); else if (f > 55 && k < 1) k = Math.min(1, k * 1.12); if (k !== dprScale) { dprScale = k; resize(); } }
 let tPrev = performance.now(), sim = 0, walkPhase = 0, facing = Math.PI / 2, camPos = new T.Vector3(), clockT = 0, hourT = 0, booted = false;
 const camTarget = new T.Vector3(); let speedV = 15, speedT = 15;   // 視覺上的列車速度（公尺/秒）
@@ -774,7 +797,7 @@ function frame(now) {
     let nx = player.position.x + vx * sp * dt, nz = player.position.z + vz * sp * dt;
     [nx, nz] = collide(nx, nz); [nx, nz] = npcCollide(nx, nz); [nx, nz] = collide(nx, nz);
     player.position.x = nx; player.position.z = nz; facing = Math.atan2(vx, vz); moving = true; const w0 = walkPhase; walkPhase += dt * sp * 4.6;
-    if (Math.floor(w0 / Math.PI) !== Math.floor(walkPhase / Math.PI)) { const cc = CARS[curCar]; SND.step(cc.surface ? cc.surface(nx, nz) : 'wood'); if (cc.onStep) cc.onStep(nx, nz, facing); }
+    if (Math.floor(w0 / Math.PI) !== Math.floor(walkPhase / Math.PI)) { const cc = CARS[curCar]; SND.step(cc.surface ? cc.surface(nx, nz) : (Math.abs(nz) < .52 && nx > 1.2 && nx < 12.6 ? 'rug' : 'wood')); if (cc.onStep) cc.onStep(nx, nz, facing); }
   }
   // 面向平滑轉動
   let dr = facing - player.rotation.y; dr = Math.atan2(Math.sin(dr), Math.cos(dr)); player.rotation.y += dr * Math.min(1, dt * 12);
@@ -799,6 +822,7 @@ function frame(now) {
   player.visible = camPos.distanceTo(camTarget) > .55;
   // 場景動畫
   speedV += (speedT - speedV) * Math.min(1, dt * 1.5); { const cc = CARS[curCar]; if (cc.tick) cc.tick(dt, sim); }
+  dust.material.uniforms.uT.value = sim; dust.material.uniforms.uS.value = renderer.getPixelRatio() * innerHeight / 720;
   sky.material.uniforms.uTime.value = sim; M.streaks.map.offset.y -= dt * .06; M.drops.map.offset.y -= dt * .004;
   layers.forEach(L => { L.t.offset.x += (L.sg > 0 ? 1 : -1) * L.speed * speedV * dt; });
   for (let i = 0; i < SLP; i++) { sleeperX[i] += speedV * dt; if (sleeperX[i] > 8) sleeperX[i] -= SLP * .8; dummy.position.set(sleeperX[i], -.97, 0); dummy.rotation.set(0, 0, 0); dummy.updateMatrix(); sleepers.setMatrixAt(i, dummy.matrix); }
@@ -818,6 +842,7 @@ function frame(now) {
   clockT += dt; if (clockT > .5) { clockT = 0; drawClock(); } hourT += dt; if (hourT > 5) { hourT = 0; applyTime(nowHour()); }
   // 提示
   const a = nearest(); if (a && now > hintT) { hint.textContent = (TOUCH ? a.tip.replace('按 E', '點「互動」') : a.tip); hint.classList.remove('off'); hintT = 0; } else if (!a && now > hintT) hint.classList.add('off');
+  if (TIER === 1 && (shN++ % 3) === 0) renderer.shadowMap.needsUpdate = true;
   FX.focus = camPos.distanceTo(camTarget); SND.setSpeed(speedV / 15);
   if (CC.pre) CC.pre(dt, sim);
   FX.render(scene, camera, sim);
@@ -953,7 +978,7 @@ function showCar(i, fromRear) {
   const out = !!c.outdoor;
   CARS.forEach((k, j) => (k.parts || []).forEach(p => p.g.visible = j === i));
   const first = i === 0; cabPart.g.visible = dyn.visible = npc.visible = first; frontDoor.g.visible = !first && !out; ceilLiner.g.visible = !first && !out; lights.forEach(l => l.visible = !out); cabLights.forEach(l => l.visible = first);
-  root.visible = rearSign.visible = rain.visible = !out; ground.visible = !out; CARS.forEach((k, j) => { if (j !== i && k.shown) { k.shown = false; if (k.onHide) k.onHide(); } }); pendants.forEach(g => g.visible = !out); carGlows.forEach(g => g.visible = !out); sleepers.visible = poleMesh.visible = poleLamp.visible = !out; layers.forEach(L => { if (L.kind === 2 || (L.kind === 1 && L.sg < 0)) L.m.visible = !out; }); trackBits.forEach(o => o.visible = !out);
+  root.visible = rearSign.visible = rain.visible = dust.visible = !out; ground.visible = !out; CARS.forEach((k, j) => { if (j !== i && k.shown) { k.shown = false; if (k.onHide) k.onHide(); } }); pendants.forEach(g => g.visible = !out); carGlows.forEach(g => g.visible = !out); sleepers.visible = poleMesh.visible = poleLamp.visible = !out; layers.forEach(L => { if (L.kind === 2 || (L.kind === 1 && L.sg < 0)) L.m.visible = !out; }); trackBits.forEach(o => o.visible = !out);
   speedT = out ? 0 : 15; if (out) speedV = 0;
   activeCols = out ? [] : colliders.concat(first ? cabPart.cols : frontDoor.cols); c.parts.forEach(p => activeCols = activeCols.concat(p.cols));
   BND = out ? c.bounds : [X0 + .25, X1 - .3, -HW + .3, HW - .3]; CAMB = out ? [c.bounds[0] - 12, c.bounds[1] + 12, -2.3, c.bounds[3] + 12, c.camY || 5] : [first ? X0 + .12 : .16, X1 - .12, -HW + .18, HW - .18, 2.7];
