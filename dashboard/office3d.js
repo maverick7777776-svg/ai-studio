@@ -2818,4 +2818,8 @@ function frame() {
 requestAnimationFrame(frame);
 window.__navBlocked = (fi, p) => !navFree(navGrids[fi], p);
 window.__office = { LIFT, BOOK, WCLK, setSpeed, setLayout, get siteG() { return siteG; }, get SITE() { return SITE; }, navGrids, routePts, whereOf, NAV: { C: NAV_C, X0: NAV_X0, Z0: NAV_Z0, W: NAV_W, H: NAV_H }, LAYOUT, get occ() { return occ; },GFX, get dpr() { return renderer.getPixelRatio(); }, renderer, scene, sim(sec) { for (let k = 0; k < sec / 0.05; k++) { simOff += 0.05; const tn = now(); eventTick(tn); liftStep(0.05); dolls.forEach(d => { think(d, tn); if (d.plan.length) stepNav(d, 0.05); }); } }, dolls, setState, STATES, select, controls, resetView, setFocus, rotateBy, goTo, FLOORS, get focus() { return focus; }, get audio() { return AC; }, music: () => Object.entries(players).map(([n, a]) => ({ n, paused: a.paused, t: +a.currentTime.toFixed(1), v: +a.v.toFixed(2), err: a.error && a.error.code })) };
+/* 升級模組（dashboard/hub/）用的接口：新功能都寫在 hub/ 裡，這裡只把需要的東西交出去 */
+window.__hub = { T, DEPTS, ROLES, SBY, camera, floorGroups, viewFor, floorY, findRoom, roomAt, P, feed, speak, logDiary, joinEvent, endEvent, whenAll, after, isFree, byId, taipei, now, hm, setVolume, players, onDuty, ENV, GF, EXL, SUP, key, updateCamera, mergeStatic, EXT_H,
+  get VOL() { return VOL; }, get selected() { return selected; }, get tween() { return tween; }, stopTween() { tween = null; }, get autonomy() { return autonomy; }, set autonomy(v) { autonomy = !!v; }, get curSong() { return curSong; } };
+dispatchEvent(new Event('office-ready'));
 })();
