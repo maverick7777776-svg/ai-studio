@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>夜航 外景旅程</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root{color-scheme:dark;--ink:#f7eedb;--dim:rgba(247,238,219,.66);--line:rgba(247,238,219,.24);--glass:rgba(12,14,22,.46);--gold:#e9c27a}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;background:#07080c;overflow:hidden;color:var(--ink);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+#view{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#view:active{cursor:grabbing}
+.serif{font-family:"Noto Serif TC","Songti TC","PMingLiU",serif}
+.sh{text-shadow:0 1px 2px rgba(0,0,0,.55),0 0 18px rgba(0,0,0,.35)}
+
+/* 開場 */
+#veil{position:fixed;inset:0;background:#07080c;display:grid;place-items:center;z-index:30;transition:opacity 1.6s ease .2s;pointer-events:none}
+#veil.gone{opacity:0}
+#veil p{margin:0;color:var(--dim);letter-spacing:.5em;font-size:13px;padding-left:.5em}
+#title{position:fixed;inset:0;display:grid;place-items:center;z-index:12;pointer-events:none;opacity:0}
+#title div{text-align:center}
+#title h1{margin:0;font-weight:600;font-size:clamp(54px,11vw,132px);letter-spacing:.42em;padding-left:.42em;line-height:1}
+#title span{display:block;margin-top:18px;font-size:clamp(11px,1.5vw,15px);letter-spacing:.7em;padding-left:.7em;color:var(--dim)}
+body.ready #title{animation:ttl 6.2s ease .5s both}
+@keyframes ttl{0%{opacity:0;transform:translateY(8px)}18%{opacity:1;transform:none}72%{opacity:1}100%{opacity:0}}
+
+/* 角落的小字 */
+#brand{position:fixed;left:max(18px,env(safe-area-inset-left));top:max(16px,env(safe-area-inset-top));z-index:10;font-size:12px;letter-spacing:.34em;color:var(--dim);pointer-events:none}
+#brand b{color:var(--ink);font-weight:600;letter-spacing:.5em;margin-right:.6em}
+#shotName{position:fixed;right:max(18px,env(safe-area-inset-right));top:max(16px,env(safe-area-inset-top));z-index:10;font-size:12px;letter-spacing:.4em;color:var(--dim);opacity:0;transition:opacity .6s;pointer-events:none}
+#shotName.show{opacity:1}
+#shotName::before{content:"鏡頭　"}
+#hud{position:fixed;left:50%;top:max(12px,env(safe-area-inset-top));transform:translateX(-50%);z-index:20;display:none;font:12px/1.5 ui-monospace,Menlo,monospace;background:rgba(0,0,0,.6);padding:5px 10px;border-radius:6px;white-space:nowrap;pointer-events:none}
+
+/* 段落字卡 */
+#cap{position:fixed;left:max(20px,env(safe-area-inset-left));bottom:calc(max(18px,env(safe-area-inset-bottom)) + 104px);z-index:10;pointer-events:none;opacity:0;max-width:min(78vw,520px)}
+#cap .ck{font-size:13px;letter-spacing:.3em;color:var(--gold)}
+#cap .nm{font-size:clamp(26px,4.6vw,44px);font-weight:600;letter-spacing:.2em;margin:4px 0 6px}
+#cap .ln{font-size:clamp(13px,1.7vw,16px);letter-spacing:.12em;color:var(--dim);line-height:1.7}
+#cap.show{animation:cap 9s ease both}
+@keyframes cap{0%{opacity:0;transform:translateY(10px)}12%{opacity:1;transform:none}78%{opacity:1}100%{opacity:0}}
+
+/* 底部：路線與操作。平常收起來，不擋畫面 */
+#ui{position:fixed;left:0;right:0;bottom:0;z-index:11;padding:0 max(16px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));transition:opacity .9s,transform .9s;pointer-events:none}
+#ui.hide{opacity:0;transform:translateY(10px)}
+#ui>*{pointer-events:auto}
+#ui.hide>*{pointer-events:none}
+#bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-end;margin-bottom:10px}
+.b{appearance:none;border:1px solid var(--line);background:var(--glass);color:var(--ink);height:38px;padding:0 14px;border-radius:19px;font:inherit;font-size:13px;letter-spacing:.14em;cursor:pointer;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);transition:background .2s,border-color .2s,transform .1s;display:inline-flex;align-items:center;gap:8px;white-space:nowrap;text-decoration:none}
+.b i{font-style:normal}
+.b:hover{background:rgba(40,44,60,.6);border-color:rgba(247,238,219,.5)}
+.b:active{transform:scale(.96)}
+.b.on{border-color:var(--gold);color:var(--gold)}
+.b:focus-visible,#route button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+#speed{display:inline-flex;align-items:center;gap:10px;height:38px;padding:0 14px;border:1px solid var(--line);border-radius:19px;background:var(--glass);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);font-size:12px;letter-spacing:.14em;color:var(--dim)}
+#speed b{color:var(--ink);font-weight:500;min-width:2.2em;text-align:right;font-variant-numeric:tabular-nums}
+#spd{-webkit-appearance:none;appearance:none;width:108px;height:2px;background:var(--line);border-radius:2px;outline:none}
+#spd::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:var(--ink);cursor:pointer}
+#spd::-moz-range-thumb{width:14px;height:14px;border:0;border-radius:50%;background:var(--ink);cursor:pointer}
+#route{position:relative;display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line)}
+#route button{appearance:none;background:none;border:0;border-left:1px solid var(--line);color:var(--dim);font:inherit;font-size:12px;letter-spacing:.22em;text-align:left;padding:9px 0 4px 10px;cursor:pointer;transition:color .3s;white-space:nowrap;overflow:hidden}
+#route button:first-child{border-left:0;padding-left:0}
+#route button small{display:block;font-size:10px;letter-spacing:.2em;opacity:.7;margin-top:2px}
+#route button.on{color:var(--ink)}
+#route button:hover{color:var(--gold)}
+#dot{position:absolute;top:-4px;width:7px;height:7px;margin-left:-3px;border-radius:50%;background:var(--gold);box-shadow:0 0 10px 2px rgba(233,194,122,.7);pointer-events:none}
+#sndHint{position:fixed;left:50%;bottom:calc(max(18px,env(safe-area-inset-bottom)) + 118px);transform:translateX(-50%);z-index:12;font-size:12px;letter-spacing:.24em;color:var(--ink);background:var(--glass);border:1px solid var(--line);border-radius:16px;padding:7px 16px;cursor:pointer;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);opacity:0;transition:opacity .8s;white-space:nowrap}
+body.ready #sndHint{opacity:1;transition-delay:5s}
+#sndHint.gone{opacity:0!important;pointer-events:none;transition-delay:0s!important}
+#keys{font-size:11px;letter-spacing:.16em;color:var(--dim);margin-right:auto;align-self:center}
+#flash{position:fixed;inset:0;background:#fff;opacity:0;z-index:25;pointer-events:none}
+#flash.go{animation:fl .5s ease-out}
+@keyframes fl{0%{opacity:.7}100%{opacity:0}}
+#photo{position:fixed;inset:0;z-index:26;background:rgba(5,6,10,.86);display:grid;place-items:center;padding:max(20px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+#photo figure{margin:0;display:grid;gap:14px;justify-items:center}
+#photo img{max-width:min(88vw,1100px);max-height:68vh;border:1px solid var(--line);box-shadow:0 20px 60px rgba(0,0,0,.6)}
+#photo figcaption{font-size:12px;letter-spacing:.16em;color:var(--dim);text-align:center;line-height:1.8}
+#photo div{display:flex;gap:10px}
+#fail{position:fixed;inset:0;display:none;place-items:center;z-index:40;background:#07080c;text-align:center;padding:24px;line-height:2;color:var(--dim)}
+@media (max-width:720px){
+  #keys{display:none}
+  #bar{justify-content:flex-start;gap:6px}
+  .b{height:36px;padding:0 12px;font-size:12px}
+  #speed{flex:1 1 100%;order:9}
+  #spd{flex:1;width:auto}
+  #route button{font-size:11px;letter-spacing:.08em}
+  #route button small{display:none}
+  #cap{bottom:calc(max(18px,env(safe-area-inset-bottom)) + 150px)}
+  #sndHint{bottom:calc(max(18px,env(safe-area-inset-bottom)) + 250px)}
+}
+@media (prefers-reduced-motion:reduce){ #cap.show,body.ready #title{animation-duration:.01s} }
+</style>
+</head>
+<body>
+<canvas id="view" aria-label="夜航列車外景：蒸汽列車穿過鹽田、峽谷大橋、雪原與海上棧橋"></canvas>
+<div id="veil"><p class="serif">列車出發中</p></div>
+<div id="title" class="serif sh"><div><h1>夜航</h1><span>NIGHT LINE　環線六點四公里</span></div></div>
+<div id="brand" class="sh"><b class="serif">夜航</b>外景旅程</div>
+<div id="shotName" class="sh"></div>
+<div id="hud"></div>
+<div id="cap" class="sh"><div class="ck"></div><div class="nm serif"></div><div class="ln"></div></div>
+<div id="sndHint">點一下畫面，開啟聲音</div>
+<div id="ui">
+  <div id="bar">
+    <span id="keys" class="sh">拖曳環顧　滾輪縮放　1–4 換景　空白鍵汽笛　P 拍照</span>
+    <a class="b" id="door" href="train.html" style="display:none"><i>上車</i></a>
+    <button class="b" id="bCam" title="換下一個鏡頭（C）"><i>換鏡頭</i></button>
+    <button class="b on" id="bAuto" title="導演自動切鏡頭，或自己拖曳環顧（A）"><i>導演</i></button>
+    <button class="b" id="bHorn" title="拉汽笛（空白鍵）"><i>汽笛</i></button>
+    <button class="b" id="bShot" title="把這一格存成圖片（P）"><i>拍照</i></button>
+    <button class="b" id="bSnd" title="聲音開關（M）"><i>聲音關</i></button>
+    <button class="b" id="bFs" title="全螢幕"><i>全螢幕</i></button>
+    <label id="speed">時速<input id="spd" type="range" min="0" max="62" step="1" value="30" aria-label="列車速度"><b id="spdv">108</b></label>
+  </div>
+  <div id="route">
+    <i id="dot"></i>
+    <button>鹽田暮色<small>17:48</small></button>
+    <button>雨夜峽橋<small>23:10</small></button>
+    <button>雪原極光<small>03:20</small></button>
+    <button>黎明海線<small>05:36</small></button>
+  </div>
+</div>
+<div id="flash"></div>
+<div id="photo" hidden><figure><img id="photoImg" alt="剛拍下的畫面"><figcaption>長按圖片，或按右鍵「另存圖片」，就能存下來。</figcaption><div><a class="b" id="photoDl"><i>下載</i></a><button class="b" id="photoX"><i>回到列車</i></button></div></figure></div>
+<div id="fail">這台裝置開不了 3D 畫面（WebGL）。<br>換一個瀏覽器，或在網址後面加上 ?low 再試一次。</div>
+<script src="vendor/three.min.js"></script>
+<script src="journey/core.js"></script>
+<script src="journey/train.js"></script>
+<script src="journey/world.js"></script>
+<script src="journey/director.js"></script>
+</body>
+</html>

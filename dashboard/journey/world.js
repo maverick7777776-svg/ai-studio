@@ -216,10 +216,13 @@ function mist(i, list) { list.forEach(o => { const m = new T.Mesh(new T.PlaneGeo
   const lp = new T.Mesh(new T.PlaneGeometry(ub - ua, 9.4), new T.MeshBasicMaterial({ transparent: true, blending: T.AdditiveBlending, depthWrite: false, color: 0x3a2410, map: G.ctex(1024, 64, (g, W, Hh) => { g.fillStyle = '#000'; g.fillRect(0, 0, W, Hh); for (let k = 0; k < 15; k++) { const x = (k + .35) * W / 14, y = k % 2 ? 10 : Hh - 10; const r = g.createRadialGradient(x, y, 0, x, y, 42); r.addColorStop(0, 'rgba(255,200,130,1)'); r.addColorStop(1, 'rgba(255,170,90,0)'); g.fillStyle = r; g.fillRect(x - 42, 0, 84, Hh); } }) })); lp.rotation.x = -Math.PI / 2; lp.position.set((ua + ub) / 2, BED - .1, zt); grp.add(lp);
   /* 崖壁上的人家：屋子嵌在岩壁裡，窗子亮著 */
   const houses = [], warm = [], cool = [];
-  for (let k = 0; k < 900 && warm.length < (TIER === 0 ? 500 : 1300); k++) { const zl = (R() - .5) * 900; if (Math.abs(zl) < 16) continue; const side = R() < .5 ? -1 : 1, t = .42 + R() * .5, u = UC(zl) + side * t * HALF(zl); if (vn(u * .025 + side * 9, zl * .025) < .42) continue;
-    const y = H(base + u, zl), z = zt + zl, s = 2.6 + R() * 2.4; houses.push({ x: u, y: y + s * .35, z, sx: s, sy: s * (1 + R() * .6), sz: s, ry: R() * .5, c: C(R() < .5 ? 0x171d26 : 0x1f2630) });
+  for (let k = 0; k < 1700 && warm.length < (TIER === 0 ? 700 : 2400); k++) { const zl = (R() - .5) * 900; if (Math.abs(zl) < 16) continue; const side = R() < .5 ? -1 : 1, t = .42 + R() * .5, u = UC(zl) + side * t * HALF(zl); if (vn(u * .025 + side * 9, zl * .025) < .42) continue;
+    const y = H(base + u, zl), z = zt + zl, s = 2.6 + R() * 2.4; houses.push({ x: u, y: y + s * .3, z, sx: s, sy: s * (1 + R() * .6), sz: s, ry: (side > 0 ? 0 : Math.PI) + (R() - .5) * .5, c: C(R() < .5 ? 0x2a3442 : 0x384454) });
     const tgt = R() < .9 ? warm : cool; tgt.push(u - side * s * .52, y + s * .5 + R() * s * .4, z + (R() - .5) * s * .5); if (R() < .5) tgt.push(u - side * s * .52, y + s * .9, z + (R() - .5) * s * .6); }
-  grp.add(inst(unitBox, mProp, houses)); grp.add(G.glows(warm, 3.2, 1.7, .6, 3.4)); grp.add(G.glows(cool, .6, 1.6, 2.2, 3.0));
+  const protoCliff = G.merge([G.box(1, .62, 1, 0xffffff, 0, .31, 0), G.tf(roofGeo(1.24, .42, 1.2, 0x9aa4b4), 0, .62, 0), G.box(.07, 1.7, .07, 0x8a909c, .42, -.85, .42), G.box(.07, 1.7, .07, 0x8a909c, -.42, -.85, .42), G.box(.07, 1.7, .07, 0x8a909c, .42, -.85, -.42), G.box(.07, 1.7, .07, 0x8a909c, -.42, -.85, -.42), G.box(1.3, .05, 1.3, 0x8a909c, 0, 0, 0)]);
+  grp.add(inst(protoCliff, mProp, houses)); grp.add(G.glows(warm, 5.2, 2.7, .9, 8)); grp.add(G.glows(cool, .8, 2.2, 3.2, 7));
+  /* 人家聚在一起的地方，霧裡透出一團暖光 */
+  { const hz = []; for (let k = 0; k < warm.length; k += 3 * 46) hz.push(warm[k], warm[k + 1] + 4, warm[k + 2]); grp.add(G.glows(hz, .5, .25, .08, 150)); }
   /* 崖頂的燈塔 */
   const tu = um - HALF(-170) - 34, tz = -170, ty = H(base + tu, tz);
   grp.add(new T.Mesh(G.merge([G.cyl(3.0, 5.4, 64, 12, 0x232c38, tu, ty + 32, zt + tz), G.cyl(4.2, 4.2, 1.0, 12, 0x1b222c, tu, ty + 64.5, zt + tz), G.cyl(2.2, 2.2, 4.2, 10, 0x12161c, tu, ty + 67, zt + tz), G.paint(G.tf(new T.ConeGeometry(3.2, 4, 10), tu, ty + 71.2, zt + tz), 0x1b222c)]), mProp));
@@ -321,16 +324,16 @@ void main(){ float n=vn(vec2(vUv.x*22.,vUv.y*5.+uTime*2.6))*.6+vn(vec2(vUv.x*60.
 const NP = TIER === 2 ? 5200 : TIER === 1 ? 2400 : 900;
 const pg = new T.InstancedBufferGeometry(); pg.setAttribute('position', new T.Float32BufferAttribute([-.5, -.5, 0, .5, -.5, 0, .5, .5, 0, -.5, .5, 0], 3)); pg.setIndex([0, 1, 2, 0, 2, 3]);
 { const s = new Float32Array(NP * 4); for (let i = 0; i < NP * 4; i++) s[i] = R(); pg.setAttribute('iSeed', new T.InstancedBufferAttribute(s, 4)); pg.instanceCount = NP; }
-const pmat = new T.ShaderMaterial({ transparent: true, depthWrite: false, fog: false, blending: T.NormalBlending,
-  uniforms: { uTime: JY.SKYU.uTime, uS: JY.SKYU.uS, uVel: { value: new T.Vector3() }, uRel: { value: new T.Vector3() }, uSize: { value: new T.Vector2(.02, 1.4) }, uCol: { value: new T.Color() }, uAlpha: { value: 0 }, uFrac: { value: 1 }, uSway: { value: 0 }, uCamP: { value: new T.Vector3() } },
+const pmat = new T.ShaderMaterial({ transparent: true, depthWrite: false, fog: false, blending: T.NormalBlending, side: T.DoubleSide,
+  uniforms: { uTime: JY.SKYU.uTime, uS: JY.SKYU.uS, uVel: { value: new T.Vector3() }, uRel: { value: new T.Vector3() }, uSize: { value: new T.Vector2(.02, 1.4) }, uCol: { value: new T.Color() }, uAlpha: { value: 0 }, uFrac: { value: 1 }, uSway: { value: 0 }, uRound: { value: 0 }, uCamP: { value: new T.Vector3() } },
   vertexShader: `attribute vec4 iSeed; uniform float uTime,uS,uFrac,uSway; uniform vec3 uVel,uRel,uCamP; uniform vec2 uSize; varying vec2 vP; varying float vA;
 void main(){ vec3 box=vec3(76.,46.,76.); vec3 p=iSeed.xyz*box+uVel*uTime+vec3(-uS,0.,0.); p.xz+=uSway*vec2(sin(uTime*.9+iSeed.w*40.),cos(uTime*.7+iSeed.w*31.));
   p=mod(p-uCamP+box*.5,box)-box*.5+uCamP; vec4 mv=viewMatrix*vec4(p,1.); vec2 dir=(viewMatrix*vec4(uRel,0.)).xy; float l=length(dir); dir=l>1e-4?dir/l:vec2(0.,1.);
   vec2 off=dir*position.y*uSize.y+vec2(-dir.y,dir.x)*position.x*uSize.x; mv.xy+=off*(.6+.8*iSeed.w); vP=position.xy;
-  float d=-mv.z; vA=smoothstep(.6,3.,d)*smoothstep(40.,22.,d)*step(iSeed.w,uFrac); gl_Position=projectionMatrix*mv; }`,
-  fragmentShader: `uniform vec3 uCol; uniform float uAlpha; varying vec2 vP; varying float vA; void main(){ float a=smoothstep(.5,.0,abs(vP.x))*smoothstep(.5,.2,abs(vP.y))*vA*uAlpha; if(a<.003) discard; gl_FragColor=vec4(uCol,a); }` });
+  float d=-mv.z; vA=smoothstep(1.2,7.,d)*(1.-smoothstep(22.,40.,d))*step(iSeed.w,uFrac); gl_Position=projectionMatrix*mv; }`,
+  fragmentShader: `uniform vec3 uCol; uniform float uAlpha,uRound; varying vec2 vP; varying float vA; void main(){ float sq=(1.-smoothstep(0.,.5,abs(vP.x)))*(1.-smoothstep(.2,.5,abs(vP.y))); float rd=1.-smoothstep(.12,.5,length(vP)); float a=mix(sq,rd,uRound)*vA*uAlpha; if(a<.003) discard; gl_FragColor=vec4(uCol,a); }` });
 const parts = new T.Mesh(pg, pmat); parts.frustumCulled = false; parts.renderOrder = 8; JY.scene.add(parts); world.hideInMirror.push(parts);
-const KIND = { rain: { vel: [-4, -40, 3], size: [.03, 1.7], col: [.62, .76, .92], a: .34, frac: 1, sway: 0 }, snow: { vel: [-1.4, -2.3, .9], size: [.085, .085], col: [1, 1, 1], a: .85, frac: .7, sway: .6 }, dust: { vel: [.4, .16, .3], size: [.05, .05], col: [1, .85, .6], a: .55, frac: .22, sway: .4 } };
+const KIND = { rain: { vel: [-4, -40, 3], size: [.03, 1.7], col: [.66, .8, .96], a: .4, frac: 1, sway: 0, round: 0 }, snow: { vel: [-1.4, -2.3, .9], size: [.11, .11], col: [1, 1, 1], a: .9, frac: .7, sway: .6, round: 1 }, dust: { vel: [.4, .16, .3], size: [.07, .07], col: [1, .85, .6], a: .6, frac: .22, sway: .4, round: 1 } };
 
 /* ---------- 每格更新 ---------- */
 const _c = new T.Color();
@@ -348,7 +351,7 @@ world.update = (S, dt) => {
   /* 天氣 */
   const kd = pal.rain > .5 ? 'rain' : pal.snow > .5 ? 'snow' : 'dust', K = KIND[kd], wv = kd === 'rain' ? pal.rain : kd === 'snow' ? pal.snow : pal.dust, u = pmat.uniforms;
   u.uVel.value.set(K.vel[0], K.vel[1], K.vel[2]); u.uRel.value.set(K.vel[0] - (kd === 'dust' ? 0 : JY.state.v * .55), K.vel[1], K.vel[2]); u.uSize.value.set(K.size[0], K.size[1]); u.uCol.value.setRGB(K.col[0], K.col[1], K.col[2]);
-  if (kd === 'dust') u.uCol.value.copy(pal.sunCol); u.uAlpha.value = K.a * sstep(.5, .95, wv); u.uFrac.value = K.frac; u.uSway.value = K.sway; u.uCamP.value.copy(JY.camera.position);
+  if (kd === 'dust') u.uCol.value.copy(pal.sunCol); u.uAlpha.value = K.a * sstep(.5, .95, wv); u.uFrac.value = K.frac; u.uSway.value = K.sway; u.uRound.value = K.round; u.uCamP.value.copy(JY.camera.position);
 };
 world.waterMeshes = () => world.biomes.map(g => g.userData.water).filter(Boolean);
 })();

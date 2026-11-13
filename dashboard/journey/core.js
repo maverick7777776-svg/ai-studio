@@ -69,25 +69,25 @@ const PAL = JY.PAL = [
     zen: C(0x46549a), mid: C(0xf09a6c), hor: C(0xffd488), sunDir: V(.42, .055, -.9), sunCol: C(0xffd49a), sunDisc: 1, glow: 1.25,
     cloudLit: C(0xffb673), cloudShade: C(0x8d5d86), cover: .52, stars: 0, aurora: 0, moon: 0, moonDir: V(-.7, .1, .6), mtn: .035, mtnCol: C(0x7a5f86),
     fog: C(0xf3b98c), fogDen: .00105, hemiSky: C(0xffcfa0), hemiGnd: C(0x6a5a80), hemiInt: 1.0, key: C(0xffb468), keyInt: 2.3,
-    deep: C(0x2c3558), ripple: .22, exposure: 1.0, shadowTint: C(0x2a2058), highTint: C(0xffe2a8), win: 1.0, head: .5, rain: 0, snow: 0, dust: 1, smokeLit: C(0xffd2a8), smokeShade: C(0x8a6676)
+    deep: C(0x2c3558), ripple: .22, exposure: 1.0, shadowTint: C(0x2a2058), highTint: C(0xffe2a8), win: 1.0, head: .5, rain: 0, snow: 0, dust: 1, smokeLit: C(0xffd2a8), smokeShade: C(0x8a6676), paint: .62
   },
   { // 雨夜峽橋：墨藍、青綠，暖色只留給燈
-    zen: C(0x05070f), mid: C(0x0a1524), hor: C(0x15293b), sunDir: V(.25, .5, -.6), sunCol: C(0x6f8fb0), sunDisc: 0, glow: .05,
-    cloudLit: C(0x21374c), cloudShade: C(0x070b14), cover: .97, stars: 0, aurora: 0, moon: 0, moonDir: V(-.7, .1, .6), mtn: .2, mtnCol: C(0x0b1520),
-    fog: C(0x0f1e2c), fogDen: .0021, hemiSky: C(0x2c4a66), hemiGnd: C(0x0a1018), hemiInt: .6, key: C(0x7090b8), keyInt: .4,
-    deep: C(0x06121c), ripple: .9, exposure: 1.18, shadowTint: C(0x02121c), highTint: C(0xffb878), win: 3.2, head: 1, rain: 1, snow: 0, dust: 0, smokeLit: C(0x55687c), smokeShade: C(0x121a26)
+    zen: C(0x070b18), mid: C(0x10203a), hor: C(0x284a66), sunDir: V(.25, .5, -.6), sunCol: C(0x7f9fc0), sunDisc: 0, glow: .05,
+    cloudLit: C(0x36566f), cloudShade: C(0x0a101c), cover: .93, stars: 0, aurora: 0, moon: 0, moonDir: V(-.7, .1, .6), mtn: .2, mtnCol: C(0x0b1520),
+    fog: C(0x1a3044), fogDen: .0019, hemiSky: C(0x48708f), hemiGnd: C(0x101a26), hemiInt: 1.0, key: C(0x86a8d0), keyInt: 1.0,
+    deep: C(0x06121c), ripple: .9, exposure: 1.18, shadowTint: C(0x02121c), highTint: C(0xffb878), win: 3.2, head: 1, rain: 1, snow: 0, dust: 0, smokeLit: C(0x6a8098), smokeShade: C(0x16202e), paint: .28
   },
   { // 雪原極光：靛藍、青綠光、雪白
     zen: C(0x040824), mid: C(0x0c1a4e), hor: C(0x2f438e), sunDir: V(-.3, .5, -.81), sunCol: C(0xdfe8ff), sunDisc: .45, glow: .3,
     cloudLit: C(0x3d4f96), cloudShade: C(0x0e1638), cover: .16, stars: 1, aurora: 1, moon: 0, moonDir: V(-.7, .1, .6), mtn: .085, mtnCol: C(0x1a2760),
     fog: C(0x1e2d6c), fogDen: .00095, hemiSky: C(0x4266c0), hemiGnd: C(0x1c2650), hemiInt: .85, key: C(0xa8c0ff), keyInt: .95,
-    deep: C(0x0a1846), ripple: .1, exposure: 1.22, shadowTint: C(0x0a1046), highTint: C(0xc4ffea), win: 3.0, head: 1, rain: 0, snow: 1, dust: 0, smokeLit: C(0xb8c8f4), smokeShade: C(0x2a3a78)
+    deep: C(0x0a1846), ripple: .1, exposure: 1.22, shadowTint: C(0x0a1046), highTint: C(0xc4ffea), win: 3.0, head: 1, rain: 0, snow: 1, dust: 0, smokeLit: C(0xb8c8f4), smokeShade: C(0x2a3a78), paint: .36
   },
   { // 黎明海線：玫瑰、蜜桃、淡藍紫
-    zen: C(0x5d75c4), mid: C(0xf3a9b6), hor: C(0xffe2b6), sunDir: V(.82, .02, -.57), sunCol: C(0xffd2a4), sunDisc: 1, glow: 1.0,
+    zen: C(0x4660b6), mid: C(0xee92a6), hor: C(0xffd7a6), sunDir: V(.82, .02, -.57), sunCol: C(0xffd2a4), sunDisc: 1, glow: 1.0,
     cloudLit: C(0xffc2b2), cloudShade: C(0x8a82c4), cover: .4, stars: .1, aurora: 0, moon: 1, moonDir: V(-.72, .075, .69), mtn: .02, mtnCol: C(0x8a86c0),
-    fog: C(0xf1c6c6), fogDen: .00125, hemiSky: C(0xffd2d2), hemiGnd: C(0x6a72a4), hemiInt: 1.0, key: C(0xffc294), keyInt: 1.7,
-    deep: C(0x3c4c86), ripple: .5, exposure: 1.0, shadowTint: C(0x3a3a84), highTint: C(0xffead4), win: .9, head: .35, rain: 0, snow: 0, dust: .5, smokeLit: C(0xffd4cc), smokeShade: C(0x8a84b8)
+    fog: C(0xe9b2bc), fogDen: .00098, hemiSky: C(0xffd2d2), hemiGnd: C(0x6a72a4), hemiInt: 1.0, key: C(0xffc294), keyInt: 1.7,
+    deep: C(0x3c4c86), ripple: .5, exposure: 1.0, shadowTint: C(0x3a3a84), highTint: C(0xffead4), win: .9, head: .35, rain: 0, snow: 0, dust: .5, smokeLit: C(0xffdcd0), smokeShade: C(0x8e7c9a), paint: .58
   }
 ];
 const pal = JY.pal = {}; for (const k in PAL[0]) { const v = PAL[0][k]; pal[k] = (v && v.clone) ? v.clone() : v; }
@@ -113,7 +113,7 @@ float vn3(vec3 p){ vec3 i=floor(p),f=fract(p); f=f*f*(3.-2.*f);
              mix(mix(h31(i+vec3(0,0,1)),h31(i+vec3(1,0,1)),f.x),mix(h31(i+vec3(0,1,1)),h31(i+vec3(1,1,1)),f.x),f.y),f.z); }
 float fbm2(vec2 p){ float a=.5,s=0.; for(int i=0;i<${OCT};i++){ s+=a*vn2(p); p=p*2.03+vec2(17.1,9.2); a*=.5; } return s; }
 float fbm2l(vec2 p){ float a=.5,s=0.; for(int i=0;i<3;i++){ s+=a*vn2(p); p=p*2.03+vec2(17.1,9.2); a*=.5; } return s; }
-float fbm3(vec3 p){ float a=.5,s=0.; for(int i=0;i<4;i++){ s+=a*vn3(p); p=p*2.02+vec3(11.3,5.7,8.1); a*=.5; } return s; }
+float fbm3(vec3 p){ float a=.5,s=0.; for(int i=0;i<${TIER === 2 ? 4 : 3};i++){ s+=a*vn3(p); p=p*2.02+vec3(11.3,5.7,8.1); a*=.5; } return s; }
 vec3 skyColor(vec3 d, float detail){
   float h=d.y; float hp=max(h,0.);
   vec3 col=mix(uHor,uMid,smoothstep(0.,.13,hp)); col=mix(col,uZen,smoothstep(.07,.46,hp));
@@ -133,21 +133,21 @@ vec3 skyColor(vec3 d, float detail){
     vec2 q=normalize(d.xz+vec2(1e-4)); vec3 au=vec3(0.);
     for(int i=0;i<3;i++){ float fi=float(i);
       float e0=.1+.09*fi+.11*vn2(q*(2.2+fi)+vec2(uTime*.012,fi*7.3))+.03*sin(q.x*9.+uTime*.2+fi);
-      float ray=.35+.65*vn2(vec2(q.x*38.+q.y*21.,fi*3.+uTime*.07)); ray*=.6+.4*vn2(vec2(q.x*140.-q.y*90.,uTime*.3+fi));
-      float band=smoothstep(e0-.012,e0+.02,h)*exp(-(h-e0)*(4.2-fi*.8));
+      float ray=.3+.7*vn2(vec2(q.x*38.+q.y*21.,fi*3.+uTime*.07)); ray*=.55+.45*vn2(vec2(q.x*140.-q.y*90.,uTime*.3+fi)); ray*=.18+.82*smoothstep(.3,.72,vn2(q*2.1+vec2(fi*5.1,uTime*.02)));
+      float band=smoothstep(e0-.01,e0+.018,h)*exp(-(h-e0)*(6.4-fi*1.1));
       float side=smoothstep(-.35,.5,-d.z+.25*vn2(q*3.+fi));
       vec3 c=mix(vec3(.12,1.,.6),vec3(.42,.35,1.),smoothstep(e0,e0+.42,h)+.25*fi);
       au+=c*band*ray*side*(1.-.25*fi);
     }
-    col+=au*uAurora*1.25;
+    col+=au*uAurora*.95;
   }
   /* 太陽與光暈 */
   col+=uSunCol*(smoothstep(.99955,.99985,sd)*3.2*uSunDisc+pow(sd,260.)*.7*uGlow+pow(sd,40.)*.3*uGlow+pow(sd,7.)*.12*uGlow);
   /* 落下的大月亮 */
   if(uMoon>.01){ float md=dot(d,uMoonDir); float R=.99795;
     float m=smoothstep(R,R+.00012,md);
-    if(m>0.){ vec3 lp=(d-uMoonDir)*18.; float mare=fbm3(lp*1.4+3.); vec3 mc=mix(vec3(1.,.97,.9),vec3(.78,.76,.82),smoothstep(.42,.62,mare));
-      float sink=smoothstep(-.01,.11,h); col=mix(col,mix(col,mc*1.15,.35+.65*sink),m*uMoon); }
+    if(m>0.){ vec3 lp=(d-uMoonDir)*18.; float mare=fbm3(lp*1.4+3.); vec3 mc=mix(vec3(1.,.95,.84),vec3(.7,.64,.72),smoothstep(.4,.6,mare));
+      float sink=smoothstep(-.01,.09,h); col=mix(col,mix(col,mc*1.12,.5+.5*sink),m*uMoon); }
     col+=vec3(1.,.95,.9)*pow(max(md,0.),600.)*.25*uMoon;
   }
   /* 雲：頭頂的雲層＋地平線上的積雲 */
@@ -171,8 +171,9 @@ vec3 skyColor(vec3 d, float detail){
     cc=mix(mix(uHor,cc,.6),cc,smoothstep(0.,.22,h));
     col=mix(col,cc,cov*(.95-.2*(1.-uCover)));
     /* 高空的絲雲 */
-    float ci=fbm2l(uv*vec2(.3,1.5)+11.); col=mix(col,mix(uCloudLit,uSunCol,.3),smoothstep(.55,.85,ci)*.22*smoothstep(.05,.4,h)*(1.-cov));
-    /* 地平線的積雲塔 */
+    float ci=fbm2l(uv*vec2(.3,1.5)+11.); col=mix(col,mix(uCloudLit,uSunCol,.3),smoothstep(.55,.85,ci)*.22*(1.-.85*uStars)*smoothstep(.05,.4,h)*(1.-cov));
+    /* 地平線的積雲塔（手機上，水面倒影不算這一層，倒影本來就被波紋打散了） */
+    if(detail>${TIER === 2 ? '-1.' : '.5'}){
     vec3 p3=vec3(d.x,d.y*2.6,d.z)*3.1+vec3(uS*.00006+uTime*.002,0.,0.);
     float t3=fbm3(p3+fbm3(p3*.7)*.6);
     float tw=smoothstep(.5,.62,t3-h*1.55+uCover*.14-.02)*smoothstep(-.01,.03,h);
@@ -180,7 +181,7 @@ vec3 skyColor(vec3 d, float detail){
     vec3 tc=mix(uCloudShade,mix(uCloudShade,uCloudLit,.5)*vec3(1.12,.86,.96),smoothstep(0.,.5,l3)); tc=mix(tc,mix(uCloudLit,uSunCol*1.2,pow(sd,3.)*.6),smoothstep(.45,1.,l3));
     tc+=uSunCol*pow(sd,12.)*.6*(1.-smoothstep(.5,.75,t3-h*1.55+uCover*.14-.02))+uFlash*vec3(.5,.65,1.)*.6;
     tc=mix(uHor,tc,.35+.65*smoothstep(0.,.22,h));
-    col=mix(col,tc,tw*.92);
+    col=mix(col,tc,tw*.92); }
   }
   /* 遠山剪影：兩層，越遠越淡 */
   { vec2 q=normalize(d.xz+vec2(1e-4));
@@ -304,7 +305,7 @@ JY.renderMirror = (y, hide) => {
 };
 
 /* ---------- 後製：柔光、色調映射、分色調色、暗角、顆粒，最後一道「油畫筆觸」把 3D 收成一張畫 ---------- */
-const post = JY.post = { on: TIER > 0 && !Q.has('nofx'), paint: TIER === 2 && !Q.has('nopaint') ? .62 : 0 };
+const post = JY.post = { on: !Q.has('nofx'), paint: TIER === 2 && !Q.has('nopaint') ? .62 : 0 };
 const fsCam = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1), fsGeo = new T.BufferGeometry();
 fsGeo.setAttribute('position', new T.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3)); fsGeo.setAttribute('uv', new T.Float32BufferAttribute([0, 0, 2, 0, 0, 2], 2));
 const fsMesh = new T.Mesh(fsGeo, null); fsMesh.frustumCulled = false; const fsScene = new T.Scene(); fsScene.add(fsMesh);
@@ -353,11 +354,11 @@ void main(){
   c*=1.+canvas*.07*amt+tooth*.035*amt;
   gl_FragColor=vec4(c,1.); }`, { t: { value: null }, px: { value: new T.Vector2() }, amt: { value: .6 }, time: { value: 0 }, rad: { value: 1.3 } });
 let rtMain, rtLdr, mips = [], ups = [];
-const LV = TIER === 2 ? 6 : 4;
+const LV = TIER === 2 ? 6 : TIER === 1 ? 4 : 0;          // 省電檔不做柔光，只做色調與調色
 post.resize = (w, h) => {
   [rtMain, rtLdr].concat(mips, ups).forEach(r => r && r.dispose()); mips = []; ups = [];
   if (!post.on) return;
-  rtMain = new T.WebGLRenderTarget(w, h, { type: T.HalfFloatType, samples: TIER === 2 ? 4 : 0, minFilter: T.LinearFilter, magFilter: T.LinearFilter, depthBuffer: true });
+  rtMain = new T.WebGLRenderTarget(w, h, { type: T.HalfFloatType, samples: TIER === 2 ? 4 : TIER === 1 ? 2 : 0, minFilter: T.LinearFilter, magFilter: T.LinearFilter, depthBuffer: true });
   rtLdr = new T.WebGLRenderTarget(w, h, { minFilter: T.LinearFilter, magFilter: T.LinearFilter, depthBuffer: false });
   let cw = w >> 1, ch = h >> 1; const o = { type: T.HalfFloatType, minFilter: T.LinearFilter, magFilter: T.LinearFilter, depthBuffer: false };
   for (let i = 0; i < LV; i++) { cw = Math.max(2, cw); ch = Math.max(2, ch); mips.push(new T.WebGLRenderTarget(cw, ch, o)); ups.push(new T.WebGLRenderTarget(cw, ch, o)); cw >>= 1; ch >>= 1; }
@@ -369,12 +370,12 @@ post.render = () => {
   renderer.setRenderTarget(rtMain); renderer.clear(); renderer.render(scene, camera);
   let src = rtMain.texture;
   for (let i = 0; i < LV; i++) { mDown.uniforms.t.value = src; mDown.uniforms.px.value.set(1 / mips[i].width, 1 / mips[i].height); mDown.uniforms.thr.value = i === 0 ? 1.0 : 0; blit(mDown, mips[i]); src = mips[i].texture; }
-  let acc = mips[LV - 1].texture;
+  let acc = LV ? mips[LV - 1].texture : null;
   for (let i = LV - 2; i >= 0; i--) { mUp.uniforms.t.value = acc; mUp.uniforms.b.value = mips[i].texture; mUp.uniforms.px.value.set(1 / mips[i + 1].width, 1 / mips[i + 1].height); mUp.uniforms.k.value = 1.05; blit(mUp, ups[i]); acc = ups[i].texture; }
-  const u = mComp.uniforms; u.t.value = rtMain.texture; u.bloom.value = acc; u.expo.value = pal.exposure; u.shTint.value.copy(pal.shadowTint); u.hiTint.value.copy(pal.highTint); u.time.value = JY.state.time; u.bloomK.value = .16; u.fade.value = post.fade != null ? post.fade : 1;
+  const u = mComp.uniforms; u.t.value = rtMain.texture; u.bloom.value = acc || rtMain.texture; u.expo.value = pal.exposure; u.shTint.value.copy(pal.shadowTint); u.hiTint.value.copy(pal.highTint); u.time.value = JY.state.time; u.bloomK.value = acc ? .16 : 0; u.fade.value = post.fade != null ? post.fade : 1;
   _sv.copy(camera.position).addScaledVector(pal.sunDir, 1000).project(camera);
-  const vis = (_sv.z < 1 && Math.abs(_sv.x) < 1.5 && Math.abs(_sv.y) < 1.5) ? 1 : 0; u.sunUV.value.set(_sv.x * .5 + .5, _sv.y * .5 + .5); u.rays.value = vis * pal.sunDisc * pal.glow;
-  if (post.paint > 0) { blit(mComp, rtLdr); mPaint.uniforms.t.value = rtLdr.texture; mPaint.uniforms.px.value.set(1 / rtLdr.width, 1 / rtLdr.height); mPaint.uniforms.amt.value = post.paint; mPaint.uniforms.rad.value = clamp(rtLdr.height / 1080, .45, 2) * 1.35; mPaint.uniforms.time.value = JY.state.time; blit(mPaint, null); }
+  const vis = (_sv.z < 1 && Math.abs(_sv.x) < 1.5 && Math.abs(_sv.y) < 1.5) ? 1 : 0; u.sunUV.value.set(_sv.x * .5 + .5, _sv.y * .5 + .5); u.rays.value = acc ? vis * pal.sunDisc * pal.glow : 0;
+  if (post.paint > 0 && pal.paint > .02) { blit(mComp, rtLdr); mPaint.uniforms.t.value = rtLdr.texture; mPaint.uniforms.px.value.set(1 / rtLdr.width, 1 / rtLdr.height); mPaint.uniforms.amt.value = pal.paint; mPaint.uniforms.rad.value = clamp(rtLdr.height / 1080, .45, 2) * 1.35; mPaint.uniforms.time.value = JY.state.time; blit(mPaint, null); }
   else blit(mComp, null);
 };
 

@@ -21,7 +21,7 @@ G.cyl = (rt, rb, h, seg, hex, x, y, z, rx, ry, rz) => G.paint(G.tf(new T.Cylinde
 G.sph = (r, hex, x, y, z, sx, sy, sz) => G.paint(G.tf(new T.SphereGeometry(r, 16, 10), x, y, z, 0, 0, 0, sx, sy, sz), hex);
 G.ctex = (w, h, fn, srgb) => { const c = document.createElement('canvas'); c.width = w; c.height = h; fn(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.colorSpace = srgb === false ? T.NoColorSpace : T.SRGBColorSpace; t.anisotropy = Math.min(8, JY.renderer.capabilities.getMaxAnisotropy()); return t; };
 /* 柔光點貼圖 */
-G.softTex = G.ctex(128, 128, (g, w) => { const r = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(.18, 'rgba(255,255,255,.7)'); r.addColorStop(.45, 'rgba(255,255,255,.18)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, w, w); });
+G.softTex = G.ctex(128, 128, (g, w) => { const r = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); [[0, 1], [.05, .64], [.1, .41], [.15, .26], [.2, .165], [.3, .067], [.4, .027], [.5, .011], [.65, .003], [.85, 0]].forEach(k => r.addColorStop(k[0], 'rgba(255,255,255,' + k[1] + ')')); g.fillStyle = r; g.fillRect(0, 0, w, w); });
 /* 一群發光點（燈、窗、遠處人家）：加亮混合，會被霧吃掉，亮度可超過 1 交給柔光 */
 G.glows = (pts, r, gcol, b, size) => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pts, 3));
   const m = new T.PointsMaterial({ map: G.softTex, size: size, sizeAttenuation: true, transparent: true, depthWrite: false, blending: T.AdditiveBlending, fog: true }); m.color.setRGB(r, gcol, b);
@@ -213,7 +213,7 @@ float h(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract
 float vn(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y); }
 void main(){ vec2 q=vUv-.5; float d=length(q)*2.; float n=vn(vUv*3.2+vD.z*31.)*.6+vn(vUv*7.+vD.z*11.)*.3; float a=smoothstep(1.,.2,d+(n-.45)*.7)*vD.y; if(a<.004) discard;
   vec2 w=vec2(vR.x*q.x-vR.y*q.y,vR.y*q.x+vR.x*q.y); float lit=clamp(.5+dot(normalize(w+1e-4),uL)*d*.75+(n-.45)*.5,0.,1.);
-  vec3 c=mix(uShade,uLit,lit); c=mix(c,uLit*1.12,uBack*(.3+.7*smoothstep(.15,.95,d+(n-.45)*.5))); c+=uFire*uFireK*(1.-smoothstep(0.,.14,vD.w))*1.6; c=mix(c,uFogCol,vF*.85); gl_FragColor=vec4(c,a); }` });
+  vec3 c=mix(uShade,uLit,lit); c=mix(c,uLit*1.12,uBack*(.3+.7*smoothstep(.15,.95,d+(n-.45)*.5))); c+=uFire*uFireK*(1.-smoothstep(0.,.03,vD.w))*.5; c=mix(c,uFogCol,vF*.85); gl_FragColor=vec4(c,a); }` });
 const smoke = new T.Mesh(sgeo, smokeMat); smoke.frustumCulled = false; smoke.renderOrder = 5; JY.scene.add(smoke); train.smoke = smoke;
 const _sv = new T.Vector3(), _lv = new T.Vector3();
 function updSmoke(dt, v) {
