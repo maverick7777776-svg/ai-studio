@@ -35,7 +35,7 @@ const SHOTS = {
   grid: { name: '鹽田', dur: 10, side: -1, cond: C.pans, f: (t, k) => set(-250 + 60 * k, 64 - 6 * k, -46 + 8 * k, 70, 0, 6, 40) },
   /* 雨夜峽橋 */
   canyon: { name: '峽谷', dur: 9.5, cond: C.bridge, f: (t, k) => set(rel(2296 + 22 * k), -30 + 10 * k, 232 - 14 * k, rel(2412), -7, 0, 40) },
-  under: { name: '橋下', dur: 7, cond: C.under, f: (t, k) => set(rel(2436 - 16 * k), -105 + 5 * k, -118 + 10 * k, rel(2398), -22, 0, 50) },
+  under: { name: '橋下', dur: 7, cond: C.under, f: (t, k) => set(rel(2356 + 12 * k), -100 + 5 * k, -124 + 10 * k, rel(2402), -20, 0, 54) },
   span: { name: '橋上', dur: 8, cond: C.onBridge, f: (t, k) => set(18 - 14 * k, 6.5 + 2 * k, -36, -44, 2.6, 0, 44) },
   /* 雪原極光 */
   ice: { name: '冰湖', dur: 11, side: 1, cond: C.lake, f: (t, k) => { const x = -168 + 50 * k; set(x, -1.05, 150 - 10 * k, x + 76, 9, 0, 35); } },
