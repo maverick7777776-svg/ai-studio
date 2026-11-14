@@ -158,7 +158,8 @@ const ACTIONS = {
     ctx.inv.tests = runTests(ctx.repo, ctx.project);
     ctx.inv.testsAt = new Date().toISOString();
     const bad = ctx.inv.tests.filter((t) => !t.ok);
-    if (bad.length) return { status: 'error', message: `${bad.length} 項測試失敗：${bad.map((b) => b.name).join('、')}`, stance: 'dissent', reasons: bad.map((b) => `${b.name}：exit ${b.exitCode}`) };
+    // projectFault：測試員如實回報「專案」的測試失敗，不是測試員犯錯，不能挨罵、不能被罰回家（否則等於懲罰說真話的人）
+    if (bad.length) return { status: 'error', projectFault: true, message: `${bad.length} 項測試失敗：${bad.map((b) => b.name).join('、')}`, stance: 'dissent', reasons: bad.map((b) => `${b.name}：exit ${b.exitCode}`) };
     return { status: 'done', message: `${ctx.inv.tests.length} 項測試全部通過`, stance: 'agree', reasons: ctx.inv.tests.map((t) => `${t.name}${t.total != null ? ` ${t.passed}/${t.total}` : ''}`) };
   },
   // 驗墨師放閘前掃外洩金鑰（工具櫃 secrets）。真的找到就擋下；機器沒裝工具時照實說沒掃。
@@ -189,7 +190,8 @@ const ACTIONS = {
       }
     }
     const maxAge = (config.evidence?.maxAgeHours ?? 24) * 3600e3;
-    const fresh = fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => /\.(png|jpe?g|webp)$/i.test(f) && Date.now() - fs.statSync(path.join(dir, f)).mtimeMs <= maxAge) : [];
+    // 只認真的圖：檔頭是 PNG／JPEG／WebP 而且大於 1KB（2026-11-12 實測：0 位元組的「午餐便當.png」也能過關）
+    const fresh = fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => /\.(png|jpe?g|webp)$/i.test(f) && Date.now() - fs.statSync(path.join(dir, f)).mtimeMs <= maxAge && isRealImage(path.join(dir, f))) : [];
     const all = [...new Set([...shots, ...fresh.map((f) => `projects/${project.id}/evidence/${f}`)])];
     if (!all.length) {
       const why = screens.length && checkKit('shot').length ? `這台機器缺 ${checkKit('shot').join('、')}，沒辦法自動截圖` : '沒有找到最近的截圖';
@@ -289,13 +291,21 @@ export function buildBrief(role, project, step, ctx) {
 
 /** 從代理的輸出取出最後一個 JSON 判斷。 */
 export function parseVerdict(text) {
-  const blocks = [...String(text).matchAll(/```json\s*([\s\S]*?)```/g)].map((m) => m[1]);
-  const candidates = blocks.length ? blocks : (String(text).match(/\{[\s\S]*\}/g) || []);
-  for (const c of candidates.reverse()) {
-    try {
-      const v = JSON.parse(c);
-      if (['agree', 'dissent', 'veto'].includes(v.stance)) return v;
-    } catch { /* 試下一個 */ }
+  // 從最後面往前找：每個「{」配每個「}」都試著解析，取第一個有 stance 的。
+  // 舊寫法用 ```json…``` 切，成果裡一有程式碼區塊就切壞，整步被當成錯誤、角色被罰回家反省（2026-11-12 實測）。
+  const s = String(text);
+  const ends = [];
+  for (let i = s.length - 1; i >= 0 && ends.length < 400; i--) if (s[i] === '}') ends.push(i);
+  let tries = 0;
+  for (let start = s.lastIndexOf('{'); start >= 0 && tries < 20000; start = start > 0 ? s.lastIndexOf('{', start - 1) : -1) {
+    for (const end of ends) {
+      if (end <= start) break;
+      tries++;
+      try {
+        const v = JSON.parse(s.slice(start, end + 1));
+        if (v && ['agree', 'dissent', 'veto'].includes(v.stance)) return v;
+      } catch { /* 試下一個 */ }
+    }
   }
   return null;
 }
@@ -375,6 +385,16 @@ function reviewLoop(ctx, step, role, res, roles) {
 // ---------- 流程檔位（rigor）：依案子大小決定派幾個人 ----------
 
 /** 項目有沒有畫面（visual:true 或有 screens 清單）。 */
+/** 檔頭真的是圖，而且不是空檔。 */
+export function isRealImage(file) {
+  try {
+    if (fs.statSync(file).size < 1024) return false;
+    const fd = fs.openSync(file, 'r'); const b = Buffer.alloc(12); fs.readSync(fd, b, 0, 12, 0); fs.closeSync(fd);
+    return b.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])) || (b[0] === 0xff && b[1] === 0xd8)
+      || (b.toString('ascii', 0, 4) === 'RIFF' && b.toString('ascii', 8, 12) === 'WEBP');
+  } catch { return false; }
+}
+
 export const hasScreen = (project) => !!(project.visual || project.screens?.length);
 
 /** 步驟欄位可以是 true／false 或檔位清單（例如 ["standard","full"]）。 */
@@ -468,7 +488,7 @@ export function runWorkflow(workflowId, projectId, opts = {}) {
       try { res = executeStep(ctx, step, role); } catch (err) { res = { status: 'error', message: err.message, stance: 'dissent', reasons: [err.message], by: 'tool', thrown: true }; }
       addUsage(step.role, 0, config);
       // 紀律：第一次錯誤挨罵＋重做；再錯就回家反省
-      if (res.status === 'error') {
+      if (res.status === 'error' && !res.projectFault) {
         let d = recordError(step.role, res.message, config);
         rec.discipline = [{ consequence: d.consequence, message: res.message }];
         if (d.consequence === 'scolded' && config.discipline?.retryOnFirstError && !res.thrown) {

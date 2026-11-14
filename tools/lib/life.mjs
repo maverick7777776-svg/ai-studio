@@ -111,7 +111,7 @@ export function dueReviews(config = loadConfig(), now = new Date()) {
   const todayStr = now.toISOString().slice(0, 10);
   for (const who of fs.readdirSync(dir)) {
     for (const f of fs.readdirSync(path.join(dir, who)).filter((x) => x.endsWith('.md'))) {
-      const text = fs.readFileSync(path.join(dir, who, f), 'utf8');
+      const text = fs.readFileSync(path.join(dir, who, f), 'utf8').replace(/\r\n/g, '\n'); // Windows 換行會讓比對整個失效（2026-11-12：14 筆過期回顧一筆都沒列出）
       const re = /### (\S+) 決策：(.+)\n[\s\S]*?- 回顧日：(\d{4}-\d{2}-\d{2})　實際結果：（待回顧）/g;
       for (const m of text.matchAll(re)) if (m[3] <= todayStr) out.push({ who, file: `memory/journals/${who}/${f}`, title: m[2], review: m[3] });
     }

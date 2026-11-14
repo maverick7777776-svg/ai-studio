@@ -251,7 +251,7 @@ test('日記：每個角色一本（時間戳＋決策），公司另有一本�
   assert.ok(life.dueReviews(core.loadConfig(), new Date(Date.now() + 8 * 86400000)).length > 0);
 });
 
-test('紀律：第一次出錯挨罵並重做；再錯就回家反省，明天前不能派工', () => {
+test('紀律：如實回報專案測試失敗的測試員不受罰；角色自己出錯兩次才回家反省', () => {
   resetLife();
   const f = path.join(STUDIO, 'projects', 'demo-project', 'project.json');
   const backup = fs.readFileSync(f, 'utf8');
@@ -260,15 +260,21 @@ test('紀律：第一次出錯挨罵並重做；再錯就回家反省，明天�
   fs.writeFileSync(f, JSON.stringify(pj));
   const run = runner.runWorkflow('inventory', 'demo-project', { offline: true, withTests: true });
   fs.writeFileSync(f, backup);
-  const t = run.steps.find((s) => s.role === 'tester');
-  assert.equal(t.redo, true, '第一次錯誤要重做');
-  assert.deepEqual(t.discipline.map((d) => d.consequence), ['scolded', 'suspended']);
-  assert.equal(t.mood.kind, 'suspended');
-  assert.match(journal('company'), /踩霧匠回家反省/);
+  assert.equal(run.status, 'error');
+  assert.equal(run.steps.find((s) => s.role === 'tester').discipline, undefined, '說真話的人不罰');
+  assert.equal(life.suspension('tester'), null);
+  assert.equal(life.recordError('tester', '自己的錯').consequence, 'scolded');
+  assert.equal(life.recordError('tester', '又錯').consequence, 'suspended');
   const next = runner.runWorkflow('inventory', 'demo-project', { offline: true, withTests: true });
   assert.equal(next.status, 'error');
   assert.match(next.message, /踩霧匠回家反省中/);
-  assert.ok(life.suspension('tester'));
+});
+
+test('判斷 JSON 的成果裡有程式碼區塊也能解析', () => {
+  const fence = '`'.repeat(3);
+  const v = runner.parseVerdict(`做好了\n${fence}json\n${JSON.stringify({ stance: 'agree', output: `用法：\n${fence}js\nadd(1,2)\n${fence}` })}\n${fence}`);
+  assert.equal(v?.stance, 'agree');
+  assert.equal(runner.parseVerdict('物件寫成 {a, b}。\n{"stance":"dissent","reasons":["x"]}')?.stance, 'dissent');
 });
 
 test('接任何項目：不需要 repo；沒有 --agents 時停在等待', () => {
@@ -402,7 +408,9 @@ test('畫面改動要截圖才算完成：沒截圖停在等待，有截圖才�
   assert.match(no.message, /截圖才算完成/);
   assert.equal(no.steps.at(-1).id, 'evidence');
   fs.mkdirSync(ev, { recursive: true });
-  fs.writeFileSync(path.join(ev, 'after.png'), 'png');
+  fs.writeFileSync(path.join(ev, 'empty.png'), '');
+  assert.equal(withFakeAgent(() => runner.runWorkflow('task', 'banner', { agents: true })).status, 'waiting', '空檔不算截圖');
+  fs.writeFileSync(path.join(ev, 'after.png'), Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), Buffer.alloc(2048)]));
   const ok = withFakeAgent(() => runner.runWorkflow('task', 'banner', { agents: true }));
   assert.equal(ok.status, 'done', ok.message);
   assert.match(fs.readFileSync(path.join(STUDIO, 'projects', 'banner', 'WORKLOG.md'), 'utf8'), /after\.png/);

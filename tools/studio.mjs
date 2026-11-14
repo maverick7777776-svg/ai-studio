@@ -235,7 +235,8 @@ function cmdVerify() {
   result.steps.push({ name: '格式驗證', ok: okValidate });
   const testFiles = fs.readdirSync(p('tests')).filter((f) => f.endsWith('.test.mjs')).map((f) => path.join('tests', f));
   const t = spawnSync(process.execPath, ['--test', ...testFiles], { cwd: ROOT, encoding: 'utf8' });
-  const summary = (t.stdout.match(/# (pass|fail) \d+/g) || []).join('、');
+  // Node 20 印「# pass 3」、Node 24 印「ℹ pass 3」；舊寫法只認前者，Node 24 上摘要一直是空白（2026-11-12）
+  const summary = (t.stdout.match(/^(?:#|ℹ) (?:pass|fail) \d+/gm) || []).map((x) => x.slice(2)).join('、');
   console.log(`${t.status === 0 ? '✓' : '✗'} 工作室自我測試 ${summary}`);
   if (t.status !== 0) console.error(t.stdout.split('\n').filter((l) => /not ok|Error|expected|actual/.test(l)).slice(0, 30).join('\n'));
   result.steps.push({ name: '工作室自我測試', ok: t.status === 0, detail: summary });
