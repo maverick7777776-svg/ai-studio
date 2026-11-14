@@ -19,7 +19,8 @@ const F = world.ferry || { M: 2.5, zs: 24, half: 150 }, PIT = world.PIT;
 const C = {
   depot: () => { const r = rel(0); return r > -330 && r < 150; },                       // 正在出晨庫
   ferry: () => inSeg(0, 420, 1300),
-  shadow: () => { const r = at(0, 800); return r < F.half / F.M + 6 && r > -(F.half / F.M + TL * .62); },   // 皮影幕上有我們的影子
+  shadow: () => { const r = at(0, 800); return (F.show == null || F.show > .5) && r < F.half / F.M + 6 && r > -(F.half / F.M + TL * .62); },   // 皮影幕上有我們的影子（大燈要亮著）
+  plat: () => !!(JY.stop && JY.stop.state === 'stopped' && st.biome === 0),
   row: () => inSeg(1, 300, 1330), store: () => inSeg(1, 640, 1010),
   pit: () => inSeg(2, 400, 1420), over: () => inSeg(2, 520, 1280),
   blank: () => inSeg(3, 120, 1500), halt: () => inSeg(3, 640, 1100), pencil: () => inSeg(3, 250, 620)
@@ -38,9 +39,11 @@ const SHOTS = {
   /* 晨庫 */
   depot: { name: '晨庫', dur: 12, side: 1, cond: C.depot, f: (t, k) => set(rel(0) + 196 - 22 * k, 2.0 + 1.6 * k, 13 - 4 * k, rel(0) + 60, 5.2, 0, 40) },
   /* 燈籠渡口 */
-  stage: { name: '皮影', dur: 12, side: 1, cond: C.ferry, f: (t, k) => { const x = at(0, 800) - 38 + 76 * k; set(x, 2.0 + 2 * k, F.zs + 252 - 30 * k, x * .96, 15, F.zs, 38); } },
-  shadow: { name: '影子', dur: 11, side: 1, cond: C.shadow, f: (t, k) => { const x = at(0, 800) * (1 - F.M); set(x - 6, 3.2, F.zs + 92 - 12 * k, x - 30, 9.5, F.zs, 36); } },
-  quay: { name: '夜市', dur: 10, side: -1, cond: C.ferry, f: (t, k) => set(-22 - 40 * k, 4.2, -33 + 3 * k, -52 - 30 * k, 7.5, F.zs, 46) },
+  /* 燈籠渡口：位置照平面圖（圖上 x 公尺 = 路線 700 + x；離軌道的距離 = 43 − 圖上 y） */
+  stage: { name: '皮影', dur: 12, side: 1, cond: C.ferry, f: (t, k) => { const x = at(0, 762 + 76 * k); set(x, 1.3 + 1.6 * k, F.zs + 23, mix(x, at(0, 800), .55), 6.8, F.zs, 42); } },
+  shadow: { name: '影子', dur: 11, side: 1, cond: C.shadow, f: (t, k) => { const r = at(0, 800), x = clamp(r * (1 - F.M) - 10, r - F.half + 16, r + F.half - 16); set(x - 4 + 8 * k, 1.6, F.zs + 29, x - 6, 6.2, F.zs, 46); } },
+  quay: { name: '夜市', dur: 10, side: 1, cond: C.ferry, f: (t, k) => set(at(0, 718 + 26 * k), 1.75, 21, at(0, 770 + 26 * k), 2.6, 21.6, 46) },
+  plat: { name: '月台', dur: 14, side: 1, cond: C.plat, f: (t, k) => set(at(0, 721 + 12 * k), .95, -6.2, at(0, 790), 2.6, -1.2, 44) },
   /* 十二點便利站 */
   row: { name: '長龍', dur: 10, side: -1, cond: C.row, f: (t, k) => set(34 - 16 * k, 1.75, -9.6 - .8 * k, -40, 2.5, -8.5, 44) },
   chorus: { name: '合唱', dur: 11, side: 1, cond: C.row, f: (t, k) => set(-96 + 44 * k, 44 - 8 * k, 46 - 8 * k, -52 + 30 * k, 0, -10, 36) },
@@ -56,12 +59,12 @@ const SHOTS = {
   halt: { name: '空白站', dur: 10, side: 1, cond: C.halt, f: (t, k) => set(at(3, 836) - 8 * k, 2.2, 13.5, at(3, 792), 2.8, 5, 46) }
 };
 const SEQ = [
-  ['stage', 'window', 'shadow', 'quay', 'aerial', 'prow', 'side', 'pass', 'roof', 'chase'],
+  ['stage', 'plat', 'window', 'shadow', 'quay', 'aerial', 'prow', 'side', 'pass', 'roof', 'chase'],
   ['row', 'chorus', 'window', 'face', 'store', 'pass', 'prow', 'side', 'roof', 'chase'],
   ['pit', 'roof', 'rim', 'floor', 'lay', 'window', 'aerial', 'pass', 'side', 'chase'],
   ['colour', 'prow', 'pencil', 'side', 'halt', 'window', 'aerial', 'pass', 'roof']
 ];
-const PRIO = [['depot', 0], ['shadow', 0], ['store', 0], ['floor', 0], ['halt', 0]];   // 主角一出現就切過去
+const PRIO = [['depot', 0], ['plat', 0], ['shadow', 0], ['store', 0], ['floor', 0], ['halt', 0]];   // 主角一出現就切過去
 const SIDE = [1, -1, 1, 1];                                  // 每一段預設站在風景比較好看的那一側
 const dir = JY.director = { mode: 'auto', id: 'lay', t: 0, side: 1, s0: st.S, idx: [-1, -1, -1, -1], cut: 1, lap: 0, idle: 0,
   free: { yaw: 1.2, pitch: .16, dist: 46, tx: -44, y: 3 } };
@@ -70,7 +73,8 @@ dir.go = (id, soft) => { const s = SHOTS[id]; if (!s) return; dir.id = id; dir.t
 dir.next = () => { const b = st.biome, seq = SEQ[b]; for (let n = 0; n < seq.length; n++) { dir.idx[b] = (dir.idx[b] + 1) % seq.length; const id = seq[dir.idx[b]]; if (id !== dir.id && usable(id)) return dir.go(id); } dir.go('side'); };
 let lastBiome = -1;
 dir.update = dt => {
-  const fr = dir.free;
+  const fr = dir.free, wk = JY.walk;
+  if (wk && wk.active && wk.view) { const v = wk.view; set(v[0], v[1], v[2], v[3], v[4], v[5], v[6]); dir.cut = Math.min(1, dir.cut + dt / .42); JY.post.fade = Math.min(dir.veil != null ? dir.veil : 1, .12 + .88 * smooth(dir.cut)); place(); return; }
   if (dir.mode === 'auto') {
     if (st.biome !== lastBiome) { if (lastBiome >= 0) dir.idx[st.biome] = -1; lastBiome = st.biome; }
     const s = SHOTS[dir.id]; dir.t += dt;
@@ -104,13 +108,15 @@ function setAuto(on) { dir.mode = on ? 'auto' : 'free'; const b = $('bAuto'); if
 if (view) {
   view.addEventListener('pointerdown', e => { ptr.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY }); try { view.setPointerCapture(e.pointerId); } catch (_) {} wake(); firstSound(); });
   view.addEventListener('pointermove', e => { wake(); const p = ptr.get(e.pointerId); if (!p) return; const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
+    const wk = JY.walk; if (wk && wk.active) { if (ptr.size === 1) { if (Math.hypot(e.clientX - p.x0, e.clientY - p.y0) > 6) { p.drag = 1; wk.drag(dx, dy); } } else if (ptr.size === 2) { const a = [...ptr.values()], d = Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y); if (pinch) wk.zoom(pinch / d); pinch = d; } return; }
     if (ptr.size === 1) { if (dir.mode !== 'free' && Math.hypot(e.clientX - p.x0, e.clientY - p.y0) < 8) return; toFree(); const fr = dir.free;
       if (e.shiftKey) fr.tx = clamp(fr.tx - dx * fr.dist * .0022, -TL, 10); else { fr.yaw += dx * .0052; fr.pitch = clamp(fr.pitch + dy * .0042, -.06, 1.35); } }
     else if (ptr.size === 2) { const a = [...ptr.values()], d = Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y); if (pinch) { toFree(); dir.free.dist = clamp(dir.free.dist * pinch / d, 7, 420); dir.free.tx = clamp(dir.free.tx - dx * dir.free.dist * .0012, -TL, 10); } pinch = d; } });
-  const up = e => { ptr.delete(e.pointerId); pinch = 0; }; view.addEventListener('pointerup', up); view.addEventListener('pointercancel', up);
-  view.addEventListener('wheel', e => { e.preventDefault(); toFree(); dir.free.dist = clamp(dir.free.dist * Math.exp(e.deltaY * .0011), 7, 420); wake(); }, { passive: false });
+  const up = e => { const p = ptr.get(e.pointerId), wk = JY.walk; if (p && wk && wk.active && !p.drag && e.type === 'pointerup' && ptr.size === 1) wk.tap(e.clientX, e.clientY); ptr.delete(e.pointerId); pinch = 0; }; view.addEventListener('pointerup', up); view.addEventListener('pointercancel', up);
+  view.addEventListener('wheel', e => { e.preventDefault(); if (JY.walk && JY.walk.active) { JY.walk.zoom(Math.exp(e.deltaY * .0011)); return; } toFree(); dir.free.dist = clamp(dir.free.dist * Math.exp(e.deltaY * .0011), 7, 420); wake(); }, { passive: false });
 }
 addEventListener('keydown', e => { if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return; const k = e.key.toLowerCase();
+  if (JY.walk && JY.walk.active && /^(w|a|s|d|e|c|enter|escape|shift|arrowup|arrowdown|arrowleft|arrowright|[1-4])$/.test(k)) return;
   if (k === 'c') { setAuto(true); } else if (k === ' ') { e.preventDefault(); tried = true; audioOn(true); horn(); } else if (k === 'f') { hud.on = !hud.on; $('hud').style.display = hud.on ? 'block' : 'none'; }
   else if (k === 'm') audioOn(!snd.on) ; else if (k === 'a') setAuto(dir.mode !== 'auto'); else if (k === 'p') photo = true; else if (k >= '1' && k <= '4') jump(+k - 1);
   else if (k === 'arrowup') setSpeed(st.vTarget + 4); else if (k === 'arrowdown') setSpeed(st.vTarget - 4); wake(); });
@@ -119,7 +125,7 @@ addEventListener('keydown', e => { if (e.target && /INPUT|TEXTAREA/.test(e.targe
 const ui = $('ui'); function wake() { lastUI = performance.now(); if (ui) ui.classList.remove('hide'); }
 function setSpeed(v) { st.vTarget = clamp(v, 0, 62); const r = $('spd'); if (r) r.value = st.vTarget; const o = $('spdv'); if (o) o.textContent = Math.round(st.vTarget * 3.6); }
 let jumping = 0, jumpTo = -1;
-function jump(i) { if (jumping) return; jumping = 1; jumpTo = i; }
+function jump(i) { if (jumping) return; if (JY.walk && JY.walk.active) JY.walk.leave(true); jumping = 1; jumpTo = i; }
 const HERO = [505, 380, 430, 180];                           // 跳到每一段時，從主景前面一點開始
 let photo = false;
 function bind() {
@@ -215,7 +221,7 @@ function initAudio() {
     tgt(gRain.gain, .13 * sstep(.4, 1, pal.rain), .6);
     pads.forEach((g, i) => tgt(g.gain, .05 * w[i] * [1, .8, 1, .45][i], 1.6)); tgt(gHum.gain, .016 * w[1] * (C.row() ? 1 : .3), .8);
     /* 皮影幕附近才聽得到鑼鼓 */
-    const sx = at(0, 800), sd = cam.position.distanceTo(_t.set(sx, 12, Zt(st.S + sx) + F.zs)), on = w[0] > .6 && C.ferry(); tgt(stageBus.gain, on ? clamp(1.25 - sd / 520, .12, 1) * .55 : 0, .5);
+    const sx = at(0, 800), sd = cam.position.distanceTo(_t.set(sx, 12, Zt(st.S + sx) + F.zs)), on = w[0] > .6 && C.ferry() && (F.show == null || F.show > .3); tgt(stageBus.gain, on ? clamp(1.25 - sd / 520, .12, 1) * .55 : 0, .5);
     if (on) { const hot = C.shadow(); beat -= dt; if (beat < 0) { beat += 60 / (hot ? 138 : 104) / 2; const k = step % 16; if (DRUM[k]) sfx.drum(.5 * DRUM[k]); if (CLAP[k] && (hot || k % 4 === 2)) sfx.clap(.3); if (k === 0 && (hot || step % 32 === 0)) sfx.gong(.34); step++; } }
     /* 空白站：鉛筆在紙上的沙沙聲 */
     if (w[3] > .6) { scrT -= dt; if (scrT < 0) { scrT = .35 + Math.random() * 1.1; sfx.scratch(.02 + Math.random() * .025, .12 + Math.random() * .3); } }
@@ -237,9 +243,10 @@ const setLaps = n => { laps = n; JY.post.sketchPrev = 9 * Math.min(laps, 6); st.
 const hide = world.hideInMirror.concat(world.waterMeshes(), [JY.sky]);
 st.dist = 0;
 function advance(dt) {
-  st.time += dt; st.v += (st.vTarget * slowK(st.S) - st.v) * Math.min(1, dt * .7); const s1 = st.S + st.v * dt; if (s1 >= L && !jumping) { setLaps(laps + 1); try { localStorage.setItem('yehang.laps', String(laps)); } catch (e) {} } st.S = mod(s1, L); st.dist += st.v * dt;
+  st.time += dt; st.v += (st.vTarget * slowK(st.S) - st.v) * Math.min(1, dt * .7); if (JY.stop && !jumping) st.v = JY.stop.limit(st.S, st.v, dt); const s1 = st.S + st.v * dt; if (s1 >= L && !jumping) { setLaps(laps + 1); try { localStorage.setItem('yehang.laps', String(laps)); } catch (e) {} } st.S = mod(s1, L); st.dist += st.v * dt;
   JY.updatePalette(st.S);
   if (jumping) { if (jumping === 1) { dir.veil = Math.max(0, (dir.veil == null ? 1 : dir.veil) - dt / .45); if (dir.veil <= 0) { st.S = jumpTo * SEG + HERO[jumpTo]; JY.updatePalette(st.S); lastBiome = -1; dir.idx[jumpTo] = -1; if (dir.mode === 'auto') dir.next(); for (let i = 0; i < 40; i++) train.update(st.S, .12); jumping = 2; } } else { dir.veil += dt / .7; if (dir.veil >= 1) { dir.veil = null; jumping = 0; } } }
+  if (JY.walk) JY.walk.update(dt);
   dir.update(dt);
   world.update(st.S, dt); train.update(st.S, dt); JY.updateEnv();
   if (st.mirrorOn) JY.renderMirror(st.mirrorY, hide);
@@ -250,7 +257,8 @@ function frameUI(dt, ms) {
   if (ui && performance.now() - lastUI > 4200 && !ptr.size) ui.classList.add('hide');
   const dot = $('dot'); if (dot) dot.style.left = (st.S / L * 100).toFixed(2) + '%';
   nowT -= dt; if (nowT < 0) { nowT = 5; const n = $('now'); if (n) n.textContent = JY.clock.label(); }
-  if (dir.mode === 'free' && dir.idle > 14 && !ptr.size) setAuto(true);
+  if (dir.mode === 'free' && dir.idle > 14 && !ptr.size && !(JY.walk && JY.walk.active)) setAuto(true);
+  if (JY.stop) JY.stop.ui(dt);
   const HK = HORN_AT.findIndex(x => Math.abs(mod(st.S - x + L / 2, L) - L / 2) < 20); if (HK >= 0 && HK !== hornK) { hornK = HK; horn(); } else if (HK < 0) hornK = -1;
   hud.n++; hud.acc += ms; if (hud.acc > 500) { hud.fps = hud.n * 1000 / hud.acc; hud.n = 0; hud.acc = 0; if (hud.on) { const i = JY.renderer.info.render; $('hud').textContent = hud.fps.toFixed(0) + ' fps　畫質 ' + ['省電', '手機', '最高'][JY.TIER] + '　解析度 ' + Math.round(JY.renderScale() * 100) + '%　繪製 ' + i.calls + ' 次　三角形 ' + (i.triangles / 1000 | 0) + 'k　里程 ' + (st.S | 0) + ' m　鏡頭 ' + dir.id; } }
 }
@@ -277,6 +285,8 @@ JY.step = (S, id, t, side) => { st.S = mod(S, L); st.time += .5; st.v = st.vTarg
   world.update(st.S, .05); for (let i = 0; i < 50; i++) train.update(st.S, .1); world.update(st.S, .05); JY.updateEnv();
   if (st.mirrorOn) JY.renderMirror(st.mirrorY, hide);
   JY.post.render(); return view.toDataURL('image/jpeg', .92); };
+/* 截圖模式：照正常流程往前算 n 格（停靠、下車走走都會跑到），算完畫一格回傳 */
+JY.tick = (dt, n, noImg) => { for (let i = 0; i < (n || 1); i++) advance(dt); if (noImg) return null; JY.post.render(); return view.toDataURL('image/jpeg', .9); };
 JY.shots = SHOTS; JY.horn = horn; JY.laps = setLaps;
 if (!JY.SHOT) requestAnimationFrame(loop); else { const v = $('veil'); if (v) v.classList.add('gone'); document.body.classList.add('ready'); }
 })();

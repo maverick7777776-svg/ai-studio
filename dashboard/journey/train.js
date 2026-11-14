@@ -218,11 +218,11 @@ const smoke = new T.Mesh(sgeo, smokeMat); smoke.frustumCulled = false; smoke.ren
 const _sv = new T.Vector3(), _lv = new T.Vector3();
 function updSmoke(dt, v) {
   const st = _sv.copy(loco.userData.stack).applyMatrix4(loco.matrixWorld); const k = JY.clamp(v / 30, .25, 1.6);
-  sm.acc += dt * (TIER === 0 ? 9 : 22) * (.5 + .5 * k);
+  const idle = v < 1; sm.acc += dt * (TIER === 0 ? 9 : 22) * (idle ? .28 : .5 + .5 * k);   // 停站時只冒一點點，慢慢被風吹散
   while (sm.acc >= 1) { sm.acc -= 1; const p = sm.p[sm.i]; sm.i = (sm.i + 1) % NS; const back = R0() * v * .045;
     p.x = st.x - back + (R0() - .5) * .3; p.y = st.y + R0() * .3; p.z = st.z + (R0() - .5) * .3; p.vy = 4.2 + R0() * 2.2; p.vz = (R0() - .5) * 1.2 - .5; p.age = 0; p.life = 5.5 + R0() * 3.5; p.seed = R0(); }
   for (let i = 0; i < NS; i++) { const p = sm.p[i]; p.age += dt; if (p.age > p.life) { aDat.array[i * 4 + 1] = 0; continue; }
-    p.x -= v * dt * .985; p.y += p.vy * dt; p.z += p.vz * dt; p.vy *= 1 - Math.min(1, dt * .55); p.vz *= 1 - Math.min(1, dt * .3);
+    p.x -= (v * .985 + (idle ? .7 : 0)) * dt; p.y += p.vy * dt; p.z += p.vz * dt; p.vy *= 1 - Math.min(1, dt * .55); p.vz *= 1 - Math.min(1, dt * .3);
     const t = p.age / p.life; aPos.array[i * 3] = p.x; aPos.array[i * 3 + 1] = p.y; aPos.array[i * 3 + 2] = p.z;
     aDat.array[i * 4] = 1.3 + p.age * 3.0 + p.seed * 1.5; aDat.array[i * 4 + 1] = Math.min(1, p.age * 5) * Math.pow(1 - t, 1.25) * .72; aDat.array[i * 4 + 2] = p.seed; aDat.array[i * 4 + 3] = t; }
   aPos.needsUpdate = true; aDat.needsUpdate = true;

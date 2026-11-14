@@ -91,6 +91,32 @@ body.ready #sndHint{opacity:1;transition-delay:5s}
   #cap{bottom:calc(max(18px,env(safe-area-inset-bottom)) + 150px)}
   #sndHint{bottom:calc(max(18px,env(safe-area-inset-bottom)) + 250px)}
 }
+/* 停靠與下車走走 */
+#stopBar{position:fixed;left:50%;top:max(12px,env(safe-area-inset-top));transform:translateX(-50%);z-index:14;display:flex;align-items:center;gap:8px;padding:4px 5px 4px 16px;border:1px solid var(--line);border-radius:22px;background:var(--glass);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);font-size:13px;letter-spacing:.14em;white-space:nowrap}
+#stopBar .nm{font-weight:600;letter-spacing:.3em;color:var(--gold)}
+#stopT{color:var(--dim);font-variant-numeric:tabular-nums;margin-right:4px}
+#stopBar .b{height:32px;padding:0 12px}
+#stopBar #bOff{border-color:var(--gold);color:var(--gold)}
+body.walking #ui,body.walking #cap,body.walking #sndHint,body.walking #shotName{display:none}
+#walk{position:fixed;inset:0;z-index:12;pointer-events:none}
+#walk>*{pointer-events:auto}
+#walkInfo{position:absolute;left:max(18px,env(safe-area-inset-left));top:calc(max(16px,env(safe-area-inset-top)) + 30px);max-width:min(78vw,440px);pointer-events:none;opacity:0}
+#walkInfo.show{animation:cap 13s ease both}
+#walkInfo .ck{font-size:12px;letter-spacing:.3em;color:var(--gold)}
+#walkInfo .nm{font-size:clamp(22px,3.6vw,34px);font-weight:600;letter-spacing:.2em;margin:2px 0 4px}
+#walkInfo p{margin:2px 0;font-size:13px;line-height:1.7;letter-spacing:.06em;color:var(--dim)}
+#say{position:absolute;left:50%;bottom:calc(max(18px,env(safe-area-inset-bottom)) + 132px);transform:translate(-50%,8px);max-width:min(86vw,520px);padding:9px 16px;border:1px solid var(--line);border-radius:14px;background:var(--glass);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);font-size:14px;line-height:1.7;letter-spacing:.06em;opacity:0;transition:opacity .4s,transform .4s;pointer-events:none;text-align:center}
+#say.show{opacity:1;transform:translate(-50%,0)}
+#bAct{position:absolute;left:50%;bottom:calc(max(18px,env(safe-area-inset-bottom)) + 72px);transform:translateX(-50%);height:44px;padding:0 22px;border-color:var(--gold);color:var(--gold);font-size:14px}
+#bAct:active{transform:translateX(-50%) scale(.96)}
+#bBack{position:absolute;right:max(16px,env(safe-area-inset-right));top:calc(max(12px,env(safe-area-inset-top)) + 52px)}
+#mini{position:absolute;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));width:210px;height:126px;border-radius:10px;border:1px solid var(--line);box-shadow:0 6px 20px rgba(0,0,0,.35);pointer-events:none;opacity:.94}
+#miniDot{position:fixed;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:#e8574a;box-shadow:0 0 0 2px #fff,0 0 10px rgba(232,87,74,.8);pointer-events:none;z-index:13}
+#joy{position:absolute;left:max(22px,env(safe-area-inset-left));bottom:max(26px,env(safe-area-inset-bottom));width:116px;height:116px;border-radius:50%;border:1px solid var(--line);background:rgba(12,14,22,.28);touch-action:none;display:none}
+#joy i{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:rgba(247,238,219,.75);box-shadow:0 2px 10px rgba(0,0,0,.4)}
+#walkKeys{position:absolute;left:max(18px,env(safe-area-inset-left));bottom:max(16px,env(safe-area-inset-bottom));font-size:11px;letter-spacing:.16em;color:var(--dim);pointer-events:none}
+@media (pointer:coarse){ #joy{display:block} #walkKeys{display:none} }
+@media (max-width:720px){ #mini{width:150px;height:90px} #stopBar{font-size:12px;padding-left:12px} #stopT{display:none} }
 @media (prefers-reduced-motion:reduce){ #cap.show,body.ready #title{animation-duration:.01s} }
 </style>
 </head>
@@ -123,17 +149,29 @@ body.ready #sndHint{opacity:1;transition-delay:5s}
     <button>空白站<small>開過才上色</small></button>
   </div>
 </div>
+<div id="stopBar" hidden><span class="nm serif" id="stopNm"></span><span id="stopT"></span><button class="b" id="bOff" title="下車，照平面圖在站上走走"><i>下車走走</i></button><button class="b" id="bGo" title="不等了，現在開車"><i>開車</i></button></div>
+<div id="walk" hidden>
+  <div id="walkInfo" class="sh"><div class="ck"></div><div class="nm serif"></div><p class="v1"></p><p class="v2"></p></div>
+  <div id="say"></div>
+  <button class="b" id="bAct" hidden><i></i></button>
+  <button class="b" id="bBack" title="回到列車上（Esc）"><i>回到車上</i></button>
+  <canvas id="mini" width="400" height="240" aria-label="這一站的平面圖"></canvas><i id="miniDot"></i>
+  <div id="joy" aria-label="移動"><i></i></div>
+  <span id="walkKeys" class="sh">WASD／方向鍵走　Shift 跑　E 互動　點地面走過去　拖曳轉鏡頭</span>
+</div>
 <div id="flash"></div>
 <div id="photo" hidden><figure><img id="photoImg" alt="剛拍下的畫面"><figcaption>長按圖片，或按右鍵「另存圖片」，就能存下來。</figcaption><div><a class="b" id="photoDl"><i>下載</i></a><button class="b" id="photoX"><i>回到列車</i></button></div></figure></div>
 <div id="fail">這台裝置開不了 3D 畫面（WebGL）。<br>換一個瀏覽器，或在網址後面加上 ?low 再試一次。</div>
 <script src="vendor/three.min.js"></script>
 <script src="journey/core.js"></script>
+<script src="journey/plans.js"></script>
 <script src="journey/train.js"></script>
 <script src="journey/world.js"></script>
 <script src="journey/station-ferry.js"></script>
 <script src="journey/station-midnight.js"></script>
 <script src="journey/station-mine.js"></script>
 <script src="journey/station-blank.js"></script>
+<script src="journey/walk.js"></script>
 <script src="journey/director.js"></script>
 </body>
 </html>
