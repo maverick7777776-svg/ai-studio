@@ -1,0 +1,10 @@
+﻿PASS yuyu-hotel-floor-1f: all text within canvas; room names and areas within rooms; preview saved
+PASS yuyu-hotel-floor-2f: all text within canvas; room names and areas within rooms; preview saved
+PASS yuyu-hotel-floor-3f: all text within canvas; room names and areas within rooms; preview saved
+PASS yuyu-hq-floor-1f: all text within canvas; room names and areas within rooms; preview saved
+PASS yuyu-hq-floor-2f: all text within canvas; room names and areas within rooms; preview saved
+PASS yuyu-hq-floor-3f: all text within canvas; room names and areas within rooms; preview saved
+PASS yuyu-hq-floor-4f: all text within canvas; room names and areas within rooms; preview saved
+PASS yuyu-hq-floor-rf: all text within canvas; room names and areas within rooms; preview saved
+PASS yuyu-hq-site: all text within canvas; room names and areas within rooms; preview saved
+Generated at 2026-11-15T02:51:55.9264328+08:00

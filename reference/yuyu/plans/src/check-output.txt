@@ -1,0 +1,16 @@
+PASS yuyu-hq-site.json | 物件數 47 | PNG 4800 × 3756
+PASS yuyu-hq-floor-1f.json | 物件數 46 | PNG 3264 × 2950
+PASS yuyu-hq-floor-2f.json | 物件數 73 | PNG 3264 × 2950
+PASS yuyu-hq-floor-3f.json | 物件數 57 | PNG 3264 × 2950
+PASS yuyu-hq-floor-4f.json | 物件數 51 | PNG 3264 × 2950
+PASS yuyu-hq-floor-rf.json | 物件數 31 | PNG 3264 × 2872
+PASS yuyu-hotel-floor-1f.json | 物件數 72 | PNG 3200 × 2232
+PASS yuyu-hotel-floor-2f.json | 物件數 79 | PNG 3200 × 2388
+PASS yuyu-hotel-floor-3f.json | 物件數 79 | PNG 3200 × 2388
+PASS 跨圖 id、房間不重疊、樓梯電梯逐層對齊、走道與門淨寬（最小 1.5m）、33 席 E01–E33、24 間唯一房號
+PASS 總圖與樓層輪廓／大廳投影一致；200m 月台與車庫、188m 編組；兩條 2m 路線完整掃掠
+PASS JSON → scene → SVG／PNG 指紋一致，每個物件均有繪圖指令
+PASS 9 張 PNG 重新 raster 後 IDAT 完全一致（實際像素核對）
+PASS 既有列車 87 個檔案 SHA-256 完全未變
+PASS 反例自測 25/25（重複、越界、重疊、跨層核心、窄道、員工、房號、碰撞、路線、投影）
+PASS 全部通過 | 9 份 JSON | 總物件數 535
