@@ -93,7 +93,12 @@ test('關印司：沒有 Quan 的同意紀錄就停在「等待」；AI 老闆�
   fs.appendFileSync(ap, '- 2026-11-01 | push-main | demo-project | PR #1 | Quan | 已使用\n');
   assert.equal(runner.gateCheck('push-main', 'demo-project').allowed, false, '用過的同意不算');
   fs.appendFileSync(ap, '- 2026-11-01 | push-main | demo-project | PR #2 | Quan | 有效\n');
-  assert.equal(runner.gateCheck('push-main', 'demo-project').allowed, true);
+  assert.equal(runner.gateCheck('push-main', 'demo-project').allowed, false, '兩天前的「有效」不算');
+  fs.appendFileSync(ap, `- ${core.today()} | push-main | demo-project | PR #3 | Quan | 有效\n`);
+  const g = runner.gateCheck('push-main', 'demo-project');
+  assert.equal(g.allowed, true);
+  runner.markApprovalUsed(g.approval);
+  assert.equal(runner.gateCheck('push-main', 'demo-project').allowed, false, '同一筆只能用一次');
   fs.writeFileSync(ap, orig);
 });
 

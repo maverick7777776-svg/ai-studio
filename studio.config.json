@@ -46,7 +46,6 @@
       "fin-research": 10,
       "fin-model": 6
     },
-    "dailyTokenBudget": 2000000,
     "staleLockMinutes": 60
   },
   "approvalRequired": [

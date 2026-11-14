@@ -29,7 +29,7 @@ export function checkDailyLimit(roleId, config = loadConfig(), tokens = 0) {
   if (d.runs >= L.dailyRuns) return `今日總用量已滿（${d.runs}/${L.dailyRuns} 次）`;
   const per = L.dailyRunsPerRole?.[roleId] != null ? L.dailyRunsPerRole[roleId] + bonusRuns(roleId, config) : null;
   if (per != null && (d.byRole[roleId] || 0) >= per) return `${roleId} 今日用量已滿（${d.byRole[roleId]}/${per} 次）`;
-  if (d.tokens + tokens > L.dailyTokenBudget) return `今日 token 預算已滿（${d.tokens}/${L.dailyTokenBudget}）`;
+  // 原本有 dailyTokenBudget，但 token 從來沒被記錄（永遠是 0），是假的上限，2026-11 進廠維護時拿掉
   return null;
 }
 
@@ -117,12 +117,22 @@ export function loadApprovals() {
     });
 }
 
+/** 把用過的同意改成「已使用」，同一筆只能放行一次。 */
+export function markApprovalUsed(a) {
+  const file = p('memory', 'approvals.md');
+  const txt = fs.readFileSync(file, 'utf8');
+  if (!a?.line || !txt.includes(a.line)) return;
+  fs.writeFileSync(file, txt.replace(a.line, a.line.replace(/|s*有效s*$/, '| 已使用')));
+}
+
 export function gateCheck(action, projectId, config = loadConfig()) {
   if (!config.approvalRequired.includes(action)) return { allowed: true, reason: `${action} 不在紅線清單` };
   // 只認 Quan（owner）本人的同意；大掌錨是 AI 老闆，它的授權不算
   const approvers = config.owner?.approvers || ['Quan'];
   const owner = config.owner?.name || 'Quan';
-  const ok = loadApprovals().find((a) => a.action === action && a.project === projectId && a.state === '有效' && approvers.includes(a.by));
+  // 只認今天或昨天的（2026-11 進廠維護：舊的「有效」永遠有效，同一筆可以放行無限次）
+  const fresh = [today(config.timezone), today(config.timezone, new Date(Date.now() - 86400000))];
+  const ok = loadApprovals().find((a) => a.action.split(/[／/]/).includes(action) && a.project === projectId && a.state === '有效' && approvers.includes(a.by) && fresh.includes(a.date));
   return ok
     ? { allowed: true, reason: `找到 ${ok.by} ${ok.date} 的同意（${ok.scope}）`, approval: ok }
     : { allowed: false, reason: `「${action}」會出霧關，需要 ${owner} 明確同意，memory/approvals.md 沒有有效紀錄` };
@@ -165,7 +175,7 @@ const ACTIONS = {
   // 驗墨師放閘前掃外洩金鑰（工具櫃 secrets）。真的找到就擋下；機器沒裝工具時照實說沒掃。
   'reviewer.scan': (ctx) => {
     const miss = checkKit('secrets');
-    if (miss.length) return { status: 'done', message: `這台機器沒裝 ${miss.join('、')}，這次沒掃金鑰`, stance: 'dissent', reasons: ['沒有實際掃過，不能當作沒有外洩；先跑 bash tools/setup/install-free-tools.sh'] };
+    if (miss.length) return { status: 'waiting', message: `這台機器沒裝 ${miss.join('、')}，這次沒掃金鑰，發布停在等待`, stance: 'dissent', reasons: ['沒有實際掃過，不能當作沒有外洩；先跑 bash tools/setup/install-free-tools.sh'] };
     const r = KITS.secrets.run(ctx.repo, {});
     ctx.inv.secretScan = { at: new Date().toISOString(), ok: r.ok, summary: r.summary };
     if (!r.ok) return { status: 'error', message: `外洩金鑰掃描：${r.summary}`, stance: 'veto', reasons: [r.body.split('\n').slice(2, 8).join('；') || r.summary] };
@@ -234,6 +244,7 @@ const ACTIONS = {
     // 異議要留紀錄：蓋印前先看完這次所有異議
     const seen = ctx.opinions.filter((o) => o.stance && o.stance !== 'agree');
     const seenNote = seen.length ? `蓋印前看過 ${seen.length} 則異議：${seen.map((o) => `${o.name}（${(o.reasons || [])[0] || '未附理由'}）`).join('；')}` : '蓋印前看過：這次沒有異議';
+    if (g.allowed && g.approval && !ctx.opts.dryRun) markApprovalUsed(g.approval);
     return g.allowed
       ? { status: 'done', message: `放行：${g.reason}`, stance: 'agree', reasons: [g.reason, seenNote], dissentsSeen: seen.length }
       : { status: 'waiting', message: `擋下：${g.reason}`, stop: true, stance: 'veto', reasons: [g.reason, seenNote], dissentsSeen: seen.length };
@@ -555,5 +566,8 @@ export function runWorkflow(workflowId, projectId, opts = {}) {
     saveRun(run);
   }
   const failed = run.steps.find((s) => s.status === 'error');
+  // 有步驟停在「等待」（例如沒掃金鑰）就不能算完成
+  const pending = run.steps.find((s) => s.status === 'waiting');
+  if (!failed && pending) return finish('waiting', pending.message);
   return finish(failed ? 'error' : 'done', failed ? failed.message : `${wf.name}完成`);
 }

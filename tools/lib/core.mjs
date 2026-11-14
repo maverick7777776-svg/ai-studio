@@ -98,7 +98,7 @@ export function validateConfig(c) {
     '狀態必須剛好是 working／waiting／done／error');
   if (c.rigor?.default) need(e, 'studio.config.json', RIGORS.includes(c.rigor.default), `rigor.default 必須是 ${RIGORS.join('／')}`);
   const L = c.limits || {};
-  for (const k of ['maxConcurrentRoles', 'maxConcurrentPerProject', 'dailyRuns', 'dailyTokenBudget']) {
+  for (const k of ['maxConcurrentRoles', 'maxConcurrentPerProject', 'dailyRuns']) {
     need(e, 'studio.config.json limits', Number.isInteger(L[k]) && L[k] > 0, `${k} 必須是正整數`);
   }
   need(e, 'studio.config.json', Array.isArray(c.approvalRequired) && c.approvalRequired.includes('push-main') && c.approvalRequired.includes('deploy'),
@@ -266,7 +266,7 @@ export function validateQuirks(roles, lib = readJSON(p('roles', 'library', 'trop
 }
 
 /** 文件寫的角色人數要和 roles/ 實際人數一樣（借鏡 CCGS README 自相矛盾的教訓：人數改了文件沒跟著改）。 */
-export function validateDocCounts(roles, files = ['AGENTS.md', 'README.md', 'roles/README.md']) {
+export function validateDocCounts(roles, files = ['AGENTS.md', 'docs/COMPANY.md', 'README.md', 'roles/README.md']) {
   const e = [];
   for (const f of files) {
     if (!fs.existsSync(p(f))) continue;

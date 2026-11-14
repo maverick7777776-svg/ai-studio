@@ -177,7 +177,6 @@ th{color:var(--muted);font-weight:500}
     var m = [
       ['今日用量', u.runs, L.dailyRuns, '次'],
       ['同時開工', (D.locks||[]).length, L.maxConcurrentRoles, '個角色'],
-      ['今日 token', u.tokens, L.dailyTokenBudget, ''],
     ];
     var html = m.map(function(x){
       var pct = Math.min(100, x[2] ? Math.round(x[1] / x[2] * 100) : 0);
