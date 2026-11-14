@@ -2,6 +2,8 @@
 import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { designMore } from './design-more.mjs';
+if(process.argv.includes('--new')){designMore();process.exit(0);}
 const root = fileURLToPath(new URL('../', import.meta.url));
 const names = ['1 號觀景圓頂車', '2 號圖書車', '3 號餐車', '4 號工作車', '5 號郵務車', '6 號臥鋪車', '7 號唱片車', '8 號檢修車', '守車'];
 const pad = n => String(n).padStart(2, '0');

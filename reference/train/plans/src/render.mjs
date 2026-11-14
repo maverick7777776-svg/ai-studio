@@ -3,12 +3,15 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
+import { newFiles } from './design-more.mjs';
+import { sceneMore } from './render-more.mjs';
 export const root=fileURLToPath(new URL('../',import.meta.url));
-export const files=['train-overview','car1-dome','platform-door','patrol-route'];
+export const files=['train-overview','car1-dome','platform-door','patrol-route',...newFiles];
 export const sha=s=>createHash('sha256').update(s).digest('hex');
 const dark='#30373b', gray='#737d83', pale='#e9edef', route='#455e66';
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
 export function sceneFor(p,file) {
+  if(newFiles.includes(file))return sceneMore(p,file);
   const s=p.製圖.每公尺像素, wide=p.範圍.寬>100, platform=file==='platform-door';
   const left=wide?128:160, top=wide?340:350, W=p.範圍.寬*s, D=p.範圍.深*s;
   const width=Math.ceil(left*2+W), height=wide?(file==='patrol-route'?1550:1260):Math.ceil(top+D+(platform?610:690));
@@ -156,9 +159,9 @@ export function svgFor(scene) {
 }
 function crc32(buf){let c=0xffffffff;for(const v of buf){c^=v;for(let k=0;k<8;k++)c=(c>>>1)^((c&1)?0xedb88320:0);}return(c^0xffffffff)>>>0;}
 function stampPNG(file,key,hash){const b=readFileSync(file),data=Buffer.from(key+'\0'+hash),type=Buffer.from('tEXt'),len=Buffer.alloc(4),crc=Buffer.alloc(4);len.writeUInt32BE(data.length);crc.writeUInt32BE(crc32(Buffer.concat([type,data])));writeFileSync(file,Buffer.concat([b.subarray(0,b.length-12),len,type,data,crc,b.subarray(b.length-12)]));}
-export function renderAll(){
+export function renderAll(selected=files){
   const out=path.join(root,'src','rendered');mkdirSync(out,{recursive:true});
-  for(const file of files){
+  for(const file of selected){
     const p=JSON.parse(readFileSync(path.join(root,file+'.json'),'utf8')),scene=sceneFor(p,file);
     writeFileSync(path.join(out,file+'.scene.json'),JSON.stringify(scene));
     writeFileSync(path.join(out,file+'.svg'),svgFor(scene));
@@ -169,4 +172,4 @@ export function renderAll(){
     console.log(`${file}.png：${scene.width} × ${scene.height}，${p.物件.length} 個物件`);
   }
 }
-if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url))renderAll();
+if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url))renderAll(process.argv.includes('--new')?newFiles:files);

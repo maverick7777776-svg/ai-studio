@@ -2,11 +2,12 @@ import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { root, files, sceneFor, svgFor, sha } from './render.mjs';
+import { validateExterior, validateInterior, validateLinks } from './check-more.mjs';
 const eps=1e-7;
-const navigable=new Set(['走道','風擋','踏板','坡道','樓梯','上層平台','街道']);
-const obstacles=new Set(['座位','暖氣','行李架','長椅','告示牌','乘務員站位','樓梯','上層平台']);
-const barriers=new Set(['牆','護欄','窗']);
-const portals=new Set(['車門','連通門','出口']);
+const navigable=new Set(['走道','風擋','踏板','坡道','樓梯','上層平台','街道','觀察平台']);
+const obstacles=new Set(['座位','暖氣','行李架','長椅','告示牌','乘務員站位','樓梯','上層平台','書架','卡片目錄櫃','閱讀桌','吧台','餐桌','廚房備餐區','洗滌台','製圖桌','委託板','圖紙櫃','共用工作檯','分信格','分信工作檯','包裹架','櫃台','床位','留聲機','唱片櫃','試聽操作檯','工作檯','工具牆','零件櫃','車長值勤台','運行紀錄櫃','休息鋪','值勤置物櫃']);
+const barriers=new Set(['牆','隔牆','護欄','窗']);
+const portals=new Set(['車門','連通門','出口','內門']);
 const grid=n=>Number.isFinite(n)&&Math.abs(n*2-Math.round(n*2))<eps;
 function overlap(a,b) {return Math.min(a.x+a.寬,b.x+b.寬)-Math.max(a.x,b.x)>eps&&Math.min(a.y+a.深,b.y+b.深)-Math.max(a.y,b.y)>eps;}
 function connected(a,b) {return Math.min(a.x+a.寬,b.x+b.寬)-Math.max(a.x,b.x)>=-eps&&Math.min(a.y+a.深,b.y+b.深)-Math.max(a.y,b.y)>=-eps;}
@@ -20,6 +21,7 @@ export function validate(p,file) {
   must(p.單位==='公尺'&&p.原點==='圖左下'&&p.北==='上'&&p.格===0.5,'座標規則錯誤');
   must(grid(p.範圍.寬)&&p.範圍.寬>0&&grid(p.範圍.深)&&p.範圍.深>0,'圖框尺寸錯誤');
   must(Array.isArray(p.物件)&&p.物件.length>0,'物件清單不得為空');
+  if(file==='train-exterior')return validateExterior(p);
   const ids=new Set();
   for(const o of p.物件) {
     for(const k of ['id','類型','x','y','寬','深','備註'])must(k in o,`${o.id??'?'} 缺少 ${k}`);
@@ -44,7 +46,7 @@ export function validate(p,file) {
     }
   }
   const floorBlocks=p.物件.filter(o=>(obstacles.has(o.類型)||(o.類型==='燈'&&o.層!=='天花'))&&o.寬>0&&o.深>0);
-  const aisles=p.物件.filter(o=>['走道','風擋','踏板','坡道'].includes(o.類型));
+  const aisles=p.物件.filter(o=>['走道','風擋','踏板','坡道','觀察平台'].includes(o.類型));
   for(const a of aisles) {
     for(const b of floorBlocks)must(!overlap(a,b),`${a.id} 被地面物件 ${b.id} 侵入`);
     for(const b of p.物件.filter(o=>barriers.has(o.類型)))must(!barrierIn(b,a),`${a.id} 被 ${b.id} 阻斷`);
@@ -117,6 +119,7 @@ export function validate(p,file) {
     must(ps[0].x>=168&&ps.at(-1).x<=20,'應從守車走到一號車');
     for(let i=1;i<ps.length;i++)must(ps[i].x<ps[i-1].x,'巡檢順序應由東向西');
   }
+  validateInterior(p,file);
   return p.物件.length;
 }
 function verifyArtifacts(p,file) {
@@ -142,6 +145,11 @@ try {
   const overview=plans['train-overview'],dome=plans['car1-dome'];
   for(const o of dome.物件.filter(o=>portals.has(o.類型))){const found=overview.物件.find(a=>a.車廂==='C1'&&a.類型===o.類型&&a.側===o.側&&a.x===o.x&&a.y===o.y);assert.ok(found,`觀景車 ${o.id} 與總圖門位置不符`);assert.equal(found.寬,o.寬);assert.equal(found.深,o.深);}
   output.push('PASS 跨圖座標、車門位置與列車共用物件一致');
+  validateLinks(plans);
+  output.push('PASS 九節內裝門位、外觀雙視圖門窗投影、圓頂與跨車座位／床位編號');
+  const legacy=JSON.parse(readFileSync(path.join(root,'src','legacy-hashes.json'),'utf8'));
+  for(const [file,hash] of Object.entries(legacy))assert.equal(sha(readFileSync(path.join(root,file))),hash,`${file}: 既有檔案被更動`);
+  output.push('PASS 既有四組 PNG／JSON 的 SHA-256 均未變動');
   if(process.argv.includes('--self-test')) {
     const expectReject=(name,mutate)=>{const p=structuredClone(dome);mutate(p);assert.throws(()=>validate(p,'car1-dome'),undefined,`${name} 應拒絕`);};
     expectReject('重複 id',p=>p.物件[1].id=p.物件[0].id);
@@ -153,6 +161,30 @@ try {
     expectReject('門被牆封住',p=>p.物件.push({id:'BAD',類型:'牆',x:1,y:0,寬:1,深:0,備註:'測試'}));
     const pr=structuredClone(plans['patrol-route']);pr.物件.find(o=>o.id==='R01').點[0][1]=0;assert.throws(()=>validate(pr,'patrol-route'));
     output.push('PASS 檢查器反例自測 8/8（重複、越界、格線、窄道、家具、牆、封門、錯誤路線）');
+    let added=0;
+    const reject=(file,name,fn)=>{const p=structuredClone(plans[file]);fn(p);assert.throws(()=>validate(p,file),undefined,`${name} 應拒絕`);added++;};
+    reject('train-exterior','立面超高',p=>p.物件.find(o=>o.id==='EL-DOME').z=5);
+    reject('train-exterior','立面負高度',p=>p.物件.find(o=>o.id==='EL-DOME').高=-0.5);
+    reject('train-exterior','立面混用 y',p=>p.物件.find(o=>o.id==='EL-DOME').y=0);
+    reject('train-exterior','立面偏離格',p=>p.物件.find(o=>o.id==='EL-DOME').z=3.1);
+    reject('train-exterior','俯視越界',p=>p.物件.find(o=>o.id==='TOP-DOME').y=3);
+    reject('train-exterior','缺少視圖',p=>delete p.物件[0].視圖);
+    reject('train-exterior','設備雙視圖錯位',p=>p.物件.find(o=>o.id==='EL-POWER').x+=0.5);
+    reject('car2-library','書架堵走道',p=>p.物件.find(o=>o.id==='SH01').y=1);
+    reject('car2-library','家具互穿',p=>p.物件.find(o=>o.id==='CAT').x=3);
+    reject('car3-dining','餐座重複編號',p=>p.物件.find(o=>o.id==='T02').編號='T01');
+    reject('car6-sleeper','床位不可預約',p=>p.物件.find(o=>o.id==='B01').可預約=false);
+    reject('car6-sleeper','床位編號重複',p=>p.物件.find(o=>o.id==='B02').編號='B01');
+    reject('car6-sleeper','側走道不足',p=>p.物件.find(o=>o.id==='A01').深=0.5);
+    reject('car6-sleeper','包廂門被隔牆封住',p=>p.物件.push({id:'BAD',類型:'隔牆',x:3,y:1,寬:1,深:0,備註:'反例'}));
+    reject('car9-caboose','觀察平台越界',p=>p.物件.find(o=>o.id==='OBS').x=20);
+    const rejectLink=(name,fn)=>{const ps=structuredClone(plans);fn(ps);assert.throws(()=>validateLinks(ps),undefined,`${name} 應拒絕`);added++;};
+    rejectLink('車門錯位',ps=>ps['car2-library'].物件.find(o=>o.id==='C2-南門1').x=1.5);
+    rejectLink('車門缺漏',ps=>ps['car5-mail'].物件=ps['car5-mail'].物件.filter(o=>o.id!=='C5-北門2'));
+    rejectLink('立面車門錯位',ps=>ps['train-exterior'].物件.find(o=>o.id==='EL-C1-南門2').x=18);
+    rejectLink('立面窗錯位',ps=>ps['train-exterior'].物件.find(o=>o.id==='EL-C2-W01').x+=0.5);
+    rejectLink('跨車編號重複',ps=>ps['car4-work'].物件.find(o=>o.id==='K01').編號='R01');
+    output.push(`PASS 新圖反例自測 ${added}/${added}（立面、混軸、設備碰撞、床位、隔牆、門窗投影與跨車編號）`);
   }
   output.push('PASS 全部檢查通過；最小通行淨寬 1 公尺（門、風擋、踏板皆納入）');
   console.log(output.join('\n'));

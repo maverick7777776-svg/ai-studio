@@ -2,6 +2,18 @@ PASS train-overview.json | 物件數 202 | PNG 12288 × 1260
 PASS car1-dome.json | 物件數 83 | PNG 2880 × 1424
 PASS platform-door.json | 物件數 35 | PNG 3232 × 2832
 PASS patrol-route.json | 物件數 220 | PNG 12288 × 1550
+PASS train-exterior.json | 物件數 332 | PNG 12288 × 1920
+PASS car2-library.json | 物件數 78 | PNG 2880 × 1640
+PASS car3-dining.json | 物件數 76 | PNG 2880 × 1640
+PASS car4-work.json | 物件數 72 | PNG 2880 × 1640
+PASS car5-mail.json | 物件數 67 | PNG 2880 × 1640
+PASS car6-sleeper.json | 物件數 98 | PNG 2880 × 1640
+PASS car7-record.json | 物件數 74 | PNG 2880 × 1640
+PASS car8-repair.json | 物件數 65 | PNG 2880 × 1640
+PASS car9-caboose.json | 物件數 65 | PNG 2880 × 1640
 PASS 跨圖座標、車門位置與列車共用物件一致
+PASS 九節內裝門位、外觀雙視圖門窗投影、圓頂與跨車座位／床位編號
+PASS 既有四組 PNG／JSON 的 SHA-256 均未變動
 PASS 檢查器反例自測 8/8（重複、越界、格線、窄道、家具、牆、封門、錯誤路線）
+PASS 新圖反例自測 20/20（立面、混軸、設備碰撞、床位、隔牆、門窗投影與跨車編號）
 PASS 全部檢查通過；最小通行淨寬 1 公尺（門、風擋、踏板皆納入）

@@ -1,0 +1,9 @@
+﻿PASS train-exterior text and geometry inside canvas
+PASS car2-library text and geometry inside canvas
+PASS car3-dining text and geometry inside canvas
+PASS car4-work text and geometry inside canvas
+PASS car5-mail text and geometry inside canvas
+PASS car6-sleeper text and geometry inside canvas
+PASS car7-record text and geometry inside canvas
+PASS car8-repair text and geometry inside canvas
+PASS car9-caboose text and geometry inside canvas

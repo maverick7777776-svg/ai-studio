@@ -1,0 +1,10 @@
+{
+  "train-overview.json": "5f609ed015b214bde9c0a0e63f96d36ba44209dbf75aa335b97981278d8ea4e1",
+  "train-overview.png": "3ba49b0cb5312245be2d8b433c9cc8287394d8161b180b96f8095d50a652b526",
+  "car1-dome.json": "3c7305b0f61ec515ea87fe7c7e0c86b696709a90eca4cc6f1d83dc427210e149",
+  "car1-dome.png": "f5e3659784b9b17eea8409772e0e8476f2e69a70af30eaed3c8468904242c9e3",
+  "platform-door.json": "ce315a9140328c03555ede446ff9962ceec72b84c73f83f75c8ba999669362a7",
+  "platform-door.png": "04eefd563f2293dd0d7de76fa2b62e39dfecf8fab7cc00eeeb1bad5e9e39cf21",
+  "patrol-route.json": "4ce8aa5664a76217160b7273d0bda21067ed9b29fb1f1f4f7db64822fc48b493",
+  "patrol-route.png": "ace9c65f295ff77f919766587b9fc92bdf39c9e8338b6a7ebbed6443845f91f4"
+}
