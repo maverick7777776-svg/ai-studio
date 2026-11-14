@@ -42,18 +42,22 @@ const camera = JY.camera = new T.PerspectiveCamera(35, 1, 0.3, 6000);
 /* ---------- 路線 ---------- */
 const SEG = JY.SEG = 1600, L = JY.L = SEG * 4;
 JY.BIOMES = [
-  { id: 'salt', name: '鹽田暮色', clock: '17:48', line: '最後一點日光，沉進一格一格的鹽田裡。' },
-  { id: 'gorge', name: '雨夜峽橋', clock: '23:10', line: '崖壁上的人家還亮著，橋在雨裡發亮。' },
-  { id: 'snow', name: '雪原極光', clock: '03:20', line: '冰層底下，有發光的東西慢慢游過。' },
-  { id: 'sea', name: '黎明海線', clock: '05:36', line: '月亮下班，太陽還沒打卡。' }
+  { id: 'ferry', name: '燈籠渡口', clock: '19:20', line: '皮影戲開演了。今晚幕上多一個角色，是我們自己的影子。' },
+  { id: 'midnight', name: '十二點便利站', clock: '00:00', line: '這裡永遠是十二點。販賣機一台一台跟你打招呼。' },
+  { id: 'mine', name: '回聲礦坑', clock: '02:40', line: '每顆水晶都封著一段聲音。拉一聲汽笛，聽礦坑怎麼回答。' },
+  { id: 'blank', name: '空白站', clock: '04:50', line: '還沒畫完的地方，開過去才有顏色。天亮前回晨庫。' }
 ];
 const K = Math.PI * 2 / L;
 const zRaw = x => 70 * Math.sin(K * 2 * x + .6) + 26 * Math.sin(K * 5 * x + 2.1) + 10 * Math.sin(K * 11 * x + 4.0);
-const BR0 = 2400, Z_BR = zRaw(BR0);                 // 峽谷大橋中心：這一段把彎道拉直
-const straight = x => { const d = Math.abs(mod(x - BR0 + L / 2, L) - L / 2); return 1 - sstep(190, 420, d); };
-const Zt = JY.Zt = x => { const m = straight(x); return mix(zRaw(x), Z_BR, m); };
+/* 每一站的主景前後把彎道拉直（主景都放在各段的第 800 公尺） */
+const CEN = JY.CEN = [800, 2400, 4000, 5600], ZC = CEN.map(zRaw);
+const Zt = JY.Zt = x => { x = mod(x, L); const i = Math.min(3, Math.floor(x / SEG)), m = 1 - sstep(190, 420, Math.abs(x - CEN[i])); return mix(zRaw(x), ZC[i], m); };
 JY.dZt = x => (Zt(x + .5) - Zt(x - .5));
-JY.BR0 = BR0;
+/* 同一條軌道線，給著色器用 */
+JY.ZT_GLSL = `
+float zRaw(float x){ return 70.*sin(${(K * 2).toFixed(8)}*x+.6)+26.*sin(${(K * 5).toFixed(8)}*x+2.1)+10.*sin(${(K * 11).toFixed(8)}*x+4.); }
+float Zt(float x){ x=mod(x,${L}.); float i=min(3.,floor(x/${SEG}.)); float c=800.+${SEG}.*i; float m=1.-smoothstep(190.,420.,abs(x-c)); return mix(zRaw(x),zRaw(c),m); }
+`;
 /* 目前位置落在哪一段、和鄰段混多少 */
 const BLEND = 230;
 JY.biomeAt = x => { x = mod(x, L); const f = x / SEG, i = Math.floor(f), u = (f - i) * SEG; let j = i, k = 0;
@@ -65,29 +69,29 @@ JY.weights = x => { const b = JY.biomeAt(x), w = [0, 0, 0, 0]; w[b.i] += 1 - b.k
 /* ---------- 色彩腳本：每一段一組光與色 ---------- */
 const C = h => new T.Color(h), V = (x, y, z) => new T.Vector3(x, y, z).normalize();
 const PAL = JY.PAL = [
-  { // 鹽田暮色：金、珊瑚、藍紫
-    zen: C(0x46549a), mid: C(0xf09a6c), hor: C(0xffd488), sunDir: V(.42, .055, -.9), sunCol: C(0xffd49a), sunDisc: 1, glow: 1.25,
-    cloudLit: C(0xffb673), cloudShade: C(0x8d5d86), cover: .52, stars: 0, aurora: 0, moon: 0, moonDir: V(-.7, .1, .6), mtn: .035, mtnCol: C(0x7a5f86),
-    fog: C(0xf3b98c), fogDen: .00105, hemiSky: C(0xffcfa0), hemiGnd: C(0x6a5a80), hemiInt: 1.0, key: C(0xffb468), keyInt: 2.3,
-    deep: C(0x2c3558), ripple: .22, exposure: 1.0, shadowTint: C(0x2a2058), highTint: C(0xffe2a8), win: 1.0, head: .5, rain: 0, snow: 0, dust: 1, smokeLit: C(0xffd2a8), smokeShade: C(0x8a6676), paint: .62
+  { // 燈籠渡口：墨青的夜，暖色只留給燈與皮影幕
+    zen: C(0x060c1a), mid: C(0x0e2236), hor: C(0x27505a), sunDir: V(-.35, .42, -.84), sunCol: C(0x9fb8d8), sunDisc: 0, glow: 0,
+    cloudLit: C(0x2c4a5c), cloudShade: C(0x081220), cover: .34, stars: .55, aurora: 0, moon: 0, moonDir: V(-.7, .1, .6), mtn: .05, mtnCol: C(0x08131e),
+    fog: C(0x14283a), fogDen: .0012, hemiSky: C(0x45688a), hemiGnd: C(0x161a26), hemiInt: .8, key: C(0x86a4cc), keyInt: .75,
+    deep: C(0x040c14), ripple: .3, exposure: 1.15, shadowTint: C(0x04141e), highTint: C(0xffc488), win: 2.8, head: .9, rain: 0, snow: 0, dust: .5, dustCol: C(0xffb060), smokeLit: C(0x8e98ac), smokeShade: C(0x182230), paint: .42, sketch: 0, motes: 1
   },
-  { // 雨夜峽橋：墨藍、青綠，暖色只留給燈
-    zen: C(0x070b18), mid: C(0x10203a), hor: C(0x284a66), sunDir: V(.25, .5, -.6), sunCol: C(0x7f9fc0), sunDisc: 0, glow: .05,
-    cloudLit: C(0x36566f), cloudShade: C(0x0a101c), cover: .93, stars: 0, aurora: 0, moon: 0, moonDir: V(-.7, .1, .6), mtn: .2, mtnCol: C(0x0b1520),
-    fog: C(0x1a3044), fogDen: .0019, hemiSky: C(0x48708f), hemiGnd: C(0x101a26), hemiInt: 1.0, key: C(0x86a8d0), keyInt: 1.0,
-    deep: C(0x06121c), ripple: .9, exposure: 1.18, shadowTint: C(0x02121c), highTint: C(0xffb878), win: 3.2, head: 1, rain: 1, snow: 0, dust: 0, smokeLit: C(0x6a8098), smokeShade: C(0x16202e), paint: .28
+  { // 十二點便利站：石板灰的雨夜，日光燈的薄荷白，加上販賣機的糖果色
+    zen: C(0x05060c), mid: C(0x0b0e18), hor: C(0x1b2230), sunDir: V(.25, .5, -.6), sunCol: C(0x8098b0), sunDisc: 0, glow: 0,
+    cloudLit: C(0x262e3c), cloudShade: C(0x06080e), cover: .95, stars: 0, aurora: 0, moon: 0, moonDir: V(-.7, .1, .6), mtn: .015, mtnCol: C(0x080a10),
+    fog: C(0x101821), fogDen: .0021, hemiSky: C(0x42505e), hemiGnd: C(0x10141a), hemiInt: .8, key: C(0x8098b0), keyInt: .5,
+    deep: C(0x05070b), ripple: .5, exposure: 1.2, shadowTint: C(0x04101a), highTint: C(0xd6fff0), win: 3.0, head: 1, rain: 1, snow: 0, dust: 0, dustCol: C(0xffffff), smokeLit: C(0x74828e), smokeShade: C(0x141a22), paint: .2, sketch: 0, motes: 1
   },
-  { // 雪原極光：靛藍、青綠光、雪白
-    zen: C(0x040824), mid: C(0x0c1a4e), hor: C(0x2f438e), sunDir: V(-.3, .5, -.81), sunCol: C(0xdfe8ff), sunDisc: .45, glow: .3,
-    cloudLit: C(0x3d4f96), cloudShade: C(0x0e1638), cover: .16, stars: 1, aurora: 1, moon: 0, moonDir: V(-.7, .1, .6), mtn: .085, mtnCol: C(0x1a2760),
-    fog: C(0x1e2d6c), fogDen: .00095, hemiSky: C(0x4266c0), hemiGnd: C(0x1c2650), hemiInt: .85, key: C(0xa8c0ff), keyInt: .95,
-    deep: C(0x0a1846), ripple: .1, exposure: 1.22, shadowTint: C(0x0a1046), highTint: C(0xc4ffea), win: 3.0, head: 1, rain: 0, snow: 1, dust: 0, smokeLit: C(0xb8c8f4), smokeShade: C(0x2a3a78), paint: .36
+  { // 回聲礦坑：梅子黑的岩壁，紫水晶，回聲是金色的
+    zen: C(0x05030f), mid: C(0x140c2c), hor: C(0x34224e), sunDir: V(-.4, .55, -.73), sunCol: C(0xc9c2ff), sunDisc: 0, glow: 0,
+    cloudLit: C(0x3a2c5a), cloudShade: C(0x0c0818), cover: .1, stars: 1, aurora: 0, moon: 0, moonDir: V(-.7, .1, .6), mtn: .06, mtnCol: C(0x120a22),
+    fog: C(0x1a1230), fogDen: .00075, hemiSky: C(0x5a4a92), hemiGnd: C(0x140c20), hemiInt: .75, key: C(0xb0a8ff), keyInt: .8,
+    deep: C(0x0a0618), ripple: .2, exposure: 1.25, shadowTint: C(0x10062a), highTint: C(0xffe0a0), win: 3.0, head: 1, rain: 0, snow: 0, dust: .6, dustCol: C(0xcdb8ff), smokeLit: C(0xa49ad0), smokeShade: C(0x1c1438), paint: .3, sketch: 0, motes: 1
   },
-  { // 黎明海線：玫瑰、蜜桃、淡藍紫
-    zen: C(0x4660b6), mid: C(0xee92a6), hor: C(0xffd7a6), sunDir: V(.82, .02, -.57), sunCol: C(0xffd2a4), sunDisc: 1, glow: 1.0,
-    cloudLit: C(0xffc2b2), cloudShade: C(0x8a82c4), cover: .4, stars: .1, aurora: 0, moon: 1, moonDir: V(-.72, .075, .69), mtn: .02, mtnCol: C(0x8a86c0),
-    fog: C(0xe9b2bc), fogDen: .00098, hemiSky: C(0xffd2d2), hemiGnd: C(0x6a72a4), hemiInt: 1.0, key: C(0xffc294), keyInt: 1.7,
-    deep: C(0x3c4c86), ripple: .5, exposure: 1.0, shadowTint: C(0x3a3a84), highTint: C(0xffead4), win: .9, head: .35, rain: 0, snow: 0, dust: .5, smokeLit: C(0xffdcd0), smokeShade: C(0x8e7c9a), paint: .58
+  { // 空白站：白紙、鉛筆線，顏色只跟著列車來
+    zen: C(0xb2c2da), mid: C(0xdde3ea), hor: C(0xf6ead6), sunDir: V(.8, .07, -.6), sunCol: C(0xfff0d0), sunDisc: .6, glow: .45,
+    cloudLit: C(0xffffff), cloudShade: C(0xb6bdd0), cover: .4, stars: 0, aurora: 0, moon: 0, moonDir: V(-.7, .1, .6), mtn: .03, mtnCol: C(0x98a6ba),
+    fog: C(0xe8e5de), fogDen: .0009, hemiSky: C(0xf0f4ff), hemiGnd: C(0xb0a898), hemiInt: 1.15, key: C(0xfff0d8), keyInt: 1.6,
+    deep: C(0x7f98b4), ripple: .3, exposure: 1.0, shadowTint: C(0x6a7090), highTint: C(0xfff6e8), win: 1.0, head: .3, rain: 0, snow: 0, dust: 0, dustCol: C(0xffffff), smokeLit: C(0xffffff), smokeShade: C(0xa8aebc), paint: 0, sketch: 1, motes: .35
   }
 ];
 const pal = JY.pal = {}; for (const k in PAL[0]) { const v = PAL[0][k]; pal[k] = (v && v.clone) ? v.clone() : v; }
@@ -241,16 +245,17 @@ JY.updateEnv = force => {
   const rt = pmrem.fromScene(envScene, 0, .1, 500); scene.environment = rt.texture; if (envRT) envRT.dispose(); envRT = rt;
 };
 
-/* ---------- 水面：解析式的天空倒影＋實景鏡射貼圖＋波紋＋日光碎金；冰面模式另有霜紋與冰下的光鯨 ---------- */
+/* ---------- 水面：解析式的天空倒影＋實景鏡射貼圖＋波紋；積水模式是雨夜的濕地面 ---------- */
 const mirror = JY.mirror = { rt: null, cam: new T.PerspectiveCamera(), mat: new T.Matrix4(), plane: new T.Plane(new T.Vector3(0, 1, 0), 0), on: TIER > 0 && !Q.has('nomirror') };
-const WU = JY.WATERU = { uRefl: { value: null }, uReflMat: { value: mirror.mat }, uWhale: { value: [new T.Vector4(), new T.Vector4(), new T.Vector4(), new T.Vector4()] } };
+const WU = JY.WATERU = { uRefl: { value: null }, uReflMat: { value: mirror.mat } };
 JY.makeWater = (w, d, opt) => {
   opt = opt || {};
-  const u = Object.assign({}, U, WU, { uDeep: { value: opt.deep || new T.Color(0x203050) }, uRipple: { value: opt.ripple != null ? opt.ripple : .3 }, uIce: { value: opt.ice ? 1 : 0 }, uReflOn: { value: 0 }, uAlpha: { value: 1 } });
+  const u = Object.assign({}, U, WU, { uDeep: { value: opt.deep || new T.Color(0x203050) }, uRipple: { value: opt.ripple != null ? opt.ripple : .3 }, uPuddle: { value: opt.puddle ? 1 : 0 }, uReflOn: { value: 0 }, uAlpha: { value: 1 } });
   const m = new T.ShaderMaterial({ uniforms: u, fog: false, transparent: false,
     vertexShader: `varying vec3 vW; void main(){ vec4 w=modelMatrix*vec4(position,1.); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`,
     fragmentShader: SKY_GLSL + `
-uniform sampler2D uRefl; uniform mat4 uReflMat; uniform vec3 uDeep; uniform float uRipple,uIce,uReflOn; uniform vec4 uWhale[4]; varying vec3 vW;
+uniform sampler2D uRefl; uniform mat4 uReflMat; uniform vec3 uDeep; uniform float uRipple,uPuddle,uReflOn; varying vec3 vW;
+float ring(vec2 p){ vec2 c=floor(p),f=fract(p)-.5; float h=h21(c); float t=fract(uTime*(.7+h*.6)+h*7.); f+=(vec2(h21(c+3.1),h21(c+5.7))-.5)*.5; float d=length(f); return smoothstep(.035,0.,abs(d-t*.42))*(1.-t)*step(.35,h); }
 float wav(vec2 p){ return fbm2l(p*vec2(.4,1.0)+uTime*vec2(.07,.04))*.7+.22*vn2(p*vec2(2.1,4.6)-uTime*vec2(.2,.12)); }
 void main(){
   vec3 Vd=cameraPosition-vW; float dist=length(Vd); vec3 V=Vd/dist;
@@ -267,19 +272,15 @@ void main(){
   vec3 col=mix(uDeep,skyc,fr);
   float sdr=max(dot(R,uSunDir),0.); float sp=pow(sdr,420.); col+=uSunCol*sp*6.*uSunDisc*(.5+hc);
   col+=uSunCol*pow(sdr,36.)*uSunDisc*smoothstep(.62,.92,vn2(p*vec2(1.6,3.4)+uTime*vec2(.7,.45)))*1.6*calm;
-  if(uIce>.5){
-    float frost=fbm2(p*.07+4.); float fine=vn2(p*2.3);
-    vec3 ice=mix(uDeep*1.6,vec3(.62,.72,.95)*(.25+.75*dot(uHor,vec3(.33))*2.2),smoothstep(.42,.7,frost)*.55+fine*.06);
-    col=mix(ice,skyc,fr*.62);
-    float cr=abs(vn2(p*.045+9.)-.5); col+=vec3(.5,.7,1.)*smoothstep(.012,0.,cr)*.12;
-    vec3 wh=vec3(0.);
-    for(int i=0;i<4;i++){ vec4 W=uWhale[i]; vec2 q=p-W.xy; float ca=cos(W.z),sa=sin(W.z); q=vec2(ca*q.x+sa*q.y,-sa*q.x+ca*q.y);
-      q.y+=sin(q.x*.11+uTime*.9+W.w)*1.6*smoothstep(4.,-22.,q.x);
-      float body=length(q/vec2(13.,3.4)); float tail=length((q-vec2(-15.,0.))/vec2(9.,1.5)); float fl=length(vec2(q.x+24.5,abs(q.y)-2.6)/vec2(3.2,2.6));
-      float fin=length(vec2(q.x-3.,abs(q.y)-4.2)/vec2(3.4,1.6));
-      float dm=min(min(body,tail),min(fl,fin));
-      wh+=mix(vec3(.2,.95,.9),vec3(.45,.6,1.),W.w*.16)*(exp(-dm*dm*1.5)*.9+exp(-dm*.55)*.22); }
-    col+=wh*(.55+.45*frost)*1.5;
+  if(uPuddle>.5){
+    /* 雨夜的地面：一灘一灘的積水照出燈，沒積水的地方是濕柏油，倒影被拉成長長的一條 */
+    float pm=smoothstep(.4,.58,fbm2l(p*.045+vec2(3.,9.)));
+    float rg=(ring(p*1.3)+ring(p*.7+11.))*att*2.;
+    vec2 ru2=rc.xy/rc.w+n.xz*vec2(.02,.05);
+    vec4 sm=texture2D(uRefl,clamp(ru2+vec2(0.,.012),.001,.999))+texture2D(uRefl,clamp(ru2+vec2(.002,.034),.001,.999))+texture2D(uRefl,clamp(ru2+vec2(-.002,.07),.001,.999))+texture2D(uRefl,clamp(ru2+vec2(0.,.12),.001,.999));
+    vec3 streak=sm.rgb*.25*uReflOn;
+    vec3 asph=uDeep*(.8+.5*vn2(p*2.7))+vec3(.006,.008,.011)*vn2(p*9.)+streak*(.34+.3*vn2(p*vec2(7.,1.5)))*mix(.35,1.,fr);
+    col=mix(asph,col+skyc*rg*.5+vec3(.05,.07,.08)*rg,pm);
   }
   float f=1.-exp(-dist*dist*uFogDen*uFogDen); col=mix(col,uFogCol,f);
   gl_FragColor=vec4(col,1.);
@@ -353,13 +354,62 @@ void main(){
   vec2 g=gl_FragCoord.xy; float canvas=(vn(g*vec2(.9,.18))+vn(g*vec2(.18,.9)))*.5-.5; float tooth=vn(g*.5)-.5;
   c*=1.+canvas*.07*amt+tooth*.035*amt;
   gl_FragColor=vec4(c,1.); }`, { t: { value: null }, px: { value: new T.Vector2() }, amt: { value: .6 }, time: { value: 0 }, rad: { value: 1.3 } });
-let rtMain, rtLdr, mips = [], ups = [];
+/* 鉛筆線（空白站）：把畫面收成白紙上的鉛筆稿。列車開過的地方才上色，顏色像水彩一樣往外暈開 */
+const mSketch = pass(JY.ZT_GLSL + `uniform sampler2D t,tD; uniform mat4 uInvVP; uniform vec2 px; uniform float amt,time,uS,uTL,uPrev,uNear,uFar,uRes;
+float hh(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
+float vn(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hh(i),hh(i+vec2(1,0)),f.x),mix(hh(i+vec2(0,1)),hh(i+vec2(1,1)),f.x),f.y); }
+float lum(vec3 c){ return dot(c,vec3(.299,.587,.114)); }
+float lin(float d){ float z=d*2.-1.; return 2.*uNear*uFar/(uFar+uNear-z*(uFar-uNear)); }
+float hatch(vec2 g,float ang,float sp,float seed){ float c=cos(ang),s=sin(ang); vec2 q=vec2(c*g.x+s*g.y,-s*g.x+c*g.y); q.y+=(vn(vec2(q.x*.02,floor(q.y/sp)+seed))-.5)*sp*.7;
+  float l=abs(fract(q.y/sp)-.5)*sp; float brk=smoothstep(.25,.5,vn(vec2(q.x*.035+seed,floor(q.y/sp)*3.1))); return smoothstep(1.15,.3,l)*brk; }
+void main(){
+  vec3 o=texture2D(t,vUv).rgb; if(amt<.01){ gl_FragColor=vec4(o,1.); return; }
+  vec2 g=vUv/px*uRes;                                    /* 以 1080p 為準的像素座標，線的粗細不隨解析度變 */
+  float tq=floor(time*7.)*1.37;                          /* 手繪線會輕輕抖動，一秒七格 */
+  vec2 wob=(vec2(vn(g/34.+tq),vn(g/34.+7.3+tq))-.5)*3.2*px/uRes;
+  vec2 uv=vUv+wob; vec2 e=px*1.25/uRes;
+  float d0=texture2D(tD,vUv).r; float z0=lin(texture2D(tD,uv).r);
+  float zr=lin(texture2D(tD,uv+vec2(e.x,0.)).r),zl=lin(texture2D(tD,uv-vec2(e.x,0.)).r),zu=lin(texture2D(tD,uv+vec2(0.,e.y)).r),zd=lin(texture2D(tD,uv-vec2(0.,e.y)).r);
+  float de=(abs(zr-zl)+abs(zu-zd))/max(min(min(zr,zl),min(zu,zd)),.5)-abs(zr+zl-2.*z0)/max(z0,.5)*0.;
+  float eD=smoothstep(.035,.11,de)*step(z0,3500.);
+  vec3 s0=texture2D(t,uv).rgb; float l0=lum(s0);
+  float lr=lum(texture2D(t,uv+vec2(e.x,0.)).rgb),ll=lum(texture2D(t,uv-vec2(e.x,0.)).rgb),lu=lum(texture2D(t,uv+vec2(0.,e.y)).rgb),ld=lum(texture2D(t,uv-vec2(0.,e.y)).rgb);
+  float eC=smoothstep(.045,.16,abs(lr-ll)+abs(lu-ld));
+  /* 第二筆：同一條線再描一次，位置差一點點，才像手畫的 */
+  vec2 uv2=vUv-wob*.8+px*.9/uRes; float zr2=lin(texture2D(tD,uv2+vec2(e.x,0.)).r),zu2=lin(texture2D(tD,uv2+vec2(0.,e.y)).r),z2=lin(texture2D(tD,uv2).r);
+  float eD2=smoothstep(.04,.12,(abs(zr2-z2)+abs(zu2-z2))*2./max(z2,.5))*step(z2,3500.);
+  float grain=vn(g*.9)*.55+vn(g*2.3)*.45;
+  float line=clamp(max(eD,eC*.62)+eD2*.4,0.,1.)*(.5+.6*grain);
+  float dark=1.-l0;
+  float h1=hatch(g,.62,7.,1.)*smoothstep(.46,.64,dark), h2=hatch(g,-.5,8.,5.)*smoothstep(.62,.78,dark), h3=hatch(g,1.3,6.,9.)*smoothstep(.78,.9,dark);
+  float sky=step(.99999,d0);
+  float shade=clamp(h1*.6+h2*.55+h3*.6,0.,1.)*(.45+.75*grain)*(1.-.55*sky);
+  /* 這個像素在世界的哪裡 */
+  vec4 hp=uInvVP*vec4(vUv*2.-1.,d0*2.-1.,1.); vec3 wp=hp.xyz/hp.w; float dist=lin(d0);
+  float xr=wp.x+uS, zt=abs(wp.z-Zt(xr));
+  /* 鉛筆打的格線：只畫在地面上 */
+  vec3 nrm=normalize(cross(dFdx(wp),dFdy(wp))); vec2 gq=vec2(xr,wp.z)/24.; vec2 gw=fwidth(gq)*1.2+1e-5; vec2 gl=smoothstep(gw,vec2(0.),abs(fract(gq-.5)-.5));
+  float grid=max(gl.x,gl.y)*step(.75,abs(nrm.y))*(1.-sky)*exp(-dist/520.)*(.5+.5*grain);
+  vec3 paper=vec3(.957,.943,.905)*(1.-.05*vn(g*.35)-.035*vn(g*1.7)); 
+  vec3 sk=paper*(1.-vec3(.82,.8,.74)*clamp(line*.95+shade*.5,0.,1.)); sk=mix(sk,sk*vec3(.62,.78,.95),grid*.42);
+  /* 上色的範圍：車身周圍、車尾後面越暈越寬，再加上以前跑過留下的 */
+  float wn=(vn(vec2(xr,wp.z)*.045)-.5)*18.+(vn(vec2(xr,wp.z)*.18)-.5)*5.;
+  float W=uPrev+smoothstep(52.,4.,wp.x)*(15.+34.*smoothstep(-20.,-uTL-520.,wp.x))+wn*smoothstep(60.,20.,wp.x);
+  float m=smoothstep(W+3.5,W-3.5,zt)*(1.-sky)*step(dist,3000.);
+  float rim=smoothstep(0.,.5,m)*smoothstep(1.,.5,m);
+  vec3 wc=mix(vec3(l0),s0,1.14); wc=mix(paper,wc*paper*1.06,.94); wc*=1.-line*.42; wc*=1.-rim*.2; wc=mix(wc,wc*paper,rim*.5);
+  vec3 c=mix(sk,wc,m);
+  gl_FragColor=vec4(mix(o,c,amt),1.); }`, { t: { value: null }, tD: { value: null }, uInvVP: { value: new T.Matrix4() }, px: { value: new T.Vector2() }, amt: { value: 0 }, time: { value: 0 }, uS: { value: 0 }, uTL: { value: 230 }, uPrev: { value: 0 }, uNear: { value: .3 }, uFar: { value: 6000 }, uRes: { value: 1 } });
+post.sketchPrev = 0;
+let rtMain, rtLdr, rtLdr2, mips = [], ups = [];
 const LV = TIER === 2 ? 6 : TIER === 1 ? 4 : 0;          // 省電檔不做柔光，只做色調與調色
 post.resize = (w, h) => {
-  [rtMain, rtLdr].concat(mips, ups).forEach(r => r && r.dispose()); mips = []; ups = [];
+  [rtMain, rtLdr, rtLdr2].concat(mips, ups).forEach(r => r && r.dispose()); if (rtMain && rtMain.depthTexture) rtMain.depthTexture.dispose(); mips = []; ups = [];
   if (!post.on) return;
   rtMain = new T.WebGLRenderTarget(w, h, { type: T.HalfFloatType, samples: TIER === 2 ? 4 : TIER === 1 ? 2 : 0, minFilter: T.LinearFilter, magFilter: T.LinearFilter, depthBuffer: true });
+  rtMain.depthTexture = new T.DepthTexture(w, h); rtMain.depthTexture.type = T.UnsignedIntType; rtMain.depthTexture.minFilter = rtMain.depthTexture.magFilter = T.NearestFilter;
   rtLdr = new T.WebGLRenderTarget(w, h, { minFilter: T.LinearFilter, magFilter: T.LinearFilter, depthBuffer: false });
+  rtLdr2 = new T.WebGLRenderTarget(w, h, { minFilter: T.LinearFilter, magFilter: T.LinearFilter, depthBuffer: false });
   let cw = w >> 1, ch = h >> 1; const o = { type: T.HalfFloatType, minFilter: T.LinearFilter, magFilter: T.LinearFilter, depthBuffer: false };
   for (let i = 0; i < LV; i++) { cw = Math.max(2, cw); ch = Math.max(2, ch); mips.push(new T.WebGLRenderTarget(cw, ch, o)); ups.push(new T.WebGLRenderTarget(cw, ch, o)); cw >>= 1; ch >>= 1; }
 };
@@ -375,8 +425,12 @@ post.render = () => {
   const u = mComp.uniforms; u.t.value = rtMain.texture; u.bloom.value = acc || rtMain.texture; u.expo.value = pal.exposure; u.shTint.value.copy(pal.shadowTint); u.hiTint.value.copy(pal.highTint); u.time.value = JY.state.time; u.bloomK.value = acc ? .16 : 0; u.fade.value = post.fade != null ? post.fade : 1;
   _sv.copy(camera.position).addScaledVector(pal.sunDir, 1000).project(camera);
   const vis = (_sv.z < 1 && Math.abs(_sv.x) < 1.5 && Math.abs(_sv.y) < 1.5) ? 1 : 0; u.sunUV.value.set(_sv.x * .5 + .5, _sv.y * .5 + .5); u.rays.value = acc ? vis * pal.sunDisc * pal.glow : 0;
-  if (post.paint > 0 && pal.paint > .02) { blit(mComp, rtLdr); mPaint.uniforms.t.value = rtLdr.texture; mPaint.uniforms.px.value.set(1 / rtLdr.width, 1 / rtLdr.height); mPaint.uniforms.amt.value = pal.paint; mPaint.uniforms.rad.value = clamp(rtLdr.height / 1080, .45, 2) * 1.35; mPaint.uniforms.time.value = JY.state.time; blit(mPaint, null); }
-  else blit(mComp, null);
+  const doSketch = pal.sketch > .01 && !Q.has('nosketch'), doPaint = post.paint > 0 && pal.paint > .02; let cur = null;
+  if (!doSketch && !doPaint) { blit(mComp, null); return; }
+  blit(mComp, rtLdr); cur = rtLdr;
+  if (doSketch) { const k = mSketch.uniforms; k.t.value = cur.texture; k.tD.value = rtMain.depthTexture; k.uInvVP.value.multiplyMatrices(camera.matrixWorld, camera.projectionMatrixInverse); k.px.value.set(1 / cur.width, 1 / cur.height); k.amt.value = pal.sketch; k.time.value = JY.state.time; k.uS.value = JY.state.S; k.uTL.value = JY.train ? JY.train.length : 230; k.uPrev.value = post.sketchPrev; k.uNear.value = camera.near; k.uFar.value = camera.far; k.uRes.value = clamp(cur.height / 1080, .5, 2);
+    blit(mSketch, doPaint ? rtLdr2 : null); cur = rtLdr2; }
+  if (doPaint) { mPaint.uniforms.t.value = cur.texture; mPaint.uniforms.px.value.set(1 / cur.width, 1 / cur.height); mPaint.uniforms.amt.value = pal.paint; mPaint.uniforms.rad.value = clamp(cur.height / 1080, .45, 2) * 1.35; mPaint.uniforms.time.value = JY.state.time; blit(mPaint, null); }
 };
 
 /* ---------- 尺寸與動態解析度 ---------- */

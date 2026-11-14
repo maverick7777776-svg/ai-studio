@@ -244,7 +244,7 @@ train.update = (S, dt) => {
   train.group.updateMatrixWorld(true);
   updSmoke(dt, v);
   const M = JY.trainMats; M.win.forEach(m => { m.emissiveIntensity = pal.win; });
-  M.spill.color.setScalar(JY.clamp((pal.win - .8) / 2.4, 0, 1) * .55); M.beam.uniforms.k.value = pal.head; M.spot.intensity = pal.head * 900; M.halo.opacity = .35 + .65 * pal.head;
+  M.spill.color.setScalar(JY.clamp((pal.win - .8) / 2.4, 0, 1) * .55); M.beam.uniforms.k.value = pal.head; M.spot.intensity = pal.head * 420; M.halo.opacity = .35 + .65 * pal.head;
   if (M.dome) M.dome.emissiveIntensity = .12 * pal.win; M.cab.color.setRGB(.9 * pal.win, .45 * pal.win, .19 * pal.win);
   M.lamp.forEach(m => { m.opacity = JY.clamp(pal.win / 3, .25, 1); });
 };

@@ -94,7 +94,7 @@ body.ready #sndHint{opacity:1;transition-delay:5s}
 </style>
 </head>
 <body>
-<canvas id="view" aria-label="夜航列車外景：蒸汽列車穿過鹽田、峽谷大橋、雪原與海上棧橋"></canvas>
+<canvas id="view" aria-label="夜航列車外景：蒸汽列車從晨庫出發，經過燈籠渡口、十二點便利站、回聲礦坑與空白站"></canvas>
 <div id="veil"><p class="serif">列車出發中</p></div>
 <div id="title" class="serif sh"><div><h1>夜航</h1><span>NIGHT LINE　環線六點四公里</span></div></div>
 <div id="brand" class="sh"><b class="serif">夜航</b>外景旅程</div>
@@ -104,7 +104,7 @@ body.ready #sndHint{opacity:1;transition-delay:5s}
 <div id="sndHint">點一下畫面，開啟聲音</div>
 <div id="ui">
   <div id="bar">
-    <span id="keys" class="sh">拖曳環顧　滾輪縮放　1–4 換景　空白鍵汽笛　P 拍照</span>
+    <span id="keys" class="sh">拖曳環顧　滾輪縮放　1–4 換站　空白鍵汽笛　P 拍照</span>
     <a class="b" id="door" href="train.html" style="display:none"><i>上車</i></a>
     <button class="b" id="bCam" title="換下一個鏡頭（C）"><i>換鏡頭</i></button>
     <button class="b on" id="bAuto" title="導演自動切鏡頭，或自己拖曳環顧（A）"><i>導演</i></button>
@@ -116,10 +116,10 @@ body.ready #sndHint{opacity:1;transition-delay:5s}
   </div>
   <div id="route">
     <i id="dot"></i>
-    <button>鹽田暮色<small>17:48</small></button>
-    <button>雨夜峽橋<small>23:10</small></button>
-    <button>雪原極光<small>03:20</small></button>
-    <button>黎明海線<small>05:36</small></button>
+    <button>燈籠渡口<small>19:20</small></button>
+    <button>十二點便利站<small>00:00</small></button>
+    <button>回聲礦坑<small>02:40</small></button>
+    <button>空白站<small>04:50</small></button>
   </div>
 </div>
 <div id="flash"></div>
@@ -129,6 +129,10 @@ body.ready #sndHint{opacity:1;transition-delay:5s}
 <script src="journey/core.js"></script>
 <script src="journey/train.js"></script>
 <script src="journey/world.js"></script>
+<script src="journey/station-ferry.js"></script>
+<script src="journey/station-midnight.js"></script>
+<script src="journey/station-mine.js"></script>
+<script src="journey/station-blank.js"></script>
 <script src="journey/director.js"></script>
 </body>
 </html>
