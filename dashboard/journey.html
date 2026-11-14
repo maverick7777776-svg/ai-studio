@@ -29,6 +29,7 @@ body.ready #title{animation:ttl 6.2s ease .5s both}
 /* 角落的小字 */
 #brand{position:fixed;left:max(18px,env(safe-area-inset-left));top:max(16px,env(safe-area-inset-top));z-index:10;font-size:12px;letter-spacing:.34em;color:var(--dim);pointer-events:none}
 #brand b{color:var(--ink);font-weight:600;letter-spacing:.5em;margin-right:.6em}
+#now{margin-left:1.2em;letter-spacing:.2em;font-variant-numeric:tabular-nums}
 #shotName{position:fixed;right:max(18px,env(safe-area-inset-right));top:max(16px,env(safe-area-inset-top));z-index:10;font-size:12px;letter-spacing:.4em;color:var(--dim);opacity:0;transition:opacity .6s;pointer-events:none}
 #shotName.show{opacity:1}
 #shotName::before{content:"鏡頭　"}
@@ -97,7 +98,7 @@ body.ready #sndHint{opacity:1;transition-delay:5s}
 <canvas id="view" aria-label="夜航列車外景：蒸汽列車從晨庫出發，經過燈籠渡口、十二點便利站、回聲礦坑與空白站"></canvas>
 <div id="veil"><p class="serif">列車出發中</p></div>
 <div id="title" class="serif sh"><div><h1>夜航</h1><span>NIGHT LINE　環線六點四公里</span></div></div>
-<div id="brand" class="sh"><b class="serif">夜航</b>外景旅程</div>
+<div id="brand" class="sh"><b class="serif">夜航</b>外景旅程<span id="now" title="台灣時間：季節與時段，光線跟著它變"></span></div>
 <div id="shotName" class="sh"></div>
 <div id="hud"></div>
 <div id="cap" class="sh"><div class="ck"></div><div class="nm serif"></div><div class="ln"></div></div>
@@ -116,10 +117,10 @@ body.ready #sndHint{opacity:1;transition-delay:5s}
   </div>
   <div id="route">
     <i id="dot"></i>
-    <button>燈籠渡口<small>19:20</small></button>
-    <button>十二點便利站<small>00:00</small></button>
-    <button>回聲礦坑<small>02:40</small></button>
-    <button>空白站<small>04:50</small></button>
+    <button>燈籠渡口<small>皮影戲</small></button>
+    <button>十二點便利站<small>永遠 00:00</small></button>
+    <button>回聲礦坑<small>水晶回聲</small></button>
+    <button>空白站<small>開過才上色</small></button>
   </div>
 </div>
 <div id="flash"></div>

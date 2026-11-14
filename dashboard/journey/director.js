@@ -137,8 +137,8 @@ function bind() {
   const door = $('door'); if (door && location.protocol.startsWith('http')) fetch('train.html', { method: 'HEAD' }).then(r => { if (r.ok) door.style.display = ''; }).catch(() => {});
 }
 /* 段落字卡與鏡頭名 */
-let capBiome = -1, capT = 0;
-function caption(i) { const b = JY.BIOMES[i], c = $('cap'); if (!c) return; c.querySelector('.nm').textContent = b.name; c.querySelector('.ck').textContent = b.clock; c.querySelector('.ln').textContent = b.line; c.classList.remove('show'); void c.offsetWidth; c.classList.add('show'); capT = 0;
+let capBiome = -1, capT = 0, nowT = 0;
+function caption(i) { const b = JY.BIOMES[i], c = $('cap'); if (!c) return; c.querySelector('.nm').textContent = b.name; c.querySelector('.ck').textContent = i === 1 ? '00:00　這裡永遠是十二點' : JY.clock.label(); c.querySelector('.ln').textContent = b.line; c.classList.remove('show'); void c.offsetWidth; c.classList.add('show'); capT = 0;
   document.querySelectorAll('#route button').forEach((x, k) => x.classList.toggle('on', k === i)); }
 let shotEl = null, shotT = 9; function showShot(n) { shotEl = shotEl || $('shotName'); if (!shotEl) return; shotEl.textContent = n; shotEl.classList.add('show'); shotT = 0; }
 const hud = { on: Q.has('hud'), n: 0, acc: 0, fps: 0 };
@@ -249,6 +249,7 @@ function frameUI(dt, ms) {
   capT += dt; shotT += dt; if (shotEl && shotT > 2.4) shotEl.classList.remove('show');
   if (ui && performance.now() - lastUI > 4200 && !ptr.size) ui.classList.add('hide');
   const dot = $('dot'); if (dot) dot.style.left = (st.S / L * 100).toFixed(2) + '%';
+  nowT -= dt; if (nowT < 0) { nowT = 5; const n = $('now'); if (n) n.textContent = JY.clock.label(); }
   if (dir.mode === 'free' && dir.idle > 14 && !ptr.size) setAuto(true);
   const HK = HORN_AT.findIndex(x => Math.abs(mod(st.S - x + L / 2, L) - L / 2) < 20); if (HK >= 0 && HK !== hornK) { hornK = HK; horn(); } else if (HK < 0) hornK = -1;
   hud.n++; hud.acc += ms; if (hud.acc > 500) { hud.fps = hud.n * 1000 / hud.acc; hud.n = 0; hud.acc = 0; if (hud.on) { const i = JY.renderer.info.render; $('hud').textContent = hud.fps.toFixed(0) + ' fps　畫質 ' + ['省電', '手機', '最高'][JY.TIER] + '　解析度 ' + Math.round(JY.renderScale() * 100) + '%　繪製 ' + i.calls + ' 次　三角形 ' + (i.triangles / 1000 | 0) + 'k　里程 ' + (st.S | 0) + ' m　鏡頭 ' + dir.id; } }

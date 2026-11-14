@@ -87,15 +87,67 @@ const PAL = JY.PAL = [
     fog: C(0x1a1230), fogDen: .00075, hemiSky: C(0x5a4a92), hemiGnd: C(0x140c20), hemiInt: .75, key: C(0xb0a8ff), keyInt: .8,
     deep: C(0x0a0618), ripple: .2, exposure: 1.25, shadowTint: C(0x10062a), highTint: C(0xffe0a0), win: 3.0, head: 1, rain: 0, snow: 0, dust: .6, dustCol: C(0xcdb8ff), smokeLit: C(0xa49ad0), smokeShade: C(0x1c1438), paint: .3, sketch: 0, motes: 1
   },
-  { // 空白站：白紙、鉛筆線，顏色只跟著列車來
+  { // 空白站（夜裡）：深藍的紙、白色的粉筆線，顏色只跟著列車來
+    zen: C(0x0a1020), mid: C(0x141e36), hor: C(0x283450), sunDir: V(-.5, .5, -.7), sunCol: C(0xb8c8e8), sunDisc: 0, glow: 0,
+    cloudLit: C(0x34425e), cloudShade: C(0x0c1222), cover: .3, stars: .8, aurora: 0, moon: 0, moonDir: V(-.7, .1, .6), mtn: .03, mtnCol: C(0x10182a),
+    fog: C(0x18223a), fogDen: .0009, hemiSky: C(0x6a80aa), hemiGnd: C(0x1c2030), hemiInt: .8, key: C(0xa8bce0), keyInt: .8,
+    deep: C(0x0a1424), ripple: .3, exposure: 1.15, shadowTint: C(0x0a1430), highTint: C(0xe8f0ff), win: 2.6, head: .9, rain: 0, snow: 0, dust: 0, dustCol: C(0xffffff), smokeLit: C(0x9aa8c4), smokeShade: C(0x1a2236), paint: 0, sketch: 1, motes: 1
+  }
+];
+/* 白天的版本：同一站，換成有太陽的光。十二點便利站沒有白天，那裡永遠是半夜十二點 */
+const dayOf = (i, o) => { const d = {}; for (const k in PAL[i]) { const v = PAL[i][k]; d[k] = (v && v.clone) ? v.clone() : v; } return Object.assign(d, o); };
+const DAY = JY.DAY = [
+  dayOf(0, { zen: C(0x4f86c6), mid: C(0x9cc4e2), hor: C(0xdcebea), sunCol: C(0xfff2d8), sunDisc: 1, glow: .5, cloudLit: C(0xffffff), cloudShade: C(0x9fb0c4), cover: .42, stars: 0, mtnCol: C(0x7f98ae),
+    fog: C(0xc8d8dc), fogDen: .0009, hemiSky: C(0xdfeaf5), hemiGnd: C(0x8a8f86), hemiInt: 1.9, key: C(0xfff2d8), keyInt: 3.4, deep: C(0x2f6a72), exposure: .9, shadowTint: C(0x3a5a7a), highTint: C(0xfff4e0), win: .3, head: 0, dust: 0, smokeLit: C(0xffffff), smokeShade: C(0x98a0ae), motes: 0 }),
+  dayOf(1, {}),
+  dayOf(2, { zen: C(0x5a78c0), mid: C(0xb0b6dc), hor: C(0xe6d8e0), sunCol: C(0xfff0e0), sunDisc: 1, glow: .5, cloudLit: C(0xffffff), cloudShade: C(0xa8a4c4), cover: .2, stars: 0, mtnCol: C(0x8c84a8),
+    fog: C(0xcfc4d8), fogDen: .0007, hemiSky: C(0xe4e0f6), hemiGnd: C(0x8a7f92), hemiInt: 2.0, key: C(0xfff0e0), keyInt: 3.6, exposure: .9, shadowTint: C(0x4a3a7a), highTint: C(0xfff0d8), win: .3, head: 0, dust: .25, dustCol: C(0xe8dcff), smokeLit: C(0xffffff), smokeShade: C(0xa098b4), motes: 0 }),
+  dayOf(3, { // 空白站（白天）：白紙、鉛筆線
     zen: C(0xb2c2da), mid: C(0xdde3ea), hor: C(0xf6ead6), sunDir: V(.8, .07, -.6), sunCol: C(0xfff0d0), sunDisc: .6, glow: .45,
     cloudLit: C(0xffffff), cloudShade: C(0xb6bdd0), cover: .4, stars: 0, aurora: 0, moon: 0, moonDir: V(-.7, .1, .6), mtn: .03, mtnCol: C(0x98a6ba),
     fog: C(0xe8e5de), fogDen: .0009, hemiSky: C(0xf0f4ff), hemiGnd: C(0xb0a898), hemiInt: 1.15, key: C(0xfff0d8), keyInt: 1.6,
-    deep: C(0x7f98b4), ripple: .3, exposure: 1.0, shadowTint: C(0x6a7090), highTint: C(0xfff6e8), win: 1.0, head: .3, rain: 0, snow: 0, dust: 0, dustCol: C(0xffffff), smokeLit: C(0xffffff), smokeShade: C(0xa8aebc), paint: 0, sketch: 1, motes: .35
-  }
+    deep: C(0x7f98b4), ripple: .3, exposure: 1.0, shadowTint: C(0x6a7090), highTint: C(0xfff6e8), win: 1.0, head: .3, rain: 0, snow: 0, dust: 0, dustCol: C(0xffffff), smokeLit: C(0xffffff), smokeShade: C(0xa8aebc), paint: 0, sketch: 1, motes: 0
+  })
 ];
-const pal = JY.pal = {}; for (const k in PAL[0]) { const v = PAL[0][k]; pal[k] = (v && v.clone) ? v.clone() : v; }
+const pal = JY.pal = {}; for (const k in PAL[0]) { const v = PAL[0][k]; pal[k] = (v && v.clone) ? v.clone() : v; } pal.sat = 1.1; pal.night = 1;
 JY.state = { S: Q.has('s') ? +Q.get('s') : 60, v: 30, vTarget: 30, time: 0, flash: 0, biome: 0, mirrorY: -1.5, mirrorOn: true };
+
+/* ---------- 台灣時間：季節與時段，整個世界的光跟著現在幾點走 ----------
+ * 季節照氣象署的分法（春 3–5 月、夏 6–8、秋 9–11、冬 12–2）；時段六個：早晨、早上、中午、下午、晚上、深夜。
+ * 日出日落的時間每季不同（取台北的大約值）。測試用：?h=17.5 指定幾點、?m=7 指定月份、加 ?run 讓時間快轉。 */
+const clock = JY.clock = { periods: ['早晨', '早上', '中午', '下午', '晚上', '深夜'], seasons: ['春', '夏', '秋', '冬'] };
+const SUNRISE = [5.6, 5.15, 5.8, 6.55], SUNSET = [18.2, 18.75, 17.5, 17.2], NOON_EL = [.86, .98, .8, .62];
+const EAST = new T.Vector3(.8, 0, -.6), SOUTH = new T.Vector3(.6, 0, .8), sunArc = new T.Vector3();
+clock.read = () => {
+  const d = new Date(Date.now() + 8 * 3600e3); let h = d.getUTCHours() + d.getUTCMinutes() / 60 + d.getUTCSeconds() / 3600, m = d.getUTCMonth() + 1;
+  if (Q.has('h')) h = mod(+Q.get('h') + (Q.has('run') ? JY.state.time / 5 : 0), 24); if (Q.has('m')) m = clamp(+Q.get('m') | 0, 1, 12);
+  const se = clock.season = m >= 3 && m <= 5 ? 0 : m >= 6 && m <= 8 ? 1 : m >= 9 && m <= 11 ? 2 : 3;
+  clock.h = h; clock.month = m; clock.period = h < 5 ? 5 : h < 8 ? 0 : h < 11 ? 1 : h < 14 ? 2 : h < 18 ? 3 : h < 23 ? 4 : 5;
+  const sr = SUNRISE[se], ss = SUNSET[se], t = (h - sr) / (ss - sr);
+  clock.el = (t > 0 && t < 1) ? Math.sin(t * Math.PI) * NOON_EL[se] : -Math.sin((mod(h - ss, 24)) / (24 - ss + sr) * Math.PI) * .7;   // 太陽高度，白天正、晚上負
+  clock.day = sstep(-.1, .2, clock.el);                          // 0 夜、1 晝
+  clock.tw = 1 - sstep(.03, .4, Math.abs(clock.el - .05));       // 晨昏的那一小段
+  const a = clamp(t, -.1, 1.1) * Math.PI; sunArc.copy(EAST).multiplyScalar(Math.cos(a)).addScaledVector(SOUTH, .32 * Math.sin(a)); sunArc.y = Math.max(clock.el, .03); sunArc.normalize();
+  return clock;
+};
+clock.label = () => { const h = clock.h | 0, mi = (clock.h - h) * 60 | 0; return clock.seasons[clock.season] + '・' + clock.periods[clock.period] + '　' + String(h).padStart(2, '0') + ':' + String(mi).padStart(2, '0'); };
+clock.read();
+/* 每一站「現在」的色盤：夜版和日版依太陽高度混合，晨昏加一點暖色，再套上季節 */
+const TWH = C(0xe8b8a0), TWM = C(0xa898bc), TWS = C(0xffc898), TWC = C(0xffdcc4), WIN = C(0xb8c4d0), AUT = C(0xffe0b0), SPR = C(0xf6eef4);
+const EFF = PAL.map((p, i) => dayOf(i, {}));
+function effective(i) {
+  const N = PAL[i], D = DAY[i], o = EFF[i], k = i === 1 ? 0 : clock.day, tw = i === 1 ? 0 : clock.tw, se = clock.season;
+  for (const key in N) { const a = N[key], b = D[key]; if (a.isColor) o[key].copy(a).lerp(b, k); else if (a.isVector3) { if (key === 'sunDir') o[key].copy(a).lerp(sunArc, sstep(.15, .6, k)).normalize(); else o[key].copy(a); } else o[key] = mix(a, b, k); }
+  o.night = 1 - k; o.sat = 1.1;
+  if (tw > 0) { o.hor.lerp(TWH, tw * .62); o.mid.lerp(TWM, tw * .3); o.sunCol.lerp(TWS, tw * .8); o.key.lerp(TWS, tw * .6); o.cloudLit.lerp(TWC, tw * .55); o.highTint.lerp(TWS, tw * .4); o.glow = Math.max(o.glow, .75 * tw * k); o.fog.lerp(TWH, tw * .25 * k); o.win = Math.max(o.win, 1.6 * tw); o.head = Math.max(o.head, .5 * tw); }
+  if (i !== 1) {      // 季節：春天柔一點、夏天濃一點雲多一點、秋天偏金、冬天偏灰偏冷霧重一點
+    if (se === 0) { o.hemiSky.lerp(SPR, .18 * k); o.cover = Math.min(.9, o.cover + .06); }
+    else if (se === 1) { o.keyInt *= 1 + .1 * k; o.cover = Math.min(.9, o.cover + .12 * k); o.sat = 1.17; }
+    else if (se === 2) { o.key.lerp(AUT, .35 * k); o.sunCol.lerp(AUT, .3 * k); o.highTint.lerp(AUT, .3 * k); o.cover = Math.max(.05, o.cover - .1 * k); }
+    else { o.keyInt *= 1 - .14 * k; o.zen.lerp(WIN, .28 * k); o.mid.lerp(WIN, .3 * k); o.fogDen *= 1.25; o.sat = 1.0; }
+  }
+  return o;
+}
 
 /* ---------- 共用的天空著色器（天空球與水面倒影都用同一份） ---------- */
 const U = JY.SKYU = {
@@ -219,11 +271,12 @@ scene.fog = new T.FogExp2(0xffffff, .001);
 /* ---------- 依里程混出目前的光與色 ---------- */
 const _v = new T.Vector3();
 JY.updatePalette = S => {
-  const b = JY.biomeAt(S), A = PAL[b.i], B = PAL[b.j], k = b.k;
+  clock.read(); const b = JY.biomeAt(S), A = effective(b.i), B = b.j === b.i ? A : effective(b.j), k = b.k;
   for (const key in A) { const a = A[key], c = B[key];
     if (a.isColor) pal[key].copy(a).lerp(c, k);
     else if (a.isVector3) pal[key].copy(a).lerp(c, k).normalize();
     else pal[key] = mix(a, c, k); }
+  pal.sat = mix(A.sat, B.sat, k); pal.night = mix(A.night, B.night, k);
   JY.state.biome = b.i; JY.state.blend = b;
   /* 交界處的霧牆：把換景藏在霧裡 */
   const wall = 1 + 2.4 * Math.pow(k * 2, 2);
@@ -240,7 +293,7 @@ JY.updatePalette = S => {
 const pmrem = new T.PMREMGenerator(renderer); const envScene = new T.Scene(); const envSky = new T.Mesh(sky.geometry, skyMat); envSky.frustumCulled = false; envScene.add(envSky);
 let envRT = null, envKey = '';
 JY.updateEnv = force => {
-  const b = JY.state.blend || { i: 0, j: 0, k: 0 }; const key = b.i + ':' + b.j + ':' + Math.round(b.k * 12) + ':' + (JY.state.flash > .3 ? 1 : 0);
+  const b = JY.state.blend || { i: 0, j: 0, k: 0 }; const key = b.i + ':' + b.j + ':' + Math.round(b.k * 12) + ':' + (JY.state.flash > .3 ? 1 : 0) + ':' + Math.round(clock.h * 6);
   if (!force && key === envKey) return; envKey = key;
   const rt = pmrem.fromScene(envScene, 0, .1, 500); scene.environment = rt.texture; if (envRT) envRT.dispose(); envRT = rt;
 };
@@ -355,7 +408,7 @@ void main(){
   c*=1.+canvas*.07*amt+tooth*.035*amt;
   gl_FragColor=vec4(c,1.); }`, { t: { value: null }, px: { value: new T.Vector2() }, amt: { value: .6 }, time: { value: 0 }, rad: { value: 1.3 } });
 /* 鉛筆線（空白站）：把畫面收成白紙上的鉛筆稿。列車開過的地方才上色，顏色像水彩一樣往外暈開 */
-const mSketch = pass(JY.ZT_GLSL + `uniform sampler2D t,tD; uniform mat4 uInvVP; uniform vec2 px; uniform float amt,time,uS,uTL,uPrev,uNear,uFar,uRes;
+const mSketch = pass(JY.ZT_GLSL + `uniform sampler2D t,tD; uniform mat4 uInvVP; uniform vec2 px; uniform float amt,time,uS,uTL,uPrev,uNear,uFar,uRes,uNight;
 float hh(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
 float vn(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hh(i),hh(i+vec2(1,0)),f.x),mix(hh(i+vec2(0,1)),hh(i+vec2(1,1)),f.x),f.y); }
 float lum(vec3 c){ return dot(c,vec3(.299,.587,.114)); }
@@ -390,16 +443,17 @@ void main(){
   /* 鉛筆打的格線：只畫在地面上 */
   vec3 nrm=normalize(cross(dFdx(wp),dFdy(wp))); vec2 gq=vec2(xr,wp.z)/24.; vec2 gw=fwidth(gq)*1.2+1e-5; vec2 gl=smoothstep(gw,vec2(0.),abs(fract(gq-.5)-.5));
   float grid=max(gl.x,gl.y)*step(.75,abs(nrm.y))*(1.-sky)*exp(-dist/520.)*(.5+.5*grain);
-  vec3 paper=vec3(.957,.943,.905)*(1.-.05*vn(g*.35)-.035*vn(g*1.7)); 
-  vec3 sk=paper*(1.-vec3(.82,.8,.74)*clamp(line*.95+shade*.5,0.,1.)); sk=mix(sk,sk*vec3(.62,.78,.95),grid*.42);
+  vec3 paper=mix(vec3(.957,.943,.905),vec3(.07,.092,.16),uNight)*(1.-.05*vn(g*.35)-.035*vn(g*1.7));
+  /* 白天是白紙上的鉛筆，夜裡是深藍紙上的粉筆 */
+  float ink=clamp(line*.95+shade*.5,0.,1.); vec3 sk=mix(paper*(1.-vec3(.82,.8,.74)*ink),mix(paper,vec3(.86,.89,.97),ink*.85),uNight); sk=mix(sk,mix(sk*vec3(.62,.78,.95),sk+vec3(.05,.1,.2),uNight),grid*.42);
   /* 上色的範圍：車身周圍、車尾後面越暈越寬，再加上以前跑過留下的 */
   float wn=(vn(vec2(xr,wp.z)*.045)-.5)*18.+(vn(vec2(xr,wp.z)*.18)-.5)*5.;
   float W=uPrev+smoothstep(52.,4.,wp.x)*(15.+34.*smoothstep(-20.,-uTL-520.,wp.x))+wn*smoothstep(60.,20.,wp.x);
   float m=smoothstep(W+3.5,W-3.5,zt)*(1.-sky)*step(dist,3000.);
   float rim=smoothstep(0.,.5,m)*smoothstep(1.,.5,m);
-  vec3 wc=mix(vec3(l0),s0,1.14); wc=mix(paper,wc*paper*1.06,.94); wc*=1.-line*.42; wc*=1.-rim*.2; wc=mix(wc,wc*paper,rim*.5);
+  vec3 wc=mix(vec3(l0),s0,1.14); wc=mix(paper,mix(wc*paper*1.06,wc*1.12,uNight),.94); wc*=1.-line*.42*(1.-uNight); wc+=vec3(.5,.56,.7)*line*.35*uNight; wc*=1.-rim*.2; wc=mix(wc,wc*paper,rim*.5);
   vec3 c=mix(sk,wc,m);
-  gl_FragColor=vec4(mix(o,c,amt),1.); }`, { t: { value: null }, tD: { value: null }, uInvVP: { value: new T.Matrix4() }, px: { value: new T.Vector2() }, amt: { value: 0 }, time: { value: 0 }, uS: { value: 0 }, uTL: { value: 230 }, uPrev: { value: 0 }, uNear: { value: .3 }, uFar: { value: 6000 }, uRes: { value: 1 } });
+  gl_FragColor=vec4(mix(o,c,amt),1.); }`, { t: { value: null }, tD: { value: null }, uInvVP: { value: new T.Matrix4() }, px: { value: new T.Vector2() }, amt: { value: 0 }, time: { value: 0 }, uS: { value: 0 }, uTL: { value: 230 }, uPrev: { value: 0 }, uNear: { value: .3 }, uFar: { value: 6000 }, uRes: { value: 1 }, uNight: { value: 0 } });
 post.sketchPrev = 0;
 let rtMain, rtLdr, rtLdr2, mips = [], ups = [];
 const LV = TIER === 2 ? 6 : TIER === 1 ? 4 : 0;          // 省電檔不做柔光，只做色調與調色
@@ -422,13 +476,13 @@ post.render = () => {
   for (let i = 0; i < LV; i++) { mDown.uniforms.t.value = src; mDown.uniforms.px.value.set(1 / mips[i].width, 1 / mips[i].height); mDown.uniforms.thr.value = i === 0 ? 1.0 : 0; blit(mDown, mips[i]); src = mips[i].texture; }
   let acc = LV ? mips[LV - 1].texture : null;
   for (let i = LV - 2; i >= 0; i--) { mUp.uniforms.t.value = acc; mUp.uniforms.b.value = mips[i].texture; mUp.uniforms.px.value.set(1 / mips[i + 1].width, 1 / mips[i + 1].height); mUp.uniforms.k.value = 1.05; blit(mUp, ups[i]); acc = ups[i].texture; }
-  const u = mComp.uniforms; u.t.value = rtMain.texture; u.bloom.value = acc || rtMain.texture; u.expo.value = pal.exposure; u.shTint.value.copy(pal.shadowTint); u.hiTint.value.copy(pal.highTint); u.time.value = JY.state.time; u.bloomK.value = acc ? .16 : 0; u.fade.value = post.fade != null ? post.fade : 1;
+  const u = mComp.uniforms; u.t.value = rtMain.texture; u.bloom.value = acc || rtMain.texture; u.expo.value = pal.exposure; u.shTint.value.copy(pal.shadowTint); u.hiTint.value.copy(pal.highTint); u.time.value = JY.state.time; u.bloomK.value = acc ? .16 : 0; u.fade.value = post.fade != null ? post.fade : 1; u.sat.value = pal.sat;
   _sv.copy(camera.position).addScaledVector(pal.sunDir, 1000).project(camera);
   const vis = (_sv.z < 1 && Math.abs(_sv.x) < 1.5 && Math.abs(_sv.y) < 1.5) ? 1 : 0; u.sunUV.value.set(_sv.x * .5 + .5, _sv.y * .5 + .5); u.rays.value = acc ? vis * pal.sunDisc * pal.glow : 0;
   const doSketch = pal.sketch > .01 && !Q.has('nosketch'), doPaint = post.paint > 0 && pal.paint > .02; let cur = null;
   if (!doSketch && !doPaint) { blit(mComp, null); return; }
   blit(mComp, rtLdr); cur = rtLdr;
-  if (doSketch) { const k = mSketch.uniforms; k.t.value = cur.texture; k.tD.value = rtMain.depthTexture; k.uInvVP.value.multiplyMatrices(camera.matrixWorld, camera.projectionMatrixInverse); k.px.value.set(1 / cur.width, 1 / cur.height); k.amt.value = pal.sketch; k.time.value = JY.state.time; k.uS.value = JY.state.S; k.uTL.value = JY.train ? JY.train.length : 230; k.uPrev.value = post.sketchPrev; k.uNear.value = camera.near; k.uFar.value = camera.far; k.uRes.value = clamp(cur.height / 1080, .5, 2);
+  if (doSketch) { const k = mSketch.uniforms; k.t.value = cur.texture; k.tD.value = rtMain.depthTexture; k.uInvVP.value.multiplyMatrices(camera.matrixWorld, camera.projectionMatrixInverse); k.px.value.set(1 / cur.width, 1 / cur.height); k.amt.value = pal.sketch; k.time.value = JY.state.time; k.uS.value = JY.state.S; k.uTL.value = JY.train ? JY.train.length : 230; k.uPrev.value = post.sketchPrev; k.uNear.value = camera.near; k.uFar.value = camera.far; k.uRes.value = clamp(cur.height / 1080, .5, 2); k.uNight.value = sstep(.3, .7, pal.night);
     blit(mSketch, doPaint ? rtLdr2 : null); cur = rtLdr2; }
   if (doPaint) { mPaint.uniforms.t.value = cur.texture; mPaint.uniforms.px.value.set(1 / cur.width, 1 / cur.height); mPaint.uniforms.amt.value = pal.paint; mPaint.uniforms.rad.value = clamp(cur.height / 1080, .45, 2) * 1.35; mPaint.uniforms.time.value = JY.state.time; blit(mPaint, null); }
 };
