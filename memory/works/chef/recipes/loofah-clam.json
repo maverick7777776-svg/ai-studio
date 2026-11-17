@@ -1,0 +1,74 @@
+{
+  "id": "loofah-clam",
+  "name": "絲瓜蛤蜊",
+  "kind": "soup",
+  "servings": 2,
+  "easy": true,
+  "tools": [
+    "深炒鍋"
+  ],
+  "contains": [
+    "海鮮"
+  ],
+  "why": "夏天吃，絲瓜和蛤蜊自己會出湯，不用另外加什麼。",
+  "ingredients": [
+    {
+      "name": "絲瓜",
+      "grams": 500,
+      "count": 1,
+      "unit": "條",
+      "sub": "冬瓜 500 公克，燜的時間加 4 分鐘"
+    },
+    {
+      "name": "蛤蜊",
+      "grams": 300,
+      "note": "買已吐沙的"
+    },
+    {
+      "name": "薑",
+      "grams": 10
+    },
+    {
+      "name": "蒜",
+      "grams": 10,
+      "count": 3,
+      "unit": "瓣"
+    },
+    {
+      "name": "油",
+      "grams": 10
+    },
+    {
+      "name": "水",
+      "grams": 50
+    }
+  ],
+  "steps": [
+    {
+      "do": "絲瓜去皮切滾刀塊，薑切絲，蒜拍扁",
+      "minutes": 4,
+      "heat": "不開火"
+    },
+    {
+      "do": "油爆香薑絲與蒜，下絲瓜翻炒到表面變綠",
+      "minutes": 2,
+      "heat": "中火"
+    },
+    {
+      "do": "加水蓋鍋燜到絲瓜變軟出水",
+      "minutes": 4,
+      "heat": "中小火"
+    },
+    {
+      "do": "鋪上蛤蜊，蓋鍋煮到蛤蜊全部開口",
+      "minutes": 3,
+      "heat": "中火"
+    }
+  ],
+  "doneWhen": "蛤蜊全開（沒開的挑掉），湯是乳白帶綠",
+  "effect": {
+    "id": "light",
+    "text": "胃裡清爽，腦袋清楚"
+  },
+  "addedAt": "2026-11-17"
+}

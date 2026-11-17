@@ -14,10 +14,12 @@ test('標準有 21 項，編號連續', () => {
   assert.deepEqual(ITEMS.map((i) => i.n), Array.from({ length: 21 }, (_, i) => i + 1));
 });
 
-test('示範草稿（廚師）：建立時該填的都填了，只差作品迴路的機制還沒蓋', () => {
+test('示範草稿（廚師）：建立時該有的都有了，作品迴路接到真的菜譜簿', () => {
   const c = checkRole(chef, roles);
-  assert.deepEqual(c.designMissing.map((i) => i.n), [21]);
-  assert.match(c.items.find((i) => i.n === 21).note, /機制待建/);
+  assert.deepEqual(c.designMissing.map((i) => i.n), []);
+  assert.equal(c.ready, true);
+  const planned = { ...chef, ability: { ...chef.ability, loop: { ...chef.ability.loop, status: 'planned' } } };
+  assert.match(checkRole(planned, roles).items.find((i) => i.n === 21).note, /機制待建/);
 });
 
 test('空白範本一項建立時的項目都過不了，填好的才過', () => {
@@ -70,9 +72,11 @@ test('相似度：一樣是 1，完全不同是 0', () => {
 
 test('validate 只擋標了 standard 2 的角色', () => {
   assert.deepEqual(validateStandard(roles), []);
-  const errs = validateStandard([...roles, chef]);
-  assert.equal(errs.length, 1);
-  assert.match(errs[0], /第 21 項/);
+  assert.deepEqual(validateStandard([...roles, chef]), []);
+  const errs = validateStandard([...roles, { ...chef, origin: '', look: {} }]);
+  assert.equal(errs.length, 2);
+  assert.match(errs.join(), /第 15 項/);
+  assert.match(errs.join(), /第 17 項/);
 });
 
 test('成績單每位都有 21 項', () => {

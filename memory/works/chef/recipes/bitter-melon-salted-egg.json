@@ -1,0 +1,78 @@
+{
+  "id": "bitter-melon-salted-egg",
+  "name": "苦瓜鹹蛋",
+  "kind": "side",
+  "servings": 2,
+  "easy": false,
+  "tools": [
+    "平底鍋",
+    "湯鍋"
+  ],
+  "contains": [
+    "蛋"
+  ],
+  "why": "怕苦的人也吃得下，鹹蛋黃會把苦味包起來。",
+  "ingredients": [
+    {
+      "name": "苦瓜",
+      "grams": 300,
+      "count": 1,
+      "unit": "條"
+    },
+    {
+      "name": "鹹蛋",
+      "grams": 120,
+      "count": 2,
+      "unit": "顆"
+    },
+    {
+      "name": "蒜",
+      "grams": 10,
+      "count": 3,
+      "unit": "瓣",
+      "sub": "蒜粉 2 公克"
+    },
+    {
+      "name": "油",
+      "grams": 15
+    },
+    {
+      "name": "糖",
+      "grams": 3,
+      "sub": "味醂 6 公克"
+    },
+    {
+      "name": "水",
+      "grams": 800,
+      "note": "燙苦瓜用"
+    }
+  ],
+  "steps": [
+    {
+      "do": "苦瓜對剖去籽，把白色內膜刮乾淨，切薄片；鹹蛋的蛋黃蛋白分開壓碎，蒜切末",
+      "minutes": 4,
+      "heat": "不開火"
+    },
+    {
+      "do": "水煮滾，苦瓜片燙過撈起瀝乾",
+      "minutes": 2,
+      "heat": "大火"
+    },
+    {
+      "do": "油與鹹蛋的蛋黃下鍋，炒到起細泡，加蒜末",
+      "minutes": 2,
+      "heat": "小火"
+    },
+    {
+      "do": "下苦瓜、鹹蛋的蛋白與糖，翻炒到每片都裹上蛋黃",
+      "minutes": 3,
+      "heat": "中火"
+    }
+  ],
+  "doneWhen": "苦瓜每一片都沾著金黃色的沙",
+  "effect": {
+    "id": "awake",
+    "text": "整個人醒過來，眼睛變亮"
+  },
+  "addedAt": "2026-11-17"
+}

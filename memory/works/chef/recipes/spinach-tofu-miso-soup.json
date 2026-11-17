@@ -1,0 +1,69 @@
+{
+  "id": "spinach-tofu-miso-soup",
+  "name": "菠菜豆腐味噌湯",
+  "kind": "soup",
+  "servings": 2,
+  "easy": true,
+  "tools": [
+    "湯鍋"
+  ],
+  "contains": [
+    "豆",
+    "海鮮"
+  ],
+  "why": "十分鐘的湯，有湯這一餐就完整了。",
+  "ingredients": [
+    {
+      "name": "菠菜",
+      "grams": 150,
+      "sub": "小白菜 150 公克"
+    },
+    {
+      "name": "嫩豆腐",
+      "grams": 300,
+      "count": 1,
+      "unit": "盒"
+    },
+    {
+      "name": "味噌",
+      "grams": 35
+    },
+    {
+      "name": "柴魚片",
+      "grams": 5,
+      "sub": "不加，味噌改成 40 公克"
+    },
+    {
+      "name": "水",
+      "grams": 700
+    }
+  ],
+  "steps": [
+    {
+      "do": "菠菜切段，嫩豆腐切小塊",
+      "minutes": 2,
+      "heat": "不開火"
+    },
+    {
+      "do": "水煮滾，放柴魚片泡一下再撈掉",
+      "minutes": 3,
+      "heat": "中火"
+    },
+    {
+      "do": "下嫩豆腐與菠菜煮到菠菜變軟",
+      "minutes": 3,
+      "heat": "中火"
+    },
+    {
+      "do": "關火，舀一點湯把味噌化開再倒回鍋裡",
+      "minutes": 2,
+      "heat": "不開火"
+    }
+  ],
+  "doneWhen": "湯是混濁的淡褐色，味噌下去之後沒有再煮滾",
+  "effect": {
+    "id": "steady",
+    "text": "心定下來，說話變慢"
+  },
+  "addedAt": "2026-11-17"
+}

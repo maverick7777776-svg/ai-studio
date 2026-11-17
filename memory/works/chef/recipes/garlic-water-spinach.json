@@ -1,0 +1,60 @@
+{
+  "id": "garlic-water-spinach",
+  "name": "蒜香空心菜",
+  "kind": "side",
+  "servings": 2,
+  "easy": true,
+  "tools": [
+    "平底鍋"
+  ],
+  "contains": [],
+  "why": "夏天最便宜的青菜，五分鐘。",
+  "ingredients": [
+    {
+      "name": "空心菜",
+      "grams": 300,
+      "sub": "地瓜葉 300 公克"
+    },
+    {
+      "name": "蒜",
+      "grams": 10,
+      "count": 3,
+      "unit": "瓣"
+    },
+    {
+      "name": "油",
+      "grams": 10
+    },
+    {
+      "name": "鹽",
+      "grams": 2
+    },
+    {
+      "name": "水",
+      "grams": 20
+    }
+  ],
+  "steps": [
+    {
+      "do": "空心菜切成手指長，梗和葉分開，蒜切末",
+      "minutes": 2,
+      "heat": "不開火"
+    },
+    {
+      "do": "油燒熱下蒜末與空心菜的梗，炒到梗變色",
+      "minutes": 1,
+      "heat": "大火"
+    },
+    {
+      "do": "下葉子、鹽與水，炒到葉子一塌就起鍋",
+      "minutes": 2,
+      "heat": "大火"
+    }
+  ],
+  "doneWhen": "葉子剛塌、顏色翠綠，放久會變黑所以馬上吃",
+  "effect": {
+    "id": "light",
+    "text": "胃裡清爽，腦袋清楚"
+  },
+  "addedAt": "2026-11-17"
+}

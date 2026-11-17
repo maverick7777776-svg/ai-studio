@@ -16,6 +16,7 @@ import { arbiterFor } from './lib/core.mjs';
 import { KITS, runKit, doctor } from './lib/kit.mjs';
 import * as atelier from './lib/atelier.mjs';
 import * as standard from './lib/standard.mjs';
+import * as kitchen from './lib/kitchen.mjs';
 
 const [cmd, ...rest] = process.argv.slice(2);
 const flags = {};
@@ -304,6 +305,10 @@ const HELP = `AI 虛擬工作室
   atelier <muse|idea|brief|submit|review|produce|list|gallery|prompt>
                                    畫室：畫師有靈感就用 Codex 出圖 → 等 Quan 看 → 點頭才生產成辦公室裡的角色或物品
                                    （詳見 docs/ATELIER.md）
+  kitchen <menu|card|list|invent|serve|avoid|check>
+                                   廚房：menu [--people 2] [--minutes 40] [--have 蛋,番茄] [--tired] 今天吃什麼＋採買清單、
+                                   card <菜> [--people n] 菜譜卡、serve <菜> --to a,b|all 端給同事、invent 想新菜、
+                                   avoid <誰> --add 東西 忌口簿（詳見 docs/KITCHEN.md）
   role <check|clash|new|sametest>  角色標準 21 項：check <id>|--all [--write] 完整度、clash <id> 撞型檢查、
                                    new <id> 開新角色草稿、sametest "題目" --roles a,b,c 同題測試（詳見 docs/ROLE-STANDARD.md）`;
 
@@ -387,6 +392,42 @@ switch (cmd) {
       } else if (sub === 'gallery') console.log(`✓ 已產生 ${path.relative(ROOT, atelier.buildGallery())}`);
       else if (sub === 'prompt') { const r = atelier.selfStartPrompt(); if (!r.ok) { console.error(r.reason); process.exitCode = 3; } else process.stdout.write(r.text); }
       else die('用法：studio atelier <muse|idea|brief|submit|review|produce|list|gallery|prompt>（見 docs/ATELIER.md）');
+    } catch (e) { die(e.message); }
+    break;
+  }
+  case 'kitchen': {
+    const [sub, id] = args;
+    const csv = (v) => (typeof v === 'string' ? v.split(/[,，、]/).map((x) => x.trim()).filter(Boolean) : []);
+    try {
+      if (sub === 'menu') {
+        const m = kitchen.menu({ date: flags.date || today(), people: Number(flags.people) || 2, minutes: Number(flags.minutes) || 40, have: csv(flags.have), tired: !!flags.tired, eaters: csv(flags.for).length ? csv(flags.for) : ['quan'], write: !flags.dry });
+        if (!m.dishes.length) { console.log(m.reason); process.exitCode = 1; break; }
+        process.stdout.write(kitchen.menuText(m, m.dishes.map((d) => kitchen.loadRecipes().find((r) => r.id === d.id))));
+        for (const s of m.skipped) console.log(`（沒選「${s.name}」：${s.why}）`);
+        if (!flags.dry) console.log(`\n✓ 已存 memory/works/chef/menu/${m.date}.md`);
+      } else if (sub === 'card') {
+        const r = kitchen.loadRecipes().find((x) => x.id === id || x.name === id); if (!r) die(`菜譜簿沒有這道：${id}（studio kitchen list 看全部）`);
+        process.stdout.write(kitchen.card(r, Number(flags.people) || r.servings));
+      } else if (sub === 'list') {
+        for (const r of kitchen.loadRecipes()) console.log(`  ${kitchen.KINDS[r.kind]}  ${r.id.padEnd(26)} ${r.name}（${kitchen.totalMinutes(r)} 分鐘${r.easy ? '，累的時候也能做' : ''}）`);
+      } else if (sub === 'check') {
+        const list = id ? [readJSON(fs.existsSync(id) ? id : p(id))] : kitchen.loadRecipes(); let bad = 0;
+        for (const r of list) { const e = kitchen.validateRecipe(r); if (e.length) { bad++; console.log(`✗ ${r.name || r.id}：${e.join('；')}`); } else console.log(`✓ ${r.name}`); }
+        if (bad) process.exitCode = 1;
+      } else if (sub === 'invent') {
+        const config = loadConfig(); const me = kitchen.chef();
+        if (!config.engines[me.engine]?.command) die('想新菜要叫掌杓人自己的工作階段，這台機器沒有設定引擎');
+        const { recipe, file } = kitchen.invent({ have: csv(flags.have), minutes: Number(flags.minutes) || 30, people: Number(flags.people) || 2, eaters: csv(flags.for).length ? csv(flags.for) : ['quan'], wish: typeof flags.wish === 'string' ? flags.wish : '', ask: (r, brief) => askAgent(r, brief, config) });
+        console.log(`✓ 新菜「${recipe.name}」收進 ${kitchen.rel(file)}`); process.stdout.write(kitchen.card(recipe));
+      } else if (sub === 'serve') {
+        if (!id || !csv(flags.to).length) die('用法：studio kitchen serve <菜> --to 角色a,角色b|all [--portions 份數]');
+        const rec = kitchen.serve(id, csv(flags.to), { portions: flags.portions ? Number(flags.portions) : undefined });
+        for (const a of rec.ate) console.log(`  ✓ ${a.name}吃了：${a.effect}`);
+        for (const m of rec.missed) console.log(`  ✗ ${m.name || m.id}沒吃到：${m.why}`);
+      } else if (sub === 'avoid') {
+        if (!id) { const a = kitchen.loadAvoid(); for (const [k, v] of Object.entries(a.people || {})) console.log(`  ${k}：${v.join('、') || '（還沒說）'}`); break; }
+        console.log(`${id} 不吃：${kitchen.setAvoid(id, { add: csv(flags.add), remove: csv(flags.remove) }).join('、') || '（沒有）'}`);
+      } else die('用法：studio kitchen <menu|card|list|invent|serve|avoid|check>（見 docs/KITCHEN.md）');
     } catch (e) { die(e.message); }
     break;
   }
