@@ -12,7 +12,7 @@
 'use strict';
 const JY = window.JY; if (!JY || JY.failed) return;
 const T = JY.T, G = JY.G, TIER = JY.TIER, SEG = JY.SEG, L = JY.L, Zt = JY.Zt, mix = JY.mix, sstep = JY.sstep, smooth = JY.smooth, mod = JY.mod, clamp = JY.clamp, vn = JY.vn, fbm = JY.fbm, pal = JY.pal, U = JY.SKYU;
-const world = JY.world = { root: new T.Group(), biomes: [], hideInMirror: [], tick: [] }; JY.scene.add(world.root);
+const world = JY.world = { root: new T.Group(), biomes: [], hideInMirror: [], tick: [], dry: [] }; JY.scene.add(world.root);   // dry：這一格哪幾塊屋簷底下不下雨（世界座標 x0, x1, z0, z1, 高度）
 const BED = -.55, WATER = world.WATER = [-1.5, -.64, -999, -999], TL = JY.train.length;
 
 /* ---------- 地形高度 ---------- */
@@ -37,7 +37,7 @@ const hB = [
 const hSoft = [null, null, (u, z) => plateau(u, z) - pitSoft(pitRho(u, z)), null];
 const local = world.local = (x, i) => mod(x - i * SEG + L / 2, L) - L / 2;
 /* 幾塊要整平的地：晨庫（路線起點）、空白站的月台 */
-const PADS = [[0, 175, 260, 36, 76, -1], [3 * SEG + 800, 120, 190, 24, 60, -1]];
+const PADS = [[0, 175, 260, 36, 76, -1], [3 * SEG + 800, 120, 190, 24, 60, -1], [SEG + 800, 125, 180, 100, 135, -1]];
 const nat = (x, z, soft) => { const w = JY.weights(x); let h = 0; for (let i = 0; i < 4; i++) if (w[i] > 0) h += w[i] * ((soft && hSoft[i]) || hB[i])(local(x, i), z);
   for (const p of PADS) { const d = Math.abs(mod(x - p[0] + L / 2, L) - L / 2); if (d < p[2]) h = mix(h, p[5], (1 - sstep(p[1], p[2], d)) * (1 - sstep(p[3], p[4], Math.abs(z)))); } return h; };
 const bedF = x => sstep(-4.2, -2.4, nat(x, 0));
@@ -224,12 +224,14 @@ const NP = TIER === 2 ? 5200 : TIER === 1 ? 2400 : 900;
 const pg = new T.InstancedBufferGeometry(); pg.setAttribute('position', new T.Float32BufferAttribute([-.5, -.5, 0, .5, -.5, 0, .5, .5, 0, -.5, .5, 0], 3)); pg.setIndex([0, 1, 2, 0, 2, 3]);
 { const s = new Float32Array(NP * 4); for (let i = 0; i < NP * 4; i++) s[i] = R(); pg.setAttribute('iSeed', new T.InstancedBufferAttribute(s, 4)); pg.instanceCount = NP; }
 const pmat = new T.ShaderMaterial({ transparent: true, depthWrite: false, fog: false, blending: T.NormalBlending, side: T.DoubleSide,
-  uniforms: { uTime: U.uTime, uS: U.uS, uVel: { value: new T.Vector3() }, uRel: { value: new T.Vector3() }, uSize: { value: new T.Vector2(.02, 1.4) }, uCol: { value: new T.Color() }, uAlpha: { value: 0 }, uFrac: { value: 1 }, uSway: { value: 0 }, uRound: { value: 0 }, uCamP: { value: new T.Vector3() } },
-  vertexShader: `attribute vec4 iSeed; uniform float uTime,uS,uFrac,uSway; uniform vec3 uVel,uRel,uCamP; uniform vec2 uSize; varying vec2 vP; varying float vA;
+  uniforms: { uTime: U.uTime, uS: U.uS, uVel: { value: new T.Vector3() }, uRel: { value: new T.Vector3() }, uSize: { value: new T.Vector2(.02, 1.4) }, uCol: { value: new T.Color() }, uAlpha: { value: 0 }, uFrac: { value: 1 }, uSway: { value: 0 }, uRound: { value: 0 }, uCamP: { value: new T.Vector3() }, uDry: { value: [new T.Vector4(1, 0, 1, 0), new T.Vector4(1, 0, 1, 0), new T.Vector4(1, 0, 1, 0), new T.Vector4(1, 0, 1, 0)] }, uDryY: { value: new T.Vector4(-1e5, -1e5, -1e5, -1e5) } },
+  vertexShader: `attribute vec4 iSeed; uniform float uTime,uS,uFrac,uSway; uniform vec3 uVel,uRel,uCamP; uniform vec2 uSize; uniform vec4 uDry[4]; uniform vec4 uDryY; varying vec2 vP; varying float vA;
 void main(){ vec3 box=vec3(76.,46.,76.); vec3 p=iSeed.xyz*box+uVel*uTime+vec3(-uS,0.,0.); p.xz+=uSway*vec2(sin(uTime*.9+iSeed.w*40.),cos(uTime*.7+iSeed.w*31.));
   p=mod(p-uCamP+box*.5,box)-box*.5+uCamP; vec4 mv=viewMatrix*vec4(p,1.); vec2 dir=(viewMatrix*vec4(uRel,0.)).xy; float l=length(dir); dir=l>1e-4?dir/l:vec2(0.,1.);
   vec2 off=dir*position.y*uSize.y+vec2(-dir.y,dir.x)*position.x*uSize.x; mv.xy+=off*(.6+.8*iSeed.w); vP=position.xy;
-  float d=-mv.z; vA=smoothstep(1.2,7.,d)*(1.-smoothstep(22.,40.,d))*step(iSeed.w,uFrac)*(.6+.4*sin(uTime*(1.+iSeed.w*3.)+iSeed.x*50.)*uSway); gl_Position=projectionMatrix*mv; }`,
+  float d=-mv.z; vA=smoothstep(1.2,7.,d)*(1.-smoothstep(22.,40.,d))*step(iSeed.w,uFrac)*(.6+.4*sin(uTime*(1.+iSeed.w*3.)+iSeed.x*50.)*uSway);
+  for(int i=0;i<4;i++){ vec4 b=uDry[i]; vA*=1.-step(b.x,p.x)*step(p.x,b.y)*step(b.z,p.z)*step(p.z,b.w)*step(p.y,uDryY[i]); }   /* 屋簷底下不下雨 */
+  gl_Position=projectionMatrix*mv; }`,
   fragmentShader: `uniform vec3 uCol; uniform float uAlpha,uRound; varying vec2 vP; varying float vA; void main(){ float sq=(1.-smoothstep(0.,.5,abs(vP.x)))*(1.-smoothstep(.2,.5,abs(vP.y))); float rd=1.-smoothstep(.12,.5,length(vP)); float a=mix(sq,rd,uRound)*vA*uAlpha; if(a<.003) discard; gl_FragColor=vec4(uCol,a); }` });
 const parts = new T.Mesh(pg, pmat); parts.frustumCulled = false; parts.renderOrder = 8; JY.scene.add(parts); world.hideInMirror.push(parts);
 const KIND = { rain: { vel: [-4, -40, 3], size: [.03, 1.7], a: .4, frac: 1, sway: 0, round: 0 }, dust: { vel: [.4, .16, .3], size: [.08, .08], a: .75, frac: .2, sway: .5, round: 1 } };
@@ -240,7 +242,7 @@ world.update = (S, dt) => {
   const t = JY.state.time;
   world.biomes.forEach(g => { const base = g.userData.base; let d = base - S; d = mod(d + L / 2 + SEG / 2, L) - L / 2 - SEG / 2;   // 讓這一段落在離列車最近的那一圈
     g.position.x = d; g.visible = d < 1750 && d + SEG > -1250; });
-  world.lamp.intensity = 0; STAR.uDepot.value = mod(-S + L / 2, L) - L / 2;
+  world.dry.length = 0; world.lamp.intensity = 0; STAR.uDepot.value = mod(-S + L / 2, L) - L / 2;
   world.tick.forEach(f => f(dt, t));
   const i = JY.state.blend.i; JY.state.mirrorY = WATER[i]; JY.state.mirrorOn = WATER[i] > -100;
   world.biomes.forEach((g, k) => { const w = g.userData.water; if (!w) return; w.material.uniforms.uReflOn.value = (k === i && JY.mirror.on) ? 1 : 0; w.material.uniforms.uDeep.value = JY.PAL[k].deep; w.material.uniforms.uRipple.value = JY.PAL[k].ripple; });
@@ -249,6 +251,7 @@ world.update = (S, dt) => {
   const kd = pal.rain > .5 ? 'rain' : 'dust', K = KIND[kd], wv = kd === 'rain' ? pal.rain : pal.dust, u = pmat.uniforms;
   u.uVel.value.set(K.vel[0], K.vel[1], K.vel[2]); u.uRel.value.set(K.vel[0] - (kd === 'dust' ? 0 : JY.state.v * .55), K.vel[1], K.vel[2]); u.uSize.value.set(K.size[0], K.size[1]);
   u.uCol.value.copy(kd === 'rain' ? RAINC : pal.dustCol); u.uAlpha.value = K.a * sstep(.25, .6, wv); u.uFrac.value = K.frac; u.uSway.value = K.sway; u.uRound.value = K.round; u.uCamP.value.copy(JY.camera.position);
+  for (let k = 0; k < 4; k++) { const b = world.dry[k]; if (b) { u.uDry.value[k].set(b[0], b[1], b[2], b[3]); u.uDryY.value.setComponent(k, b[4]); } else { u.uDry.value[k].set(1, 0, 1, 0); u.uDryY.value.setComponent(k, -1e5); } }
 };
 world.waterMeshes = () => world.biomes.map(g => g.userData.water).filter(Boolean);
 })();

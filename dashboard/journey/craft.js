@@ -40,6 +40,8 @@ CR.lightmap = (x0, y0, x1, y1, ppm) => {
     bar(xa, ya, xb, yb, r, k, col) { const n = Math.max(1, Math.round(Math.hypot(xb - xa, yb - ya) / (r * .5))); for (let i = 0; i <= n; i++) lm.add(xa + (xb - xa) * i / n, ya + (yb - ya) * i / n, r, k / Math.sqrt(n + 1) * 1.6, col); },
     done() { const mkT = g => { const t = new T.CanvasTexture(g.canvas); t.colorSpace = T.SRGBColorSpace; t.minFilter = t.magFilter = T.LinearFilter; t.generateMipmaps = false; return t; }; lm.tex = mkT(gp); lm.dots = mkT(gd); return lm; },
     /* 每格呼叫：這張圖的原點現在在世界的哪裡、燈開幾分、地面多濕 */
+    /* 離開這一站時關燈：只有這張圖還是現在用的那張才關，免得關到別站的燈 */
+    off() { if (LU.uLM.value === lm.tex) LU.uLMK.value = 0; },
     use(ox, oz, k, ground, wet) { LU.uLM.value = lm.tex; LU.uLD.value = lm.dots; LU.uLMo.value.set(ox, oz); LU.uLMr.value.set(lm.rect[0], lm.rect[1], lm.rect[2], lm.rect[3]); LU.uLMK.value = k; LU.uLMg.value = ground; LU.uWet.value = wet == null ? 0 : wet; } };
   return lm;
 };

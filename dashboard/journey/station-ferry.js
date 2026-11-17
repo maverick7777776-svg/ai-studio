@@ -515,7 +515,7 @@ F.halos = G.glows(HALO, 1.3, .5, .2, 3.6); grp.add(F.halos);
 LM.done();
 grp.add(kit.inst(kit.protoLamp, kit.mProp, POLES, false));
 grp.add(kit.inst(G.merge([G.box(3, .12, .5, 0x6f5138, 0, .45, 0), G.box(3, .5, .08, 0x644832, 0, .75, .3), G.box(.1, .45, .4, 0x2e2018, -1.3, .22, 0), G.box(.1, .45, .4, 0x2e2018, 1.3, .22, 0)]), CR.mWall, BENCH, false));
-grp.add(kit.inst(new T.SphereGeometry(1, 8, 6), CR.mWall, GOODS, false));
+grp.add(kit.inst(G.paint(new T.SphereGeometry(1, 8, 6), 0xffffff), CR.mWall, GOODS, false));
 { const wg = new T.BufferGeometry(); wg.setAttribute('position', new T.Float32BufferAttribute(WIRE, 3)); const wl = new T.LineSegments(wg, new T.LineBasicMaterial({ color: 0x0a0a0c, transparent: true, opacity: .7 })); wl.frustumCulled = false; grp.add(wl); }
 { const m = new T.Mesh(G.merge(P3), CR.mWall); m.castShadow = true; m.receiveShadow = true; m.frustumCulled = false; grp.add(m); const b = kit.beams(B, CR.mWall); grp.add(b);
   const rm = new T.Mesh(G.merge(RF3), CR.mRoof); rm.castShadow = true; rm.receiveShadow = true; rm.frustumCulled = false; grp.add(rm);
@@ -560,7 +560,7 @@ let lanK = -1, wFollow = 0, gallop = 0, hxS = -92, lastT = 0, lastSe = -1, lastP
 const _m4 = new T.Matrix4(), _q4 = new T.Quaternion(), _p4 = new T.Vector3(), _s4 = new T.Vector3(), _e4 = new T.Euler(), _c4 = new T.Color();
 world.tick.push((dt, t) => {
   const r = mod(F.u - st.S + L / 2, L) - L / 2;                 // 大燈在列車前方幾公尺
-  if (!grp.visible || Math.abs(r) > 1150) { CR.lightsOff(); return; }
+  if (!grp.visible || Math.abs(r) > 1150) { LM.off(); return; }
   const se = clock.season, per = clock.period, sdt = clamp(t - lastT, 0, .1) || .05; lastT = t;
   if (se !== lastSe) { lastSe = se; paintGround(se); paintTrees(se); summer.visible = se === 1; if (JY.walk && JY.walk.dirty) JY.walk.dirty(); }
   if (per !== lastPer) { lastPer = per; placePeople(per); FLOAT.g.instanceCount = Math.round(FLOAT.N * [.15, 0, 0, 0, 1, .35][per]); }
@@ -571,7 +571,7 @@ world.tick.push((dt, t) => {
   const nightK = clamp(1 - clock.day + .1, 0, 1); F.win.material.color.setRGB(2.3 * nightK, 1.25 * nightK, .5 * nightK); F.far.material.color.setRGB(1.9 * nightK, 1.1 * nightK, .5 * nightK);
   F.signMat.emissiveIntensity = .06 + .32 * lk;
   /* 燈光圖跟著這一站走；夜裡石板是濕的，照得出燈 */
-  LM.use(grp.position.x + U0, Z0 + TY, lk, GND, mix(.3, .92, nightK) * (se === 3 ? .5 : 1));
+  if (Math.abs(r) < 800) LM.use(grp.position.x + U0, Z0 + TY, lk, GND, mix(.3, .92, nightK) * (se === 3 ? .5 : 1)); else LM.off();
   { const pk = Math.max(lk, nightK * .55); F.paper.color.setRGB(mix(.92, 2.5, pk), mix(.86, 1.5, pk), mix(.72, .68, pk)); if (F.paperS) F.paperS.color.copy(F.paper.color); }
   /* 走動的人 */
   for (const w of WALK) { let d = (w.off + t * w.sp) % (w.len * 2); const back = d > w.len; if (back) d = w.len * 2 - d; const f = d / w.len, a = w.r[0], b = w.r[1], dx = (b[0] - a[0]) * (back ? -1 : 1), dy = (b[1] - a[1]) * (back ? -1 : 1);
@@ -617,6 +617,7 @@ const open = () => clock.period >= 1 && clock.period <= 4, closed = () => clock.
 const pick = a => a[Math.random() * a.length | 0];
 JY.stations = JY.stations || [];
 JY.stations[0] = { id: 'ferry', name: '燈籠渡口', plan: PL, U0, TY, stop: pu(92), over: { rail_footbridge: 1 },
+  hello: '從月台的星號下車。往西走跨軌天橋可以到夜市，往北走是河岸。',
   active: z => z.id !== 'summer_ice_stall' || clock.season === 1,
   /* 鏡頭不能穿過的實心東西（圖上 x0, x1, y0, y1, 底, 頂） */
   solid: [[22, 56, 46.8, 54.4, 2.8, 4.8], [5.4, 12.6, 36.8, 49.2, FB.top + 2.2, FB.top + 4.2], [16, 76, 27, 36.6, -1, 4.9], [16, 76, 7.4, 17, -1, 4.9], [180.6, 194.4, 47.6, 58.4, -1, 5.8],

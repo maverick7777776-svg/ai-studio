@@ -122,6 +122,15 @@ function showOne(c) {
     + '<section><h4>作品集</h4>' + (p.works.length ? '<ul class="cw-works">' + p.works.map(w => '<li><time>' + esc(w.date) + '</time><b>' + esc(w.kind) + '</b>' + esc(w.name) + (w.note ? '<small>' + esc(w.note) + '</small>' : '') + '</li>').join('') + '</ul>' : '<p class="cw-dim">還沒有登記作品。</p>') + '</section>';
   UI.body.scrollTop = 0;
 }
+function showBoard() {
+  C.cur = null; UI.ttl.textContent = '便利站公告欄　工作室最近的作品'; UI.prev.hidden = UI.next.hidden = UI.go.hidden = true; UI.list.hidden = false;
+  const all = []; CREW.forEach(c => c.p.works.forEach(w => all.push({ c, w }))); all.sort((m, n) => (m.w.date < n.w.date ? 1 : m.w.date > n.w.date ? -1 : 0));
+  UI.body.innerHTML = '<p class="cw-note">店員每天半夜把大家交出來的東西釘上來。共 ' + all.length + ' 件，最新的在最上面；點名字可以看那個人。</p>'
+    + (all.length ? '<ul class="cw-works cw-board">' + all.slice(0, 60).map(o => '<li><time>' + esc(o.w.date) + '</time><b>' + esc(o.w.kind) + '</b>' + esc(o.w.name) + '<small><button data-id="' + o.c.p.id + '"><i style="background:' + hex(o.c) + '"></i>' + esc(o.c.p.name) + '　' + esc(o.c.p.post) + '</button>' + (o.w.note ? '　' + esc(o.w.note) : '') + '</small></li>').join('') + '</ul>' : '<p class="cw-dim">公告欄還是空的。</p>')
+    + '<p class="cw-foot">內容來自工作室的作品紀錄（memory/works），不是即時狀態。</p>';
+  UI.body.scrollTop = 0;
+}
+C.board = () => { UI.box.hidden = false; document.body.classList.add('crew-open'); showBoard(); };
 C.open = id => { const c = id && byId[id]; UI.box.hidden = false; document.body.classList.add('crew-open'); if (c) { if (!seen[id] && W && W.active) { seen[id] = 1; try { localStorage.setItem('yehang.crew', JSON.stringify(seen)); } catch (e) {} } showOne(c); } else showList(); };
 C.close = () => { UI.box.hidden = true; document.body.classList.remove('crew-open'); };
 /* 走到他旁邊：站到他面前一步半的地方，鏡頭轉過去看他 */

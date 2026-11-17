@@ -77,7 +77,7 @@ W.enter = sn => {
   if (!sn || W.active) return; if (dirty || !grid || grid.sn !== sn) build(sn);
   W.sn = sn; W.active = true; W.x = sn.plan.arrival[0]; W.y = sn.plan.arrival[1]; W.h = W.hs = hAt(W.x, W.y); W.seat = null; W.goal = null; W.cam.yaw = 2.5; W.cam.pitch = .34; W.cam.dist = 9; face = 2.5;
   av.visible = true; if (UI.walk) UI.walk.hidden = false; document.body.classList.add('walking'); info(sn);
-  W.say('從月台的星號下車。往西走跨軌天橋可以到夜市，往北走是河岸。');
+  W.say(sn.hello || '從月台的星號下車，四處走走。');
   if (JY.sfx) JY.sfx.note(659.25, .04, .8);
 };
 W.leave = quiet => {
@@ -135,7 +135,7 @@ W.update = dt => {
   if (ring.visible) ring.material.opacity = .5 + .3 * Math.sin(st.time * 6);
   /* 鏡頭：跟在後面，可以轉、可以拉；坐下時改成看戲的角度 */
   const c = W.cam, cp = Math.cos(c.pitch), ax = relX(W.x), az = latZ(W.y), ay = W.hs + 1.15;
-  if (sit) { const s = W.seat; W.view = [relX(s.x) - 1.2, W.hs + s.h + 1.1, latZ(s.y) + 2.6, relX(s.tx), s.th, latZ(s.ty), s.fov || 50]; }
+  if (sit) { const s = W.seat; W.view = [relX(s.x) + (s.cx == null ? -1.2 : s.cx), W.hs + s.h + (s.ch || 1.1), latZ(s.y) + (s.cz == null ? 2.6 : s.cz), relX(s.tx), s.th, latZ(s.ty), s.fov || 50]; }
   else { /* 鏡頭不穿過屋頂、牆、長幕：從人往鏡頭那邊一段一段看，碰到站上標的實心方塊就拉近 */
     let d = c.dist; const ox = Math.sin(c.yaw) * cp, oy = Math.sin(c.pitch), oz = Math.cos(c.yaw) * cp;
     if (sn.solid) for (let i = 1; i <= 24; i++) { const t = c.dist * i / 24, px = W.x + ox * t, py = W.y - oz * t, h = ay + oy * t;
@@ -143,7 +143,7 @@ W.update = dt => {
     camD += (d - camD) * Math.min(1, dt * (d < camD ? 20 : 3));
     W.view = [ax + ox * camD, Math.max(ay + oy * camD, W.hs + .6), az + oz * camD, ax, ay, az, 46]; }
   /* 附近有沒有事可做 */
-  let best = null, bd = 1e9; for (const s of sn.spots) { const d = Math.hypot(s.x - W.x, s.y - W.y); if (d < s.r && d < bd) { bd = d; best = s; } }
+  let best = null, bd = 1e9; for (const s of sn.spots) { if (s.when && !s.when()) continue; const d = Math.hypot(s.x - W.x, s.y - W.y); if (d < s.r && Math.abs((s.lv == null ? W.h : s.lv) - W.h) < 2 && d < bd) { bd = d; best = s; } }
   if (best !== near) { near = best; if (UI.act) { UI.act.hidden = !near; if (near) UI.act.querySelector('i').textContent = near.label + '　E'; } }
   if (UI.say && sayT > 0) { sayT -= dt; if (sayT <= 0) UI.say.classList.remove('show'); }
   if (UI.dot && UI.mini) { const r = UI.mini.getBoundingClientRect(); UI.dot.style.left = (r.left + W.x / sn.plan.size[0] * r.width) + 'px'; UI.dot.style.top = (r.top + (1 - W.y / sn.plan.size[1]) * r.height) + 'px'; }

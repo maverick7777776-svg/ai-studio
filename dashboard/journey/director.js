@@ -20,7 +20,7 @@ const C = {
   depot: () => { const r = rel(0); return r > -330 && r < 150; },                       // 正在出晨庫
   ferry: () => inSeg(0, 420, 1300),
   shadow: () => { const r = at(0, 800); return (F.show == null || F.show > .5) && r < F.half / F.M + 6 && r > -(F.half / F.M + TL * .62); },   // 皮影幕上有我們的影子（大燈要亮著）
-  plat: () => !!(JY.stop && JY.stop.state === 'stopped' && st.biome === 0),
+  plat: () => !!(JY.stop && JY.stop.state === 'stopped' && st.biome === 0), mplat: () => !!(JY.stop && JY.stop.state === 'stopped' && st.biome === 1),
   row: () => inSeg(1, 300, 1330), store: () => inSeg(1, 640, 1010),
   pit: () => inSeg(2, 400, 1420), over: () => inSeg(2, 520, 1280),
   blank: () => inSeg(3, 120, 1500), halt: () => inSeg(3, 640, 1100), pencil: () => inSeg(3, 250, 620)
@@ -48,7 +48,8 @@ const SHOTS = {
   row: { name: '長龍', dur: 10, side: -1, cond: C.row, f: (t, k) => set(34 - 16 * k, 1.75, -9.6 - .8 * k, -40, 2.5, -8.5, 44) },
   chorus: { name: '合唱', dur: 11, side: 1, cond: C.row, f: (t, k) => set(-96 + 44 * k, 44 - 8 * k, 46 - 8 * k, -52 + 30 * k, 0, -10, 36) },
   face: { name: '招呼', dur: 8, side: -1, cond: C.row, f: (t, k) => set(9 - 5 * k, 1.5, -9.2, 1 - 5 * k, 1.55, -16, 40) },
-  store: { name: '便利店', dur: 10, side: 1, cond: C.store, f: (t, k) => set(at(1, 846) - 10 * k, 1.5 + .5 * k, 83 - 5 * k, at(1, 796), 4.0, 22, 40) },
+  store: { name: '便利店', dur: 10, side: -1, cond: C.store, f: (t, k) => set(at(1, 846) - 12 * k, 1.7 + .3 * k, -32.5, at(1, 797), 2.4, -50, 42) },          // 站在主步道上，看不打烊的店
+  mplat: { name: '月台', dur: 14, side: -1, cond: C.mplat, f: (t, k) => set(at(1, 824) - 10 * k, 1.05, -8.6, at(1, 764), 2.0, -14.5, 44) },                       // 停靠時：月台上，左手邊是列車，右手邊是販賣機長龍
   /* 回聲礦坑 */
   pit: { name: '礦坑', dur: 12, side: 1, cond: C.pit, f: (t, k) => set(at(2, PIT.u) - 130 + 60 * k, 300 - 40 * k, 300 - 30 * k, at(2, PIT.u) * .6 - 30, -70, 0, 40) },
   floor: { name: '坑底', dur: 10, side: 1, cond: C.over, f: (t, k) => set(at(2, PIT.u) + 30 - 20 * k, -PIT.BH * PIT.N + 3.2, 36 - 8 * k, clamp(-60, at(2, PIT.u) - 200, at(2, PIT.u) + 200), -8, 0, 48) },
@@ -60,11 +61,11 @@ const SHOTS = {
 };
 const SEQ = [
   ['stage', 'plat', 'window', 'shadow', 'quay', 'aerial', 'prow', 'side', 'pass', 'roof', 'chase'],
-  ['row', 'chorus', 'window', 'face', 'store', 'pass', 'prow', 'side', 'roof', 'chase'],
+  ['row', 'mplat', 'chorus', 'window', 'face', 'store', 'pass', 'prow', 'side', 'roof', 'chase'],
   ['pit', 'roof', 'rim', 'floor', 'lay', 'window', 'aerial', 'pass', 'side', 'chase'],
   ['colour', 'prow', 'pencil', 'side', 'halt', 'window', 'aerial', 'pass', 'roof']
 ];
-const PRIO = [['depot', 0], ['plat', 0], ['shadow', 0], ['store', 0], ['floor', 0], ['halt', 0]];   // 主角一出現就切過去
+const PRIO = [['depot', 0], ['plat', 0], ['mplat', 0], ['shadow', 0], ['store', 0], ['floor', 0], ['halt', 0]];   // 主角一出現就切過去
 const SIDE = [1, -1, 1, 1];                                  // 每一段預設站在風景比較好看的那一側
 const dir = JY.director = { mode: 'auto', id: 'lay', t: 0, side: 1, s0: st.S, idx: [-1, -1, -1, -1], cut: 1, lap: 0, idle: 0,
   free: { yaw: 1.2, pitch: .16, dist: 46, tx: -44, y: 3 } };
