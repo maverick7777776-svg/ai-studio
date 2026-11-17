@@ -18,7 +18,7 @@ const BED = -.55, WATER = world.WATER = [-1.5, -.64, -999, -999], TL = JY.train.
 /* ---------- 地形高度 ---------- */
 const far = (z, a, b) => sstep(a, b, Math.abs(z));
 /* 礦坑：一圈一圈往下的階梯。rho 是「折算後的半徑」，讓坑的輪廓不是正圓 */
-const PIT = world.PIT = { u: 800, R: 340, BW: 30, BH: 13.5, N: 10 };
+const PIT = world.PIT = { u: 1170, R: 250, BW: 22, BH: 12, N: 10 };   // 大礦坑在回聲礦坑站的東邊；站自己的四層小坑照平面圖另外挖（station-mine.js）
 const pitShape = (dx, dz) => { const r = Math.hypot(dx, dz) || 1e-3; return 1 + .13 * (vn(dx / r * 1.7 + 3, dz / r * 1.7 + 7) * 2 - 1); };
 const pitRho = world.pitRho = (u, z) => { const dx = u - PIT.u, dz = z * 1.06; return Math.hypot(dx, dz) / pitShape(dx, dz); };
 const pitDepth = world.pitDepth = rho => { const t = (PIT.R - rho) / PIT.BW; if (t <= 0) return 0; const lv = Math.min(PIT.N, Math.floor(t)), f = t - Math.floor(t); return lv * PIT.BH + (lv < PIT.N ? smooth((f - .68) / .32) * PIT.BH : 0); };
@@ -38,8 +38,11 @@ const hSoft = [null, null, (u, z) => plateau(u, z) - pitSoft(pitRho(u, z)), null
 const local = world.local = (x, i) => mod(x - i * SEG + L / 2, L) - L / 2;
 /* 幾塊要整平的地：晨庫（路線起點）、空白站的月台 */
 const PADS = [[0, 175, 260, 36, 76, -1], [3 * SEG + 800, 120, 190, 24, 60, -1], [SEG + 800, 125, 180, 100, 135, -1]];
+/* 各站自己挖的地（回聲礦坑的小坑）：回傳 [權重, 高度] 或 null */
+const CARVE = world.carve = [];
 const nat = (x, z, soft) => { const w = JY.weights(x); let h = 0; for (let i = 0; i < 4; i++) if (w[i] > 0) h += w[i] * ((soft && hSoft[i]) || hB[i])(local(x, i), z);
-  for (const p of PADS) { const d = Math.abs(mod(x - p[0] + L / 2, L) - L / 2); if (d < p[2]) h = mix(h, p[5], (1 - sstep(p[1], p[2], d)) * (1 - sstep(p[3], p[4], Math.abs(z)))); } return h; };
+  for (const p of PADS) { const d = Math.abs(mod(x - p[0] + L / 2, L) - L / 2); if (d < p[2]) h = mix(h, p[5], (1 - sstep(p[1], p[2], d)) * (1 - sstep(p[3], p[4], Math.abs(z)))); }
+  for (const f of CARVE) { const r = f(x, z); if (r) h = mix(h, r[1], r[0]); } return h; };
 const bedF = x => sstep(-4.2, -2.4, nat(x, 0));
 const H = world.H = (x, z, soft) => { const n = nat(x, z, soft), bf = bedF(x); if (bf <= 0) return n; return mix(n, mix(BED, n, sstep(3.3, 7.8, Math.abs(z))), bf); };
 /* 給鏡頭用：世界座標（列車在原點）某一點的地面或水面高度 */

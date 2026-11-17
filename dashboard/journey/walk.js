@@ -20,7 +20,8 @@ W.dirty = () => { dirty = true; };
 function build(sn) {
   const P = sn.plan, nx = Math.round(P.size[0] / CELL), ny = Math.round(P.size[1] / CELL), ok = new Uint8Array(nx * ny), hh = new Float32Array(nx * ny);
   const zs = P.zones.filter(z => z.kind !== 'prop' && (!sn.active || sn.active(z)));
-  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+  if (sn.cell) { for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const h = sn.cell((i + .5) * CELL, (j + .5) * CELL), k = j * nx + i; ok[k] = h == null ? 0 : 1; hh[k] = h == null ? -9 : h; } }   // 有高低層的站自己算每一格
+  else for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
     const x = (i + .5) * CELL, y = (j + .5) * CELL; let walk = null, wh = -1e9, block = false, pit = false;
     for (const z of zs) { if (x < z.x || x > z.x + z.w || y < z.y || y > z.y + z.h) continue;
       if (z.kind === 'walk') { const h = sn.height(z.id, x, y); if (h > wh) { wh = h; walk = z; } }
@@ -59,7 +60,10 @@ function drawMini(sn) {
   const c = UI.mini; if (!c) return; const g = c.getContext('2d'), P = sn.plan, sx = c.width / P.size[0], sy = c.height / P.size[1];
   g.fillStyle = '#efe4cc'; g.fillRect(0, 0, c.width, c.height);
   const COL = { water: '#9cc6d6', walk: '#f7efdc', building: '#e9b8b4', hero: '#e9c27a', pit: '#c9bfae', prop: null };
-  ['water', 'pit', 'walk', 'building', 'hero'].forEach(k => P.zones.forEach(z => { if (z.kind !== k || (sn.active && !sn.active(z))) return; g.fillStyle = COL[k]; g.fillRect(z.x * sx, c.height - (z.y + z.h) * sy, z.w * sx, z.h * sy); }));
+  if (sn.cell && grid && grid.sn === sn) { const lo = sn.levels ? Math.min(...sn.levels) : -1, hi = sn.levels ? Math.max(...sn.levels) : 0, cw = c.width / grid.nx, ch = c.height / grid.ny;
+    g.fillStyle = '#c9bfae'; g.fillRect(0, 0, c.width, c.height);
+    for (let j = 0; j < grid.ny; j++) for (let i = 0; i < grid.nx; i++) { const k = j * grid.nx + i; if (!grid.ok[k]) continue; const f = clamp((grid.h[k] - lo) / Math.max(1, hi - lo), 0, 1); g.fillStyle = 'hsl(' + (200 - 165 * f) + ',' + (30 + 30 * f) + '%,' + (62 + 30 * f) + '%)'; g.fillRect(i * cw, c.height - (j + 1) * ch, cw + .5, ch + .5); } }
+  else   ['water', 'pit', 'walk', 'building', 'hero'].forEach(k => P.zones.forEach(z => { if (z.kind !== k || (sn.active && !sn.active(z))) return; g.fillStyle = COL[k]; g.fillRect(z.x * sx, c.height - (z.y + z.h) * sy, z.w * sx, z.h * sy); }));
   g.strokeStyle = '#6b5a44'; g.lineWidth = 2; g.beginPath(); g.moveTo(0, c.height - P.track.y * sy); g.lineTo(c.width, c.height - P.track.y * sy); g.stroke();
   g.fillStyle = '#b5392a'; sn.spots.forEach(s => { g.beginPath(); g.arc(s.x * sx, c.height - s.y * sy, 3, 0, 6.3); g.fill(); });
   g.fillStyle = '#3a2a1a'; g.font = '600 15px "Noto Sans TC",sans-serif'; g.fillText(sn.name, 8, 18);
@@ -99,7 +103,7 @@ W.drag = (dx, dy) => { W.cam.yaw -= dx * .0062; W.cam.pitch = clamp(W.cam.pitch 
 W.zoom = k => { W.cam.dist = clamp(W.cam.dist * k, 3.2, 40); };
 const ray = new T.Raycaster(), ndc = new T.Vector2(), plane = new T.Plane(new T.Vector3(0, 1, 0), 0), hit = new T.Vector3();
 W.tap = (cx, cy) => { if (!W.active) return; const r = JY.renderer.domElement.getBoundingClientRect(); ndc.set((cx - r.left) / r.width * 2 - 1, -((cy - r.top) / r.height) * 2 + 1); ray.setFromCamera(ndc, JY.camera);
-  for (const lv of [W.hs, -1, -.55, -.85]) { plane.constant = -lv; if (!ray.ray.intersectPlane(plane, hit)) continue; const px = hit.x - relX(0), py = W.sn.TY - (hit.z - Zt(W.sn.U0 + px));
+  for (const lv of [W.hs].concat(W.sn.levels || [-1, -.55, -.85])) { plane.constant = -lv; if (!ray.ray.intersectPlane(plane, hit)) continue; const px = hit.x - relX(0), py = W.sn.TY - (hit.z - Zt(W.sn.U0 + px));
     if (W.canStand(px, py) && Math.abs(hAt(px, py) - lv) < .3) { W.goal = { x: px, y: py, t: 0 }; W.seat = null; ring.visible = true; ring.position.set(relX(px), hAt(px, py) + .05, hit.z); return; } } };
 UI.act && UI.act.addEventListener('click', e => { e.stopPropagation(); act(); });
 UI.back && UI.back.addEventListener('click', e => { e.stopPropagation(); W.leave(); });
@@ -139,7 +143,7 @@ W.update = dt => {
   else { /* 鏡頭不穿過屋頂、牆、長幕：從人往鏡頭那邊一段一段看，碰到站上標的實心方塊就拉近 */
     let d = c.dist; const ox = Math.sin(c.yaw) * cp, oy = Math.sin(c.pitch), oz = Math.cos(c.yaw) * cp;
     if (sn.solid) for (let i = 1; i <= 24; i++) { const t = c.dist * i / 24, px = W.x + ox * t, py = W.y - oz * t, h = ay + oy * t;
-      if (sn.solid.some(b => px > b[0] && px < b[1] && py > b[2] && py < b[3] && h > b[4] && h < b[5])) { d = Math.max(1.6, t - c.dist / 24 - .3); break; } }
+      if (sn.solid.some(b => px > b[0] && px < b[1] && py > b[2] && py < b[3] && h > b[4] && h < b[5]) || (sn.floor && h < sn.floor(px, py) + .4)) { d = Math.max(1.6, t - c.dist / 24 - .3); break; } }
     camD += (d - camD) * Math.min(1, dt * (d < camD ? 20 : 3));
     W.view = [ax + ox * camD, Math.max(ay + oy * camD, W.hs + .6), az + oz * camD, ax, ay, az, 46]; }
   /* 附近有沒有事可做 */
