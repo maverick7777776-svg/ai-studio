@@ -173,7 +173,7 @@ const WARM = [hdr(2.5, 1.22, .46), hdr(2.3, .92, .3), hdr(2.6, 1.55, .78)];
 const LM = CR.lightmap(-30, -14, 230, 126, TIER === 2 ? 5 : 3);
 const lmAt = (wx, wz, r, k, col) => LM.add(wx - U0, Z0 + TY - wz, r, k, col);
 const lan = (x, y, z, s, k, halo) => { LAN.push({ x, y, z, sx: s, sy: s * 1.2, sz: s, c: WARM[k == null ? (R() * 3 | 0) : k] }); if (halo) HALO.push(x, y, z);
-  lmAt(x, z, 5 + s * 16 + Math.max(0, y - 2), (halo ? .5 : .16) + s * .9); };
+  lmAt(x, z, 5 + s * 16 + Math.max(0, y - 2), (halo ? .42 : .06) + s * .7); };
 /* 屋頂：瓦頂加屋脊和封簷板。w 是跨度、h 是脊高、d 是沿著屋脊的長度；alongX 表示屋脊順著軌道方向 */
 function roof(w, h, d, hex, x, y, z, alongX) {
   const g = kit.roofGeo(w, h, d, hex); if (alongX) g.rotateY(Math.PI / 2); RF3.push(G.tf(g, x, y, z));
@@ -273,7 +273,7 @@ paintGround(clock.read().season);
   roof(7.6, 1.5, 34.4, SLATE[0], pu(39), 3.05, pz(50.6), true); pbox(22, 47, 34, 7.2, 2.9, 3.08, TIMBER2); [24, 34, 44, 54].forEach(x => kit.beam(B, pu(x), 2.2, pz(51.5), pu(x), 2.9, pz(49.2), .12, .16, DK));
   [[29, 52.4], [47, 52.4]].forEach(p => { pbox(p[0] - 1.4, p[1] - .25, 2.8, .5, -.55 + .38, -.55 + .48, 0x9a6b44); pbox(p[0] - 1.4, p[1] + .2, 2.8, .1, -.55 + .45, -.55 + 1.0, 0x8a5f3c); [-1.2, 1.2].forEach(d => pbox(p[0] + d - .06, p[1] - .2, .12, .4, -.55, -.55 + .4, 0x3a2618)); });
   sign('燈籠渡口', 38, 47.2, 1.65, 4.2, 's', { bg: '#1c2a30', rim: '#e9c27a' }); [36, 40].forEach(x => P3.push(G.cyl(.07, .07, 2.4, 6, 0x2a1a10, pu(x), -.55 + 1.2, pz(47.25))));
-  sign('夜航　往空白站', 52, 53.2, 2.4, 3.6, 's', { bg: '#2a1a10' });
+  sign('夜航　往空白站', 52, 53.2, 2.4, 3.6, 's', { bg: '#2a1a10' }); LM.bar(20, 50, 56, 50, 7, .8);
 }
 
 /* ================= 跨軌天橋（x 6–12、y 30–58）：南北兩頭樓梯，中間跨過鐵軌 ================= */
@@ -320,7 +320,7 @@ function booth(x0, x1, yb, yf, k, awn, bare, name) {
   [x0 + .1, x1 - .1].forEach(x => kit.beam(B, pu(x), Y + 3.1, pz(at(d - .3)), pu(x), Y + 2.55, pz(at(d + 1.38)), .06, .06, DK));
   if (bare) return;
   for (let x = x0 + 1.2; x < x1 - .6; x += 2.3) lan(pu(x), Y + 2.02, pz(at(d + 1.0)), .19, null, true);
-  lan(pu(cx), Y + 2.62, pz(at(d * .42)), .24, 2, true); LM.bar(x0 + 1, at(d - 2.4), x1 - 1, at(d - 2.4), 5.2, .8); LM.bar(x0 + 1, at(1.2), x1 - 1, at(1.2), 4.2, .7);
+  lan(pu(cx), Y + 2.62, pz(at(d * .42)), .24, 2, true); LM.bar(x0 + 1, at(d - 2.4), x1 - 1, at(d - 2.4), 5.2, .4); LM.bar(x0 + 1, at(1.2), x1 - 1, at(1.2), 4.2, .45);
   /* 櫃台上和架上的貨：一罐一罐、一包一包 */
   for (let x = x0 + .8; x < x1 - .7; x += .55 + R() * .4) GOODS.push({ x: pu(x), y: Y + 1.42, z: pz(at(d - 1.2 + (R() - .5) * .5)), s: .13 + R() * .1, sy: .12 + R() * .16, c: C(GCOL[R() * GCOL.length | 0]) });
   for (let x = x0 + .9; x < x1 - .8; x += .5 + R() * .3) GOODS.push({ x: pu(x), y: Y + 1.5, z: pz(at(.5)), s: .11 + R() * .07, sy: .14 + R() * .12, c: C(GCOL[R() * GCOL.length | 0]) });
@@ -465,7 +465,7 @@ function placePeople(per) { let n = 0; crowdS.concat(crowdT, [crowdC]).forEach(c
     const n = far ? 1 : 1 + (R() * 3 | 0); for (let k = 0; k < n; k++) win.push(u + (R() - .5) * w * .7, y + 1.6 + (R() * (hh - 2.4)), z + (zl > 0 ? -d / 2 - .1 : d / 2 + .1)); };
   [[52, 13], [66, 15], [84, 17], [106, 21], [136, 26], [172, 34]].forEach((row, k) => { for (let u = 300 + R() * 10; u < 1340; u += row[1] * (1 + R() * .5) / (QN > .5 ? 1 : 1.7)) house(u, row[0] + (R() - .5) * 6, 7 + R() * 5, 7 + R() * 4, 5.5 + R() * 6 + (R() < .12 ? 5 : 0), k > 3); });
   [[-392, 17], [-416, 22], [-448, 28]].forEach(row => { for (let u = 260 + R() * 10; u < 1360; u += row[1] * (1 + R() * .6) / (QN > .5 ? 1 : 1.7)) house(u, row[0] + (R() - .5) * 8, 7 + R() * 5, 7 + R() * 4, 5 + R() * 5, true); });
-  grp.add(kit.inst(kit.unitBox, CR.mWall, boxes, false)); grp.add(kit.inst(kit.roofGeo(1, 1, 1, 0xffffff), CR.mRoof, roofs, false));
+  grp.add(kit.inst(G.paint(new T.BoxGeometry(1, 1, 1), 0xffffff), CR.mWall, boxes, false)); grp.add(kit.inst(kit.roofGeo(1, 1, 1, 0xffffff), CR.mRoof, roofs, false));
   F.win = G.glows(win, 2.3, 1.25, .5, 3.4); grp.add(F.win);
   /* 圖外的河岸夜市：沿岸一路排過去，接到圖裡的夜市 */
   const st0 = [G.box(2.6, 1, 1.1, 0x4a3424, 0, .5, 0), G.box(2.7, .08, 1.3, 0x6b4a2a, 0, 1.04, 0)]; [[-1.4, -.9], [1.4, -.9], [-1.4, .9], [1.4, .9]].forEach(p => st0.push(G.cyl(.05, .05, 2.5, 5, 0x2a2018, p[0], 1.25, p[1])));

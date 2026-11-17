@@ -93,7 +93,7 @@ ${kind === 'prop' ? `
     vec2 ld=gr/(length(gr)+.004); float face=clamp(.78+.42*dot(vec2(nW.x,-nW.z),ld),.42,1.2);
     float nf=mix(face*1.25,1.,smoothstep(.3,.9,nW.y))*mix(1.,${kind === 'leaf' ? '1.5' : '.35'},smoothstep(-.2,-.8,nW.y));
     float hf=exp(-hgt*${kind === 'leaf' ? '.34' : '.17'});
-    totalEmissiveRadiance+=diffuseColor.rgb*lm*(uLMK*2.4*hf*nf);
+    lm=1.-exp(-lm*1.5); totalEmissiveRadiance+=diffuseColor.rgb*lm*(uLMK*1.25*hf*nf);
 ${kind === 'ground' ? `
     /* 濕石板照出燈籠：把燈在地上的倒影位置反推回去，取燈光圖上那一點；石縫把倒影拉成一條一條 */
     vec3 vv=cameraPosition-vLW; float ch=max(vv.y,.4); vec2 dn=(texture2D(uDet,vLW.xz*.045).rg-.5)*.9;
