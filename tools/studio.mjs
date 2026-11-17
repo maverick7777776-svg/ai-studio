@@ -15,6 +15,7 @@ import { kpiFor, writeWeekly, standup, escalation, isoWeek, loadPolicy } from '.
 import { arbiterFor } from './lib/core.mjs';
 import { KITS, runKit, doctor } from './lib/kit.mjs';
 import * as atelier from './lib/atelier.mjs';
+import * as standard from './lib/standard.mjs';
 
 const [cmd, ...rest] = process.argv.slice(2);
 const flags = {};
@@ -41,6 +42,7 @@ function printRun(run) {
 
 function cmdValidate() {
   const { errors, counts } = validateAll();
+  errors.push(...standard.validateStandard(loadRoles())); // 標了 standard 2 的新角色，建立時該有的項目不能缺
   if (errors.length) { errors.forEach((e) => console.error(`✗ ${e}`)); return false; }
   console.log(`✓ 格式驗證通過：角色 ${counts.roles}、專案 ${counts.projects}、流程 ${counts.workflows}`);
   return true;
@@ -301,7 +303,9 @@ const HELP = `AI 虛擬工作室
                                    加 --role 會寫報告並登記進該角色作品集
   atelier <muse|idea|brief|submit|review|produce|list|gallery|prompt>
                                    畫室：畫師有靈感就用 Codex 出圖 → 等 Quan 看 → 點頭才生產成辦公室裡的角色或物品
-                                   （詳見 docs/ATELIER.md）`;
+                                   （詳見 docs/ATELIER.md）
+  role <check|clash|new|sametest>  角色標準 21 項：check <id>|--all [--write] 完整度、clash <id> 撞型檢查、
+                                   new <id> 開新角色草稿、sametest "題目" --roles a,b,c 同題測試（詳見 docs/ROLE-STANDARD.md）`;
 
 switch (cmd) {
   case 'validate': if (!cmdValidate()) process.exitCode = 1; break;
@@ -383,6 +387,58 @@ switch (cmd) {
       } else if (sub === 'gallery') console.log(`✓ 已產生 ${path.relative(ROOT, atelier.buildGallery())}`);
       else if (sub === 'prompt') { const r = atelier.selfStartPrompt(); if (!r.ok) { console.error(r.reason); process.exitCode = 3; } else process.stdout.write(r.text); }
       else die('用法：studio atelier <muse|idea|brief|submit|review|produce|list|gallery|prompt>（見 docs/ATELIER.md）');
+    } catch (e) { die(e.message); }
+    break;
+  }
+  case 'role': {
+    const [sub, target] = args;
+    try {
+      const roles = loadRoles();
+      // 目標可以是在職角色的 id，也可以是還沒上工的草稿檔（roles/drafts/<id>.json）
+      const pick = (t) => {
+        if (!t) die(`用法：studio role ${sub} <角色 id 或草稿檔>`);
+        const f = fs.existsSync(t) ? t : fs.existsSync(p(t)) ? p(t) : fs.existsSync(p('roles', 'drafts', `${t}.json`)) && !roles.some((r) => r.id === t) ? p('roles', 'drafts', `${t}.json`) : null;
+        const r = f ? readJSON(f) : roles.find((x) => x.id === t);
+        if (!r) die(`找不到角色：${t}`);
+        return r;
+      };
+      if (sub === 'check') {
+        if (flags.all) {
+          const board = flags.write ? standard.writeScores().board : standard.scoreboard(roles);
+          for (const b of board) console.log(`  ${String(b.passed).padStart(2)}／${b.total}  ${b.name}（${b.id}）${b.ready ? '  ✓ 建立時該有的都有了' : ''}`);
+          if (flags.write) console.log('✓ 已產生 docs/ROLE-SCORES.md');
+        } else {
+          const c = standard.checkRole(pick(target), roles);
+          if (flags.json) { console.log(JSON.stringify(c, null, 2)); break; }
+          console.log(`${c.name}（${c.id}）：${c.passed}／${c.total} 項`);
+          let g = '';
+          for (const i of c.items) { if (i.group !== g) { g = i.group; console.log(`\n【${g}】`); } console.log(`  ${i.ok ? '✓' : i.kind === 'lived' ? '…' : '✗'} ${String(i.n).padStart(2)} ${i.title}${i.ok && i.kind === 'design' ? '' : `：${i.note}`}`); }
+          const old = roles.some((x) => x.id === c.id) && !(Number(roles.find((x) => x.id === c.id).standard) >= standard.STANDARD_VERSION);
+          console.log(c.ready ? '\n建立時該有的都有了，「…」的項目上工後累積。' : `\n${old ? '這位是舊制角色，要符合新標準還缺' : '還不能上工：缺'}第 ${c.designMissing.map((i) => i.n).join('、')} 項。`);
+          if (!c.ready && !old) process.exitCode = 1;
+        }
+      } else if (sub === 'clash') {
+        const r = pick(target); const c = standard.clash(r, roles);
+        console.log(`${r.name}（${r.id}）最像的三位（${standard.CLASH_LIMIT} 分以上或有一票否決項才算撞型）：`);
+        for (const t of c.top) console.log(`  ${String(t.score).padStart(3)} 分  ${t.name}（${t.id}）${t.why.length ? `：${t.why.join('；')}` : ''}`);
+        console.log(c.clashed ? `✗ 撞型：${c.hits.map((h) => h.name).join('、')}` : '✓ 沒有撞型');
+        if (c.clashed) process.exitCode = 1;
+      } else if (sub === 'new') {
+        if (!target || !/^[a-z][a-z0-9-]*$/.test(target)) die('用法：studio role new <小寫英文 id> [--name 名字] [--post 崗位] [--dept 部門] [--boss 上級 id]');
+        if (roles.some((r) => r.id === target)) die(`已經有這位角色：${target}`);
+        const f = p('roles', 'drafts', `${target}.json`);
+        if (fs.existsSync(f)) die(`草稿已存在：roles/drafts/${target}.json`);
+        writeJSON(f, standard.template({ id: target, name: flags.name, post: flags.post, department: flags.dept, reportsTo: flags.boss }));
+        console.log(`✓ 已開草稿 roles/drafts/${target}.json\n  填好後跑 studio role check ${target}，全過了再搬進 roles/ 上工`);
+      } else if (sub === 'sametest') {
+        const ids = String(flags.roles || '').split(',').map((s) => s.trim()).filter(Boolean);
+        if (!target || ids.length < 3) die('用法：studio role sametest "題目" --roles a,b,c [--judge awakener]');
+        const config = loadConfig();
+        const t = standard.sameTest({ question: target, roleIds: ids, judgeId: flags.judge || 'awakener', roles, ask: (r, brief) => askAgent(r, brief, config) });
+        for (const r of t.results) console.log(`  ${r.recognised ? '✓' : '✗'} ${r.role}（評審猜 ${r.guessed || '沒猜'}）`);
+        console.log(`${t.passed ? '✓' : '✗'} 認出 ${t.hit}／${t.of}，紀錄在 ${standard.rel(t.file)}`);
+        if (!t.passed) process.exitCode = 1;
+      } else die('用法：studio role <check|clash|new|sametest>（見 docs/ROLE-STANDARD.md）');
     } catch (e) { die(e.message); }
     break;
   }

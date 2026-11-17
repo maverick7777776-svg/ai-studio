@@ -4,6 +4,8 @@
 
 每個角色的真實職能與工具箱寫在 `roles/<id>.json` 的 `toolkit`，總表見 [docs/TOOLS-GAP.md](../docs/TOOLS-GAP.md)。每個角色三份檔案：設定 `roles/<id>.json`、提示詞 `roles/prompts/<id>.md`、記憶 `memory/roles/<id>.md`；人事檔在 `memory/hr/ledger/<id>.json`。舊 id 保留不改，舊流程與紀錄照樣能用。
 
+新角色一律照 [docs/ROLE-STANDARD.md](../docs/ROLE-STANDARD.md) 的 21 項建立（草稿放 `roles/drafts/`，`node tools/studio.mjs role check <id>` 全過才上工）；現有角色的成績單在 [docs/ROLE-SCORES.md](../docs/ROLE-SCORES.md)。
+
 ## 行主陽台
 
 | id | 本命職業 | 崗位 | 引擎 | 模型難度 | 上級 |

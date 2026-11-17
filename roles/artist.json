@@ -22,7 +22,17 @@
   "ability": {
     "name": "一色識島",
     "desc": "替品牌定下一套顏色、字型與紋樣，用一種顏色就讓人記住一座島；之後的海報、簡報、社群圖、影片都一眼認得出",
-    "cost": "色一旦定下，改版要全部重畫；對顏色太敏感，常常重畫"
+    "cost": "色一旦定下，改版要全部重畫；對顏色太敏感，常常重畫",
+    "loop": {
+      "makes": "原創角色或物品的定稿圖",
+      "cadence": "每週至少一位新角色（每天最多動工一張）",
+      "command": "node tools/studio.mjs atelier idea → submit → review → produce",
+      "landsIn": "dashboard/data/creations.json",
+      "usedBy": [
+        "all"
+      ],
+      "gate": "Quan 點頭才生產"
+    }
   },
   "weakness": "紋一旦定下，改版要全部重繪",
   "growth": [
