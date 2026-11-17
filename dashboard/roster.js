@@ -727,7 +727,9 @@ window.__ROSTER__ = [
    "detect-secrets",
    "npm audit",
    "verification-before-completion",
-   "auto-skill-finder"
+   "auto-skill-finder",
+   "工具櫃 studio kit secrets \u003c資料夾>",
+   "工具櫃 studio kit sast \u003c資料夾> [--config p/javascript,p/python]"
   ]
  },
  {

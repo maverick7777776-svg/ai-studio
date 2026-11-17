@@ -18,7 +18,7 @@ const kitPy = (name) => path.join(ROOT, 'tools', 'kit', name);
 export const KITS = {
   secrets: {
     name: '找外洩金鑰', tool: 'detect-secrets', needs: { bin: ['detect-secrets'] },
-    roles: ['reviewer', 'gatekeeper', 'builder'], usage: 'secrets <資料夾>',
+    roles: ['reviewer', 'gatekeeper', 'builder', 'security'], usage: 'secrets <資料夾>',
     run(target) {
       const r = run('detect-secrets', ['scan', '--all-files', '--exclude-files', '(node_modules|\\.git[/\\\\]|vendor[/\\\\]|package-lock\\.json|dashboard[/\\\\](index\\.html|roster\\.js)|inventory\\.json$)'], { cwd: path.resolve(target) });
       if (r.status !== 0) return { ok: false, summary: 'detect-secrets 執行失敗', body: r.stderr };
@@ -30,7 +30,7 @@ export const KITS = {
   },
   sast: {
     name: '程式碼資安掃描', tool: 'semgrep', needs: { bin: ['semgrep'] },
-    roles: ['reviewer', 'gatekeeper', 'builder'], usage: 'sast <資料夾> [--config p/javascript,p/python]',
+    roles: ['reviewer', 'gatekeeper', 'builder', 'security'], usage: 'sast <資料夾> [--config p/javascript,p/python]',
     run(target, flags) {
       const configs = String(flags.config || 'p/javascript,p/python,p/secrets').split(',').flatMap((c) => ['--config', c]);
       const r = run('semgrep', ['scan', ...configs, '--json', '--metrics=off', '--quiet', '--exclude', 'vendor', '--exclude', 'node_modules', path.resolve(target)]);
