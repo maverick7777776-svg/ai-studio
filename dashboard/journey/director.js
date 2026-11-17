@@ -23,7 +23,7 @@ const C = {
   plat: () => !!(JY.stop && JY.stop.state === 'stopped' && st.biome === 0), mplat: () => !!(JY.stop && JY.stop.state === 'stopped' && st.biome === 1),
   row: () => inSeg(1, 300, 1330), store: () => inSeg(1, 640, 1010),
   pit: () => inSeg(2, 400, 1420), over: () => inSeg(2, 930, 1440), mine: () => inSeg(2, 560, 1000), kplat: () => !!(JY.stop && JY.stop.state === 'stopped' && st.biome === 2),
-  blank: () => inSeg(3, 120, 1500), halt: () => inSeg(3, 640, 1100), pencil: () => inSeg(3, 250, 620)
+  blank: () => inSeg(3, 120, 1500), halt: () => inSeg(3, 640, 1100), pencil: () => inSeg(3, 560, 980), bplat: () => !!(JY.stop && JY.stop.state === 'stopped' && st.biome === 3)
 };
 const SHOTS = {
   /* 通用 */
@@ -58,16 +58,17 @@ const SHOTS = {
   echo: { name: '封聲水晶', dur: 11, side: -1, cond: C.mine, f: (t, k) => set(at(2, 756) + 14 * k, -6 - 4 * k, -66 + 6 * k, at(2, 820), -30, -14, 46) },
   /* 空白站 */
   colour: { name: '上色', dur: 11, side: 1, cond: C.blank, f: (t, k) => set(-TL - 120 + 60 * k, 78 - 16 * k, 76 - 20 * k, -70, 0, 0, 38) },
-  pencil: { name: '鉛筆', dur: 10, side: -1, cond: C.pencil, f: (t, k) => set(at(3, 470) + 96 - 30 * k, 3.0 + 3 * k, 50 - 6 * k, at(3, 430), 22, -44, 44) },
+  pencil: { name: '鉛筆', dur: 10, side: -1, cond: C.pencil, f: (t, k) => set(at(3, 766) - 12 * k, 4.5 + 2.5 * k, -41 + 2 * k, at(3, 730), 2, -34, 46) },              // 從橡皮擦旁望巨鉛筆
+  bplat: { name: '空白站月台', dur: 14, side: -1, cond: C.bplat, f: (t, k) => set(at(3, 806) - 8 * k, 1.0, -11, at(3, 770), 1.4, -6, 44) },
   halt: { name: '空白站', dur: 10, side: 1, cond: C.halt, f: (t, k) => set(at(3, 836) - 8 * k, 2.2, 13.5, at(3, 792), 2.8, 5, 46) }
 };
 const SEQ = [
   ['stage', 'plat', 'window', 'shadow', 'quay', 'aerial', 'prow', 'side', 'pass', 'roof', 'chase'],
   ['row', 'mplat', 'chorus', 'window', 'face', 'store', 'pass', 'prow', 'side', 'roof', 'chase'],
   ['kplat', 'echo', 'pit', 'roof', 'rim', 'floor', 'lay', 'window', 'aerial', 'pass', 'side', 'chase'],
-  ['colour', 'prow', 'pencil', 'side', 'halt', 'window', 'aerial', 'pass', 'roof']
+  ['bplat', 'colour', 'prow', 'pencil', 'side', 'halt', 'window', 'aerial', 'pass', 'roof']
 ];
-const PRIO = [['depot', 0], ['plat', 0], ['mplat', 0], ['kplat', 0], ['shadow', 0], ['store', 0], ['floor', 0], ['halt', 0]];   // 主角一出現就切過去
+const PRIO = [['depot', 0], ['plat', 0], ['mplat', 0], ['kplat', 0], ['shadow', 0], ['store', 0], ['floor', 0], ['bplat', 0], ['halt', 0]];   // 主角一出現就切過去
 const SIDE = [1, -1, 1, 1];                                  // 每一段預設站在風景比較好看的那一側
 const dir = JY.director = { mode: 'auto', id: 'lay', t: 0, side: 1, s0: st.S, idx: [-1, -1, -1, -1], cut: 1, lap: 0, idle: 0,
   free: { yaw: 1.2, pitch: .16, dist: 46, tx: -44, y: 3 } };

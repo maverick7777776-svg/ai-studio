@@ -408,7 +408,7 @@ void main(){
   c*=1.+canvas*.07*amt+tooth*.035*amt;
   gl_FragColor=vec4(c,1.); }`, { t: { value: null }, px: { value: new T.Vector2() }, amt: { value: .6 }, time: { value: 0 }, rad: { value: 1.3 } });
 /* 鉛筆線（空白站）：把畫面收成白紙上的鉛筆稿。列車開過的地方才上色，顏色像水彩一樣往外暈開 */
-const mSketch = pass(JY.ZT_GLSL + `uniform sampler2D t,tD; uniform mat4 uInvVP; uniform vec2 px; uniform float amt,time,uS,uTL,uPrev,uNear,uFar,uRes,uNight;
+const mSketch = pass(JY.ZT_GLSL + `uniform sampler2D t,tD; uniform mat4 uInvVP; uniform vec2 px; uniform float amt,time,uS,uTL,uPrev,uNear,uFar,uRes,uNight; uniform sampler2D tRev; uniform vec3 uBk;
 float hh(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
 float vn(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hh(i),hh(i+vec2(1,0)),f.x),mix(hh(i+vec2(0,1)),hh(i+vec2(1,1)),f.x),f.y); }
 float lum(vec3 c){ return dot(c,vec3(.299,.587,.114)); }
@@ -450,11 +450,15 @@ void main(){
   float wn=(vn(vec2(xr,wp.z)*.045)-.5)*18.+(vn(vec2(xr,wp.z)*.18)-.5)*5.;
   float W=uPrev+smoothstep(52.,4.,wp.x)*(15.+34.*smoothstep(-20.,-uTL-520.,wp.x))+wn*smoothstep(60.,20.,wp.x);
   float m=smoothstep(W+3.5,W-3.5,zt)*(1.-sky)*step(dist,3000.);
+  /* 空白站：旅客自己走過、碰過的地方（站上的上色地圖，世界座標對到圖上） */
+  vec2 bq=vec2(wp.x-uBk.x,uBk.y-wp.z)/vec2(200.,120.); float bin=step(0.,bq.x)*step(bq.x,1.)*step(0.,bq.y)*step(bq.y,1.);
+  float bm=uBk.z*bin*texture2D(tRev,clamp(bq,0.,1.)).r; bm+=(vn(vec2(xr,wp.z)*.6)-.5)*.25*bm; m=max(m,smoothstep(.12,.6,bm)*(1.-sky));
   float rim=smoothstep(0.,.5,m)*smoothstep(1.,.5,m);
   vec3 wc=mix(vec3(l0),s0,1.14); wc=mix(paper,mix(wc*paper*1.06,wc*1.12,uNight),.94); wc*=1.-line*.42*(1.-uNight); wc+=vec3(.5,.56,.7)*line*.35*uNight; wc*=1.-rim*.2; wc=mix(wc,wc*paper,rim*.5);
   vec3 c=mix(sk,wc,m);
-  gl_FragColor=vec4(mix(o,c,amt),1.); }`, { t: { value: null }, tD: { value: null }, uInvVP: { value: new T.Matrix4() }, px: { value: new T.Vector2() }, amt: { value: 0 }, time: { value: 0 }, uS: { value: 0 }, uTL: { value: 230 }, uPrev: { value: 0 }, uNear: { value: .3 }, uFar: { value: 6000 }, uRes: { value: 1 }, uNight: { value: 0 } });
-post.sketchPrev = 0;
+  gl_FragColor=vec4(mix(o,c,amt),1.); }`, { t: { value: null }, tD: { value: null }, uInvVP: { value: new T.Matrix4() }, px: { value: new T.Vector2() }, amt: { value: 0 }, time: { value: 0 }, uS: { value: 0 }, uTL: { value: 230 }, uPrev: { value: 0 }, uNear: { value: .3 }, uFar: { value: 6000 }, uRes: { value: 1 }, uNight: { value: 0 }, tRev: { value: null }, uBk: { value: new T.Vector3() } });
+post.sketchPrev = 0; post.blank = null;
+const _noRev = new T.DataTexture(new Uint8Array(4), 1, 1); _noRev.needsUpdate = true;
 let rtMain, rtLdr, rtLdr2, mips = [], ups = [];
 const LV = TIER === 2 ? 6 : TIER === 1 ? 4 : 0;          // 省電檔不做柔光，只做色調與調色
 post.resize = (w, h) => {
@@ -482,7 +486,7 @@ post.render = () => {
   const doSketch = pal.sketch > .01 && !Q.has('nosketch'), doPaint = post.paint > 0 && pal.paint > .02; let cur = null;
   if (!doSketch && !doPaint) { blit(mComp, null); return; }
   blit(mComp, rtLdr); cur = rtLdr;
-  if (doSketch) { const k = mSketch.uniforms; k.t.value = cur.texture; k.tD.value = rtMain.depthTexture; k.uInvVP.value.multiplyMatrices(camera.matrixWorld, camera.projectionMatrixInverse); k.px.value.set(1 / cur.width, 1 / cur.height); k.amt.value = pal.sketch; k.time.value = JY.state.time; k.uS.value = JY.state.S; k.uTL.value = JY.train ? JY.train.length : 230; k.uPrev.value = post.sketchPrev; k.uNear.value = camera.near; k.uFar.value = camera.far; k.uRes.value = clamp(cur.height / 1080, .5, 2); k.uNight.value = sstep(.3, .7, pal.night);
+  if (doSketch) { const k = mSketch.uniforms; k.t.value = cur.texture; k.tD.value = rtMain.depthTexture; k.uInvVP.value.multiplyMatrices(camera.matrixWorld, camera.projectionMatrixInverse); k.px.value.set(1 / cur.width, 1 / cur.height); k.amt.value = pal.sketch; k.time.value = JY.state.time; k.uS.value = JY.state.S; k.uTL.value = JY.train ? JY.train.length : 230; k.uPrev.value = post.sketchPrev; k.uNear.value = camera.near; k.uFar.value = camera.far; k.uRes.value = clamp(cur.height / 1080, .5, 2); k.uNight.value = sstep(.3, .7, pal.night); const bk = post.blank; k.tRev.value = bk && bk.on ? bk.tex : _noRev; k.uBk.value.set(bk ? bk.x0 : 0, bk ? bk.z0 : 0, bk && bk.on ? 1 : 0);
     blit(mSketch, doPaint ? rtLdr2 : null); cur = rtLdr2; }
   if (doPaint) { mPaint.uniforms.t.value = cur.texture; mPaint.uniforms.px.value.set(1 / cur.width, 1 / cur.height); mPaint.uniforms.amt.value = pal.paint; mPaint.uniforms.rad.value = clamp(cur.height / 1080, .45, 2) * 1.35; mPaint.uniforms.time.value = JY.state.time; blit(mPaint, null); }
 };
