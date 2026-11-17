@@ -293,3 +293,64 @@ export function sameTest({ question, roleIds, judgeId = 'awakener', ask, roles =
 
 export const rel = (f) => path.relative(ROOT, f);
 export { loadConfig };
+
+// ---------- 把標準寫進提示詞 ----------
+// 角色檔的新欄位要進到提示詞，角色自己的工作階段才真的照著想。
+const MARK = ['<!-- 角色標準：由 studio role sync 產生，請改 roles/<id>.json 再重跑 -->', '<!-- 角色標準結束 -->'];
+
+export function promptSection(r, roles = loadRoles()) {
+  const nm = (id) => { const x = roles.find((y) => y.id === id); return x ? `${x.name}（${x.post}）` : id; };
+  const L = r.ability?.loop;
+  return [
+    MARK[0],
+    '## 你和別人不一樣的地方', '',
+    `- 幾件事衝突時，你照這個順序顧：${(r.mind?.priorities || []).join(' > ')}`,
+    `- 要看到這個你才點頭：${r.mind?.evidence || ''}`,
+    `- 能讓你改口的只有：${r.mind?.persuadedBy || ''}`,
+    `- 你的盲點：${r.mind?.blindSpot || ''}。這一塊請${(r.mind?.coveredBy || []).map(nm).join('、')}幫你看，他們說的要認真聽。`,
+    `- 你信任：${(r.mind?.trusts || []).map(nm).join('、')}`,
+    `- 你的品味：${r.mind?.taste || ''}`,
+    `- 沒人派工的時候：${r.mind?.curiosity || ''}`, '',
+    '## 你的做事方法', '',
+    ...(r.method?.steps || []).map((s, i) => `${i + 1}. ${s}`),
+    '', `交出去的東西：${r.method?.deliverable || ''}`,
+    `做不到的事：${r.ability?.limits || ''}`,
+    ...(L ? ['', `你做出來的東西是真的有人用：${L.cadence}做出${L.makes}，放進 \`${L.landsIn}\`，${L.usedBy.map((u) => (u === 'all' ? '全工作室' : u === 'quan' ? 'Quan' : nm(u))).join('、')}會用到。`] : []),
+    '', '## 你的樣子與說話', '',
+    `- 口頭禪：「${r.voice?.catchphrase || ''}」`,
+    `- ${r.voice?.never || ''}`,
+    `- 外形：${r.look?.silhouette || ''}；代表色 ${r.look?.color || ''}；隨身帶著${r.look?.item || ''}`,
+    `- 工作時：${r.habits?.atWork || ''}`,
+    `- 休息時：${r.habits?.atRest || ''}`,
+    `- 你為什麼做這一行：${r.origin || ''}`,
+    MARK[1],
+  ].join('\n');
+}
+
+/** 把標準段落寫進（或更新）角色的提示詞檔。 */
+export function syncPrompt(r, roles = loadRoles()) {
+  const file = p(r.mind.prompt);
+  if (!fs.existsSync(file)) throw new Error(`找不到提示詞：${r.mind.prompt}`);
+  const body = fs.readFileSync(file, 'utf8');
+  const sec = promptSection(r, roles);
+  const a = body.indexOf(MARK[0]); const b = body.indexOf(MARK[1]);
+  let next;
+  if (a >= 0 && b > a) next = body.slice(0, a) + sec + body.slice(b + MARK[1].length);
+  else {
+    // 放在「工作規則」前面；找不到就接在最後
+    const at = body.indexOf('\n## 工作規則');
+    next = at >= 0 ? `${body.slice(0, at)}\n${sec}\n${body.slice(at)}` : `${body.trimEnd()}\n\n${sec}\n`;
+  }
+  if (next !== body) writeText(file, next);
+  return { file, changed: next !== body };
+}
+
+/** 標了 standard 2 的角色，提示詞裡的標準段落要和角色檔一致。 */
+export function validatePromptSync(roles) {
+  const e = [];
+  for (const r of roles.filter((x) => Number(x.standard) >= STANDARD_VERSION)) {
+    const file = p(r.mind?.prompt || '');
+    if (!fs.existsSync(file) || !fs.readFileSync(file, 'utf8').includes(promptSection(r, roles))) e.push(`roles/${r.id}.json：提示詞沒跟上角色檔，請跑 node tools/studio.mjs role sync ${r.id}`);
+  }
+  return e;
+}

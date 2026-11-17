@@ -84,6 +84,7 @@ node tools/studio.mjs role check <id>            # 21 項逐項看
 node tools/studio.mjs role check --all --write   # 全員成績單，寫進 docs/ROLE-SCORES.md
 node tools/studio.mjs role clash <id>            # 撞型檢查
 node tools/studio.mjs role sametest "題目" --roles a,b,c [--judge awakener]
+node tools/studio.mjs role sync <id>|--all        # 把角色檔的新欄位寫進提示詞
 ```
 
 `<id>` 可以是在職角色，也可以是 `roles/drafts/` 裡的草稿。
@@ -96,6 +97,14 @@ node tools/studio.mjs role sametest "題目" --roles a,b,c [--judge awakener]
 4. Quan 點頭後搬進 `roles/`，補提示詞 `roles/prompts/<id>.md` 與記憶檔，跑 `node tools/studio.mjs dashboard`。
 5. 角色檔裡有 `"standard": 2` 的，`studio validate` 會擋：建立時該有的項目缺一項就不通過。舊制角色沒有這個標記，不會被擋。
 6. 上工後找兩位以上的同事一起做同題測試，並累積記憶與作品。
+
+## 舊角色怎麼補
+
+1. 在 `roles/<id>.json` 補齊建立時該有的欄位，加上 `"standard": 2`。
+2. `role sync <id>`：把新欄位寫進 `roles/prompts/<id>.md` 的標準段落。角色自己的工作階段讀的是提示詞，沒同步就等於沒補。`studio validate` 會檢查兩邊一致。
+3. `role check`、`role clash` 通過後跑 `node tools/studio.mjs dashboard`。
+
+進度：驗圖檯六位（關印司、點屜師、對跡師、踩霧匠、驗墨師、刻契人）已補，其餘 27 位未補，見 [ROLE-SCORES.md](ROLE-SCORES.md)。
 
 ## 撞型檢查怎麼算
 

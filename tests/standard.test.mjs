@@ -106,3 +106,17 @@ test('同題測試：評審猜中才算認得出來，紀錄會存檔', () => {
   assert.throws(() => sameTest({ question: '題目題目', roleIds: ['tester', 'reviewer'], ask, roles, dir }), /至少要三位/);
   assert.throws(() => sameTest({ question: '題目題目', roleIds: ['tester', 'reviewer', 'awakener'], ask, roles, dir }), /評審不能/);
 });
+
+test('驗圖檯六位已補到新標準，提示詞也跟上角色檔', async () => {
+  const { validatePromptSync, promptSection } = await import('../tools/lib/standard.mjs');
+  const ids = ['gatekeeper', 'inventory', 'verifier', 'tester', 'reviewer', 'legal'];
+  for (const id of ids) {
+    const r = roles.find((x) => x.id === id);
+    assert.equal(r.standard, 2, id);
+    assert.equal(checkRole(r, roles).ready, true, id);
+    assert.match(promptSection(r, roles), /你和別人不一樣的地方/);
+  }
+  assert.deepEqual(validatePromptSync(roles), []);
+  const drift = roles.map((r) => (r.id === 'tester' ? { ...r, origin: '改過但沒同步的來歷，應該要被抓到' } : r));
+  assert.match(validatePromptSync(drift).join(), /tester.*role sync/);
+});

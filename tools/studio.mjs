@@ -43,7 +43,7 @@ function printRun(run) {
 
 function cmdValidate() {
   const { errors, counts } = validateAll();
-  errors.push(...standard.validateStandard(loadRoles())); // 標了 standard 2 的新角色，建立時該有的項目不能缺
+  errors.push(...standard.validateStandard(loadRoles()), ...standard.validatePromptSync(loadRoles())); // 標了 standard 2 的新角色，建立時該有的項目不能缺
   if (errors.length) { errors.forEach((e) => console.error(`✗ ${e}`)); return false; }
   console.log(`✓ 格式驗證通過：角色 ${counts.roles}、專案 ${counts.projects}、流程 ${counts.workflows}`);
   return true;
@@ -309,7 +309,8 @@ const HELP = `AI 虛擬工作室
                                    廚房：menu [--people 2] [--minutes 40] [--have 蛋,番茄] [--tired] 今天吃什麼＋採買清單、
                                    card <菜> [--people n] 菜譜卡、serve <菜> --to a,b|all 端給同事、invent 想新菜、
                                    avoid <誰> --add 東西 忌口簿（詳見 docs/KITCHEN.md）
-  role <check|clash|new|sametest>  角色標準 21 項：check <id>|--all [--write] 完整度、clash <id> 撞型檢查、
+  role <check|clash|new|sametest|sync>
+                                   角色標準 21 項：sync <id>|--all 把角色檔的新欄位寫進提示詞、check <id>|--all [--write] 完整度、clash <id> 撞型檢查、
                                    new <id> 開新角色草稿、sametest "題目" --roles a,b,c 同題測試（詳見 docs/ROLE-STANDARD.md）`;
 
 switch (cmd) {
@@ -479,7 +480,10 @@ switch (cmd) {
         for (const r of t.results) console.log(`  ${r.recognised ? '✓' : '✗'} ${r.role}（評審猜 ${r.guessed || '沒猜'}）`);
         console.log(`${t.passed ? '✓' : '✗'} 認出 ${t.hit}／${t.of}，紀錄在 ${standard.rel(t.file)}`);
         if (!t.passed) process.exitCode = 1;
-      } else die('用法：studio role <check|clash|new|sametest>（見 docs/ROLE-STANDARD.md）');
+      } else if (sub === 'sync') {
+        const list = flags.all ? roles.filter((r) => Number(r.standard) >= standard.STANDARD_VERSION) : [pick(target)];
+        for (const r of list) { const x = standard.syncPrompt(r, roles); console.log(`${x.changed ? '✓ 已更新' : '・沒變'} ${standard.rel(x.file)}`); }
+      } else die('用法：studio role <check|clash|new|sametest|sync>（見 docs/ROLE-STANDARD.md）');
     } catch (e) { die(e.message); }
     break;
   }
