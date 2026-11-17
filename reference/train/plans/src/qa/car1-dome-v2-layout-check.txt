@@ -1,0 +1,1 @@
+﻿PASS car1-dome-v2 text and geometry inside canvas; PNG preview saved

@@ -123,3 +123,40 @@ PASS 全部檢查通過；最小通行淨寬 1 公尺（門、風擋、踏板皆
 ```
 
 本次依指定範圍只操作 `reference/train/plans/`，未執行 commit 或 push。工作區 `.git` 原先指向無效的工作樹位置，無法取得分支與 Git 差異；未嘗試修復或更改 Git 設定。沒有執行會重新產生工作室其他檔案的全域 `npm run verify`，本項目以以上專用檢查驗證。
+
+## 1 號觀景圓頂車 v2・夜空畫廊
+
+新增 [car1-dome-v2.png](car1-dome-v2.png)／[car1-dome-v2.json](car1-dome-v2.json)，共 **94 個物件**，PNG **2880 × 1424**。連同上面十三組原圖，目前共十四組；舊版 `car1-dome.json`／`car1-dome.png` 保持原始 SHA-256。
+
+- 圖名為「1 號觀景圓頂車（v2・夜空畫廊）」。範圍 20×3m，中央走道 y=1…2、淨寬 1m；四扇上下車門、東端連通門、ST01 樓梯、ST02 上層平台、DOME 與 W01–W12 全部直接沿用舊版物件，座標及尺寸不變。
+- D01–D12 南排、D13–D24 北排，各六組、每組兩席。每席為低背旋轉躺椅，外接保留框 0.5×1m、對齊 0.5m 格，南排 y=0…1、北排 y=2…3。淡虛線為含斜擺／旋轉的保留範圍；實線椅身符號斜擺 30°，箭頭朝窗外。T01–T06 南排、T07–T12 北排為直徑 0.5m 小圓几，實際位於同組兩席之間；座位以 `共用圓几` 指向 T id，圓几以 `座位` 列出兩席，雙向核對。
+- 角度採椅軸與正反面分開記錄：`朝向角` 僅填 30 或 -30（度），0＝朝北、順時針為正。南排 `朝向反轉:true`，北排為 false；觀看方向為 `(sin θ, cos θ) × (反轉 ? -1 : 1)`。這讓兩排均朝窗外，且保留指定的 ±30° 椅軸欄位。根層 `角度約定`、各椅 `備註` 與 PNG 圖例均明示此約定。
+- 移除 L01–L06。LS01／LS02 是南北窗台下間接光帶（標高 0.5m），LC01／LC02 是南北頂棚邊間接光帶（標高 3m），均為 `類型:"光帶"`、2700K 暖光。兩種光帶都沿牆、平面投影局部重合；細實線表示 LS、金色寬虛線表示 LC，線寬為製圖符號，沒有額外平面厚度。圓頂中央保留夜空視線。
+- H01–H04 移至組間牆邊。西端迎賓角含 WC01 小服務台、其西側台後 S01 站位，以及貼西牆的 B01 行李壁櫃；各物件與門前支道、中央走道均無重疊。
+
+只重新產生 v2（先設計 JSON，再由 JSON 製圖）：
+
+```powershell
+node reference/train/plans/src/design-v2.mjs
+node reference/train/plans/src/render.mjs --v2
+node reference/train/plans/src/check.mjs --self-test --report
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File reference/train/plans/src/qa-v2.ps1
+```
+
+`design-v2.mjs` 讀舊版並另存 v2；只手動改 v2 JSON 時略過這一步。`render.mjs --v2` 只輸出 v2 的 PNG、SVG 與 scene。主檢查器的預設清單已包含 v2，因此不帶旗標的 render 現在會重繪全部十四張；本次使用 `--v2`，保留全部既有圖檔。
+
+`check-v2.mjs` 由 `check.mjs` 呼叫，檢查 24 席唯一編號、南北各六組、每組雙席與單一圓几的雙向連結及實際位置、圓形尺寸、斜角／觀看方向、低背與外接框、全通路 ≥1m、與舊版相同的門窗／樓梯／平台／圓頂、無吊燈、南北兩層間接暖光、四組暖氣與迎賓角台後關係。圓几、服務台與壁櫃也加入既有地面碰撞檢查。SVG／scene 逐項重算比對 JSON，PNG 檢查尺寸及 JSON／scene 指紋。
+
+保留既有 8＋20 組反例，另加 v2 28 組，合計 **56/56 通過**。本次實際檢查結果：
+
+```text
+PASS car1-dome-v2.json | 物件數 94 | PNG 2880 × 1424
+PASS 既有四組 PNG／JSON 的 SHA-256 均未變動
+PASS 檢查器反例自測 8/8
+PASS 新圖反例自測 20/20
+PASS 圓頂車 v2 反例自測 28/28
+PASS 全部檢查通過；最小通行淨寬 1 公尺（門、風擋、踏板皆納入）
+PASS car1-dome-v2 text and geometry inside canvas; PNG preview saved
+```
+
+完整十四張檢查輸出在 [src/check-output.txt](src/check-output.txt)。已開啟正式 PNG 目視檢查座位方向、編號、圓几、迎賓角、門窗、樓梯與光帶；PNG 直接縮圖的驗收證據是 [src/qa/car1-dome-v2-preview.jpg](src/qa/car1-dome-v2-preview.jpg)，字型量測與畫布邊界檢查在 [src/qa/car1-dome-v2-layout-check.txt](src/qa/car1-dome-v2-layout-check.txt)。本輪所有寫入均限定於 `reference/train/plans/`，未執行 commit、push 或全域 verify。

@@ -3,9 +3,11 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { root, files, sceneFor, svgFor, sha } from './render.mjs';
 import { validateExterior, validateInterior, validateLinks } from './check-more.mjs';
+import { validateV2, selfTestV2 } from './check-v2.mjs';
 const eps=1e-7;
 const navigable=new Set(['走道','風擋','踏板','坡道','樓梯','上層平台','街道','觀察平台']);
 const obstacles=new Set(['座位','暖氣','行李架','長椅','告示牌','乘務員站位','樓梯','上層平台','書架','卡片目錄櫃','閱讀桌','吧台','餐桌','廚房備餐區','洗滌台','製圖桌','委託板','圖紙櫃','共用工作檯','分信格','分信工作檯','包裹架','櫃台','床位','留聲機','唱片櫃','試聽操作檯','工作檯','工具牆','零件櫃','車長值勤台','運行紀錄櫃','休息鋪','值勤置物櫃']);
+for(const type of ['圓几','服務台','行李壁櫃'])obstacles.add(type);
 const barriers=new Set(['牆','隔牆','護欄','窗']);
 const portals=new Set(['車門','連通門','出口','內門']);
 const grid=n=>Number.isFinite(n)&&Math.abs(n*2-Math.round(n*2))<eps;
@@ -119,6 +121,7 @@ export function validate(p,file) {
     must(ps[0].x>=168&&ps.at(-1).x<=20,'應從守車走到一號車');
     for(let i=1;i<ps.length;i++)must(ps[i].x<ps[i-1].x,'巡檢順序應由東向西');
   }
+  if(file==='car1-dome-v2')validateV2(p);
   validateInterior(p,file);
   return p.物件.length;
 }
@@ -185,6 +188,8 @@ try {
     rejectLink('立面窗錯位',ps=>ps['train-exterior'].物件.find(o=>o.id==='EL-C2-W01').x+=0.5);
     rejectLink('跨車編號重複',ps=>ps['car4-work'].物件.find(o=>o.id==='K01').編號='R01');
     output.push(`PASS 新圖反例自測 ${added}/${added}（立面、混軸、設備碰撞、床位、隔牆、門窗投影與跨車編號）`);
+    const v2Count=selfTestV2(plans['car1-dome-v2'],validate);
+    output.push(`PASS 圓頂車 v2 反例自測 ${v2Count}/${v2Count}（雙席圓几、斜椅、朝窗、淨寬、固定座標、光帶與迎賓角）`);
   }
   output.push('PASS 全部檢查通過；最小通行淨寬 1 公尺（門、風擋、踏板皆納入）');
   console.log(output.join('\n'));

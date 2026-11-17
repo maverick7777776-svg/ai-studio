@@ -6,12 +6,13 @@ import { spawnSync } from 'node:child_process';
 import { newFiles } from './design-more.mjs';
 import { sceneMore } from './render-more.mjs';
 export const root=fileURLToPath(new URL('../',import.meta.url));
-export const files=['train-overview','car1-dome','platform-door','patrol-route',...newFiles];
+export const files=['train-overview','car1-dome','platform-door','patrol-route',...newFiles,'car1-dome-v2'];
 export const sha=s=>createHash('sha256').update(s).digest('hex');
 const dark='#30373b', gray='#737d83', pale='#e9edef', route='#455e66';
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
 export function sceneFor(p,file) {
   if(newFiles.includes(file))return sceneMore(p,file);
+  const v2=file==='car1-dome-v2';
   const s=p.製圖.每公尺像素, wide=p.範圍.寬>100, platform=file==='platform-door';
   const left=wide?128:160, top=wide?340:350, W=p.範圍.寬*s, D=p.範圍.深*s;
   const width=Math.ceil(left*2+W), height=wide?(file==='patrol-route'?1550:1260):Math.ceil(top+D+(platform?610:690));
@@ -79,7 +80,7 @@ export function sceneFor(p,file) {
       line(x,y,X(o.x+o.寬),Y(o.y+o.深),t==='安全線'?gray:dark,t==='牆'?6:t==='月台邊緣'?5:3,dash);
       if(platform&&t==='安全線') text('安全線｜距邊緣 1m',X(1),y+29,21,gray);
       if(platform&&t==='月台邊緣') text('月台邊緣',X(1),y-25,22);
-    } else if(t==='圓頂投影') {box(o,null,'#b2b9bc',2,true);text('DOME 上層圓頂投影（虛線）',cx,top+D+88,20,gray,'center');}
+    } else if(t==='圓頂投影') {box(o,null,'#b2b9bc',2,true);if(!v2)text('DOME 上層圓頂投影（虛線）',cx,top+D+88,20,gray,'center');}
     else if(t==='車門'||t==='連通門'||t==='出口') {
       const horiz=o.寬>0, size=horiz?o.寬*s:o.深*s;
       if(horiz) {line(x,y,x+size,y,'#ffffff',7);line(x,y-6,x,y+6,dark,2);line(x+size,y-6,x+size,y+6,dark,2);line(x,y,x+size,y,gray,1,true);}
@@ -91,7 +92,23 @@ export function sceneFor(p,file) {
     } else if(t==='窗') {
       line(x,y-3,x+o.寬*s,y-3,gray,2);line(x,y+3,x+o.寬*s,y+3,gray,2);
       text(o.id,cx,y+(o.側==='北'?-25:53),18,gray,'center');
+    } else if(t==='座位'&&v2) {
+      box(o,null,'#c5cbce',1,true);
+      // 椅身符號以 JSON 椅軸旋轉，且完全包含於外接框；箭頭明示觀看方向。
+      const a=o.朝向角*Math.PI/180,flip=o.朝向反轉?-1:1;
+      const point=(u,v)=>[cx+s*(u*Math.cos(a)+v*Math.sin(a)),cy+s*(u*Math.sin(a)-v*Math.cos(a))];
+      const corners=[[-0.12,-0.275],[0.12,-0.275],[0.12,0.275],[-0.12,0.275]].map(([u,v])=>point(u,v));
+      for(let i=0;i<4;i++)line(...corners[i],...corners[(i+1)%4],dark,2);
+      line(...point(-0.12,-flip*0.19),...point(0.12,-flip*0.19),gray,4);
+      arrow(...point(0,-flip*0.08),...point(0,flip*0.25),'#455e66',2);
+      text(o.id,cx,cy+(o.側==='南'?-48:48),18,dark,'center',true);
     } else if(t==='座位') {box(o,'#f8f9f9',dark,2);line(x,y-4,x+o.寬*s,y-4,gray,2);label(o,o.id,18);}
+    else if(t==='圓几') {circle(cx,cy,o.寬*s/2,'#faf5e9','#8d744b',2);label(o,o.id,17,'#6c5534');}
+    else if(t==='光帶') {
+      const ceiling=o.位置==='頂棚邊';
+      line(x,y,X(o.x+o.寬),Y(o.y+o.深),ceiling?'#e5c78b':'#a76d2c',ceiling?10:3,ceiling);
+      text(`${o.id} ${o.位置}`,cx+(ceiling?190:-190),y+(o.側==='北'?-104:88),18,'#876130','center');
+    }
     else if(t==='燈') {if(o.寬>0&&o.深>0)box(o,null,gray,1);circle(cx,cy,wide?10:12);line(cx-7,cy,cx+7,cy,gray,1);line(cx,cy-7,cx,cy+7,gray,1);text(o.id,cx+20,cy+24,wide?20:19,gray);}
     else if(t==='暖氣') {box(o,'#e3e7e9',gray,2);for(let i=1;i<4;i++)line(x+o.寬*s*i/4,y,x+o.寬*s*i/4,Y(o.y+o.深),gray,1);label(o,o.id,18);}
     else if(t==='樓梯') {box(o,'#f6f7f7',dark,2);for(let i=1;i<10;i++)line(x+o.寬*s*i/10,y,x+o.寬*s*i/10,Y(o.y+o.深),gray,1);arrow(x+15,cy,x+o.寬*s-15,cy);text('ST01 上圓頂',cx,Y(o.y+o.深)-21,18,dark,'center');}
@@ -108,7 +125,22 @@ export function sceneFor(p,file) {
     } else {box(o,'#f1f3f4',dark,2);label(o,o.id,18);}
   }
   current=null;
-  if(file==='car1-dome') {
+  if(v2) {
+    dim(left+W+25,Y(1),left+W+25,Y(2),'走道 1.0m',true);
+    dim(left-35,Y(0),left-35,Y(3),'3m',true);
+    text('A01 中央走道 1m',X(10),Y(1.5),23,route,'center',true);
+    const base=top+D+145;
+    const notes=[
+      'D01–D12 南排、D13–D24 北排｜低背旋轉躺椅朝窗外斜擺 30°；箭頭表示觀看方向。',
+      'T01–T06 南排、T07–T12 北排｜每張直徑 0.5m 小圓几供相鄰兩席共用，共 12 組。',
+      'LS 窗台下實線／LC 頂棚邊寬虛線：2700K 間接暖光，同平面投影、不同標高；無吊燈。',
+      'WC01 迎賓服務台｜S01 台後站位｜B01 西牆行李壁櫃｜H01–H04 組間牆邊暖氣。',
+      'W01–W12、E 車門、ST01 樓梯、ST02 上層平台與 DOME 圓頂投影均沿用舊版座標。',
+      '椅軸角 0° 朝北、順時針為正；南排反向觀看。淡虛線座位框含斜擺與旋轉，不侵入走道。',
+      '圓頂投影與上層平台為灰虛線；家具實線；牆線向車外加厚，保留 1m 通行淨寬。'
+    ];
+    notes.forEach((t,i)=>text(t,left,base+i*48,23,i===0?dark:gray,'left',i===0));
+  } else if(file==='car1-dome') {
     dim(left+W+25,Y(1),left+W+25,Y(2),'走道 1.0m',true);
     dim(left-35,Y(0),left-35,Y(3),'3m',true);
     const base=top+D+130;
@@ -172,4 +204,4 @@ export function renderAll(selected=files){
     console.log(`${file}.png：${scene.width} × ${scene.height}，${p.物件.length} 個物件`);
   }
 }
-if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url))renderAll(process.argv.includes('--new')?newFiles:files);
+if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url))renderAll(process.argv.includes('--v2')?['car1-dome-v2']:process.argv.includes('--new')?newFiles:files);
