@@ -9,7 +9,7 @@
 'use strict';
 const JY = window.JY; if (!JY || JY.failed || !JY.PLANS) return;
 const T = JY.T, G = JY.G, TIER = JY.TIER, L = JY.L, Zt = JY.Zt, mix = JY.mix, clamp = JY.clamp, sstep = JY.sstep, mod = JY.mod, U = JY.SKYU, st = JY.state, world = JY.world, kit = world.kit, train = JY.train, clock = JY.clock, pal = JY.pal;
-const I = 0, grp = world.biomes[I], R = JY.rng(1907), C = kit.C, TL = kit.TL, QN = TIER === 2 ? 1 : TIER === 1 ? .6 : .3;
+const CR = JY.craft, I = 0, grp = world.biomes[I], R = JY.rng(1907), C = kit.C, TL = kit.TL, QN = TIER === 2 ? 1 : TIER === 1 ? .6 : .3;
 /* 圖上的 (x, y) 換成這一段裡的 (u, z)：u 沿著軌道，z 往北是負的 */
 const PL = JY.PLANS.ferry, U0 = 700, TY = PL.track.y, Z0 = Zt(U0 + 100);
 const pu = x => U0 + x, pz = y => Z0 + TY - y;
@@ -163,17 +163,37 @@ void main(){
 { const m = new T.Mesh(new T.PlaneGeometry(F.half * 2, F.H, 150, 6), scrMat); m.position.set(F.u, F.y0 + F.H / 2, ZS); m.frustumCulled = false; grp.add(m); }
 
 /* ================= 共用：木作、石作、扶手、燈籠、招牌 ================= */
-const P3 = [], B = [], DK = C(0x3a2618), WOOD = [0x8a5f3c, 0x9a6b44, 0x7d5434];
+const NRM = { s: [0, 1], n: [0, -1], e: [1, 0], w: [-1, 0] };
+const P3 = [], RF3 = [], GL3 = [], B = [], DK = C(0x2e2018), WOOD = [0x6f5138, 0x7a5a3e, 0x644832];
+const TIMBER = 0x3d2c20, TIMBER2 = 0x5c4433, PLASTER = [0xe6dcc6, 0xded2b8, 0xd6c9ae], SLATE = [0x4a545e, 0x414b55, 0x555b60, 0x4d4a4c], STONE = 0x8f8778;
 const LAN = [], HALO = [];
-const WARM = [hdr(2.2, .62, .2), hdr(2.3, .34, .12), hdr(2.1, .95, .38)];
-const lan = (x, y, z, s, k, halo) => { LAN.push({ x, y, z, sx: s, sy: s * 1.2, sz: s, c: WARM[k == null ? (R() * 3 | 0) : k] }); if (halo) HALO.push(x, y, z); };
+/* 燈籠的光：琥珀、蜜色、奶油白。不用大紅大粉 */
+const WARM = [hdr(2.5, 1.22, .46), hdr(2.3, .92, .3), hdr(2.6, 1.55, .78)];
+/* 燈光圖：每盞燈在平面圖上點一圈暖光，地面、牆、人、樹都照這張圖受光 */
+const LM = CR.lightmap(-30, -14, 230, 126, TIER === 2 ? 5 : 3);
+const lmAt = (wx, wz, r, k, col) => LM.add(wx - U0, Z0 + TY - wz, r, k, col);
+const lan = (x, y, z, s, k, halo) => { LAN.push({ x, y, z, sx: s, sy: s * 1.2, sz: s, c: WARM[k == null ? (R() * 3 | 0) : k] }); if (halo) HALO.push(x, y, z);
+  lmAt(x, z, 5 + s * 16 + Math.max(0, y - 2), (halo ? .5 : .16) + s * .9); };
+/* 屋頂：瓦頂加屋脊和封簷板。w 是跨度、h 是脊高、d 是沿著屋脊的長度；alongX 表示屋脊順著軌道方向 */
+function roof(w, h, d, hex, x, y, z, alongX) {
+  const g = kit.roofGeo(w, h, d, hex); if (alongX) g.rotateY(Math.PI / 2); RF3.push(G.tf(g, x, y, z));
+  const tr = [G.cyl(.12, .12, d + .5, 6, 0x20272d, 0, h + .03, 0, Math.PI / 2), G.box(.16, .16, d + .3, TIMBER, -w / 2 + .08, .0, 0), G.box(.16, .16, d + .3, TIMBER, w / 2 - .08, .0, 0)];
+  [-1, 1].forEach(s => tr.push(G.sph(.2, 0x20272d, 0, h + .05, s * (d / 2 + .2), 1, 1.1, 1)));
+  const m = G.merge(tr); if (alongX) m.rotateY(Math.PI / 2); P3.push(G.tf(m, x, y, z)); }
+/* 紙窗：發亮的窗紙前面一格一格的木條 */
+function lattice(xc, yc, zc, w, h, face) { const nv = NRM[face], ax = nv[0] !== 0;
+  GL3.push(G.box(ax ? .04 : w, h, ax ? w : .04, 0xffffff, pu(xc), yc, pz(zc)));
+  const off = .05, n = Math.max(2, Math.round(w / .42));
+  for (let i = 0; i <= n; i++) { const t = -w / 2 + w * i / n; P3.push(G.box(ax ? .05 : .05, h + .08, ax ? .05 : .05, TIMBER, pu(xc) + (ax ? nv[0] * off : t), yc, pz(zc) + (ax ? t : nv[1] * off))); }
+  [-.5, 0, .5].forEach(f => P3.push(G.box(ax ? .05 : w + .08, .05, ax ? w + .08 : .05, TIMBER, pu(xc) + (ax ? nv[0] * off : 0), yc + f * h, pz(zc) + (ax ? 0 : nv[1] * off))));
+  LM.add(xc + (ax ? nv[0] : 0) * 1.6, zc - (ax ? 0 : nv[1]) * 1.6, 4.5 + w, .38); }
 /* 圖上的一個方塊：左下角 (x0, y0)、寬 w（沿 x）、深 h（沿 y），從高度 yb 到 yt */
 const pbox = (x0, y0, w, h, yb, yt, hex) => P3.push(G.box(w, yt - yb, h, hex, pu(x0 + w / 2), (yb + yt) / 2, pz(y0 + h / 2)));
 /* 木棧板：一條一條的板子，下面打木樁 */
 function deck(x0, y0, w, h, top, pile) {
   const along = w >= h, n = Math.max(1, Math.round((along ? h : w) / .62));
   for (let k = 0; k < n; k++) { const c = WOOD[(k * 7 + (x0 | 0)) % 3]; if (along) pbox(x0, y0 + k * h / n + .02, w, h / n - .04, top - .16, top, c); else pbox(x0 + k * w / n + .02, y0, w / n - .04, h, top - .16, top, c); }
-  if (along) [y0 + .3, y0 + h - .3].forEach(y => pbox(x0, y - .15, w, .3, top - .45, top - .16, 0x4a3424)); else [x0 + .3, x0 + w - .3].forEach(x => pbox(x - .15, y0, .3, h, top - .45, top - .16, 0x4a3424));
+  if (along) [y0 + .3, y0 + h - .3].forEach(y => pbox(x0, y - .15, w, .3, top - .45, top - .16, 0x3a2a1e)); else [x0 + .3, x0 + w - .3].forEach(x => pbox(x - .15, y0, .3, h, top - .45, top - .16, 0x3a2a1e));
   if (pile === 0) return; const sp = pile || 4.2;
   for (let x = x0 + .35; x <= x0 + w - .3; x += Math.min(sp, Math.max(1, w - .7))) for (let y = y0 + .35; y <= y0 + h - .3; y += Math.min(sp, Math.max(1, h - .7))) P3.push(G.cyl(.17, .21, top + 6.4, 6, 0x4a3424, pu(x), (top - 6.4) / 2 - .1, pz(y)));
 }
@@ -184,7 +204,6 @@ function rail(x0, y0, b0, x1, y1, b1, hgt, step) { const n = Math.max(1, Math.ro
 /* 招牌：全部字寫在同一張圖上，最後一次合併 */
 const SIGNS = [];
 const sign = (text, x, y, top, w, face, opt) => SIGNS.push({ text, x, y, top, w, face, o: opt || {} });
-const NRM = { s: [0, 1], n: [0, -1], e: [1, 0], w: [-1, 0] };
 function buildSigns() {
   const cols = 2, rows = Math.ceil(SIGNS.length / cols), CW = 512, CH = 128;
   const tex = G.ctex(CW * cols, CH * rows, g => SIGNS.forEach((s, i) => { const x0 = (i % cols) * CW, y0 = (i / cols | 0) * CH, o = s.o;
@@ -196,8 +215,8 @@ function buildSigns() {
     for (let k = 0; k < uv.count; k++) uv.setXY(k, cx + uv.getX(k) / cols, cy + uv.getY(k) / rows);
     const ry = { s: 0, n: Math.PI, e: Math.PI / 2, w: -Math.PI / 2 }[s.face], nv = NRM[s.face];
     G.tf(gm, pu(s.x) + nv[0] * .06, s.top, pz(s.y) + nv[1] * .06, 0, ry, 0); P.push(gm);
-    const bw = nv[0] ? .1 : s.w + .24, bd = nv[0] ? s.w + .24 : .1; P3.push(G.box(bw, h + .24, bd, 0x2a1a10, pu(s.x), s.top, pz(s.y))); });
-  const mat = new T.MeshStandardMaterial({ map: tex, emissiveMap: tex, emissive: 0xffffff, emissiveIntensity: .2, roughness: .75, metalness: 0, envMapIntensity: .5 });
+    const bw = nv[0] ? .1 : s.w + .24, bd = nv[0] ? s.w + .24 : .1; P3.push(G.box(bw, h + .24, bd, 0x241810, pu(s.x), s.top, pz(s.y))); });
+  const mat = new T.MeshStandardMaterial({ map: tex, emissiveMap: tex, emissive: 0xffffff, emissiveIntensity: .2, roughness: .6, metalness: 0, envMapIntensity: .5 });
   const m = new T.Mesh(G.merge(P), mat); m.frustumCulled = false; grp.add(m); return mat;
 }
 
@@ -207,42 +226,53 @@ const gcv = document.createElement('canvas'); gcv.width = 200 * PPM; gcv.height 
 const gtex = new T.CanvasTexture(gcv); gtex.colorSpace = T.SRGBColorSpace; gtex.anisotropy = Math.min(8, JY.renderer.capabilities.getMaxAnisotropy());
 const PAVED = ['north_promenade', 'south_promenade', 'platform_north_link', 'platform_west_link', 'south_bridge_stairs', 'north_bridge_stairs', 'market_street', 'market_lamp_link', 'dock_shore_link', 'ferry_house_forecourt', 'bridge_south_link', 'lamp_platform'];
 const ZN = {}; PL.zones.forEach(z => { ZN[z.id] = z; });
+/* 第二張圖：R 是高低（石縫凹下去）、G 是粗糙度（石板光滑、草地粗），讓石板濕的時候會反光 */
+const gcv2 = document.createElement('canvas'); gcv2.width = gcv.width; gcv2.height = gcv.height;
+const gtex2 = new T.CanvasTexture(gcv2); gtex2.colorSpace = T.NoColorSpace; gtex2.anisotropy = gtex.anisotropy;
 function paintGround(se) {
-  const g = gcv.getContext('2d'), W = gcv.width, Hh = gcv.height, X = x => x * PPM, Y = y => (GY1 - y) * PPM, R2 = JY.rng(77), snow = se === 3;
-  const GR = ['#93c172', '#6aa356', '#b5aa66', '#e9eef0'][se], GR2 = ['#7fb062', '#5a9149', '#a28a52', '#d3dde2'][se], GR3 = ['#f6c6d6', '#7fb85e', '#d98a3a', '#ffffff'][se];
-  g.fillStyle = GR; g.fillRect(0, 0, W, Hh);
+  const g = gcv.getContext('2d'), h2 = gcv2.getContext('2d'), W = gcv.width, Hh = gcv.height, X = x => x * PPM, Y = y => (GY1 - y) * PPM, R2 = JY.rng(77), snow = se === 3;
+  const GR = ['#8fae70', '#6c9a58', '#a59c64', '#e4e9ea'][se], GR2 = ['#7c9f62', '#5c8a4b', '#948252', '#d0d9dd'][se], GR3 = ['#e8c2cf', '#7aa85e', '#bf8440', '#ffffff'][se];
+  g.fillStyle = GR; g.fillRect(0, 0, W, Hh); h2.fillStyle = 'rgb(128,250,0)'; h2.fillRect(0, 0, W, Hh);
   for (let i = 0; i < 26000 * (PPM / 8) * (PPM / 8); i++) { const r = R2(); g.fillStyle = r < .55 ? GR2 : r < .9 ? 'rgba(255,255,255,.07)' : GR3; const s = (.6 + R2() * 1.8) * PPM / 8; g.fillRect(R2() * W, R2() * Hh, s, s * (1 + R2())); }
   /* 夜市底下是踩實的土 */
-  g.fillStyle = snow ? '#e8e9e6' : '#d6c39c'; g.beginPath(); g.roundRect ? g.roundRect(X(13), Y(38), X(66), 33 * PPM, 3 * PPM) : g.rect(X(13), Y(38), X(66), 33 * PPM); g.fill();
-  /* 步道：石板，一排一排錯開 */
-  const base = snow ? '#f1f2f0' : '#e8dcc2', line = snow ? '#c9cdcf' : '#cdbb98', edge = snow ? '#b9c0c4' : '#b39d78';
+  const rr = (c, a, b, w, hh, r) => { c.beginPath(); c.roundRect ? c.roundRect(a, b, w, hh, r) : c.rect(a, b, w, hh); c.fill(); };
+  g.fillStyle = snow ? '#dcdedb' : '#a39478'; rr(g, X(13), Y(38), X(66), 33 * PPM, 3 * PPM); h2.fillStyle = 'rgb(120,225,0)'; rr(h2, X(13), Y(38), X(66), 33 * PPM, 3 * PPM);
+  /* 步道：石板，一排一排錯開，每塊深淺不同 */
+  const base = snow ? '#e2e5e4' : '#b3a995', line = snow ? '#b5bbbe' : '#7a705e', edge = snow ? '#a9b0b4' : '#7c7262';
   PAVED.forEach(id => { const z = ZN[id]; if (!z || z.y >= GY1) return; const y1 = Math.min(z.y + z.h, GY1), x0 = X(z.x), w = z.w * PPM, top = Y(y1), hh = (y1 - z.y) * PPM;
     g.fillStyle = edge; g.fillRect(x0 - .25 * PPM, top - .25 * PPM, w + .5 * PPM, hh + .5 * PPM); g.fillStyle = base; g.fillRect(x0, top, w, hh);
-    g.strokeStyle = line; g.lineWidth = Math.max(1, PPM * .07); const along = z.w >= z.h, tl = 1.2 * PPM, tw = .9 * PPM;
-    g.save(); g.beginPath(); g.rect(x0, top, w, hh); g.clip(); g.beginPath();
-    if (along) { for (let y = top, r = 0; y < top + hh; y += tw, r++) { g.moveTo(x0, y); g.lineTo(x0 + w, y); for (let x = x0 + (r % 2) * tl / 2; x < x0 + w; x += tl) { g.moveTo(x, y); g.lineTo(x, y + tw); } } }
-    else { for (let x = x0, r = 0; x < x0 + w; x += tw, r++) { g.moveTo(x, top); g.lineTo(x, top + hh); for (let y = top + (r % 2) * tl / 2; y < top + hh; y += tl) { g.moveTo(x, y); g.lineTo(x + tw, y); } } }
-    g.stroke(); for (let i = 0; i < w * hh / (PPM * PPM) * .6; i++) { g.fillStyle = R2() < .5 ? 'rgba(0,0,0,.05)' : 'rgba(255,255,255,.08)'; g.fillRect(x0 + R2() * w, top + R2() * hh, tl * (.3 + R2() * .7), tw * .8); } g.restore(); });
+    h2.fillStyle = 'rgb(150,150,0)'; h2.fillRect(x0 - .25 * PPM, top - .25 * PPM, w + .5 * PPM, hh + .5 * PPM); h2.fillStyle = 'rgb(176,' + (snow ? 190 : 112) + ',0)'; h2.fillRect(x0, top, w, hh);
+    const along = z.w >= z.h, tl = .82 * PPM, tw = .6 * PPM, lw = Math.max(1, PPM * .07);
+    [g, h2].forEach((c, ci) => { c.save(); c.beginPath(); c.rect(x0, top, w, hh); c.clip();
+      /* 每一塊石板自己的深淺和光滑度 */
+      const RT = JY.rng(z.x * 31 + z.y * 7 | 0);
+      if (along) { for (let y = top, r = 0; y < top + hh; y += tw, r++) for (let x = x0 + (r % 2) * tl / 2 - tl; x < x0 + w; x += tl) { const q = RT(); c.fillStyle = ci ? 'rgb(' + (166 + q * 22 | 0) + ',' + ((snow ? 180 : 86) + q * 70 | 0) + ',0)' : (q < .5 ? 'rgba(60,50,40,' + (q * .16).toFixed(3) + ')' : 'rgba(255,250,240,' + ((q - .5) * .2).toFixed(3) + ')'); c.fillRect(x, y, tl, tw); } }
+      else { for (let x = x0, r = 0; x < x0 + w; x += tw, r++) for (let y = top + (r % 2) * tl / 2 - tl; y < top + hh; y += tl) { const q = RT(); c.fillStyle = ci ? 'rgb(' + (166 + q * 22 | 0) + ',' + ((snow ? 180 : 86) + q * 70 | 0) + ',0)' : (q < .5 ? 'rgba(60,50,40,' + (q * .16).toFixed(3) + ')' : 'rgba(255,250,240,' + ((q - .5) * .2).toFixed(3) + ')'); c.fillRect(x, y, tw, tl); } }
+      c.strokeStyle = ci ? 'rgb(70,235,0)' : line; c.lineWidth = lw; c.beginPath();
+      if (along) { for (let y = top, r = 0; y < top + hh; y += tw, r++) { c.moveTo(x0, y); c.lineTo(x0 + w, y); for (let x = x0 + (r % 2) * tl / 2; x < x0 + w; x += tl) { c.moveTo(x, y); c.lineTo(x, y + tw); } } }
+      else { for (let x = x0, r = 0; x < x0 + w; x += tw, r++) { c.moveTo(x, top); c.lineTo(x, top + hh); for (let y = top + (r % 2) * tl / 2; y < top + hh; y += tl) { c.moveTo(x, y); c.lineTo(x + tw, y); } } }
+      c.stroke(); c.restore(); }); });
   /* 西岸花壇：春花／秋葉 */
-  const fz = ZN.west_seasonal_garden; if (fz) { g.fillStyle = snow ? '#dfe3e2' : '#6e4f33'; g.fillRect(X(fz.x), Y(fz.y + fz.h), fz.w * PPM, fz.h * PPM);
-    const FC = [['#f7b9cf', '#ffffff', '#f48fb1'], ['#8fb3e8', '#c69ce6', '#f4f0a8'], ['#e5762c', '#d8a531', '#b9452a'], ['#ffffff', '#e8eef2', '#c9d6dc']][se];
+  const fz = ZN.west_seasonal_garden; if (fz) { g.fillStyle = snow ? '#dfe3e2' : '#5c4430'; g.fillRect(X(fz.x), Y(fz.y + fz.h), fz.w * PPM, fz.h * PPM);
+    const FC = [['#f0b7c9', '#ffffff', '#e59ab4'], ['#8fa9d8', '#b59ad6', '#e8e4a8'], ['#c9702c', '#c99a31', '#a3452a'], ['#ffffff', '#e8eef2', '#c9d6dc']][se];
     for (let i = 0; i < 900; i++) { g.fillStyle = FC[R2() * 3 | 0]; const r = (.12 + R2() * .18) * PPM; g.beginPath(); g.arc(X(fz.x + .3 + R2() * (fz.w - .6)), Y(fz.y + .3 + R2() * (fz.h - .6)), r, 0, 6.3); g.fill(); } }
   /* 河岸：石頭砌的邊 */
-  g.fillStyle = snow ? '#d9dee0' : '#a89c86'; g.fillRect(0, Y(GY1), W, 1.4 * PPM); for (let x = 0; x < 200; x += 1.1) { g.fillStyle = R2() < .5 ? (snow ? '#c7ced2' : '#8e826e') : (snow ? '#eef1f2' : '#b8ad97'); g.fillRect(X(x), Y(GY1) + R2() * .5 * PPM, .9 * PPM, .7 * PPM); }
-  gtex.needsUpdate = true;
+  g.fillStyle = snow ? '#d9dee0' : '#8f8778'; g.fillRect(0, Y(GY1), W, 1.4 * PPM); h2.fillStyle = 'rgb(190,140,0)'; h2.fillRect(0, Y(GY1), W, 1.4 * PPM);
+  for (let x = 0; x < 200; x += 1.1) { const q = R2(); g.fillStyle = q < .5 ? (snow ? '#c7ced2' : '#7c7466') : (snow ? '#eef1f2' : '#a0988a'); g.fillRect(X(x), Y(GY1) + R2() * .5 * PPM, .9 * PPM, .7 * PPM); h2.fillStyle = 'rgb(60,230,0)'; h2.fillRect(X(x) - 1, Y(GY1), Math.max(1, PPM * .08), 1.4 * PPM); }
+  gtex.needsUpdate = true; gtex2.needsUpdate = true;
 }
 paintGround(clock.read().season);
-{ const m = new T.Mesh(new T.PlaneGeometry(200, GY1).rotateX(-Math.PI / 2), new T.MeshStandardMaterial({ map: gtex, roughness: .95, metalness: 0, envMapIntensity: .35, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+{ const m = new T.Mesh(new T.PlaneGeometry(200, GY1).rotateX(-Math.PI / 2), CR.surface(new T.MeshStandardMaterial({ map: gtex, roughnessMap: gtex2, bumpMap: gtex2, bumpScale: 1.4, roughness: 1, metalness: 0, envMapIntensity: .9, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), 'ground'));
   m.position.set(pu(100), GND + .03, pz(GY1 / 2)); m.receiveShadow = true; m.frustumCulled = false; grp.add(m); }
 
 /* ================= 月台（x 16–58、y 46–54）與站名 ================= */
-{ pbox(16, 46, 42, 8, GND, -.55, 0xe2d8c0); pbox(16, 46.05, 42, .5, -.55, -.53, 0xf2c94c); pbox(16, 45.9, 42, .2, GND - .1, -.5, 0xcfc2a2);
-  for (let x = 17; x < 58; x += 1.5) pbox(x, 46.7, 1.4, 7.2, -.55, -.54, (x | 0) % 2 ? 0xe8dfca : 0xdcd1b6);
+{ pbox(16, 46, 42, 8, GND, -.55, 0xcfc5ae); pbox(16, 46.05, 42, .5, -.55, -.53, 0xd9b45a); pbox(16, 45.9, 42, .2, GND - .1, -.5, 0xa89e8a);
+  for (let x = 17; x < 58; x += 1.5) pbox(x, 46.7, 1.4, 7.2, -.55, -.54, (x | 0) % 2 ? 0xd6ccb6 : 0xcabfa6);
   /* 雨棚：木柱、青瓦屋頂，屋簷下掛燈籠 */
-  [24, 34, 44, 54].forEach(x => { P3.push(G.cyl(.16, .18, 3.6, 8, 0x6b3a26, pu(x), -.55 + 1.8, pz(51.5))); lan(pu(x), 2.55, pz(49.4), .26, 1, true); });
-  const rf = kit.roofGeo(7.4, 1.5, 34, 0x2f5a52); rf.rotateY(Math.PI / 2); P3.push(G.tf(rf, pu(39), 3.05, pz(50.6))); pbox(22, 47, 34, 7.2, 2.9, 3.08, 0x6b3a26);
+  [24, 34, 44, 54].forEach(x => { P3.push(G.box(.26, 3.6, .26, TIMBER, pu(x), -.55 + 1.8, pz(51.5)), G.box(.4, .3, .4, STONE, pu(x), -.55 + .15, pz(51.5))); lan(pu(x), 2.55, pz(49.4), .26, 1, true); });
+  roof(7.6, 1.5, 34.4, SLATE[0], pu(39), 3.05, pz(50.6), true); pbox(22, 47, 34, 7.2, 2.9, 3.08, TIMBER2); [24, 34, 44, 54].forEach(x => kit.beam(B, pu(x), 2.2, pz(51.5), pu(x), 2.9, pz(49.2), .12, .16, DK));
   [[29, 52.4], [47, 52.4]].forEach(p => { pbox(p[0] - 1.4, p[1] - .25, 2.8, .5, -.55 + .38, -.55 + .48, 0x9a6b44); pbox(p[0] - 1.4, p[1] + .2, 2.8, .1, -.55 + .45, -.55 + 1.0, 0x8a5f3c); [-1.2, 1.2].forEach(d => pbox(p[0] + d - .06, p[1] - .2, .12, .4, -.55, -.55 + .4, 0x3a2618)); });
-  sign('燈籠渡口', 38, 47.2, 1.65, 4.2, 's', { bg: '#1f3a35', rim: '#e9c27a' }); [36, 40].forEach(x => P3.push(G.cyl(.07, .07, 2.4, 6, 0x2a1a10, pu(x), -.55 + 1.2, pz(47.25))));
+  sign('燈籠渡口', 38, 47.2, 1.65, 4.2, 's', { bg: '#1c2a30', rim: '#e9c27a' }); [36, 40].forEach(x => P3.push(G.cyl(.07, .07, 2.4, 6, 0x2a1a10, pu(x), -.55 + 1.2, pz(47.25))));
   sign('夜航　往空白站', 52, 53.2, 2.4, 3.6, 's', { bg: '#2a1a10' });
 }
 
@@ -250,49 +280,60 @@ paintGround(clock.read().season);
 const FB = { top: 6.0, a0: 30.5, a1: 37.5, b0: 48.5, b1: 55.5 };
 const fbH = y => y < FB.a0 ? GND : y < FB.a1 ? GND + (y - FB.a0) / (FB.a1 - FB.a0) * (FB.top - GND) : y <= FB.b0 ? FB.top : y < FB.b1 ? FB.top - (y - FB.b0) / (FB.b1 - FB.b0) * (FB.top - GND) : GND;
 { const n = 14, run = (FB.a1 - FB.a0) / n;
-  for (let k = 0; k < n; k++) { const top = GND + (k + 1) * (FB.top - GND) / n; pbox(6.3, FB.a0 + k * run, 5.4, run, GND, top, WOOD[k % 3]); pbox(6.3, FB.b1 - (k + 1) * run, 5.4, run, GND, top, WOOD[(k + 1) % 3]); }
-  pbox(6.1, FB.a1, 5.8, FB.b0 - FB.a1, FB.top - .35, FB.top, 0x8a5f3c); pbox(6.1, FB.a1, 5.8, FB.b0 - FB.a1, FB.top - .7, FB.top - .35, 0x4a3424);
-  [[6.3, FB.a1], [11.7, FB.a1], [6.3, FB.b0], [11.7, FB.b0]].forEach(p => P3.push(G.box(.5, FB.top - .7 - GND, .5, 0x4a3424, pu(p[0]), (FB.top - .7 + GND) / 2, pz(p[1]))));
+  for (let k = 0; k < n; k++) { const top = GND + (k + 1) * (FB.top - GND) / n; pbox(6.3, FB.a0 + k * run - .04, 5.4, run + .08, top - .12, top, WOOD[k % 3]); pbox(6.3, FB.b1 - (k + 1) * run - .04, 5.4, run + .08, top - .12, top, WOOD[(k + 1) % 3]); }
+  /* 樓梯是鏤空的：兩側斜樑托著踏板，中間幾根柱子 */
+  [6.5, 9, 11.5].forEach(x => { kit.beam(B, pu(x), GND - .1, pz(FB.a0 - .2), pu(x), FB.top - .3, pz(FB.a1), .2, .34, DK); kit.beam(B, pu(x), GND - .1, pz(FB.b1 + .2), pu(x), FB.top - .3, pz(FB.b0), .2, .34, DK); });
+  [6.5, 11.5].forEach(x => [[FB.a0 + 3.5, .5], [FB.b1 - 3.5, .5]].forEach(q => P3.push(G.box(.3, (FB.top - GND) * q[1], .3, TIMBER, pu(x), GND + (FB.top - GND) * q[1] / 2 - .2, pz(q[0])))));
+  pbox(6.1, FB.a1, 5.8, FB.b0 - FB.a1, FB.top - .35, FB.top, WOOD[0]); pbox(6.1, FB.a1, 5.8, FB.b0 - FB.a1, FB.top - .7, FB.top - .35, TIMBER);
+  [[6.3, FB.a1], [11.7, FB.a1], [6.3, FB.b0], [11.7, FB.b0]].forEach(p => P3.push(G.box(.5, FB.top - .7 - GND, .5, TIMBER, pu(p[0]), (FB.top - .7 + GND) / 2, pz(p[1]))));
   [6.25, 11.75].forEach(x => { rail(x, FB.a0, GND, x, FB.a1, FB.top, 1.05, 1); rail(x, FB.a1, FB.top, x, FB.b0, FB.top, 1.05, 1.5); rail(x, FB.b0, FB.top, x, FB.b1, GND, 1.05, 1); });
   /* 橋上加一個小屋頂，雨天也能過 */
   [[6.4, FB.a1 + .3], [11.6, FB.a1 + .3], [6.4, FB.b0 - .3], [11.6, FB.b0 - .3]].forEach(p => P3.push(G.cyl(.1, .1, 2.6, 6, 0x3a2618, pu(p[0]), FB.top + 1.3, pz(p[1]))));
-  P3.push(G.tf(kit.roofGeo(7, 1.3, 12.2, 0x2f5a52), pu(9), FB.top + 2.55, pz(43))); lan(pu(9), FB.top + 2.1, pz(40), .3, 0, true); lan(pu(9), FB.top + 2.1, pz(46), .3, 0, true);
+  roof(7, 1.3, 12.4, SLATE[1], pu(9), FB.top + 2.55, pz(43), false); lan(pu(9), FB.top + 2.1, pz(40), .3, 0, true); lan(pu(9), FB.top + 2.1, pz(46), .3, 0, true);
   sign('跨軌天橋', 9, FB.a0 - .2, 1.2, 2.6, 's');
 }
 
 /* ================= 夜市：北排三攤（茶攤、紙燈攤、熱食攤），南排六攤；中間是夜市街 ================= */
-const PINK = [0xf3c4c4, 0xf6d2b4, 0xeec0cf], AWN = [[0xe48a96, 0xfaeedd], [0xe9a25a, 0xfaeedd], [0xd96a6a, 0xf8e8d0], [0x5aa0d8, 0xffffff]];
-const GOODS = [];
+const AWN = [0xcdbf9f, 0x8f5f52, 0x3d4b63, 0x6f5c86];
+const GOODS = [], GCOL = [0xc9a15a, 0xe8dcc0, 0x8a5a3c, 0x7a8f86, 0x7a5a9a, 0xb5564a];
 function stall(x0, x1, yb, yf, k, name, awn, bare) {
   /* 一個攤位拆成幾間小鋪，各有各的屋頂和布篷，招牌掛在中間那間 */
   const n = Math.max(1, Math.round((x1 - x0) / 6)), bw = (x1 - x0) / n;
   for (let b = 0; b < n; b++) booth(x0 + b * bw + (b ? .15 : 0), x0 + (b + 1) * bw - (b < n - 1 ? .15 : 0), yb, yf, k + b, awn, bare, b === (n >> 1) ? name : null);
 }
-const ROOFC = [0xc8665a, 0xd9886a, 0xb85a5a, 0xc97a52];
+/* 一間小鋪：石基座、木柱樑、灰泥牆與腰板、紙窗、瓦頂，前面一片帆布篷和短布簾 */
 function booth(x0, x1, yb, yf, k, awn, bare, name) {
-  const s = Math.sign(yf - yb), d = Math.abs(yf - yb), w = x1 - x0, cx = (x0 + x1) / 2, at = f => yb + s * f, wall = PINK[k % 3], A = awn || AWN[k % 3];
-  P3.push(G.box(w, .3, d, 0xb08a64, pu(cx), GND + .15, pz(at(d / 2))));
-  P3.push(G.box(w, 3.2, .3, wall, pu(cx), GND + 1.6, pz(at(.15))));
-  [x0 + .15, x1 - .15].forEach(x => P3.push(G.box(.3, 3.2, d * .6, wall, pu(x), GND + 1.6, pz(at(d * .3)))));
-  P3.push(G.box(w - .7, 1.05, .7, 0x9a6a44, pu(cx), GND + .55, pz(at(d - 1.2))), G.box(w - .5, .1, .95, 0xc79a68, pu(cx), GND + 1.12, pz(at(d - 1.2))));
-  [x0 + .25, x1 - .25].forEach(x => P3.push(G.cyl(.12, .14, 3.1, 6, 0x6b4a2a, pu(x), GND + 1.55, pz(at(d - .3)))));
-  /* 屋頂：兩坡瓦頂，屋脊沿著街；前面再伸出一截條紋布篷 */
-  const rf = kit.roofGeo(d + .9, 1.5, w + .5, ROOFC[k % 4]); rf.rotateY(Math.PI / 2); P3.push(G.tf(rf, pu(cx), GND + 3.2, pz(at(d / 2))));
-  P3.push(G.box(w + .5, .2, d + .9, 0x5a3426, pu(cx), GND + 3.15, pz(at(d / 2))));
-  const m = Math.max(3, Math.round(w / 1.05)); for (let i = 0; i < m; i++) P3.push(G.box(w / m + .01, .08, 1.7, A[i % 2], pu(x0 + (i + .5) * w / m), GND + 2.75, pz(at(d + .55)), -s * .36, 0, 0));
+  const s = Math.sign(yf - yb), d = Math.abs(yf - yb), w = x1 - x0, cx = (x0 + x1) / 2, at = f => yb + s * f, A = awn != null ? awn : AWN[k % 3], wall = PLASTER[k % 3], Y = GND;
+  P3.push(G.box(w, .28, d, STONE, pu(cx), Y + .14, pz(at(d / 2))));
+  P3.push(G.box(w, 1.0, .22, TIMBER2, pu(cx), Y + .78, pz(at(.14))), G.box(w, 1.9, .16, wall, pu(cx), Y + 2.2, pz(at(.14))), G.box(w + .1, .2, .3, TIMBER, pu(cx), Y + 3.18, pz(at(.14))));
+  [x0 + .12, x1 - .12].forEach(x => { P3.push(G.box(.2, 1.0, d * .62, TIMBER2, pu(x), Y + .78, pz(at(d * .31))), G.box(.14, 1.9, d * .3, wall, pu(x), Y + 2.2, pz(at(d * .15))), G.box(.16, .16, d - .3, TIMBER, pu(x), Y + 3.18, pz(at(d / 2))));
+    for (let f = .36; f < .62; f += .065) P3.push(G.box(.07, 1.9, .07, TIMBER, pu(x), Y + 2.2, pz(at(d * f)))); });
+  [x0 + .16, x1 - .16].forEach(x => [.14, d * .62, d - .3].forEach(f => P3.push(G.box(.2, 3.0, .2, TIMBER, pu(x), Y + 1.78, pz(at(f))))));
+  P3.push(G.box(w, .2, .22, TIMBER, pu(cx), Y + 3.18, pz(at(d - .3))));
+  lattice(cx, Y + 2.3, at(.27), Math.min(w - 1.6, 3.4), 1.1, s > 0 ? 'n' : 's');
+  P3.push(G.box(w - 1.0, .08, .5, TIMBER2, pu(cx), Y + 1.36, pz(at(.5))));
+  P3.push(G.box(w - .6, .95, .7, TIMBER2, pu(cx), Y + .75, pz(at(d - 1.2))), G.box(w - .4, .09, .96, 0x6a4c34, pu(cx), Y + 1.27, pz(at(d - 1.2))));
+  for (let x = x0 + .7; x < x1 - .6; x += .9) P3.push(G.box(.06, .8, .04, TIMBER, pu(x), Y + .75, pz(at(d - .84))));
+  roof(d + 1.3, 1.7, w + .5, SLATE[k % 4], pu(cx), Y + 3.28, pz(at(d / 2)), true);
+  P3.push(G.box(w + .1, .06, 1.9, A, pu(cx), Y + 2.86, pz(at(d + .5)), -s * .34, 0, 0));
+  const m = Math.max(3, Math.round(w / .9)); for (let i = 0; i < m; i++) P3.push(G.box(w / m - .04, .3 + (i % 2) * .08, .03, A, pu(x0 + (i + .5) * w / m), Y + 2.38 - (i % 2) * .04, pz(at(d + 1.38))));
+  [x0 + .1, x1 - .1].forEach(x => kit.beam(B, pu(x), Y + 3.1, pz(at(d - .3)), pu(x), Y + 2.55, pz(at(d + 1.38)), .06, .06, DK));
   if (bare) return;
-  for (let x = x0 + 1.2; x < x1 - .6; x += 2.3) lan(pu(x), GND + 2.3, pz(at(d + 1.15)), .19, null, true);
-  /* 櫃台上的貨：一盒一盒、一盞一盞 */
-  for (let x = x0 + .8; x < x1 - .7; x += .55 + R() * .4) GOODS.push({ x: pu(x), y: GND + 1.3, z: pz(at(d - 1.2 + (R() - .5) * .5)), s: .16 + R() * .14, c: C([0xe94f3d, 0xf2c14e, 0x6cb2a8, 0xf6efe0, 0x9b6fc4][R() * 5 | 0]) });
-  if (name) sign(name, cx, at(d + .02), GND + 3.55, Math.min(3.6, w * .7), s > 0 ? 'n' : 's');
+  for (let x = x0 + 1.2; x < x1 - .6; x += 2.3) lan(pu(x), Y + 2.02, pz(at(d + 1.0)), .19, null, true);
+  lan(pu(cx), Y + 2.62, pz(at(d * .42)), .24, 2, true); LM.bar(x0 + 1, at(d - 2.4), x1 - 1, at(d - 2.4), 5.2, .8); LM.bar(x0 + 1, at(1.2), x1 - 1, at(1.2), 4.2, .7);
+  /* 櫃台上和架上的貨：一罐一罐、一包一包 */
+  for (let x = x0 + .8; x < x1 - .7; x += .55 + R() * .4) GOODS.push({ x: pu(x), y: Y + 1.42, z: pz(at(d - 1.2 + (R() - .5) * .5)), s: .13 + R() * .1, sy: .12 + R() * .16, c: C(GCOL[R() * GCOL.length | 0]) });
+  for (let x = x0 + .9; x < x1 - .8; x += .5 + R() * .3) GOODS.push({ x: pu(x), y: Y + 1.5, z: pz(at(.5)), s: .11 + R() * .07, sy: .14 + R() * .12, c: C(GCOL[R() * GCOL.length | 0]) });
+  if (name) sign(name, cx, at(d + .02), Y + 3.6, Math.min(3.6, w * .7), s > 0 ? 'n' : 's');
 }
 [[17, 35, '茶攤'], [37, 55, '紙燈攤'], [57, 75, '熱食攤']].forEach((p, k) => stall(p[0], p[1], 35.6, 28.4, k, p[2]));
 ['糖畫', '燈謎', '豆花', '竹編', '戲偶小舖', '煎餅'].forEach((nm, k) => stall(16.5 + k * 10, 25.5 + k * 10, 8.4, 15.6, k + 1, nm));
 /* 夜市街的燈籠串：兩排攤子之間拉線 */
 const WIRE = [];
 { const sag = (a, b, n, drop, k) => { for (let i = 0; i < n; i++) { const t0 = i / n, t1 = (i + 1) / n, f = t => -drop * 4 * t * (1 - t); WIRE.push(mix(a[0], b[0], t0), mix(a[1], b[1], t0) + f(t0), mix(a[2], b[2], t0), mix(a[0], b[0], t1), mix(a[1], b[1], t1) + f(t1), mix(a[2], b[2], t1)); if (i) lan(mix(a[0], b[0], t0), mix(a[1], b[1], t0) + f(t0) - .28, mix(a[2], b[2], t0), .17, k); } };
-  for (let x = 20; x <= 72; x += 8) sag([pu(x), GND + 4.4, pz(27.6)], [pu(x + 4), GND + 4.4, pz(16.4)], 7, .9, (x / 8 | 0) % 3);
-  sag([pu(17), GND + 4.6, pz(22)], [pu(75), GND + 4.6, pz(22)], 26, 1.4, 1); }
+  for (let x = 20; x <= 72; x += 8) sag([pu(x), GND + 5.5, pz(27.6)], [pu(x + 4), GND + 5.5, pz(16.4)], 7, .8, (x / 8 | 0) % 3);
+  sag([pu(17), GND + 6.2, pz(22)], [pu(75), GND + 6.2, pz(22)], 26, 1.0, 1);
+  for (let x = 20; x <= 76; x += 8) [27.6, 16.4].forEach((y, j) => P3.push(G.cyl(.07, .09, 2.4, 6, TIMBER, pu(x + (j ? 4 : 0)), GND + 4.4, pz(y)))); }
 
 /* ================= 投影大燈（中心 x 100、y 17，直徑 8 公尺）與維護小平台 ================= */
 { deck(92, 12, 16, 10, -.75, 0); const lx = pu(100), lz = pz(17), Pp = [];
@@ -312,21 +353,21 @@ const WIRE = [];
   F.beam = new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide, uniforms: { uK: { value: 0 }, uTime: U.uTime },
     vertexShader: `attribute float t; varying float vT; varying vec3 vP; void main(){ vT=t; vP=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
     fragmentShader: `uniform float uK,uTime; varying float vT; varying vec3 vP; float h(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453); }
-void main(){ float dust=.7+.3*h(floor(vP.xz*.8+vec2(uTime*.3,0.))); float a=uK*.055*smoothstep(0.,.18,vT)*(1.-.55*vT)*dust; gl_FragColor=vec4(vec3(1.,.72,.38)*a,1.); }` });
+void main(){ float dust=.7+.3*h(floor(vP.xz*.8+vec2(uTime*.3,0.))); float a=uK*.034*smoothstep(0.,.3,vT)*(1.-.6*vT)*dust; gl_FragColor=vec4(vec3(1.,.72,.38)*a,1.); }` });
   const bm = new T.Mesh(bg, F.beam); bm.frustumCulled = false; bm.renderOrder = 3; grp.add(bm); world.hideInMirror.push(bm); }
 
 /* ================= 長幕的架子、後台走道、兩側上下通道、偶具房 ================= */
 { const top = F.y0 + F.H;
   for (let x = 40; x <= 160.1; x += 12) { kit.beam(B, pu(x), -7, ZS - .45, pu(x), top + 1.6, ZS - .45, .42, .42, DK); kit.beam(B, pu(x), top - 6, ZS - .6, pu(x), -.85, pz(101.5), .3, .3, DK); }
   kit.beam(B, pu(39), top + .1, ZS - .45, pu(161), top + .1, ZS - .45, .5, .5, DK); kit.beam(B, pu(39), F.y0 - .1, ZS - .45, pu(161), F.y0 - .1, ZS - .45, .4, .4, DK); kit.beam(B, pu(39), top - 6, ZS - .6, pu(161), top - 6, ZS - .6, .26, .26, DK);
-  const rf = kit.roofGeo(3.6, 1.5, F.half * 2 + 5, 0x0f2c33); rf.rotateY(Math.PI / 2); P3.push(G.tf(rf, F.u, top + .5, ZS)); P3.push(G.box(F.half * 2 + 5, .18, .18, 0xcfa24a, F.u, top + 2.06, ZS));
+  roof(3.6, 1.5, F.half * 2 + 5, SLATE[1], F.u, top + .5, ZS, true); P3.push(G.box(F.half * 2 + 5, .18, .18, 0xcfa24a, F.u, top + 2.06, ZS));
   for (let x = 46; x < 160; x += 12) lan(pu(x), top - 1.4, ZS + 1.1, .42, 1, true);
   deck(36, 98, 128, 5, -.85); deck(36, 90, 4, 8, -.85); deck(160, 90, 4, 8, -.85); deck(22, 100, 14, 5, -.85);
   rail(36, 102.85, -.85, 164, 102.85, -.85, 1, 3);
   /* 偶具房：架在水上的小屋，門朝東接後台 */
   deck(8, 100, 14, 12, -.75, 4);
-  pbox(9, 101, 12, 10, -.75, 3.1, 0xf0c9b8); pbox(8.7, 100.7, 12.6, 10.6, 3.1, 3.35, 0x6b3a26);
-  const rf2 = kit.roofGeo(11.4, 2.6, 12.8, 0x2f5a52); rf2.rotateY(Math.PI / 2); P3.push(G.tf(rf2, pu(15), 3.35, pz(106)));
+  pbox(9, 101, 12, 10, -.75, 3.1, PLASTER[1]); pbox(8.95, 100.95, 12.1, 10.1, -.75, .2, TIMBER2); pbox(8.7, 100.7, 12.6, 10.6, 3.1, 3.35, TIMBER); lattice(13, 1.5, 100.93, 2.6, 1.2, 's'); lattice(17.4, 1.5, 100.93, 2.6, 1.2, 's');
+  roof(11.6, 2.6, 13, SLATE[0], pu(15), 3.35, pz(106), true);
   pbox(20.9, 101.6, .25, 2.8, -.75, 1.6, 0x4a2a1a); sign('偶具房', 21.15, 108.6, 2.0, 2.4, 'e', { bg: '#5a1f1a' }); lan(pu(21.6), 1.9, pz(103.8), .3, 1, true);
   HALO.push(pu(15), 1.3, pz(100.9), pu(11), 1.3, pz(100.9)); sign('皮影長幕', 36.1, 94.5, .6, 2.6, 'w'); }
 
@@ -348,14 +389,15 @@ const BOATS = [];
   for (let x = 165; x < 190; x += 3.4) P3.push(G.cyl(.16, .16, 1.4, 6, 0x4a3424, pu(x), -.3, pz(77.7))); sign('碼頭', 177, 71.2, .7, 1.8, 's'); }
 
 /* ================= 渡口屋（x 181–194、y 48–58），門朝西 ================= */
-{ pbox(181, 48, 13, 10, GND, 2.9, 0xf3dcc0); pbox(180.7, 47.7, 13.6, 10.6, 2.9, 3.15, 0x6b3a26); const rf = kit.roofGeo(14, 2.4, 11, 0x8c3a2e); P3.push(G.tf(rf, pu(187.5), 3.15, pz(53)));
+{ pbox(181, 48, 13, 10, GND, 2.9, PLASTER[0]); pbox(180.95, 47.95, 13.1, 10.1, GND, GND + 1.0, TIMBER2); pbox(180.7, 47.7, 13.6, 10.6, 2.9, 3.15, TIMBER); roof(14.2, 2.4, 11.2, SLATE[3], pu(187.5), 3.15, pz(53), false);
+  lattice(180.93, GND + 2.0, 49.9, 2.0, 1.2, 'w'); lattice(180.93, GND + 2.0, 56.4, 2.0, 1.2, 'w'); lattice(187.5, GND + 2.0, 47.93, 4.4, 1.2, 's');
   pbox(180.85, 51.8, .25, 2.4, GND, 1.3, 0x4a2a1a); sign('渡口屋', 180.8, 55.6, 1.9, 2.2, 'w', { bg: '#5a1f1a' }); lan(pu(180.3), 1.7, pz(50.9), .3, 1, true); lan(pu(180.3), 1.7, pz(57), .3, 1, true);
   HALO.push(pu(181), 1.1, pz(49.5), pu(181), 1.1, pz(56.5)); }
 
 /* ================= 放紙燈河階（x 150–166、y 59–68）：一階一階走到水邊 ================= */
-const stepH = y => y < 61 ? GND : y < 66 ? GND - (y - 61) / 5 * .42 : GND - .47;
-{ for (let y = 61; y < 66; y += 1) pbox(150, y, 16, 1, GND - 1.4, stepH(y + .5), 0xc8bca4); pbox(150, 66, 16, 2, GND - 1.4, GND - .5, 0x7d7a70);
-  [150.2, 165.8].forEach(x => rail(x, 61, GND, x, 68, GND - .47, .9, 1.4));
+const stepH = y => y < 61 ? GND : y < 66 ? GND - (y - 61) / 5 * .38 : GND - .4;
+{ for (let y = 61; y < 66; y += 1) pbox(150, y, 16, 1, GND - 1.4, stepH(y + .5), 0xc8bca4); pbox(150, 66, 16, 2, GND - 1.6, GND - .4, 0x8a857a);
+  [150.2, 165.8].forEach(x => rail(x, 61, GND, x, 68, GND - .4, .9, 1.4));
   /* 紙燈架：一層一層擺著還沒放的紙燈 */
   pbox(151, 59.4, 3, .6, GND, GND + 1.6, 0x6b4a2a); for (let k = 0; k < 4; k++) for (let j = 0; j < 2; j++) lan(pu(151.5 + k * .66), GND + .55 + j * .62, pz(59.1), .2, (k + j) % 3, false);
   sign('放紙燈', 158, 58.8, GND + 2.0, 2.4, 's'); [156.6, 159.4].forEach(x => P3.push(G.cyl(.07, .07, 2.2, 6, 0x2a1a10, pu(x), GND + 1.1, pz(58.85)))); }
@@ -368,14 +410,15 @@ const POLES = [];
 /* ================= 夏季涼席與冰攤（只有夏天擺出來） ================= */
 const summer = new T.Group(); grp.add(summer);
 { const S = [];
-  [[136, 25, 0xe8574a], [150, 26, 0xf2c14e], [164, 25, 0x5aa0d8], [142, 16, 0xf2c14e], [156, 17, 0xe8574a], [168, 15.5, 0x6cb2a8]].forEach(p => {
+  [[136, 25, 0xb5564a], [150, 26, 0xd9b56a], [164, 25, 0x5f7f9a], [142, 16, 0xd9b56a], [156, 17, 0xb5564a], [168, 15.5, 0x7fa39a]].forEach(p => {
     S.push(G.cyl(.06, .06, 2.6, 6, 0xf6efe0, pu(p[0]), GND + 1.3, pz(p[1])), G.paint(G.tf(new T.ConeGeometry(1.9, .7, 12), pu(p[0]), GND + 2.6, pz(p[1])), p[2]));
     S.push(G.box(.8, .25, 2, 0xf6efe0, pu(p[0] + 1.6), GND + .3, pz(p[1] - .3)), G.box(.8, .5, .3, 0xf6efe0, pu(p[0] + 1.6), GND + .55, pz(p[1] + .7), .5, 0, 0)); });
   [[133, 20], [147, 20.5], [161, 20]].forEach(p => S.push(G.box(5, .05, 3.2, 0xd9c08a, pu(p[0] + 2.5), GND + .05, pz(p[1]))));
-  const s0 = P3.length; stall(176, 190, 23, 12, 0, null, AWN[3], true); for (const g of P3.splice(s0)) S.push(g);
+  const s0 = P3.length, r0 = RF3.length, g0 = GL3.length; stall(176, 190, 23, 12, 0, null, 0x5f7f9a, true); for (const g of P3.splice(s0)) S.push(g);
+  { const rm = new T.Mesh(G.merge(RF3.splice(r0)), CR.mRoof); rm.castShadow = true; rm.frustumCulled = false; summer.add(rm); F.paperS = new T.MeshBasicMaterial({ vertexColors: true }); const gm = new T.Mesh(G.merge(GL3.splice(g0)), F.paperS); gm.frustumCulled = false; summer.add(gm); }
   const it = G.ctex(256, 256, g => { g.fillStyle = '#ffffff'; g.fillRect(0, 0, 256, 256); g.strokeStyle = '#5aa0d8'; g.lineWidth = 14; g.strokeRect(10, 10, 236, 236); g.fillStyle = '#d0342c'; g.font = '900 170px "Noto Serif TC","Noto Serif CJK TC",serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('冰', 128, 140); });
   const ic = new T.Mesh(new T.PlaneGeometry(1.6, 1.6), new T.MeshStandardMaterial({ map: it, emissiveMap: it, emissive: 0xffffff, emissiveIntensity: .25, roughness: .7 })); ic.position.set(pu(183), GND + 2.3, pz(11.95)); summer.add(ic);
-  const m = new T.Mesh(G.merge(S), kit.mProp); m.castShadow = true; m.receiveShadow = true; m.frustumCulled = false; summer.add(m); }
+  const m = new T.Mesh(G.merge(S), CR.mWall); m.castShadow = true; m.receiveShadow = true; m.frustumCulled = false; summer.add(m); }
 
 /* ================= 樹：位置照圖，避開步道與光束中軸；顏色跟著季節 ================= */
 const TREES = [[4, 60.5, 1, 1], [9.5, 62.5, .9, 1], [14.5, 60, .8, 1], [2.5, 55, 1.1, 1], [3, 24, 1.3, 0], [3.5, 13, 1.2, 0], [2.6, 33, 1, 0],
@@ -383,63 +426,68 @@ const TREES = [[4, 60.5, 1, 1], [9.5, 62.5, .9, 1], [14.5, 60, .8, 1], [2.5, 55,
   [186, 63.5, 1.1, 2], [191.5, 64, 1, 2], [196.5, 62.5, 1.15, 2], [198.5, 58, 1, 2]];
 const BUSH = []; for (let x = 34; x < 190; x += 3.1 + R() * 2.2) { if ((x > 55 && x < 64) || (x > 95 && x < 105) || (x > 133 && x < 142) || (x > 148 && x < 168) || (x > 171 && x < 181)) continue; BUSH.push([x, 63.2 + R() * 1.8, .45 + R() * .3]); }
 const trunkL = [], blobL = [], treeIdx = [];
-TREES.forEach(t => { const x = pu(t[0]), z = pz(t[1]), s = t[2]; trunkL.push({ x, y: GND + 1.1 * s, z, sx: s, sy: s, sz: s, c: C(0x6b4a32) });
-  [[0, 3.4, 0, 2.1], [1.1, 2.9, .5, 1.5], [-1, 3.0, -.4, 1.6], [.2, 4.3, -.3, 1.4]].forEach(b => { treeIdx.push(t[3]); blobL.push({ x: x + b[0] * s, y: GND + b[1] * s, z: z + b[2] * s, s: b[3] * s, ry: R() * 6, c: C(0xffffff) }); }); });
+TREES.forEach(t => { const x = pu(t[0]), z = pz(t[1]), s = t[2] * 1.12; trunkL.push({ x, y: GND, z, sx: s, sy: s, sz: s, ry: R() * 6, c: C(0x4a3626) });
+  [[0, 3.9, 0, 2.0], [1.35, 3.3, .5, 1.5], [-1.25, 3.4, -.4, 1.6], [.2, 4.9, -.3, 1.5], [-.5, 3.2, 1.15, 1.3], [.6, 3.5, -1.25, 1.3]].forEach(b => { treeIdx.push(t[3]); blobL.push({ x: x + b[0] * s, y: GND + b[1] * s, z: z + b[2] * s, s: b[3] * s, ry: R() * 6, c: C(0xffffff) }); }); });
 BUSH.forEach(b => { treeIdx.push(3); blobL.push({ x: pu(b[0]), y: GND + b[2] * .6, z: pz(b[1]), s: b[2] * 1.4, sy: b[2], ry: R() * 6, c: C(0xffffff) }); });
-const trunkM = kit.inst(G.cyl(.18, .26, 2.2, 7, 0xffffff), kit.mProp, trunkL, true); grp.add(trunkM);
-const mBlob = new T.MeshStandardMaterial({ roughness: .78, metalness: 0, flatShading: true, envMapIntensity: .5 });
-const blobM = kit.inst(new T.IcosahedronGeometry(1, 1), mBlob, blobL, true); grp.add(blobM);
-const SEASON_TREE = [[0x8cc46a, 0xf4b6c8, 0x95c870, 0x7fb85c], [0x4f8f48, 0x5e9a4c, 0x3f7e44, 0x4a8a42], [0xe0902e, 0xc8452c, 0xd9a83a, 0xb88a3a], [0xeef3f5, 0xf4f6f7, 0xe6edf0, 0xdfe7ea]];
+const trunkM = kit.inst(CR.trunk(), CR.mWall, trunkL, true); grp.add(trunkM);
+const blobM = kit.inst(CR.canopy(), CR.mLeaf, blobL, true); grp.add(blobM);
+const SEASON_TREE = [[0x86ad6a, 0xe6b2c0, 0x90b674, 0x78a45e], [0x47793f, 0x548546, 0x3b6c3e, 0x43743c], [0xc0822f, 0xa5452b, 0xc49a40, 0x957538], [0xdfe6e8, 0xe8ecee, 0xd6dfe2, 0xcfd8dc]];
 function paintTrees(se) { const pal4 = SEASON_TREE[se], c = new T.Color(); blobL.forEach((b, i) => { c.set(pal4[treeIdx[i]]); c.multiplyScalar(.88 + ((i * 37) % 11) / 45); blobM.setColorAt(i, c); }); blobM.instanceColor.needsUpdate = true; }
 
 /* ================= 人：Q 版黏土小人。誰在場跟著時段（早上備貨、下午排練、晚上看戲） ================= */
-const PEOPLE = [], PCOL = [0xd96a4a, 0x3a8a8a, 0xe9c27a, 0x8a6aa8, 0x6a9a5a, 0xc9c2b0, 0x4a6fa8, 0xe58f9a];
-const who = (x, y, h, when, seat) => PEOPLE.push({ x: pu(x), y: h, z: pz(y), when, s: .85 + R() * .3, seat, c: C(PCOL[R() * PCOL.length | 0]), ry: R() * 6.28 });
+const PEOPLE = [], CL = CR.CLOTH;
+const who = (x, y, h, when, ry, s) => PEOPLE.push({ x: pu(x), y: h, z: pz(y), when, s: s || (.92 + R() * .16), c: CL[R() * CL.length | 0], ry: ry == null ? R() * 6.28 : ry, ph: R() * 6 });
 const DAYP = [1, 2, 3, 4], EVE = [4], BACK = [3, 4], DAWN = [5, 0];
-[[26, 33], [46, 33], [66, 33], [21, 11], [31, 11], [41, 11], [51, 11], [61, 11], [71, 11]].forEach(p => who(p[0] + (R() - .5) * 3, p[1] - (p[1] > 20 ? 0 : 0), GND + .3, DAYP));   // 攤主
-for (let k = 0; k < 14; k++) who(18 + R() * 56, 19 + R() * 6, GND, EVE);                                                // 逛夜市的人
-for (let k = 0; k < 8; k++) who(14 + R() * 175, 57 + R() * 4, GND, DAYP);                                               // 岸邊散步
-BENCH.forEach(b => { if (R() < .55) PEOPLE.push({ x: b.x + (R() - .5) * 1.6, y: -.85 + .32, z: b.z + .1, when: EVE, s: .8 + R() * .25, seat: 1, c: C(PCOL[R() * PCOL.length | 0]), ry: Math.PI }); });   // 看台上的觀眾
-BOATS.slice(0, 6).forEach(b => { for (let k = 0; k < 3; k++) PEOPLE.push({ x: b.x + (R() - .5) * 1.2, y: WY + .45, z: b.z + (k - 1) * 1.4, when: EVE, s: .8, seat: 1, c: C(PCOL[R() * PCOL.length | 0]), ry: Math.PI }); });
-for (let k = 0; k < 6; k++) who(44 + k * 20 + R() * 6, 100.5, -.85, BACK);                                             // 後台的操偶人
-for (let k = 0; k < 3; k++) who(20 + R() * 160, 57 + R() * 4, GND, DAWN);                                               // 早晨與深夜，零星幾個
-const bodyG = G.merge([G.cyl(.26, .4, .78, 10, 0xffffff, 0, .39, 0), G.sph(.27, 0xffffff, 0, .8, 0)]), headG = G.merge([G.sph(.34, 0xf3d9bc, 0, 0, 0), G.sph(.355, 0x3a2a22, 0, .12, -.1, 1, .78, .92), G.sph(.04, 0x1a1210, -.11, .02, .31), G.sph(.04, 0x1a1210, .11, .02, .31), G.sph(.05, 0xf2a0a0, -.19, -.06, .26, 1, .6, .5), G.sph(.05, 0xf2a0a0, .19, -.06, .26, 1, .6, .5)]);
-const bodyM = new T.InstancedMesh(bodyG, kit.mProp, PEOPLE.length), headM = new T.InstancedMesh(headG, kit.mProp, PEOPLE.length); bodyM.frustumCulled = headM.frustumCulled = false; bodyM.castShadow = true; grp.add(bodyM, headM);
-function placePeople(per) { const m = new T.Matrix4(), q = new T.Quaternion(), p = new T.Vector3(), s = new T.Vector3(), e = new T.Euler(); let n = 0;
-  PEOPLE.forEach(o => { if (!o.when.includes(per)) return; e.set(0, o.ry, 0); q.setFromEuler(e); const sy = o.seat ? .78 : 1; m.compose(p.set(o.x, o.y, o.z), q, s.set(o.s, o.s * sy, o.s)); bodyM.setMatrixAt(n, m); bodyM.setColorAt(n, o.c);
-    m.compose(p.set(o.x, o.y + (o.seat ? 1.0 : 1.22) * o.s, o.z), q, s.set(o.s, o.s, o.s)); headM.setMatrixAt(n, m); n++; });
-  bodyM.count = headM.count = n; bodyM.instanceMatrix.needsUpdate = headM.instanceMatrix.needsUpdate = true; if (bodyM.instanceColor) bodyM.instanceColor.needsUpdate = true; }
+[26, 46, 66].forEach(x => who(x + (R() - .5) * 3, 31.2, GND + .28, DAYP, 0));                                           // 北排攤主，面朝街
+[21, 31, 41, 51, 61, 71].forEach(x => who(x + (R() - .5) * 2, 12.8, GND + .28, DAYP, Math.PI));                          // 南排攤主
+for (let k = 0; k < 12; k++) { const up = R() < .5; who(18 + R() * 56, up ? 26.2 + R() * .8 : 17 + R() * .8, GND, EVE, up ? Math.PI : 0); }   // 站在攤子前面挑東西的人
+for (let k = 0; k < 6; k++) who(20 + R() * 170, 63.2 + R() * .8, GND, DAYP, Math.PI + (R() - .5) * .8);                   // 靠著河岸看河的人
+BENCH.forEach(b => { if (R() < .55) PEOPLE.push({ x: b.x + (R() - .5) * 1.6, y: -.85 + .17, z: b.z - .12, when: EVE, s: .9 + R() * .14, seat: 1, c: CL[R() * CL.length | 0], ry: Math.PI, ph: R() * 6 }); });   // 看台上的觀眾
+BOATS.slice(0, 6).forEach(b => { for (let k = 0; k < 3; k++) PEOPLE.push({ x: b.x + (R() - .5) * 1.0, y: WY + .16, z: b.z + (k - 1) * 1.4, when: EVE, s: .88, seat: 1, c: CL[R() * CL.length | 0], ry: Math.PI, ph: R() * 6 }); });
+for (let k = 0; k < 6; k++) who(44 + k * 20 + R() * 6, 100.5, -.85, BACK, 0);                                           // 後台的操偶人
+[[156.6, 66.4], [159.3, 66.7]].forEach(p => PEOPLE.push({ x: pu(p[0]), y: GND - .4, z: pz(p[1]), when: EVE, s: .74, crouch: 1, c: CL[R() * CL.length | 0], ry: Math.PI + (R() - .5) * .5, ph: R() * 6 }));   // 蹲在河階放紙燈的孩子
+/* 走動的人：沿著夜市街、河岸步道、月台來回走 */
+const ROUTES = [[[18, 22.6], [74, 22.6]], [[74, 20.8], [18, 20.8]], [[14, 59.6], [148, 59.6]], [[192, 60.6], [40, 60.6]], [[19, 50.6], [56, 50.6]], [[30, 21.6], [70, 21.6]], [[110, 58.8], [16, 58.8]]];
+const WALKN = [1, 3, 3, 5, TIER === 2 ? 14 : 8, 2], WALK = [];
+const FIGS = [CR.figure(0, 0, CR.SCARF[0]), CR.figure(1, 0, CR.SCARF[1]), CR.figure(3, 0, 0), CR.figure(2, 0, CR.SCARF[2])], crowdS = FIGS.map(f => CR.crowd(f, 40));
+const crowdT = [CR.figure(0, 1, CR.SCARF[0]), CR.figure(1, 1, CR.SCARF[3])].map(f => CR.crowd(f, 48)), crowdC = CR.crowd(CR.figure(1, 2, CR.SCARF[0]), 4);
+crowdS.concat(crowdT, [crowdC]).forEach(c => grp.add(c.group));
+function placePeople(per) { let n = 0; crowdS.concat(crowdT, [crowdC]).forEach(c => c.clear()); WALK.length = 0;
+  PEOPLE.forEach(o => { if (!o.when.includes(per)) return; n++; if (TIER < 2 && o.seat && n % 3 === 0) return; const c = o.crouch ? crowdC : o.seat ? crowdT[n % 2] : crowdS[n % 4]; c.put(o.x, o.y, o.z, o.ry, o.s, o.c, o.ph, 0); });
+  const RW = JY.rng(31 + per); for (let k = 0; k < WALKN[per]; k++) { const r = ROUTES[k % ROUTES.length], len = Math.hypot(r[1][0] - r[0][0], r[1][1] - r[0][1]), c = crowdS[k % 4], kid = RW() < .2, s = kid ? .72 : .92 + RW() * .16, sp = (kid ? 1.25 : .85) + RW() * .4, ph = RW() * 6;
+    const i = c.put(0, GND, 0, 0, s, CL[RW() * CL.length | 0], ph, sp * 6.4 / s); if (i >= 0) WALK.push({ c, i, r, len, s, sp, off: RW() * len * 2, lat: (RW() - .5) * 1.2 }); }
+  crowdS.concat(crowdT, [crowdC]).forEach(c => c.commit()); }
 
 /* ================= 圖外：河的兩岸照舊延伸（南岸人家、北岸遠山燈火、河上的船） ================= */
-{ const boxes = [], roofs = [], win = [], RC = [0x2f5a52, 0x8c3a2e, 0x3a4a6a, 0xa8573e], WC = [0xe9d6b8, 0xf0c9b8, 0xd8cdb4, 0xe3c7a0];
+{ const boxes = [], roofs = [], win = [], RC = SLATE, WC = [0xd9d0bc, 0xcfc4ae, 0xc4bba8, 0xb9b2a2];
   const house = (u, zl, w, d, hh, far) => { const y = H(u, zl) - .6, z = Zt(u) + zl, wc = C(WC[R() * 4 | 0]); boxes.push({ x: u, y: y + hh / 2, z, sx: w, sy: hh, sz: d, c: wc });
     roofs.push({ x: u, y: y + hh, z, sx: w * 1.16, sy: 1.6 + R() * 1.6, sz: d * 1.12, c: C(RC[R() * 4 | 0]) });
     const n = far ? 1 : 1 + (R() * 3 | 0); for (let k = 0; k < n; k++) win.push(u + (R() - .5) * w * .7, y + 1.6 + (R() * (hh - 2.4)), z + (zl > 0 ? -d / 2 - .1 : d / 2 + .1)); };
   [[52, 13], [66, 15], [84, 17], [106, 21], [136, 26], [172, 34]].forEach((row, k) => { for (let u = 300 + R() * 10; u < 1340; u += row[1] * (1 + R() * .5) / (QN > .5 ? 1 : 1.7)) house(u, row[0] + (R() - .5) * 6, 7 + R() * 5, 7 + R() * 4, 5.5 + R() * 6 + (R() < .12 ? 5 : 0), k > 3); });
   [[-392, 17], [-416, 22], [-448, 28]].forEach(row => { for (let u = 260 + R() * 10; u < 1360; u += row[1] * (1 + R() * .6) / (QN > .5 ? 1 : 1.7)) house(u, row[0] + (R() - .5) * 8, 7 + R() * 5, 7 + R() * 4, 5 + R() * 5, true); });
-  grp.add(kit.inst(kit.unitBox, kit.mProp, boxes, false)); grp.add(kit.inst(kit.roofGeo(1, 1, 1, 0xffffff), kit.mProp, roofs, false));
+  grp.add(kit.inst(kit.unitBox, CR.mWall, boxes, false)); grp.add(kit.inst(kit.roofGeo(1, 1, 1, 0xffffff), CR.mRoof, roofs, false));
   F.win = G.glows(win, 2.3, 1.25, .5, 3.4); grp.add(F.win);
   /* 圖外的河岸夜市：沿岸一路排過去，接到圖裡的夜市 */
   const st0 = [G.box(2.6, 1, 1.1, 0x4a3424, 0, .5, 0), G.box(2.7, .08, 1.3, 0x6b4a2a, 0, 1.04, 0)]; [[-1.4, -.9], [1.4, -.9], [-1.4, .9], [1.4, .9]].forEach(p => st0.push(G.cyl(.05, .05, 2.5, 5, 0x2a2018, p[0], 1.25, p[1])));
-  for (let k = 0; k < 5; k++) st0.push(G.box(.62, .07, 2.3, k % 2 ? 0xe9dcc0 : 0xb5392a, -1.24 + k * .62, 2.62, 0, .16, 0, 0));
+  for (let k = 0; k < 5; k++) st0.push(G.box(.62, .07, 2.3, k % 2 ? 0xcdbf9f : 0x8f5f52, -1.24 + k * .62, 2.62, 0, .16, 0, 0));
   const stalls = [];
   for (let u = 420; u < 1250; u += 9.5 / (QN > .5 ? 1 : 1.6)) { if (u > 684 && u < 916) continue; [[21.5, Math.PI], [34, 0]].forEach(rw => { if (R() < .22) return; const uu = u + (R() - .5) * 3; stalls.push({ x: uu, y: H(uu, rw[0]), z: Zt(uu) + rw[0], ry: rw[1] }); lan(uu + 1.1, H(uu, rw[0]) + 2.25, Zt(uu) + rw[0] + (rw[1] ? -1.25 : 1.25), .26, null, R() < .5); }); }
-  grp.add(kit.inst(G.merge(st0), kit.mProp, stalls, false));
+  grp.add(kit.inst(G.merge(st0), CR.mWall, stalls, false));
   /* 河上的船：避開圖裡的長幕、看台與碼頭 */
   const list = []; for (let a = 0; a < 21; a++) for (let b = 0; b < 7; b++) { if (R() > .62 * QN + .1) continue; const u = 660 + a * 14 + (R() - .5) * 8, zl = -(70 + b * 15 + (R() - .5) * 8); if (u > 690 && u < 910 && zl > -118) continue; BOATS.push({ x: u, y: WY - .22, z: Z0 + zl, ry: (R() - .5) * .9 + (R() < .5 ? 0 : Math.PI), s: .9 + R() * .35, c: C(0xffffff).multiplyScalar(.75 + R() * .5) }); }
   const farL = []; for (let k = 0; k < 150 * QN; k++) { const u = 200 + R() * 1200, zl = -(470 + R() * 260); farL.push(u, H(u, zl) + 1 + R() * 3, Zt(u) + zl); } F.far = G.glows(farL, 1.9, 1.1, .5, 4.5); grp.add(F.far); }
 { const s = new T.Shape(); s.moveTo(-3.3, 0); s.quadraticCurveTo(0, 1.35, 3.3, 0); s.quadraticCurveTo(0, -1.35, -3.3, 0);
   const hull = G.paint(new T.ExtrudeGeometry(s, { depth: .75, bevelEnabled: false, curveSegments: 8 }).rotateX(-Math.PI / 2), 0x3a271c);
   const inner = G.paint(G.tf(new T.ExtrudeGeometry(s, { depth: .1, bevelEnabled: false, curveSegments: 8 }).rotateX(-Math.PI / 2), 0, .68, 0, 0, 0, 0, .86, 1, .8), 0x5a4030);
-  const can = G.paint(G.tf(new T.CylinderGeometry(.95, .95, 2.3, 10, 1, true, 0, Math.PI).rotateZ(Math.PI / 2).rotateX(-Math.PI / 2), -1.0, .7, 0), 0x7a3a22);
+  const can = G.paint(G.tf(new T.CylinderGeometry(.95, .95, 2.3, 10, 1, true, 0, Math.PI).rotateZ(Math.PI / 2).rotateX(-Math.PI / 2), -1.0, .7, 0), 0x6a5a48);
   const pole = G.cyl(.05, .05, 2.6, 5, 0x2a2018, 2.6, 2.0, 0);
-  const m = kit.inst(G.merge([hull, inner, can, pole]), kit.mProp, BOATS, false); grp.add(m);
+  const m = kit.inst(G.merge([hull, inner, can, pole]), CR.mWall, BOATS, false); grp.add(m);
   BOATS.forEach(b => lan(b.x + Math.cos(b.ry) * 2.6, WY + 2.9, b.z - Math.sin(b.ry) * 2.6, .3, null, true)); }
 
 /* ================= 河上的紙燈：沿岸那條水道，加上幕後的寬河面 ================= */
 const FLOAT = { N: Math.round(420 * QN) };
 { const N = FLOAT.N, g = new T.InstancedBufferGeometry(), b = new T.BoxGeometry(.56, .5, .56); g.index = b.index; g.setAttribute('position', b.attributes.position); g.setAttribute('normal', b.attributes.normal); g.setAttribute('uv', b.attributes.uv);
-  const o = new Float32Array(N * 4), c = new Float32Array(N * 3), PC = [[2.6, .95, .3], [2.8, .45, .16], [2.4, 1.5, .8], [1.2, 2.0, 1.7]];
+  const o = new Float32Array(N * 4), c = new Float32Array(N * 3), PC = [[2.6, 1.25, .45], [2.5, .95, .3], [2.6, 1.6, .85], [2.2, 1.8, 1.3]];
   for (let i = 0; i < N; i++) { const ch = R() < .4, u = ch ? 640 + R() * 320 : 300 + R() * 1000, zl = ch ? -(23.6 + R() * 2.6) : -(108 + Math.pow(R(), 1.3) * 220); o[i * 4] = u; o[i * 4 + 1] = Z0 + zl; o[i * 4 + 2] = R(); o[i * 4 + 3] = .8 + R() * .7; const k = PC[R() < .08 ? 3 : R() * 3 | 0]; c[i * 3] = k[0]; c[i * 3 + 1] = k[1]; c[i * 3 + 2] = k[2]; }
   g.setAttribute('iOff', new T.InstancedBufferAttribute(o, 4)); g.setAttribute('iCol', new T.InstancedBufferAttribute(c, 3)); g.instanceCount = N; FLOAT.g = g;
   const m = new T.Mesh(g, new T.ShaderMaterial({ fog: false, uniforms: { uTime: U.uTime, uFogCol: U.uFogCol, uFogDen: U.uFogDen, uY: { value: WY } },
@@ -460,15 +508,18 @@ F.release = () => { const t = st.time, x = 151 + R() * 14; MINE.list.push({ t, x
 
 /* ================= 發光的東西合成兩批（燈籠、光暈）；樹、桿、貨、凳子、船 ================= */
 F.signMat = buildSigns();
-const lanG = G.merge([G.sph(1, 0xffffff, 0, 0, 0, 1, .86, 1), G.cyl(.55, .62, .2, 10, 0x0c0806, 0, .86, 0), G.cyl(.62, .55, .2, 10, 0x0c0806, 0, -.86, 0), G.cyl(.04, .04, .7, 4, 0x0c0806, 0, -1.25, 0)].concat([0, 1, 2, 3].map(k => G.paint(G.tf(new T.TorusGeometry(1.005, .025, 4, 20), 0, 0, 0, 0, k * Math.PI / 4, 0, 1, .86, 1), 0x8a3a20))));
+const lanG = G.merge([G.sph(1, 0xffffff, 0, 0, 0, 1, .86, 1), G.cyl(.55, .62, .2, 10, 0x0c0806, 0, .86, 0), G.cyl(.62, .55, .2, 10, 0x0c0806, 0, -.86, 0), G.cyl(.04, .04, .7, 4, 0x0c0806, 0, -1.25, 0)].concat([0, 1, 2, 3].map(k => G.paint(G.tf(new T.TorusGeometry(1.005, .018, 4, 20), 0, 0, 0, 0, k * Math.PI / 4, 0, 1, .86, 1), 0x6a5238))));
 const lanM = new T.InstancedMesh(lanG, new T.MeshBasicMaterial({ vertexColors: true }), LAN.length);
 { const mm = new T.Matrix4(), q = new T.Quaternion(), p = new T.Vector3(), s = new T.Vector3(); LAN.forEach((o, i) => { mm.compose(p.set(o.x, o.y, o.z), q, s.set(o.sx, o.sy, o.sz)); lanM.setMatrixAt(i, mm); lanM.setColorAt(i, o.c); }); lanM.frustumCulled = false; grp.add(lanM); }
 F.halos = G.glows(HALO, 1.3, .5, .2, 3.6); grp.add(F.halos);
+LM.done();
 grp.add(kit.inst(kit.protoLamp, kit.mProp, POLES, false));
-grp.add(kit.inst(G.merge([G.box(3, .12, .5, 0x9a6b44, 0, .45, 0), G.box(3, .5, .08, 0x8a5f3c, 0, .75, .3), G.box(.1, .45, .4, 0x3a2618, -1.3, .22, 0), G.box(.1, .45, .4, 0x3a2618, 1.3, .22, 0)]), kit.mProp, BENCH, false));
-grp.add(kit.inst(new T.SphereGeometry(1, 8, 6), kit.mProp, GOODS, false));
+grp.add(kit.inst(G.merge([G.box(3, .12, .5, 0x6f5138, 0, .45, 0), G.box(3, .5, .08, 0x644832, 0, .75, .3), G.box(.1, .45, .4, 0x2e2018, -1.3, .22, 0), G.box(.1, .45, .4, 0x2e2018, 1.3, .22, 0)]), CR.mWall, BENCH, false));
+grp.add(kit.inst(new T.SphereGeometry(1, 8, 6), CR.mWall, GOODS, false));
 { const wg = new T.BufferGeometry(); wg.setAttribute('position', new T.Float32BufferAttribute(WIRE, 3)); const wl = new T.LineSegments(wg, new T.LineBasicMaterial({ color: 0x0a0a0c, transparent: true, opacity: .7 })); wl.frustumCulled = false; grp.add(wl); }
-{ const m = new T.Mesh(G.merge(P3), kit.mProp); m.castShadow = true; m.receiveShadow = true; m.frustumCulled = false; grp.add(m); const b = kit.beams(B, kit.mProp); grp.add(b); }
+{ const m = new T.Mesh(G.merge(P3), CR.mWall); m.castShadow = true; m.receiveShadow = true; m.frustumCulled = false; grp.add(m); const b = kit.beams(B, CR.mWall); grp.add(b);
+  const rm = new T.Mesh(G.merge(RF3), CR.mRoof); rm.castShadow = true; rm.receiveShadow = true; rm.frustumCulled = false; grp.add(rm);
+  F.paper = new T.MeshBasicMaterial({ vertexColors: true }); const gm = new T.Mesh(G.merge(GL3), F.paper); gm.frustumCulled = false; grp.add(gm); }
 
 
 /* ================= 晨庫：鐵骨玻璃的大車棚，路線的起點也是終點 ================= */
@@ -505,19 +556,26 @@ const lerp2 = (a, b, k, o) => { o[0] = mix(a[0], b[0], k); o[1] = mix(a[1], b[1]
 const _a = [0, 0], _b = [0, 0], pos = []; for (let k = 0; k <= NSEG + 3; k++) pos.push([0, 0]);
 const K = PU.half / F.half;                                       // 幕上 1 公尺 = 戲偶座標幾個單位
 const LIGHT = [.45, .05, 0, .05, 1, .3];                           // 早晨、早上、中午、下午、晚上、深夜：燈籠亮幾分（照圖上的時段標註）
-let wFollow = 0, gallop = 0, hxS = -92, lastT = 0, lastSe = -1, lastPer = -1, lk = 0, show = 0;
+let lanK = -1, wFollow = 0, gallop = 0, hxS = -92, lastT = 0, lastSe = -1, lastPer = -1, lk = 0, show = 0;
 const _m4 = new T.Matrix4(), _q4 = new T.Quaternion(), _p4 = new T.Vector3(), _s4 = new T.Vector3(), _e4 = new T.Euler(), _c4 = new T.Color();
 world.tick.push((dt, t) => {
   const r = mod(F.u - st.S + L / 2, L) - L / 2;                 // 大燈在列車前方幾公尺
-  if (!grp.visible || Math.abs(r) > 1150) return;
+  if (!grp.visible || Math.abs(r) > 1150) { CR.lightsOff(); return; }
   const se = clock.season, per = clock.period, sdt = clamp(t - lastT, 0, .1) || .05; lastT = t;
   if (se !== lastSe) { lastSe = se; paintGround(se); paintTrees(se); summer.visible = se === 1; if (JY.walk && JY.walk.dirty) JY.walk.dirty(); }
   if (per !== lastPer) { lastPer = per; placePeople(per); FLOAT.g.instanceCount = Math.round(FLOAT.N * [.15, 0, 0, 0, 1, .35][per]); }
   /* 燈：晚上全亮，深夜與早晨只留引路的燈；白天燈籠只是紙的顏色 */
   const snap = JY.SHOT ? 1 : 0; lk += (LIGHT[per] * mix(1, .4, clock.day) - lk) * Math.max(snap, Math.min(1, sdt * 1.5)); show += ((per === 4 ? 1 : 0) - show) * Math.max(snap, Math.min(1, sdt * .8));
-  lanM.material.color.setScalar(mix(.3, 1, lk)); F.halos.material.color.setRGB(1.3 * lk, .5 * lk, .2 * lk);
+  if (Math.abs(lk - lanK) > .015 || lanK < 0) { lanK = lk; LAN.forEach((o, i) => { const dl = mix(.34, .8, clock.day); _c4.setRGB(mix(dl, o.c.r, lk), mix(dl * .93, o.c.g, lk), mix(dl * .78, o.c.b, lk)); lanM.setColorAt(i, _c4); }); lanM.instanceColor.needsUpdate = true; }
+  F.halos.material.color.setRGB(1.3 * lk, .62 * lk, .26 * lk);
   const nightK = clamp(1 - clock.day + .1, 0, 1); F.win.material.color.setRGB(2.3 * nightK, 1.25 * nightK, .5 * nightK); F.far.material.color.setRGB(1.9 * nightK, 1.1 * nightK, .5 * nightK);
   F.signMat.emissiveIntensity = .06 + .32 * lk;
+  /* 燈光圖跟著這一站走；夜裡石板是濕的，照得出燈 */
+  LM.use(grp.position.x + U0, Z0 + TY, lk, GND, mix(.3, .92, nightK) * (se === 3 ? .5 : 1));
+  { const pk = Math.max(lk, nightK * .55); F.paper.color.setRGB(mix(.92, 2.5, pk), mix(.86, 1.5, pk), mix(.72, .68, pk)); if (F.paperS) F.paperS.color.copy(F.paper.color); }
+  /* 走動的人 */
+  for (const w of WALK) { let d = (w.off + t * w.sp) % (w.len * 2); const back = d > w.len; if (back) d = w.len * 2 - d; const f = d / w.len, a = w.r[0], b = w.r[1], dx = (b[0] - a[0]) * (back ? -1 : 1), dy = (b[1] - a[1]) * (back ? -1 : 1);
+    w.c.move(w.i, pu(mix(a[0], b[0], f)), GND, pz(mix(a[1], b[1], f) + w.lat + (back ? .9 : 0)), Math.atan2(dx, -dy), w.s); w.c.touch(); }
   F.lens.color.setRGB(mix(.22, 4.2, show), mix(.2, 2.6, show), mix(.16, 1.1, show)); F.halo.material.color.setRGB(1.8 * show, 1.0 * show, .4 * show); F.beam.uniforms.uK.value = show; F.show = show;
   if (show > .01 && Math.abs(r) < 900) { world.lamp.color.setRGB(1, .66, .32); world.lamp.intensity = 420 * sstep(900, 600, Math.abs(r)) * show; world.lamp.position.set(grp.position.x + F.lampPos.x, F.lampPos.y, F.lampPos.z); }
   { const a = pal.hemiInt * .32, b = pal.keyInt * .09, hs = pal.hemiSky, ky = pal.key; scrU.uAmb.value.setRGB(hs.r * a + ky.r * b, hs.g * a + ky.g * b, hs.b * a + ky.b * b); }

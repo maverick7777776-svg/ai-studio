@@ -26,7 +26,7 @@ const pitSoft = rho => PIT.BH * clamp((PIT.R - rho) / PIT.BW + .5, 0, PIT.N + .6
 const plateau = (u, z) => -1 + 4.5 * fbm(u * .008 + 11, z * .008, 3) * sstep(8, 70, Math.abs(z)) + far(z, 430, 900) * (26 + 150 * Math.pow(fbm(u * .003 + 7, z * .003, 3), 1.5));
 const hB = [
   (u, z) => { z = -z;   // 燈籠渡口照平面圖：面向列車行進方向，河在左手邊（北），夜市在右手邊（南）
-    const riv = sstep(23.5, 34, z) * (1 - sstep(300, 372, z)) * sstep(70, 250, u) * (1 - sstep(SEG - 250, SEG - 70, u));
+    const riv = sstep(23.05, 23.85, z) * (1 - sstep(300, 372, z)) * sstep(70, 250, u) * (1 - sstep(SEG - 250, SEG - 70, u));
     const land = z < 0 ? -1 + sstep(46, 520, -z) * (22 + 46 * fbm(u * .004 + 3, z * .004, 3)) + sstep(480, 900, -z) * 70 * fbm(u * .003 + 8, z * .003, 3)
       : -1 + sstep(372, 780, z) * (26 + 80 * fbm(u * .0035 + 5, z * .0035, 3));
     return mix(land, -6.5, riv); },
@@ -78,8 +78,8 @@ for (let i = 0; i < 4; i++) { const g = new T.Group(); g.userData = { base: i * 
 
 /* ---------- 地形網格 ---------- */
 const ROWS = [0, 2.2, 3.4, 5, 7.9, 12, 18, 26, 38, 54, 76, 105, 145, 200, 270, 360, 470, 600, 760, 950, 1200];
-const ROWS_G = [0, 2.2, 3.4, 5, 7.9, 12, 16, 20, 25, 31, 38, 48, 62, 78, 96, 116, 138, 162, 188, 216, 246, 280, 300, 322, 346, 372, 410, 470, 540, 620, 720, 840, 1000, 1200];
-const TC = { quay: C(0x8a8274), street: C(0x7f9a62), town: C(0x6f8a58), riverbed: C(0x2e4446), bank: C(0x6f8a5c),   // 燈籠渡口：用白天的真顏色，夜裡交給燈光去暗
+const ROWS_G = [0, 2.2, 3.4, 5, 7.9, 12, 16, 20, 23, 23.9, 25, 31, 38, 48, 62, 78, 96, 116, 138, 162, 188, 216, 246, 280, 300, 322, 346, 372, 410, 470, 540, 620, 720, 840, 1000, 1200];
+const TC = { quay: C(0x8a8274), street: C(0x7f8c66), town: C(0x707c5c), riverbed: C(0x2e4446), bank: C(0x6a8058),   // 燈籠渡口：用白天的真顏色，夜裡交給燈光去暗
   mud: C(0x14181d), turf: C(0x1b2a22), gravel: C(0x23272e),
   dust: C(0x2b2138), crag: C(0x181124), cut: C(0x241a31),
   meadow: C(0xa3c487), field: C(0xdfca90), heath: C(0x9db8ae), path: C(0xd9ceb6), wood: C(0x86ad7c) };

@@ -70,10 +70,10 @@ JY.weights = x => { const b = JY.biomeAt(x), w = [0, 0, 0, 0]; w[b.i] += 1 - b.k
 const C = h => new T.Color(h), V = (x, y, z) => new T.Vector3(x, y, z).normalize();
 const PAL = JY.PAL = [
   { // 燈籠渡口：墨青的夜，暖色只留給燈與皮影幕
-    zen: C(0x060c1a), mid: C(0x0e2236), hor: C(0x27505a), sunDir: V(-.35, .42, -.84), sunCol: C(0x9fb8d8), sunDisc: 0, glow: 0,
-    cloudLit: C(0x2c4a5c), cloudShade: C(0x081220), cover: .34, stars: .55, aurora: 0, moon: 0, moonDir: V(-.7, .1, .6), mtn: .05, mtnCol: C(0x08131e),
+    zen: C(0x070d1c), mid: C(0x10223a), hor: C(0x2a4a5c), sunDir: V(-.35, .42, -.84), sunCol: C(0x9fb8d8), sunDisc: 0, glow: 0,
+    cloudLit: C(0x4a6684), cloudShade: C(0x0a1424), cover: .5, stars: .5, aurora: 0, moon: 0, moonDir: V(-.7, .1, .6), mtn: .05, mtnCol: C(0x08131e),
     fog: C(0x14283a), fogDen: .0012, hemiSky: C(0x45688a), hemiGnd: C(0x161a26), hemiInt: .8, key: C(0x86a4cc), keyInt: .75,
-    deep: C(0x040c14), ripple: .3, exposure: 1.15, shadowTint: C(0x04141e), highTint: C(0xffc488), win: 2.8, head: .9, rain: 0, snow: 0, dust: .5, dustCol: C(0xffb060), smokeLit: C(0x8e98ac), smokeShade: C(0x182230), paint: .42, sketch: 0, motes: 1
+    deep: C(0x040c14), ripple: .3, exposure: 1.15, shadowTint: C(0x04141e), highTint: C(0xffc488), win: 2.8, head: .9, rain: 0, snow: 0, dust: .5, dustCol: C(0xffb060), smokeLit: C(0x8e98ac), smokeShade: C(0x182230), paint: .16, sketch: 0, motes: 1
   },
   { // 十二點便利站：石板灰的雨夜，日光燈的薄荷白，加上販賣機的糖果色
     zen: C(0x05060c), mid: C(0x0b0e18), hor: C(0x1b2230), sunDir: V(.25, .5, -.6), sunCol: C(0x8098b0), sunDisc: 0, glow: 0,

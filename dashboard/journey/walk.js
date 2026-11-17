@@ -39,25 +39,15 @@ const relX = px => mod(W.sn.U0 + px - st.S + L / 2, L) - L / 2;
 const latZ = py => W.sn.TY - py;
 
 /* ===================== 自己：Q 版黏土小人，戴毛線帽、圍紅圍巾，手上提一盞小燈 ===================== */
-const av = new T.Group(); av.visible = false; JY.scene.add(av);
-const mClay = new T.MeshStandardMaterial({ vertexColors: true, roughness: .62, metalness: 0, envMapIntensity: .6 });
-const bodyG = G.merge([
-  G.sph(.36, 0x2f5d7c, 0, .62, 0, 1, 1.12, .94), G.cyl(.33, .41, .3, 16, 0x2f5d7c, 0, .36, 0), G.cyl(.06, .06, .5, 6, 0xe9c27a, 0, .66, .33),
-  G.paint(G.tf(new T.TorusGeometry(.2, .085, 8, 18), 0, .98, 0, Math.PI / 2, 0, 0), 0xd8433a), G.box(.12, .34, .07, 0xd8433a, .12, .8, .3, .25, 0, .15),
-  G.sph(.37, 0xf6dcc0, 0, 1.36, 0), G.sph(.39, 0x4a3226, 0, 1.47, -.09, 1, .8, .95),
-  G.sph(.33, 0xe9b44c, 0, 1.62, -.02, 1.04, .62, 1.04), G.cyl(.34, .35, .1, 16, 0xd9a03a, 0, 1.52, -.02), G.sph(.1, 0xf6efe0, 0, 1.87, -.02),
-  G.sph(.045, 0x1a1210, -.13, 1.38, .33), G.sph(.045, 0x1a1210, .13, 1.38, .33), G.sph(.06, 0xf2a0a0, -.22, 1.29, .28, 1, .6, .5), G.sph(.06, 0xf2a0a0, .22, 1.29, .28, 1, .6, .5)
-]);
-const body = new T.Mesh(bodyG, mClay); body.castShadow = true; av.add(body);
-const legG = G.merge([G.cyl(.09, .1, .3, 8, 0x3a2a22, 0, -.15, 0), G.sph(.11, 0x2a1a14, 0, -.3, .04, 1, .7, 1.35)]);
-const armG = G.merge([G.cyl(.075, .085, .34, 8, 0x2f5d7c, 0, -.17, 0), G.sph(.09, 0xd8433a, 0, -.36, 0)]);
-const limb = (g, x, y) => { const m = new T.Mesh(g, mClay); m.position.set(x, y, 0); m.castShadow = true; av.add(m); return m; };
-const legL = limb(legG, -.13, .3), legR = limb(legG, .13, .3), armL = limb(armG, -.37, .9), armR = limb(armG, .37, .9);
-armL.rotation.z = -.22; armR.rotation.z = .22;
-const lantMat = new T.MeshBasicMaterial({ color: 0xffffff }); lantMat.color.setRGB(2.4, 1.0, .35);
-{ const s = new T.Mesh(G.cyl(.012, .012, .3, 4, 0x2a1a10, 0, -.5, .08), mClay); armR.add(s); const l = new T.Mesh(new T.SphereGeometry(.11, 10, 8), lantMat); l.position.set(0, -.68, .08); l.scale.y = 1.2; armR.add(l); }
-const lantGlow = G.glows([0, 0, 0], 2.2, 1.0, .35, 1.6); av.add(lantGlow);
-av.scale.setScalar(.82);
+const CR = JY.craft, av = new T.Group(); av.visible = false; JY.scene.add(av);
+const avStand = CR.crowd(CR.figure(2, 0, 0xb5483a, true), 1), avSit = CR.crowd(CR.figure(2, 1, 0xb5483a, true), 1), AVC = new T.Color(0x34506a);
+[avStand, avSit].forEach(c => { c.put(0, 0, 0, 0, 1, AVC, 0, 0); c.commit(); av.add(c.group); }); avSit.group.visible = false;
+const avAni = [avStand, avSit].map(c => c.group.children[0].geometry.attributes.aAni);
+/* 手上那盞小燈：一根短竿挑著 */
+const lantMat = new T.MeshBasicMaterial({ color: 0xffffff }); lantMat.color.setRGB(2.4, 1.2, .45);
+const lantern = new T.Group(); { const pole = new T.Mesh(G.cyl(.012, .012, .5, 4, 0x2a1a10, 0, 0, 0, 1.1), CR.mWall), l = new T.Mesh(new T.BoxGeometry(.15, .2, .15), lantMat), cap = new T.Mesh(G.merge([G.box(.18, .03, .18, 0x20160e, 0, .115, 0), G.box(.18, .03, .18, 0x20160e, 0, -.115, 0)]), CR.mWall);
+  pole.position.set(.3, .72, .26); l.position.set(.3, .5, .5); cap.position.copy(l.position); lantern.add(pole, l, cap); av.add(lantern); }
+const lantGlow = G.glows([.3, .5, .5], 2.2, 1.1, .4, 1.5); av.add(lantGlow);
 /* 點地面時的小圈 */
 const ring = new T.Mesh(new T.RingGeometry(.35, .5, 24).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ color: 0xe9c27a, transparent: true, opacity: .8, depthWrite: false })); ring.visible = false; JY.scene.add(ring);
 
@@ -135,14 +125,13 @@ W.update = dt => {
   if (W.goal) { W.goal.t += dt; still = moved < .2 ? still + dt : 0; if (still > .5 || W.goal.t > 30) { W.goal = null; ring.visible = false; } }
   W.hs += (W.h - W.hs) * Math.min(1, dt * 14);
   /* 小人：走路擺手擺腳，坐下就把腳伸直 */
-  const wk = clamp(moved / 3.3, 0, 1.6); phase += dt * (4 + moved * 2.3);
-  const sit = !!W.seat, sw = Math.sin(phase) * .62 * Math.min(1, wk);
-  legL.rotation.x = sit ? -1.35 : sw; legR.rotation.x = sit ? -1.35 : -sw; armL.rotation.x = -sw * .8; armR.rotation.x = sit ? -.5 : sw * .6 - .15;
-  const bob = sit ? 0 : Math.abs(Math.sin(phase)) * .05 * Math.min(1, wk);
-  av.position.set(relX(W.x), W.hs + bob + (sit ? .2 : 0), Zt(sn.U0 + W.x) + latZ(W.y)); av.rotation.y = face; body.rotation.x = wk * .06;
+  const wk = clamp(moved / 3.3, 0, 1.6); phase += dt * (3 + moved * 2.4);
+  const sit = !!W.seat; avStand.group.visible = !sit; avSit.group.visible = sit; lantern.visible = !sit;
+  avAni.forEach(at => { at.setXYZ(0, phase, sit ? 0 : Math.min(1.25, wk), 0); at.needsUpdate = true; });
+  const bob = sit ? 0 : Math.abs(Math.sin(phase)) * .03 * Math.min(1, wk);
+  av.position.set(relX(W.x), W.hs + bob, Zt(sn.U0 + W.x) + latZ(W.y)); av.rotation.y = face; av.rotation.x = 0;
   if (sit) av.rotation.y = Math.atan2(relX(W.seat.tx) - relX(W.x), -(W.seat.ty - W.y));
-  const nk = clamp(1 - clock.day + .15, .15, 1); lantMat.color.setRGB(2.4 * nk + .5, 1.0 * nk + .3, .35 * nk + .15); lantGlow.material.color.setRGB(2.2 * nk, 1.0 * nk, .35 * nk);
-  { const p = new T.Vector3(0, -.68, .08).applyMatrix4(armR.matrixWorld); lantGlow.position.copy(av.worldToLocal(p)); }
+  const nk = clamp(1 - clock.day + .15, .15, 1); lantMat.color.setRGB(2.4 * nk + .5, 1.2 * nk + .3, .45 * nk + .15); lantGlow.material.color.setRGB(2.2 * nk, 1.1 * nk, .4 * nk); lantGlow.visible = !sit;
   if (ring.visible) ring.material.opacity = .5 + .3 * Math.sin(st.time * 6);
   /* 鏡頭：跟在後面，可以轉、可以拉；坐下時改成看戲的角度 */
   const c = W.cam, cp = Math.cos(c.pitch), ax = relX(W.x), az = latZ(W.y), ay = W.hs + 1.15;
