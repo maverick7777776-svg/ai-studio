@@ -117,6 +117,41 @@ body.walking #ui,body.walking #cap,body.walking #sndHint,body.walking #shotName{
 #walkKeys{position:absolute;left:max(18px,env(safe-area-inset-left));bottom:max(16px,env(safe-area-inset-bottom));font-size:11px;letter-spacing:.16em;color:var(--dim);pointer-events:none}
 @media (pointer:coarse){ #joy{display:block} #walkKeys{display:none} }
 @media (max-width:720px){ #mini{width:150px;height:90px} #stopBar{font-size:12px;padding-left:12px} #stopT{display:none} }
+/* 工作室名冊：從下面滑上來的一頁，最高佔半個畫面，不蓋住上半部的場景 */
+#crew{position:fixed;left:50%;bottom:0;transform:translateX(-50%);z-index:22;width:min(100vw,560px);max-height:min(54vh,520px);display:flex;flex-direction:column;border:1px solid var(--line);border-bottom:0;border-radius:18px 18px 0 0;background:rgba(14,13,20,.9);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 -10px 40px rgba(0,0,0,.45);-webkit-user-select:text;user-select:text}
+#crewBar{display:flex;align-items:center;gap:6px;padding:8px 8px 8px 16px;border-bottom:1px solid var(--line)}
+#crewTtl{flex:1;min-width:0;font-size:12px;letter-spacing:.1em;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#crewBar .b{height:34px;padding:0 11px;font-size:12px;letter-spacing:.08em}
+#crewGo{border-color:var(--gold);color:var(--gold)}
+#crewBody{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:12px 16px calc(16px + env(safe-area-inset-bottom));font-size:14px;line-height:1.75;letter-spacing:.04em}
+#crewBody h4{margin:14px 0 6px;font-size:12px;font-weight:500;letter-spacing:.3em;color:var(--gold);display:flex;align-items:center;gap:8px}
+#crewBody h4 i{width:8px;height:8px;border-radius:50%}
+#crewBody h4 small{font-size:11px;letter-spacing:.12em;color:var(--dim)}
+#crewBody p{margin:0 0 4px}
+#crewBody ul{margin:0;padding-left:1.2em}
+.cw-note,.cw-foot,.cw-dim{color:var(--dim);font-size:13px}
+.cw-foot{margin-top:16px!important;font-size:12px}
+.cw-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(136px,1fr));gap:6px}
+.cw-grid button{appearance:none;font:inherit;text-align:left;color:var(--ink);background:rgba(247,238,219,.05);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-height:52px;cursor:pointer}
+.cw-grid button:hover,.cw-grid button:focus-visible{border-color:var(--gold);outline:none}
+.cw-grid button.met{border-color:rgba(233,194,122,.55)}
+.cw-grid b{display:block;font-size:15px;letter-spacing:.12em}
+.cw-grid span{display:block;font-size:11px;color:var(--dim);letter-spacing:.06em}
+.cw-head{display:flex;align-items:flex-start;gap:10px;padding-left:12px;border-left:4px solid var(--dc)}
+.cw-head div{flex:1}
+.cw-head h3{margin:0;font-size:26px;letter-spacing:.2em;line-height:1.3}
+.cw-head p{font-size:12px;color:var(--dim);letter-spacing:.08em}
+.cw-head>span{font-size:11px;color:var(--dim);border:1px solid var(--line);border-radius:12px;padding:2px 9px;white-space:nowrap;margin-top:6px}
+#crewBody blockquote{margin:12px 0 2px;padding:0;font-size:16px;line-height:1.8;letter-spacing:.08em}
+.cw-chips{display:flex;flex-wrap:wrap;gap:5px}
+.cw-chips i{font-style:normal;font-size:12px;border:1px solid var(--line);border-radius:11px;padding:1px 9px;color:var(--dim)}
+.cw-works{list-style:none;padding:0!important}
+.cw-works li{padding:6px 0;border-top:1px solid rgba(247,238,219,.1)}
+.cw-works time{font-size:11px;color:var(--dim);margin-right:8px;font-variant-numeric:tabular-nums}
+.cw-works b{font-size:11px;font-weight:500;color:var(--gold);margin-right:8px}
+.cw-works small{display:block;font-size:12px;color:var(--dim);line-height:1.6}
+#bCrewW{position:absolute;right:max(16px,env(safe-area-inset-right));top:calc(max(12px,env(safe-area-inset-top)) + 96px)}
+body.crew-open #ui,body.crew-open #bAct,body.crew-open #say,body.crew-open #joy,body.crew-open #mini,body.crew-open #miniDot,body.crew-open #cap,body.crew-open #sndHint{display:none}
 @media (prefers-reduced-motion:reduce){ #cap.show,body.ready #title{animation-duration:.01s} }
 </style>
 </head>
@@ -135,6 +170,7 @@ body.walking #ui,body.walking #cap,body.walking #sndHint,body.walking #shotName{
     <a class="b" id="door" href="train.html" style="display:none"><i>上車</i></a>
     <button class="b" id="bCam" title="換下一個鏡頭（C）"><i>換鏡頭</i></button>
     <button class="b on" id="bAuto" title="導演自動切鏡頭，或自己拖曳環顧（A）"><i>導演</i></button>
+    <button class="b" id="bCrew" title="工作室名冊：誰在站上"><i>名冊</i></button>
     <button class="b" id="bHorn" title="拉汽笛（空白鍵）"><i>汽笛</i></button>
     <button class="b" id="bShot" title="把這一格存成圖片（P）"><i>拍照</i></button>
     <button class="b" id="bSnd" title="聲音開關（M）"><i>聲音關</i></button>
@@ -155,9 +191,14 @@ body.walking #ui,body.walking #cap,body.walking #sndHint,body.walking #shotName{
   <div id="say"></div>
   <button class="b" id="bAct" hidden><i></i></button>
   <button class="b" id="bBack" title="回到列車上（Esc）"><i>回到車上</i></button>
+  <button class="b" id="bCrewW" title="工作室名冊：誰在站上"><i>名冊</i></button>
   <canvas id="mini" width="400" height="240" aria-label="這一站的平面圖"></canvas><i id="miniDot"></i>
   <div id="joy" aria-label="移動"><i></i></div>
   <span id="walkKeys" class="sh">WASD／方向鍵走　Shift 跑　E 互動　點地面走過去　拖曳轉鏡頭</span>
+</div>
+<div id="crew" hidden role="dialog" aria-label="工作室名冊">
+  <div id="crewBar"><span id="crewTtl"></span><button class="b" id="crewGo" hidden><i>走到旁邊</i></button><button class="b" id="crewPrev" hidden aria-label="上一位"><i>‹</i></button><button class="b" id="crewNext" hidden aria-label="下一位"><i>›</i></button><button class="b" id="crewList" hidden><i>全部</i></button><button class="b" id="crewX" aria-label="關閉名冊"><i>關</i></button></div>
+  <div id="crewBody"></div>
 </div>
 <div id="flash"></div>
 <div id="photo" hidden><figure><img id="photoImg" alt="剛拍下的畫面"><figcaption>長按圖片，或按右鍵「另存圖片」，就能存下來。</figcaption><div><a class="b" id="photoDl"><i>下載</i></a><button class="b" id="photoX"><i>回到列車</i></button></div></figure></div>
@@ -173,6 +214,8 @@ body.walking #ui,body.walking #cap,body.walking #sndHint,body.walking #shotName{
 <script src="journey/station-mine.js"></script>
 <script src="journey/station-blank.js"></script>
 <script src="journey/walk.js"></script>
+<script src="crew.js"></script>
+<script src="journey/crew.js"></script>
 <script src="journey/director.js"></script>
 </body>
 </html>
