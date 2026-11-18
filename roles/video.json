@@ -73,13 +73,20 @@
       "剪輯與轉場",
       "字幕與排版",
       "直式短影音與橫式影片輸出",
-      "素材授權紀錄"
+      "素材授權紀錄",
+      "配樂與音效混音（音量對齊、淡入淡出）",
+      "封面與縮圖設計"
     ],
     "ready": [
       "ffmpeg（剪輯、轉檔、壓縮）",
       "short-video-hyperframes",
       "hyperframes-talking-head-edit",
       "video-vfx",
+      "sox（音訊處理、音量標準化）",
+      "Pillow（封面、縮圖）",
+      "Playwright（錄製網頁、3D 世界畫面當素材）",
+      "工具櫃 studio kit zhtw <文字檔>（字幕轉台灣正體用語）",
+      "Noto CJK 字型（字幕中文正確顯示）",
       "auto-skill-finder（缺技能時先找現成的：已安裝→未啟用→skills.sh；安裝新技能要 Quan 同意）"
     ],
     "connectors": [],

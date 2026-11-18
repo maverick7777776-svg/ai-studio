@@ -30,7 +30,7 @@ PIP="python3 -m pip install -q --break-system-packages"
 python3 -m pip install --help 2>/dev/null | grep -q -- --break-system-packages || PIP="python3 -m pip install -q"
 try "music21＋mido（作曲、樂理、MIDI）"  $PIP music21 mido
 try "lilypond（樂譜排版）"               $PIP lilypond
-try "matplotlib＋plotly（圖表）"          $PIP matplotlib plotly
+try "matplotlib＋plotly＋mplfinance（圖表、K 線）" $PIP matplotlib plotly mplfinance
 try "scipy＋statsmodels（統計）"          $PIP scipy statsmodels
 try "duckdb（大檔資料查詢）"              $PIP duckdb
 try "pymupdf（PDF 解析）"                $PIP pymupdf

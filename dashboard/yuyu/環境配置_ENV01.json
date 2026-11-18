@@ -1,0 +1,1401 @@
+{
+  "version": "ENV-01",
+  "pure_virtual": true,
+  "units": "m",
+  "axes": "X east Y north Z up; building SW=(0,0,0)",
+  "building_bounds_xy": [
+    0,
+    0,
+    32,
+    24
+  ],
+  "site_bounds_xy": [
+    -8,
+    -8,
+    40,
+    32
+  ],
+  "context_bounds_xy": [
+    -16,
+    -24,
+    48,
+    40
+  ],
+  "road": "south public road12m; east6m service driveway placeholder",
+  "materials": {
+    "asphalt": {
+      "color": "#575D5C",
+      "roughness": 0.95
+    },
+    "paving": {
+      "color": "#CBC8BA",
+      "roughness": 0.9
+    },
+    "soil": {
+      "color": "#8A967D",
+      "roughness": 1
+    },
+    "foliage": {
+      "color": "#657F58",
+      "roughness": 0.94
+    },
+    "wood": {
+      "color": "#B28A58",
+      "roughness": 0.8
+    },
+    "metal": {
+      "color": "#3A4840",
+      "roughness": 0.55,
+      "metalness": 0.55
+    },
+    "bronze": {
+      "color": "#997747",
+      "roughness": 0.5,
+      "metalness": 0.6
+    },
+    "stone": {
+      "color": "#929A8D",
+      "roughness": 0.9
+    },
+    "white": {
+      "color": "#EEECE2",
+      "roughness": 0.8
+    },
+    "trunk": {
+      "color": "#755941",
+      "roughness": 1
+    },
+    "lamp_glass": {
+      "color": "#F9E4B0",
+      "roughness": 0.3
+    },
+    "car": {
+      "color": "#697B80",
+      "roughness": 0.4
+    }
+  },
+  "objects": [
+    {
+      "id": "a3025b8c-b2d8-5553-86ca-c8468a89a8ad",
+      "code": "SITE",
+      "kind": "site",
+      "position_m": [
+        16,
+        12,
+        -0.15
+      ],
+      "size_m": [
+        48,
+        40,
+        0.25
+      ],
+      "yaw_deg": 0,
+      "material": "soil",
+      "collision": false,
+      "status": "design_blockout",
+      "binding": "EX01 building coordinates; X east, Y north, Z up"
+    },
+    {
+      "id": "41db21c9-d108-52f6-bdd8-66bfc34a8d30",
+      "code": "ROAD-S",
+      "kind": "road",
+      "position_m": [
+        16,
+        -14,
+        -0.12
+      ],
+      "size_m": [
+        64,
+        12,
+        0.12
+      ],
+      "yaw_deg": 0,
+      "material": "asphalt",
+      "collision": false,
+      "status": "design_blockout",
+      "binding": "EX01 building coordinates; X east, Y north, Z up"
+    },
+    {
+      "id": "aa136c59-1351-5759-917c-757e9d79f70b",
+      "code": "SIDEWALK-S",
+      "kind": "sidewalk",
+      "position_m": [
+        16,
+        -6.5,
+        0
+      ],
+      "size_m": [
+        48,
+        3,
+        0.12
+      ],
+      "yaw_deg": 0,
+      "material": "paving",
+      "collision": false,
+      "status": "design_blockout",
+      "binding": "EX01 building coordinates; X east, Y north, Z up"
+    },
+    {
+      "id": "2a24052f-9c19-5bc8-bca1-2b6fe000212a",
+      "code": "PLAZA",
+      "kind": "forecourt",
+      "position_m": [
+        16,
+        -2.5,
+        0
+      ],
+      "size_m": [
+        32,
+        5,
+        0.1
+      ],
+      "yaw_deg": 0,
+      "material": "paving",
+      "collision": false,
+      "status": "design_blockout",
+      "binding": "EX01 building coordinates; X east, Y north, Z up"
+    },
+    {
+      "id": "140335c8-649c-5a22-bd69-b92a2c6ad777",
+      "code": "WALK-W",
+      "kind": "walkway",
+      "position_m": [
+        -2.5,
+        12,
+        0
+      ],
+      "size_m": [
+        2,
+        24,
+        0.1
+      ],
+      "yaw_deg": 0,
+      "material": "paving",
+      "collision": false,
+      "status": "design_blockout",
+      "binding": "EX01 building coordinates; X east, Y north, Z up"
+    },
+    {
+      "id": "14d2762d-a2da-5841-bea7-1a9ebbc976b9",
+      "code": "WALK-N",
+      "kind": "walkway",
+      "position_m": [
+        16,
+        26,
+        0
+      ],
+      "size_m": [
+        32,
+        2,
+        0.1
+      ],
+      "yaw_deg": 0,
+      "material": "paving",
+      "collision": false,
+      "status": "design_blockout",
+      "binding": "EX01 building coordinates; X east, Y north, Z up"
+    },
+    {
+      "id": "a0444cdb-c3d9-5559-baf3-ac41f94c2141",
+      "code": "WALK-E",
+      "kind": "walkway",
+      "position_m": [
+        33,
+        12,
+        0
+      ],
+      "size_m": [
+        2,
+        24,
+        0.1
+      ],
+      "yaw_deg": 0,
+      "material": "paving",
+      "collision": false,
+      "status": "design_blockout",
+      "binding": "EX01 building coordinates; X east, Y north, Z up"
+    },
+    {
+      "id": "a454e6bc-2861-5508-892a-efff7b6a6068",
+      "code": "DRIVE-E",
+      "kind": "service_drive",
+      "position_m": [
+        37,
+        4,
+        0
+      ],
+      "size_m": [
+        6,
+        24,
+        0.1
+      ],
+      "yaw_deg": 0,
+      "material": "asphalt",
+      "collision": false,
+      "status": "design_blockout",
+      "binding": "EX01 building coordinates; X east, Y north, Z up",
+      "garage_portal": [
+        37,
+        16,
+        -4.2
+      ],
+      "note": "horizontal driveway footprint only; basement ramp is a separate integration placeholder, not a completed graded ramp"
+    },
+    {
+      "id": "a020bd88-b0e2-5d40-b6e3-a0505a1b91b1",
+      "code": "BED-FW",
+      "kind": "planting_bed",
+      "position_m": [
+        4.5,
+        -3.1,
+        0
+      ],
+      "size_m": [
+        9,
+        2.4,
+        0.4
+      ],
+      "yaw_deg": 0,
+      "material": "foliage",
+      "collision": true,
+      "status": "design_blockout",
+      "binding": "EX01 building coordinates; X east, Y north, Z up"
+    },
+    {
+      "id": "75bda342-49f3-5856-9d45-368930d43c46",
+      "code": "BED-FE",
+      "kind": "planting_bed",
+      "position_m": [
+        27,
+        -3.1,
+        0
+      ],
+      "size_m": [
+        10,
+        2.4,
+        0.4
+      ],
+      "yaw_deg": 0,
+      "material": "foliage",
+      "collision": true,
+      "status": "design_blockout",
+      "binding": "EX01 building coordinates; X east, Y north, Z up"
+    },
+    {
+      "id": "bd2fdb90-f890-5f53-aad6-fe09c8c39bbb",
+      "code": "RAIN-W",
+      "kind": "planting_bed",
+      "position_m": [
+        -6,
+        23,
+        0.0
+      ],
+      "size_m": [
+        3,
+        7,
+        0.15
+      ],
+      "yaw_deg": 0,
+      "material": "foliage",
+      "collision": true,
+      "status": "design_blockout",
+      "binding": "EX01 building coordinates; X east, Y north, Z up"
+    },
+    {
+      "id": "dde07f30-e988-554f-952a-4baf058930fe",
+      "code": "BED-N",
+      "kind": "planting_bed",
+      "position_m": [
+        16,
+        30.5,
+        0
+      ],
+      "size_m": [
+        32,
+        2,
+        0.35
+      ],
+      "yaw_deg": 0,
+      "material": "foliage",
+      "collision": true,
+      "status": "design_blockout",
+      "binding": "EX01 building coordinates; X east, Y north, Z up"
+    },
+    {
+      "id": "d1f1dadd-2584-5586-b27b-e2c28aca4d93",
+      "code": "TREE-01",
+      "kind": "tree",
+      "position_m": [
+        -5.5,
+        -2,
+        0
+      ],
+      "size_m": [
+        4.4,
+        4.4,
+        7.2
+      ],
+      "yaw_deg": 0,
+      "material": "foliage",
+      "collision": true,
+      "status": "design_blockout",
+      "binding": "EX01 building coordinates; X east, Y north, Z up",
+      "trunk_radius_m": 0.16,
+      "trunk_height_m": 3.8,
+      "canopy_clearance_m": 3.0,
+      "collider": "trunk cylinder only; foliage above walkable headroom is not a ground blocker",
+      "species": "fictional broadleaf tree; no botanical performance claim",
+      "lod_triangles": [
+        5000,
+        1500,
+        400
+      ]
+    },
+    {
+      "id": "a722307e-2867-5ab7-8039-7680d9e6493e",
+      "code": "TREE-02",
+      "kind": "tree",
+      "position_m": [
+        -5.5,
+        8,
+        0
+      ],
+      "size_m": [
+        4.4,
+        4.4,
+        7.2
+      ],
+      "yaw_deg": 0,
+      "material": "foliage",
+      "collision": true,
+      "status": "design_blockout",
+      "binding": "EX01 building coordinates; X east, Y north, Z up",
+      "trunk_radius_m": 0.16,
+      "trunk_height_m": 3.8,
+      "canopy_clearance_m": 3.0,
+      "collider": "trunk cylinder only; foliage above walkable headroom is not a ground blocker",
+      "species": "fictional broadleaf tree; no botanical performance claim",
+      "lod_triangles": [
+        5000,
+        1500,
+        400
+      ]
+    },
+    {
+      "id": "73d028e5-6a57-5ee5-9a6d-ec622c56995f",
+      "code": "TREE-03",
+      "kind": "tree",
+      "position_m": [
+        -5.5,
+        20,
+        0
+      ],
+      "size_m": [
+        4.4,
+        4.4,
+        7.2
+      ],
+      "yaw_deg": 0,
+      "material": "foliage",
+      "collision": true,
+      "status": "design_blockout",
+      "binding": "EX01 building coordinates; X east, Y north, Z up",
+      "trunk_radius_m": 0.16,
+      "trunk_height_m": 3.8,
+      "canopy_clearance_m": 3.0,
+      "collider": "trunk cylinder only; foliage above walkable headroom is not a ground blocker",
+      "species": "fictional broadleaf tree; no botanical performance claim",
+      "lod_triangles": [
+        5000,
+        1500,
+        400
+      ]
+    },
+    {
+      "id": "4a1cbb98-2ec6-5338-b05f-f35f41506f40",
+      "code": "TREE-04",
+      "kind": "tree",
+      "position_m": [
+        -5.5,
+        29,
+        0
+      ],
+      "size_m": [
+        4.4,
+        4.4,
+        7.2
+      ],
+      "yaw_deg": 0,
+      "material": "foliage",
+      "collision": true,
+      "status": "design_blockout",
+      "binding": "EX01 building coordinates; X east, Y north, Z up",
+      "trunk_radius_m": 0.16,
+      "trunk_height_m": 3.8,
+      "canopy_clearance_m": 3.0,
+      "collider": "trunk cylinder only; foliage above walkable headroom is not a ground blocker",
+      "species": "fictional broadleaf tree; no botanical performance claim",
+      "lod_triangles": [
+        5000,
+        1500,
+        400
+      ]
+    },
+    {
+      "id": "45da0b0d-af58-5399-97d2-fbe8ab4fce58",
+      "code": "TREE-05",
+      "kind": "tree",
+      "position_m": [
+        5,
+        29,
+        0
+      ],
+      "size_m": [
+        4.4,
+        4.4,
+        7.2
+      ],
+      "yaw_deg": 0,
+      "material": "foliage",
+      "collision": true,
+      "status": "design_blockout",
+      "binding": "EX01 building coordinates; X east, Y north, Z up",
+      "trunk_radius_m": 0.16,
+      "trunk_height_m": 3.8,
+      "canopy_clearance_m": 3.0,
+      "collider": "trunk cylinder only; foliage above walkable headroom is not a ground blocker",
+      "species": "fictional broadleaf tree; no botanical performance claim",
+      "lod_triangles": [
+        5000,
+        1500,
+        400
+      ]
+    },
+    {
+      "id": "cd134737-966b-5d72-ad1b-35f1e090c647",
+      "code": "TREE-06",
+      "kind": "tree",
+      "position_m": [
+        16,
+        29,
+        0
+      ],
+      "size_m": [
+        4.4,
+        4.4,
+        7.2
+      ],
+      "yaw_deg": 0,
+      "material": "foliage",
+      "collision": true,
+      "status": "design_blockout",
+      "binding": "EX01 building coordinates; X east, Y north, Z up",
+      "trunk_radius_m": 0.16,
+      "trunk_height_m": 3.8,
+      "canopy_clearance_m": 3.0,
+      "collider": "trunk cylinder only; foliage above walkable headroom is not a ground blocker",
+      "species": "fictional broadleaf tree; no botanical performance claim",
+      "lod_triangles": [
+        5000,
+        1500,
+        400
+      ]
+    },
+    {
+      "id": "f144cb00-0d0c-572a-8627-ced183b69a83",
+      "code": "TREE-07",
+      "kind": "tree",
+      "position_m": [
+        28,
+        29,
+        0
+      ],
+      "size_m": [
+        4.4,
+        4.4,
+        7.2
+      ],
+      "yaw_deg": 0,
+      "material": "foliage",
+      "collision": true,
+      "status": "design_blockout",
+      "binding": "EX01 building coordinates; X east, Y north, Z up",
+      "trunk_radius_m": 0.16,
+      "trunk_height_m": 3.8,
+      "canopy_clearance_m": 3.0,
+      "collider": "trunk cylinder only; foliage above walkable headroom is not a ground blocker",
+      "species": "fictional broadleaf tree; no botanical performance claim",
+      "lod_triangles": [
+        5000,
+        1500,
+        400
+      ]
+    },
+    {
+      "id": "a5173669-fb47-5584-9bc6-50ca4ba6ed1c",
+      "code": "TREE-08",
+      "kind": "tree",
+      "position_m": [
+        3,
+        -3.1,
+        0
+      ],
+      "size_m": [
+        4.4,
+        4.4,
+        7.2
+      ],
+      "yaw_deg": 0,
+      "material": "foliage",
+      "collision": true,
+      "status": "design_blockout",
+      "binding": "EX01 building coordinates; X east, Y north, Z up",
+      "trunk_radius_m": 0.16,
+      "trunk_height_m": 3.8,
+      "canopy_clearance_m": 3.0,
+      "collider": "trunk cylinder only; foliage above walkable headroom is not a ground blocker",
+      "species": "fictional broadleaf tree; no botanical performance claim",
+      "lod_triangles": [
+        5000,
+        1500,
+        400
+      ]
+    },
+    {
+      "id": "da31796b-39d6-5a82-8e1f-67454d61c4c8",
+      "code": "TREE-09",
+      "kind": "tree",
+      "position_m": [
+        28,
+        -3.1,
+        0
+      ],
+      "size_m": [
+        4.4,
+        4.4,
+        7.2
+      ],
+      "yaw_deg": 0,
+      "material": "foliage",
+      "collision": true,
+      "status": "design_blockout",
+      "binding": "EX01 building coordinates; X east, Y north, Z up",
+      "trunk_radius_m": 0.16,
+      "trunk_height_m": 3.8,
+      "canopy_clearance_m": 3.0,
+      "collider": "trunk cylinder only; foliage above walkable headroom is not a ground blocker",
+      "species": "fictional broadleaf tree; no botanical performance claim",
+      "lod_triangles": [
+        5000,
+        1500,
+        400
+      ]
+    },
+    {
+      "id": "45451987-f1e7-5807-8308-5b6229d07454",
+      "code": "TREE-10",
+      "kind": "tree",
+      "position_m": [
+        37,
+        28,
+        0
+      ],
+      "size_m": [
+        4.4,
+        4.4,
+        7.2
+      ],
+      "yaw_deg": 0,
+      "material": "foliage",
+      "collision": true,
+      "status": "design_blockout",
+      "binding": "EX01 building coordinates; X east, Y north, Z up",
+      "trunk_radius_m": 0.16,
+      "trunk_height_m": 3.8,
+      "canopy_clearance_m": 3.0,
+      "collider": "trunk cylinder only; foliage above walkable headroom is not a ground blocker",
+      "species": "fictional broadleaf tree; no botanical performance claim",
+      "lod_triangles": [
+        5000,
+        1500,
+        400
+      ]
+    },
+    {
+      "id": "905db097-c69d-5714-a0e4-d01afbe29d2e",
+      "code": "BENCH-01",
+      "kind": "bench",
+      "position_m": [
+        -5,
+        5,
+        0
+      ],
+      "size_m": [
+        1.8,
+        0.65,
+        0.9
+      ],
+      "yaw_deg": 90,
+      "material": "wood",
+      "collision": true,
+      "status": "design_blockout",
+      "binding": "EX01 building coordinates; X east, Y north, Z up"
+    },
+    {
+      "id": "bedb71e7-0e41-5caa-ab5e-7c4be7f995a8",
+      "code": "BENCH-02",
+      "kind": "bench",
+      "position_m": [
+        8,
+        27.5,
+        0
+      ],
+      "size_m": [
+        1.8,
+        0.65,
+        0.9
+      ],
+      "yaw_deg": 180,
+      "material": "wood",
+      "collision": true,
+      "status": "design_blockout",
+      "binding": "EX01 building coordinates; X east, Y north, Z up"
+    },
+    {
+      "id": "59c088c4-0f95-52e4-9b04-e14fe1269735",
+      "code": "BENCH-03",
+      "kind": "bench",
+      "position_m": [
+        24,
+        27.5,
+        0
+      ],
+      "size_m": [
+        1.8,
+        0.65,
+        0.9
+      ],
+      "yaw_deg": 180,
+      "material": "wood",
+      "collision": true,
+      "status": "design_blockout",
+      "binding": "EX01 building coordinates; X east, Y north, Z up"
+    },
+    {
+      "id": "f133523f-40b9-5ebb-b660-83825617664f",
+      "code": "BENCH-04",
+      "kind": "bench",
+      "position_m": [
+        8,
+        -1,
+        0
+      ],
+      "size_m": [
+        1.8,
+        0.65,
+        0.9
+      ],
+      "yaw_deg": 0,
+      "material": "wood",
+      "collision": true,
+      "status": "design_blockout",
+      "binding": "EX01 building coordinates; X east, Y north, Z up"
+    },
+    {
+      "id": "e6499d9e-f965-5195-8d09-45a4322622d9",
+      "code": "BENCH-05",
+      "kind": "bench",
+      "position_m": [
+        26,
+        -1,
+        0
+      ],
+      "size_m": [
+        1.8,
+        0.65,
+        0.9
+      ],
+      "yaw_deg": 0,
+      "material": "wood",
+      "collision": true,
+      "status": "design_blockout",
+      "binding": "EX01 building coordinates; X east, Y north, Z up"
+    },
+    {
+      "id": "80defb36-0d29-56d7-b5a2-503787462f29",
+      "code": "LAMP-01",
+      "kind": "street_lamp",
+      "position_m": [
+        -2,
+        -4.5,
+        0
+      ],
+      "size_m": [
+        0.18,
+        0.18,
+        4.5
+      ],
+      "yaw_deg": 0,
+      "material": "metal",
+      "collision": true,
+      "status": "design_blockout",
+      "binding": "EX01 building coordinates; X east, Y north, Z up",
+      "cct_k": 3500,
+      "light": {
+        "type": "point_or_spot",
+        "nominal_lumens": 2400,
+        "range_m": 9,
+        "casts_shadow": true
+      },
+      "night_control": "world sun below horizon; actual light state supplies energy accounting"
+    },
+    {
+      "id": "6a9d8c02-046d-55c6-a670-d56972cb726a",
+      "code": "LAMP-02",
+      "kind": "street_lamp",
+      "position_m": [
+        31,
+        -4.5,
+        0
+      ],
+      "size_m": [
+        0.18,
+        0.18,
+        4.5
+      ],
+      "yaw_deg": 0,
+      "material": "metal",
+      "collision": true,
+      "status": "design_blockout",
+      "binding": "EX01 building coordinates; X east, Y north, Z up",
+      "cct_k": 3500,
+      "light": {
+        "type": "point_or_spot",
+        "nominal_lumens": 2400,
+        "range_m": 9,
+        "casts_shadow": true
+      },
+      "night_control": "world sun below horizon; actual light state supplies energy accounting"
+    },
+    {
+      "id": "c1153b86-5c84-5d14-9011-3349c835eb8e",
+      "code": "LAMP-03",
+      "kind": "street_lamp",
+      "position_m": [
+        -7.2,
+        8,
+        0
+      ],
+      "size_m": [
+        0.18,
+        0.18,
+        4.5
+      ],
+      "yaw_deg": 0,
+      "material": "metal",
+      "collision": true,
+      "status": "design_blockout",
+      "binding": "EX01 building coordinates; X east, Y north, Z up",
+      "cct_k": 3500,
+      "light": {
+        "type": "point_or_spot",
+        "nominal_lumens": 2400,
+        "range_m": 9,
+        "casts_shadow": true
+      },
+      "night_control": "world sun below horizon; actual light state supplies energy accounting"
+    },
+    {
+      "id": "8791515a-481e-5851-b654-3ae424f598f6",
+      "code": "LAMP-04",
+      "kind": "street_lamp",
+      "position_m": [
+        -7.2,
+        24,
+        0
+      ],
+      "size_m": [
+        0.18,
+        0.18,
+        4.5
+      ],
+      "yaw_deg": 0,
+      "material": "metal",
+      "collision": true,
+      "status": "design_blockout",
+      "binding": "EX01 building coordinates; X east, Y north, Z up",
+      "cct_k": 3500,
+      "light": {
+        "type": "point_or_spot",
+        "nominal_lumens": 2400,
+        "range_m": 9,
+        "casts_shadow": true
+      },
+      "night_control": "world sun below horizon; actual light state supplies energy accounting"
+    },
+    {
+      "id": "b26036a0-218c-57b4-8d93-0450398b2110",
+      "code": "LAMP-05",
+      "kind": "street_lamp",
+      "position_m": [
+        7.5,
+        31,
+        0
+      ],
+      "size_m": [
+        0.18,
+        0.18,
+        4.5
+      ],
+      "yaw_deg": 0,
+      "material": "metal",
+      "collision": true,
+      "status": "design_blockout",
+      "binding": "EX01 building coordinates; X east, Y north, Z up",
+      "cct_k": 3500,
+      "light": {
+        "type": "point_or_spot",
+        "nominal_lumens": 2400,
+        "range_m": 9,
+        "casts_shadow": true
+      },
+      "night_control": "world sun below horizon; actual light state supplies energy accounting"
+    },
+    {
+      "id": "24550fd3-42a0-50a6-a546-ab37ceeb9275",
+      "code": "LAMP-06",
+      "kind": "street_lamp",
+      "position_m": [
+        28.5,
+        31,
+        0
+      ],
+      "size_m": [
+        0.18,
+        0.18,
+        4.5
+      ],
+      "yaw_deg": 0,
+      "material": "metal",
+      "collision": true,
+      "status": "design_blockout",
+      "binding": "EX01 building coordinates; X east, Y north, Z up",
+      "cct_k": 3500,
+      "light": {
+        "type": "point_or_spot",
+        "nominal_lumens": 2400,
+        "range_m": 9,
+        "casts_shadow": true
+      },
+      "night_control": "world sun below horizon; actual light state supplies energy accounting"
+    },
+    {
+      "id": "8d61e533-f58e-5e0e-ae9f-da1d6add4699",
+      "code": "PATHLIGHT-01",
+      "kind": "path_light",
+      "position_m": [
+        -1,
+        -4.8,
+        0
+      ],
+      "size_m": [
+        0.18,
+        0.18,
+        0.65
+      ],
+      "yaw_deg": 0,
+      "material": "metal",
+      "collision": true,
+      "status": "design_blockout",
+      "binding": "EX01 building coordinates; X east, Y north, Z up",
+      "cct_k": 3000,
+      "light": {
+        "nominal_lumens": 300,
+        "range_m": 3.5
+      }
+    },
+    {
+      "id": "65ff7011-df95-5bff-9936-92e7fb4b7676",
+      "code": "PATHLIGHT-02",
+      "kind": "path_light",
+      "position_m": [
+        10,
+        -4.8,
+        0
+      ],
+      "size_m": [
+        0.18,
+        0.18,
+        0.65
+      ],
+      "yaw_deg": 0,
+      "material": "metal",
+      "collision": true,
+      "status": "design_blockout",
+      "binding": "EX01 building coordinates; X east, Y north, Z up",
+      "cct_k": 3000,
+      "light": {
+        "nominal_lumens": 300,
+        "range_m": 3.5
+      }
+    },
+    {
+      "id": "e1aa85bb-8e44-5394-8259-898d96edc9a9",
+      "code": "PATHLIGHT-03",
+      "kind": "path_light",
+      "position_m": [
+        22,
+        -4.8,
+        0
+      ],
+      "size_m": [
+        0.18,
+        0.18,
+        0.65
+      ],
+      "yaw_deg": 0,
+      "material": "metal",
+      "collision": true,
+      "status": "design_blockout",
+      "binding": "EX01 building coordinates; X east, Y north, Z up",
+      "cct_k": 3000,
+      "light": {
+        "nominal_lumens": 300,
+        "range_m": 3.5
+      }
+    },
+    {
+      "id": "dad027ec-f3fa-51be-9cef-5c24c5163033",
+      "code": "PATHLIGHT-04",
+      "kind": "path_light",
+      "position_m": [
+        33,
+        -4.8,
+        0
+      ],
+      "size_m": [
+        0.18,
+        0.18,
+        0.65
+      ],
+      "yaw_deg": 0,
+      "material": "metal",
+      "collision": true,
+      "status": "design_blockout",
+      "binding": "EX01 building coordinates; X east, Y north, Z up",
+      "cct_k": 3000,
+      "light": {
+        "nominal_lumens": 300,
+        "range_m": 3.5
+      }
+    },
+    {
+      "id": "58c4f8e2-5acf-5e24-a8e7-1adb3e88fa00",
+      "code": "BOLLARD-01",
+      "kind": "bollard",
+      "position_m": [
+        12,
+        -5.25,
+        0
+      ],
+      "size_m": [
+        0.16,
+        0.16,
+        0.85
+      ],
+      "yaw_deg": 0,
+      "material": "metal",
+      "collision": true,
+      "status": "design_blockout",
+      "binding": "EX01 building coordinates; X east, Y north, Z up"
+    },
+    {
+      "id": "50189479-2f0b-520f-9c33-4e1c628e9bfe",
+      "code": "BOLLARD-02",
+      "kind": "bollard",
+      "position_m": [
+        20,
+        -5.25,
+        0
+      ],
+      "size_m": [
+        0.16,
+        0.16,
+        0.85
+      ],
+      "yaw_deg": 0,
+      "material": "metal",
+      "collision": true,
+      "status": "design_blockout",
+      "binding": "EX01 building coordinates; X east, Y north, Z up"
+    },
+    {
+      "id": "a0befec5-54ec-5b48-98c3-81e126c98049",
+      "code": "BIN-01",
+      "kind": "recycling_bin",
+      "position_m": [
+        -6.5,
+        2,
+        0
+      ],
+      "size_m": [
+        0.65,
+        0.5,
+        0.95
+      ],
+      "yaw_deg": 0,
+      "material": "metal",
+      "collision": true,
+      "status": "design_blockout",
+      "binding": "EX01 building coordinates; X east, Y north, Z up"
+    },
+    {
+      "id": "ed09f277-90e5-5336-9d4e-b0322b8d601a",
+      "code": "BIN-02",
+      "kind": "waste_bin",
+      "position_m": [
+        -5.6,
+        2,
+        0
+      ],
+      "size_m": [
+        0.65,
+        0.5,
+        0.95
+      ],
+      "yaw_deg": 0,
+      "material": "metal",
+      "collision": true,
+      "status": "design_blockout",
+      "binding": "EX01 building coordinates; X east, Y north, Z up"
+    },
+    {
+      "id": "315b595c-8178-595d-a436-2c8a188cbfea",
+      "code": "BIKE-01",
+      "kind": "bicycle_rack",
+      "position_m": [
+        -5,
+        10,
+        0
+      ],
+      "size_m": [
+        3,
+        0.7,
+        0.85
+      ],
+      "yaw_deg": 0,
+      "material": "metal",
+      "collision": true,
+      "status": "design_blockout",
+      "binding": "EX01 building coordinates; X east, Y north, Z up",
+      "bike_slots": 4
+    },
+    {
+      "id": "ef489cb9-fd31-5967-a5d7-dbbfdf768e86",
+      "code": "ART-01",
+      "kind": "ribbon_sculpture",
+      "position_m": [
+        -5.5,
+        15,
+        0
+      ],
+      "size_m": [
+        1.5,
+        1.5,
+        2.2
+      ],
+      "yaw_deg": 0,
+      "material": "bronze",
+      "collision": true,
+      "status": "design_blockout",
+      "binding": "EX01 building coordinates; X east, Y north, Z up",
+      "note": "original abstract loop on stone pedestal; not a copy of a named artwork"
+    },
+    {
+      "id": "687d8b82-f32c-51af-b054-2f0191547104",
+      "code": "SIGN-01",
+      "kind": "entry_sign",
+      "position_m": [
+        22.5,
+        -0.05,
+        0
+      ],
+      "size_m": [
+        3,
+        0.5,
+        3.8
+      ],
+      "yaw_deg": 0,
+      "material": "stone",
+      "collision": true,
+      "status": "design_blockout",
+      "binding": "EX01 building coordinates; X east, Y north, Z up",
+      "existing_EX01_object": "entrance_sign_wall",
+      "geometry_already_in_building": true
+    },
+    {
+      "id": "8d7f5e04-57aa-5c87-a191-bf7d966cc7d8",
+      "code": "WAYFIND-01",
+      "kind": "wayfinding",
+      "position_m": [
+        10,
+        -4.5,
+        0
+      ],
+      "size_m": [
+        0.8,
+        0.12,
+        1.3
+      ],
+      "yaw_deg": 0,
+      "material": "metal",
+      "collision": true,
+      "status": "design_blockout",
+      "binding": "EX01 building coordinates; X east, Y north, Z up",
+      "text": "餘裕之境 / 入口 →"
+    },
+    {
+      "id": "dc60c62b-5805-54ca-82de-f836dd9304f9",
+      "code": "CAR-01",
+      "kind": "parked_preview_car",
+      "position_m": [
+        -7,
+        -17,
+        0
+      ],
+      "size_m": [
+        4.4,
+        1.8,
+        1.4
+      ],
+      "yaw_deg": 0,
+      "material": "car",
+      "collision": true,
+      "status": "design_blockout",
+      "binding": "EX01 building coordinates; X east, Y north, Z up",
+      "note": "static scale-reference blockout; no traffic simulation claimed"
+    }
+  ],
+  "protected_corridors": [
+    {
+      "id": "entry-axis",
+      "rect_xywh": [
+        13,
+        -8,
+        6,
+        8
+      ],
+      "purpose": "clear pedestrian entry axis; no props/trunks/bins/sculpture"
+    },
+    {
+      "id": "sidewalk-clear",
+      "rect_xywh": [
+        -8,
+        -7.4,
+        48,
+        1.8
+      ],
+      "purpose": "clear through sidewalk, with dedicated vehicle-crossing section at east"
+    },
+    {
+      "id": "service-drive",
+      "rect_xywh": [
+        34,
+        -8,
+        6,
+        24
+      ],
+      "purpose": "vehicle path; no furniture, tree trunks or sculpture"
+    }
+  ],
+  "navigation": {
+    "nodes": [
+      {
+        "id": "325c7fb0-771e-578c-bc7e-2e4f6c2cd479",
+        "code": "CROSS-S",
+        "position_m": [
+          16,
+          -20,
+          -0.12
+        ]
+      },
+      {
+        "id": "7a15d31b-1d7c-5a24-9e48-59a744800c30",
+        "code": "CROSS-N",
+        "position_m": [
+          16,
+          -8,
+          -0.12
+        ]
+      },
+      {
+        "id": "5af391c3-c4e2-5224-bea9-94a26614ba89",
+        "code": "PLAZA-S",
+        "position_m": [
+          16,
+          -5,
+          0
+        ]
+      },
+      {
+        "id": "2be7bc8f-5ace-5ada-bfa4-a0df64a39815",
+        "code": "FRONT-DOOR",
+        "position_m": [
+          16,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "fa4a75ad-3c89-5472-95fd-4094da5656dd",
+        "code": "WEST-S",
+        "position_m": [
+          -2.5,
+          -5,
+          0
+        ]
+      },
+      {
+        "id": "fc72c840-a925-5dc2-8465-b064e7b8503e",
+        "code": "WEST-N",
+        "position_m": [
+          -2.5,
+          26,
+          0
+        ]
+      },
+      {
+        "id": "f020f727-b300-59b8-ad0e-1d7e9d96dac1",
+        "code": "NORTH-E",
+        "position_m": [
+          33,
+          26,
+          0
+        ]
+      },
+      {
+        "id": "3ff10181-a5a7-5cf0-8f04-0ff03091808f",
+        "code": "EAST-S",
+        "position_m": [
+          33,
+          -5,
+          0
+        ]
+      },
+      {
+        "id": "69cd8e18-0716-5c06-b164-3460b32c3ab0",
+        "code": "SIDEWALK-W",
+        "position_m": [
+          -8,
+          -6.5,
+          0
+        ]
+      },
+      {
+        "id": "7d8efc5b-4a1a-5f4c-b6f6-3e1648511f99",
+        "code": "SIDEWALK-C",
+        "position_m": [
+          16,
+          -6.5,
+          0
+        ]
+      },
+      {
+        "id": "29e0434f-92c2-5c15-990f-20097c623923",
+        "code": "SIDEWALK-E",
+        "position_m": [
+          40,
+          -6.5,
+          0
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "from_code": "CROSS-S",
+        "to_code": "CROSS-N",
+        "bidirectional": true,
+        "mode": "walk",
+        "traffic_control_required": true
+      },
+      {
+        "from_code": "CROSS-N",
+        "to_code": "PLAZA-S",
+        "bidirectional": true,
+        "mode": "walk",
+        "traffic_control_required": true
+      },
+      {
+        "from_code": "PLAZA-S",
+        "to_code": "FRONT-DOOR",
+        "bidirectional": true,
+        "mode": "walk",
+        "traffic_control_required": false
+      },
+      {
+        "from_code": "PLAZA-S",
+        "to_code": "WEST-S",
+        "bidirectional": true,
+        "mode": "walk",
+        "traffic_control_required": false
+      },
+      {
+        "from_code": "WEST-S",
+        "to_code": "WEST-N",
+        "bidirectional": true,
+        "mode": "walk",
+        "traffic_control_required": false
+      },
+      {
+        "from_code": "WEST-N",
+        "to_code": "NORTH-E",
+        "bidirectional": true,
+        "mode": "walk",
+        "traffic_control_required": false
+      },
+      {
+        "from_code": "NORTH-E",
+        "to_code": "EAST-S",
+        "bidirectional": true,
+        "mode": "walk",
+        "traffic_control_required": false
+      },
+      {
+        "from_code": "EAST-S",
+        "to_code": "PLAZA-S",
+        "bidirectional": true,
+        "mode": "walk",
+        "traffic_control_required": false
+      },
+      {
+        "from_code": "SIDEWALK-W",
+        "to_code": "SIDEWALK-C",
+        "bidirectional": true,
+        "mode": "walk",
+        "traffic_control_required": false
+      },
+      {
+        "from_code": "SIDEWALK-C",
+        "to_code": "SIDEWALK-E",
+        "bidirectional": true,
+        "mode": "walk",
+        "traffic_control_required": true
+      },
+      {
+        "from_code": "SIDEWALK-C",
+        "to_code": "PLAZA-S",
+        "bidirectional": true,
+        "mode": "walk",
+        "traffic_control_required": false
+      }
+    ],
+    "entry_integration": "connect FRONT-DOOR via EX01 foyer path to ID02 SCD/SCJ, preserving prior UUIDs",
+    "road_crossing": "crosswalk requires vehicle signal/stop-state evaluation before an avatar enters; painted stripes alone do not grant safe crossing"
+  },
+  "time_lighting": {
+    "day": "lamp actual off",
+    "night": "3500K street lamps +3000K path lights; obey safety overrides",
+    "wind": "foliage sway optional visual only, maximum0.05m; trunk collider unchanged"
+  },
+  "scope": "visual layout, asset/collider/light specs and starter meshes; no actual plant growth, traffic AI or garage-ramp validation completed"
+}

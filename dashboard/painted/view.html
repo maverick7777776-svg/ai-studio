@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>原畫場景</title>
+<link rel="stylesheet" href="page.css">
+</head><body>
+<canvas id="paint"></canvas>
+<div id="veil"><p></p></div>
+<div id="hint">拖曳轉頭・滾輪或雙指往前走幾步</div>
+<button id="go">走進去</button>
+<script src="../vendor/three.min.js"></script>
+<script src="painted.js"></script>
+<script src="fx.js"></script>
+<script>
+/* view.html?s=ferry|yuyu|midnight|mine|blank|hq|hotel */
+(function () {
+  const s = (new URLSearchParams(location.search).get('s') || 'ferry').replace(/[^a-z]/g, '');
+  const tag = document.createElement('script'); tag.src = 'scene-' + s + '.js';
+  tag.onload = () => { const p = document.createElement('script'); p.src = 'page.js'; document.body.appendChild(p); };
+  document.body.appendChild(tag);
+})();
+</script>
+</body></html>

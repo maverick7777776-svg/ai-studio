@@ -30,6 +30,8 @@
     "create-viz",
     "dataviz",
     "tw-stock-research",
+    "statistical-analysis",
+    "xlsx",
     "auto-skill-finder"
   ],
   "duties": [
@@ -69,15 +71,24 @@
     "competencies": [
       "K 線、均線、量能圖",
       "支撐與壓力的判讀與標示",
-      "圖表標註計算方式與資料日期"
+      "圖表標註計算方式與資料日期",
+      "技術指標計算與交叉驗證（RSI、MACD、KD、布林通道）",
+      "多週期比較（日、週、月 K）",
+      "圖表標題直接寫結論，軸、單位、資料日期寫清楚"
     ],
     "ready": [
       "matplotlib、plotly",
       "create-viz",
       "dataviz",
       "tw-stock-research",
-      "auto-skill-finder（缺技能時先找現成的：已安裝→未啟用→skills.sh；安裝新技能要 Quan 同意）",
-      "工具櫃 studio kit chart <csv> --x 欄 --y 欄[,欄] [--kind line|bar] [--png 輸出.png]"
+      "工具櫃 studio kit chart <csv> --x 欄 --y 欄[,欄] [--kind line|bar] [--png 輸出.png]",
+      "mplfinance（K 線、均線、量能圖）",
+      "pandas、numpy（指標計算）",
+      "tools/finance/trading-room.mjs（證交所、櫃買日資料）",
+      "statistical-analysis",
+      "xlsx",
+      "工具櫃 studio kit sql <檔案> \"SELECT ... FROM data\"",
+      "auto-skill-finder（缺技能時先找現成的：已安裝→未啟用→skills.sh；安裝新技能要 Quan 同意）"
     ],
     "connectors": [],
     "needsQuan": [],

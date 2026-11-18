@@ -79,6 +79,7 @@ export function buildDashboard() {
   const out = p('dashboard', 'index.html');
   writeText(out, tpl.replace('/*__STUDIO_DATA__*/null', () => data));
   buildRoster();
+  buildCrew();
   writeTalk();
   return out;
 }
@@ -96,5 +97,30 @@ export function buildRoster() {
   const out = p('dashboard', 'roster.js');
   const json = JSON.stringify(rosterData(), null, 1).replace(/</g, '\\u003c');
   writeText(out, `// 自動產生（node tools/studio.mjs dashboard），來源 roles/*.json；不要手改\nwindow.__ROSTER__ = ${json};\n`);
+  return out;
+}
+
+/** 夜航外景旅程的名冊（dashboard/crew.js）：站上每位角色的座右銘、專屬能力、口頭禪、職責與作品集，全部來自 roles/*.json 與 memory/works/。 */
+export function crewData(roles = loadRoles()) {
+  const short = (x) => String(x).split(/[（(]/)[0].trim();
+  const works = (id) => {
+    const f = p('memory', 'works', id, 'README.md'); if (!fs.existsSync(f)) return [];
+    return fs.readFileSync(f, 'utf8').split('\n').filter((l) => /^- \d{4}-\d{2}-\d{2}｜/.test(l)).slice(0, 8).map((l) => {
+      const c = l.slice(2).split('｜'); const txt = (x) => String(x || '').replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/[*`]/g, '').trim();
+      return { date: c[0], kind: txt(c[1]), name: txt(c[2]), note: txt(c[4] || c[3]).slice(0, 90) };
+    });
+  };
+  return roles.map((r) => ({
+    id: r.id, name: r.name, post: r.post, dept: r.department, lead: ['boss', 'manager'].includes(r.level) ? 1 : 0, sup: r.reportsTo || null,
+    motto: r.motto || '', tone: r.persona?.tone || '', mind: r.persona?.personality || '',
+    ability: r.ability ? { name: r.ability.name || '', desc: r.ability.desc || '', cost: r.ability.cost || '' } : null,
+    duties: (r.duties || []).map(short).slice(0, 4), skills: (r.toolkit?.competencies || []).map(short), tools: (r.toolkit?.ready || []).map(short).slice(0, 12),
+    works: works(r.id),
+  }));
+}
+export function buildCrew() {
+  const out = p('dashboard', 'crew.js');
+  const json = JSON.stringify(crewData()).replace(/</g, '\\u003c');
+  writeText(out, `// 自動產生（node tools/studio.mjs dashboard），來源 roles/*.json 與 memory/works/；不要手改\nwindow.__CREW__ = ${json};\n`);
   return out;
 }
