@@ -42,6 +42,8 @@ const SHOTS = {
   /* 燈籠渡口：位置照平面圖（圖上 x 公尺 = 路線 700 + x；離軌道的距離 = 43 − 圖上 y） */
   stage: { name: '皮影', dur: 12, side: 1, cond: C.ferry, f: (t, k) => { const x = at(0, 762 + 76 * k); set(x, 1.3 + 1.6 * k, F.zs + 23, mix(x, at(0, 800), .55), 6.8, F.zs, 42); } },
   shadow: { name: '影子', dur: 11, side: 1, cond: C.shadow, f: (t, k) => { const r = at(0, 800), x = clamp(r * (1 - F.M) - 10, r - F.half + 16, r + F.half - 16); set(x - 4 + 8 * k, 1.6, F.zs + 29, x - 6, 6.2, F.zs, 46); } },
+  river: { name: '河階', dur: 12, side: 1, cond: C.ferry, f: (t, k) => set(at(0, 859 - 5 * k), -.2 + .4 * k, -22.6, at(0, 784), 5.2, -46, 52) },
+  arch: { name: '燈籠橋', dur: 12, side: 1, cond: C.ferry, f: (t, k) => set(at(0, 772 - 8 * k), 1.2 + .6 * k, -28, at(0, 727), 1.5, -40, 48) },
   quay: { name: '夜市', dur: 10, side: 1, cond: C.ferry, f: (t, k) => set(at(0, 718 + 26 * k), 1.75, 21, at(0, 770 + 26 * k), 2.6, 21.6, 46) },
   plat: { name: '月台', dur: 14, side: 1, cond: C.plat, f: (t, k) => set(at(0, 721 + 12 * k), .95, -6.2, at(0, 790), 2.6, -1.2, 44) },
   /* 十二點便利站 */

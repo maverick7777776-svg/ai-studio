@@ -40,84 +40,108 @@ function put(geo, mat) { const m = new T.Mesh(geo, mat); m.renderOrder = order++
 const again = m => put(m.geometry, m.material);
 const PX = TIER === 0 ? 14 : 26;
 
-/* 佈景：底下的水波、天上的雲、左邊的樓閣、右邊的拱橋，畫在一整張上 */
+/* 佈景：夜航自己的戲。墨色剪影刻在牛皮上，光從鏤空的地方透過來。
+ * 底下一條地平線（鐵軌與枕木）、左邊一座小站房（有鐘）、中段一座石拱高架橋（上面跑一列小火車）、右邊幾棵松、天上一彎月和幾縷雲。 */
+const GND_Y = 1.2;
 piece(PU.half * 2, PU.H, PU.half, -PU.y0, TIER === 0 ? 5 : 13.65, g => {
-  for (let row = 0; row < 3; row++) for (let x = -152 + row * 2.4; x < 152; x += 4.8) { g.beginPath(); g.arc(x, -1.2 + row * 1.25, 2.5, 0, Math.PI); g.closePath(); g.fillStyle = row === 1 ? '#27808c' : TEAL; g.fill(); g.strokeStyle = INK; g.lineWidth = .2; g.stroke(); hole(g, () => { g.beginPath(); g.arc(x, -1.2 + row * 1.25, 1.3, .5, 2.6); g.lineWidth = .25; g.stroke(); }); }
-  [[-112, 33, 1], [-64, 37, .8], [-14, 33.5, 1.1], [40, 37.5, .85], [90, 33.5, 1], [131, 37.5, .7]].forEach((c, k) => { const s = c[2] * 2.2, col = k % 2 ? GOLD : '#2a8c98';
-    [[0, 0, 1.5], [1.9, .4, 1.2], [-1.9, .2, 1.1], [3.5, -.2, .8], [-3.4, -.3, .75]].forEach(b => circ(g, c[0] + b[0] * s, c[1] + b[1] * s, b[2] * s, col, INK, .2));
-    [[0, 0, 1.5], [1.9, .4, 1.2], [-1.9, .2, 1.1]].forEach(b => circ(g, c[0] + b[0] * s, c[1] + b[1] * s, b[2] * s - .12, col));
-    hole(g, () => { [[0, 0, .8], [1.9, .4, .6], [-1.9, .2, .55]].forEach(b => { g.beginPath(); g.arc(c[0] + b[0] * s, c[1] + b[1] * s, b[2] * s, 1, 5.4); g.lineWidth = .22; g.stroke(); }); });
-    sh(g, ['M', c[0] + 4 * s, c[1] - .4 * s, 'C', c[0] + 6.5 * s, c[1] - 1 * s, c[0] + 7.5 * s, c[1] + .6 * s, c[0] + 6.2 * s, c[1] + .9 * s], null, col, .5); });
-  /* 樓閣：兩層，紅柱綠瓦，飛簷往上翹 */
-  const px = -127; sh(g, ['M', px - 13, -1, 'L', px + 13, -1, 'L', px + 11.5, 1.6, 'L', px - 11.5, 1.6, 'Z'], '#6b4a2a', INK, .22);
-  [-9, -3, 3, 9].forEach(x => sh(g, ['M', px + x - .7, 1.6, 'L', px + x + .7, 1.6, 'L', px + x + .7, 11, 'L', px + x - .7, 11, 'Z'], RED, INK, .2));
-  hole(g, () => { [-6, 0, 6].forEach(x => { for (let y = 3; y < 10; y += 1.6) { g.beginPath(); g.arc(px + x, y, .42, 0, 6.3); g.fill(); } }); });
-  const roof = (y, w, hgt, col) => sh(g, ['M', px - w - 3, y + 1.6, 'Q', px - w, y - .2, px - w * .55, y, 'L', px + w * .55, y, 'Q', px + w, y - .2, px + w + 3, y + 1.6, 'Q', px + w * .6, y + 1.2, px + w * .35, y + hgt, 'L', px - w * .35, y + hgt, 'Q', px - w * .6, y + 1.2, px - w - 3, y + 1.6, 'Z'], col, INK, .22);
-  roof(11, 12, 4.2, GRN); hole(g, () => { for (let x = -9; x <= 9; x += 1.5) { g.beginPath(); g.moveTo(px + x, 11.6); g.lineTo(px + x * .55, 14.4); g.lineWidth = .16; g.stroke(); } });
-  [-5, 5].forEach(x => sh(g, ['M', px + x - .6, 15.2, 'L', px + x + .6, 15.2, 'L', px + x + .6, 21, 'L', px + x - .6, 21, 'Z'], RED, INK, .2));
-  sh(g, ['M', px - 4.4, 15.6, 'L', px + 4.4, 15.6, 'L', px + 4.4, 20.4, 'L', px - 4.4, 20.4, 'Z'], '#b8862e', INK, .2); hole(g, () => { circ(g, px, 18, 1.5, '#000'); for (let x = -3.2; x <= 3.2; x += 6.4) circ(g, px + x, 18, .6, '#000'); });
-  roof(21, 8, 3.6, GRN); sh(g, ['M', px - .5, 24.6, 'L', px + .5, 24.6, 'L', px, 29, 'Z'], GOLD, INK, .18); circ(g, px, 25.6, .8, GOLD, INK, .18);
-  /* 拱橋 */
-  const bx = 119; sh(g, ['M', bx - 24, -1, 'Q', bx, 16, bx + 24, -1, 'L', bx + 19, -1, 'Q', bx, 10.5, bx - 19, -1, 'Z'], RED2, INK, .22);
-  for (let k = -5; k <= 5; k++) { const x = bx + k * 3.6, y = 7.5 - (k * k) * .34; sh(g, ['M', x - .3, y, 'L', x + .3, y, 'L', x + .3, y + 2.4, 'L', x - .3, y + 2.4, 'Z'], RED, INK, .14); circ(g, x, y + 2.7, .42, GOLD, INK, .12); }
-  sh(g, ['M', bx - 19, 5.2, 'Q', bx, 13.2, bx + 19, 5.2], null, RED, .4);
+  /* 地平線：鐵軌、枕木、碎石 */
+  sh(g, ['M', -152, -1.2, 'L', 152, -1.2, 'L', 152, GND_Y, 'L', -152, GND_Y, 'Z'], INK);
+  hole(g, () => { for (let x = -150; x < 150; x += 2.6) { g.fillRect(x, -.5, 1.5, .5); } g.fillRect(-152, .45, 304, .18); });
+  const FAR = '#6b4e36';                                                          // 遠的佈景離幕遠一點，影子淡一些
+  /* 高架橋：中段橫跨，石拱一孔一孔 */
+  const VY = 16.2, VX0 = -96, VX1 = 128;
+  sh(g, ['M', VX0, GND_Y, 'L', VX0, VY + 1.6, 'L', VX1, VY + 1.6, 'L', VX1, GND_Y, 'Z'], FAR);
+  hole(g, () => { for (let x = VX0 + 3; x < VX1 - 14; x += 16) { g.beginPath(); g.moveTo(x, GND_Y - .1); g.lineTo(x, VY - 7); g.arc(x + 6.5, VY - 7, 6.5, Math.PI, 0, true); g.lineTo(x + 13, GND_Y - .1); g.closePath(); g.fill(); }
+    for (let x = VX0 + 1; x < VX1 - 1; x += 2) { g.fillRect(x, VY - .2, 1.1, .7); } for (let x = VX0 + 4; x < VX1 - 4; x += 4) { g.beginPath(); g.arc(x, VY + .9, .32, 0, 6.3); g.fill(); } });
+  for (let x = VX0; x <= VX1; x += 4) sh(g, ['M', x - .12, VY + 1.6, 'L', x + .12, VY + 1.6, 'L', x + .12, VY + 3.2, 'L', x - .12, VY + 3.2, 'Z'], FAR);
+  sh(g, ['M', VX0, VY + 3.0, 'L', VX1, VY + 3.0, 'L', VX1, VY + 3.3, 'L', VX0, VY + 3.3, 'Z'], FAR);
+  /* 站房：斜屋頂、山牆上一個圓鐘、門口一盞燈 */
+  const sx = -124; sh(g, ['M', sx - 15, GND_Y, 'L', sx - 15, 11, 'L', sx + 15, 11, 'L', sx + 15, GND_Y, 'Z'], FAR);
+  sh(g, ['M', sx - 18.5, 10.4, 'L', sx, 19.5, 'L', sx + 18.5, 10.4, 'L', sx + 17, 10.4, 'L', sx, 17.6, 'L', sx - 17, 10.4, 'Z'], FAR);
+  sh(g, ['M', sx - 2, 18.8, 'L', sx - 2, 23, 'L', sx + 2, 23, 'L', sx + 2, 18.8, 'Z'], FAR); sh(g, ['M', sx - 3, 23, 'L', sx, 25.4, 'L', sx + 3, 23, 'Z'], FAR);
+  hole(g, () => { circ(g, sx, 14.4, 2.2, '#000'); [-10, -5, 5, 10].forEach(x => { g.fillRect(sx + x - 1.4, 4.2, 2.8, 4.2); }); g.beginPath(); g.moveTo(sx - 2.4, GND_Y); g.lineTo(sx - 2.4, 6.6); g.arc(sx, 6.6, 2.4, Math.PI, 0, true); g.lineTo(sx + 2.4, GND_Y); g.fill();
+    for (let k = 0; k < 18; k++) { const a = k * .349; g.fillRect(sx - 16.6 + k * 1.95, 10.7, .9, .55); } });
+  sh(g, ['M', sx, 14.4, 'L', sx, 15.9], null, FAR, .3); sh(g, ['M', sx, 14.4, 'L', sx + 1.2, 14.4], null, FAR, .3);
+  [-8, 8].forEach(x => sh(g, ['M', sx + x - .3, 6.3, 'L', sx + x + .3, 6.3, 'L', sx + x + .3, 8.6, 'L', sx + x - .3, 8.6, 'Z'], FAR));
+  /* 路燈：地上一排，燈罩鏤空 */
+  [-88, -36, 18, 70].forEach(x => { sh(g, ['M', x - .3, GND_Y, 'L', x + .3, GND_Y, 'L', x + .22, 12.4, 'L', x - .22, 12.4, 'Z'], FAR); sh(g, ['M', x - 1.6, 12.2, 'L', x + 1.6, 12.2, 'L', x + 1.1, 15.4, 'L', x - 1.1, 15.4, 'Z'], FAR);
+    sh(g, ['M', x - 1.9, 15.3, 'L', x, 16.9, 'L', x + 1.9, 15.3, 'Z'], FAR); sh(g, ['M', x - .6, GND_Y, 'L', x + .6, GND_Y, 'L', x + .4, 2.6, 'L', x - .4, 2.6, 'Z'], FAR); hole(g, () => { g.fillRect(x - .95, 12.8, 1.9, 2.1); }); });
+  /* 松樹：右邊三棵，枝一層一層 */
+  [[132, 1.15], [141, .85], [124, .7]].forEach(t => { const x = t[0], s = t[1]; sh(g, ['M', x - .5 * s, GND_Y, 'L', x + .5 * s, GND_Y, 'L', x + .3 * s, 6 * s, 'L', x - .3 * s, 6 * s, 'Z'], FAR);
+    for (let k = 0; k < 5; k++) { const y = 4 * s + k * 3.4 * s, w = (7 - k * 1.25) * s; sh(g, ['M', x - w, y, 'Q', x, y + 1.2 * s, x + w, y, 'L', x, y + 4.2 * s, 'Z'], FAR); } hole(g, () => { for (let k = 0; k < 5; k++) { const y = 4.4 * s + k * 3.4 * s; g.beginPath(); g.arc(x + (k % 2 ? 1.5 : -1.5) * s, y + 1.2 * s, .5 * s, 0, 6.3); g.fill(); } }); });
+  /* 月亮與雲：只用線勾 */
+  circ(g, 104, 33.5, 3.4, FAR); hole(g, () => circ(g, 105.6, 34.4, 3.0, '#000'));
+  [[-60, 33, 1], [-4, 36.5, .8], [52, 32.5, .9], [138, 35, .7]].forEach(c => { const s = c[2] * 2.2; [[0, 0, 1.5], [1.9, .4, 1.2], [-1.9, .2, 1.1], [3.5, -.2, .8]].forEach(b => { g.beginPath(); g.arc(c[0] + b[0] * s, c[1] + b[1] * s, b[2] * s, Math.PI * 1.05, Math.PI * 1.95); g.strokeStyle = FAR; g.lineWidth = .32; g.stroke(); });
+    sh(g, ['M', c[0] - 4.2 * s, c[1] - .3 * s, 'L', c[0] + 6.4 * s, c[1] - .3 * s], null, FAR, .32); });
+  /* 星點：幕上刺的小洞會透出比較亮的光（畫成很淡的金色小點） */
+  for (let k = 0; k < 40; k++) { const x = -146 + (k * 73.7) % 292, y = 24 + (k * 37.3) % 15; circ(g, x, y, .18 + (k % 3) * .06, 'rgba(26,18,16,.55)'); }
 });
 
-/* 珠 */
-const pearl = piece(6, 6, 3, 3, PX, g => { for (let k = 0; k < 7; k++) { g.save(); g.rotate(k * 6.2832 / 7); sh(g, ['M', 1.1, -.5, 'Q', 2.3, -.4, 2.7, .9, 'Q', 1.9, .5, 1.2, .6, 'Z'], k % 2 ? RED : GOLD, INK, .12); g.restore(); } circ(g, 0, 0, 1.3, GOLD, INK, .18); hole(g, () => { g.beginPath(); g.arc(0, 0, .7, .4, 4.6); g.lineWidth = .2; g.stroke(); }); });
-/* 龍：尾、身（紅綠相間）、爪、頭 */
-const NSEG = 17, drg = { seg: [], legs: [] };
-const mkSeg = col => piece(5, 5.6, 2.5, 2.3, PX, g => { sh(g, ['M', -.9, 1.5, 'L', 0, 3.1, 'L', .9, 1.5, 'Z'], GOLD, INK, .14); circ(g, 0, 0, 1.9, col, INK, .2); sh(g, ['M', -1.7, -.7, 'Q', 0, -2.4, 1.7, -.7, 'Q', 0, -1.5, -1.7, -.7, 'Z'], GOLD, INK, .12);
-  hole(g, () => { [[-.7, .5], [.6, .6], [0, -.3]].forEach(p => { g.beginPath(); g.arc(p[0], p[1], .55, 3.5, 5.9); g.lineWidth = .17; g.stroke(); }); }); });
-drg.tail = piece(10, 6, 9.4, 3, PX, g => { sh(g, ['M', 0, 1.7, 'C', -3, 1.6, -5.4, .9, -7.4, 0, 'C', -5.4, -.7, -3, -1.5, 0, -1.7, 'Z'], GRN, INK, .2);
-  [[-7.2, 0, 0, RED], [-7, .3, .5, GOLD], [-7, -.3, -.5, GOLD]].forEach(f => { g.save(); g.translate(f[0], f[1]); g.rotate(f[2]); sh(g, ['M', 0, .5, 'Q', -1.6, .8, -2.2, -.2, 'Q', -1.2, 0, -.9, -.7, 'Q', -.4, -.2, 0, -.5, 'Z'], f[3], INK, .12); g.restore(); }); });
-const segR = mkSeg(RED), segG = mkSeg(GRN);
-for (let k = NSEG - 1; k >= 0; k--) drg.seg[k] = k === NSEG - 1 ? (ps.remove(segR), put(segR.geometry, segR.material)) : k === NSEG - 2 ? (ps.remove(segG), put(segG.geometry, segG.material)) : put((k % 2 ? segG : segR).geometry, (k % 2 ? segG : segR).material);
-const claw = piece(4, 5, 2, 4.4, PX, g => { sh(g, ['M', -.5, 0, 'L', .5, 0, 'L', .9, -2.2, 'L', .2, -2.4, 'Z'], GRN, INK, .15); [[-.5, -3.8], [.3, -4.1], [1.1, -3.7]].forEach(p => sh(g, ['M', .3, -2.3, 'Q', p[0] * .6, -3.1, p[0], p[1]], null, GOLD, .26)); });
-drg.legs = [claw, again(claw)];
-drg.head = piece(17, 12, 3.2, 5.6, PX, g => {
-  [[-1.4, 1.6, .5], [-1.9, .2, .1], [-1.6, -1.3, -.4]].forEach(m => { g.save(); g.translate(m[0], m[1]); g.rotate(m[2]); sh(g, ['M', .6, .9, 'Q', -1.4, 1.6, -2.6, .3, 'Q', -1.3, .3, -.9, -.6, 'Q', -.2, 0, .6, -.5, 'Z'], GRN, INK, .14); g.restore(); });
-  sh(g, ['M', 2.4, 2.9, 'C', 1.2, 4.4, -.4, 5.2, -2.2, 5, 'C', -.6, 4.6, .4, 3.8, 1.2, 2.6, 'Z'], GOLD, INK, .15); sh(g, ['M', 3.6, 3, 'C', 3.2, 4.6, 2, 5.6, .4, 5.9, 'C', 1.6, 5, 2.2, 4, 2.5, 2.8, 'Z'], GOLD, INK, .15);
-  sh(g, ['M', -1.5, -1.2, 'C', -1, 2.6, 3, 3.8, 6, 2.6, 'C', 8, 2.2, 10.2, 1.7, 11.3, .7, 'L', 11.1, -.2, 'C', 9.4, -.2, 7.6, -.4, 6.2, -1.0, 'C', 7.6, -1.4, 9.6, -2.0, 10.6, -2.7, 'L', 10.2, -3.4, 'C', 8, -3.7, 5, -3.8, 3, -3.0, 'C', 1, -3.6, -1, -3, -1.5, -1.2, 'Z'], RED, INK, .22);
-  for (let k = 0; k < 5; k++) { const x = 7 + k * .85; sh(g, ['M', x, -.72 + k * .11, 'L', x + .32, -1.45 + k * .1, 'L', x + .62, -.62 + k * .11, 'Z'], CREAM, INK, .08); }
-  sh(g, ['M', 3.8, 2.6, 'Q', 5.4, 3.5, 6.9, 2.3], null, GOLD, .4);
-  hole(g, () => { circ(g, 5.3, 1.3, .85, '#000'); circ(g, 10.3, .55, .22, '#000'); g.beginPath(); g.arc(2.2, .2, 1.3, 3.6, 5.6); g.lineWidth = .2; g.stroke(); g.beginPath(); g.arc(.6, -.9, 1.2, 3.6, 5.6); g.stroke(); });
-  circ(g, 5.5, 1.3, .36, INK);
-  sh(g, ['M', 10.9, .3, 'C', 12.6, 1.6, 13.2, 3.4, 12.2, 4.6], null, GOLD, .2); sh(g, ['M', 10.7, -.1, 'C', 12.4, -.6, 13.4, -2, 13, -3.4], null, GOLD, .2);
-  [[4.6, -3.5, 0], [3, -3.3, .3]].forEach(b => { g.save(); g.translate(b[0], b[1]); g.rotate(b[2]); sh(g, ['M', -.5, .1, 'Q', -.2, -1.5, .8, -2.3, 'Q', .6, -1, .7, .1, 'Z'], GRN, INK, .12); g.restore(); });
+/* ---------- 戲偶：一片一片，關節可以動。全部是墨色剪影，鏤空的地方透光 ---------- */
+/* 高架橋上的小火車：車頭、兩節車廂、輪子會轉，煙一團一團往後飄 */
+const VY = 16.2, TS = .62;                                                       // 高架橋面、火車縮小
+const ptrain = { cars: [], wheels: [], puffs: [] };
+ptrain.loco = piece(34 * TS, 16 * TS, 17 * TS, 1.6 * TS, PX, g => { g.scale(TS, TS);
+  sh(g, ['M', -15, 1, 'L', 8, 1, 'L', 8, 4.6, 'Q', 8, 7.6, 5, 7.6, 'L', -6, 7.6, 'L', -6, 9.6, 'L', -15, 9.6, 'Z'], INK);         // 鍋爐與駕駛室
+  sh(g, ['M', -16, 9.4, 'L', -5, 9.4, 'L', -5, 10.3, 'L', -16, 10.3, 'Z'], INK);                                                // 駕駛室頂
+  sh(g, ['M', 3.4, 7.4, 'L', 5.6, 7.4, 'L', 6.2, 12.6, 'L', 2.8, 12.6, 'Z'], INK); sh(g, ['M', 2.4, 12.4, 'L', 6.6, 12.4, 'L', 6.6, 13.3, 'L', 2.4, 13.3, 'Z'], INK);   // 煙囪
+  sh(g, ['M', -2.4, 7.4, 'Q', -1, 9.6, .4, 7.4, 'Z'], INK);                                                                       // 汽包
+  sh(g, ['M', 8, 1, 'L', 11.6, .2, 'L', 8, 3.4, 'Z'], INK);                                                                       // 排障器
+  hole(g, () => { g.fillRect(-13.4, 5, 2.6, 2.8); g.fillRect(-9.6, 5, 2.6, 2.8); circ(g, 7.2, 4.6, .9, '#000'); for (let x = -3; x < 6; x += 1.8) g.fillRect(x, 3.2, .9, .35); }); });
+const mkCar = () => piece(26 * TS, 12 * TS, 13 * TS, 1.6 * TS, PX, g => { g.scale(TS, TS);
+  sh(g, ['M', -11.5, 1, 'L', 11.5, 1, 'L', 11.5, 8.2, 'Q', 0, 10, -11.5, 8.2, 'Z'], INK); sh(g, ['M', 11.5, 3, 'L', 13.2, 3, 'L', 13.2, 3.6, 'L', 11.5, 3.6, 'Z'], INK);
+  hole(g, () => { for (let x = -9.6; x < 9; x += 3.6) g.fillRect(x, 4.2, 2.4, 2.6); g.fillRect(-11, 2.2, 22, .3); }); });
+ptrain.cars = [mkCar()]; ptrain.cars.push(again(ptrain.cars[0]));
+const mkWheel = r => piece(r * 2.2 * TS, r * 2.2 * TS, r * 1.1 * TS, r * 1.1 * TS, PX, g => { g.scale(TS, TS); circ(g, 0, 0, r, INK); hole(g, () => { for (let k = 0; k < 6; k++) { g.save(); g.rotate(k * 1.047); g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, r * .72, .2, .85); g.closePath(); g.fill(); g.restore(); } circ(g, 0, 0, r * .16, '#000'); }); circ(g, 0, 0, r * .14, INK); });
+const wBig = mkWheel(2.1), wSmall = mkWheel(1.3);
+ptrain.wheels = [[wBig, -11.6, 2.1], [again(wBig), -6.6, 2.1], [wSmall, 1.4, 1.3], [again(wSmall), 5, 1.3]];
+for (let c = 0; c < 2; c++) [-7.6, -4.4, 4.4, 7.6].forEach(x => ptrain.wheels.push([again(wSmall), x, 1.3, c]));
+for (let k = 0; k < 6; k++) ptrain.puffs.push(piece(9, 7, 4.5, 3.5, PX, g => { [[0, 0, 2.2], [2.1, .7, 1.7], [-2, .4, 1.6], [.6, 1.9, 1.5]].forEach(b => circ(g, b[0], b[1], b[2], INK)); hole(g, () => { [[0, 0, 1.2], [2.1, .7, .8]].forEach(b => { g.beginPath(); g.arc(b[0], b[1], b[2], .6, 4); g.lineWidth = .3; g.stroke(); }); }); }));
+ptrain.puffs.forEach(p => { p.material.opacity = 0; p.userData.t = 0; });
+
+/* 旅人：腿兩片會走，身體一片會微微上下。每人帶一樣東西（皮箱、傘、燈籠、手杖、大背包、地圖） */
+const LEG = 5.4;
+const mkLeg2 = () => piece(2.4, 6.4, 1.0, 6.0, PX, g => sh(g, ['M', -.42, .2, 'L', .42, .2, 'L', .3, -LEG + .5, 'L', 1.15, -LEG + .3, 'L', 1.15, -LEG, 'L', -.45, -LEG, 'Z'], INK));
+const leg = mkLeg2();
+const lapel = (g, x, y) => hole(g, () => { g.beginPath(); g.moveTo(x - .5, y); g.lineTo(x, y - 1.4); g.lineTo(x + .5, y); g.lineWidth = .18; g.stroke(); for (let k = 0; k < 3; k++) circ(g, x, y - 1.8 - k * .9, .14, '#000'); });
+const head = (g, x, y, r) => { circ(g, x, y, r, INK); sh(g, ['M', x + r * .9, y - .1, 'L', x + r * 1.25, y - .3, 'L', x + r * .85, y - .5, 'Z'], INK); hole(g, () => circ(g, x + r * .45, y + .15, r * .15, '#000')); };
+const KIT = {
+  case: g => { sh(g, ['M', -1.3, 0, 'L', -1.05, 4.7, 'Q', 0, 5.1, 1.05, 4.7, 'L', 1.4, 0, 'L', .7, -.9, 'L', -.9, -.9, 'Z'], INK); head(g, .1, 6, .95);
+    sh(g, ['M', -1.5, 6.6, 'L', 1.6, 6.6, 'L', 1.6, 7, 'L', -1.5, 7, 'Z'], INK); sh(g, ['M', -.85, 6.9, 'L', .95, 6.9, 'L', .85, 9, 'L', -.75, 9, 'Z'], INK);
+    sh(g, ['M', .5, 4.3, 'L', 1.6, 1.9], null, INK, .6); sh(g, ['M', .5, -.2, 'L', 3, -.2, 'L', 3, 1.9, 'L', .5, 1.9, 'Z'], INK); sh(g, ['M', 1.2, 1.9, 'Q', 1.75, 2.6, 2.3, 1.9], null, INK, .22);
+    hole(g, () => { g.fillRect(.8, .8, 1.9, .16); g.fillRect(1.6, .1, .22, 1.5); }); lapel(g, 0, 4.4); },
+  brolly: g => { sh(g, ['M', -1.1, 2.2, 'L', -.9, 4.6, 'Q', 0, 5, .9, 4.6, 'L', 1.1, 2.2, 'Z'], INK); sh(g, ['M', -1.1, 2.4, 'L', 1.1, 2.4, 'L', 2.4, -2.2, 'L', -2.4, -2.2, 'Z'], INK); head(g, .1, 5.9, .9);
+    sh(g, ['M', -1, 6.2, 'Q', -.2, 7.5, 1, 6.4], null, INK, .5); sh(g, ['M', .6, 4.2, 'L', 1.4, 5.4, 'L', 1.6, 9.8], null, INK, .28);
+    sh(g, ['M', -2.3, 9.6, 'Q', 1.6, 13.8, 5.5, 9.6, 'Q', 4.6, 10.3, 3.6, 9.7, 'Q', 2.6, 10.4, 1.6, 9.7, 'Q', .6, 10.4, -.4, 9.7, 'Q', -1.4, 10.3, -2.3, 9.6, 'Z'], INK);
+    hole(g, () => { for (let k = 0; k < 4; k++) { g.beginPath(); g.arc(-1.4 + k * 2.1, 9.95, .45, Math.PI, 0); g.lineWidth = .15; g.stroke(); } for (let k = 0; k < 7; k++) circ(g, -1.9 + k * .7, -1.2, .16, '#000'); }); },
+  lantern: g => { sh(g, ['M', -1.2, 0, 'L', -1, 4.2, 'Q', 0, 4.6, 1, 4.2, 'L', 1.2, 0, 'Z'], INK); head(g, .1, 5.4, 1.15); circ(g, -.8, 6.4, .55, INK); circ(g, .95, 6.4, .55, INK);
+    sh(g, ['M', .6, 3.8, 'L', 2.2, 5.4, 'L', 4.6, 7.2], null, INK, .3); sh(g, ['M', 4.6, 7.2, 'L', 4.6, 6.2], null, INK, .14);
+    g.beginPath(); g.ellipse(4.6, 5.1, 1.1, 1.25, 0, 0, 6.2832); g.fillStyle = INK; g.fill(); sh(g, ['M', 3.9, 6.2, 'L', 5.3, 6.2, 'L', 5.3, 6.5, 'L', 3.9, 6.5, 'Z'], INK);
+    hole(g, () => { g.beginPath(); g.ellipse(4.6, 5.1, .75, .9, 0, 0, 6.2832); g.fill(); }); sh(g, ['M', 4.6, 4.2, 'L', 4.6, 6], null, INK, .14); },
+  cane: g => { g.rotate(-.08); sh(g, ['M', -1.3, 0, 'L', -1.2, 4.2, 'Q', -.2, 5.2, .9, 4.4, 'L', 1.3, 0, 'Z'], INK); head(g, .5, 5.6, .9);
+    sh(g, ['M', -.6, 6.1, 'Q', .5, 7.3, 1.6, 6.1, 'Z'], INK); sh(g, ['M', -.9, 6.1, 'L', 1.9, 6.1], null, INK, .3); sh(g, ['M', 1.7, 5.1, 'Q', 2.1, 4.2, 1.3, 3.4], null, INK, .35);
+    sh(g, ['M', .9, 3.6, 'L', 2.6, 2.4], null, INK, .5); sh(g, ['M', 2.6, 2.4, 'L', 3.3, -LEG + .1], null, INK, .3); sh(g, ['M', 2.3, 2.6, 'Q', 2.6, 3.2, 3, 2.6], null, INK, .3); lapel(g, .1, 3.9); },
+  pack: g => { sh(g, ['M', -1.2, 0, 'L', -1, 4.5, 'Q', 0, 4.9, 1, 4.5, 'L', 1.2, 0, 'Z'], INK); head(g, .3, 5.8, .9); sh(g, ['M', -.8, 6.3, 'Q', .3, 7.5, 1.4, 6.3, 'L', 1.9, 6.1, 'L', -.8, 6.1, 'Z'], INK);
+    sh(g, ['M', -4.2, .8, 'L', -1, .8, 'L', -.9, 7.6, 'Q', -2.6, 8.4, -4.3, 7.4, 'Z'], INK); sh(g, ['M', -4.6, 7.6, 'L', -.6, 7.6, 'L', -.6, 8.4, 'L', -4.6, 8.4, 'Z'], INK);
+    hole(g, () => { g.fillRect(-3.8, 4, 2.4, .2); g.fillRect(-3.8, 2.2, 2.4, .2); circ(g, -2.6, 6, .4, '#000'); }); sh(g, ['M', .6, 4.2, 'L', 1.4, 2], null, INK, .55); },
+  map: g => { sh(g, ['M', -1.1, 0, 'L', -1, 4.5, 'Q', 0, 4.9, 1, 4.5, 'L', 1.1, 0, 'Z'], INK); head(g, .2, 5.8, .9); sh(g, ['M', -.9, 6.4, 'Q', .2, 7.4, 1.3, 6.4, 'L', 2, 6.2, 'L', -.9, 6.2, 'Z'], INK);
+    sh(g, ['M', .6, 4.2, 'L', 1.8, 3.6], null, INK, .55); sh(g, ['M', 1.4, 2.6, 'L', 4.2, 3.2, 'L', 4.4, 6, 'L', 1.6, 5.4, 'Z'], INK); hole(g, () => { sh(g, ['M', 2, 3.5, 'Q', 2.8, 4.8, 3.9, 4.2], null, '#000', .16); circ(g, 3.2, 4.8, .2, '#000'); g.fillRect(2.9, 3.1, .12, 2.6); }); lapel(g, 0, 4.2); }
+};
+const TRAV = [['case', 1, .9], ['brolly', 1, .7], ['lantern', .66, 1.1], ['cane', .95, .45], ['pack', 1.05, .8], ['map', 1, .6]].map((d, i) => {
+  const s = d[1] * 1.35, L1 = again(leg), L2 = again(leg); const b = piece(14 * s, 18 * s, 6 * s, 4 * s, PX, g => { g.scale(s, s); KIT[d[0]](g); });
+  [L1, L2].forEach(m => m.scale.setScalar(s)); return { b, L: [L1, L2], s, v: d[2], x: -110 + i * 38, ph: i * 1.3, kid: d[0] === 'lantern' };
 });
-/* 騎馬的小將：馬腿四片各自擺，背後一面旗 */
-const horse = { legs: [] };
-const mkLeg = () => piece(2.2, 5.4, 1.1, 5.0, PX, g => { sh(g, ['M', -.55, 0, 'L', .55, 0, 'L', .5, -2.2, 'L', .95, -4.2, 'L', .15, -4.3, 'L', -.3, -2.3, 'Z'], GOLD, INK, .16); sh(g, ['M', .05, -4.2, 'L', 1.05, -4.1, 'L', 1.25, -4.85, 'L', -.05, -4.85, 'Z'], INK); });
-const leg0 = mkLeg(); horse.legs = [leg0, again(leg0), again(leg0), again(leg0)];
-horse.flag = piece(8, 6, 7.4, 3, PX, g => { sh(g, ['M', 0, 2.2, 'L', -6.6, 1.2, 'L', -4.4, 0, 'L', -6.8, -1.3, 'L', 0, -2.2, 'Z'], RED, INK, .16); sh(g, ['M', -.4, 1.5, 'L', -4.6, .8, 'L', -3, 0, 'L', -4.7, -.9, 'L', -.4, -1.5], null, GOLD, .16); hole(g, () => circ(g, -1.7, 0, .6, '#000')); });
-horse.body = piece(16, 15, 7.6, 4.4, PX, g => {
-  sh(g, ['M', -3.2, .9, 'C', -5, 1.6, -6.2, .4, -7, -1.4, 'C', -5.8, -.7, -4.8, -.5, -3.2, -.2, 'Z'], GRN, INK, .16); sh(g, ['M', -3.2, .4, 'C', -5.2, .5, -6, -1, -6.2, -2.6], null, INK, .14);
-  sh(g, ['M', .9, 3.3, 'L', 2.3, 10.2], null, '#6b4a2a', .22);
-  g.beginPath(); g.ellipse(0, 0, 3.5, 1.95, 0, 0, 6.2832); g.fillStyle = GOLD; g.fill(); g.strokeStyle = INK; g.lineWidth = .2; g.stroke();
-  sh(g, ['M', 2, 1.2, 'C', 3, 2.6, 3.7, 3.6, 4.2, 4.5, 'L', 5.6, 3.4, 'C', 4.8, 2.3, 4, .9, 3.2, -.4, 'Z'], GOLD, INK, .2);
-  sh(g, ['M', 3.9, 4.5, 'C', 4.4, 5.3, 5.4, 5.2, 6.2, 4.4, 'L', 7.5, 3.1, 'C', 7.6, 2.5, 7.1, 2.2, 6.5, 2.5, 'L', 5.3, 3.2, 'Z'], GOLD, INK, .2); sh(g, ['M', 4.3, 5.1, 'L', 4.5, 6.2, 'L', 5.1, 5.2, 'Z'], GOLD, INK, .14);
-  hole(g, () => { circ(g, 5.6, 4.2, .26, '#000'); circ(g, 7.1, 2.8, .12, '#000'); });
-  [[2.3, 1.9], [2.9, 2.9], [3.5, 3.9]].forEach(p => sh(g, ['M', p[0] + .5, p[1] + .5, 'Q', p[0] - 1.3, p[1] + .9, p[0] - 1.5, p[1] - .7, 'Q', p[0] - .5, p[1] - .1, p[0] + .2, p[1] - .4, 'Z'], GRN, INK, .13));
-  sh(g, ['M', -1.9, 1.7, 'L', 1.7, 1.7, 'L', 2.1, -.9, 'L', -2.3, -.9, 'Z'], RED, INK, .16); sh(g, ['M', -1.5, 1.2, 'L', 1.3, 1.2, 'L', 1.6, -.4, 'L', -1.8, -.4, 'Z'], null, GOLD, .14); hole(g, () => { [-1, 0, 1].forEach(x => circ(g, x - .1, .4, .24, '#000')); });
-  sh(g, ['M', -1.2, 1.7, 'C', -1.4, 3.4, -.9, 4.8, 0, 5, 'C', .9, 4.8, 1.3, 3.4, 1.1, 1.7, 'Z'], RED, INK, .18); sh(g, ['M', -.9, 2.6, 'L', .9, 2.6], null, GOLD, .2);
-  sh(g, ['M', .6, 4.1, 'L', 1.5, 3.6], null, INK, .34);
-  circ(g, 0, 6.1, 1.2, CREAM, INK, .18); circ(g, .5, 6.2, .14, INK); sh(g, ['M', .25, 5.6, 'Q', .6, 5.4, .9, 5.7], null, INK, .1);
-  sh(g, ['M', -1.3, 6.5, 'C', -1.2, 7.8, 1.2, 7.8, 1.3, 6.5, 'Z'], GRN, INK, .16); circ(g, 0, 7.7, .32, GOLD, INK, .1);
-  sh(g, ['M', -.2, 7.9, 'C', -1.6, 10.4, -3.6, 11, -5.4, 10.2], null, RED, .2); sh(g, ['M', .2, 7.9, 'C', -.6, 10.6, -2.4, 12, -4.4, 12], null, GOLD, .2);
-});
-/* 鶴 */
-const mkWing = () => piece(5, 5.4, 2.5, .5, PX, g => { sh(g, ['M', -.9, 0, 'C', -1.9, 2, -1.6, 3.9, -.3, 4.7, 'C', .4, 3.6, 1.6, 2.9, 2.2, 2.1, 'C', 1.5, 1.4, 1.2, .6, .9, 0, 'Z'], '#f3e6c8', INK, .14); sh(g, ['M', -.3, 4.7, 'C', -1.3, 4, -1.7, 3, -1.6, 2.2, 'L', -.9, 2.8, 'Z'], INK); });
-const w0 = mkWing(), crb = piece(9, 4, 4.5, 2, PX, g => { sh(g, ['M', -1.6, 0, 'L', -4.2, -.5], null, INK, .1); sh(g, ['M', -1.6, -.2, 'L', -4, -1], null, INK, .1);
-  sh(g, ['M', -2.3, .3, 'C', -1, 1.1, 1, 1, 1.9, .3, 'C', 2.8, .4, 3.4, .9, 3.6, 1.3, 'L', 3.9, 1, 'C', 3.5, .2, 2.6, -.3, 1.8, -.4, 'C', .6, -.9, -1.2, -.8, -2.3, .3, 'Z'], '#f3e6c8', INK, .14); sh(g, ['M', -2.3, .3, 'L', -3.2, .7, 'L', -2.9, -.1, 'Z'], INK);
-  circ(g, 3.75, 1.3, .3, '#f3e6c8', INK, .1); circ(g, 3.72, 1.55, .15, RED); sh(g, ['M', 4, 1.3, 'L', 4.4, 1.22, 'L', 4, 1.15, 'Z'], GOLD, INK, .06); });
-const cranes = [0, 1, 2, 3].map(k => ({ b: k ? again(crb) : crb, w: k ? again(w0) : w0, x0: k * 74 + R() * 20, y0: 30 + R() * 5, ph: R() * 6 }));
-/* 提燈的孩子 */
-const mkKid = col => piece(6, 9, 2.2, .2, PX, g => { sh(g, ['M', -1.5, 0, 'C', -1.5, 2.4, -.9, 3.3, 0, 3.4, 'C', .9, 3.3, 1.5, 2.4, 1.5, 0, 'Z'], col, INK, .16); sh(g, ['M', -1.2, .7, 'L', 1.2, .7], null, GOLD, .18);
-  sh(g, ['M', .6, 2.8, 'L', 2.6, 6.2], null, '#6b4a2a', .16); sh(g, ['M', .5, 2.9, 'L', 1.5, 3.9], null, INK, .3);
-  circ(g, -1.05, 5.2, .5, INK); circ(g, 1.05, 5.2, .5, INK); circ(g, 0, 4.4, 1.2, CREAM, INK, .16); circ(g, -.4, 4.5, .12, INK); circ(g, .45, 4.5, .12, INK); sh(g, ['M', -.3, 4, 'Q', .05, 3.7, .4, 4], null, INK, .1);
-  sh(g, ['M', 2.6, 6.2, 'L', 2.9, 5.6], null, INK, .08); g.beginPath(); g.ellipse(2.9, 4.7, .8, .95, 0, 0, 6.2832); g.fillStyle = RED; g.fill(); g.strokeStyle = INK; g.lineWidth = .14; g.stroke(); sh(g, ['M', 2.2, 5.1, 'L', 3.6, 5.1], null, GOLD, .12); sh(g, ['M', 2.2, 4.3, 'L', 3.6, 4.3], null, GOLD, .12); sh(g, ['M', 2.9, 3.75, 'L', 2.9, 3], null, GOLD, .12); });
-const kids = [[62, TEAL], [71, RED], [80, GRN]].map((k, i) => ({ m: mkKid(k[1]), x: k[0], ph: i * 1.7 }));
+ps.remove(leg);
+/* 燕子：幾隻在月亮附近飛 */
+const crb = piece(9, 7, 4.5, 3.5, PX, g => { sh(g, ['M', -1.4, 0, 'L', -4.4, 1.1, 'L', -3.2, 0, 'L', -4.4, -1.1, 'Z'], INK);
+  sh(g, ['M', -2.2, .2, 'C', -.8, .9, 1.2, .8, 2.2, .3, 'L', 3.1, .4, 'L', 2.3, -.3, 'C', 1, -.7, -1, -.6, -2.2, .2, 'Z'], INK);
+  sh(g, ['M', -.2, .4, 'C', -1.6, 1.8, -3.2, 2.6, -4.2, 3.1, 'C', -2.2, 3.2, -.2, 2.2, 1, .6, 'Z'], INK); sh(g, ['M', -.2, .1, 'C', -1.2, -1.2, -2.6, -2.2, -3.6, -2.7, 'C', -1.8, -2.9, .2, -1.6, 1, -.1, 'Z'], INK); });
+const cranes = [0, 1, 2, 3].map(k => ({ b: k ? again(crb) : crb, x0: k * 74 + R() * 20, y0: 28 + R() * 7, ph: R() * 6 }));
+/* 隧道口的山：蓋在小火車前面，車從山洞鑽出來 */
+piece(40, 30, 20, 0, TIER === 0 ? 6 : 12, g => {
+  sh(g, ['M', -20, GND_Y + 1, 'L', -20, 22, 'Q', -14, 29, -4, 27.4, 'Q', 4, 26, 9, 21.5, 'Q', 13, 19.6, 16, 19.2, 'L', 16, GND_Y + 1, 'Z'], '#6b4e36');
+  hole(g, () => { for (let k = 0; k < 9; k++) { g.beginPath(); g.arc(-15 + k * 3.3, 22 + Math.sin(k * 1.7) * 2, .45, 0, 6.3); g.fill(); } g.beginPath(); g.arc(-6, 13, 3.4, Math.PI * 1.1, Math.PI * 1.9); g.lineWidth = .3; g.stroke(); });
+  sh(g, ['M', 10.5, VY + 1.6, 'L', 10.5, VY + 7.4, 'Q', 13.3, VY + 10.6, 16.1, VY + 7.4, 'L', 16.1, VY + 1.6], null, '#6b4e36', .9); }).position.x = -96 - 16;
 
 /* ================= 兩張即時貼圖：戲偶那一層、列車的影子 ================= */
 const PW = TIER === 2 ? 4096 : TIER === 1 ? 2048 : 1024, rtPup = new T.WebGLRenderTarget(PW, Math.round(PW * PU.H / (PU.half * 2)), { minFilter: T.LinearFilter, magFilter: T.LinearFilter, depthBuffer: false, samples: TIER === 2 ? 4 : 0 });
@@ -157,7 +181,7 @@ void main(){
   vec2 tp=uLamp+(vW.xy-uLamp)/uM; vec2 q=(tp-uSil.xz)/(uSil.yw-uSil.xz);
   if(uOn>.5 && q.x>0. && q.x<1. && q.y>0. && q.y<1.){ float a=0.,wn=0.;
     for(int i=0;i<5;i++){ vec2 o=i==0?vec2(0.):i==1?vec2(1.6,0.):i==2?vec2(-1.6,0.):i==3?vec2(0.,1.6):vec2(0.,-1.6); vec4 t=texture2D(tSil,q+o*uPx); a+=t.a; wn+=smoothstep(1.,1.9,dot(t.rgb,vec3(.299,.587,.114)))*t.a; }
-    a*=.2; wn*=.2; float k=a*(1.-.9*wn)*uGlow; col=mix(col,vec3(.02,.028,.05)*light,k*.95); col+=lamp*wn*.3*uGlow; }
+    a*=.2; wn*=.2; float k=a*(1.-.9*wn)*uGlow; col*=mix(vec3(1.),vec3(.075,.068,.07),k*.95); col+=lamp*wn*.3*uGlow; }
   float dist=length(cameraPosition-vW); col=mix(col,uFogCol,1.-exp(-dist*dist*uFogDen*uFogDen));
   gl_FragColor=vec4(col,1.); }` });
 { const m = new T.Mesh(new T.PlaneGeometry(F.half * 2, F.H, 150, 6), scrMat); m.position.set(F.u, F.y0 + F.H / 2, ZS); m.frustumCulled = false; grp.add(m); }
@@ -204,6 +228,7 @@ function buildSigns() {
 /* ================= 地面：照平面圖畫在一張大貼圖上（只畫陸地，y 0–66） ================= */
 const GY1 = 66, PPM = TIER === 2 ? 12 : TIER === 1 ? 8 : 5;
 const gcv = document.createElement('canvas'); gcv.width = 200 * PPM; gcv.height = GY1 * PPM;
+const RPM = 2, rcv = document.createElement('canvas'); rcv.width = 200 * RPM; rcv.height = GY1 * RPM; const rtex = new T.CanvasTexture(rcv);
 const gtex = new T.CanvasTexture(gcv); gtex.colorSpace = T.SRGBColorSpace; gtex.anisotropy = Math.min(8, JY.renderer.capabilities.getMaxAnisotropy());
 const PAVED = ['north_promenade', 'south_promenade', 'platform_north_link', 'platform_west_link', 'south_bridge_stairs', 'north_bridge_stairs', 'market_street', 'market_lamp_link', 'dock_shore_link', 'ferry_house_forecourt', 'bridge_south_link', 'lamp_platform'];
 const ZN = {}; PL.zones.forEach(z => { ZN[z.id] = z; });
@@ -230,9 +255,14 @@ function paintGround(se) {
   /* 河岸：石頭砌的邊 */
   g.fillStyle = snow ? '#d9dee0' : '#a89c86'; g.fillRect(0, Y(GY1), W, 1.4 * PPM); for (let x = 0; x < 200; x += 1.1) { g.fillStyle = R2() < .5 ? (snow ? '#c7ced2' : '#8e826e') : (snow ? '#eef1f2' : '#b8ad97'); g.fillRect(X(x), Y(GY1) + R2() * .5 * PPM, .9 * PPM, .7 * PPM); }
   gtex.needsUpdate = true;
+  /* 濕地：石板路在晚上會反光，草地不會（粗糙度貼圖：亮＝粗、暗＝滑） */
+  const r = rcv.getContext('2d'), RX = x => x * RPM, RY = y => (GY1 - y) * RPM; r.fillStyle = '#ffffff'; r.fillRect(0, 0, rcv.width, rcv.height);
+  PAVED.forEach(id => { const z = ZN[id]; if (!z || z.y >= GY1) return; const y1 = Math.min(z.y + z.h, GY1); r.fillStyle = '#6a6a6a'; r.fillRect(RX(z.x), RY(y1), z.w * RPM, (y1 - z.y) * RPM);
+    for (let i = 0; i < z.w * z.h * .08; i++) { r.fillStyle = R2() < .5 ? '#3c3c3c' : '#8a8a8a'; r.beginPath(); r.ellipse(RX(z.x + R2() * z.w), RY(z.y + R2() * (y1 - z.y)), (.6 + R2() * 1.6) * RPM, (.3 + R2() * .7) * RPM, 0, 0, 6.3); r.fill(); } });
+  r.fillStyle = '#5a5a5a'; r.fillRect(0, RY(GY1), rcv.width, 1.4 * RPM); rtex.needsUpdate = true;
 }
 paintGround(clock.read().season);
-{ const m = new T.Mesh(new T.PlaneGeometry(200, GY1).rotateX(-Math.PI / 2), new T.MeshStandardMaterial({ map: gtex, roughness: .95, metalness: 0, envMapIntensity: .35, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+{ const m = new T.Mesh(new T.PlaneGeometry(200, GY1).rotateX(-Math.PI / 2), F.gmat = new T.MeshStandardMaterial({ map: gtex, roughnessMap: rtex, roughness: 1, metalness: 0, envMapIntensity: .35, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
   m.position.set(pu(100), GND + .03, pz(GY1 / 2)); m.receiveShadow = true; m.frustumCulled = false; grp.add(m); }
 
 /* ================= 月台（x 16–58、y 46–54）與站名 ================= */
@@ -305,15 +335,35 @@ const WIRE = [];
   F.lens = new T.MeshBasicMaterial({ color: hdr(7, 4.2, 1.7) }); const face = new T.Mesh(new T.CircleGeometry(1.32, 28).rotateY(Math.PI), F.lens); face.position.set(lx, F.lampY, lz - 1.82); grp.add(face);
   F.halo = G.glows([lx, F.lampY, lz - 2.1], 3, 1.7, .7, 7); grp.add(F.halo); F.lampPos = new T.Vector3(lx, 2.6, pz(31));   // 照亮列車朝南的那一面，不要把燈旁的人照到過曝
   rail(92.2, 12.2, -.75, 108, 12.2, -.75, .9, 2); sign('投影大燈', 100, 12.0, GND + 1.4, 2.4, 's');
-  /* 光束：從燈口張成一把扇子打到長幕上，很淡，看得到灰塵 */
-  const ax = lx, ay = F.lampY, az = lz - 1.9, c = [[pu(40), F.y0], [pu(160), F.y0], [pu(160), F.y0 + F.H], [pu(40), F.y0 + F.H]], pos = [], tt = [];
-  for (let i = 0; i < 4; i++) { const p = c[i], q = c[(i + 1) % 4]; pos.push(ax, ay, az, p[0], p[1], ZS + .3, q[0], q[1], ZS + .3); tt.push(0, 1, 1); }
-  const bg = new T.BufferGeometry(); bg.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); bg.setAttribute('t', new T.Float32BufferAttribute(tt, 1));
+  /* 光束：從燈口張成一支柔和的光錐打到長幕上。正對著看是一片薄霧，從側面看才看得到邊；人站在光裡也不會變成一面牆 */
   F.beam = new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide, uniforms: { uK: { value: 0 }, uTime: U.uTime },
-    vertexShader: `attribute float t; varying float vT; varying vec3 vP; void main(){ vT=t; vP=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
-    fragmentShader: `uniform float uK,uTime; varying float vT; varying vec3 vP; float h(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453); }
-void main(){ float dust=.7+.3*h(floor(vP.xz*.8+vec2(uTime*.3,0.))); float a=uK*.055*smoothstep(0.,.18,vT)*(1.-.55*vT)*dust; gl_FragColor=vec4(vec3(1.,.72,.38)*a,1.); }` });
-  const bm = new T.Mesh(bg, F.beam); bm.frustumCulled = false; bm.renderOrder = 3; grp.add(bm); world.hideInMirror.push(bm); }
+    vertexShader: `attribute float t; varying float vT; varying vec3 vP,vN,vV; void main(){ vT=t; vec4 w=modelMatrix*vec4(position,1.); vP=w.xyz; vN=normalize(mat3(modelMatrix)*normal); vV=normalize(cameraPosition-w.xyz); gl_Position=projectionMatrix*viewMatrix*w; }`,
+    fragmentShader: `uniform float uK,uTime; varying float vT; varying vec3 vP,vN,vV; float h(vec3 p){ return fract(sin(dot(p,vec3(12.9898,78.233,37.719)))*43758.5453); }
+float vn(vec3 p){ vec3 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y),mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x),f.y),f.z); }
+void main(){ float face=pow(abs(dot(normalize(vN),normalize(vV))),1.8); float dust=.55+.45*vn(vP*.35+vec3(uTime*.15,uTime*.05,0.));
+  float a=uK*.06*face*smoothstep(0.,.06,vT)*(1.-.6*vT)*dust; gl_FragColor=vec4(vec3(1.,.74,.42)*a,1.); }` });
+  F.cones = [];
+  F.cone = (from, to, r0, rx, ry) => { const g = new T.CylinderGeometry(1, 1, 1, 40, 10, true), p = g.attributes.position, t = new Float32Array(p.count);
+    const d = to.clone().sub(from), len = d.length(); d.normalize(); const side = new T.Vector3(0, 1, 0).cross(d).normalize(), up = d.clone().cross(side).normalize(), v = new T.Vector3();
+    for (let i = 0; i < p.count; i++) { const k = .5 - p.getY(i); t[i] = k; v.copy(from).addScaledVector(d, k * len).addScaledVector(side, p.getX(i) * mix(r0, rx, k)).addScaledVector(up, p.getZ(i) * mix(r0, ry, k)); p.setXYZ(i, v.x, v.y, v.z); }
+    g.setAttribute('t', new T.BufferAttribute(t, 1)); g.computeVertexNormals(); const m = new T.Mesh(g, F.beam); m.frustumCulled = false; m.renderOrder = 3; grp.add(m); world.hideInMirror.push(m); F.cones.push(m); return m; };
+  F.cone(new T.Vector3(lx, F.lampY, lz - 1.9), new T.Vector3(F.u, F.y0 + F.H * .48, ZS + .4), 1.3, F.half * .98, F.H * .52); }
+
+/* ================= 探照燈塔：看台兩端的岸邊各一座木格子塔，頂上一盞燈斜打長幕 ================= */
+{ const Pt = [];
+  [[46, 64.6, 64], [146, 64.6, 136]].forEach(o => { const x = pu(o[0]), z = pz(o[1]), top = 8.2, hw = .9;
+    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(c => kit.beam(B, x + c[0] * hw * 1.4, GND, z + c[1] * hw * 1.4, x + c[0] * hw, top, z + c[1] * hw, .2, .2, DK));
+    for (let y = GND + 1.6; y < top; y += 1.8) { const f = (y - GND) / (top - GND), w = mix(hw * 1.4, hw, f), w2 = mix(hw * 1.4, hw, Math.min(1, (y + 1.8 - GND) / (top - GND)));
+      [[-1, -1, 1, -1], [1, -1, 1, 1], [1, 1, -1, 1], [-1, 1, -1, -1]].forEach(e => { kit.beam(B, x + e[0] * w, y, z + e[1] * w, x + e[2] * w, y, z + e[3] * w, .09, .09, DK); kit.beam(B, x + e[0] * w, y, z + e[1] * w, x + e[2] * w2, Math.min(top, y + 1.8), z + e[3] * w2, .06, .06, DK); }); }
+    Pt.push(G.box(2.6, .18, 2.6, 0x6b4a2a, x, top, z));
+    const aim = new T.Vector3(pu(o[2]), 7.5, ZS), head = new T.Vector3(x, top + .9, z), dir = aim.clone().sub(head).normalize();
+    const lampG = G.merge([G.cyl(.62, .5, 1.3, 16, 0x2a2420, 0, 0, 0), G.cyl(.66, .66, .12, 16, 0xc49a42, 0, .66, 0)]); lampG.applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), dir)); lampG.translate(head.x, head.y, head.z); Pt.push(lampG);
+    Pt.push(G.box(.12, .9, .12, 0x2a2420, x, top + .45, z));
+    const lens = new T.Mesh(new T.CircleGeometry(.56, 20), F.lens); lens.position.copy(head).addScaledVector(dir, .7); lens.lookAt(head.clone().addScaledVector(dir, 3)); grp.add(lens);
+    HALO.push(lens.position.x, lens.position.y, lens.position.z);
+    F.cone(head.clone().addScaledVector(dir, .7), aim, .55, 13, 5.5); });
+  const m = new T.Mesh(G.merge(Pt), kit.mSteel); m.castShadow = true; grp.add(m); }
+
 
 /* ================= 長幕的架子、後台走道、兩側上下通道、偶具房 ================= */
 { const top = F.y0 + F.H;
@@ -330,9 +380,22 @@ void main(){ float dust=.7+.3*h(floor(vP.xz*.8+vec2(uTime*.3,0.))); float a=uK*.
   pbox(20.9, 101.6, .25, 2.8, -.75, 1.6, 0x4a2a1a); sign('偶具房', 21.15, 108.6, 2.0, 2.4, 'e', { bg: '#5a1f1a' }); lan(pu(21.6), 1.9, pz(103.8), .3, 1, true);
   HALO.push(pu(15), 1.3, pz(100.9), pu(11), 1.3, pz(100.9)); sign('皮影長幕', 36.1, 94.5, .6, 2.6, 'w'); }
 
-/* ================= 燈籠橋（x 23–31、y 62–103）：晚上亮燈 ================= */
-{ deck(23, 62, 8, 41, -.75, 5); [23.25, 30.75].forEach(x => { rail(x, 62, -.75, x, 103, -.75, 1, 2);
-    for (let y = 64; y < 103; y += 4) { kit.beam(B, pu(x), -.75, pz(y), pu(x), 1.9, pz(y), .16, .16, DK); kit.beam(B, pu(x), 1.9, pz(y), pu(x + (x < 27 ? .7 : -.7)), 1.9, pz(y), .08, .08, DK); lan(pu(x + (x < 27 ? .7 : -.7)), 1.5, pz(y), .22, 1, true); } });
+/* ================= 燈籠橋（x 23–31、y 62–103）：石砌拱橋，中間拱起讓看戲船從底下過；兩側一路掛燈籠，晚上亮 ================= */
+const BR0 = 64, BR1 = 102, brH = y => y <= BR0 || y >= BR1 ? -.75 : -.75 + 3.4 * Math.sin(Math.PI * (y - BR0) / (BR1 - BR0));
+{ /* 橋身：側面是一片石牆，挖出三個拱，再擠出 8 公尺寬 */
+  const s = new T.Shape(); s.moveTo(62, WY - 1.4); for (let y = 62; y <= 103.01; y += .5) s.lineTo(y, brH(y) - .22); s.lineTo(103, WY - 1.4); s.closePath();
+  [[83, 6.4, 3.1], [70.2, 3.4, 1.55], [95.8, 3.4, 1.55]].forEach(a => { const h = new T.Path(); h.absellipse(a[0], WY - .2, a[1], a[2] + .2, 0, Math.PI, false); h.lineTo(a[0] - a[1], WY - 1.6); h.lineTo(a[0] + a[1], WY - 1.6); h.closePath(); s.holes.push(h); });
+  const g = new T.ExtrudeGeometry(s, { depth: 8, bevelEnabled: false, curveSegments: 20 }); g.applyMatrix4(new T.Matrix4().set(0, 0, 1, pu(23), 0, 1, 0, 0, -1, 0, 0, Z0 + TY, 0, 0, 0, 1));
+  const tex = G.ctex(512, 512, (c, W, Hh) => { c.fillStyle = '#9d9383'; c.fillRect(0, 0, W, Hh); const r = JY.rng(31); for (let y = 0; y < Hh; y += 32) for (let x = (y / 32 % 2) * 40 - 40; x < W; x += 80) { const v = 140 + r() * 40 | 0; c.fillStyle = `rgb(${v + 10},${v + 4},${v - 10})`; c.fillRect(x + 2, y + 2, 76, 28); } });
+  tex.wrapS = tex.wrapT = T.RepeatWrapping; tex.repeat.set(.18, .3);
+  const m = new T.Mesh(g, new T.MeshStandardMaterial({ map: tex, roughness: .82, metalness: 0, envMapIntensity: .5 })); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; grp.add(m);
+  /* 橋面石板，一段一段跟著拱起 */
+  for (let y = 62; y < 103; y += .5) { const h = brH(y + .25); pbox(23, y + .02, 8, .46, h - .2, h, (y * 2 | 0) % 2 ? 0xc9bfa8 : 0xbfb49c); }
+  /* 石欄杆與燈柱 */
+  [23.2, 30.8].forEach(x => { for (let y = 62; y < 103; y += 2) rail(x, y, brH(y), x, y + 2, brH(y + 2), .95, 2);
+    for (let y = 64; y < 103; y += 4) { const b = brH(y); P3.push(G.box(.42, 1.25, .42, 0x8f8676, pu(x), b + .62, pz(y))); kit.beam(B, pu(x), b + 1.2, pz(y), pu(x), b + 2.7, pz(y), .14, .14, DK); kit.beam(B, pu(x), b + 2.7, pz(y), pu(x + (x < 27 ? .8 : -.8)), b + 2.7, pz(y), .08, .08, DK); lan(pu(x + (x < 27 ? .8 : -.8)), b + 2.25, pz(y), .26, 1, true); } });
+  /* 兩排燈柱之間再拉一串小燈籠 */
+  for (let y = 66; y < 102; y += 4) { const b = brH(y); for (let k = 1; k < 4; k++) { const f = k / 4; lan(pu(mix(23.8, 30.2, f)), b + 2.55 - Math.sin(f * Math.PI) * .45, pz(y), .16, k % 3, false); } }
   sign('燈籠橋', 27, 62.3, 2.35, 2.6, 's', { bg: '#5a1f1a' }); [23.4, 30.6].forEach(x => P3.push(G.cyl(.14, .14, 3.4, 6, 0x5a1f1a, pu(x), .9, pz(62.3)))); pbox(23.2, 62.15, 7.6, .3, 2.45, 2.75, 0x5a1f1a); }
 
 /* ================= 水上看台（x 56–142、y 71–80）：低矮的長凳，不擋光；北邊接看戲船 ================= */
@@ -358,6 +421,9 @@ const stepH = y => y < 61 ? GND : y < 66 ? GND - (y - 61) / 5 * .42 : GND - .47;
   [150.2, 165.8].forEach(x => rail(x, 61, GND, x, 68, GND - .47, .9, 1.4));
   /* 紙燈架：一層一層擺著還沒放的紙燈 */
   pbox(151, 59.4, 3, .6, GND, GND + 1.6, 0x6b4a2a); for (let k = 0; k < 4; k++) for (let j = 0; j < 2; j++) lan(pu(151.5 + k * .66), GND + .55 + j * .62, pz(59.1), .2, (k + j) % 3, false);
+  [[148.9, 60.4], [167.1, 60.4]].forEach(p => { P3.push(G.box(.9, .7, .9, 0x8f8676, pu(p[0]), GND + .35, pz(p[1])), G.box(.7, .12, .7, 0x6f675b, pu(p[0]), GND + .76, pz(p[1])));
+    kit.beam(B, pu(p[0]), GND + .8, pz(p[1]), pu(p[0]), GND + 3.6, pz(p[1]), .2, .2, DK); kit.beam(B, pu(p[0]), GND + 3.5, pz(p[1]), pu(p[0]), GND + 3.5, pz(p[1] + 1.1), .1, .1, DK);
+    P3.push(G.paint(G.tf(new T.ConeGeometry(.62, .4, 6), pu(p[0]), GND + 3.32, pz(p[1] + 1.1)), 0x2a1a10)); lan(pu(p[0]), GND + 2.8, pz(p[1] + 1.1), .4, 0, true); });
   sign('放紙燈', 158, 58.8, GND + 2.0, 2.4, 's'); [156.6, 159.4].forEach(x => P3.push(G.cyl(.07, .07, 2.2, 6, 0x2a1a10, pu(x), GND + 1.1, pz(58.85)))); }
 
 /* ================= 路燈：北岸步道沿河一排、南側步道一排 ================= */
@@ -437,10 +503,10 @@ function placePeople(per) { const m = new T.Matrix4(), q = new T.Quaternion(), p
   BOATS.forEach(b => lan(b.x + Math.cos(b.ry) * 2.6, WY + 2.9, b.z - Math.sin(b.ry) * 2.6, .3, null, true)); }
 
 /* ================= 河上的紙燈：沿岸那條水道，加上幕後的寬河面 ================= */
-const FLOAT = { N: Math.round(420 * QN) };
+const FLOAT = { N: Math.round(700 * QN) };
 { const N = FLOAT.N, g = new T.InstancedBufferGeometry(), b = new T.BoxGeometry(.56, .5, .56); g.index = b.index; g.setAttribute('position', b.attributes.position); g.setAttribute('normal', b.attributes.normal); g.setAttribute('uv', b.attributes.uv);
   const o = new Float32Array(N * 4), c = new Float32Array(N * 3), PC = [[2.6, .95, .3], [2.8, .45, .16], [2.4, 1.5, .8], [1.2, 2.0, 1.7]];
-  for (let i = 0; i < N; i++) { const ch = R() < .4, u = ch ? 640 + R() * 320 : 300 + R() * 1000, zl = ch ? -(23.6 + R() * 2.6) : -(108 + Math.pow(R(), 1.3) * 220); o[i * 4] = u; o[i * 4 + 1] = Z0 + zl; o[i * 4 + 2] = R(); o[i * 4 + 3] = .8 + R() * .7; const k = PC[R() < .08 ? 3 : R() * 3 | 0]; c[i * 3] = k[0]; c[i * 3 + 1] = k[1]; c[i * 3 + 2] = k[2]; }
+  for (let i = 0; i < N; i++) { const ch = R() < .55, u = ch ? 640 + R() * 320 : 300 + R() * 1000, zl = ch ? -(23.6 + Math.pow(R(), 1.6) * 4.2) : -(108 + Math.pow(R(), 1.3) * 220); o[i * 4] = u; o[i * 4 + 1] = Z0 + zl; o[i * 4 + 2] = R(); o[i * 4 + 3] = .55 + R() * .45; const k = PC[R() < .08 ? 3 : R() * 3 | 0]; c[i * 3] = k[0]; c[i * 3 + 1] = k[1]; c[i * 3 + 2] = k[2]; }
   g.setAttribute('iOff', new T.InstancedBufferAttribute(o, 4)); g.setAttribute('iCol', new T.InstancedBufferAttribute(c, 3)); g.instanceCount = N; FLOAT.g = g;
   const m = new T.Mesh(g, new T.ShaderMaterial({ fog: false, uniforms: { uTime: U.uTime, uFogCol: U.uFogCol, uFogDen: U.uFogDen, uY: { value: WY } },
     vertexShader: `attribute vec4 iOff; attribute vec3 iCol; uniform float uTime,uFogDen,uY; varying vec3 vC; varying vec2 vUv; varying float vF,vTop;
@@ -502,10 +568,9 @@ grp.add(kit.inst(new T.SphereGeometry(1, 8, 6), kit.mProp, GOODS, false));
 
 /* ================= 每格：戲偶怎麼動、燈跟著時段、自己放的紙燈 ================= */
 const lerp2 = (a, b, k, o) => { o[0] = mix(a[0], b[0], k); o[1] = mix(a[1], b[1], k); return o; };
-const _a = [0, 0], _b = [0, 0], pos = []; for (let k = 0; k <= NSEG + 3; k++) pos.push([0, 0]);
 const K = PU.half / F.half;                                       // 幕上 1 公尺 = 戲偶座標幾個單位
 const LIGHT = [.45, .05, 0, .05, 1, .3];                           // 早晨、早上、中午、下午、晚上、深夜：燈籠亮幾分（照圖上的時段標註）
-let wFollow = 0, gallop = 0, hxS = -92, lastT = 0, lastSe = -1, lastPer = -1, lk = 0, show = 0;
+let wFollow = 0, lastT = 0, lastSe = -1, lastPer = -1, lk = 0, show = 0;
 const _m4 = new T.Matrix4(), _q4 = new T.Quaternion(), _p4 = new T.Vector3(), _s4 = new T.Vector3(), _e4 = new T.Euler(), _c4 = new T.Color();
 world.tick.push((dt, t) => {
   const r = mod(F.u - st.S + L / 2, L) - L / 2;                 // 大燈在列車前方幾公尺
@@ -518,6 +583,7 @@ world.tick.push((dt, t) => {
   lanM.material.color.setScalar(mix(.3, 1, lk)); F.halos.material.color.setRGB(1.3 * lk, .5 * lk, .2 * lk);
   const nightK = clamp(1 - clock.day + .1, 0, 1); F.win.material.color.setRGB(2.3 * nightK, 1.25 * nightK, .5 * nightK); F.far.material.color.setRGB(1.9 * nightK, 1.1 * nightK, .5 * nightK);
   F.signMat.emissiveIntensity = .06 + .32 * lk;
+  F.gmat.roughness = mix(.62, 1.7, clock.day); F.gmat.envMapIntensity = mix(1.1, .35, clock.day);
   F.lens.color.setRGB(mix(.22, 4.2, show), mix(.2, 2.6, show), mix(.16, 1.1, show)); F.halo.material.color.setRGB(1.8 * show, 1.0 * show, .4 * show); F.beam.uniforms.uK.value = show; F.show = show;
   if (show > .01 && Math.abs(r) < 900) { world.lamp.color.setRGB(1, .66, .32); world.lamp.intensity = 420 * sstep(900, 600, Math.abs(r)) * show; world.lamp.position.set(grp.position.x + F.lampPos.x, F.lampPos.y, F.lampPos.z); }
   { const a = pal.hemiInt * .32, b = pal.keyInt * .09, hs = pal.hemiSky, ky = pal.key; scrU.uAmb.value.setRGB(hs.r * a + ky.r * b, hs.g * a + ky.g * b, hs.b * a + ky.b * b); }
@@ -525,24 +591,19 @@ world.tick.push((dt, t) => {
   const hu = -F.M * r * K, tailU = hu - F.M * TL * K;
   const onScr = hu > -PU.half - 12 && tailU < PU.half + 12, hot = onScr && show > .05;
   const want = (show > .5 && hu > -PU.half - 30 && hu < PU.half + 150) ? 1 : 0; wFollow += (want - wFollow) * Math.min(1, sdt * 1.6); const w = JY.smooth(wFollow);
-  /* 龍：平常繞著幕中央打轉，我們的影子一上幕，牠就游到車頭上方陪著走 */
-  const lead = clamp(hu + 30, -PU.half + 34, PU.half - 16), tau = t * .32;
-  for (let k = 0; k <= NSEG + 2; k++) { const kk = k - 1.6, a = tau - kk * .085;
-    _a[0] = 16 + 74 * Math.cos(a); _a[1] = 25.5 + 6.8 * Math.sin(a * 2) + 1.2 * Math.sin(a * 5 + k);
-    _b[0] = lead - kk * 3.5; _b[1] = 27 + 3.1 * Math.sin(t * 2.3 - kk * .55) + 1.2 * Math.sin(t * .7 - kk * .2);
-    lerp2(_a, _b, w, pos[k]); }
-  pearl.position.set(pos[0][0], pos[0][1], 0); pearl.rotation.z = -t * 2.2;
-  const aim = (m, k) => { const p = pos[k], n = pos[Math.max(0, k - 1)], q = pos[Math.min(NSEG + 2, k + 1)], an = Math.atan2(n[1] - q[1], n[0] - q[0]); m.position.set(p[0], p[1], 0); m.rotation.z = an; m.scale.y = Math.cos(an) < 0 ? -1 : 1; return an; };
-  aim(drg.head, 1); for (let k = 0; k < NSEG; k++) aim(drg.seg[k], k + 2); const ta = aim(drg.tail, NSEG + 2); drg.tail.position.x -= Math.cos(ta) * 1.2; drg.tail.position.y -= Math.sin(ta) * 1.2;
-  [4, 11].forEach((k, i) => { const m = drg.legs[i], s = drg.seg[k]; m.position.copy(s.position); m.rotation.z = s.rotation.z + .5 * Math.sin(t * 3 + i * 2) * s.scale.y; m.scale.y = s.scale.y; });
-  /* 小將：平常在樓閣前面踱步，影子來了就策馬跑在車頭前面帶路 */
-  const hxT = mix(-92 + 16 * Math.sin(t * .22), clamp(hu + 20, -PU.half + 12, PU.half - 12), w); hxS += (hxT - hxS) * Math.min(1, sdt * 2.2); gallop += sdt * mix(2.2, 11, w);
-  const bob = Math.abs(Math.sin(gallop)) * mix(.25, .9, w), hy = 6.1 + bob, face = (w < .5 && Math.cos(t * .22) < 0) ? -1 : 1;
-  horse.body.position.set(hxS, hy, 0); horse.body.scale.x = face; horse.body.rotation.z = face * Math.sin(gallop * 2) * mix(.02, .07, w);
-  [[2.5, -1.3, 0], [1.7, -1.4, 1.6], [-2.0, -1.3, 3.14], [-2.8, -1.2, 4.7]].forEach((lg, i) => { const m = horse.legs[i]; m.position.set(hxS + face * lg[0], hy + lg[1], 0); m.scale.x = face; m.rotation.z = face * Math.sin(gallop + lg[2]) * mix(.28, .85, w); });
-  horse.flag.position.set(hxS + face * 2.3, hy + 9.2, 0); horse.flag.scale.x = face; horse.flag.rotation.z = face * (.08 * Math.sin(t * 5) + .12 * w);
-  cranes.forEach(c => { const x = mod(c.x0 + t * (5 + 5 * w), 330) - 165, y = c.y0 + 1.6 * Math.sin(t * .8 + c.ph); c.b.position.set(x, y, 0); c.w.position.set(x + .1, y + .5, 0); c.w.scale.y = .25 + .95 * Math.sin(t * 4.2 + c.ph); });
-  kids.forEach(k => { const near = 1 - sstep(8, 46, Math.abs(hu - 30 - k.x)); const jump = Math.abs(Math.sin(t * 5.2 + k.ph)) * 1.7 * near * (hot ? 1 : 0); k.m.position.set(k.x, 1.4 + jump, 0); k.m.rotation.z = .09 * Math.sin(t * 2 + k.ph) + .14 * near * Math.sin(t * 10 + k.ph); });
+  /* 高架橋上的小火車：從左邊山洞鑽出來，一路往右開出幕外，再繞回來 */
+  { const span = 420, px = mod(t * 7, span) - 190, bob = Math.sin(t * 10) * .05, ry = VY + 1.6 + bob;
+    ptrain.loco.position.set(px, ry, 0); const c0 = px - 28.2 * TS, c1 = c0 - 24.9 * TS; ptrain.cars[0].position.set(c0, ry, 0); ptrain.cars[1].position.set(c1, ry, 0);
+    ptrain.wheels.forEach(wl => { const base = wl[3] == null ? px : wl[3] ? c1 : c0; wl[0].position.set(base + wl[1] * TS, ry + wl[2] * TS - bob, 0); wl[0].rotation.z = -(t * 7) / (wl[2] * TS); });
+    ptrain.puffs.forEach((p, i) => { const age = mod(t * 1.1 - i / ptrain.puffs.length * 6.6, 6.6) / 6.6, x0 = px + 4.5 * TS - age * 22, y0 = ry + 13.4 * TS + age * 9;
+      p.position.set(x0, y0, 0); p.scale.setScalar(.35 + age * 1.3); p.material.opacity = (px > -100 ? 1 : 0) * sstep(0, .08, age) * (1 - sstep(.45, 1, age)) * .92; }); }
+  /* 旅人：沿地平線往右走；我們的影子一上幕，靠近車頭的人就停下來、跳兩下跟車打招呼 */
+  TRAV.forEach(o => { const near = hot ? 1 - sstep(14, 42, Math.abs(hu - 6 - o.x)) : 0; o.stop = (o.stop || 0) + (near - (o.stop || 0)) * Math.min(1, sdt * 3);
+    o.x += o.v * 5 * sdt * (1 - o.stop); if (o.x > PU.half + 14) o.x -= PU.half * 2 + 28; o.ph += o.v * 5 * sdt * (1 - o.stop) / (2.1 * o.s);
+    const sw = Math.sin(o.ph) * .5 * (1 - o.stop), bob = Math.abs(Math.cos(o.ph)) * .22 * o.s * (1 - o.stop), jump = Math.abs(Math.sin(t * 5.4 + o.x)) * 1.6 * o.stop, hip = GND_Y + (LEG - .2) * o.s;
+    o.L[0].position.set(o.x - .15 * o.s, hip + jump, 0); o.L[1].position.set(o.x + .15 * o.s, hip + jump, 0); o.L[0].rotation.z = sw; o.L[1].rotation.z = -sw;
+    o.b.position.set(o.x, hip + bob + jump, 0); o.b.rotation.z = .04 * Math.sin(o.ph * 2) + .1 * o.stop * Math.sin(t * 9 + o.x); });
+  cranes.forEach(c => { const x = mod(c.x0 + t * (5 + 5 * w), 330) - 165, y = c.y0 + 1.6 * Math.sin(t * .8 + c.ph); c.b.position.set(x, y, 0); c.b.scale.y = .35 + .65 * Math.abs(Math.sin(t * 5.2 + c.ph)); c.b.rotation.z = .12 * Math.sin(t * .8 + c.ph); });
   scrU.uLamp.value.set(r, F.lampY); scrU.uOn.value = hot ? 1 : 0; scrU.uGlow.value = show; F.hot = hot;
   renderLayers(hot);
   /* 自己放的紙燈 */
@@ -553,7 +614,7 @@ world.tick.push((dt, t) => {
 });
 
 /* ================= 下車走走：照平面圖哪裡能走、多高、哪裡有事可做 ================= */
-const HT = { platform: -.55, lamp_platform: -.75, lantern_bridge: -.75, backstage: -.85, backstage_west_link: -.85, screen_west_access: -.85, screen_east_access: -.85, viewing_deck: -.85, viewing_deck_west_pier: -.85, viewing_deck_east_pier: -.85, viewing_boat_gangways: -.9, dock: -.85, dock_pier: -.85 };
+const HT = { platform: -.55, lamp_platform: -.75, backstage: -.85, backstage_west_link: -.85, screen_west_access: -.85, screen_east_access: -.85, viewing_deck: -.85, viewing_deck_west_pier: -.85, viewing_deck_east_pier: -.85, viewing_boat_gangways: -.9, dock: -.85, dock_pier: -.85 };
 const stamp = k => { try { const s = JSON.parse(localStorage.getItem('yehang.stamps') || '{}'); if (s[k]) return false; s[k] = Date.now(); localStorage.setItem('yehang.stamps', JSON.stringify(s)); return true; } catch (e) { return false; } };
 const open = () => clock.period >= 1 && clock.period <= 4, closed = () => clock.period === 0 ? '天才剛亮，攤子還沒開張。' : '這麼晚了，攤子收了。明天晚上再來。';
 const pick = a => a[Math.random() * a.length | 0];
@@ -563,7 +624,7 @@ JY.stations[0] = { id: 'ferry', name: '燈籠渡口', plan: PL, U0, TY, stop: pu
   /* 鏡頭不能穿過的實心東西（圖上 x0, x1, y0, y1, 底, 頂） */
   solid: [[22, 56, 46.8, 54.4, 2.8, 4.8], [5.4, 12.6, 36.8, 49.2, FB.top + 2.2, FB.top + 4.2], [16, 76, 27, 36.6, -1, 4.9], [16, 76, 7.4, 17, -1, 4.9], [180.6, 194.4, 47.6, 58.4, -1, 5.8],
     [8.6, 21.4, 100.6, 111.4, -1, 6.2], [39, 161, 93, 95.2, -2, 17.6], [95.5, 104.5, 12.5, 21.5, -1, 4.6]],
-  height: (id, x, y) => id === 'rail_footbridge' ? fbH(y) : id === 'lantern_steps' ? stepH(y) : (HT[id] != null ? HT[id] : GND),
+  height: (id, x, y) => id === 'rail_footbridge' ? fbH(y) : id === 'lantern_bridge' ? brH(y) : id === 'lantern_steps' ? stepH(y) : (HT[id] != null ? HT[id] : GND),
   spots: [
     { x: 38, y: 50, r: 3.2, label: '回到車上', act: W => W.leave() },
     { x: 158, y: 63.6, r: 4.6, label: '放一盞紙燈', act: W => { F.release(); JY.sfx.note(523.25, .07, 1.6); setTimeout(() => JY.sfx.note(783.99, .05, 2), 260);
@@ -574,7 +635,7 @@ JY.stations[0] = { id: 'ferry', name: '燈籠渡口', plan: PL, U0, TY, stop: pu
     { x: 66, y: 25.6, r: 3.6, label: '熱食攤', act: W => W.say(open() ? pick(['烤年糕，外面脆、裡面軟。', '一碗熱湯圓，芝麻的。', '鍋子冒的煙跟車頭的煙一樣白。']) : closed()) },
     { x: 100, y: 10.4, r: 4, label: '大燈什麼時候亮', act: W => W.say('投影大燈每天晚上六點到十一點亮（台灣時間），光穿過列車打到長幕上。現在是' + clock.label() + '。') },
     { x: 178, y: 54, r: 3.6, label: '看渡船時刻', act: W => W.say(JY.stop && JY.stop.info ? JY.stop.info() : '列車停在月台上。') },
-    { x: 23.5, y: 102.6, r: 3.2, label: '偶具房', act: W => W.say('偶具房裡收著今晚上台的戲偶：一條十七節的龍、騎馬的小將、四隻鶴、三個提燈的孩子。') }
+    { x: 23.5, y: 102.6, r: 3.2, label: '偶具房', act: W => W.say('偶具房裡收著今晚上台的戲偶：六個趕車的旅人（皮箱、傘、燈籠、手杖、大背包、地圖）、一列跑在高架橋上的小火車、四隻燕子。全是牛皮刻的，鏤空的地方會透光。') }
   ]
 };
 })();
