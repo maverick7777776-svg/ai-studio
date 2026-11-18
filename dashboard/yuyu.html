@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>餘裕之境・園區</title>
+<style>
+:root{--ink:#f6efe2;--dim:#cfc4b0;--card:rgba(20,16,24,.62);--line:rgba(255,240,215,.18);--amber:#f2b65a;--violet:#a98bd8}
+html,body{margin:0;height:100%;background:#0d0c12;overflow:hidden;color:var(--ink);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+canvas#view{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#veil{position:fixed;inset:0;display:grid;place-items:center;background:#0d0c12;transition:opacity 1s;z-index:9}
+#veil.gone{opacity:0;pointer-events:none}
+#veil p{letter-spacing:.4em;color:var(--dim);font-size:13px}
+#map{position:fixed;left:12px;top:12px;width:min(34vw,260px);border-radius:12px;background:var(--card);border:1px solid var(--line);backdrop-filter:blur(6px);padding:8px;box-sizing:border-box}
+#map canvas{width:100%;display:block;border-radius:6px}
+#map b{display:block;font-weight:600;font-size:13px;letter-spacing:.2em;margin:0 0 6px 2px}
+#clock{position:fixed;right:12px;top:12px;padding:8px 12px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:13px;line-height:1.5;text-align:right;backdrop-filter:blur(6px)}
+#clock span{color:var(--amber)}
+#say{position:fixed;left:50%;bottom:118px;transform:translateX(-50%);max-width:min(86vw,520px);padding:10px 16px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:14px;line-height:1.6;opacity:0;transition:opacity .4s;pointer-events:none;backdrop-filter:blur(6px)}
+#say.show{opacity:1}
+#act{position:fixed;right:22px;bottom:30px;min-width:64px;height:64px;padding:0 16px;border-radius:32px;border:1px solid var(--line);background:rgba(242,182,90,.92);color:#2a1a10;font:600 15px inherit;display:none}
+#act.show{display:block}
+#joy{position:fixed;left:26px;bottom:26px;width:112px;height:112px;border-radius:50%;background:rgba(255,255,255,.08);border:1px solid var(--line);touch-action:none}
+#joy i{position:absolute;left:36px;top:36px;width:40px;height:40px;border-radius:50%;background:rgba(255,240,215,.55)}
+#help{position:fixed;right:12px;bottom:110px;font-size:12px;color:var(--dim);text-align:right;line-height:1.6}
+@media (max-width:600px){#help{display:none}}
+/* 畫面只留場景：控制預設收起，輕點畫面才出現 */
+#map,#clock,#joy,#help,#act{transition:opacity .5s}
+body:not(.ui) #map,body:not(.ui) #clock,body:not(.ui) #joy,body:not(.ui) #help,body:not(.ui) #act{opacity:0;pointer-events:none}
+/* 開場是核准的原畫本身（2.5D 分層視差），往前走到底才接進可自由走動的 3D */
+#paint{position:fixed;inset:0;width:100%;height:100%;display:none;z-index:3;transition:opacity 1.1s}
+body.pm #paint{display:block}
+body.pm.fade #paint{opacity:0}
+body.pm #map,body.pm #clock,body.pm #joy,body.pm #help,body.pm #act,body.pm #say{display:none}
+#hint,#go,#back{position:fixed;z-index:6;transition:opacity .5s;opacity:0;pointer-events:none}
+#hint{left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);font-size:12.5px;background:rgba(14,12,18,.55);backdrop-filter:blur(6px);padding:7px 14px;border-radius:999px;white-space:nowrap;max-width:calc(100vw - 32px);overflow:hidden;text-overflow:ellipsis}
+#go,#back{left:50%;transform:translateX(-50%);top:calc(14px + env(safe-area-inset-top));font:inherit;font-size:13px;color:#2a1d10;background:#f3dfb4;border:0;border-radius:999px;padding:8px 16px}
+body.pm.ui #hint,body.pm.ui #go{opacity:1;pointer-events:auto}
+body:not(.pm).ui #back{opacity:1;pointer-events:auto}
+</style>
+</head>
+<body>
+<canvas id="view"></canvas>
+<canvas id="paint"></canvas>
+<div id="hint">拖曳轉頭・滾輪或雙指往前走・走到底就進入可自由走動的園區</div>
+<button id="go">走進園區</button>
+<button id="back">回到原畫</button>
+<div id="veil"><p>餘裕之境</p></div>
+<div id="map"><b>餘裕之境・園區</b><canvas id="mapc" width="560" height="360"></canvas></div>
+<div id="clock"></div>
+<div id="say"></div>
+<button id="act"></button>
+<div id="joy"><i></i></div>
+<div id="help">自動導覽中・WASD／搖桿接手走路・拖曳轉鏡頭・停手 15 秒自動接回</div>
+<script src="vendor/three.min.js"></script>
+<script src="yuyu/plan.js"></script>
+<script src="yuyu/site.js"></script>
+<script src="painted/painted.js"></script>
+<script src="painted/scene-yuyu.js"></script>
+<script>
+/* 開場＝原畫：3D 先暫停不畫，省電；走到底或按「走進園區」時淡出接回 3D 導覽 */
+(function () {
+  const Q = new URLSearchParams(location.search), $ = id => document.getElementById(id);
+  if (Q.has('shot') || Q.has('walk')) return;
+  const body = document.body; let P = null, busy = false;
+  window.PAUSE3D = true; body.classList.add('pm');
+  const ui = () => { body.classList.add('ui'); clearTimeout(ui.t); ui.t = setTimeout(() => body.classList.remove('ui'), 5000); };
+  function enter3D() {
+    if (busy || !P) return; busy = true; window.PAUSE3D = false; YY.restart(); body.classList.add('fade'); body.classList.remove('ui');
+    setTimeout(() => { P.stop(); body.classList.remove('pm', 'fade'); busy = false; }, 1150);
+  }
+  function backToPaint() { if (!P || busy) return; window.PAUSE3D = true; P.reset(); body.classList.add('pm'); body.classList.remove('ui'); P.start(); }
+  $('go').onclick = e => { e.stopPropagation(); enter3D(); };
+  $('back').onclick = e => { e.stopPropagation(); backToPaint(); };
+  Painted.create($('paint'), 'painted/yuyu/', Object.assign({}, SCENE)).then(p => {
+    P = window.PV = p; p.onFar = enter3D; p.onUser = ui; p.start();
+    let down = null; const c = $('paint');
+    c.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY, performance.now()]; });
+    c.addEventListener('pointerup', e => { if (down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 8 && performance.now() - down[2] < 350) { if (body.classList.contains('ui')) body.classList.remove('ui'); else ui(); } down = null; });
+  }).catch(() => { window.PAUSE3D = false; body.classList.remove('pm'); });
+})();
+</script>
+</body>
+</html>
