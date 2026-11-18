@@ -64,7 +64,8 @@ function path(sn, from, goalFn) {
 /* ---------- 站上自動導覽 ---------- */
 const SKIP = /回到車上|買票|售票/;
 function plan(sn) {
-  const seen = new Set(), sp = (sn.spots || []).filter(s => { if (SKIP.test(s.label) || seen.has(s.label)) return false; seen.add(s.label); return true; });   // 同一種東西只看一次 const left = sp.slice(), order = []; let x = W.x, y = W.y;
+  const seen = new Set(), sp = (sn.spots || []).filter(s => { if (SKIP.test(s.label) || seen.has(s.label)) return false; seen.add(s.label); return true; });   /* 同一種東西只看一次 */
+  const left = sp.slice(), order = []; let x = W.x, y = W.y;
   while (left.length && order.length < 6) { left.sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y)); const s = left.shift(); order.push(s); x = s.x; y = s.y; }
   return { sn, order, k: 0, way: null, wait: 2.5, phase: 'think' };
 }
@@ -101,15 +102,18 @@ function ensureTicket() { const TK = JY.ticket; if (!TK) return;
   if (TK.has()) { const t = TK.cur, sn = JY.stations[t.to]; if (!(sn && STOP.state === 'run' && STOP.served[t.to] && mod(sn.stop - st.S, L) < 500 && !W.active)) return; }   /* 票的終點這一圈不停：換到下一站 */ const o = TK.options().filter(x => !(STOP.served[x.i] && x.m < 500)); if (o.length) TK.buy(o[0].i); }   // 這一圈已經不停的站（開場的晨庫）跳過
 
 /* ---------- 到站自動下車 ---------- */
-let stopT = 0, alighted = -1;
+let stopT = 0, alighted = -1, sawPaint = false;
 JY.world.tick.push(dt => {
   clock += dt;
   if (A.peek) { if (nowMs() > peekT && !B.classList.contains('tk-open') && !B.classList.contains('crew-open')) peek(false); }
   if (!AUTO) return;
   ensureTicket();
+  /* 原畫場景（painted/journey-hook.js）：停站先看原畫，收起來之後才下車走 3D 站 */
+  const PT = JY.painted, pOn = !!(PT && PT.on); if (pOn) sawPaint = true;
   if (STOP.state === 'stopped') { stopT += dt; const TK = JY.ticket;
-    if (!W.active && alighted !== STOP.i && stopT > 4.5 && TK && TK.canAlight(STOP.i)) { const sn = JY.stations[STOP.i]; alighted = STOP.i; W.enter(sn); if (W.active) { A.tour = plan(sn); userT = -99; } } }
-  else { stopT = 0; alighted = -1; }
-  tourTick(dt);
+    const ready = !pOn && (!PT || sawPaint || stopT > 12);
+    if (!W.active && alighted !== STOP.i && stopT > 4.5 && ready && TK && TK.canAlight(STOP.i)) { const sn = JY.stations[STOP.i]; alighted = STOP.i; W.enter(sn); if (W.active) { A.tour = plan(sn); userT = -99; } } }
+  else { stopT = 0; alighted = -1; sawPaint = false; }
+  if (!pOn) tourTick(dt);
 });
 })();
