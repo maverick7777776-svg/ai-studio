@@ -1,0 +1,6 @@
+{
+  "note": "忌口簿：每個人不吃什麼、對什麼過敏。quan 這一格要由 Quan 自己說，沒說之前是空的，不要猜。用 studio kitchen avoid <誰> --add 東西 來改。",
+  "people": {
+    "quan": []
+  }
+}

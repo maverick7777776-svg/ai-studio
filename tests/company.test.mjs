@@ -17,10 +17,10 @@ const core = await import('../tools/lib/core.mjs');
 const hr = await import('../tools/lib/hr.mjs');
 test.after(() => fs.rmSync(TMP, { recursive: true, force: true }));
 
-test('名冊：33 位角色、7 個部門，主管與上級關係都對得上', () => {
+test('名冊：34 位角色、7 個部門，主管與上級關係都對得上', () => {
   const roles = core.loadRoles();
   const config = core.loadConfig();
-  assert.equal(roles.length, 33);
+  assert.equal(roles.length, 34);
   assert.equal(config.departments.length, 7);
   assert.deepEqual(core.validateDepartments(roles, config), []);
   const by = Object.fromEntries(roles.map((r) => [r.id, r]));

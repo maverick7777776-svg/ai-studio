@@ -1,8 +1,10 @@
 # 角色對照表
 
-33 位角色，行主陽台加六個部門（含漂價廳＝金融操盤室）。完整名冊與篩選理由見 [ROSTER.md](ROSTER.md)；關印司的完整角色卡見 [cards/gatekeeper.md](cards/gatekeeper.md)。
+34 位角色，行主陽台加六個部門（含漂價廳＝金融操盤室）。完整名冊與篩選理由見 [ROSTER.md](ROSTER.md)；關印司的完整角色卡見 [cards/gatekeeper.md](cards/gatekeeper.md)。
 
 每個角色的真實職能與工具箱寫在 `roles/<id>.json` 的 `toolkit`，總表見 [docs/TOOLS-GAP.md](../docs/TOOLS-GAP.md)。每個角色三份檔案：設定 `roles/<id>.json`、提示詞 `roles/prompts/<id>.md`、記憶 `memory/roles/<id>.md`；人事檔在 `memory/hr/ledger/<id>.json`。舊 id 保留不改，舊流程與紀錄照樣能用。
+
+新角色一律照 [docs/ROLE-STANDARD.md](../docs/ROLE-STANDARD.md) 的 21 項建立（草稿放 `roles/drafts/`，`node tools/studio.mjs role check <id>` 全過才上工）；現有角色的成績單在 [docs/ROLE-SCORES.md](../docs/ROLE-SCORES.md)。
 
 ## 行主陽台
 
@@ -11,6 +13,7 @@
 | boss | 大掌錨（主管） | 老闆 | claude-code | complex | Quan（幕後決策者） |
 | secretary | 掌屜書記 | 秘書 | claude-code | routine | boss |
 | awakener | 點墨師 | 工作室管理 | claude-code | complex | boss |
+| chef | 掌杓人 | 廚師 | claude-code | routine | boss |
 
 ## 引航室
 

@@ -1,0 +1,60 @@
+{
+  "id": "garlic-cabbage",
+  "name": "蒜炒高麗菜",
+  "kind": "side",
+  "servings": 2,
+  "easy": true,
+  "tools": [
+    "平底鍋"
+  ],
+  "contains": [],
+  "why": "冬天的高麗菜最甜，不用多做什麼。",
+  "ingredients": [
+    {
+      "name": "高麗菜",
+      "grams": 400,
+      "sub": "大白菜 400 公克"
+    },
+    {
+      "name": "蒜",
+      "grams": 10,
+      "count": 3,
+      "unit": "瓣"
+    },
+    {
+      "name": "油",
+      "grams": 10
+    },
+    {
+      "name": "鹽",
+      "grams": 3
+    },
+    {
+      "name": "水",
+      "grams": 30
+    }
+  ],
+  "steps": [
+    {
+      "do": "高麗菜用手撕成掌心大，蒜拍扁",
+      "minutes": 3,
+      "heat": "不開火"
+    },
+    {
+      "do": "油與蒜冷鍋下，炒到蒜邊緣微黃",
+      "minutes": 1,
+      "heat": "中火"
+    },
+    {
+      "do": "下高麗菜翻炒，加水與鹽，蓋鍋燜到菜梗變透明",
+      "minutes": 4,
+      "heat": "大火"
+    }
+  ],
+  "doneWhen": "菜葉還是綠的，菜梗咬起來脆而不生",
+  "effect": {
+    "id": "light",
+    "text": "胃裡清爽，腦袋清楚"
+  },
+  "addedAt": "2026-11-17"
+}
