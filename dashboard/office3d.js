@@ -677,6 +677,10 @@ function partitions(g, r, col) {
 }
 
 let oldDoor = null;
+/* 夜航沙盤（office3d-sandtable.js）：放在 1F 接待大廳中央 */
+const SAND_AT = { x: 4.4, z: 4.6 };
+let SAND = null;
+try { if (window.SANDTABLE) SAND = window.SANDTABLE(T, { night: () => ENV.night, phone: GFX.lvl !== 'high' }); } catch (e) { console.warn('沙盤載入失敗', e); SAND = null; }
 function buildBuilding() {
   const mkRoomLabel = (txt, css, pos, cls = 'dept') => { const el = document.createElement('div'); el.className = cls; el.textContent = txt; el.style.setProperty('--c', css); labelsEl.appendChild(el); return { el, local: pos, pos: pos.clone() }; };
   FLOORS.forEach((fl, fi) => {
@@ -742,8 +746,11 @@ function decorate(r, g) {
     case 'lobby': {
       mesh(rbox(6.4, 1.1, 1.0, 0.1), clay(C.cream2), cx - 1.5, 0.62, outZ + sgn * 1.4, g); mesh(rbox(6.5, 0.1, 1.1, 0.05), clay(C.purple, { r: 0.5 }), cx - 1.5, 1.2, outZ + sgn * 1.4, g);
       standBoard(g, TEX.logo, 4.8, 1.1, cx - 1.5, outZ - sgn * 0.1);
-      sofa(g, cx + 2.2, cz - 1.6, 0); sofa(g, cx + 2.2, cz + 1.6, Math.PI); mesh(rbox(1.6, 0.1, 0.9, 0.05), clay(C.wood), cx + 2.2, 0.5, cz, g);
-      mesh(cyl(2.6, 2.6, 0.04, 28), fuzz(C.lav, C.white), cx + 2.2, 0.11, cz, g).receiveShadow = true;
+      // 沙發區往東挪，中間空出來放夜航沙盤（整個夜航世界縮在桌上）
+      const sx = SAND ? cx + 5.3 : cx + 2.2;
+      sofa(g, sx, cz - 1.6, 0); sofa(g, sx, cz + 1.6, Math.PI); mesh(rbox(1.6, 0.1, 0.9, 0.05), clay(C.wood), sx, 0.5, cz, g);
+      mesh(cyl(SAND ? 2.1 : 2.6, SAND ? 2.1 : 2.6, 0.04, 28), fuzz(C.lav, C.white), sx, 0.11, cz, g).receiveShadow = true;
+      if (SAND) { SAND.group.position.set(SAND_AT.x, 0.08, SAND_AT.z); g.add(SAND.group); SAND.fi = FLOORS.indexOf(FLOORS.find(f => f.rooms.includes(r))); }
       makePlant(g, x0 + 0.8, outZ, 1.4); makePlant(g, x1 - 0.8, outZ, 1.2); makePlant(g, x1 - 0.8, inZ, 1.0); break; }
     case 'servers': {
       for (let i = 0; i < 3; i++) { const x = x0 + 1.6 + i * 1.5; mesh(rbox(1.1, 2.7, 1.0, 0.08), clay(C.black, { r: 0.4 }), x, 1.45, outZ, g); for (let k = 0; k < 6; k++) mesh(rbox(0.8, 0.07, 0.04, 0.02), clay(k % 2 ? C.teal : C.gold, { e: k % 2 ? C.teal : C.gold, ei: 1.2 }), x, 0.65 + k * 0.38, outZ + sgn * 0.52, g); }
@@ -1683,6 +1690,10 @@ function destFor(d, st) {
     return { fi: h.fi, pt: P(sp.x + 0.9, sp.z + 0.35), heading: rand(-0.6, 0.6) };
   }
   const pl = STATE_PLACE[st.k];
+  if (SAND && (pl === 'pantry' || st.k === 'stretch') && st.seat !== 'chair' && Math.random() < 0.22) {   // 休息時去大廳看沙盤上的小火車
+    const v = pick(SAND.viewSpots), p = P(SAND_AT.x + v[0], SAND_AT.z + v[1] * 0.92);
+    if (!navGrids[SAND.fi] || navFree(navGrids[SAND.fi], p)) return { fi: SAND.fi, pt: p, heading: v[2] };
+  }
   if (SITE && (pl === 'pantry' || st.k === 'stretch') && st.k !== 'chairs-bed' && Math.random() < outChance()) { const o = outdoorDest(d, st); if (o) return o; }   // 休息時走到戶外：長椅、花園、雕塑
   if (pl === 'pantry') { const f = findRoom('pantry'), r = f.room; if (st.k === 'chairs-bed') return { fi: f.fi, pt: P(r.x0 + 2.1, r.inZ - r.sgn * 0.2), heading: Math.PI / 2 }; return { fi: f.fi, pt: P(rand(r.x0 + 3, r.x1 - 1.8), r.cz + r.sgn * rand(-0.2, 1.2)), heading: rand(0, TAU) }; }
   if (pl === 'garden') { const f = findRoom('garden'), r = f.room; return { fi: f.fi, pt: P(r.cx + 5.0, r.cz + 0.2), heading: 0 }; }
@@ -1866,8 +1877,23 @@ addEventListener('keydown', e => { if (e.target.tagName === 'INPUT') return; if 
 const ray = new T.Raycaster(), ndc = new T.Vector2();
 function deepVisible(o) { while (o) { if (!o.visible) return false; o = o.parent; } return true; }
 function pickAt(e) { ndc.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(ndc, camera); const hits = ray.intersectObjects(office.children, true); const h = hits.find(h => h.object.userData.doll && deepVisible(h.object)); return h ? h.object.userData.doll : null; }
-function hover(e) { const d = pickAt(e); el.style.cursor = d ? 'pointer' : 'grab'; }
-function clickPick(e) { const d = pickAt(e); select(d); }
+function hover(e) { const d = pickAt(e); el.style.cursor = d || sandHit(e) ? 'pointer' : 'grab'; }
+function sandHit(e) { if (!SAND || !deepVisible(SAND.group)) return false; ndc.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(ndc, camera); return ray.intersectObject(SAND.group, true).length > 0; }
+function clickPick(e) { const d = pickAt(e); if (!d && sandHit(e)) { openSand(); return; } if (!d) showUI(); select(d); }
+/* 點沙盤：鏡頭靠過去、模型車加速跑一段，下面浮出一張小卡（真正的夜航現在在哪、搭上夜航），幾秒後自己收 */
+let sandCardT = 0;
+function openSand() {
+  if (focus !== SAND.fi) setFocus(SAND.fi);
+  const w = SAND.group.getWorldPosition(new T.Vector3());
+  goTo({ target: new T.Vector3(w.x, w.y + 0.9, w.z), zoom: 4.6, pol: 0.86 }, 1.1);
+  SAND.rush();
+  let c = document.getElementById('sandCard');
+  if (!c) { c = document.createElement('div'); c.id = 'sandCard'; document.body.appendChild(c); }
+  const st = SAND.status();
+  c.innerHTML = `<b>夜航沙盤</b><p>${st.text}</p><a href="journey.html">搭上夜航 →</a>`;
+  c.classList.add('on'); sandCardT = 10;
+}
+function sandCardTick(dt) { if (sandCardT > 0 && (sandCardT -= dt) <= 0) { const c = document.getElementById('sandCard'); if (c) c.classList.remove('on'); } }
 
 /* 只看某一層：其他樓層藏起來，光影也跟著那一層 */
 function setFocus(fi, room) {
@@ -2723,7 +2749,7 @@ setInterval(loadStudio, 15000);
 /* ===================== 啟動 ===================== */
 buildTextures(); buildTextures2(); buildTextures3(); if (window.OFFICE_EXT && OFFICE_EXT.textures) OFFICE_EXT.textures(EXT_H); buildBuilding(); layout(); buildNav(); buildFacade(); buildOutdoorNav(); refreshVis(); scene.add(fallPts);
 FLOORS.forEach((fl, fi) => {    // 合併不會動的東西：小人、會切換顯示的道具、柱子另外處理
-  const skip = new Set([fl.pillars, siteG]); dolls.forEach(d => { if (d.fi === fi) { skip.add(d.body); skip.add(d.deskProp); Object.values(d.extra).forEach(x => skip.add(x)); } });
+  const skip = new Set([fl.pillars, siteG, SAND && SAND.group]); dolls.forEach(d => { if (d.fi === fi) { skip.add(d.body); skip.add(d.deskProp); Object.values(d.extra).forEach(x => skip.add(x)); } });
   mergeStatic(fl.g, skip); if (fl.pillars) mergeStatic(fl.pillars, new Set());
 });
 if (siteG) mergeStatic(siteG, new Set());   // 地面另外合併，剖面時才能整組藏起來
@@ -2739,6 +2765,30 @@ side.classList.toggle('closed', !DEBUG); btnSide.classList.toggle('on', DEBUG);
 setFocus(null); tween = null;
 resize(); renderCard(); renderLib(); loadStudio();
 
+/* ===================== 全自動：乾淨畫面＋自動運鏡 =====================
+ * Quan 的規則：進 3D 畫面只留場景，不要滿畫面按鈕；輕點空白處才叫出控制，6 秒自己收。
+ * 一陣子沒人碰，鏡頭自己慢慢轉、輪流帶去看：整棟 → 1F 大廳的夜航沙盤 → 有人在的樓層 → 整棟。
+ * ?ui 控制一直顯示；?still 關掉自動運鏡（截圖用）。
+ */
+const CLEAN = !QS.has('ui'); if (CLEAN) document.body.classList.add('clean');
+let uiT = 0;
+function showUI() { if (!CLEAN) return; document.body.classList.add('ui'); uiT = 6; }
+['.hud', '#floors', '#feed'].forEach(q => { const n = document.querySelector(q); if (n) ['pointerdown', 'input', 'wheel'].forEach(ev => n.addEventListener(ev, () => { if (document.body.classList.contains('ui')) uiT = 6; }, { passive: true })); });
+const AUTO = { idle: 0, step: -1, next: 0, on: !QS.has('still') && !QS.has('shot') };
+['pointerdown', 'wheel', 'keydown'].forEach(ev => addEventListener(ev, () => { AUTO.idle = 0; AUTO.step = -1; }, { passive: true }));
+function busyFloor() { const n = FLOORS.map((f, i) => dolls.filter(d => d.fi === i && !d.hidden && !d.riding).length); let b = -1, bi = GF; n.forEach((v, i) => { if (FLOORS[i].roof) return; const k = v + Math.random() * 2; if (k > b) { b = k; bi = i; } }); return bi; }
+function autoTick(dt) {
+  if (uiT > 0 && (uiT -= dt) <= 0) document.body.classList.remove('ui');
+  if (!AUTO.on || selected || tween && AUTO.step < 0) return;
+  AUTO.idle += dt; if (AUTO.idle < (AUTO.step < 0 ? 14 : 0)) return;
+  if (!tween) controls.az += dt * 0.035;                       // 慢慢繞著轉
+  if ((AUTO.next -= dt) > 0) return;
+  AUTO.step = (AUTO.step + 1) % 4; AUTO.next = AUTO.step === 1 ? 18 : 15;
+  if (AUTO.step === 0) setFocus(null);
+  else if (AUTO.step === 1 && SAND) { setFocus(SAND.fi); const w = SAND.group.getWorldPosition(new T.Vector3()); goTo({ target: new T.Vector3(w.x, w.y + 0.9, w.z), zoom: 3.2, pol: 0.86 }, 2.2); }
+  else if (AUTO.step === 2) setFocus(busyFloor());
+  else setFocus(null);
+}
 const clock = new T.Clock(); let countT = 0, animT = 0;
 const sv = new T.Vector3(), av = new T.Vector3(), UP = new T.Vector3(0, 0.62, 0);
 function project(pos, elx, dy = 0) {
@@ -2777,6 +2827,8 @@ function frame() {
   stepGlows(dt); stepLayout(dt);
   updateCamera();
   if (window.OFFICE_EXT && OFFICE_EXT.tick) OFFICE_EXT.tick(t, dt);
+  if (SAND && deepVisible(SAND.group)) SAND.tick(dt, taipei().h);
+  sandCardTick(dt); autoTick(dt);
   if (FACADE && FACADE.tick) FACADE.tick(t, dt);
   adaptRes(dt);
   if (++shadowTick % 3 === 0 || tween) renderer.shadowMap.needsUpdate = true;
@@ -2817,5 +2869,5 @@ function frame() {
 }
 requestAnimationFrame(frame);
 window.__navBlocked = (fi, p) => !navFree(navGrids[fi], p);
-window.__office = { LIFT, BOOK, WCLK, setSpeed, setLayout, get siteG() { return siteG; }, get SITE() { return SITE; }, navGrids, routePts, whereOf, NAV: { C: NAV_C, X0: NAV_X0, Z0: NAV_Z0, W: NAV_W, H: NAV_H }, LAYOUT, get occ() { return occ; },GFX, get dpr() { return renderer.getPixelRatio(); }, renderer, scene, sim(sec) { for (let k = 0; k < sec / 0.05; k++) { simOff += 0.05; const tn = now(); eventTick(tn); liftStep(0.05); dolls.forEach(d => { think(d, tn); if (d.plan.length) stepNav(d, 0.05); }); } }, dolls, setState, STATES, select, controls, resetView, setFocus, rotateBy, goTo, FLOORS, get focus() { return focus; }, get audio() { return AC; }, music: () => Object.entries(players).map(([n, a]) => ({ n, paused: a.paused, t: +a.currentTime.toFixed(1), v: +a.v.toFixed(2), err: a.error && a.error.code })) };
+window.__office = { get SAND() { return SAND; }, openSand: () => openSand(), LIFT, BOOK, WCLK, setSpeed, setLayout, get siteG() { return siteG; }, get SITE() { return SITE; }, navGrids, routePts, whereOf, NAV: { C: NAV_C, X0: NAV_X0, Z0: NAV_Z0, W: NAV_W, H: NAV_H }, LAYOUT, get occ() { return occ; },GFX, get dpr() { return renderer.getPixelRatio(); }, renderer, scene, sim(sec) { for (let k = 0; k < sec / 0.05; k++) { simOff += 0.05; const tn = now(); eventTick(tn); liftStep(0.05); dolls.forEach(d => { think(d, tn); if (d.plan.length) stepNav(d, 0.05); }); } }, dolls, setState, STATES, select, controls, resetView, setFocus, rotateBy, goTo, FLOORS, get focus() { return focus; }, get audio() { return AC; }, music: () => Object.entries(players).map(([n, a]) => ({ n, paused: a.paused, t: +a.currentTime.toFixed(1), v: +a.v.toFixed(2), err: a.error && a.error.code })) };
 })();
