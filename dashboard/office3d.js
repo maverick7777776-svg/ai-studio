@@ -643,7 +643,7 @@ const LAYOUT = { mode: 'ext' };
 const YLEV = window.YUYU_LEVELS;   // 外觀建模（office3d-facade.js）的 1F…屋頂高度；沒載到就用固定樓高
 const layoutY = (fi, mode = LAYOUT.mode) => mode === 'ext' && YLEV && fi >= GF && YLEV[fi - GF] != null ? YLEV[fi - GF] : (fi - GF) * (mode === 'ext' ? STOREY : FLH);
 const floorY = fi => layoutY(fi);
-function spanY(mode = LAYOUT.mode) { const lo = mode === 'ext' ? -8 : layoutY(0, mode); /* 外觀：地面下還有 B1／B2 剖面 */ return { lo, hi: layoutY(FLOORS.length - 1, mode) + 3 }; }
+function spanY(mode = LAYOUT.mode) { const lo = mode === 'ext' ? -14 : layoutY(0, mode); /* 外觀：地面下還有 B1／B2 剖面 */ return { lo, hi: layoutY(FLOORS.length - 1, mode) + 3 }; }
 const midY = () => { const s = spanY(); return (s.lo + s.hi) / 2; };
 // 依名冊把人分進部門房間：pin 指定的人坐專屬房間，其餘依部門坐部門房間（同部門多間時坐第一間）
 {

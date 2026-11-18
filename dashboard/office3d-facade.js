@@ -127,7 +127,7 @@ function build(ctx) {
       const g = x.createLinearGradient(0, 0, 0, h); bands.forEach(([k, c]) => g.addColorStop(k, c)); x.fillStyle = g; x.fillRect(0, 0, w, h);
       for (let i = 0; i < 40; i++) { const y = r() * h, a = 0.05 + r() * 0.1; x.strokeStyle = `rgba(40,28,18,${a})`; x.lineWidth = 2 + r() * 6; x.beginPath(); x.moveTo(0, y); for (let k = 1; k <= 8; k++) x.lineTo(k * w / 8, y + (r() - 0.5) * 14); x.stroke(); }
       speck(x, w, h, r, 30000, 40, 200, 0.12, 0.4, 1);
-      for (let i = 0; i < 260; i++) { const y = h * (0.4 + r() * 0.6), rr = 2 + r() * (y / h) * 9; x.fillStyle = `rgba(${150 + r() * 60 | 0},${140 + r() * 50 | 0},${125 + r() * 40 | 0},.85)`; x.beginPath(); x.ellipse(r() * w, y, rr * 1.4, rr, r() * 3, 0, 7); x.fill(); }
+      for (let i = 0; i < 260; i++) { const y = h * (0.4 + r() * 0.6), rr = 2 + r() * (y / h) * 9; { const v = 120 + r() * 70 | 0; x.fillStyle = `rgba(${v},${v - 6},${v - 14},.8)`; } x.beginPath(); x.ellipse(r() * w, y, rr * 1.4, rr, r() * 3, 0, 7); x.fill(); }
       x.strokeStyle = 'rgba(60,40,24,.5)'; for (let i = 0; i < 40; i++) { let px = r() * w, py = 0; x.lineWidth = 0.6 + r() * 1.4; x.beginPath(); x.moveTo(px, py); for (let k = 0; k < 6; k++) { px += (r() - 0.5) * 18; py += 8 + r() * 22; x.lineTo(px, py); } x.stroke(); }
     }),
     conc: ctex(512, 512, (x, w, h) => {
@@ -214,8 +214,8 @@ function build(ctx) {
     earth: MS({ color: 0xffffff, roughness: 1, map: TX.earth }),
     cutC: MS({ color: 0xa9a59c, roughness: 0.95, map: TX.conc }),
     conc: MS({ color: 0xd4d1ca, roughness: 0.9, map: TX.conc }),
-    concW: MS({ color: 0xdcd8d0, roughness: 0.9, map: TX.conc, emissive: 0xfff1dc, emissiveIntensity: 0.12, emissiveMap: TX.conc }),
-    concI: MS({ color: 0xbdbab3, roughness: 0.9, map: TX.conc, emissive: 0xfff1dc, emissiveIntensity: 0.06 }),
+    concW: MS({ color: 0xc4c0b7, roughness: 0.9, map: TX.conc, emissive: 0xffe8c8, emissiveIntensity: 0.03, emissiveMap: TX.conc }),
+    concI: MS({ color: 0xa9a69f, roughness: 0.9, map: TX.conc, emissive: 0xffe8c8, emissiveIntensity: 0.02 }),
     concF: MS({ color: 0xb9b6ae, roughness: 0.55, map: TX.conc }, 0.3),
     epoxy: MS({ color: 0x8d9a92, roughness: 0.35, metalness: 0.05 }, 0.5),           // 停車場環氧樹脂地坪：灰綠、半光
     epoxyG: MS({ color: 0x9aa79e, roughness: 0.35 }, 0.5),
@@ -851,7 +851,7 @@ function build(ctx) {
   fans.forEach(f => f.children.forEach(b => { b.castShadow = true; b.raycast = () => {}; }));
   // 地下兩層的照明：每層三盞點光（不投影），讓剖面裡的車、水箱、泵浦有立體感
   const ugLights = [];
-  [[-2.7, 0xfff1dc], [-7.4, 0xf2f6ff]].forEach(([z, c]) => [5, 16, 27].forEach(x => { const L = new T.PointLight(c, 26, 16, 1.4); L.position.set(x, -15.5, z); env.add(L); ugLights.push(L); }));
+  [[-2.7, 0xfff1dc], [-7.4, 0xf2f6ff]].forEach(([z, c]) => [5, 16, 27].forEach(x => { const L = new T.PointLight(c, 12, 14, 1.6); L.position.set(x, -15.5, z); env.add(L); ugLights.push(L); }));
 
   /* ===================== GPT（Quan 電腦上的 Codex）畫的貼圖：載到就換上，載不到留程式畫的 =====================
    * 原圖在 yuyu/tex/*.png（1536×1024），這裡用的是裁成可平鋪、調淡、縮小過的 jpg（做法見 yuyu/tex/make-tex.py） */
