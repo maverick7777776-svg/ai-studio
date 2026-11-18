@@ -167,6 +167,29 @@ window.__ROSTER__ = [
   ]
  },
  {
+  "id": "chef",
+  "name": "掌杓人",
+  "post": "廚師",
+  "dept": "direct",
+  "lead": 0,
+  "sup": "boss",
+  "skills": [
+   "菜單設計",
+   "份量與時間估算",
+   "當季食材搭配",
+   "採買清單與預算",
+   "忌口與過敏避開"
+  ],
+  "tools": [
+   "studio kitchen menu",
+   "studio kitchen card",
+   "studio kitchen invent",
+   "studio kitchen serve",
+   "studio kitchen avoid",
+   "auto-skill-finder"
+  ]
+ },
+ {
   "id": "composer",
   "name": "聽霧師",
   "post": "音樂創作師",

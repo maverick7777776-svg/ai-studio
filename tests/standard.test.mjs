@@ -8,13 +8,14 @@ import { loadRoles, readJSON, p } from '../tools/lib/core.mjs';
 import { ITEMS, checkRole, clash, likeness, similarity, template, validateStandard, sameTest, sameTestRecord, scoreboard, CLASH_LIMIT } from '../tools/lib/standard.mjs';
 
 const roles = loadRoles();
-const chef = readJSON(p('roles', 'drafts', 'chef.json'));
+const chef = roles.find((r) => r.id === 'chef');
+const others = roles.filter((r) => r.id !== 'chef');
 
 test('標準有 21 項，編號連續', () => {
   assert.deepEqual(ITEMS.map((i) => i.n), Array.from({ length: 21 }, (_, i) => i + 1));
 });
 
-test('示範草稿（廚師）：建立時該有的都有了，作品迴路接到真的菜譜簿', () => {
+test('掌杓人（廚師）：建立時該有的都有了，作品迴路接到真的菜譜簿', () => {
   const c = checkRole(chef, roles);
   assert.deepEqual(c.designMissing.map((i) => i.n), []);
   assert.equal(c.ready, true);
@@ -59,9 +60,8 @@ test('撞型：代表色太近、口頭禪一樣是一票否決', () => {
   assert.ok(l.why.some((w) => w.includes('代表色')) && l.why.some((w) => w.includes('口頭禪')));
 });
 
-test('現有名冊彼此不撞型，廚師草稿也不撞任何人', () => {
+test('現有名冊彼此不撞型，廚師也不撞任何人', () => {
   for (const r of roles) assert.equal(clash(r, roles).clashed, false, `${r.id} 撞型`);
-  assert.equal(clash(chef, roles).clashed, false);
   assert.ok(CLASH_LIMIT > 21);
 });
 
@@ -72,8 +72,7 @@ test('相似度：一樣是 1，完全不同是 0', () => {
 
 test('validate 只擋標了 standard 2 的角色', () => {
   assert.deepEqual(validateStandard(roles), []);
-  assert.deepEqual(validateStandard([...roles, chef]), []);
-  const errs = validateStandard([...roles, { ...chef, origin: '', look: {} }]);
+  const errs = validateStandard([...others, { ...chef, origin: '', look: {} }]);
   assert.equal(errs.length, 2);
   assert.match(errs.join(), /第 15 項/);
   assert.match(errs.join(), /第 17 項/);

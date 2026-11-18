@@ -6,4 +6,4 @@
 - 檢查：`node tools/studio.mjs role check <id>`、`node tools/studio.mjs role clash <id>`
 - 建立時該有的項目全過，而且 Quan 點頭，才搬進 `roles/` 上工。
 
-`chef.json` 是照角色標準寫的示範草稿，用來說明 21 項怎麼填，尚未上工。
+掌杓人（`chef`）是第一位從這裡走完流程上工的角色（2026-11-18 Quan 同意），現在在 `roles/chef.json`。
