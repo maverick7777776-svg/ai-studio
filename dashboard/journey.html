@@ -153,8 +153,50 @@ body.walking #ui,body.walking #cap,body.walking #sndHint,body.walking #shotName{
 .cw-board small button{all:unset;cursor:pointer;color:var(--ink,#f7eedb);border-bottom:1px solid rgba(247,238,219,.3)}
 .cw-board small button i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;vertical-align:1px}
 #bCrewW{position:absolute;right:max(16px,env(safe-area-inset-right));top:calc(max(12px,env(safe-area-inset-top)) + 96px)}
+#bTicketW{position:absolute;right:max(16px,env(safe-area-inset-right));top:calc(max(12px,env(safe-area-inset-top)) + 142px)}
+body.tk-open #ui,body.tk-open #bAct,body.tk-open #say,body.tk-open #joy,body.tk-open #mini,body.tk-open #miniDot,body.tk-open #cap,body.tk-open #sndHint{display:none}
 body.crew-open #ui,body.crew-open #bAct,body.crew-open #say,body.crew-open #joy,body.crew-open #mini,body.crew-open #miniDot,body.crew-open #cap,body.crew-open #sndHint{display:none}
 @media (prefers-reduced-motion:reduce){ #cap.show,body.ready #title{animation-duration:.01s} }
+
+/* 車票 */
+#tk{position:fixed;left:50%;bottom:0;transform:translateX(-50%);z-index:23;width:min(100vw,520px);max-height:min(62vh,600px);display:flex;flex-direction:column;border:1px solid var(--line);border-bottom:0;border-radius:18px 18px 0 0;background:rgba(14,13,20,.92);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+#tk[hidden]{display:none}
+#tkBar{display:flex;align-items:center;gap:6px;padding:8px 8px 8px 16px;border-bottom:1px solid var(--line)}
+#tkTtl{flex:1;font-size:12px;letter-spacing:.14em;color:var(--dim)}
+#tkBar .b{height:34px;padding:0 11px;font-size:12px}
+#tkBody{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:10px 16px calc(16px + env(safe-area-inset-bottom));font-size:14px;line-height:1.7}
+#tkBody h4{margin:12px 0 8px;font-size:12px;font-weight:500;letter-spacing:.3em;color:var(--gold)}
+#tkBody h4 small{margin-left:8px;font-size:11px;letter-spacing:.1em;color:var(--dim)}
+.tk-opts{display:grid;gap:6px}
+.tk-opts button{appearance:none;font:inherit;text-align:left;color:var(--ink);background:rgba(247,238,219,.05);border:1px solid var(--line);border-radius:10px;padding:9px 12px;cursor:pointer;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.tk-opts button:hover,.tk-opts button:focus-visible,.tk-opts button.pick{border-color:var(--gold);outline:none}
+.tk-opts b{font-size:15px;letter-spacing:.14em;font-weight:500}
+.tk-opts span{font-size:12px;color:var(--dim);white-space:nowrap}
+.tk-card{position:relative;margin:4px 0 8px;padding:12px 16px 12px 18px;border-radius:6px;background:#efe3c6;color:#3a2a1c;box-shadow:0 6px 20px rgba(0,0,0,.4);background-image:repeating-linear-gradient(90deg,rgba(120,80,40,.05) 0 2px,transparent 2px 7px);border-left:6px solid #b5392a}
+.tk-card .tk-top{display:flex;justify-content:space-between;font-size:11px;letter-spacing:.2em;color:#7a5a3e}
+.tk-card .tk-route{display:flex;align-items:center;gap:12px;margin:6px 0;font-size:22px;letter-spacing:.16em}
+.tk-card .tk-route i{font-style:normal;color:#b5392a}
+.tk-card .tk-meta{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:#5a4636;font-variant-numeric:tabular-nums}
+.tk-card .tk-tag{position:absolute;right:12px;bottom:10px;font-size:11px;letter-spacing:.16em;color:#b5392a;border:1px solid #b5392a;border-radius:3px;padding:0 6px;transform:rotate(-4deg)}
+.tk-card .tk-hole{position:absolute;right:58px;top:10px;width:14px;height:14px;border-radius:50%;background:#14121a;box-shadow:inset 0 1px 2px rgba(0,0,0,.6)}
+.tk-card.expired,.tk-card.void{opacity:.55}
+.tk-card.sm{padding:8px 12px 8px 14px}.tk-card.sm .tk-route{font-size:16px;margin:2px 0}
+.tk-wallet{display:grid;gap:4px}
+#tkToast{position:fixed;left:50%;top:calc(max(12px,env(safe-area-inset-top)) + 54px);transform:translate(-50%,-8px);z-index:24;max-width:min(92vw,520px);padding:9px 16px;border:1px solid var(--line);border-radius:14px;background:rgba(14,13,20,.88);font-size:13px;letter-spacing:.06em;line-height:1.6;opacity:0;pointer-events:none;transition:opacity .4s,transform .4s}
+#tkToast.show{opacity:1;transform:translate(-50%,0)}
+#route button.dest{color:var(--gold)}
+#route button.dest small::after{content:"　有票"}
+#bOff.dim{opacity:.6}
+#bTicket.on,#bTicketW.on{border-color:var(--gold);color:var(--gold)}
+
+/* 全自動（auto.js）：預設只留場景；輕點畫面叫出按鈕，幾秒後自己收 */
+body.clean #brand,body.clean #cap,body.clean #shotName,body.clean #sndHint,body.clean #keys,body.clean #speed,body.clean #bCam,body.clean #bAuto,body.clean #walkKeys,body.clean #walkInfo{display:none!important}
+body.clean #ui,body.clean #stopBar,body.clean #tkToast,body.clean #walk .b,body.clean #joy,body.clean #mini,body.clean #miniDot{opacity:0!important;pointer-events:none!important;transition:opacity .45s ease}
+body.clean #ui>*,body.clean #walk .b *{pointer-events:none!important}
+body.clean.peek #ui,body.clean.peek #stopBar,body.clean.peek #tkToast.show,body.clean.peek #walk .b,body.clean.peek #joy,body.clean.peek #mini,body.clean.peek #miniDot{opacity:1!important;pointer-events:auto!important;transform:none!important}
+body.clean.peek #ui>*{pointer-events:auto!important}
+body.clean.peek #walk .b *{pointer-events:auto!important}
+body.clean.peek #walk #bAct[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -168,10 +210,11 @@ body.crew-open #ui,body.crew-open #bAct,body.crew-open #say,body.crew-open #joy,
 <div id="sndHint">點一下畫面，開啟聲音</div>
 <div id="ui">
   <div id="bar">
-    <span id="keys" class="sh">拖曳環顧　滾輪縮放　1–4 換站　空白鍵汽笛　P 拍照</span>
+    <span id="keys" class="sh">拖曳環顧　滾輪縮放　T 車票　空白鍵汽笛　P 拍照</span>
     <a class="b" id="door" href="train.html" style="display:none"><i>上車</i></a>
     <button class="b" id="bCam" title="換下一個鏡頭（C）"><i>換鏡頭</i></button>
     <button class="b on" id="bAuto" title="導演自動切鏡頭，或自己拖曳環顧（A）"><i>導演</i></button>
+    <button class="b" id="bTicket" title="買票：先買票，再搭列車到站（T）"><i>車票</i></button>
     <button class="b" id="bCrew" title="工作室名冊：誰在站上"><i>名冊</i></button>
     <button class="b" id="bHorn" title="拉汽笛（空白鍵）"><i>汽笛</i></button>
     <button class="b" id="bShot" title="把這一格存成圖片（P）"><i>拍照</i></button>
@@ -193,6 +236,7 @@ body.crew-open #ui,body.crew-open #bAct,body.crew-open #say,body.crew-open #joy,
   <div id="say"></div>
   <button class="b" id="bAct" hidden><i></i></button>
   <button class="b" id="bBack" title="回到列車上（Esc）"><i>回到車上</i></button>
+  <button class="b" id="bTicketW" title="車票：要先買票才能上車"><i>車票</i></button>
   <button class="b" id="bCrewW" title="工作室名冊：誰在站上"><i>名冊</i></button>
   <canvas id="mini" width="400" height="240" aria-label="這一站的平面圖"></canvas><i id="miniDot"></i>
   <div id="joy" aria-label="移動"><i></i></div>
@@ -202,6 +246,11 @@ body.crew-open #ui,body.crew-open #bAct,body.crew-open #say,body.crew-open #joy,
   <div id="crewBar"><span id="crewTtl"></span><button class="b" id="crewGo" hidden><i>走到旁邊</i></button><button class="b" id="crewPrev" hidden aria-label="上一位"><i>‹</i></button><button class="b" id="crewNext" hidden aria-label="下一位"><i>›</i></button><button class="b" id="crewList" hidden><i>全部</i></button><button class="b" id="crewX" aria-label="關閉名冊"><i>關</i></button></div>
   <div id="crewBody"></div>
 </div>
+<div id="tk" hidden role="dialog" aria-label="車票">
+  <div id="tkBar"><span id="tkTtl"></span><button class="b" id="tkX" aria-label="關閉車票"><i>關</i></button></div>
+  <div id="tkBody"></div>
+</div>
+<div id="tkToast" role="status" aria-live="polite"></div>
 <div id="flash"></div>
 <div id="photo" hidden><figure><img id="photoImg" alt="剛拍下的畫面"><figcaption>長按圖片，或按右鍵「另存圖片」，就能存下來。</figcaption><div><a class="b" id="photoDl"><i>下載</i></a><button class="b" id="photoX"><i>回到列車</i></button></div></figure></div>
 <div id="fail">這台裝置開不了 3D 畫面（WebGL）。<br>換一個瀏覽器，或在網址後面加上 ?low 再試一次。</div>
@@ -211,11 +260,14 @@ body.crew-open #ui,body.crew-open #bAct,body.crew-open #say,body.crew-open #joy,
 <script src="journey/train.js"></script>
 <script src="journey/world.js"></script>
 <script src="journey/craft.js"></script>
+<script src="journey/station-depot.js"></script>
 <script src="journey/station-ferry.js"></script>
 <script src="journey/station-midnight.js"></script>
 <script src="journey/station-mine.js"></script>
 <script src="journey/station-blank.js"></script>
 <script src="journey/walk.js"></script>
+<script src="journey/ticket.js"></script>
+<script src="journey/auto.js"></script>
 <script src="crew.js"></script>
 <script src="journey/crew.js"></script>
 <script src="journey/director.js"></script>

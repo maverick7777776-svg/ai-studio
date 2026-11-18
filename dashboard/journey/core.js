@@ -51,12 +51,14 @@ const K = Math.PI * 2 / L;
 const zRaw = x => 70 * Math.sin(K * 2 * x + .6) + 26 * Math.sin(K * 5 * x + 2.1) + 10 * Math.sin(K * 11 * x + 4.0);
 /* 每一站的主景前後把彎道拉直（主景都放在各段的第 800 公尺） */
 const CEN = JY.CEN = [800, 2400, 4000, 5600], ZC = CEN.map(zRaw);
-const Zt = JY.Zt = x => { x = mod(x, L); const i = Math.min(3, Math.floor(x / SEG)), m = 1 - sstep(190, 420, Math.abs(x - CEN[i])); return mix(zRaw(x), ZC[i], m); };
+/* 晨庫（路線起點，車棚到月台、轉車盤一帶）也拉直 */
+const DEP = JY.DEP = 130, ZD = zRaw(DEP);
+const Zt = JY.Zt = x => { x = mod(x, L); const i = Math.min(3, Math.floor(x / SEG)), m = 1 - sstep(190, 420, Math.abs(x - CEN[i])), md = 1 - sstep(170, 380, Math.abs(mod(x - DEP + L / 2, L) - L / 2)); return mix(mix(zRaw(x), ZC[i], m), ZD, md); };
 JY.dZt = x => (Zt(x + .5) - Zt(x - .5));
 /* 同一條軌道線，給著色器用 */
 JY.ZT_GLSL = `
 float zRaw(float x){ return 70.*sin(${(K * 2).toFixed(8)}*x+.6)+26.*sin(${(K * 5).toFixed(8)}*x+2.1)+10.*sin(${(K * 11).toFixed(8)}*x+4.); }
-float Zt(float x){ x=mod(x,${L}.); float i=min(3.,floor(x/${SEG}.)); float c=800.+${SEG}.*i; float m=1.-smoothstep(190.,420.,abs(x-c)); return mix(zRaw(x),zRaw(c),m); }
+float Zt(float x){ x=mod(x,${L}.); float i=min(3.,floor(x/${SEG}.)); float c=800.+${SEG}.*i; float m=1.-smoothstep(190.,420.,abs(x-c)); float md=1.-smoothstep(170.,380.,abs(mod(x-${DEP}.+${L / 2}.,${L}.)-${L / 2}.)); return mix(mix(zRaw(x),zRaw(c),m),zRaw(${DEP}.),md); }
 `;
 /* 目前位置落在哪一段、和鄰段混多少 */
 const BLEND = 230;
@@ -277,6 +279,8 @@ JY.updatePalette = S => {
     else if (a.isVector3) pal[key].copy(a).lerp(c, k).normalize();
     else pal[key] = mix(a, c, k); }
   pal.sat = mix(A.sat, B.sat, k); pal.night = mix(A.night, B.night, k);
+  /* 鉛筆稿只屬於空白站：過了空白站往晨庫，線條在交界前慢慢收掉，晨庫是有顏色的家 */
+  if (b.i === 0 && b.j === 3) pal.sketch = 0; else if (b.i === 3 && b.j === 0) pal.sketch = A.sketch * (1 - 2 * k);
   JY.state.biome = b.i; JY.state.blend = b;
   /* 交界處的霧牆：把換景藏在霧裡 */
   const wall = 1 + 2.4 * Math.pow(k * 2, 2);

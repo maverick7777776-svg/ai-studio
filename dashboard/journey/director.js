@@ -17,10 +17,11 @@ const inSeg = (i, a, b) => { const u = mod(st.S - i * SEG, L); return u > a && u
 const at = (i, u) => rel(i * SEG + u);                      // 第 i 段的第 u 公尺，現在在列車前方幾公尺
 const F = world.ferry || { M: 2.5, zs: 24, half: 150 }, PIT = world.PIT;
 const C = {
-  depot: () => { const r = rel(0); return r > -330 && r < 150; },                       // 正在出晨庫
+  depot: () => { const r = rel(0); return r > -330 && r < 150 && !(JY.stop && JY.stop.state === 'stopped'); },
+  dplat: () => !!(JY.stop && JY.stop.state === 'stopped' && JY.stop.i === 4),                       // 正在出晨庫
   ferry: () => inSeg(0, 420, 1300),
   shadow: () => { const r = at(0, 800); return (F.show == null || F.show > .5) && r < F.half / F.M + 6 && r > -(F.half / F.M + TL * .62); },   // 皮影幕上有我們的影子（大燈要亮著）
-  plat: () => !!(JY.stop && JY.stop.state === 'stopped' && st.biome === 0), mplat: () => !!(JY.stop && JY.stop.state === 'stopped' && st.biome === 1),
+  plat: () => !!(JY.stop && JY.stop.state === 'stopped' && JY.stop.i === 0), mplat: () => !!(JY.stop && JY.stop.state === 'stopped' && st.biome === 1),
   row: () => inSeg(1, 300, 1330), store: () => inSeg(1, 640, 1010),
   pit: () => inSeg(2, 400, 1420), over: () => inSeg(2, 930, 1440), mine: () => inSeg(2, 560, 1000), kplat: () => !!(JY.stop && JY.stop.state === 'stopped' && st.biome === 2),
   blank: () => inSeg(3, 120, 1500), halt: () => inSeg(3, 640, 1100), pencil: () => inSeg(3, 560, 980), bplat: () => !!(JY.stop && JY.stop.state === 'stopped' && st.biome === 3)
@@ -43,6 +44,7 @@ const SHOTS = {
   stage: { name: '皮影', dur: 12, side: 1, cond: C.ferry, f: (t, k) => { const x = at(0, 762 + 76 * k); set(x, 1.3 + 1.6 * k, F.zs + 23, mix(x, at(0, 800), .55), 6.8, F.zs, 42); } },
   shadow: { name: '影子', dur: 11, side: 1, cond: C.shadow, f: (t, k) => { const r = at(0, 800), x = clamp(r * (1 - F.M) - 10, r - F.half + 16, r + F.half - 16); set(x - 4 + 8 * k, 1.6, F.zs + 29, x - 6, 6.2, F.zs, 46); } },
   quay: { name: '夜市', dur: 10, side: 1, cond: C.ferry, f: (t, k) => set(at(0, 718 + 26 * k), 1.75, 21, at(0, 770 + 26 * k), 2.6, 21.6, 46) },
+  dplat: { name: '晨庫月台', dur: 16, side: -1, cond: C.dplat, f: (t, k) => set(at(0, 214) - 6 * k, 1.0, -9.5, at(0, 150), 1.6, -2.5, 44) },   // 停在晨庫：月台上往庫門看
   plat: { name: '月台', dur: 14, side: 1, cond: C.plat, f: (t, k) => set(at(0, 721 + 12 * k), .95, -6.2, at(0, 790), 2.6, -1.2, 44) },
   /* 十二點便利站 */
   row: { name: '長龍', dur: 10, side: -1, cond: C.row, f: (t, k) => set(34 - 16 * k, 1.75, -9.6 - .8 * k, -40, 2.5, -8.5, 44) },
@@ -63,12 +65,12 @@ const SHOTS = {
   halt: { name: '空白站', dur: 10, side: 1, cond: C.halt, f: (t, k) => set(at(3, 836) - 8 * k, 2.2, 13.5, at(3, 792), 2.8, 5, 46) }
 };
 const SEQ = [
-  ['stage', 'plat', 'window', 'shadow', 'quay', 'aerial', 'prow', 'side', 'pass', 'roof', 'chase'],
+  ['stage', 'plat', 'dplat', 'window', 'shadow', 'quay', 'aerial', 'prow', 'side', 'pass', 'roof', 'chase'],
   ['row', 'mplat', 'chorus', 'window', 'face', 'store', 'pass', 'prow', 'side', 'roof', 'chase'],
   ['kplat', 'echo', 'pit', 'roof', 'rim', 'floor', 'lay', 'window', 'aerial', 'pass', 'side', 'chase'],
   ['bplat', 'colour', 'prow', 'pencil', 'side', 'halt', 'window', 'aerial', 'pass', 'roof']
 ];
-const PRIO = [['depot', 0], ['plat', 0], ['mplat', 0], ['kplat', 0], ['shadow', 0], ['store', 0], ['floor', 0], ['bplat', 0], ['halt', 0]];   // 主角一出現就切過去
+const PRIO = [['dplat', 0], ['depot', 0], ['plat', 0], ['mplat', 0], ['kplat', 0], ['shadow', 0], ['store', 0], ['floor', 0], ['bplat', 0], ['halt', 0]];   // 主角一出現就切過去
 const SIDE = [1, -1, 1, 1];                                  // 每一段預設站在風景比較好看的那一側
 const dir = JY.director = { mode: 'auto', id: 'lay', t: 0, side: 1, s0: st.S, idx: [-1, -1, -1, -1], cut: 1, lap: 0, idle: 0,
   free: { yaw: 1.2, pitch: .16, dist: 46, tx: -44, y: 3 } };
@@ -122,7 +124,7 @@ if (view) {
 addEventListener('keydown', e => { if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return; const k = e.key.toLowerCase();
   if (JY.walk && JY.walk.active && /^(w|a|s|d|e|c|enter|escape|shift|arrowup|arrowdown|arrowleft|arrowright|[1-4])$/.test(k)) return;
   if (k === 'c') { setAuto(true); } else if (k === ' ') { e.preventDefault(); tried = true; audioOn(true); horn(); } else if (k === 'f') { hud.on = !hud.on; $('hud').style.display = hud.on ? 'block' : 'none'; }
-  else if (k === 'm') audioOn(!snd.on) ; else if (k === 'a') setAuto(dir.mode !== 'auto'); else if (k === 'p') photo = true; else if (k >= '1' && k <= '4') jump(+k - 1);
+  else if (k === 'm') audioOn(!snd.on) ; else if (k === 'a') setAuto(dir.mode !== 'auto'); else if (k === 'p') photo = true;
   else if (k === 'arrowup') setSpeed(st.vTarget + 4); else if (k === 'arrowdown') setSpeed(st.vTarget - 4); wake(); });
 
 /* 介面：平常收起來，不擋畫面；滑鼠動一下或點一下才浮出來 */
@@ -141,7 +143,7 @@ function bind() {
   on('bSnd', () => { tried = true; audioOn(!snd.on); });
   on('bFs', () => { const d = document; if (d.fullscreenElement) d.exitFullscreen(); else if (d.documentElement.requestFullscreen) d.documentElement.requestFullscreen().catch(() => {}); });
   const r = $('spd'); if (r) r.addEventListener('input', () => { setSpeed(+r.value); wake(); });
-  document.querySelectorAll('#route button').forEach((b, i) => b.addEventListener('click', ev => { ev.stopPropagation(); wake(); jump(i); }));
+  /* 路線上的站名不再直接跳站：改成買票（ticket.js） */
   const hint = $('sndHint'); if (hint) hint.addEventListener('click', () => { tried = true; audioOn(true); });
   /* 車內那一版如果也在，就給一個上車的門 */
   const door = $('door'); if (door && location.protocol.startsWith('http')) fetch('train.html', { method: 'HEAD' }).then(r => { if (r.ok) door.style.display = ''; }).catch(() => {});

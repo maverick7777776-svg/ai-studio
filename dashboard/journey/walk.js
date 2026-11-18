@@ -80,12 +80,13 @@ function info(sn) {
 W.enter = sn => {
   if (!sn || W.active) return; if (dirty || !grid || grid.sn !== sn) build(sn);
   W.sn = sn; W.active = true; W.x = sn.plan.arrival[0]; W.y = sn.plan.arrival[1]; W.h = W.hs = hAt(W.x, W.y); W.seat = null; W.goal = null; W.cam.yaw = 2.5; W.cam.pitch = .34; W.cam.dist = 9; face = 2.5;
+  if (W.onEnter) W.onEnter(sn); if (W.gate) W.gate.enter(sn);
   av.visible = true; if (UI.walk) UI.walk.hidden = false; document.body.classList.add('walking'); info(sn);
   W.say(sn.hello || '從月台的星號下車，四處走走。');
   if (JY.sfx) JY.sfx.note(659.25, .04, .8);
 };
 W.leave = quiet => {
-  if (!W.active) return; W.active = false; av.visible = false; ring.visible = false; if (UI.walk) UI.walk.hidden = true; document.body.classList.remove('walking'); keys.clear(); joy.x = joy.y = 0;
+  if (!W.active) return; if (!quiet && W.gate && !W.gate.board(W.sn)) return; W.active = false; av.visible = false; ring.visible = false; if (UI.walk) UI.walk.hidden = true; document.body.classList.remove('walking'); keys.clear(); joy.x = joy.y = 0;
   if (!quiet && JY.stop) JY.stop.boarded();
 };
 
@@ -157,7 +158,7 @@ W.update = dt => {
 const $s = { bar: $('stopBar'), nm: $('stopNm'), t: $('stopT'), off: $('bOff'), go: $('bGo') };
 const STOP = JY.stop = { state: 'run', i: -1, left: 0, dwell: Q.has('dwell') ? Math.max(5, +Q.get('dwell')) : 600, served: [], whistled: false, wait: false };
 const fmt = s => { s = Math.max(0, Math.ceil(s)); return (s / 60 | 0) + ':' + String(s % 60).padStart(2, '0'); };
-function arrive(i, sn) { STOP.state = 'stopped'; STOP.i = i; STOP.left = STOP.dwell; STOP.whistled = false; STOP.wait = false; st.S = sn.stop; st.v = 0;
+function arrive(i, sn) { STOP.state = 'stopped'; STOP.i = i; STOP.left = STOP.dwellFor ? STOP.dwellFor(i) : STOP.dwell; STOP.whistled = false; STOP.wait = false; st.S = sn.stop; st.v = 0;
   if ($s.bar) { $s.bar.hidden = false; $s.nm.textContent = sn.name; } if (JY.sfx) { JY.sfx.scratch(.05, .9); JY.sfx.note(392, .05, 1.2); } }
 function depart() { STOP.served[STOP.i] = true; STOP.state = 'run'; STOP.wait = false; if ($s.bar) $s.bar.hidden = true; if (JY.horn) JY.horn(); }
 STOP.boarded = () => { if (STOP.state !== 'stopped') return; if (STOP.left <= 0 || STOP.wait) { STOP.left = 4; STOP.whistled = true; STOP.wait = false; } };
