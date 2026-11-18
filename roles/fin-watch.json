@@ -29,6 +29,9 @@
   "skills": [
     "tw-stock-research",
     "trade-timemachine",
+    "validate-data",
+    "statistical-analysis",
+    "xlsx",
     "auto-skill-finder"
   ],
   "duties": [
@@ -67,12 +70,21 @@
     "competencies": [
       "盤中資料監看（證交所、櫃買中心公開資料）",
       "異動門檻設定與回報",
-      "時間序列比較（今日對近 20 日）"
+      "時間序列比較（今日對近 20 日）",
+      "盤後成交量、漲跌家數、類股輪動統計",
+      "每日復盤數字和證交所資料對證，未核對標「待核對」",
+      "資料異常排查（缺漏、除權息調整、停牌）"
     ],
     "ready": [
       "tools/finance/trading-room.mjs（npm run trading-room 抓證交所與櫃買資料）",
       "tw-stock-research",
       "trade-timemachine（只做內部情境研究，不對外給進出場建議）",
+      "工具櫃 studio kit sql <檔案> \"SELECT ... FROM data\"",
+      "工具櫃 studio kit chart <csv> --x 欄 --y 欄",
+      "validate-data",
+      "statistical-analysis",
+      "xlsx",
+      "duckdb",
       "auto-skill-finder（缺技能時先找現成的：已安裝→未啟用→skills.sh；安裝新技能要 Quan 同意）"
     ],
     "connectors": [],

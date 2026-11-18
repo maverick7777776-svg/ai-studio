@@ -1,0 +1,8 @@
+{
+  "name": "ai-studio-world",
+  "private": true,
+  "type": "module",
+  "description": "萬錨莊園 3D 世界的建置工具：把 dashboard/world/src 打包成 dashboard/world/world.js",
+  "scripts": { "build": "NODE_PATH=./node_modules esbuild ../../dashboard/world/src/main.js --bundle --minify --format=iife --target=es2020 --outfile=../../dashboard/world/world.js" },
+  "devDependencies": { "three": "0.160.1", "esbuild": "0.24.0" }
+}
