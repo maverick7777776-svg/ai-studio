@@ -24,6 +24,9 @@ canvas#view{position:fixed;inset:0;width:100%;height:100%;display:block;touch-ac
 #joy i{position:absolute;left:36px;top:36px;width:40px;height:40px;border-radius:50%;background:rgba(255,240,215,.55)}
 #help{position:fixed;right:12px;bottom:110px;font-size:12px;color:var(--dim);text-align:right;line-height:1.6}
 @media (max-width:600px){#help{display:none}}
+/* 畫面只留場景：控制預設收起，輕點畫面才出現 */
+#map,#clock,#joy,#help,#act{transition:opacity .5s}
+body:not(.ui) #map,body:not(.ui) #clock,body:not(.ui) #joy,body:not(.ui) #help,body:not(.ui) #act{opacity:0;pointer-events:none}
 </style>
 </head>
 <body>
@@ -34,7 +37,7 @@ canvas#view{position:fixed;inset:0;width:100%;height:100%;display:block;touch-ac
 <div id="say"></div>
 <button id="act"></button>
 <div id="joy"><i></i></div>
-<div id="help">WASD／方向鍵走路・拖曳轉鏡頭・滾輪拉遠近・E 互動</div>
+<div id="help">自動導覽中・WASD／搖桿接手走路・拖曳轉鏡頭・停手 15 秒自動接回</div>
 <script src="vendor/three.min.js"></script>
 <script src="yuyu/plan.js"></script>
 <script src="yuyu/site.js"></script>

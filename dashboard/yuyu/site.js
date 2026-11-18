@@ -265,15 +265,23 @@ function drawMap() { mg.drawImage(mapBase, 0, 0); const x = me.x * MS, y = (P.d 
   mg.strokeStyle = 'rgba(242,182,90,.5)'; mg.lineWidth = 1.5; mg.beginPath(); mg.arc(x, y, 14, 0, 6.3); mg.stroke(); }
 let sayT = 0; const say = s => { const e = $('say'); e.textContent = s; e.classList.add('show'); sayT = 5; };
 const keys = new Set(), joy = { x: 0, y: 0, id: null }; let near = null, moved = SHOT;
-addEventListener('keydown', e => { const k = e.key.toLowerCase(); if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k)) { keys.add(k); moved = true; e.preventDefault(); } else if ((k === 'e' || k === 'enter') && near) say(near.say()); });
+addEventListener('keydown', e => { const k = e.key.toLowerCase(); if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k)) { keys.add(k); takeOver(); e.preventDefault(); } else if ((k === 'e' || k === 'enter') && near) say(near.say()); });
 addEventListener('keyup', e => keys.delete(e.key.toLowerCase())); addEventListener('blur', () => keys.clear());
-{ const J = $('joy'), knob = J.querySelector('i'), RR = 40; const mv = e => { const r = J.getBoundingClientRect(); let dx = e.clientX - r.left - r.width / 2, dy = e.clientY - r.top - r.height / 2; const l = Math.hypot(dx, dy); if (l > RR) { dx *= RR / l; dy *= RR / l; } joy.x = dx / RR; joy.y = -dy / RR; knob.style.transform = `translate(${dx}px,${dy}px)`; moved = true; };
+{ const J = $('joy'), knob = J.querySelector('i'), RR = 40; const mv = e => { const r = J.getBoundingClientRect(); let dx = e.clientX - r.left - r.width / 2, dy = e.clientY - r.top - r.height / 2; const l = Math.hypot(dx, dy); if (l > RR) { dx *= RR / l; dy *= RR / l; } joy.x = dx / RR; joy.y = -dy / RR; knob.style.transform = `translate(${dx}px,${dy}px)`; takeOver(); showUI(); };
   J.addEventListener('pointerdown', e => { e.stopPropagation(); joy.id = e.pointerId; J.setPointerCapture(e.pointerId); mv(e); }); J.addEventListener('pointermove', e => { if (e.pointerId === joy.id) mv(e); });
   const up = e => { if (e.pointerId !== joy.id) return; joy.id = null; joy.x = joy.y = 0; knob.style.transform = ''; }; J.addEventListener('pointerup', up); J.addEventListener('pointercancel', up); }
 $('act').addEventListener('click', () => { if (near) say(near.say()); });
-{ let drag = null; view.addEventListener('pointerdown', e => { drag = [e.clientX, e.clientY]; view.setPointerCapture(e.pointerId); });
-  view.addEventListener('pointermove', e => { if (!drag) return; camS.yaw -= (e.clientX - drag[0]) * .006; camS.pitch = clamp(camS.pitch + (e.clientY - drag[1]) * .004, .08, 1.35); drag = [e.clientX, e.clientY]; moved = true; });
-  view.addEventListener('pointerup', () => { drag = null; }); view.addEventListener('wheel', e => { camS.dist = clamp(camS.dist * (e.deltaY > 0 ? 1.1 : .9), 4, 90); moved = true; }, { passive: true }); }
+{ let drag = null, down = null; view.addEventListener('pointerdown', e => { drag = [e.clientX, e.clientY]; down = [e.clientX, e.clientY, performance.now()]; view.setPointerCapture(e.pointerId); });
+  view.addEventListener('pointermove', e => { if (!drag) return; if (down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 8) return; camS.yaw -= (e.clientX - drag[0]) * .006; camS.pitch = clamp(camS.pitch + (e.clientY - drag[1]) * .004, .08, 1.35); drag = [e.clientX, e.clientY]; takeOver(); });
+  view.addEventListener('pointerup', e => { if (down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 8 && performance.now() - down[2] < 350) toggleUI(); drag = down = null; });
+  view.addEventListener('wheel', e => { camS.dist = clamp(camS.dist * (e.deltaY > 0 ? 1.1 : .9), 4, 90); takeOver(); }, { passive: true }); }
+/* 畫面只留場景：控制預設收起，輕點畫面叫出來，6 秒沒碰就自動收 */
+let uiT = 0; function showUI() { document.body.classList.add('ui'); uiT = 6; } function toggleUI() { if (document.body.classList.contains('ui')) { document.body.classList.remove('ui'); uiT = 0; } else showUI(); }
+['joy', 'act', 'map'].forEach(id => $(id).addEventListener('pointerdown', () => showUI()));
+/* 自動導覽：從月台下車，走到公司大門、接待大廳，再回月台走去飯店，一圈一圈。手動一動就交給你，停手 15 秒後自己接回來 */
+const TOUR = [[74, 146, 3], [74, 117], [76, 117], [76, 84, 6], [76, 117], [74, 117], [74, 146], [118, 146, 2], [164, 146], [164, 104], [136, 104], [136, 66], [158, 66], [158, 74, 6], [158, 66], [136, 66], [136, 104], [164, 104], [164, 146], [118, 146]];
+const auto = { on: !SHOT, i: 1, wait: 0, idle: 0, intro: SHOT ? 0 : 7, said: null };
+function takeOver() { moved = true; auto.on = false; auto.idle = 0; auto.intro = 0; }
 
 /* ---------------- 每格 ---------------- */
 let last = performance.now(), tAll = 0, lastMin = -1;
@@ -286,16 +294,26 @@ function frame(dt) {
   PEOPLE.forEach(o => { o.d += o.v * dt; if (o.d > o.L) o.d = 0; const p = along(o.r, o.d); o.g.position.set(wx(p[0] + o.side * Math.cos(p[2])), onPlatform(p[0], p[1]) ? PH : 0, wz(p[1] + o.side * Math.sin(p[2]))); o.g.rotation.y = p[2]; o.g.position.y += Math.abs(Math.sin(o.d * 3)) * .06; });
   /* 玩家 */
   let ix = joy.x + ((keys.has('d') || keys.has('arrowright')) ? 1 : 0) - ((keys.has('a') || keys.has('arrowleft')) ? 1 : 0), iy = joy.y + ((keys.has('w') || keys.has('arrowup')) ? 1 : 0) - ((keys.has('s') || keys.has('arrowdown')) ? 1 : 0);
-  const il = Math.hypot(ix, iy); if (il > .05) { ix /= Math.max(1, il); iy /= Math.max(1, il); const sp = 6 * dt, fx = -Math.sin(camS.yaw), fy = -Math.cos(camS.yaw), rx = -Math.cos(camS.yaw), ry = Math.sin(camS.yaw);
+  let il = Math.hypot(ix, iy);
+  if (il > .05) auto.idle = 0; else if (!auto.on && !SHOT && joy.id === null) { auto.idle += dt; if (auto.idle > 15) { auto.on = true; let b = 0, bd = 1e9; TOUR.forEach((p, i) => { const d = Math.hypot(p[0] - me.x, p[1] - me.y); if (d < bd) { bd = d; b = i; } }); auto.i = b; auto.wait = 0; } }
+  if (auto.on && auto.intro <= 0) { const p = TOUR[auto.i], dx = p[0] - me.x, dy = p[1] - me.y, d = Math.hypot(dx, dy);
+    if (auto.wait > 0) auto.wait -= dt;
+    else if (d < .15) { if (p[2]) auto.wait = p[2]; auto.i = (auto.i + 1) % TOUR.length; }
+    else { const sp = Math.min(d, 3.2 * dt); me.x += dx / d * sp; me.y += dy / d * sp; let f = Math.atan2(dx, dy), df = f - me.face; df = Math.atan2(Math.sin(df), Math.cos(df)); me.face += df * Math.min(1, dt * 6); il = 1; }
+    let ty = me.face - Math.PI, dy2 = ty - camS.yaw; dy2 = Math.atan2(Math.sin(dy2), Math.cos(dy2)); camS.yaw += dy2 * Math.min(1, dt * .9); camS.pitch += (.34 - camS.pitch) * Math.min(1, dt); camS.dist += (11 - camS.dist) * Math.min(1, dt); ix = iy = 0; }
+  if (auto.intro > 0) { auto.intro -= dt; if (auto.intro <= 0) moved = true; }
+  if (Math.hypot(ix, iy) > .05) { ix /= Math.max(1, il); iy /= Math.max(1, il); const sp = 6 * dt, fx = -Math.sin(camS.yaw), fy = -Math.cos(camS.yaw), rx = -Math.cos(camS.yaw), ry = Math.sin(camS.yaw);
     const dx = (fx * iy + rx * ix) * sp, dy = (fy * iy + ry * ix) * sp; if (free(me.x + dx, me.y)) me.x += dx; if (free(me.x, me.y + dy)) me.y += dy; me.face = Math.atan2(dx, dy); }
   const th = onPlatform(me.x, me.y) ? PH : (me.x > 71 && me.x < 79 && me.y > 138 && me.y < 142) || (me.x > 161 && me.x < 167 && me.y > 138 && me.y < 142) ? PH * (me.y - 138) / 4 : 0; me.h += (th - me.h) * Math.min(1, dt * 10);
   me.g.position.set(wx(me.x), me.h + (il > .05 ? Math.abs(Math.sin(tAll * 9)) * .08 : 0), wz(me.y)); me.g.rotation.y = Math.PI - me.face;
   near = SPOTS.find(s => Math.hypot(s.x - me.x, s.y - me.y) < s.r) || null; const act = $('act'); act.textContent = near ? near.label : ''; act.classList.toggle('show', !!near);
+  if (near !== auto.said) { auto.said = near; if (near && auto.on && auto.intro <= 0) say(near.say()); }
   if (sayT > 0) { sayT -= dt; if (sayT <= 0) $('say').classList.remove('show'); }
+  if (uiT > 0) { if (joy.id !== null) uiT = 6; uiT -= dt; if (uiT <= 0) document.body.classList.remove('ui'); }
   /* 鏡頭：一開始是清晨的園區全景（像定調圖），一動就跟到玩家背後 */
   const tx = wx(me.x), tz = wz(me.y), ty = me.h + 1.6;
   if (!moved) { const a = tAll * .02; cam.position.set(wx(60) + Math.sin(a) * 30, 46, wz(205)); cam.lookAt(wx(120), 2, wz(70)); }
-  else { const cx = tx + Math.sin(camS.yaw) * Math.cos(camS.pitch) * camS.dist, cz = tz - Math.cos(camS.yaw) * Math.cos(camS.pitch) * camS.dist, cy = ty + Math.sin(camS.pitch) * camS.dist; cam.position.lerp(new T.Vector3(cx, Math.max(cy, .6), cz), SHOT ? 1 : Math.min(1, dt * 6)); cam.lookAt(tx, ty, tz); }
+  else { const cx = tx + Math.sin(camS.yaw) * Math.cos(camS.pitch) * camS.dist, cz = tz - Math.cos(camS.yaw) * Math.cos(camS.pitch) * camS.dist, cy = ty + Math.sin(camS.pitch) * camS.dist; cam.position.lerp(new T.Vector3(cx, Math.max(cy, .6), cz), SHOT ? 1 : Math.min(1, dt * (auto.on ? 1.6 : 6))); cam.lookAt(tx, ty, tz); }
   drawMap(); R.render(scene, cam);
 }
 function loop(now) { const dt = Math.min(.05, (now - last) / 1000); last = now; frame(dt); requestAnimationFrame(loop); }
