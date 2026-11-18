@@ -387,7 +387,7 @@ function drawMap() { mg.drawImage(mapBase, 0, 0); const x = MX(me.x), y = MY(me.
   mg.strokeStyle = 'rgba(242,182,90,.5)'; mg.lineWidth = 1.5; mg.beginPath(); mg.arc(x, y, 14, 0, 6.3); mg.stroke(); }
 let sayT = 0; const say = s => { const e = $('say'); e.textContent = s; e.classList.add('show'); sayT = 5; };
 const keys = new Set(), joy = { x: 0, y: 0, id: null }; let near = null, moved = SHOT;
-addEventListener('keydown', e => { const k = e.key.toLowerCase(); if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k)) { keys.add(k); takeOver(); e.preventDefault(); } else if ((k === 'e' || k === 'enter') && near) say(near.say()); });
+addEventListener('keydown', e => { if (window.PAUSE3D) return; const k = e.key.toLowerCase(); if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k)) { keys.add(k); takeOver(); e.preventDefault(); } else if ((k === 'e' || k === 'enter') && near) say(near.say()); });
 addEventListener('keyup', e => keys.delete(e.key.toLowerCase())); addEventListener('blur', () => keys.clear());
 { const J = $('joy'), knob = J.querySelector('i'), RR = 40; const mv = e => { const r = J.getBoundingClientRect(); let dx = e.clientX - r.left - r.width / 2, dy = e.clientY - r.top - r.height / 2; const l = Math.hypot(dx, dy); if (l > RR) { dx *= RR / l; dy *= RR / l; } joy.x = dx / RR; joy.y = -dy / RR; knob.style.transform = `translate(${dx}px,${dy}px)`; takeOver(); showUI(); };
   J.addEventListener('pointerdown', e => { e.stopPropagation(); joy.id = e.pointerId; J.setPointerCapture(e.pointerId); mv(e); }); J.addEventListener('pointermove', e => { if (e.pointerId === joy.id) mv(e); });
@@ -440,8 +440,8 @@ function frame(dt) {
   else { const cx = tx + Math.sin(camS.yaw) * Math.cos(camS.pitch) * camS.dist, cz = tz - Math.cos(camS.yaw) * Math.cos(camS.pitch) * camS.dist, cy = ty + Math.sin(camS.pitch) * camS.dist; cam.position.lerp(new T.Vector3(cx, Math.max(cy, .6), cz), SHOT ? 1 : Math.min(1, dt * (auto.on ? 1.2 : 6))); cam.lookAt(tx, ty, tz); }
   drawMap(); R.render(scene, cam);
 }
-function loop(now) { const dt = Math.min(.05, (now - last) / 1000); last = now; frame(dt); requestAnimationFrame(loop); }
-window.YY = { me, camS, frame, HERO, auto, shot: (o) => { if (o) { Object.assign(me, o.me || {}); Object.assign(camS, o.cam || {}); moved = o.walk !== false; } for (let i = 0; i < (o && o.n || 30); i++) frame(1 / 30); return view.toDataURL('image/jpeg', .9); },
+function loop(now) { const dt = Math.min(.05, (now - last) / 1000); last = now; if (!window.PAUSE3D) frame(dt); requestAnimationFrame(loop); }
+window.YY = { me, camS, frame, HERO, auto, restart() { moved = false; keys.clear(); Object.assign(auto, { on: true, i: 1, wait: 0, idle: 0, intro: 12 }); }, shot: (o) => { if (o) { Object.assign(me, o.me || {}); Object.assign(camS, o.cam || {}); moved = o.walk !== false; } for (let i = 0; i < (o && o.n || 30); i++) frame(1 / 30); return view.toDataURL('image/jpeg', .9); },
   setCam: (p, t, fov) => { moved = true; auto.on = false; if (fov) { cam.fov = fov; cam.updateProjectionMatrix(); } cam.position.set(...p); cam.lookAt(...t); R.render(scene, cam); return view.toDataURL('image/jpeg', .9); },
   hero: () => { moved = false; auto.intro = 0; frame(1 / 30); return view.toDataURL('image/jpeg', .9); } };
 $('veil').classList.add('gone');

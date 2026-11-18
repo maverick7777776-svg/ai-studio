@@ -27,10 +27,24 @@ canvas#view{position:fixed;inset:0;width:100%;height:100%;display:block;touch-ac
 /* 畫面只留場景：控制預設收起，輕點畫面才出現 */
 #map,#clock,#joy,#help,#act{transition:opacity .5s}
 body:not(.ui) #map,body:not(.ui) #clock,body:not(.ui) #joy,body:not(.ui) #help,body:not(.ui) #act{opacity:0;pointer-events:none}
+/* 開場是核准的原畫本身（2.5D 分層視差），往前走到底才接進可自由走動的 3D */
+#paint{position:fixed;inset:0;width:100%;height:100%;display:none;z-index:3;transition:opacity 1.1s}
+body.pm #paint{display:block}
+body.pm.fade #paint{opacity:0}
+body.pm #map,body.pm #clock,body.pm #joy,body.pm #help,body.pm #act,body.pm #say{display:none}
+#hint,#go,#back{position:fixed;z-index:6;transition:opacity .5s;opacity:0;pointer-events:none}
+#hint{left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);font-size:12.5px;background:rgba(14,12,18,.55);backdrop-filter:blur(6px);padding:7px 14px;border-radius:999px;white-space:nowrap;max-width:calc(100vw - 32px);overflow:hidden;text-overflow:ellipsis}
+#go,#back{left:50%;transform:translateX(-50%);top:calc(14px + env(safe-area-inset-top));font:inherit;font-size:13px;color:#2a1d10;background:#f3dfb4;border:0;border-radius:999px;padding:8px 16px}
+body.pm.ui #hint,body.pm.ui #go{opacity:1;pointer-events:auto}
+body:not(.pm).ui #back{opacity:1;pointer-events:auto}
 </style>
 </head>
 <body>
 <canvas id="view"></canvas>
+<canvas id="paint"></canvas>
+<div id="hint">拖曳轉頭・滾輪或雙指往前走・走到底就進入可自由走動的園區</div>
+<button id="go">走進園區</button>
+<button id="back">回到原畫</button>
 <div id="veil"><p>餘裕之境</p></div>
 <div id="map"><b>餘裕之境・園區</b><canvas id="mapc" width="560" height="360"></canvas></div>
 <div id="clock"></div>
@@ -41,5 +55,30 @@ body:not(.ui) #map,body:not(.ui) #clock,body:not(.ui) #joy,body:not(.ui) #help,b
 <script src="vendor/three.min.js"></script>
 <script src="yuyu/plan.js"></script>
 <script src="yuyu/site.js"></script>
+<script src="painted/painted.js"></script>
+<script src="painted/scene-yuyu.js"></script>
+<script>
+/* 開場＝原畫：3D 先暫停不畫，省電；走到底或按「走進園區」時淡出接回 3D 導覽 */
+(function () {
+  const Q = new URLSearchParams(location.search), $ = id => document.getElementById(id);
+  if (Q.has('shot') || Q.has('walk')) return;
+  const body = document.body; let P = null, busy = false;
+  window.PAUSE3D = true; body.classList.add('pm');
+  const ui = () => { body.classList.add('ui'); clearTimeout(ui.t); ui.t = setTimeout(() => body.classList.remove('ui'), 5000); };
+  function enter3D() {
+    if (busy || !P) return; busy = true; window.PAUSE3D = false; YY.restart(); body.classList.add('fade'); body.classList.remove('ui');
+    setTimeout(() => { P.stop(); body.classList.remove('pm', 'fade'); busy = false; }, 1150);
+  }
+  function backToPaint() { if (!P || busy) return; window.PAUSE3D = true; P.reset(); body.classList.add('pm'); body.classList.remove('ui'); P.start(); }
+  $('go').onclick = e => { e.stopPropagation(); enter3D(); };
+  $('back').onclick = e => { e.stopPropagation(); backToPaint(); };
+  Painted.create($('paint'), 'painted/yuyu/', Object.assign({}, SCENE)).then(p => {
+    P = window.PV = p; p.onFar = enter3D; p.onUser = ui; p.start();
+    let down = null; const c = $('paint');
+    c.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY, performance.now()]; });
+    c.addEventListener('pointerup', e => { if (down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 8 && performance.now() - down[2] < 350) { if (body.classList.contains('ui')) body.classList.remove('ui'); else ui(); } down = null; });
+  }).catch(() => { window.PAUSE3D = false; body.classList.remove('pm'); });
+})();
+</script>
 </body>
 </html>
