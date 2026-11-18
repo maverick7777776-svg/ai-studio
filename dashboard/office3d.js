@@ -49,6 +49,8 @@ const LOOKS = [
   { id: 'composer', name: '聽霧師', post: '音樂創作師', dept: 'design', hair: 'long', hc: C.purple, outfit: 'hoodie', top: C.black, hat: 'headphones', prop: 'note' },
   { id: 'fin-chief', name: '觀漂令', post: '金融辦公室主任', dept: 'fin', lead: 1, hair: 'short', hc: C.grey, outfit: 'jacket', top: C.black, glasses: 1, prop: 'chart' },
   { id: 'fin-model', name: '秤島匠', post: '估值建模師', dept: 'fin', hair: 'bob', hc: C.ink, outfit: 'jacket', top: C.cream, glasses: 1, prop: 'scale' },
+  // 掌杓人：矮壯、白廚師服、橘圍裙下襬過膝、頭巾在後腦打大結、腰後掛一支用到發黑的長柄湯杓；站在 6F 咖啡吧的爐台，不坐辦公桌
+  { id: 'chef', name: '掌杓人', post: '廚師', dept: 'direct', hair: 'short', hc: C.ink, outfit: 'apron', top: C.white, apron: 0xd9622b, hat: 'kerchief', prop: 'ladle', stout: 1, station: 'stove' },
   { id: 'fin-research', name: '點島客', post: '股票研究員', dept: 'fin', hair: 'spiky', hc: C.lav, outfit: 'hoodie', top: C.purple, prop: 'telescope' },
 ];
 // 名冊有、外觀表沒有的新角色：依 id 穩定地挑一套外觀，不會因為新增職位就少一個小人
@@ -86,7 +88,7 @@ const TROPES = {
 };
 const QUIRKS = {
   analyst: ['caffeine-addict', 'doom-sayer'], architect: ['mysterious-senior', 'deadpan'], artist: ['slacker-pro'], awakener: ['chuuni', 'plant-whisperer'],
-  boss: ['smiling-dark-boss'], builder: ['overworked', 'caffeine-addict'], copywriter: ['chuuni'], finance: ['tsundere'], frontend: ['perfectionist'],
+  boss: ['smiling-dark-boss'], chef: ['tsundere'], builder: ['overworked', 'caffeine-addict'], copywriter: ['chuuni'], finance: ['tsundere'], frontend: ['perfectionist'],
   gatekeeper: ['sharp-tongued-boss', 'rule-lawyer'], growth: ['hot-blooded', 'gossip-hub'], inventory: ['deadpan'], legal: ['rule-lawyer', 'deadpan'],
   manager: ['meeting-forever', 'caffeine-addict'], product: ['airhead-rookie'], proposal: ['hot-blooded'], researcher: ['slacker-pro'], reviewer: ['rule-lawyer'],
   secretary: ['gossip-hub', 'snack-hoarder'], support: ['overworked'], tester: ['doom-sayer'], ux: ['plant-whisperer', 'perfectionist'], verifier: ['tsundere'], composer: ['snack-hoarder'],
@@ -95,6 +97,7 @@ const QUIRKS = {
 /* 各職業招牌動作 */
 const SIG = {
   boss: { n: '一舵定航', say: '全員，轉舵！', m: 'turn', fx: ['focus', 'sparkle'], bubble: 'shout' },
+  chef: { n: '一鍋知人', say: '吃了再說。', m: 'raise', fx: ['sparkle'] },
   secretary: { n: '掌燈照案', say: '這份我替您標好重點了。', m: 'raise', fx: ['sparkle'] },
   awakener: { n: '點靈', say: '醒來吧，新同事。', m: 'raise', fx: ['focus', 'sparkle', 'sparkle2'] },
   manager: { n: '揮旗排舟', say: '第三艘，出發！', m: 'wave', fx: ['speed'], bubble: 'shout' },
@@ -604,7 +607,7 @@ const FLOORS = [
   { n: 6, tag: '6F', name: '共享層', note: '共享工作區・開放座位・咖啡吧', rooms: [
     { id: 'project', name: '共享工作區', dept: 'project', row: 'back', x: [-16.5, -1], roles: [], deco: 'kanban' },
     { id: 'cowork', name: '開放座位', row: 'back', x: [-1, EXL], deco: 'cowork', col: 0xe6d9bf },
-    { id: 'pantry', name: '咖啡吧', row: 'front', x: [-16.5, -3], deco: 'pantry', col: 0xf7d9a8 },
+    { id: 'pantry', name: '咖啡吧', row: 'front', x: [-16.5, -3], deco: 'pantry', col: 0xf7d9a8, roles: [], pin: ['chef'], spot: [3.75, -2.2] },   // spot：爐台位置（相對房間中心；在圓桌東邊、靠走廊，冰箱不會擋到）
     { id: 'lounge6', name: '交誼區', row: 'front', x: [-3, EXL], deco: 'lounge', col: 0xd8e6c4 },
   ] },
   { n: 7, tag: '7F', name: '擴充層', note: '彈性擴充辦公・點靈室', rooms: [
@@ -1045,6 +1048,40 @@ function buildDesk(parent, lead) {
   mesh(new T.CircleGeometry(0.035, 16), clay(C.teal, { e: C.teal, ei: 0.8 }), 0, 0.18, 0.014, scr);
   return { g, screenMat };
 }
+/* 掌杓人的爐台：雙口爐、湯鍋、炒鍋，砧板上的材料照下鍋順序由左到右排一列 */
+function buildStove(parent, d) {
+  const g = new T.Group(); parent.add(g);
+  mesh(rbox(1.5, 0.6, 0.66, 0.04), clay(C.silver, { m: 0.45, r: 0.35 }), 0, 0.3, 0, g);
+  mesh(rbox(1.56, 0.05, 0.7, 0.02), clay(0x5a5660, { m: 0.6, r: 0.3 }), 0, 0.625, 0, g);
+  mesh(rbox(1.4, 0.06, 0.03, 0.01), clay(C.ink), 0, 0.45, -0.33, g);   // 爐門把手（朝掌杓人）
+  const flame = new T.MeshStandardMaterial({ color: 0x3a8cff, emissive: 0x3a8cff, emissiveIntensity: 0, roughness: 0.4 });
+  const flames = [];
+  [-0.38, 0.05].forEach(x => { mesh(new T.TorusGeometry(0.13, 0.018, 6, 20), clay(C.ink), x, 0.66, 0.02, g).rotation.x = Math.PI / 2;
+    for (let i = 0; i < 6; i++) { const a = i / 6 * TAU, f = mesh(new T.ConeGeometry(0.025, 0.07, 6), flame, x + Math.cos(a) * 0.1, 0.68, 0.02 + Math.sin(a) * 0.1, g); f.castShadow = false; flames.push(f); } });
+  // 湯鍋（鍋蓋會跳）
+  mesh(cyl(0.2, 0.18, 0.26, 22), clay(0xd9622b, { r: 0.35 }), -0.38, 0.8, 0.02, g);
+  const lid = new T.Group(); lid.position.set(-0.38, 0.94, 0.02); g.add(lid);
+  mesh(cyl(0.21, 0.21, 0.03, 22), clay(0xb94e20, { r: 0.35 }), 0, 0, 0, lid); mesh(sph(0.035, 10, 8), clay(C.ink), 0, 0.03, 0, lid);
+  [-1, 1].forEach(sd => mesh(rbox(0.08, 0.03, 0.05, 0.01), clay(C.ink), -0.38 + sd * 0.22, 0.88, 0.02, g));
+  // 炒鍋
+  mesh(sph(0.17, 18, 10, 0, TAU, Math.PI / 2, Math.PI / 2), clay(0x2b2622, { m: 0.6, r: 0.35 }), 0.05, 0.83, 0.02, g).material.side = T.DoubleSide;
+  const hd = mesh(cyl(0.02, 0.02, 0.3, 8), clay(C.wood2), 0.05, 0.8, -0.27, g); hd.rotation.x = Math.PI / 2 - 0.25;
+  // 砧板與排成一列的材料
+  mesh(rbox(0.42, 0.04, 0.3, 0.02), clay(C.wood, { r: 0.7 }), 0.5, 0.67, 0.02, g);
+  [[0xf2c14e, 'sph'], [0x7fb069, 'sph'], [0xe35d6a, 'sph'], [0xfbf8f2, 'box'], [0x9c7250, 'box']].forEach(([c, k], i) => {
+    const x = 0.34 + i * 0.08; if (k === 'sph') mesh(sph(0.032, 10, 8), clay(c), x, 0.72, 0.02, g); else mesh(rbox(0.05, 0.04, 0.05, 0.01), clay(c), x, 0.71, 0.02, g); });
+  // 蒸氣（只在開火時冒）
+  const steamMat = new T.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0, roughness: 1, depthWrite: false });
+  const steam = []; for (let i = 0; i < 5; i++) { const s = mesh(sph(0.07, 10, 8), steamMat.clone(), -0.38, 1.0, 0.02, g); s.castShadow = false; s.userData.ph = i / 5; steam.push(s); }
+  d.cook = { flame, flames, lid, steam, on: 0 };
+  return { g, screenMat: new T.MeshStandardMaterial() };   // 沒有螢幕；給狀態切換用的假材質
+}
+function buildStool(parent) {
+  const g = new T.Group(); parent.add(g);
+  mesh(cyl(0.2, 0.2, 0.06, 16), clay(C.wood, { r: 0.6 }), 0, 0.36, -0.05, g);
+  [0, 1, 2].forEach(i => { const a = i / 3 * TAU, l = mesh(cyl(0.02, 0.025, 0.34, 6), clay(C.wood2), Math.cos(a) * 0.13, 0.17, -0.05 + Math.sin(a) * 0.13, g); l.rotation.set(Math.sin(a) * 0.15, 0, -Math.cos(a) * 0.15); });
+  return g;
+}
 function buildChair(parent) {
   const g = new T.Group(); parent.add(g);
   mesh(rbox(0.5, 0.08, 0.48, 0.04), clay(C.black, { r: 0.6 }), 0, 0.34, 0, g);
@@ -1065,6 +1102,11 @@ function buildProp(kind) {
     case 'orb': { m(sph(0.13, 24, 16), new T.MeshPhysicalMaterial({ color: C.lav, emissive: 0x9a7bd6, emissiveIntensity: 0.9, roughness: 0.1, transmission: 0.3, transparent: true, opacity: 0.85 }), 0, 0, 0); m(sph(0.05), clay(0xffffff, { e: 0xffffff, ei: 1 }), 0, 0, 0); g.add(new T.PointLight(0xb89cff, 0.6, 2)); break; }
     case 'flag': { m(cyl(0.015, 0.015, 0.6, 8), clay(C.black), 0, 0.15, 0); const f = m(rbox(0.3, 0.2, 0.01, 0.005), clay(C.purple), 0.15, 0.36, 0); f.name = 'flagcloth'; break; }
     case 'qsign': { m(cyl(0.015, 0.015, 0.4, 8), clay(C.wood2), 0, 0.05, 0); const tex = cvs(128, 128, x => { x.fillStyle = '#fff8e6'; x.fillRect(0, 0, 128, 128); txt(x, '?', 64, 70, 100, '#9a7bd6'); }); m(rbox(0.28, 0.28, 0.03, 0.02), [clay(C.cream), clay(C.cream), clay(C.cream), clay(C.cream), new T.MeshStandardMaterial({ map: tex }), clay(C.cream)], 0, 0.32, 0); break; }
+    case 'ladle': {   // 用到發黑的長柄湯杓
+      const h = m(cyl(0.016, 0.02, 0.5, 8), clay(0x2b2622, { r: 0.4, m: 0.5 }), 0, 0.1, 0);
+      m(sph(0.08, 16, 10, 0, TAU, Math.PI / 2, Math.PI / 2), clay(0x4a4440, { m: 0.7, r: 0.35 }), 0, -0.15, 0.03).material.side = T.DoubleSide;
+      m(new T.TorusGeometry(0.02, 0.006, 6, 12), clay(0x2b2622, { m: 0.5 }), 0, 0.36, 0);
+      break; }
     case 'scroll': { const r = m(cyl(0.05, 0.05, 0.36, 12), clay(C.cream), 0, 0, 0); r.rotation.z = Math.PI / 2; [-0.2, 0.2].forEach(x => { const k = m(cyl(0.025, 0.025, 0.06, 10), clay(C.wood2), x, 0, 0); k.rotation.z = Math.PI / 2; }); m(new T.TorusGeometry(0.052, 0.012, 6, 16), clay(C.red), 0, 0, 0).rotation.y = Math.PI / 2; break; }
     case 'mug': case 'bigmug': case 'cup': { const s = kind === 'bigmug' ? 1.6 : 1; m(cyl(0.07 * s, 0.06 * s, 0.14 * s, 16), clay(kind === 'cup' ? C.cream : C.purple), 0, 0, 0); m(new T.TorusGeometry(0.04 * s, 0.012 * s, 6, 12), clay(kind === 'cup' ? C.cream : C.purple), 0.075 * s, 0, 0); m(cyl(0.062 * s, 0.062 * s, 0.01, 16), clay(0x6b4228), 0, 0.065 * s, 0); break; }
     case 'blueprint': { const r = m(cyl(0.05, 0.05, 0.4, 12), clay(0x6f9ee0), 0, 0, 0); r.rotation.z = Math.PI / 2; m(rbox(0.3, 0.01, 0.2, 0.005), clay(0x4f7fd0), 0, -0.04, 0.12); break; }
@@ -1119,6 +1161,14 @@ function buildHat(kind, g) {
     case 'tall': m(cyl(0.26, 0.3, 0.55, 24), clay(C.ink, { r: 0.6 }), 0, 0.6, -0.04); m(cyl(0.31, 0.31, 0.06, 24), clay(C.purple), 0, 0.38, -0.04); m(cyl(0.08, 0.08, 0.02, 16), clay(C.red), 0, 0.62, 0.24).rotation.x = Math.PI / 2; break;
     case 'beret': { const b = m(lumpy(sph(0.36, 20, 12), 0.04, 6), fuzz(C.purple, C.lav), -0.06, 0.4, -0.04); b.scale.set(1.15, 0.38, 1.1); b.rotation.z = 0.3; m(cyl(0.015, 0.015, 0.07, 6), clay(C.purple), -0.06, 0.55, -0.04); break; }
     case 'bandana': { const b = m(new T.TorusGeometry(0.43, 0.06, 10, 30), clay(C.purple), 0, 0.2, 0); b.rotation.x = Math.PI / 2 - 0.15; const k = m(sph(0.07), clay(C.purple), 0.05, 0.14, -0.45); m(sph(0.05), clay(C.purple), -0.05, 0.08, -0.48); break; }
+    case 'kerchief': {   // 頭巾：包住頭頂，在後腦打一個大結，兩條布尾垂下來
+      const kc = clay(0xf6efe2, { r: 0.75 }), kd = clay(0xd9622b, { r: 0.6 });
+      const c = m(lumpy(sph(0.47, 26, 14, 0, TAU, 0, Math.PI * 0.42), 0.03, 8), kc, 0, 0.03, -0.02); c.rotation.x = -0.18;
+      const band = m(new T.TorusGeometry(0.45, 0.035, 8, 32), kd, 0, 0.12, -0.02); band.rotation.x = Math.PI / 2 - 0.18;
+      m(lumpy(sph(0.11, 12, 10), 0.08, 6), kc, 0, 0.2, -0.47);
+      [-1, 1].forEach(sd => { const w = m(lumpy(sph(0.12, 12, 10), 0.08, 6, sd), kc, sd * 0.14, 0.24, -0.46); w.scale.set(1.3, 0.75, 0.5); w.rotation.z = sd * 0.45; });
+      [-1, 1].forEach(sd => { const t = m(cap(0.05, 0.2), kc, sd * 0.07, -0.02, -0.5); t.rotation.set(-0.35, 0, sd * 0.25); });
+      break; }
     case 'goggles': { const b = m(new T.TorusGeometry(0.43, 0.035, 8, 28), clay(C.black), 0, 0.22, 0); b.rotation.x = Math.PI / 2 - 0.25; [-0.13, 0.13].forEach(x => { const r = m(cyl(0.09, 0.09, 0.06, 16), clay(C.silver, { m: 0.5, r: 0.3 }), x, 0.32, 0.33); r.rotation.x = Math.PI / 2 - 0.6; m(cyl(0.07, 0.07, 0.065, 16), new T.MeshPhysicalMaterial({ color: 0x9fe8ff, roughness: 0.1, transparent: true, opacity: 0.8 }), x, 0.32, 0.33).rotation.x = Math.PI / 2 - 0.6; }); break; }
   }
 }
@@ -1177,11 +1227,12 @@ function buildDoll(role, deskPos, parent, fi, room) {
   const d = { role, sig: SIG[role.id] || { n: '埋頭苦幹', say: '交給我。', m: 'raise', fx: ['sparkle'] }, quirks: (QUIRKS[role.id] || []).map(q => ({ id: q, ...TROPES[q] })), phase: hashStr(role.id) * 10, meshes: [] };
   const station = new T.Group(); station.position.copy(deskPos); parent.add(station);
   d.station = station;
-  const desk = buildDesk(station, role.lead); desk.g.position.set(0, 0, 0.55); d.screenMat = desk.screenMat;
-  const chair = buildChair(station); d.chair = chair;
+  const desk = role.station === 'stove' ? buildStove(station, d) : buildDesk(station, role.lead); desk.g.position.set(0, 0, 0.55); d.screenMat = desk.screenMat;
+  const chair = role.station === 'stove' ? buildStool(station) : buildChair(station); d.chair = chair;
   const deskProp = buildProp(role.prop); deskProp.scale.setScalar(0.85); deskProp.position.set(-0.42 - (role.lead ? 0.15 : 0), 0.82, 0.55); station.add(deskProp);
   if (role.prop === 'skylantern' || role.prop === 'orb') deskProp.position.y = 1.05;
   if (role.prop === 'wheel') { deskProp.rotation.x = -0.6; deskProp.position.y = 0.9; }
+  if (role.prop === 'ladle') { deskProp.position.set(-0.62, 0.7, 0.55); deskProp.rotation.set(0, 0, 0.5); }   // 湯杓靠在爐台邊
   d.deskProp = deskProp;
 
   const body = new T.Group(); body.position.copy(deskPos); parent.add(body); d.body = body;
@@ -1190,11 +1241,24 @@ function buildDoll(role, deskPos, parent, fi, room) {
   [legL, legR].forEach(l => { mesh(cap(0.1, 0.14), clay(C.ink), 0, -0.15, 0, l); const sh = mesh(sph(0.11, 14, 10), clay(C.cream, { r: 0.6 }), 0, -0.29, 0.04, l); sh.scale.set(1, 0.65, 1.35);
     const so = mesh(cyl(0.105, 0.11, 0.035, 14), clay(C.ink), 0, -0.335, 0.04, l); so.scale.set(1, 1, 1.35); });   // 鞋底
   const torso = new T.Group(); torso.position.y = 0.32; root.add(torso); d.torso = torso;
+  if (role.stout) root.scale.set(1.12, 0.95, 1.12);   // 矮壯
   // 身體
   if (role.outfit === 'robe') { mesh(cyl(0.22, 0.36, 0.5, 24), clay(role.top), 0, 0.14, 0, torso); mesh(sph(0.23, 20, 14), clay(role.top), 0, 0.36, 0, torso); mesh(cyl(0.05, 0.05, 0.5, 8), clay(C.gold, { r: 0.4, m: 0.4 }), 0, 0.16, 0.27, torso).scale.set(1, 1, 0.5); }
   else {
     const body = mesh(sph(0.3, 24, 18), clay(role.top), 0, 0.2, 0, torso); body.scale.set(1, 1.05, 0.88);
-    if (role.outfit === 'jacket') {
+    if (role.outfit === 'apron') {
+      // 白色雙排釦廚師服＋橘色長圍裙（下襬過膝）＋後腰大結＋腰後掛湯杓
+      [[-0.07, 0.3], [0.07, 0.3], [-0.07, 0.36], [0.07, 0.36]].forEach(([x, y]) => mesh(sph(0.02, 8, 6), clay(C.ink), x, y, 0.235, torso));
+      const ap = clay(role.apron), apD = clay(new T.Color(role.apron).multiplyScalar(0.8).getHex());
+      const bib = mesh(rbox(0.3, 0.22, 0.04, 0.02), ap, 0, 0.22, 0.27, torso); bib.rotation.x = -0.12;
+      const skirt = mesh(cyl(0.3, 0.37, 0.46, 24, 1, true, -1.15, 2.3), ap, 0, -0.06, 0.02, torso); skirt.material.side = T.DoubleSide;
+      mesh(new T.TorusGeometry(0.29, 0.03, 8, 28), apD, 0, 0.13, 0, torso).rotation.x = Math.PI / 2;   // 腰帶
+      [-1, 1].forEach(sd => { const st = mesh(cyl(0.014, 0.014, 0.3, 6), apD, sd * 0.12, 0.42, 0.1, torso); st.rotation.set(-0.5, 0, sd * 0.3); });   // 掛頸帶
+      [-1, 1].forEach(sd => { const lp = mesh(sph(0.085, 12, 8), apD, sd * 0.09, 0.12, -0.31, torso); lp.scale.set(1.3, 0.75, 0.55); lp.rotation.z = sd * 0.5; });   // 後腰蝴蝶結
+      mesh(sph(0.04, 8, 6), apD, 0, 0.12, -0.31, torso);
+      const pk = mesh(rbox(0.2, 0.1, 0.03, 0.015), apD, 0.06, 0.0, 0.34, torso); pk.rotation.x = -0.18;
+      const hang = buildProp('ladle'); hang.scale.setScalar(0.85); hang.position.set(0.2, 0.02, -0.3); hang.rotation.set(0.15, 0, -0.25); torso.add(hang);
+    } else if (role.outfit === 'jacket') {
       const shirt = mesh(sph(0.2, 20, 14), clay(C.white), 0, 0.2, 0.12, torso); shirt.scale.set(0.8, 1.15, 0.8);
       const chain = mesh(new T.TorusGeometry(0.1, 0.012, 6, 20, Math.PI), clay(C.silver, { m: 0.8, r: 0.35 }), 0, 0.34, 0.22, torso); chain.rotation.z = Math.PI; chain.rotation.x = -0.4;
       // 西裝翻領＋釦子
@@ -1286,6 +1350,7 @@ function layout() {
     const n = list.length, rows = n <= 3 ? 1 : n <= 8 ? 2 : 3, cols = Math.ceil(n / rows);
     const zs = rows === 1 ? [r.cz] : rows === 2 ? [r.cz - 1.5, r.cz + 1.5] : [r.cz - 2.6, r.cz, r.cz + 2.6];
     const gap = Math.min(3.6, (r.w - 1.6) / Math.max(1, cols - 0.4));
+    if (r.spot && list.length === 1) { buildDoll(list[0], new T.Vector3(r.cx + r.spot[0], 0.08, r.cz + r.spot[1]), fl.g, fi, r); return; }
     list.forEach((role, i) => {
       const row = Math.floor(i / cols), col = i % cols, inRow = Math.min(cols, n - row * cols);
       const x = r.cx + (col - (inRow - 1) / 2) * gap;
@@ -1893,6 +1958,20 @@ function openSand() {
   c.innerHTML = `<b>夜航沙盤</b><p>${st.text}</p><a href="journey.html">搭上夜航 →</a>`;
   c.classList.add('on'); sandCardT = 10;
 }
+/* 掌杓人照台灣時間備餐：早餐 7–9、午餐 10:30–13、點心 15–16、晚餐 16:30–19、宵夜 21–22 開火；11:45、17:45 喊開飯 */
+const MEALS = [[7, 9, '早餐'], [10.5, 13, '午餐'], [15, 16, '點心'], [16.5, 19, '晚餐'], [21, 22, '宵夜']];
+let chefCall = '';
+function chefTick(t, dt) {
+  const d = dolls.find(x => x.cook); if (!d) return;
+  const h = taipei().h, meal = MEALS.find(([a, b]) => h >= a && h < b);
+  const k = d.cook, atHome = !d.hidden && !d.moving && d.body.position.distanceTo(d.station.position) < 0.6;
+  k.on += ((meal && atHome ? 1 : 0) - k.on) * Math.min(1, dt * 2);
+  k.flame.emissiveIntensity = k.on * (1.6 + Math.sin(t * 17) * 0.3); k.flames.forEach((f, i) => { f.visible = k.on > 0.05; f.scale.y = 0.7 + k.on * (0.6 + Math.sin(t * 13 + i) * 0.25); });
+  k.lid.position.y = 0.94 + (k.on > 0.5 ? Math.max(0, Math.sin(t * 9)) * 0.025 : 0); k.lid.rotation.z = k.on > 0.5 ? Math.sin(t * 7) * 0.05 : 0;
+  k.steam.forEach(s => { const u = (t * 0.35 + s.userData.ph) % 1; s.position.set(-0.38 + Math.sin(u * 6 + s.userData.ph * 9) * 0.06, 1.0 + u * 0.8, 0.02); s.scale.setScalar(0.6 + u * 1.6); s.material.opacity = k.on * 0.5 * Math.sin(u * Math.PI); s.visible = k.on > 0.05; });
+  const key = meal && (Math.abs(h - 11.75) < 0.02 || Math.abs(h - 17.75) < 0.02) ? Math.round(h) + '' : '';
+  if (key && key !== chefCall && atHome) { chefCall = key; speak(d, pick(['開飯！吃了再說。', '湯好了，碗自己拿。', '今天的菜三十五分鐘，趁熱。'])); }
+}
 function sandCardTick(dt) { if (sandCardT > 0 && (sandCardT -= dt) <= 0) { const c = document.getElementById('sandCard'); if (c) c.classList.remove('on'); } }
 
 /* 只看某一層：其他樓層藏起來，光影也跟著那一層 */
@@ -2426,7 +2505,7 @@ let VOL = 0.45, cicadaBed = null;   // 第一次來先用中小音量，再慢�
 try { const v = parseFloat(localStorage.getItem('office3d.vol')); if (v >= 0 && v <= 1) VOL = v; } catch (e) { /* 私密視窗讀不到也沒關係 */ }
 let gestured = false;
 function initAudio() {
-  gestured = true;
+  gestured = true; unlockMusic();
   if (AC) { if (AC.state === 'suspended' && !document.hidden) AC.resume(); return; }
   const Ctx = window.AudioContext || window.webkitAudioContext; if (!Ctx) return;
   AC = new Ctx();
@@ -2441,7 +2520,7 @@ function initAudio() {
 ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(e => addEventListener(e, initAudio, { passive: true }));
 document.addEventListener('visibilitychange', () => {
   if (AC) document.hidden ? AC.suspend() : AC.resume();
-  if (document.hidden) Object.values(players).forEach(a => a.pause());   // 回來時從原本的位置接著播
+  if (document.hidden) DECKS.forEach(a => { if (!a.paused) { songPos[a.f] = a.currentTime; a.pause(); } });   // 回來時從原本的位置接著播
 });
 function impulse(sec, decay) { const n = AC.sampleRate * sec, b = AC.createBuffer(2, n, AC.sampleRate); for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, decay); } return b; }
 function noise() { const n = AC.sampleRate * 2, b = AC.createBuffer(1, n, AC.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; return b; }
@@ -2536,7 +2615,6 @@ function ambTick() {
  */
 const SEASON_EN = { 春: 'spring', 夏: 'summer', 秋: 'autumn', 冬: 'winter' };
 const PLAYLIST = (window.OFFICE_PLAYLIST || []).map(x => { const f = x.f || x, [slot, season] = f.split('-'); return { f, slot, season, g: x.g || 0.6 }; });
-const players = {};
 const MUSIC_MAX = 1, FLOOR_MUSIC_GAIN = 0.85;   // 單層時音樂稍微小一點，讓那層的音效聽得到
 // 每層自己的背景音樂：依那層在做什麼挑風格，四層的曲子互不重複（對檔名的關鍵字）
 const FLOOR_MUSIC = [
@@ -2569,37 +2647,57 @@ function nextSong(ch) {
   playedBy[ch] = played; curBy[ch] = s;
   return s;
 }
-function player(f) {
-  if (!players[f]) {
-    const a = new Audio('audio/source/' + encodeURIComponent(f)); a.preload = 'auto'; a.volume = 0; a.v = 0; a.g = (PLAYLIST.find(x => x.f === f) || {}).g;
-    a.addEventListener('ended', () => { a.currentTime = 0; if (curSong === f) { a.done = true; } });
-    players[f] = a;
+/* 兩台播放器輪流用（A 淡出、B 淡入），每首播到哪裡記在 songPos，回來接著播。
+ * 手機（尤其 iPhone）只准「被點過的那台播放器」出聲，所以第一次輕點時兩台都先解鎖，之後換歌只換音檔、不換播放器。 */
+const songPos = {}, songGain = f => (PLAYLIST.find(x => x.f === f) || {}).g || 0.6;
+const DECKS = [0, 1].map(() => { const a = new Audio(); a.preload = 'auto'; a.v = 0; a.f = null; a.unlocked = false;
+  a.addEventListener('ended', () => { songPos[a.f] = 0; if (a.f === curSong) a.done = true; });
+  a.addEventListener('error', () => { if (a.f) console.warn('音樂載入失敗：', a.f); if (a.f === curSong) a.done = true; });
+  return a; });
+let musicErr = 0;
+function deckFor(f) {
+  let a = DECKS.find(x => x.f === f); if (a) return a;
+  a = DECKS[0].v <= DECKS[1].v ? DECKS[0] : DECKS[1];   // 拿比較小聲（正在淡出或閒著）的那台
+  if (a.f && a.currentTime) songPos[a.f] = a.currentTime;
+  a.f = f; a.g = songGain(f); a.done = false; a.v = 0; a.volume = 0;
+  a.src = 'audio/source/' + encodeURIComponent(f);
+  const t = songPos[f] || 0; if (t) a.addEventListener('loadedmetadata', () => { try { if (a.f === f) a.currentTime = t; } catch (e) { /* 忽略 */ } }, { once: true });
+  return a;
+}
+function pickSong() {
+  const ch = focus == null ? slotOf(taipei().h) : 'f' + focus;
+  if (ch !== chNow || !curSong) {   // 換層、換時段：那個頻道播過的曲子接著播，沒播過就挑一首從頭開始
+    chNow = ch; const keep = curBy[ch];
+    if (keep) curSong = keep; else { const n = nextSong(ch); if (n) { curSong = n; songPos[n] = 0; } }
   }
-  return players[f];
+}
+function unlockMusic() {   // 在使用者輕點的當下（同一個事件裡）呼叫，手機才肯播
+  if (!PLAYLIST.length) return;
+  pickSong(); if (!curSong) return;
+  const a = deckFor(curSong); if (a.paused && !document.hidden) a.play().then(() => { a.unlocked = true; }).catch(() => {});
+  DECKS.forEach(b => { if (b === a || b.unlocked) return; b.muted = true; b.src = a.src; b.play().then(() => { b.pause(); b.muted = false; b.unlocked = true; b.f = null; }).catch(() => { b.muted = false; }); });
 }
 function musicFrame(dt) {
   if (!gestured || !PLAYLIST.length) return;
   const on = !document.hidden;
-  const ch = focus == null ? slotOf(taipei().h) : 'f' + focus;
-  if (ch !== chNow || !curSong) {   // 換層、換時段：那個頻道播過的曲子接著播，沒播過就挑一首從頭開始
-    chNow = ch; const keep = curBy[ch];
-    if (keep) curSong = keep; else { const n = nextSong(ch); if (n) { curSong = n; player(n).currentTime = 0; } }
-  }
-  const cur = curSong && players[curSong];
-  if (cur && cur.done) { cur.done = false; const n = nextSong(chNow); if (n) { curSong = n; const a = player(n); a.currentTime = 0; } }
-  // 快播完時先開始淡出，下一首接著淡入
+  pickSong();
+  const cur = DECKS.find(x => x.f === curSong);
+  if (cur && cur.done) { cur.done = false; const n = nextSong(chNow); if (n && n !== curSong) { curSong = n; songPos[n] = 0; } }
+  // 快播完時先開始淡出，下一首用另一台接著淡入
   if (cur && !cur.paused && cur.duration && cur.duration - cur.currentTime < 3) cur.done = true;
-  Object.entries(players).forEach(([f, a]) => {
-    const target = on && f === curSong ? (focus == null ? MUSIC_MAX : FLOOR_MUSIC_GAIN) * VOL * (a.g || 0.6) : 0;
+  if (curSong && on) deckFor(curSong);
+  DECKS.forEach(a => {
+    if (!a.f) return;
+    const target = on && a.f === curSong ? (focus == null ? MUSIC_MAX : FLOOR_MUSIC_GAIN) * VOL * (a.g || 0.6) : 0;
     a.v += T.MathUtils.clamp(target - a.v, -dt / 3, dt / 3);   // 3 秒淡入淡出
     try { a.volume = T.MathUtils.clamp(a.v, 0, 1); } catch (e) { /* iOS 不能調音量 */ }
-    if (target > 0 && a.paused) a.play().catch(() => {});
-    if (target === 0 && a.v <= 0.001 && !a.paused) a.pause();   // 不歸零，回來接著播
+    if (target > 0 && a.paused && !a.pending) { a.pending = true; a.play().then(() => { a.pending = false; }).catch(() => { a.pending = false; musicErr++; }); }
+    if (target === 0 && a.v <= 0.001 && !a.paused) { songPos[a.f] = a.currentTime; a.pause(); }   // 記住位置，回來接著播
   });
 }
 function setVolume(v) {
   VOL = T.MathUtils.clamp(v, 0, 1); if (master) master.gain.setTargetAtTime(VOL, AC.currentTime, 0.05);
-  Object.values(players).forEach(a => { if (a.v > 0) a.v = Math.min(a.v, MUSIC_MAX * VOL * (a.g || 0.6)); });
+  DECKS.forEach(a => { if (a.v > 0) a.v = Math.min(a.v, MUSIC_MAX * VOL * (a.g || 0.6)); });
   try { localStorage.setItem('office3d.vol', String(VOL)); } catch (e) { /* 忽略 */ }
 }
 
@@ -2828,7 +2926,7 @@ function frame() {
   updateCamera();
   if (window.OFFICE_EXT && OFFICE_EXT.tick) OFFICE_EXT.tick(t, dt);
   if (SAND && deepVisible(SAND.group)) SAND.tick(dt, taipei().h);
-  sandCardTick(dt); autoTick(dt);
+  sandCardTick(dt); autoTick(dt); chefTick(t, dt);
   if (FACADE && FACADE.tick) FACADE.tick(t, dt);
   adaptRes(dt);
   if (++shadowTick % 3 === 0 || tween) renderer.shadowMap.needsUpdate = true;
@@ -2869,5 +2967,5 @@ function frame() {
 }
 requestAnimationFrame(frame);
 window.__navBlocked = (fi, p) => !navFree(navGrids[fi], p);
-window.__office = { get SAND() { return SAND; }, openSand: () => openSand(), LIFT, BOOK, WCLK, setSpeed, setLayout, get siteG() { return siteG; }, get SITE() { return SITE; }, navGrids, routePts, whereOf, NAV: { C: NAV_C, X0: NAV_X0, Z0: NAV_Z0, W: NAV_W, H: NAV_H }, LAYOUT, get occ() { return occ; },GFX, get dpr() { return renderer.getPixelRatio(); }, renderer, scene, sim(sec) { for (let k = 0; k < sec / 0.05; k++) { simOff += 0.05; const tn = now(); eventTick(tn); liftStep(0.05); dolls.forEach(d => { think(d, tn); if (d.plan.length) stepNav(d, 0.05); }); } }, dolls, setState, STATES, select, controls, resetView, setFocus, rotateBy, goTo, FLOORS, get focus() { return focus; }, get audio() { return AC; }, music: () => Object.entries(players).map(([n, a]) => ({ n, paused: a.paused, t: +a.currentTime.toFixed(1), v: +a.v.toFixed(2), err: a.error && a.error.code })) };
+window.__office = { get SAND() { return SAND; }, openSand: () => openSand(), LIFT, BOOK, WCLK, setSpeed, setLayout, get siteG() { return siteG; }, get SITE() { return SITE; }, navGrids, routePts, whereOf, NAV: { C: NAV_C, X0: NAV_X0, Z0: NAV_Z0, W: NAV_W, H: NAV_H }, LAYOUT, get occ() { return occ; },GFX, get dpr() { return renderer.getPixelRatio(); }, renderer, scene, sim(sec) { for (let k = 0; k < sec / 0.05; k++) { simOff += 0.05; const tn = now(); eventTick(tn); liftStep(0.05); dolls.forEach(d => { think(d, tn); if (d.plan.length) stepNav(d, 0.05); }); } }, dolls, setState, STATES, select, controls, resetView, setFocus, rotateBy, goTo, FLOORS, get focus() { return focus; }, get audio() { return AC; }, music: () => DECKS.map(a => ({ n: a.f, paused: a.paused, t: +a.currentTime.toFixed(1), v: +a.v.toFixed(2), err: a.error && a.error.code, unlocked: a.unlocked })) };
 })();
