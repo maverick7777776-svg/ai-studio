@@ -43,6 +43,7 @@ const SHOTS = {
   stage: { name: '皮影', dur: 12, side: 1, cond: C.ferry, f: (t, k) => { const x = at(0, 762 + 76 * k); set(x, 1.3 + 1.6 * k, F.zs + 23, mix(x, at(0, 800), .55), 6.8, F.zs, 42); } },
   shadow: { name: '影子', dur: 11, side: 1, cond: C.shadow, f: (t, k) => { const r = at(0, 800), x = clamp(r * (1 - F.M) - 10, r - F.half + 16, r + F.half - 16); set(x - 4 + 8 * k, 1.6, F.zs + 29, x - 6, 6.2, F.zs, 46); } },
   river: { name: '河階', dur: 12, side: 1, cond: C.ferry, f: (t, k) => set(at(0, 859 - 5 * k), -.2 + .4 * k, -22.6, at(0, 784), 5.2, -46, 52) },
+  hero: { name: '渡口', dur: 16, side: 1, cond: C.ferry, f: (t, k) => set(at(0, 878 - 4 * k), .9 + .3 * k, -21.5, at(0, 795), 5.5, -50, 56) },                // 定調圖 v3/15 的角度：渡口碼頭邊往西看
   arch: { name: '燈籠橋', dur: 12, side: 1, cond: C.ferry, f: (t, k) => set(at(0, 772 - 8 * k), 1.2 + .6 * k, -28, at(0, 727), 1.5, -40, 48) },
   quay: { name: '夜市', dur: 10, side: 1, cond: C.ferry, f: (t, k) => set(at(0, 718 + 26 * k), 1.75, 21, at(0, 770 + 26 * k), 2.6, 21.6, 46) },
   plat: { name: '月台', dur: 14, side: 1, cond: C.plat, f: (t, k) => set(at(0, 721 + 12 * k), .95, -6.2, at(0, 790), 2.6, -1.2, 44) },
@@ -61,7 +62,7 @@ const SHOTS = {
   halt: { name: '空白站', dur: 10, side: 1, cond: C.halt, f: (t, k) => set(at(3, 836) - 8 * k, 2.2, 13.5, at(3, 792), 2.8, 5, 46) }
 };
 const SEQ = [
-  ['stage', 'plat', 'window', 'shadow', 'quay', 'aerial', 'prow', 'side', 'pass', 'roof', 'chase'],
+  ['hero', 'stage', 'plat', 'window', 'shadow', 'quay', 'aerial', 'prow', 'side', 'pass', 'roof', 'chase'],
   ['row', 'chorus', 'window', 'face', 'store', 'pass', 'prow', 'side', 'roof', 'chase'],
   ['pit', 'roof', 'rim', 'floor', 'lay', 'window', 'aerial', 'pass', 'side', 'chase'],
   ['colour', 'prow', 'pencil', 'side', 'halt', 'window', 'aerial', 'pass', 'roof']

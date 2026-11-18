@@ -351,7 +351,7 @@ void main(){ float face=pow(abs(dot(normalize(vN),normalize(vV))),1.8); float du
 
 /* ================= 探照燈塔：看台兩端的岸邊各一座木格子塔，頂上一盞燈斜打長幕 ================= */
 { const Pt = [];
-  [[46, 64.6, 64], [146, 64.6, 136]].forEach(o => { const x = pu(o[0]), z = pz(o[1]), top = 8.2, hw = .9;
+  [[34, 91, 62], [166, 91.5, 138]].forEach(o => { const x = pu(o[0]), z = pz(o[1]), top = 17.5, hw = 1.2;
     [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(c => kit.beam(B, x + c[0] * hw * 1.4, GND, z + c[1] * hw * 1.4, x + c[0] * hw, top, z + c[1] * hw, .2, .2, DK));
     for (let y = GND + 1.6; y < top; y += 1.8) { const f = (y - GND) / (top - GND), w = mix(hw * 1.4, hw, f), w2 = mix(hw * 1.4, hw, Math.min(1, (y + 1.8 - GND) / (top - GND)));
       [[-1, -1, 1, -1], [1, -1, 1, 1], [1, 1, -1, 1], [-1, 1, -1, -1]].forEach(e => { kit.beam(B, x + e[0] * w, y, z + e[1] * w, x + e[2] * w, y, z + e[3] * w, .09, .09, DK); kit.beam(B, x + e[0] * w, y, z + e[1] * w, x + e[2] * w2, Math.min(top, y + 1.8), z + e[3] * w2, .06, .06, DK); }); }
@@ -524,6 +524,55 @@ const MINE = { n: 0, list: [], max: 24 };
   pm.color.setRGB(1.7, .8, .3); const pts = new T.Points(gp, pm); pts.frustumCulled = false; grp.add(pts); MINE.pts = pts; }
 F.release = () => { const t = st.time, x = 151 + R() * 14; MINE.list.push({ t, x, y: 66.4, ph: R() * 6, c: WARM[R() * 3 | 0] }); if (MINE.list.length > MINE.max) MINE.list.shift(); MINE.n++; };
 
+/* ================= 照定調圖 v3/15 補上的：長幕後面的高架車站、河岸攤棚、有頂的燈籠橋 =================
+ * 圖上看得到的東西：長幕背後是一道石砌高堤，堤上有月台雨棚、整排亮窗的列車、木骨架的兩層站房和塔樓、有頂天橋接樓梯下到後台；
+ * 左岸沿河一排瓦頂木攤，掛滿燈籠；遠處的石拱橋上蓋了一條有頂的廊。 */
+const HIWIN = [];
+{ const TOP = 16.6, zf = pz(106);                                                // 高堤頂、堤的南面
+  /* 石堤：一層一層的石砌，前面一排扶壁，頂上一道矮牆 */
+  P3.push(G.box(222, TOP - WY + 1.5, 13, 0x9a9080, pu(139), (TOP + WY - 1.5) / 2, pz(112.5)));
+  for (let y = WY + .8, k = 0; y < TOP; y += 1.25, k++) P3.push(G.box(222.2, .1, 13.1, k % 2 ? 0x7a7262 : 0x847b6a, pu(139), y, pz(112.5)));
+  for (let x = 30; x <= 248; x += 11) P3.push(G.box(1.5, TOP - WY, 1.1, 0x625b4e, pu(x), (TOP + WY) / 2, zf + .5));
+  P3.push(G.box(222, 1, .5, 0x8a8272, pu(139), TOP + .5, zf - .2));
+  /* 堤上的月台雨棚：木柱一排，屋簷下一盞一盞燈 */
+  for (let x = 34; x <= 120; x += 6.5) { P3.push(G.cyl(.15, .17, 4.4, 6, 0x3a2a1e, pu(x), TOP + 2.2, pz(107.6))); if (x < 150) lan(pu(x + 3.2), TOP + 3.7, pz(107.8), .28, 1, true); }
+  { const rf = kit.roofGeo(5.6, 1.3, 90, 0x37424a); rf.rotateY(Math.PI / 2); P3.push(G.tf(rf, pu(77), TOP + 4.4, pz(109.6))); P3.push(G.box(90, .25, 5.8, 0x4a3424, pu(77), TOP + 4.3, pz(109.6))); }
+  /* 列車：六節，深藍灰車身、金色腰線，整排亮窗朝著河 */
+  for (let c = 0; c < 6; c++) { const x0 = 30 + c * 21.4, cx = x0 + 10.2, zc = pz(113.5);
+    P3.push(G.box(20.4, 3, 3.1, 0x2c3a44, pu(cx), TOP + 2.1, zc), G.box(20.5, .16, 3.15, 0xc9a24a, pu(cx), TOP + 1.25, zc), G.box(20.2, .5, 2.6, 0x3a4650, pu(cx), TOP + 3.85, zc), G.box(20.6, .7, 2.6, 0x1a1a1a, pu(cx), TOP + .45, zc));
+    for (let k = 0; k < 8; k++) HIWIN.push(G.box(1.5, 1.05, .06, 0xffd08a, pu(x0 + 1.6 + k * 2.4), TOP + 2.45, zc + 1.57)); }
+  { const x0 = 30 + 6 * 21.4, zc = pz(113.5); P3.push(G.box(9, 3.6, 3.1, 0x22303a, pu(x0 + 4.6), TOP + 2.4, zc), G.cyl(1.3, 1.3, 6, 16, 0x22303a, pu(x0 + 8.5), TOP + 2.5, zc, 0, 0, Math.PI / 2), G.cyl(.4, .5, 1.6, 10, 0x1a1a1a, pu(x0 + 10.2), TOP + 4.4, zc)); HIWIN.push(G.box(1.2, .9, .06, 0xffd08a, pu(x0 + 3), TOP + 3, zc + 1.57)); HALO.push(pu(x0 + 11.6), TOP + 2.2, zc); }
+  /* 站房：兩層、奶油白牆、深色木骨架，中間一座塔樓，屋頂掛小旗 */
+  const hall = (x0, x1, y0, y1, fl, rh) => { const w = x1 - x0, d = y1 - y0, cx = (x0 + x1) / 2, cz = pz((y0 + y1) / 2), hh = fl * 3.4, zF = pz(y0) + .06;
+    P3.push(G.box(w, hh, d, 0xeadfc6, pu(cx), TOP + hh / 2, cz));
+    for (let x = x0; x <= x1 + .01; x += 2.2) P3.push(G.box(.22, hh, .2, 0x3a2618, pu(x), TOP + hh / 2, zF));
+    for (let f = 0; f <= fl; f++) P3.push(G.box(w + .2, .26, .24, 0x3a2618, pu(cx), TOP + f * 3.4, zF));
+    for (let x = x0 + 1.1, k = 0; x < x1 - .5; x += 2.2, k++) for (let f = 0; f < fl; f++) { if ((k + f) % 3 === 2) P3.push(G.box(2.3, .16, .2, 0x3a2618, pu(x), TOP + f * 3.4 + 1.7, zF, 0, 0, (k % 2 ? 1 : -1) * .95)); else HIWIN.push(G.box(1.3, 1.7, .08, 0xffcf86, pu(x), TOP + f * 3.4 + 1.8, zF + .04)); }
+    const rf = kit.roofGeo(d + 2, rh, w + 1.6, 0x3a4048); rf.rotateY(Math.PI / 2); P3.push(G.tf(rf, pu(cx), TOP + hh, cz)); return TOP + hh; };
+  hall(128, 168, 107, 118, 2, 3.2); const tt = hall(142, 154, 106.4, 116, 3, 3.6);
+  [[130, 0x8a6aa8], [166, 0x8a6aa8]].forEach(f => { P3.push(G.cyl(.06, .06, 4, 5, 0x2a2018, pu(f[0]), TOP + 8.8, pz(112))); P3.push(G.box(1.6, .9, .05, f[1], pu(f[0] + .8), TOP + 10.2, pz(112))); });
+  P3.push(G.cyl(.06, .06, 3.6, 5, 0x2a2018, pu(148), tt + 4.6, pz(111))); P3.push(G.box(1.5, .85, .05, 0x8a6aa8, pu(148.8), tt + 6, pz(111)));
+  /* 有頂天橋：堤上往西伸出去，一排亮窗，西頭一道樓梯下到後台 */
+  const BY = TOP + 5.2; P3.push(G.box(46, 3.2, 4, 0xe6d8bc, pu(116), BY + 1.6, pz(104)), G.box(46.4, .3, 4.4, 0x3a2618, pu(116), BY, pz(104)));
+  for (let x = 94; x <= 138; x += 2.2) P3.push(G.box(.2, 3.2, .2, 0x3a2618, pu(x), BY + 1.6, pz(104) + 2.05));
+  for (let x = 95.1; x < 138; x += 2.2) HIWIN.push(G.box(1.4, 1.3, .06, 0xffd59a, pu(x), BY + 1.9, pz(104) + 2.06));
+  { const rf = kit.roofGeo(5.2, 1.2, 47, 0x37424a); rf.rotateY(Math.PI / 2); P3.push(G.tf(rf, pu(116), BY + 3.2, pz(104))); }
+  for (let x = 96; x <= 136; x += 8) { kit.beam(B, pu(x), TOP, pz(102.6), pu(x), BY, pz(102.6), .3, .3, DK); kit.beam(B, pu(x), TOP, pz(105.4), pu(x + 4), BY, pz(102.6), .14, .14, DK); }
+  /* 樓梯：西頭從天橋斜斜下到後台走道，兩邊扶手 */
+  { const n = 26, x0 = 93, x1 = 74, y0 = BY, y1 = -.85; for (let i = 0; i < n; i++) { const f = i / n, x = mix(x0, x1, f), h = mix(y0, y1, f); P3.push(G.box(.8, .18, 3, 0x6b4a2a, pu(x), h, pz(101))); }
+    kit.beam(B, pu(x0), y0 + 1, pz(99.4), pu(x1), y1 + 1, pz(99.4), .1, .1, DK); kit.beam(B, pu(x0), y0 + 1, pz(102.6), pu(x1), y1 + 1, pz(102.6), .1, .1, DK);
+    for (let k = 1; k < 5; k++) { const x = mix(x0, x1, k / 5), h = mix(y0, y1, k / 5); kit.beam(B, pu(x), -.85, pz(101), pu(x), h, pz(101), .3, .3, DK); } }
+  for (let x = 40; x <= 168; x += 16) lan(pu(x), TOP + 1.6, zf + .9, .32, 0, true);
+  for (let x = 170; x <= 248; x += 9) { lan(pu(x), TOP - 3, zf + .7, .34, 0, true); lan(pu(x + 4.5), 4, zf + .7, .3, 1, true); }
+  /* 長幕前面一排高木柱，頂上拉一條繩、掛小燈籠，像圖上把布幕撐起來那樣 */
+  const st = F.y0 + F.H; for (let x = 40; x <= 160.1; x += 10) { kit.beam(B, pu(x), WY - .4, pz(89.5), pu(x), st + 2.2, pz(89.5), .38, .38, DK); lan(pu(x), st + 2.5, pz(89.5), .3, 1, true); }
+  kit.beam(B, pu(40), st + 1.8, pz(89.5), pu(160), st + 1.8, pz(89.5), .08, .08, DK); }
+/* 左岸沿河的瓦頂木攤（北岸步道靠南那一邊），每攤掛燈籠 */
+[[64, 76, '河燈'], [77, 89, '紅豆餅'], [90, 102, '米糕'], [103, 115, '風車'], [116, 128, '糖葫蘆'], [129, 141, '甘蔗汁']].forEach((p, k) => stall(p[0], p[1], 49.4, 55.6, k + 2, p[2]));
+/* 燈籠橋的有頂廊：沿著拱一段一段蓋上屋頂 */
+for (let y = BR0 + 1; y < BR1; y += 4.2) { const h = brH(y + 2.1); [23.6, 30.4].forEach(x => { P3.push(G.cyl(.13, .15, 3.2, 6, 0x5a2a1a, pu(x), h + 1.6, pz(y))); }); P3.push(G.tf(kit.roofGeo(8.6, 1.5, 4.4, 0x2f3a40), pu(27), h + 3.2, pz(y + 2.1))); P3.push(G.box(8, .2, 4.4, 0x5a2a1a, pu(27), h + 3.15, pz(y + 2.1))); lan(pu(23.8), h + 2.6, pz(y + 2.1), .3, 0, true); lan(pu(30.2), h + 2.6, pz(y + 2.1), .3, 0, true); }
+{ const m = new T.Mesh(G.merge(HIWIN), F.hiWin = new T.MeshBasicMaterial({ vertexColors: true })); m.frustumCulled = false; grp.add(m); }
+
 /* ================= 發光的東西合成兩批（燈籠、光暈）；樹、桿、貨、凳子、船 ================= */
 F.signMat = buildSigns();
 const lanG = G.merge([G.sph(1, 0xffffff, 0, 0, 0, 1, .86, 1), G.cyl(.55, .62, .2, 10, 0x0c0806, 0, .86, 0), G.cyl(.62, .55, .2, 10, 0x0c0806, 0, -.86, 0), G.cyl(.04, .04, .7, 4, 0x0c0806, 0, -1.25, 0)].concat([0, 1, 2, 3].map(k => G.paint(G.tf(new T.TorusGeometry(1.005, .025, 4, 20), 0, 0, 0, 0, k * Math.PI / 4, 0, 1, .86, 1), 0x8a3a20))));
@@ -581,7 +630,7 @@ world.tick.push((dt, t) => {
   /* 燈：晚上全亮，深夜與早晨只留引路的燈；白天燈籠只是紙的顏色 */
   const snap = JY.SHOT ? 1 : 0; lk += (LIGHT[per] * mix(1, .4, clock.day) - lk) * Math.max(snap, Math.min(1, sdt * 1.5)); show += ((per === 4 ? 1 : 0) - show) * Math.max(snap, Math.min(1, sdt * .8));
   lanM.material.color.setScalar(mix(.3, 1, lk)); F.halos.material.color.setRGB(1.3 * lk, .5 * lk, .2 * lk);
-  const nightK = clamp(1 - clock.day + .1, 0, 1); F.win.material.color.setRGB(2.3 * nightK, 1.25 * nightK, .5 * nightK); F.far.material.color.setRGB(1.9 * nightK, 1.1 * nightK, .5 * nightK);
+  const nightK = clamp(1 - clock.day + .1, 0, 1); F.win.material.color.setRGB(2.3 * nightK, 1.25 * nightK, .5 * nightK); F.far.material.color.setRGB(1.9 * nightK, 1.1 * nightK, .5 * nightK); if (F.hiWin) F.hiWin.color.setScalar(.35 + .9 * nightK);
   F.signMat.emissiveIntensity = .06 + .32 * lk;
   F.gmat.roughness = mix(.62, 1.7, clock.day); F.gmat.envMapIntensity = mix(1.1, .35, clock.day);
   F.lens.color.setRGB(mix(.22, 4.2, show), mix(.2, 2.6, show), mix(.16, 1.1, show)); F.halo.material.color.setRGB(1.8 * show, 1.0 * show, .4 * show); F.beam.uniforms.uK.value = show; F.show = show;
