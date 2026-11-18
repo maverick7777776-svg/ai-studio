@@ -722,6 +722,7 @@ function partitions(g, r, col) {
 
 /* 區域地毯：羊毛平織、米白底＋細邊框＋部門色細線，四角流蘇感（學透天 3D 還原圖客廳的地毯） */
 const RUG_TEX = {};
+const RUG_ROOMS = new Set(['lounge', 'dining', 'myroom', 'bossroom', 'lobby', 'showcase', 'booths', 'meeting', 'archive', 'canteen', 'cowork', 'flexdesks', 'easel']);   // 廚房、機房、倉庫不鋪
 function areaRug(g, r, col) {
   const key = col; if (!RUG_TEX[key]) RUG_TEX[key] = cvs(256, 176, (x, w, h) => {
     x.fillStyle = '#e9e1d2'; x.fillRect(0, 0, w, h);
@@ -777,7 +778,7 @@ function buildBuilding() {
       const tint = new T.Color(col).lerp(new T.Color(C.cream), dep ? 0.62 : 0.4);
       if (dep) floorPatch(g, r.w - 0.3, r.d - 0.3, r.cx, 0.09, r.cz, TEX.carpet, tint, 1.0);
       else floorPatch(g, r.w - 0.3, r.d - 0.3, r.cx, 0.09, r.cz, TEX.wood, new T.Color(col).lerp(new T.Color(0xffffff), 0.9), 4.5);
-      if (!dep && !fl.roof && fl.n > 0) areaRug(g, r, col);   // 木地板房間鋪一張區域地毯
+      if (!dep && !fl.roof && fl.n > 0 && RUG_ROOMS.has(r.deco)) areaRug(g, r, col);   // 木地板房間鋪一張區域地毯
       mesh(rbox(r.w - 0.14, 0.03, r.d - 0.14, 0.34), new T.MeshStandardMaterial({ color: col, roughness: 0.9 }), r.cx, 0.075, r.cz, g).castShadow = false;
       partitions(g, r, col); decorate(r, g);
       const lb = mkRoomLabel(r.name, '#' + new T.Color(col).getHexString(), new T.Vector3(r.cx, 0.15, r.row === 'back' ? r.z0 + 0.35 : r.z1 - 0.35)); lb.floor = fi; lb.room = r; roomLabels.push(lb);
