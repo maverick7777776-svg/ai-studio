@@ -1,6 +1,6 @@
 /* 燈籠渡口：原圖 v3/15 的動態
  * 河燈從女孩手邊放出、慢慢往河心漂；皮影幕上有人影走向火車；火車剪影冒煙；燈火呼吸。 */
-window.SCENE = {
+(window.SCENES = window.SCENES || {}).ferry = window.SCENE = {
   name: '燈籠渡口', dir: 'ferry/', vfov: 46, zn: 3.2, zf: 700,
   move: { x: .3, y: .1, back: .2, fwd: 1.1 },
   far: '../journey.html?s=800&cam=hero',

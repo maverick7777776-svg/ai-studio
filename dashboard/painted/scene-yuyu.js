@@ -1,6 +1,6 @@
 /* 餘裕之境園區：原圖 v3/19 的動態
  * 山谷霧氣慢慢流動、晚霞雲飄、一群鳥飛過、前景樹葉搖晃與飄落、步道燈與窗燈呼吸。 */
-window.SCENE = {
+(window.SCENES = window.SCENES || {}).yuyu = window.SCENE = {
   name: '餘裕之境', dir: 'yuyu/', vfov: 46, zn: 7, zf: 3000,
   move: { x: .4, y: .14, back: .1, fwd: 1.3 }, skyAmt: .012, far: '../yuyu.html?walk',
   sprites(api) {
