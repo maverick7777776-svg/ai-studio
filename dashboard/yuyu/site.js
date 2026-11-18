@@ -94,9 +94,9 @@ function setSky() {
   skyU.uTop.value.copy(top); skyU.uMid.value.copy(mid); skyU.uHor.value.copy(hor); skyU.uSunC.value.copy(C(0xfff1d6).lerp(C(0xffa868), gold)).multiplyScalar(1 - night * .9); skyU.uStar.value = night;
   skyU.uCl.value.copy(C(0xf4f4fa).lerp(C(0xcfa6c8), gold * .8)).lerp(C(0x2a2c40), night * .9);
   scene.fog.color.copy(hor).lerp(mid, .35).lerp(C(0xd8d2c8), day * .2); scene.fog.near = mix(90, 170, day); scene.fog.far = mix(800, 1500, day);
-  sun.position.copy(dir).multiplyScalar(420).add(sun.target.position); sun.color.copy(C(0xfff4e2).lerp(C(0xffb57a), gold)); sun.intensity = mix(.25, 3.0, day) * (1 - night * .8) + gold * .4;
+  sun.position.copy(dir).multiplyScalar(420).add(sun.target.position); sun.color.copy(C(0xfff4e2).lerp(C(0xffb57a), gold)); sun.intensity = mix(.25, 3.0, day) * (1 - night * .8) + gold * 1.1;
   if (night > .5) { sun.position.set(-150, 260, 120); sun.color.set(0x9fb4ff); sun.intensity = .45; }
-  hemi.color.copy(mid).lerp(C(0xffffff), .35); hemi.groundColor.copy(C(0x5a4a3a)).lerp(C(0x1a1820), night); hemi.intensity = mix(.4, 1.1, day) + gold * .35;
+  hemi.color.copy(mid).lerp(C(0xffffff), .35).lerp(C(0xffd6b8), gold * .5); hemi.groundColor.copy(C(0x5a4a3a)).lerp(C(0x1a1820), night); hemi.intensity = mix(.4, 1.1, day) + gold * .8;   // 黃昏時外牆被晚霞照亮（照原畫）
   MTN.forEach((m, i) => { const far = (i + 1) / (MTN.length + 1); m.color.copy(C([0x2f4a3c, 0x3e5670, 0x58688e, 0x7680a6][i])).lerp(scene.fog.color, far * .3).multiplyScalar(mix(.35, 1, Math.max(day, gold))); });
   R.toneMappingExposure = mix(1.15, 1.0, day);
   return { night, gold, day };
@@ -298,7 +298,7 @@ const roofTrees = ROOFTREES.map(t => [t[0], t[1], .55, t[2], hqTop + .3]);
 { const all = TREES.map(t => [t[0], t[1], t[2], t[3], 0]).concat(roofTrees), m4 = new T.Matrix4(), q = new T.Quaternion(), s = new T.Vector3(), p = new T.Vector3(), c = new T.Color();
   const trunkG = new T.CylinderGeometry(.16, .32, 5, 7).translate(0, 2.5, 0), crownG = new T.SphereGeometry(1, 14, 10); { const pa = crownG.attributes.position; for (let i = 0; i < pa.count; i++) { const v = new T.Vector3().fromBufferAttribute(pa, i), n = .8 + .4 * vn(v.x * 2.3 + 5, v.y * 2.3 + v.z * 1.7); v.multiplyScalar(n); pa.setXYZ(i, v.x, v.y, v.z); } crownG.computeVertexNormals(); }
   const CL = 9, trunk = new T.InstancedMesh(trunkG, mat(0x5e4430), all.length * 3), crown = new T.InstancedMesh(crownG, std({ roughness: .9 }), all.length * CL);
-  const TC = [[0x8fbf62, 0xf3bccd], [0x5a9446, 0x6aa452], [0xd08a32, 0xc0502c], [0x9aa69a, 0xe6edf0]][clock.se];
+  const TC = [[0x8fbf62, 0xf3bccd], [0x5f8a44, 0x7da35a], [0x6f9a4a, 0xc98a4a], [0x76925e, 0xf0c8d4]][clock.se];   // 台灣的秋冬樹多半還是綠的：秋天只點綴少數暖色、冬末有早開的櫻
   let ti = 0; all.forEach((t, i) => { const k = t[2], bx = wx(t[0]), bz = wz(t[1]), by = t[4], H = 5.5 * k * (.9 + rnd() * .3);
     trunk.setMatrixAt(ti++, m4.compose(p.set(bx, by, bz), q.identity(), s.set(k, H / 5, k)));
     for (let b = 0; b < 2; b++) { const a = rnd() * 6.28; trunk.setMatrixAt(ti++, m4.compose(p.set(bx, by + H * .55, bz), q.setFromEuler(new T.Euler(Math.cos(a) * .7, 0, Math.sin(a) * .7)), s.set(k * .5, k * .55, k * .5))); }
@@ -403,6 +403,34 @@ let uiT = 0; function showUI() { document.body.classList.add('ui'); uiT = 6; } f
 /* 開場：定調圖的鏡頭（北邊山坡往南看）停一會兒、慢慢推近；接著自動導覽：月台 → 總部大廳 → 宿舍 → 雨水花園 → 飯店 → 回月台。手動一動就交給你，停手 15 秒後自己接回來 */
 const TOUR = [[112, 157, 2], [92, 157], [90, 152], [90, 141], [93, 128], [99, 114], [97, 100], [95, 88], [95, 64, 6], [95, 88], [97, 100], [98, 108], [118, 108], [137, 104], [154, 100], [161, 99, 4], [137, 104], [118, 108], [98, 108], [89, 108], [72, 111, 3], [60, 117], [42, 107], [27, 95, 6], [42, 107], [60, 117], [80, 121], [94, 126], [90, 141], [90, 152], [92, 157]];
 const HERO = { p: [wx(93), 23, wz(206)], t: [wx(94), 3, wz(96)] };
+/* 原畫的遠景（天空、群山、山谷霧）貼回 3D：從原畫的相機位置把那一張圖投回一片遠方的弧面，
+ * 從畫走進來時天際線與原畫一致；顏色跟著台灣時間的天色微調。 */
+const BACKDROP = (() => {
+  if (Q.has('nobackdrop')) return null;
+  const cam0 = new T.PerspectiveCamera(46, 1672 / 941, 1, 2000); cam0.position.set(...HERO.p); cam0.lookAt(...HERO.t); cam0.updateMatrixWorld();
+  const GX = 72, GY = 20, V1 = .3, Rb = 380, tv = Math.tan(23 * Math.PI / 180), th = tv * 1672 / 941;
+  const pos = [], uv = [], idx = [], d = new T.Vector3();
+  for (let j = 0; j <= GY; j++) for (let i = 0; i <= GX; i++) {
+    const u = -.04 + 1.08 * i / GX, v = V1 * j / GY;
+    d.set((2 * u - 1) * th, (1 - 2 * v) * tv, -1).applyQuaternion(cam0.quaternion).normalize();
+    pos.push(cam0.position.x + d.x * Rb, cam0.position.y + d.y * Rb, cam0.position.z + d.z * Rb); uv.push(u, 1 - v);
+  }
+  for (let j = 0; j < GY; j++) for (let i = 0; i < GX; i++) { const a = j * (GX + 1) + i; idx.push(a, a + GX + 1, a + 1, a + 1, a + GX + 1, a + GX + 2); }
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setIndex(idx);
+  const tx = new T.TextureLoader().load('painted/yuyu/L0.webp'); tx.colorSpace = T.SRGBColorSpace; tx.wrapS = tx.wrapT = T.ClampToEdgeWrapping;
+  const U = { map: { value: tx }, tint: { value: new T.Color(1, 1, 1) }, a: { value: 1 } };
+  const m = new T.ShaderMaterial({ uniforms: U, transparent: true, depthWrite: false, fog: false, toneMapped: false,
+    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+    fragmentShader: `uniform sampler2D map; uniform vec3 tint; uniform float a; varying vec2 vUv;
+      void main(){ vec4 c = texture2D(map, clamp(vUv, vec2(0.), vec2(1.)));
+        float v = 1. - vUv.y, e = smoothstep(-.04, .03, vUv.x) * smoothstep(1.04, .97, vUv.x) * smoothstep(${V1.toFixed(3)}, ${(V1 - .07).toFixed(3)}, v);
+        gl_FragColor = vec4(c.rgb * tint, e * a);
+#include <colorspace_fragment>
+      }` });
+  const mesh = new T.Mesh(g, m); mesh.renderOrder = -5; mesh.frustumCulled = false; scene.add(mesh);
+  const DUSK = new T.Color(0xf6cdb0);                      // 原畫地平線附近的顏色
+  return { mesh, U, update(k) { const h = skyU.uHor.value; U.tint.value.setRGB(Math.min(1.3, h.r / DUSK.r), Math.min(1.3, h.g / DUSK.g), Math.min(1.3, h.b / DUSK.b)).lerp(new T.Color(1, 1, 1), k.gold); U.a.value = 1 - k.night * .35; } };
+})();
 FRAME_TREE();
 const auto = { on: !SHOT, i: 1, wait: 0, idle: 0, intro: SHOT ? 0 : 12, said: null };
 function takeOver() { moved = true; auto.on = false; auto.idle = 0; auto.intro = 0; }
@@ -410,8 +438,8 @@ function takeOver() { moved = true; auto.on = false; auto.idle = 0; auto.intro =
 /* ---------------- 每格 ---------------- */
 let last = performance.now(), tAll = 0, lastMin = -1;
 function frame(dt) {
-  tAll += dt; const mNow = Math.floor(Date.now() / 60000); if (mNow !== lastMin) { lastMin = mNow; readClock(); const Lt = setSky();
-    const lit = clamp(Lt.night + Lt.gold * .8 + (1 - Lt.day) * .3, 0, 1); FAC.hq.emissiveIntensity = FAC.lobby.emissiveIntensity = FAC.hotel.emissiveIntensity = FAC.dorm.emissiveIntensity = 1.5 * lit + .15; FAC.win.emissiveIntensity = 2 * lit + .2;
+  tAll += dt; const mNow = Math.floor(Date.now() / 60000); if (mNow !== lastMin) { lastMin = mNow; readClock(); const Lt = setSky(); if (BACKDROP) BACKDROP.update(clock);
+    const lit = clamp(Lt.night + Lt.gold * .8 + (1 - Lt.day) * .3, 0, 1); FAC.hq.emissiveIntensity = FAC.lobby.emissiveIntensity = FAC.hotel.emissiveIntensity = FAC.dorm.emissiveIntensity = 1.05 * lit + .12; FAC.win.emissiveIntensity = 2 * lit + .2;
     lampHalo.opacity = bigHalo.opacity = lit; bulbM.color.setScalar(mix(.7, 1.4, lit)); WATER.color.copy(skyU.uMid.value).lerp(C(0x3a5560), .55);
     $('clock').innerHTML = `台灣時間 <span>${String(Math.floor(clock.h)).padStart(2, '0')}:${String(Math.floor(clock.h % 1 * 60)).padStart(2, '0')}</span><br>${clock.seasons[clock.se]}・${clock.periods[clock.per]}`; }
   /* 旅客沿路線走，走到底再從月台重來 */
