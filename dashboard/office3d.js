@@ -607,7 +607,7 @@ const FLOORS = [
   { n: 6, tag: '6F', name: '共享層', note: '共享工作區・開放座位・咖啡吧', rooms: [
     { id: 'project', name: '共享工作區', dept: 'project', row: 'back', x: [-16.5, -1], roles: [], deco: 'kanban' },
     { id: 'cowork', name: '開放座位', row: 'back', x: [-1, EXL], deco: 'cowork', col: 0xe6d9bf },
-    { id: 'pantry', name: '咖啡吧', row: 'front', x: [-16.5, -3], deco: 'pantry', col: 0xf7d9a8, roles: [], pin: ['chef'], spot: [3.75, -2.2] },   // spot：爐台位置（相對房間中心；在圓桌東邊、靠走廊，冰箱不會擋到）
+    { id: 'pantry', name: '咖啡吧', row: 'front', x: [-16.5, -3], deco: 'pantry', col: 0xf7d9a8 },
     { id: 'lounge6', name: '交誼區', row: 'front', x: [-3, EXL], deco: 'lounge', col: 0xd8e6c4 },
   ] },
   { n: 7, tag: '7F', name: '擴充層', note: '彈性擴充辦公・點靈室', rooms: [
@@ -621,7 +621,15 @@ const FLOORS = [
     { id: 'dining', name: '家庭餐飲', row: 'front', x: [-16.5, 1], deco: 'dining', col: 0xf3dcb8 },
     { id: 'rest', name: '休憩區', row: 'front', x: [1, EXL], deco: 'lounge', col: 0xdfe8cf },
   ] },
-  { n: 9, tag: 'RF', name: '屋頂層', note: '太陽能板・機電設備・屋頂花園', roof: true, rooms: [
+  { n: 9, tag: '9F', name: '廚房層', note: '熱廚區・冷藏冷凍庫・乾貨庫・備料區・洗滌區・員工餐廳（掌杓人）', rooms: [
+    { id: 'hotline', name: '熱廚區', row: 'back', x: [-16.5, 1], roles: [], pin: ['chef'], spot: [-0.6, -0.55], deco: 'hotline', col: 0xd9dcdc },
+    { id: 'walkin', name: '冷藏冷凍庫', row: 'back', x: [1, 7.5], deco: 'walkin', col: 0xd3dade },
+    { id: 'dry', name: '乾貨庫', row: 'back', x: [7.5, EXL], deco: 'drystore', col: 0xe3d8c4 },
+    { id: 'prep', name: '備料區', row: 'front', x: [-16.5, -5], deco: 'prep', col: 0xdadedd },
+    { id: 'wash', name: '洗滌區', row: 'front', x: [-5, 2], deco: 'dishwash', col: 0xd5dcdf },
+    { id: 'canteen', name: '員工餐廳', row: 'front', x: [2, EXL], deco: 'canteen', col: 0xf1dfc0 },
+  ] },
+  { n: 10, tag: 'RF', name: '屋頂層', note: '太陽能板・機電設備・屋頂花園', roof: true, rooms: [
     { id: 'solar', name: '太陽能板', row: 'back', x: [-16.5, -1], deco: 'solar', col: 0xd2dce8 },
     { id: 'mech', name: '機電設備', row: 'back', x: [-1, EXL], deco: 'mech', col: 0xd6d2c8 },
     { id: 'garden', name: '屋頂花園', row: 'front', x: [-16.5, EXL], deco: 'garden', col: 0xa9cf9f },
@@ -875,6 +883,86 @@ function decorate(r, g) {
       mesh(rbox(5.4, 0.14, 1.8, 0.07), clay(C.wood, { r: 0.6 }), cx, 0.85, cz, g); [-2.2, 2.2].forEach(dx => mesh(rbox(0.16, 0.78, 1.4, 0.04), clay(C.wood2), cx + dx, 0.45, cz, g)); for (let i = 0; i < 4; i++) { const x = cx - 1.9 + i * 1.27; miniChair(g, x, cz - 1.4, 0, C.wood2); miniChair(g, x, cz + 1.4, Math.PI, C.wood2); }
       [0, 1, 2].forEach(k => mesh(cyl(0.25, 0.2, 0.12, 16), clay([C.white, 0xf3a6c4, 0xffd98a][k]), cx - 1 + k, 1.0, cz, g)); lamp(g, cx, 2.9, cz);
       mesh(rbox(6, 0.95, 0.85, 0.08), clay(C.cream2), cx - 1, 0.55, outZ, g); mesh(rbox(6.1, 0.08, 0.95, 0.04), clay(C.white), cx - 1, 1.05, outZ, g); mesh(rbox(1.2, 2.3, 1.0, 0.1), clay(C.silver, { m: 0.2, r: 0.35 }), x1 - 1.1, 1.2, outZ, g); makePlant(g, x0 + 0.8, inZ, 1.0); break; }
+    /* ---------- 9F 廚房層（掌杓人的專業廚房） ---------- */
+    case 'hotline': {   // 熱廚區：靠外牆一整排爐具＋上方抽油煙罩；中間是掌杓人的中島爐（在 buildStove）
+      const S = clay(C.silver, { m: 0.45, r: 0.35 }), D = clay(0x5a5660, { m: 0.6, r: 0.3 }), K = clay(C.ink);
+      const L = r.w - 2.4, lx = cx - 0.2, wz = outZ - sgn * 0.05;
+      mesh(rbox(L, 0.86, 0.95, 0.04), S, lx, 0.47, wz, g); mesh(rbox(L + 0.06, 0.05, 1.0, 0.02), D, lx, 0.92, wz, g);
+      // 由西到東：雙口炒爐、湯鍋爐、平底煎台、炸爐、蒸烤箱、烤箱
+      const seg = L / 6, sx = i => lx - L / 2 + seg * (i + 0.5);
+      [0, 1].forEach(k => { const x = sx(0) + (k - 0.5) * seg * 0.5; mesh(new T.TorusGeometry(0.2, 0.03, 8, 22), K, x, 0.96, wz, g).rotation.x = Math.PI / 2;
+        const w = mesh(sph(0.26, 18, 10, 0, TAU, Math.PI / 2, Math.PI / 2), clay(0x2b2622, { m: 0.6, r: 0.35 }), x, 1.2, wz, g); w.material.side = T.DoubleSide; });
+      mesh(cyl(0.34, 0.32, 0.55, 22), S, sx(1), 1.22, wz, g); mesh(cyl(0.35, 0.35, 0.04, 22), D, sx(1), 1.5, wz, g);
+      mesh(rbox(seg * 0.85, 0.04, 0.75, 0.01), clay(0x3a3640, { m: 0.7, r: 0.25 }), sx(2), 0.97, wz, g);
+      mesh(rbox(seg * 0.8, 0.1, 0.7, 0.02), S, sx(3), 0.98, wz, g); [-1, 1].forEach(k => mesh(rbox(seg * 0.3, 0.06, 0.5, 0.01), clay(0xe6b04a, { r: 0.3 }), sx(3) + k * seg * 0.2, 1.0, wz, g));
+      [4, 5].forEach(i => { mesh(rbox(seg * 0.85, 1.0, 0.85, 0.05), S, sx(i), 1.45, wz, g); mesh(rbox(seg * 0.55, 0.55, 0.02, 0.02), clay(0x1b1d24, { r: 0.15, e: 0xff9a4a, ei: 0.25 }), sx(i), 1.45, wz + sgn * 0.44, g);
+        mesh(rbox(seg * 0.6, 0.04, 0.05, 0.02), K, sx(i), 1.82, wz + sgn * 0.46, g); mesh(rbox(0.16, 0.06, 0.02, 0.01), clay(0x46d9c0, { e: 0x46d9c0, ei: 1.2 }), sx(i) + seg * 0.3, 1.86, wz + sgn * 0.44, g); });
+      // 抽油煙罩（人走得過去，導航不會擋）
+      mesh(rbox(L + 0.3, 0.55, 1.3, 0.04), S, lx, 2.45, wz + sgn * 0.15, g); mesh(rbox(L + 0.32, 0.06, 1.32, 0.02), D, lx, 2.16, wz + sgn * 0.15, g);
+      for (let i = 0; i < 6; i++) mesh(rbox(seg * 0.7, 0.03, 0.5, 0.01), clay(0x8b8796, { m: 0.6 }), sx(i), 2.15, wz + sgn * 0.3, g);
+      mesh(rbox(0.8, 1.4, 0.8, 0.04), S, lx, 3.25, wz, g);
+      // 西牆：刀架與掛勺、出菜單夾
+      mesh(rbox(1.6, 0.06, 0.06, 0.02), D, x0 + 1.4, 1.7, inZ + sgn * 0.2, g);
+      for (let i = 0; i < 5; i++) { const lad = buildProp('ladle'); lad.position.set(x0 + 0.8 + i * 0.3, 1.45, inZ + sgn * 0.25); g.add(lad); }
+      mesh(rbox(0.8, 0.86, 0.6, 0.04), S, x1 - 0.7, 0.47, cz, g); for (let i = 0; i < 3; i++) mesh(cyl(0.16, 0.14, 0.22, 16), clay([0xf6efe2, 0xd9622b, 0xc9ccd6][i]), x1 - 0.7, 1.03 + i * 0.22, cz, g);   // 疊好的碗
+      break; }
+    case 'walkin': {    // 步入式冷藏庫＋冷凍庫：不鏽鋼箱體、厚門、溫度顯示
+      const S = clay(C.silver, { m: 0.4, r: 0.4 }), W = r.w / 2 - 0.4;
+      [[-1, '冷藏 3°C', 0x46d9c0], [1, '冷凍 −18°C', 0x9cc7f0]].forEach(([k, label, lc]) => {
+        const x = cx + k * (W / 2 + 0.2), d = r.d - 2.6, z = outZ - sgn * (d / 2 - 0.45);
+        mesh(rbox(W, 2.6, d, 0.06), S, x, 1.38, z, g);
+        for (let i = 1; i < 4; i++) mesh(rbox(0.03, 2.5, d + 0.02, 0.01), clay(0xa9adb8, { m: 0.5 }), x - W / 2 + i * W / 4, 1.38, z, g);
+        const fz = z + sgn * (d / 2 + 0.02); mesh(rbox(1.0, 2.0, 0.08, 0.04), clay(0xe8eaee, { m: 0.3, r: 0.4 }), x, 1.08, fz, g);
+        mesh(rbox(0.06, 0.5, 0.08, 0.02), clay(C.ink), x + 0.38, 1.1, fz + sgn * 0.06, g);
+        const lt = cvs(256, 64, c => { c.fillStyle = '#1b1d24'; c.fillRect(0, 0, 256, 64); txt(c, label, 128, 34, 30, '#' + lc.toString(16).padStart(6, '0')); });
+        const pl = mesh(new T.PlaneGeometry(0.8, 0.2), new T.MeshStandardMaterial({ map: lt, emissive: 0xffffff, emissiveMap: lt, emissiveIntensity: 0.6 }), x, 2.3, fz + sgn * 0.05, g); if (sgn < 0) pl.rotation.y = Math.PI;
+        for (let i = 0; i < 6; i++) mesh(rbox(0.06, 1.9, 0.01, 0.005), clay(0xdfe8ec, { t: true, op: 0.6 }), x - 0.45 + i * 0.18, 1.05, fz + sgn * 0.08, g);   // 塑膠門簾
+      });
+      break; }
+    case 'drystore': {  // 乾貨庫：鐵層架、米袋、調味料罐
+      const S = clay(C.silver, { m: 0.45, r: 0.4 });
+      [0, 1].forEach(k => { const z = k ? outZ : outZ - sgn * 2.2, len = r.w - 1.6;
+        [0.3, 0.9, 1.5, 2.1].forEach(y => mesh(rbox(len, 0.04, 0.6, 0.01), S, cx, y, z, g)); [-1, 1].forEach(s2 => [-1, 1].forEach(t2 => mesh(cyl(0.025, 0.025, 2.2, 6), S, cx + s2 * len / 2, 1.1, z + t2 * 0.27, g)));
+        for (let i = 0; i < Math.floor(len / 0.3); i++) { const x = cx - len / 2 + 0.2 + i * 0.3, y = [0.3, 0.9, 1.5][i % 3] + 0.13, c = [0xd9622b, 0xf1c75b, 0x9cbfa5, 0xf6efe2, 0x6e4b3b, 0xe35d6a][(i * 7 + k) % 6];
+          if (i % 4 === 3) mesh(rbox(0.24, 0.2, 0.3, 0.03), clay(0xc99b6d), x, y, z, g); else { mesh(cyl(0.08, 0.08, 0.2, 12), clay(c, { r: 0.4 }), x, y, z, g); mesh(cyl(0.085, 0.085, 0.04, 12), clay(C.ink), x, y + 0.12, z, g); } } });
+      for (let i = 0; i < 5; i++) { const b = mesh(lumpy(rbox(0.6, 0.35, 0.42, 0.12), 0.05, 6, i), clay(0xeee3c9, { r: 0.9 }), x0 + 0.8 + (i % 3) * 0.66, 0.26 + Math.floor(i / 3) * 0.34, inZ - sgn * 0.3, g); b.rotation.y = (i % 2) * 0.2; }   // 米袋
+      break; }
+    case 'prep': {      // 備料區：兩條不鏽鋼備料檯、分色砧板、刀架、秤、洗手台
+      const S = clay(C.silver, { m: 0.45, r: 0.35 }), L = r.w - 3;
+      [cz - 1.0, cz + 1.0].forEach((z, k) => { mesh(rbox(L, 0.06, 0.8, 0.02), S, cx, 0.9, z, g); mesh(rbox(L - 0.1, 0.04, 0.7, 0.01), S, cx, 0.35, z, g);
+        [-1, 1].forEach(a => [-1, 1].forEach(b => mesh(cyl(0.03, 0.03, 0.88, 6), S, cx + a * (L / 2 - 0.1), 0.45, z + b * 0.33, g)));
+        const boards = [0xe35d6a, 0x7fb069, 0x9cc7f0, 0xf1c75b, 0xfbf8f2];
+        for (let i = 0; i < 4; i++) { const x = cx - L / 2 + 1.0 + i * (L - 2) / 3; mesh(rbox(0.5, 0.03, 0.35, 0.01), clay(boards[(i + k) % 5]), x, 0.95, z, g);
+          [0, 1, 2].forEach(j => mesh(sph(0.05, 10, 8), clay([0xf2c14e, 0x7fb069, 0xe35d6a, 0xf6efe2][(i + j + k) % 4]), x - 0.12 + j * 0.12, 1.0, z - 0.08, g));
+          mesh(rbox(0.22, 0.012, 0.04, 0.005), clay(C.silver, { m: 0.8, r: 0.2 }), x + 0.05, 0.975, z + 0.1, g); }
+      });
+      mesh(rbox(0.32, 0.08, 0.3, 0.02), clay(C.white), cx + L / 2 - 0.4, 0.98, cz + 1.0, g);   // 秤
+      mesh(rbox(1.2, 0.08, 0.08, 0.02), clay(0x5a5660, { m: 0.6 }), cx, 1.6, outZ - sgn * 0.0, g);   // 磁鐵刀架
+      for (let i = 0; i < 6; i++) mesh(rbox(0.04, 0.32, 0.01, 0.005), clay(C.silver, { m: 0.85, r: 0.15 }), cx - 0.5 + i * 0.2, 1.42, outZ - sgn * 0.05, g);
+      mesh(rbox(0.7, 0.86, 0.55, 0.04), S, x0 + 0.8, 0.47, outZ, g); mesh(cyl(0.2, 0.15, 0.12, 16), clay(0x3a3640, { m: 0.6 }), x0 + 0.8, 0.86, outZ, g);   // 洗手台
+      standBoard(g, TEX.board, 1.8, 1.0, x1 - 1.4, outZ);
+      break; }
+    case 'dishwash': {  // 洗滌區：三槽水槽、罩式洗碗機、碗盤架
+      const S = clay(C.silver, { m: 0.45, r: 0.35 }), z = outZ;
+      mesh(rbox(r.w - 1.4, 0.86, 0.8, 0.04), S, cx, 0.47, z, g);
+      [0, 1, 2].forEach(i => { const x = x0 + 1.2 + i * 0.85; mesh(rbox(0.7, 0.05, 0.6, 0.02), clay(0x6e6a76, { m: 0.7, r: 0.25 }), x, 0.92, z, g); mesh(cyl(0.02, 0.02, 0.45, 6), S, x, 1.15, z - sgn * 0.3, g); const sp = mesh(cyl(0.02, 0.02, 0.25, 6), S, x, 1.36, z - sgn * 0.18, g); sp.rotation.x = Math.PI / 2; });
+      mesh(rbox(1.1, 1.7, 0.9, 0.05), S, x0 + 4.4, 1.15, z, g); mesh(rbox(1.0, 0.1, 0.04, 0.02), clay(C.ink), x0 + 4.4, 1.6, z - sgn * 0.47, g);   // 罩式洗碗機
+      mesh(rbox(0.2, 0.08, 0.02, 0.01), clay(0x46d9c0, { e: 0x46d9c0, ei: 1.2 }), x0 + 4.75, 1.85, z - sgn * 0.46, g);
+      [0, 1].forEach(k => { const x = x1 - 1.0 - k * 0.0, rz = cz + (k ? 1.2 : -0.6) * -sgn; mesh(rbox(1.0, 1.7, 0.5, 0.02), clay(C.silver, { m: 0.5 }), x, 0.93, rz, g);
+        for (let j = 0; j < 4; j++) for (let i = 0; i < 6; i++) mesh(cyl(0.11, 0.11, 0.015, 14), clay(i % 3 ? 0xfbf8f2 : 0xd9622b), x - 0.38 + i * 0.15, 0.35 + j * 0.4, rz, g).rotation.x = Math.PI / 2; });
+      break; }
+    case 'canteen': {   // 員工餐廳：出餐口（保溫燈）＋長桌，大家來這裡吃掌杓人做的飯
+      const S = clay(C.silver, { m: 0.45, r: 0.35 });
+      mesh(rbox(4.2, 1.05, 0.7, 0.05), S, x0 + 2.6, 0.55, inZ + sgn * 0.0, g); mesh(rbox(4.3, 0.06, 0.8, 0.02), clay(C.wood, { r: 0.6 }), x0 + 2.6, 1.1, inZ, g);
+      for (let i = 0; i < 4; i++) { const x = x0 + 1.1 + i * 1.0; mesh(rbox(0.8, 0.12, 0.5, 0.03), S, x, 1.18, inZ, g); mesh(cyl(0.012, 0.012, 0.9, 6), clay(C.ink), x, 1.95, inZ, g); mesh(cyl(0.12, 0.18, 0.18, 14, 1, true), clay(0xd9622b, { e: 0xff8a3a, ei: 0.6 }), x, 1.45, inZ, g).material.side = T.DoubleSide; }
+      for (let i = 0; i < 4; i++) mesh(cyl(0.16, 0.13, 0.12, 14), clay([0xf6efe2, 0xf1c75b, 0x7fb069, 0xe35d6a][i]), x0 + 1.1 + i * 1.0, 1.3, inZ, g);
+      const nT = Math.max(1, Math.floor((r.w - 1.2) / 3.4));
+      for (let t = 0; t < nT; t++) { const x = x0 + 1.4 + (t + 0.5) * (r.w - 1.6) / nT;
+        mesh(rbox(1.0, 0.1, 3.0, 0.04), clay(C.wood, { r: 0.6 }), x, 0.82, cz + sgn * 0.6, g); mesh(rbox(0.5, 0.76, 0.12, 0.03), clay(C.wood2), x, 0.42, cz + sgn * 0.6, g);
+        for (let i = 0; i < 3; i++) { const z = cz + sgn * 0.6 - 1.0 + i * 1.0; miniChair(g, x - 0.85, z, Math.PI / 2, C.wood2); miniChair(g, x + 0.85, z, -Math.PI / 2, C.wood2); mesh(cyl(0.14, 0.11, 0.06, 14), clay(C.white), x - 0.25, 0.9, z, g); mesh(cyl(0.14, 0.11, 0.06, 14), clay(C.white), x + 0.25, 0.9, z, g); }
+        lamp(g, x, 2.9, cz + sgn * 0.6); }
+      makePlant(g, x1 - 0.8, outZ, 1.2); makePlant(g, x1 - 0.8, inZ, 1.0);
+      break; }
     case 'solar': {     // 屋頂：成排傾斜的太陽能板
       const solarTex = cvs(256, 160, x => { x.fillStyle = '#2b4f9e'; x.fillRect(0, 0, 256, 160); x.strokeStyle = '#a9c4f2'; x.lineWidth = 3; for (let i = 0; i <= 6; i++) { x.beginPath(); x.moveTo(i * 256 / 6, 0); x.lineTo(i * 256 / 6, 160); x.stroke(); } for (let j = 0; j <= 4; j++) { x.beginPath(); x.moveTo(0, j * 40); x.lineTo(256, j * 40); x.stroke(); } });
       const sm = new T.MeshStandardMaterial({ map: solarTex, roughness: 0.25, metalness: 0.35 });
