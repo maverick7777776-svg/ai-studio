@@ -554,7 +554,9 @@ renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1
 renderer.outputColorSpace = T.SRGBColorSpace;
 stage.appendChild(renderer.domElement);
 const scene = new T.Scene();
-const camera = new T.OrthographicCamera(-10, 10, 10, -10, 1, 400);
+/* 透視鏡頭（2026-11-18 照圖紙改寫實）：窄視角 30°，保留原本 zoom＝畫面半高 9.5/zoom 的手感，近大遠小、有景深感 */
+const CAM_FOV = 30, CAM_TAN = Math.tan(CAM_FOV / 2 * Math.PI / 180);
+const camera = new T.PerspectiveCamera(CAM_FOV, 1, 1, 1000);
 
 const hemi = new T.HemisphereLight(0xbcd8ff, 0xf3e1c4, 1.05); scene.add(hemi);
 const key = new T.DirectionalLight(0xffd29a, 2.6); key.position.set(-35, 80, 30); key.castShadow = true; key.target.position.set(0, 16, 0); scene.add(key.target);
@@ -641,7 +643,7 @@ const LAYOUT = { mode: 'ext' };
 const YLEV = window.YUYU_LEVELS;   // 外觀建模（office3d-facade.js）的 1F…屋頂高度；沒載到就用固定樓高
 const layoutY = (fi, mode = LAYOUT.mode) => mode === 'ext' && YLEV && fi >= GF && YLEV[fi - GF] != null ? YLEV[fi - GF] : (fi - GF) * (mode === 'ext' ? STOREY : FLH);
 const floorY = fi => layoutY(fi);
-function spanY(mode = LAYOUT.mode) { const lo = mode === 'ext' ? 0 : layoutY(0, mode); return { lo, hi: layoutY(FLOORS.length - 1, mode) + 3 }; }
+function spanY(mode = LAYOUT.mode) { const lo = mode === 'ext' ? -8 : layoutY(0, mode); /* 外觀：地面下還有 B1／B2 剖面 */ return { lo, hi: layoutY(FLOORS.length - 1, mode) + 3 }; }
 const midY = () => { const s = spanY(); return (s.lo + s.hi) / 2; };
 // 依名冊把人分進部門房間：pin 指定的人坐專屬房間，其餘依部門坐部門房間（同部門多間時坐第一間）
 {
@@ -668,22 +670,53 @@ function sofa(g, x, z, ry, col = C.purple) { const s = new T.Group(); s.position
 function tableRound(g, x, z, r = 1.0) { mesh(cyl(r, r, 0.1, 24), clay(C.wood, { r: 0.7 }), x, 0.85, z, g); mesh(cyl(0.12, 0.2, 0.75, 10), clay(C.black), x, 0.45, z, g); }
 function lamp(g, x, y, z, c = 0xffd98a) { mesh(cyl(0.05, 0.08, 0.5, 8), clay(C.black), x, y, z, g); mesh(sph(0.16, 12, 8), clay(0xfff1c2, { e: c, ei: 1.4 }), x, y + 0.35, z, g); }
 
-function wallSeg(g, x, z, len, axis, col, h = 0.9) {
+/* 隔間牆（2026-11-18 寫實化）：下半段 1.05 m 實牆（白色乳膠漆＋木壓條）、上半段到 2.7 m 是清玻璃隔間＋黑鐵細框；
+ * 學分層平面圖的「剖視牆面」：面向鏡頭那一側的玻璃自動收起來，看得進房間，不用按鈕 */
+const CUTWALLS = [];
+const WALL_MAT = { glass: null, frame: null, plaster: null };
+function wallSeg(g, x, z, len, axis, col, h = 0.9, nrm = null) {
   if (len < 0.05) return;
-  const dx = axis === 'x' ? len : 0.2, dz = axis === 'x' ? 0.2 : len;
-  mesh(rbox(dx, h, dz, 0.08), clay(C.cream, { r: 0.9 }), x, h / 2 + 0.06, z, g);
-  mesh(rbox(dx + 0.04, 0.08, dz + 0.04, 0.03), new T.MeshStandardMaterial({ color: col, roughness: 0.8 }), x, h + 0.1, z, g);
+  const dx = axis === 'x' ? len : 0.16, dz = axis === 'x' ? 0.16 : len;
+  if (h < 0.6) {   // 外側矮欄（對著外牆玻璃）
+    mesh(rbox(dx, h, dz, 0.06), clay(0xf3efe7, { r: 0.9 }), x, h / 2 + 0.06, z, g);
+    mesh(rbox(dx + 0.04, 0.05, dz + 0.04, 0.02), clay(0xb98e5e, { r: 0.55 }), x, h + 0.09, z, g);
+    return;
+  }
+  if (!WALL_MAT.glass) {
+    WALL_MAT.plaster = clay(0xf4f0e8, { r: 0.92 });
+    WALL_MAT.frame = clay(0x2e3033, { r: 0.45, m: 0.6 });
+    WALL_MAT.glass = new T.MeshPhysicalMaterial({ color: 0xe8f2f4, transparent: true, opacity: 0.18, roughness: 0.04, metalness: 0, clearcoat: 1, depthWrite: false });
+  }
+  const H0 = 1.05, H1 = 2.7;
+  mesh(new T.BoxGeometry(dx, H0, dz), WALL_MAT.plaster, x, H0 / 2 + 0.06, z, g);
+  mesh(new T.BoxGeometry(dx + 0.03, 0.05, dz + 0.03), clay(0xb98e5e, { r: 0.55 }), x, H0 + 0.085, z, g);                       // 木壓條
+  mesh(new T.BoxGeometry(dx + 0.02, 0.06, dz + 0.02), new T.MeshStandardMaterial({ color: col, roughness: 0.8 }), x, 0.09, z, g);   // 踢腳板帶部門色
+  const up = new T.Group(); up.position.set(x, 0, z); g.add(up);
+  const gl = mesh(new T.BoxGeometry(axis === 'x' ? len : 0.03, H1 - H0 - 0.1, axis === 'x' ? 0.03 : len), WALL_MAT.glass, 0, (H0 + H1) / 2 + 0.06, 0, up);
+  gl.castShadow = false; gl.receiveShadow = false; gl.renderOrder = 3;
+  mesh(new T.BoxGeometry(axis === 'x' ? len : 0.07, 0.07, axis === 'x' ? 0.07 : len), WALL_MAT.frame, 0, H1 + 0.06, 0, up);
+  const n = Math.max(1, Math.round(len / 1.2));
+  for (let i = 1; i < n; i++) { const o = -len / 2 + i * len / n; mesh(new T.BoxGeometry(0.05, H1 - H0, 0.05), WALL_MAT.frame, axis === 'x' ? o : 0, (H0 + H1) / 2 + 0.06, axis === 'x' ? 0 : o, up); }
+  up.traverse(o => { if (o.isMesh) { o.userData.keep = true; o.castShadow = false; } });
+  if (nrm) CUTWALLS.push({ up, nx: nrm[0], nz: nrm[1], g });
+}
+let cutAz = null;
+function updateCutWalls() {   // 鏡頭轉了才重算：牆的房間外側朝向鏡頭時收起上半段玻璃
+  const az = controls.az; if (cutAz != null && Math.abs(wrapA(az - cutAz)) < 0.02) return; cutAz = az;
+  const cx = Math.sin(az), cz = Math.cos(az);
+  CUTWALLS.forEach(w => { w.up.visible = w.nx * cx + w.nz * cz < 0.3; });
 }
 function partitions(g, r, col) {
   const gap = 2.6;
   const zc = r.row === 'back' ? r.z1 : r.z0;                         // 走廊側：中間留門
-  wallSeg(g, (r.x0 + r.cx - gap / 2) / 2, zc, r.cx - gap / 2 - r.x0, 'x', col); wallSeg(g, (r.x1 + r.cx + gap / 2) / 2, zc, r.x1 - r.cx - gap / 2, 'x', col);
+  const nc = [0, r.row === 'back' ? 1 : -1];
+  wallSeg(g, (r.x0 + r.cx - gap / 2) / 2, zc, r.cx - gap / 2 - r.x0, 'x', col, 0.9, nc); wallSeg(g, (r.x1 + r.cx + gap / 2) / 2, zc, r.x1 - r.cx - gap / 2, 'x', col, 0.9, nc);
   const zo = r.row === 'back' ? r.z0 : r.z1;   // 外側矮欄（大廳對著正門那段空出來）
   if (r.gate) { const [a, b] = r.gate; wallSeg(g, (r.x0 + a) / 2, zo, a - r.x0, 'x', col, 0.45); wallSeg(g, (b + r.x1) / 2, zo, r.x1 - b, 'x', col, 0.45); }
   else wallSeg(g, r.cx, zo, r.w, 'x', col, 0.45);
   const dz = r.row === 'back' ? r.z1 - 1.8 : r.z0 + 1.8, g0 = 2.0;  // 與右鄰房之間的隔板：靠走廊留門
   const za = r.z0, zb = r.z1, ga = dz - g0 / 2, gb = dz + g0 / 2;
-  wallSeg(g, r.x1, (za + ga) / 2, ga - za, 'z', col); wallSeg(g, r.x1, (gb + zb) / 2, zb - gb, 'z', col);
+  wallSeg(g, r.x1, (za + ga) / 2, ga - za, 'z', col, 0.9, [1, 0]); wallSeg(g, r.x1, (gb + zb) / 2, zb - gb, 'z', col, 0.9, [1, 0]);
   if (r.x0 <= -16.4) wallSeg(g, r.x0, r.cz, r.d, 'z', col, 0.45);
 }
 
@@ -698,13 +731,13 @@ function buildBuilding() {
     const g = new T.Group(); g.position.y = floorY(fi); office.add(g); floorGroups.push(g); fl.g = g;
     mesh(rbox(BW + 0.6, 0.9, BD + 0.6, 0.3), clay(C.cream2), 0, -0.52, 0, g).castShadow = false;
     mesh(rbox(BW, 0.22, BD, 0.1), clay(C.cream, { r: 0.9 }), 0, -0.05, 0, g).castShadow = false;
-    floorPatch(g, BW - 0.6, CORR * 2, 0, 0.07, 0, TEX.tile, 0xffffff, 1.6);   // 走廊磁磚
+    floorPatch(g, BW - 0.6, CORR * 2, 0, 0.07, 0, TEX.tile, 0xffffff, 1.2);   // 走廊磁磚
     buildShell(fl, fi, g); if (fi === GF) buildGround(g);
     fl.rooms.forEach(r => {
       const dep = DEPTS.find(x => x.id === r.dept); const col = dep ? dep.color : (r.col || 0xe6d9bf);
       const tint = new T.Color(col).lerp(new T.Color(C.cream), dep ? 0.62 : 0.4);
-      if (dep) floorPatch(g, r.w - 0.3, r.d - 0.3, r.cx, 0.09, r.cz, TEX.carpet, tint, 2.5);
-      else floorPatch(g, r.w - 0.3, r.d - 0.3, r.cx, 0.09, r.cz, TEX.wood, new T.Color(col).lerp(new T.Color(0xffffff), 0.72), 4);
+      if (dep) floorPatch(g, r.w - 0.3, r.d - 0.3, r.cx, 0.09, r.cz, TEX.carpet, tint, 1.0);
+      else floorPatch(g, r.w - 0.3, r.d - 0.3, r.cx, 0.09, r.cz, TEX.wood, new T.Color(col).lerp(new T.Color(0xffffff), 0.9), 4.5);
       mesh(rbox(r.w - 0.14, 0.03, r.d - 0.14, 0.34), new T.MeshStandardMaterial({ color: col, roughness: 0.9 }), r.cx, 0.075, r.cz, g).castShadow = false;
       partitions(g, r, col); decorate(r, g);
       const lb = mkRoomLabel(r.name, '#' + new T.Color(col).getHexString(), new T.Vector3(r.cx, 0.15, r.row === 'back' ? r.z0 + 0.35 : r.z1 - 0.35)); lb.floor = fi; lb.room = r; roomLabels.push(lb);
@@ -980,28 +1013,46 @@ const EXT_H = { T, TEX, C, GFX, cvs, txt, star5, cloud, mesh, rbox, cyl, sph, ca
 /* ===================== 質感：地板材質、大樓外殼、地面廣場、描邊、接地陰影 ===================== */
 function buildTextures3() {
   const rep = t => { t.wrapS = t.wrapT = T.RepeatWrapping; return t; };
+  // 實木地板（2026-11-18 寫實化）：橡木長條板、每片色差、年輪紋、節眼、板縫陰影、表面塗裝反光
   TEX.wood = rep(cvs(512, 512, x => {
-    x.fillStyle = '#efe0c8'; x.fillRect(0, 0, 512, 512);
+    x.fillStyle = '#b98d5f'; x.fillRect(0, 0, 512, 512);
     for (let r = 0; r < 8; r++) {
-      let px = -rand(0, 200);
+      let px = -rand(0, 300);
       while (px < 512) {
-        const w = rand(160, 300), tone = rand(-14, 14);
-        x.fillStyle = `rgb(${232 + tone},${214 + tone},${186 + tone})`; x.fillRect(px, r * 64 + 1, w - 2, 62);
-        x.strokeStyle = 'rgba(150,110,70,.12)'; x.lineWidth = 1.5;
-        for (let k = 0; k < 4; k++) { x.beginPath(); const y = r * 64 + 10 + k * 13 + rand(-3, 3); x.moveTo(px, y); x.bezierCurveTo(px + w * 0.3, y + rand(-4, 4), px + w * 0.6, y + rand(-4, 4), px + w, y); x.stroke(); }
+        const w = rand(220, 380), tone = rand(-22, 18), y0 = r * 64;
+        const g = x.createLinearGradient(px, 0, px + w, 0); g.addColorStop(0, `rgb(${206 + tone},${163 + tone},${116 + tone})`); g.addColorStop(0.5, `rgb(${196 + tone},${152 + tone},${106 + tone})`); g.addColorStop(1, `rgb(${210 + tone},${168 + tone},${120 + tone})`);
+        x.fillStyle = g; x.fillRect(px, y0 + 1, w - 1.5, 62);
+        for (let k = 0; k < 9; k++) { x.strokeStyle = `rgba(${110 + rand(-20, 20)},70,35,${rand(0.08, 0.22)})`; x.lineWidth = rand(0.6, 2.2); x.beginPath(); const y = y0 + 4 + k * 6.6 + rand(-2, 2); x.moveTo(px, y); x.bezierCurveTo(px + w * 0.3, y + rand(-5, 5), px + w * 0.65, y + rand(-5, 5), px + w, y + rand(-2, 2)); x.stroke(); }
+        if (rand(0, 1) < 0.35) { const kx = px + rand(30, w - 30), ky = y0 + rand(16, 48); x.fillStyle = 'rgba(90,55,25,.45)'; x.beginPath(); x.ellipse(kx, ky, rand(4, 8), rand(2, 4), 0, 0, 7); x.fill(); x.strokeStyle = 'rgba(90,55,25,.2)'; x.lineWidth = 1; x.beginPath(); x.ellipse(kx, ky, 12, 6, 0, 0, 7); x.stroke(); }
+        x.fillStyle = 'rgba(60,36,18,.55)'; x.fillRect(px + w - 1.5, y0, 1.5, 64);
         px += w;
       }
-      x.fillStyle = 'rgba(120,85,55,.28)'; x.fillRect(0, r * 64, 512, 1.5);
+      x.fillStyle = 'rgba(60,36,18,.5)'; x.fillRect(0, r * 64, 512, 1.5); x.fillStyle = 'rgba(255,240,220,.12)'; x.fillRect(0, r * 64 + 1.5, 512, 2);
     }
   }));
+  // 辦公區：50×50 方塊地毯，相鄰方塊紋理轉 90°（真實鋪法），圈絨顆粒
   TEX.carpet = rep(cvs(256, 256, x => {
-    x.fillStyle = '#f2f0ec'; x.fillRect(0, 0, 256, 256);
-    for (let i = 0; i < 5000; i++) { const v = rand(0, 1); x.fillStyle = v < 0.5 ? 'rgba(0,0,0,.05)' : 'rgba(255,255,255,.35)'; x.fillRect(rand(0, 256), rand(0, 256), 1.5, 1.5); }
-    x.strokeStyle = 'rgba(0,0,0,.05)'; x.lineWidth = 2; for (let i = 0; i <= 4; i++) { x.beginPath(); x.moveTo(0, i * 64); x.lineTo(256, i * 64); x.stroke(); x.beginPath(); x.moveTo(i * 64, 0); x.lineTo(i * 64, 256); x.stroke(); }
+    x.fillStyle = '#d9d6cf'; x.fillRect(0, 0, 256, 256);
+    for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) {
+      const t = rand(-8, 8), ox = i * 128, oy = j * 128; x.fillStyle = `rgb(${226 + t},${223 + t},${216 + t})`; x.fillRect(ox, oy, 128, 128);
+      x.strokeStyle = 'rgba(90,86,80,.10)'; x.lineWidth = 1.2;
+      for (let k = 0; k < 128; k += 4) { x.beginPath(); if ((i + j) % 2) { x.moveTo(ox + k, oy); x.lineTo(ox + k, oy + 128); } else { x.moveTo(ox, oy + k); x.lineTo(ox + 128, oy + k); } x.stroke(); }
+    }
+    for (let i = 0; i < 9000; i++) { const v = rand(0, 1); x.fillStyle = v < 0.5 ? 'rgba(40,36,30,.07)' : 'rgba(255,255,255,.3)'; x.fillRect(rand(0, 256), rand(0, 256), 1.3, 1.3); }
+    x.fillStyle = 'rgba(80,76,70,.18)'; [0, 128].forEach(o => { x.fillRect(o, 0, 1, 256); x.fillRect(0, o, 256, 1); });
   }));
-  TEX.tile = rep(cvs(256, 256, x => {
-    x.fillStyle = '#d9d2c6'; x.fillRect(0, 0, 256, 256);
-    for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) { const tone = rand(-6, 6); x.fillStyle = `rgb(${245 + tone},${240 + tone},${232 + tone})`; x.fillRect(i * 128 + 3, j * 128 + 3, 122, 122); x.fillStyle = 'rgba(255,255,255,.4)'; x.fillRect(i * 128 + 8, j * 128 + 8, 60, 3); }
+  // 走廊：白色大理石 60×60，灰色雲紋穿過板縫、細縫、拋光高光
+  TEX.tile = rep(cvs(512, 512, x => {
+    x.fillStyle = '#efece6'; x.fillRect(0, 0, 512, 512);
+    for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) { const t = rand(-6, 4); x.fillStyle = `rgb(${242 + t},${239 + t},${233 + t})`; x.fillRect(i * 256, j * 256, 256, 256); }
+    for (let v = 0; v < 7; v++) {
+      let px = rand(0, 512), py = rand(0, 512), ang = rand(0, 6.28); const wd = rand(0.6, 2.6), a = rand(0.12, 0.35);
+      x.strokeStyle = `rgba(${120 + rand(-20, 20)},${120 + rand(-20, 20)},${125 + rand(-10, 10)},${a})`; x.lineWidth = wd; x.beginPath(); x.moveTo(px, py);
+      for (let k = 0; k < 40; k++) { ang += rand(-0.5, 0.5); px += Math.cos(ang) * 14; py += Math.sin(ang) * 14; x.lineTo(px, py); if (rand(0, 1) < 0.08) { x.stroke(); x.lineWidth = wd * 0.5; x.beginPath(); x.moveTo(px, py); } }
+      x.stroke();
+    }
+    for (let i = 0; i < 2600; i++) { x.fillStyle = `rgba(150,150,150,${rand(0.03, 0.1)})`; x.fillRect(rand(0, 512), rand(0, 512), 2, 2); }
+    x.fillStyle = 'rgba(150,140,128,.7)'; [0, 256].forEach(o => { x.fillRect(o, 0, 1.5, 512); x.fillRect(0, o, 512, 1.5); });
   }));
   TEX.paving = rep(cvs(512, 512, x => {
     x.fillStyle = '#b9ae9c'; x.fillRect(0, 0, 512, 512);
@@ -1012,7 +1063,10 @@ function buildTextures3() {
 // 有正確貼圖座標的薄地板（圓角盒的貼圖會被擠到中間，所以地板用一般方盒）
 function floorPatch(g, w, d, x, y, z, tex, color, rpt = 3) {
   const t = tex.clone(); t.needsUpdate = true; t.repeat.set(w / rpt, d / rpt);
-  const m = mesh(new T.BoxGeometry(w, 0.05, d), new T.MeshStandardMaterial({ map: t, color, roughness: 0.92 }), x, y, z, g);
+  const k = tex === TEX.tile ? 'marble' : tex === TEX.wood ? 'wood' : 'soft';   // 大理石拋光、木地板塗裝、地毯霧面
+  const mat = k === 'soft' ? new T.MeshStandardMaterial({ map: t, color, roughness: 0.95 })
+    : new T.MeshPhysicalMaterial({ map: t, color, roughness: k === 'marble' ? 0.22 : 0.5, clearcoat: k === 'marble' ? 0.9 : 0.45, clearcoatRoughness: k === 'marble' ? 0.08 : 0.3 });
+  const m = mesh(new T.BoxGeometry(w, 0.05, d), mat, x, y, z, g);
   m.castShadow = false; return m;
 }
 /* 大樓外殼：柱子、樓板金邊、玻璃欄杆、室內夜燈 */
@@ -1996,11 +2050,12 @@ const wrapA = a => Math.atan2(Math.sin(a), Math.cos(a));
 function resetView() { goTo({ ...viewFor(focus), az: controls.az + wrapA(Math.PI / 4 - controls.az), pol: 0.95 }); }
 function rotateBy(a) { const base = tween ? tween.to.az : controls.az; goTo({ az: base + a }, 0.6); }
 function updateCamera() {
-  const { az, pol, dist, target } = controls;
+  const { az, pol, target } = controls;
+  const hh = 9.5 / controls.zoom, dist = hh / CAM_TAN;   // 透視：離目標多遠，畫面半高剛好是 hh
+  controls.dist = dist;
   camera.position.set(target.x + dist * Math.sin(pol) * Math.sin(az), target.y + dist * Math.cos(pol), target.z + dist * Math.sin(pol) * Math.cos(az));
   camera.lookAt(target);
-  const hh = 9.5 / controls.zoom, a = innerWidth / innerHeight;
-  camera.left = -hh * a; camera.right = hh * a; camera.top = hh; camera.bottom = -hh; camera.near = 1; camera.far = 400; camera.updateProjectionMatrix();
+  camera.aspect = innerWidth / innerHeight; camera.near = Math.max(0.5, dist * 0.04); camera.far = dist + 420; camera.updateProjectionMatrix();
 }
 function resize() { renderer.setSize(innerWidth, innerHeight); updateCamera(); }
 addEventListener('resize', resize);
@@ -2014,7 +2069,7 @@ el.addEventListener('pointermove', e => {
   if (pointers.size === 2) { const [a, b] = [...pointers.values()]; const dd = Math.hypot(a.x - b.x, a.y - b.y); if (pinch0) controls.zoom = T.MathUtils.clamp(controls.zoom * dd / pinch0, 0.12, 6); pinch0 = dd; moved += 10; return; }
   const dx = e.clientX - prev.x, dy = e.clientY - prev.y; moved += Math.abs(dx) + Math.abs(dy);
   if (drag && drag.pan) {
-    const s = (camera.top - camera.bottom) / innerHeight;
+    const s = 2 * 9.5 / controls.zoom / innerHeight;
     const right = new T.Vector3(Math.cos(controls.az), 0, -Math.sin(controls.az)), fwd = new T.Vector3(-Math.sin(controls.az), 0, -Math.cos(controls.az));
     controls.target.addScaledVector(right, -dx * s).addScaledVector(fwd, dy * s / Math.max(0.3, Math.cos(controls.pol)) * 0.6);
     controls.target.x = T.MathUtils.clamp(controls.target.x, -28, 28); controls.target.z = T.MathUtils.clamp(controls.target.z, -24, 24);
@@ -3011,7 +3066,7 @@ function frame() {
   stepTween(dt);
   dolls.forEach(d => poseDoll(d, animT, sdt));
   stepGlows(dt); stepLayout(dt);
-  updateCamera();
+  updateCamera(); updateCutWalls();
   if (window.OFFICE_EXT && OFFICE_EXT.tick) OFFICE_EXT.tick(t, dt);
   if (SAND && deepVisible(SAND.group)) SAND.tick(dt, taipei().h);
   sandCardTick(dt); autoTick(dt); chefTick(t, dt);
