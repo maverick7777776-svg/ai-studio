@@ -678,8 +678,8 @@ function wallSeg(g, x, z, len, axis, col, h = 0.9, nrm = null) {
   if (len < 0.05) return;
   const dx = axis === 'x' ? len : 0.16, dz = axis === 'x' ? 0.16 : len;
   if (h < 0.6) {   // 外側矮欄（對著外牆玻璃）
-    mesh(rbox(dx, h, dz, 0.06), clay(0xf3efe7, { r: 0.9 }), x, h / 2 + 0.06, z, g);
-    mesh(rbox(dx + 0.04, 0.05, dz + 0.04, 0.02), clay(0xb98e5e, { r: 0.55 }), x, h + 0.09, z, g);
+    mesh(new T.BoxGeometry(dx, h, dz), clay(0xf3efe7, { r: 0.9 }), x, h / 2 + 0.06, z, g);
+    mesh(new T.BoxGeometry(dx + 0.02, 0.05, dz + 0.02), clay(0x3a3c40, { r: 0.85 }), x, h + 0.085, z, g);
     return;
   }
   if (!WALL_MAT.glass) {
@@ -689,7 +689,7 @@ function wallSeg(g, x, z, len, axis, col, h = 0.9, nrm = null) {
   }
   const H0 = 1.05, H1 = 2.7;
   mesh(new T.BoxGeometry(dx, H0, dz), WALL_MAT.plaster, x, H0 / 2 + 0.06, z, g);
-  mesh(new T.BoxGeometry(dx + 0.03, 0.05, dz + 0.03), clay(0xb98e5e, { r: 0.55 }), x, H0 + 0.085, z, g);                       // 木壓條
+  mesh(new T.BoxGeometry(dx + 0.02, 0.05, dz + 0.02), clay(0x3a3c40, { r: 0.85 }), x, H0 + 0.085, z, g);                       // 剖切牆頂：深灰（學透天 3D 還原圖的剖面表現）
   mesh(new T.BoxGeometry(dx + 0.02, 0.06, dz + 0.02), new T.MeshStandardMaterial({ color: col, roughness: 0.8 }), x, 0.09, z, g);   // 踢腳板帶部門色
   const up = new T.Group(); up.position.set(x, 0, z); g.add(up);
   const gl = mesh(new T.BoxGeometry(axis === 'x' ? len : 0.03, H1 - H0 - 0.1, axis === 'x' ? 0.03 : len), WALL_MAT.glass, 0, (H0 + H1) / 2 + 0.06, 0, up);
@@ -720,6 +720,45 @@ function partitions(g, r, col) {
   if (r.x0 <= -16.4) wallSeg(g, r.x0, r.cz, r.d, 'z', col, 0.45);
 }
 
+/* 區域地毯：羊毛平織、米白底＋細邊框＋部門色細線，四角流蘇感（學透天 3D 還原圖客廳的地毯） */
+const RUG_TEX = {};
+function areaRug(g, r, col) {
+  const key = col; if (!RUG_TEX[key]) RUG_TEX[key] = cvs(256, 176, (x, w, h) => {
+    x.fillStyle = '#e9e1d2'; x.fillRect(0, 0, w, h);
+    for (let i = 0; i < 6000; i++) { x.fillStyle = Math.random() < 0.5 ? 'rgba(120,100,80,.06)' : 'rgba(255,255,255,.25)'; x.fillRect(Math.random() * w, Math.random() * h, 1.2, 1.2); }
+    x.strokeStyle = '#8a7a66'; x.lineWidth = 5; x.strokeRect(10, 10, w - 20, h - 20);
+    x.strokeStyle = '#' + new T.Color(col).lerp(new T.Color(0x6b5a48), 0.35).getHexString(); x.lineWidth = 2.5; x.strokeRect(20, 20, w - 40, h - 40);
+    for (let i = 0; i < 9; i++) { x.strokeStyle = 'rgba(120,100,80,.08)'; x.lineWidth = 1; x.beginPath(); x.moveTo(30, 30 + i * (h - 60) / 8); x.lineTo(w - 30, 30 + i * (h - 60) / 8); x.stroke(); }
+  });
+  const rw = Math.min(r.w * 0.55, 5.2), rd = Math.min(r.d * 0.5, 3.4);
+  const m = mesh(new T.BoxGeometry(rw, 0.02, rd), new T.MeshStandardMaterial({ map: RUG_TEX[key], roughness: 1 }), r.cx, 0.125, r.cz, g); m.castShadow = false;
+}
+/* 樓梯：電梯後方一座直跑樓梯，實木踏板、白色踢板、黑鐵扶手，往上爬到樓層剖切高度為止（上樓 UP 箭頭貼地） */
+let STAIR_MATS = null;
+function buildStairs(g, fi) {
+  if (!STAIR_MATS) STAIR_MATS = { tread: new T.MeshPhysicalMaterial({ color: 0xc8955c, roughness: 0.5, clearcoat: 0.4, map: TEX.wood }), riser: clay(0xf4f0e8, { r: 0.9 }), rail: clay(0x2e3033, { r: 0.45, m: 0.6 }), cut: clay(0x3a3c40, { r: 0.85 }) };
+  const st = new T.Group(); st.position.set(15.6, 0.08, -6.5); g.add(st);
+  const N = 13, run = 0.3, rise = 0.2, W = 1.25;
+  for (let i = 0; i < N; i++) {
+    const z = -i * run - run / 2, y = (i + 1) * rise;
+    mesh(new T.BoxGeometry(W, 0.05, run + 0.03), STAIR_MATS.tread, 0, y, z, st);
+    mesh(new T.BoxGeometry(W - 0.02, rise, 0.03), STAIR_MATS.riser, 0, y - rise / 2, z + run / 2, st);
+  }
+  // 斜樑側板（兩側）＋最高處的剖切面
+  const L = Math.hypot(N * run, N * rise), ang = Math.atan2(N * rise, N * run);
+  [-1, 1].forEach(sd => { const sb = mesh(new T.BoxGeometry(0.08, 0.32, L), STAIR_MATS.riser, sd * (W / 2 + 0.04), N * rise / 2 - 0.05, -N * run / 2, st); sb.rotation.x = ang; });
+  mesh(new T.BoxGeometry(W + 0.16, 0.06, 0.12), STAIR_MATS.cut, 0, N * rise + 0.03, -N * run, st);
+  // 扶手：外側一條斜扶手＋立柱
+  const hr = mesh(new T.BoxGeometry(0.05, 0.05, L), STAIR_MATS.rail, W / 2 + 0.04, N * rise / 2 + 0.9, -N * run / 2, st); hr.rotation.x = ang;
+  for (let i = 0; i <= N; i += 3) mesh(new T.BoxGeometry(0.03, 0.9, 0.03), STAIR_MATS.rail, W / 2 + 0.04, i * rise + 0.45, -i * run, st);
+  // 樓梯下的牆（靠電梯那側封起來，看起來是結構體）
+  mesh(new T.BoxGeometry(0.16, N * rise, N * run), STAIR_MATS.riser, -W / 2 - 0.08, N * rise / 2, -N * run / 2, st);
+  mesh(new T.BoxGeometry(0.18, 0.05, N * run), STAIR_MATS.cut, -W / 2 - 0.08, N * rise + 0.02, -N * run / 2, st);
+  // 地上「上樓」箭頭
+  const at = cvs(128, 128, x => { x.fillStyle = 'rgba(0,0,0,0)'; x.clearRect(0, 0, 128, 128); x.fillStyle = 'rgba(60,62,66,.75)'; x.beginPath(); x.moveTo(64, 14); x.lineTo(104, 62); x.lineTo(78, 62); x.lineTo(78, 112); x.lineTo(50, 112); x.lineTo(50, 62); x.lineTo(24, 62); x.closePath(); x.fill(); });
+  const ar = mesh(new T.PlaneGeometry(0.7, 0.7), new T.MeshStandardMaterial({ map: at, transparent: true, depthWrite: false }), 0, 0.02, 0.55, st); ar.rotation.x = -Math.PI / 2; ar.rotation.z = 0; ar.castShadow = false;
+}
+
 let oldDoor = null;
 /* 夜航沙盤（office3d-sandtable.js）：放在 1F 接待大廳中央 */
 const SAND_AT = { x: 4.4, z: 4.6 };
@@ -738,10 +777,12 @@ function buildBuilding() {
       const tint = new T.Color(col).lerp(new T.Color(C.cream), dep ? 0.62 : 0.4);
       if (dep) floorPatch(g, r.w - 0.3, r.d - 0.3, r.cx, 0.09, r.cz, TEX.carpet, tint, 1.0);
       else floorPatch(g, r.w - 0.3, r.d - 0.3, r.cx, 0.09, r.cz, TEX.wood, new T.Color(col).lerp(new T.Color(0xffffff), 0.9), 4.5);
+      if (!dep && !fl.roof && fl.n > 0) areaRug(g, r, col);   // 木地板房間鋪一張區域地毯
       mesh(rbox(r.w - 0.14, 0.03, r.d - 0.14, 0.34), new T.MeshStandardMaterial({ color: col, roughness: 0.9 }), r.cx, 0.075, r.cz, g).castShadow = false;
       partitions(g, r, col); decorate(r, g);
       const lb = mkRoomLabel(r.name, '#' + new T.Color(col).getHexString(), new T.Vector3(r.cx, 0.15, r.row === 'back' ? r.z0 + 0.35 : r.z1 - 0.35)); lb.floor = fi; lb.room = r; roomLabels.push(lb);
     });
+    if (!fl.roof) buildStairs(g, fi);   // 每層都有樓梯（電梯後面），上下樓看得出來
     // 電梯廳
     const ex = 15.2, ez = -4.6;
     mesh(rbox(3.0, 3.4, 2.4, 0.15), clay(C.silver, { r: 0.5, m: 0.2 }), ex, 1.78, ez, g);
