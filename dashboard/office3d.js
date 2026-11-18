@@ -1885,7 +1885,7 @@ let sandCardT = 0;
 function openSand() {
   if (focus !== SAND.fi) setFocus(SAND.fi);
   const w = SAND.group.getWorldPosition(new T.Vector3());
-  goTo({ target: new T.Vector3(w.x, w.y + 0.9, w.z), zoom: 4.6, pol: 0.86 }, 1.1);
+  goTo({ target: new T.Vector3(w.x, floorY(SAND.fi) + 0.95, w.z + 0.35), zoom: 4.2, pol: 0.86 }, 1.1);
   SAND.rush();
   let c = document.getElementById('sandCard');
   if (!c) { c = document.createElement('div'); c.id = 'sandCard'; document.body.appendChild(c); }
@@ -2785,7 +2785,7 @@ function autoTick(dt) {
   if ((AUTO.next -= dt) > 0) return;
   AUTO.step = (AUTO.step + 1) % 4; AUTO.next = AUTO.step === 1 ? 18 : 15;
   if (AUTO.step === 0) setFocus(null);
-  else if (AUTO.step === 1 && SAND) { setFocus(SAND.fi); const w = SAND.group.getWorldPosition(new T.Vector3()); goTo({ target: new T.Vector3(w.x, w.y + 0.9, w.z), zoom: 3.2, pol: 0.86 }, 2.2); }
+  else if (AUTO.step === 1 && SAND) { setFocus(SAND.fi); const w = SAND.group.getWorldPosition(new T.Vector3()); goTo({ target: new T.Vector3(w.x, floorY(SAND.fi) + 0.95, w.z), zoom: 3.2, pol: 0.86 }, 2.2); }
   else if (AUTO.step === 2) setFocus(busyFloor());
   else setFocus(null);
 }
