@@ -7,8 +7,10 @@
   let uiT = 0; const showUI = () => { document.body.classList.add('ui'); uiT = 5; };
   Painted.create($('paint'), S.dir, Object.assign({}, S, { shot: SHOT, grid: SHOT ? [320, 180] : null })).then(P => {
     window.PV = P;
-    const go = () => { if (!S.far) return; document.body.classList.add('leave'); setTimeout(() => { location.href = S.far; }, 900); };
+    let leaving = false;
+    const go = () => { if (!S.far || leaving) return; leaving = true; fetch(S.far, { method: 'HEAD' }).then(r => { if (!r.ok) throw 0; document.body.classList.add('leave'); setTimeout(() => { location.href = S.far; }, 900); }).catch(() => { leaving = false; }); };
     P.onFar = go; P.onUser = showUI;
+    if (S.far) fetch(S.far, { method: 'HEAD' }).then(r => { if (!r.ok) throw 0; }).catch(() => { S.far = null; $('go').remove(); $('hint').textContent = '拖曳轉頭・滾輪或雙指往前走幾步'; });
     $('go').onclick = e => { e.stopPropagation(); go(); };
     if (SHOT) { $('veil').remove(); return; }
     let down = null;
