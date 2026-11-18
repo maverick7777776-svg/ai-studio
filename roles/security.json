@@ -107,7 +107,9 @@
       "程式碼弱點掃描（SAST）",
       "相依套件漏洞檢查",
       "權限與設定檢查",
-      "事故通報與紀錄"
+      "事故通報與紀錄",
+      "上線前資安檢查清單",
+      "網頁前端安全（XSS、CSP、第三方腳本）"
     ],
     "ready": [
       "security-review",
@@ -117,7 +119,8 @@
       "verification-before-completion",
       "auto-skill-finder（缺技能時先找現成的：已安裝→未啟用→skills.sh；安裝新技能要 Quan 同意）",
       "工具櫃 studio kit secrets <資料夾>（找外洩金鑰；加 --role 自己的 id 會存報告並登記作品集）",
-      "工具櫃 studio kit sast <資料夾> [--config p/javascript,p/python]（程式碼資安掃描；加 --role 自己的 id 會存報告並登記作品集）"
+      "工具櫃 studio kit sast <資料夾> [--config p/javascript,p/python]（程式碼資安掃描；加 --role 自己的 id 會存報告並登記作品集）",
+      "code-review"
     ],
     "connectors": [
       "GitHub"

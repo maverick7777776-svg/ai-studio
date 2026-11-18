@@ -26,5 +26,6 @@
 - 2026-11-04 | push-main | ai-studio | 合併 PR #26（萬錨行重新覺醒：27 位換新、新增 6 位、部門改名），Quan 於 05:10（UTC）在串裡回「同意」 | Quan | 已使用
 - 2026-11-08 | schedule | Quan 電腦 | 在 Windows 工作排程器設「AI工作室-畫師自己動工」每天跑 tools/atelier/inspire.ps1（每日上限 1 張，用 ChatGPT Plus 額度），Quan 於 08:16（UTC）在串裡回「設排程 同意」 | Quan | 已使用
 - 2026-11-10 | push-main | ai-studio | 合併 PR #29（畫室：畫師有靈感就用 Codex 出圖、Quan 點頭才生產；本命職業提示詞；小雲補登），Quan 於 11:22（UTC）在決定卡按「同意合併」 | Quan | 已使用
+- 2026-11-18 | push-main | ai-studio | 合併 PR #37（餘裕之境辦公大樓改回主場景、1F 大廳夜航沙盤、乾淨畫面與自動運鏡；含 PR #28、#34 分支內容），Quan 於 14:16（UTC）在決定卡按「同意合併進 main」 | Quan | 已使用
 - 2026-11-18 | hire | ai-studio | 掌杓人（廚師）從草稿轉正式上工（PR #35 草稿，不進 main），Quan 於 14:14（UTC）在專案聊天說「廚師加進去」 | Quan | 已使用
 - 2026-11-18 | push-main | ai-studio | 合併 PR #35（含 PR #33：角色標準 21 項、廚房、34 位角色補到標準、掌杓人上工），Quan 於 14:16（UTC）在專案聊天回「同意」 | Quan | 已使用

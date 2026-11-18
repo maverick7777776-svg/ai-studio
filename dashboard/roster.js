@@ -255,7 +255,10 @@ window.__ROSTER__ = [
    "CI／CD 流程",
    "部署清單與回復步驟",
    "監控與告警",
-   "事故處理"
+   "事故處理",
+   "環境設定與安裝腳本",
+   "版本與發佈管理",
+   "部署後煙霧測試與效能檢查"
   ],
   "tools": [
    "deploy-checklist",
@@ -263,6 +266,14 @@ window.__ROSTER__ = [
    "testing-strategy",
    "GitHub Actions",
    "verification-before-completion",
+   "tools/setup/install-free-tools.sh",
+   "GitHub",
+   "Playwright＋Chromium",
+   "工具櫃 studio kit lighthouse \u003c網址>",
+   "工具櫃 studio kit shot \u003c網址>",
+   "工具櫃 studio kit secrets \u003c資料夾>",
+   "code-review",
+   "security-review",
    "auto-skill-finder"
   ]
  },
@@ -276,15 +287,24 @@ window.__ROSTER__ = [
   "skills": [
    "K 線、均線、量能圖",
    "支撐與壓力的判讀與標示",
-   "圖表標註計算方式與資料日期"
+   "圖表標註計算方式與資料日期",
+   "技術指標計算與交叉驗證",
+   "多週期比較",
+   "圖表標題直接寫結論，軸、單位、資料日期寫清楚"
   ],
   "tools": [
    "matplotlib、plotly",
    "create-viz",
    "dataviz",
    "tw-stock-research",
-   "auto-skill-finder",
-   "工具櫃 studio kit chart \u003ccsv> --x 欄 --y 欄[,欄] [--kind line|bar] [--png 輸出.png]"
+   "工具櫃 studio kit chart \u003ccsv> --x 欄 --y 欄[,欄] [--kind line|bar] [--png 輸出.png]",
+   "mplfinance",
+   "pandas、numpy",
+   "tools/finance/trading-room.mjs",
+   "statistical-analysis",
+   "xlsx",
+   "工具櫃 studio kit sql \u003c檔案> \"SELECT ... FROM data\"",
+   "auto-skill-finder"
   ]
  },
  {
@@ -349,12 +369,20 @@ window.__ROSTER__ = [
   "skills": [
    "重大訊息與公告追蹤",
    "新聞查核與出處標註",
-   "事件時間表"
+   "事件時間表",
+   "公開資訊觀測站重大訊息解讀",
+   "法說會、財報、除權息日程表",
+   "事件發生後的股價反應回顧"
   ],
   "tools": [
    "WebSearch／WebFetch",
    "deep-research",
    "tw-stock-research",
+   "工具櫃 studio kit ocr \u003cpdf 或圖片>",
+   "工具櫃 studio kit zhtw \u003c文字檔>",
+   "pdf",
+   "docx",
+   "pymupdf",
    "auto-skill-finder"
   ]
  },
@@ -397,12 +425,21 @@ window.__ROSTER__ = [
   "skills": [
    "盤中資料監看",
    "異動門檻設定與回報",
-   "時間序列比較"
+   "時間序列比較",
+   "盤後成交量、漲跌家數、類股輪動統計",
+   "每日復盤數字和證交所資料對證，未核對標「待核對」",
+   "資料異常排查"
   ],
   "tools": [
    "tools/finance/trading-room.mjs",
    "tw-stock-research",
    "trade-timemachine",
+   "工具櫃 studio kit sql \u003c檔案> \"SELECT ... FROM data\"",
+   "工具櫃 studio kit chart \u003ccsv> --x 欄 --y 欄",
+   "validate-data",
+   "statistical-analysis",
+   "xlsx",
+   "duckdb",
    "auto-skill-finder"
   ]
  },
@@ -742,7 +779,9 @@ window.__ROSTER__ = [
    "程式碼弱點掃描",
    "相依套件漏洞檢查",
    "權限與設定檢查",
-   "事故通報與紀錄"
+   "事故通報與紀錄",
+   "上線前資安檢查清單",
+   "網頁前端安全"
   ],
   "tools": [
    "security-review",
@@ -752,7 +791,8 @@ window.__ROSTER__ = [
    "verification-before-completion",
    "auto-skill-finder",
    "工具櫃 studio kit secrets \u003c資料夾>",
-   "工具櫃 studio kit sast \u003c資料夾> [--config p/javascript,p/python]"
+   "工具櫃 studio kit sast \u003c資料夾> [--config p/javascript,p/python]",
+   "code-review"
   ]
  },
  {
@@ -877,13 +917,20 @@ window.__ROSTER__ = [
    "剪輯與轉場",
    "字幕與排版",
    "直式短影音與橫式影片輸出",
-   "素材授權紀錄"
+   "素材授權紀錄",
+   "配樂與音效混音",
+   "封面與縮圖設計"
   ],
   "tools": [
    "ffmpeg",
    "short-video-hyperframes",
    "hyperframes-talking-head-edit",
    "video-vfx",
+   "sox",
+   "Pillow",
+   "Playwright",
+   "工具櫃 studio kit zhtw \u003c文字檔>",
+   "Noto CJK 字型",
    "auto-skill-finder"
   ]
  }

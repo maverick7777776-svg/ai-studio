@@ -46,6 +46,8 @@
   "skills": [
     "deep-research",
     "tw-stock-research",
+    "pdf",
+    "docx",
     "auto-skill-finder"
   ],
   "duties": [
@@ -100,12 +102,20 @@
     "competencies": [
       "重大訊息與公告追蹤",
       "新聞查核與出處標註",
-      "事件時間表"
+      "事件時間表",
+      "公開資訊觀測站重大訊息解讀",
+      "法說會、財報、除權息日程表",
+      "事件發生後的股價反應回顧（只做研究，不給買賣建議）"
     ],
     "ready": [
       "WebSearch／WebFetch",
       "deep-research",
       "tw-stock-research",
+      "工具櫃 studio kit ocr <pdf 或圖片>（公告、簡報 PDF 轉文字）",
+      "工具櫃 studio kit zhtw <文字檔>（轉台灣正體用語）",
+      "pdf",
+      "docx",
+      "pymupdf（PDF 解析）",
       "auto-skill-finder（缺技能時先找現成的：已安裝→未啟用→skills.sh；安裝新技能要 Quan 同意）"
     ],
     "connectors": [],

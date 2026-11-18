@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<title>工作室 3D 辦公室</title>
+<title>餘裕之境 3D 辦公大樓</title>
 <style>
 :root{
   --bg:#060d24; --panel:rgba(15,31,71,.86); --line:#2a4180; --text:#e6ecff; --muted:#9fb0d8;
@@ -88,12 +88,24 @@ button.on{border-color:var(--teal);box-shadow:0 0 0 1px var(--teal) inset;color:
 .st.cur{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}
 .target{display:flex;gap:6px;align-items:center;color:var(--muted);font-size:12px;margin:4px 0}
 #floors{position:fixed;left:12px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:6px;z-index:2}
-.fl{min-width:64px;padding:7px 12px;font-size:16px;font-weight:800;color:var(--gold);text-align:center}
+.fl{min-width:56px;padding:3px 10px;font-size:14px;font-weight:800;color:var(--gold);text-align:center}
+#floors{gap:4px!important}
+.fl.mode{color:var(--teal);font-size:13px}
 .fl.all{font-size:13px;color:var(--text)}
 .fl.on{color:var(--teal)}
+.speed{display:flex;gap:2px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:3px;backdrop-filter:blur(6px)}
+.speed button{border:0;background:transparent;padding:3px 8px;border-radius:8px;font-size:12px;font-weight:700;color:var(--muted);backdrop-filter:none}
+.speed button.on{color:#071022;background:var(--gold);box-shadow:none}
 .vol{display:flex;align-items:center;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:4px 10px;color:var(--gold);backdrop-filter:blur(6px)}
 .vol input{width:84px;accent-color:var(--gold)}
 .vol span{font-weight:800;min-width:12px;text-align:center}
+#feed{position:fixed;left:88px;bottom:12px;width:300px;max-width:calc(100vw - 24px);background:rgba(15,31,71,.72);border:1px solid var(--line);border-radius:12px;padding:4px 8px 6px;font-size:12px;backdrop-filter:blur(6px);z-index:3}
+#feed .fh{color:var(--gold);font-weight:800;cursor:pointer;letter-spacing:.1em;font-size:11px;padding:2px 0}
+#feed .fi{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;color:var(--text);padding:1px 0;border-top:1px dashed rgba(159,176,216,.2)}
+#feed .fi:hover{color:var(--teal)}
+#feed time{color:var(--muted);margin-right:6px;font-variant-numeric:tabular-nums}
+@media (max-width:720px){#feed{width:auto;right:12px}.brand small{display:none}}  /* 手機：動態放底部，不蓋住上方工具列 */
+@media (max-height:640px){#floors{gap:2px!important}.fl{padding:1px 8px;font-size:12px}.fl.mode,.fl.all{font-size:11px}}  /* 矮螢幕：樓層鈕縮小，不跟上方工具列疊在一起 */
 .dbg{display:none!important}
 body.debug .dbg{display:inline-block!important}
 body.debug #lib{display:block}
@@ -106,6 +118,15 @@ body:not(.debug) #side{bottom:auto;max-height:calc(100vh - 76px);max-height:calc
     #floors{top:auto;bottom:12px;right:12px;transform:none;flex-direction:row}
   .fl{min-width:0;flex:1;padding:6px 4px;font-size:14px}
 }
+/* 夜航沙盤小卡 */
+#sandCard{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translate(-50%,12px);width:min(420px,calc(100vw - 32px));box-sizing:border-box;padding:12px 16px;border-radius:14px;background:rgba(20,16,24,.72);border:1px solid rgba(255,240,215,.2);color:#f6efe2;backdrop-filter:blur(8px);opacity:0;pointer-events:none;transition:opacity .5s,transform .5s;z-index:6;font-size:14px;line-height:1.6}
+#sandCard.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#sandCard b{letter-spacing:.3em;color:#e8cf95;font-weight:600}
+#sandCard p{margin:4px 0 8px}
+#sandCard a{display:inline-block;padding:6px 14px;border-radius:999px;background:#f3dfb4;color:#2a1d10;text-decoration:none;font-weight:600}
+/* 畫面只留場景：工具列、樓層鈕、動態預設收起，輕點空白處才出現，幾秒後自己收（?ui 一直顯示） */
+.hud,#floors,#feed{transition:opacity .5s}
+body.clean:not(.ui) .hud,body.clean:not(.ui) #floors,body.clean:not(.ui) #feed{opacity:0;pointer-events:none}
 </style>
 </head>
 <body>
@@ -114,8 +135,9 @@ body:not(.debug) #side{bottom:auto;max-height:calc(100vh - 76px);max-height:calc
 <div id="labels"></div>
 
 <div class="hud">
-  <div class="brand"><b>漂域・萬錨行 工作室</b><small>3D 辦公室預覽（程式生成原型）</small></div>
+  <div class="brand"><b>餘裕之境</b><small>漂域・萬錨行 工作室</small></div>
   <div class="clock" id="clock"></div>
+  <div class="speed" id="speed" title="世界時鐘"><button data-v="0" aria-label="暫停">⏸</button><button data-v="1" class="on">×1</button><button data-v="10">×10</button><button data-v="60">×60</button><button data-v="now" title="回到現在的台灣時間">現在</button></div>
   <label class="vol" title="音量"><span id="volIco">♪</span><input id="vol" type="range" min="0" max="100" aria-label="音量"></label>
   <button id="btnAuto" class="on dbg">自主行動</button>
   <button id="btnShuffle" class="dbg">全員隨機</button>
@@ -134,6 +156,8 @@ body:not(.debug) #side{bottom:auto;max-height:calc(100vh - 76px);max-height:calc
 <script src="talk.js"></script>
 <script src="audio/playlist.js"></script>
 <script src="office3d-concept.js"></script>
+<script src="office3d-facade.js"></script>
+<script src="office3d-sandtable.js"></script>
 <script src="office3d.js"></script>
 </body>
 </html>
