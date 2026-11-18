@@ -50,7 +50,14 @@
 選法：
 1. 總分最低的區塊優先；同分時選 Quan 最常看到的（1F 大廳、南立面、9F 廚房優先）。
 2. 最近 3 天做過的區塊不選，除非 Quan 有新的意見點名它。
-3. Quan 在 thread 裡有新回饋，回饋優先於分數。
+3. Quan 在 thread 裡有新回饋，回饋優先於分數。他對前一天回報的反應（留言、表情）也算回饋，記進日誌。
+4. 打分不能只憑感覺：每項都要拿同角度的參考圖（定調圖 art-v3/15、art-v3/19、BD01 對照圖、該區的 2D 目標圖）並排比對，寫一句扣分理由。
+
+### 2.1 今日完成標準
+
+- 今天的區塊至少兩項各進步 1 分，總分不能有任何一項退步。
+- 幀數、首載大小跟前一天比不能退步超過 10%（手機首載上限 5 MB）。
+- 做不到就不算完成：回報裡照實寫「做到哪、卡在哪」，明天同區繼續。
 
 ---
 
@@ -98,13 +105,20 @@
 
 ---
 
+## 4.1 真機與美術支援（Quan 的電腦）
+
+雲端沒有 GPU，畫質與幀數只能當參考。Quan 的電腦（`C:\Users\Youqu\ai-studio`）有連上時：
+- 用 Remote Control 在他電腦跑同一組截圖與幀數量測（真 GPU、真陰影、真後製），結果標「真機」。
+- 請 Codex 出今天區塊需要的原創材質圖或道具參考圖，推到 worktree 再拉回來用。
+- 電腦連不上就照雲端做，回報標「待真機實測」。
+
 ## 5. 驗證
 
 1. `npm test` 要過；只重跑失敗的測試。
 2. 用 Playwright（Chromium，`?still` 關掉自動運鏡）在**同一個鏡頭位置**拍前後各一張：電腦 1600×900、手機 390×844；注意 swiftshader 很慢，鏡頭補間等 30 秒才拍。
 3. 另拍一張今天時段以外的光（例如白天升級就再拍一張夜晚），確認四季時段切換沒壞。
 4. 打開主控台，不能有新的錯誤。量一次幀數與記憶體（雲端無 GPU 只能當參考，標明「待 Quan 電腦實測」）。
-5. 截圖存 `reference/daily-realism/YYYY-MM-DD/`（`before-desktop.jpg`、`after-desktop.jpg`、`before-phone.jpg`、`after-phone.jpg`、`compare.jpg` 並排對照），複本放 `/mnt/project-files/daily-realism/YYYY-MM-DD/`。
+5. 截圖存 `reference/daily-realism/YYYY-MM-DD/`（`before-desktop.jpg`、`after-desktop.jpg`、`before-phone.jpg`、`after-phone.jpg`、`compare.jpg` 三欄並排：參考圖｜升級前｜升級後），複本放 `/mnt/project-files/daily-realism/YYYY-MM-DD/`。
 
 ---
 
@@ -120,6 +134,17 @@
    附上 `compare.jpg` 與預覽連結。沒有需要他決定的事就不要問問題。
 
 ---
+
+## 6.1 明日預備（每天收尾時做）
+
+- 依新分數先挑好明天的區塊，寫進日誌。
+- 明天的區塊需要改造型時，今天就請 GPT／Codex 出那區的 2D 目標美術圖（Quan 規則：3D 前先有 2D 圖），存 `reference/daily-realism/targets/<區塊>.png`，在今天的回報裡一起給 Quan 看。他沒反對就照圖做，否決就重畫。
+
+## 6.2 每週日：總巡檢（不升級新區塊）
+
+- 沿全棟跑一次自動運鏡，錄 30–60 秒影片（電腦版，`reference/daily-realism/weekly/YYYY-MM-DD.mp4`），讓 Quan 一次看到一週的進步。
+- 重拍所有做過的區塊，抓回歸問題（別的 thread 改壞的材質、燈、貼圖）並修掉。
+- 整理一週分數變化表，回報改成「本週升級了哪幾區、總分從多少到多少」，附影片。
 
 ## 7. 卡住時
 
