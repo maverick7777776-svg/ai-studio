@@ -243,7 +243,7 @@ EVENTS.sort((a, b) => a.at - b.at);
 let evPrev = -1;
 function startSound() {
   if (soundOn) return;
-  try { if (!AC) { AC = new (window.AudioContext || window.webkitAudioContext)(); bus = AC.createGain(); bus.gain.value = 0.9; bus.connect(AC.destination); amb = AC.createGain(); amb.gain.value = 1; amb.connect(bus); decodeAll(); } if (AC.state === 'suspended') AC.resume(); } catch (e) { /* 沒有也沒關係，至少有配樂 */ }
+  try { if (!AC) { AC = new (window.AudioContext || window.webkitAudioContext)(); bus = AC.createGain(); bus.gain.value = 0.9; const lim = AC.createDynamicsCompressor(); lim.threshold.value = -6; lim.knee.value = 4; lim.ratio.value = 12; lim.attack.value = 0.003; lim.release.value = 0.25; bus.connect(lim); lim.connect(AC.destination); /* 防爆音：撞擊聲疊在鼓點上不會破 */ amb = AC.createGain(); amb.gain.value = 1; amb.connect(bus); decodeAll(); } if (AC.state === 'suspended') AC.resume(); } catch (e) { /* 沒有也沒關係，至少有配樂 */ }
   if (nowT < music.duration - 0.5 || !isFinite(music.duration)) try { music.currentTime = nowT; } catch (e) {}
   music.play().then(() => { soundOn = true; evPrev = nowT; soundEl.classList.remove('on'); try { sessionStorage.setItem('yuyu-sound', '1'); } catch (e) {} }).catch(() => { soundEl.classList.add('on'); });
 }
