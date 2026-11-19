@@ -118,7 +118,8 @@ for (const v of VIEWS) {
     const { ctx, page, log } = await open(v, '/office3d.html?still', QUICK ? 8000 : 20000);
     const ok = await page.evaluate(() => !!window.__office).catch(() => false);
     if (!ok) { add('嚴重', `大樓 ${v.id}`, '3D 場景沒有啟動（window.__office 不存在）'); report(`大樓 ${v.id}`, log); await ctx.close(); continue; }
-    const info = await page.evaluate(() => { const o = window.__office, r = o.renderer.info; let meshes = 0, inst = 0, lights = 0, mats = new Set(); o.scene.traverse(x => { if (x.isMesh) { meshes++; if (x.isInstancedMesh) inst++; [].concat(x.material).forEach(m => m && mats.add(m.uuid)); } if (x.isLight) lights++; });
+    const info = await page.evaluate(() => { const o = window.__office, r = o.renderer.info; let meshes = 0, inst = 0, lights = 0, mats = new Set(); o.scene.traverse(x => { if (x.isMesh) { meshes++; if (x.isInstancedMesh) inst++; [].concat(x.material).forEach(m => m && mats.add(m.uuid)); } });
+      o.scene.traverseVisible(x => { if (x.isLight && !x.isAmbientLight && !x.isHemisphereLight) lights++; });   // 只算這一格真的有在算的光（被光源預算關掉的不算）
       return { calls: r.render.calls, tris: r.render.triangles, geos: r.memory.geometries, texs: r.memory.textures, meshes, inst, lights, mats: mats.size, dpr: o.dpr, gfx: o.GFX && o.GFX.lvl, dolls: o.dolls.length, floors: o.FLOORS.length, heap: performance.memory ? +(performance.memory.usedJSHeapSize / 1e6).toFixed(0) : null }; });
     info.fps = await measureFps(page, QUICK ? 3 : 6);
     metrics[`office-${v.id}`] = { loadMs: log.loadMs, mb: +(log.bytes / 1e6).toFixed(2), reqs: log.reqs, ...info };
@@ -169,16 +170,17 @@ for (const v of VIEWS) {
     metrics[`sim-${v.id}`] = sim;
     if (sim.nan.length) add('嚴重', `大樓 ${v.id}`, `角色座標變成 NaN：${sim.nan.join('、')}`);
     if (sim.stuck.length > 2) add('中', `大樓 ${v.id}`, `模擬 60 秒後有 ${sim.stuck.length} 位角色站在牆裡或障礙物上：${sim.stuck.slice(0, 6).join('、')}`);
-    if (sim.moved < sim.total * 0.3) add('中', `大樓 ${v.id}`, `模擬 60 秒只有 ${sim.moved}/${sim.total} 位角色有移動，看起來太死`);
+    const onDuty = sim.total - (sim.states['off-work'] || 0) - (sim.states['go-home'] || 0);   // 半夜大多數人下班了，只看還在上班的人
+    if (onDuty > 4 && sim.moved < onDuty * 0.3) add('中', `大樓 ${v.id}`, `模擬 60 秒在班 ${onDuty} 人只有 ${sim.moved} 位有移動，看起來太死`);
     if (sim.ms > 8000) add('輕', `大樓 ${v.id}`, `模擬 60 秒花了 ${sim.ms} ms，AI 計算偏重`);
 
+    report(`大樓 ${v.id}`, log); await ctx.close();   // 先關白天那頁，兩頁同時跑在沒 GPU 的雲端會互相拖到逾時
     // 夜晚
     if (!QUICK) {
       const n = await open(v, '/office3d.html?still&h=21', 15000);
       await shot(n.page, join(OUT, `office-${v.id}-night.jpg`));
       report(`大樓夜晚 ${v.id}`, n.log); await n.ctx.close();
     }
-    report(`大樓 ${v.id}`, log); await ctx.close();
   }
   /* ---------- 夜航旅程 ---------- */
   if (!QUICK) {

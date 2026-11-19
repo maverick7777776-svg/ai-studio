@@ -119,7 +119,7 @@ body:not(.debug) #side{bottom:auto;max-height:calc(100vh - 76px);max-height:calc
   .fl{min-width:0;flex:1;padding:6px 4px;font-size:14px}
 }
 /* 手機觸控目標至少 40px（Apple／Google 建議 44／48，這裡 12 顆樓層鈕要塞進直式畫面，取 40） */
-@media (pointer:coarse){.fl{min-height:40px;min-width:52px;display:flex;align-items:center;justify-content:center}#floors{gap:2px!important}.vol{padding:8px 12px}.vol input{height:28px}#volIco{min-width:28px;min-height:28px;display:inline-flex;align-items:center;justify-content:center}}
+@media (pointer:coarse){.fl{min-height:40px;min-width:52px;display:flex;align-items:center;justify-content:center}#floors{gap:2px!important}.vol{padding:8px 12px}.vol input{height:40px}#volIco{min-width:28px;min-height:28px;display:inline-flex;align-items:center;justify-content:center}}
 @media (pointer:coarse) and (max-height:640px){.fl{min-height:34px}}
 /* 夜航沙盤小卡 */
 #sandCard{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translate(-50%,12px);width:min(420px,calc(100vw - 32px));box-sizing:border-box;padding:12px 16px;border-radius:14px;background:rgba(20,16,24,.72);border:1px solid rgba(255,240,215,.2);color:#f6efe2;backdrop-filter:blur(8px);opacity:0;pointer-events:none;transition:opacity .5s,transform .5s;z-index:6;font-size:14px;line-height:1.6}
