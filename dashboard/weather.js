@@ -110,8 +110,63 @@
       if (t > nextBolt) { flash = 1; nextBolt = t + 6 + Math.random() * (W.typhoon ? 10 : 20); try { H.thunder(); } catch (e) {} }
       if (flash > 0) { hemi.intensity += flash * 2.2; flash = Math.max(0, flash - dt * 4); }
     }
+    indoorRain(dt, t);
     weatherDolls(dt, t);
   };
+
+  /* ---------- 走進樓層時：窗外的雨幕＋玻璃上往下流的水痕（原本進室內就看不到雨） ---------- */
+  const IN_N = 1800; let inPts = null, inPos, inVel, inLine, inFi = -1;
+  const inBox = new THREE.Box3();
+  let glassTex = null, glassSaved = null;
+  function makeGlassTex() {
+    const c = document.createElement('canvas'); c.width = 128; c.height = 256; const x = c.getContext('2d');
+    for (let i = 0; i < 26; i++) {   // 流下來的水痕：上細下粗、略微彎
+      const px = Math.random() * 128, len = 40 + Math.random() * 150, py = Math.random() * 256;
+      const g = x.createLinearGradient(0, py, 0, py + len); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(255,255,255,.55)');
+      x.strokeStyle = g; x.lineWidth = 0.8 + Math.random() * 1.4; x.beginPath(); x.moveTo(px, py); x.quadraticCurveTo(px + (Math.random() - 0.5) * 6, py + len / 2, px + (Math.random() - 0.5) * 4, py + len); x.stroke();
+      x.fillStyle = 'rgba(255,255,255,.6)'; x.beginPath(); x.arc(px, py + len, 1.6, 0, Math.PI * 2); x.fill();
+    }
+    for (let i = 0; i < 160; i++) { x.fillStyle = `rgba(255,255,255,${0.25 + Math.random() * 0.4})`; x.beginPath(); x.arc(Math.random() * 128, Math.random() * 256, 0.6 + Math.random() * 1.3, 0, Math.PI * 2); x.fill(); }   // 小水珠
+    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(8, 1); t.colorSpace = THREE.SRGBColorSpace; return t;
+  }
+  function seedIn(i, top) {
+    const b = inBox, r = Math.random, m = 0.5 + r() * 3.5, L = (a, c) => a + (c - a) * r();
+    let x, z;
+    if (r() < 0.55) { x = L(b.min.x - m, b.max.x + m); z = r() < 0.5 ? b.min.z - m : b.max.z + m; }
+    else { z = L(b.min.z - m, b.max.z + m); x = r() < 0.5 ? b.min.x - m : b.max.x + m; }
+    inPos[i * 3] = x; inPos[i * 3 + 1] = top ? b.max.y + r() * 2 : L(b.min.y, b.max.y + 2); inPos[i * 3 + 2] = z; inVel[i] = 15 + r() * 9;
+  }
+  function indoorRain(dt, t) {
+    const fi = H.focus, on = fi != null && W.rain > 0.05;
+    const gm = H.WALL_MAT && H.WALL_MAT.glass;
+    if (gm) {
+      if (on && !glassSaved) { glassTex = glassTex || makeGlassTex(); glassSaved = { op: gm.opacity, col: gm.color.clone(), r: gm.roughness }; gm.map = glassTex; gm.opacity = 0.32; gm.color.set(0xd7e0e6); gm.roughness = 0.12; gm.needsUpdate = true; }
+      else if (!on && glassSaved) { gm.map = null; gm.opacity = glassSaved.op; gm.color.copy(glassSaved.col); gm.roughness = glassSaved.r; gm.needsUpdate = true; glassSaved = null; }
+      if (on && glassTex) glassTex.offset.y += dt * (0.05 + 0.12 * W.rain);
+    }
+    if (!on) { if (inPts) inPts.visible = false; return; }
+    if (!inPts) {   // 用線段畫雨絲：長度跟著落速，比點狀貼圖更像真的雨
+      const geo = new THREE.BufferGeometry(); inPos = new Float32Array(IN_N * 3); inVel = new Float32Array(IN_N); inLine = new Float32Array(IN_N * 6);
+      geo.setAttribute('position', new THREE.BufferAttribute(inLine, 3));
+      inPts = new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ color: 0xe6eef6, transparent: true, opacity: 0.55, depthWrite: false }));
+      inPts.frustumCulled = false; inPts.renderOrder = 9; scene.add(inPts);
+    }
+    if (inFi !== fi) {   // 換樓層：用那一層的外框圍出雨幕
+      inFi = fi; const g = H.floorGroups[fi]; inBox.makeEmpty(); if (g) inBox.setFromObject(g);
+      const y0 = H.floorY(fi); inBox.min.y = y0 - 0.5; inBox.max.y = y0 + 5.5;
+      for (let i = 0; i < IN_N; i++) seedIn(i, false);
+    }
+    inPts.visible = true; inPts.geometry.setDrawRange(0, 2 * Math.round(IN_N * (0.3 + 0.7 * W.rain)));
+    inPts.material.opacity = 0.4 + 0.3 * W.rain;
+    const wx = (-6 * W.wind - 0.5) * 0.4, wz = 3 * W.wind * 0.4, sp = 1 + 0.6 * W.rain, tail = 0.035 + 0.02 * W.rain;
+    for (let i = 0; i < IN_N; i++) {
+      const j = i * 3, k = i * 6, vy = inVel[i] * sp;
+      inPos[j] += wx * dt; inPos[j + 2] += wz * dt; inPos[j + 1] -= vy * dt; if (inPos[j + 1] < inBox.min.y) seedIn(i, true);
+      inLine[k] = inPos[j]; inLine[k + 1] = inPos[j + 1]; inLine[k + 2] = inPos[j + 2];
+      inLine[k + 3] = inPos[j] - wx * tail; inLine[k + 4] = inPos[j + 1] + vy * tail; inLine[k + 5] = inPos[j + 2] - wz * tail;
+    }
+    inPts.geometry.attributes.position.needsUpdate = true;
+  }
 
   /* ---------- 小人：體質、喜好、台詞、圍巾、扇子 ---------- */
   const hash = s => { let h = 2166136261; for (const ch of String(s)) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return (h >>> 0) / 4294967295; };

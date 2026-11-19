@@ -3571,7 +3571,7 @@ function frame() {
 }
 requestAnimationFrame(frame);
 window.__navBlocked = (fi, p) => !navFree(navGrids[fi], p);
-window.__wxHost = { key, hemi, renderer, scene, ENV, dolls, speak, isFree, applyEnv, setFall, fallGeo, fallVel, fallMat, FALL_N, get fallKind() { return fallKind; },
+window.__wxHost = { get focus() { return focus; }, floorY, floorGroups, WALL_MAT, key, hemi, renderer, scene, ENV, dolls, speak, isFree, applyEnv, setFall, fallGeo, fallVel, fallMat, FALL_N, get fallKind() { return fallKind; },
   thunder() { if (!AC || AC.state !== 'running') return; const t = AC.currentTime; tone(t + 0.6, 46, 2.8, { type: 'sawtooth', vol: 0.07, lp: 160, slide: 0.6, wet: 0.7 }); tone(t + 0.5, 90, 0.9, { type: 'triangle', vol: 0.05, lp: 300, slide: 0.4, wet: 0.5 }); } };
 window.__office = { get SAND() { return SAND; }, openSand: () => openSand(), LIFT, BOOK, WCLK, setSpeed, setLayout, get siteG() { return siteG; }, get SITE() { return SITE; }, navGrids, routePts, whereOf, NAV: { C: NAV_C, X0: NAV_X0, Z0: NAV_Z0, W: NAV_W, H: NAV_H }, LAYOUT, get occ() { return occ; },GFX, get dpr() { return renderer.getPixelRatio(); }, renderer, scene, sim(sec) { for (let k = 0; k < sec / 0.05; k++) { simOff += 0.05; const tn = now(); eventTick(tn); liftStep(0.05); dolls.forEach(d => { think(d, tn); if (d.plan.length) stepNav(d, 0.05); }); } }, dolls, setState, STATES, select, controls, resetView, setFocus, rotateBy, goTo, FLOORS, get focus() { return focus; }, get audio() { return AC; }, music: () => DECKS.map(a => ({ n: a.f, paused: a.paused, t: +a.currentTime.toFixed(1), v: +a.v.toFixed(2), err: a.error && a.error.code, unlocked: a.unlocked })) };
 })();
