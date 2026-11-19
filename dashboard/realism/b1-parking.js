@@ -12,6 +12,7 @@
   'use strict';
   if (!window.OFFICE_REALISM) return;
   let T, H, ENV = null, tubes = [], flick = null, lights = [];
+  const BAYS = []; let PK = null, GATE = null, evLed = null;   // 車位：誰的車、停著沒、正在開進開出
 
   /* ---------- 小工具 ---------- */
   const R = (a, b) => a + Math.random() * (b - a);
@@ -199,6 +200,7 @@
     // 車底陰影（接觸暗部）
     const [sc, sx] = canvas(128, 64); const gr = sx.createRadialGradient(64, 32, 4, 64, 32, 62); gr.addColorStop(0, 'rgba(0,0,0,.55)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); sx.fillStyle = gr; sx.fillRect(0, 0, 128, 64);
     const sh = new T.Mesh(new T.PlaneGeometry(4.2, 2.3), new T.MeshBasicMaterial({ map: tex(sc), transparent: true, depthWrite: false })); sh.rotation.x = -Math.PI / 2; sh.position.y = 0.045; c.add(sh);
+    c.traverse(o => { if (o.isMesh) o.userData.keep = true; });   // 車會開走：不要被主程式合併成靜態網格
     return c;
   }
 
@@ -281,7 +283,7 @@
     const chg = new T.Group(); chg.position.set(evx + 2.15, 0.1, r.z0 + 0.35); g.add(chg);
     box(0.55, 1.35, 0.32, std({ color: 0xf2f2ee, roughness: 0.35, metalness: 0.1 }), 0, 0.68, 0, chg);
     box(0.4, 0.26, 0.02, std({ color: 0x101418, roughness: 0.1, emissive: 0x2aff9a, emissiveIntensity: 0.25 }), 0, 1.05, 0.17, chg, false);
-    const led = box(0.42, 0.04, 0.02, std({ color: 0x2aff9a, emissive: 0x2aff9a, emissiveIntensity: 1.6 }), 0, 1.3, 0.17, chg, false); led.userData.pulse = 1; tubes.push(led);
+    const led = box(0.42, 0.04, 0.02, std({ color: 0x2aff9a, emissive: 0x2aff9a, emissiveIntensity: 1.6 }), 0, 1.3, 0.17, chg, false); led.userData.pulse = 1; tubes.push(led); evLed = led;
     const cable = new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3([new T.Vector3(0.2, 0.8, 0.17), new T.Vector3(0.45, 0.35, 0.4), new T.Vector3(0.6, 0.12, 0.8), new T.Vector3(0.3, 0.55, 0.25)]), 24, 0.025, 6), std({ color: 0x1a1a1a, roughness: 0.6 })); chg.add(cable);
     void ev;
   }
@@ -300,6 +302,65 @@
     return S;
   }
 
+  /* ---------- 柵欄機（車道入口）：車靠近就抬桿 ---------- */
+  function gate(r, g, laneZ) {
+    const x = r.x0 + 2.8, z = laneZ + 1.45;
+    box(0.32, 1.05, 0.32, std({ color: 0xe9e6dc, roughness: 0.4, metalness: 0.2 }), x, 0.62, z, g);
+    box(0.34, 0.08, 0.34, std({ color: 0xf0c419, roughness: 0.5 }), x, 1.16, z, g, false);
+    const pv = new T.Group(); pv.position.set(x, 0.98, z - 0.2); g.add(pv);
+    const arm = box(0.07, 0.07, 2.7, std({ map: stripes(2.7, 0.07, '#d8262e', '#f4f2ee', 10), roughness: 0.5 }), 0, 0, -1.35, pv, false);
+    arm.userData.keep = true; GATE = { pv, x, up: 0 };
+    // 坡道口：地面往上的斜坡（出入口在西端，車從這裡上 1F）
+    const ramp = box(1.8, 0.04, 3.2, std({ color: 0x6f7570, roughness: 0.9 }), r.x0 + 0.95, 0.2, laneZ, g, false); ramp.rotation.z = -0.18;
+    for (let i = 0; i < 6; i++) box(0.04, 0.02, 3.0, std({ color: 0x4d524e, roughness: 0.9 }), r.x0 + 0.3 + i * 0.25, 0.14 + i * 0.045, laneZ, g, false);
+  }
+  /* ---------- 開車上下班 ---------- */
+  const hash = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0) / 4294967295; };
+  const V = (x, z) => new T.Vector3(x, 0.115, z);
+  function routeIn(b) { const r = PK.r, lz = PK.laneZ; return [{ c: new T.CatmullRomCurve3([V(r.x0 + 0.2, lz + 0.6), V(r.x0 + 3, lz + 0.6), V(b.x - 3.2, lz + 0.6), V(b.x - 1.0, lz + 0.05), V(b.x, PK.bz1 - 0.4), V(b.x, b.z)]), rev: false }]; }
+  function routeOut(b) { const r = PK.r, lz = PK.laneZ; return [
+    { c: new T.CatmullRomCurve3([V(b.x, b.z), V(b.x, PK.bz1 - 0.3), V(b.x + 0.8, lz - 0.25), V(b.x + 2.4, lz - 0.6)]), rev: true },
+    { c: new T.CatmullRomCurve3([V(b.x + 2.4, lz - 0.6), V(b.x, lz - 0.62), V(r.x0 + 3, lz - 0.6), V(r.x0 + 0.2, lz - 0.6)]), rev: false }]; }
+  function place(b, seg, u) {
+    const p = seg.c.getPointAt(u), t = seg.c.getTangentAt(u), dx = seg.rev ? -t.x : t.x, dz = seg.rev ? -t.z : t.z;
+    b.car.position.set(p.x, 0.115, p.z); b.car.rotation.y = Math.atan2(-dz, dx);
+  }
+  function step(b, dir, dt) {   // 回傳 true＝開到了
+    if (!b.anim && dir === 'in' && b.parked) return true;     // 已經停好（重新規劃時不要從頭再開一次）
+    if (!b.anim && dir === 'out' && !b.parked && !b.car.visible) return true;
+    if (!b.anim || b.anim.dir !== dir) { b.anim = { dir, segs: dir === 'in' ? routeIn(b) : routeOut(b), i: 0, s: 0 }; b.car.visible = true; b.parked = false; }
+    const a = b.anim, seg = a.segs[a.i], L = seg.c.getLength(), left = L - a.s;
+    const v = seg.rev ? 1.2 : Math.min(4.2, 1.0 + left * 0.8, 1.0 + a.s * 1.5);   // 倒車慢；起步、進格都慢下來
+    a.s = Math.min(L, a.s + v * dt); place(b, seg, a.s / L);
+    if (a.s >= L) { a.i++; a.s = 0; if (a.i >= a.segs.length) { b.anim = null; done(b, dir === 'in'); return true; } }
+    return false;
+  }
+  function done(b, parked) { b.anim = null; b.parked = parked; b.car.visible = parked; b.car.position.set(b.x, 0.115, b.z); b.car.rotation.y = Math.PI / 2; }
+  OFFICE_REALISM.bays = BAYS;
+  function owners(C) {   // 依名字雜湊固定挑六位開車族（掌杓人一早要進貨，一定開車）
+    if (BAYS.ownersSet || !C.dolls || !C.dolls.length) return; BAYS.ownersSet = 1;
+    const ids = C.dolls.map(d => d.role && d.role.id).filter(Boolean).sort((a, b) => hash(a + '車') - hash(b + '車'));
+    if (ids.includes('chef')) { ids.splice(ids.indexOf('chef'), 1); ids.unshift('chef'); }
+    BAYS.forEach((b, i) => { b.owner = ids[i] || null; });
+  }
+  OFFICE_REALISM.commute = (d, dir) => {
+    const C = OFFICE_REALISM.ctx; if (!dir || !PK || !C || !d.role) return null;
+    owners(C); const id = d.role.id, b = BAYS.find(x => x.owner === id); if (!b) return null;
+    const fi = C.FLOORS.findIndex(f => f.tag === 'B1'); if (fi < 0) return null;
+    const door = C.P(b.x + 1.0, PK.bz1 + 0.65);
+    return { dir, fi, door, drive: (dd, dt) => step(b, dir, dt), done: () => done(b, dir === 'in') };
+  };
+  // 跑腿：休息時偶爾去 B1 收包裹、拿備品；後端工程師偶爾下 B2 看機房
+  OFFICE_REALISM.errand = (d, st, pl) => {
+    const C = OFFICE_REALISM.ctx; if (!C || !d.role) return null;
+    const rest = pl === 'pantry' || st.k === 'stretch'; if (!rest || st.k === 'chairs-bed') return null;
+    const dept = d.role.dept, id = d.role.id;
+    const go = (rid, dx, dz, hd) => { const f = C.findRoom(rid); if (!f) return null; const r = f.room; return { fi: f.fi, pt: C.P(r.cx + dx, r.cz + dz), heading: hd }; };
+    if ((id === 'builder' || id === 'architect') && Math.random() < 0.12) return go(Math.random() < 0.5 ? 'elec' : 'pumps', C.rand(-3, 3), 0, Math.PI);
+    if (Math.random() < (dept === 'quality' || id === 'inventory' ? 0.16 : 0.06)) return Math.random() < 0.6 ? go('mailroom', 2.5, -1.4 * (C.findRoom('mailroom') || { room: { sgn: 1 } }).room.sgn, 0) : go('logistics', 2, 0, 0);
+    return null;
+  };
+
   OFFICE_REALISM.zone({
     id: 'b1-parking', floor_tag: 'B1',
     room(r, g, fl, fi, h) {
@@ -310,9 +371,13 @@
         if (patch) patch.material = slabMaterial(info.S);
         // 拿掉舊的方塊車與舊格線（舊格線被地板蓋住了），換成真車形
         g.children.filter(o => o.isGroup && Math.abs(o.rotation.y - Math.PI / 2) < 1e-3 && Math.abs(o.position.z - (r.outZ + 1.8)) < 1e-3 && o.position.x > r.x0 && o.position.x < r.x1).forEach(o => g.remove(o));
-        const cars = [[0, 0xf1f0ec, 'sedan', 'ABC-1288'], [1, 0x23345c, 'suv', 'RFX-6021'], [3, 0x8e1c26, 'sedan', 'BKL-3307'], [4, 0x3b3f44, 'suv', 'ENT-0918'], [5, 0xd8d6cf, 'sedan', 'YUY-0520']];
-        cars.forEach(([k, col, type, plate]) => { const c = car(col, type, plate); c.position.set(r.x0 + 1 + k * 4.3 + 2.15 + R(-0.12, 0.12), 0.115, r.outZ + 1.8 + R(-0.15, 0.1)); c.rotation.y = Math.PI / 2 + R(-0.03, 0.03); g.add(c); });
+        // 六個車位各有一位開車上班的人（第 3 格是電動車，停著就在充電）；人下班，車就開走
+        const cars = [[0, 0xf1f0ec, 'sedan', 'ABC-1288'], [1, 0x23345c, 'suv', 'RFX-6021'], [2, 0xe4e7ea, 'sedan', 'EV-0101'], [3, 0x8e1c26, 'sedan', 'BKL-3307'], [4, 0x3b3f44, 'suv', 'ENT-0918'], [5, 0xd8d6cf, 'sedan', 'YUY-0520']];
+        PK = { r, g, laneZ: info.laneZ, bz1: info.bz1 };
+        cars.forEach(([k, col, type, plate]) => { const c = car(col, type, plate), x = r.x0 + 1 + k * 4.3 + 2.15, z = r.outZ + 1.8;
+          c.position.set(x, 0.115, z); c.rotation.y = Math.PI / 2; g.add(c); BAYS.push({ k, x, z, car: c, owner: null, anim: null, parked: true }); });
         services(r, g, info);
+        gate(r, g, info.laneZ);
       } else if (r.deco === 'shelves') {
         const S = plainSlab(r.w - 0.3, r.d - 0.3, '#a7aba6', 'epoxy');
         // 堆高機走道：黃色雙線＋貨架前的禁區斜線
@@ -338,7 +403,12 @@
     tick(t, dt, focus) {
       // 老燈管偶爾閃兩下；充電樁指示燈慢慢呼吸
       if (flick) { const k = (t % 9.7) < 0.35 ? (Math.sin(t * 60) > 0 ? 0.2 : 2.2) : 2.2; flick.material.emissiveIntensity = k; }
-      tubes.forEach(m => { if (m.userData.pulse) m.material.emissiveIntensity = 0.8 + Math.sin(t * 2.2) * 0.7; });
+      if (OFFICE_REALISM.ctx) owners(OFFICE_REALISM.ctx);
+      const charging = BAYS[2] && BAYS[2].parked && BAYS[2].owner;
+      tubes.forEach(m => { if (m.userData.pulse) m.material.emissiveIntensity = charging ? 1.0 + Math.sin(t * 5) * 0.9 : 0.5; });
+      if (evLed) evLed.material.color.set(charging ? 0x2aff9a : 0x3a8cff), evLed.material.emissive.set(charging ? 0x2aff9a : 0x3a8cff);
+      // 柵欄機：有車在入口附近就抬桿
+      if (GATE) { const near = BAYS.some(b => b.anim && Math.abs(b.car.position.x - GATE.x) < 3.2); GATE.up += ((near ? 1 : 0) - GATE.up) * Math.min(1, dt * 3); GATE.pv.rotation.x = GATE.up * 1.45; }
       // 地下室燈一直開著；白天有天光從剖面灑進來，燈的光暈收一點，免得地坪過曝（照世界時鐘的台灣時間）
       const O = window.__office, ms = O && O.WCLK ? O.WCLK.ms : Date.now(), hr = ((ms / 3600e3 + 8) % 24 + 24) % 24;
       const day = Math.max(0, Math.min(1, Math.min(hr - 6, 18.5 - hr) / 1.5));

@@ -1941,6 +1941,7 @@ function destFor(d, st) {
     return { fi: h.fi, pt: P(sp.x + 0.9, sp.z + 0.35), heading: rand(-0.6, 0.6) };
   }
   const pl = STATE_PLACE[st.k];
+  if (window.OFFICE_REALISM && OFFICE_REALISM.errand) { const ex = OFFICE_REALISM.errand(d, st, pl); if (ex) return ex; }   // 每日寫實升級：去 B1 收包裹、拿備品，去 B2 巡機房
   if (SAND && (pl === 'pantry' || st.k === 'stretch') && st.seat !== 'chair' && Math.random() < 0.22) {   // 休息時去大廳看沙盤上的小火車
     const v = pick(SAND.viewSpots), p = P(SAND_AT.x + v[0], SAND_AT.z + v[1] * 0.92);
     if (!navGrids[SAND.fi] || navFree(navGrids[SAND.fi], p)) return { fi: SAND.fi, pt: p, heading: v[2] };
@@ -1960,13 +1961,18 @@ function makePlan(d, dest) {
     return [{ t: 'arrive', dest }];
   }
   const steps = []; let fi = d.fi, cur = P(d.body.position.x, d.body.position.z);
-  if (d.hidden) { steps.push({ t: 'show' }); if (SITE && !dest.hide) { const s = pickSpawn(); placeOnFloor(d, GF, s); fi = GF; cur = s.clone(); } }   // 上班從人行道或斑馬線走進來
+  const cm = window.OFFICE_REALISM && OFFICE_REALISM.commute ? OFFICE_REALISM.commute(d, d.hidden && !dest.hide ? 'in' : dest.hide && !d.hidden ? 'out' : null) : null;   // 開車上下班：停 B1
+  if (cm && cm.dir === 'in') { steps.push({ t: 'hook', fn: cm.drive, instant: cm.done }); placeOnFloor(d, cm.fi, cm.door); fi = cm.fi; cur = P(cm.door.x, cm.door.z); }
+  if (cm && cm.dir === 'out') dest = Object.assign({}, dest, { fi: cm.fi, pt: P(cm.door.x, cm.door.z) });
+  if (d.hidden && cm && cm.dir === 'in') steps.push({ t: 'show' });
+  else if (d.hidden) { steps.push({ t: 'show' }); if (SITE && !dest.hide) { const s = pickSpawn(); placeOnFloor(d, GF, s); fi = GF; cur = s.clone(); } }   // 上班從人行道或斑馬線走進來
   const walk = (f, a, b) => { if (a.distanceTo(b) < 0.15) return; steps.push({ t: 'walk', pts: routePts(f, a, b), fi: f }); };
   // 目的地落在桌子、沙發、圓桌裡（坐自己椅子除外）：改站到旁邊最近的空地，不要站進傢俱
   if (dest.pt && !dest.sit && !dest.hide && !dest.exact && navGrids[dest.fi] && !navFree(navGrids[dest.fi], dest.pt)) { const c = nearestFree(navGrids[dest.fi], dest.pt); if (c >= 0) { const q = navPt(c); dest.pt = P(q.x, q.z); } }
   if (fi !== dest.fi) { walk(fi, cur, ELEV); steps.push({ t: 'ride', fi: dest.fi }); fi = dest.fi; cur = ELEV.clone(); }
   walk(fi, cur, dest.pt);
   if (dest.hide) steps.push({ t: 'hide' });
+  if (cm && cm.dir === 'out') steps.push({ t: 'hook', fn: cm.drive, instant: cm.done });
   steps.push({ t: 'arrive', dest });
   return steps;
 }
@@ -2039,6 +2045,7 @@ function stepNav(d, dt) {
       else { p.x += dx / dist * step; p.z += dz / dist * step; const want = Math.atan2(dx, dz); let df = want - d.heading; df = Math.atan2(Math.sin(df), Math.cos(df)); d.heading += df * Math.min(1, dt * 10); d.body.rotation.y = d.heading; }
       d.moving = true; d.arrived = false; break; }
     case 'arrive': finishArrive(d, s); d.plan.shift(); break;
+    case 'hook': d.moving = false; if (s.fn(d, dt)) { d.plan.shift(); stepNav(d, 0); } break;   // 外掛步驟（例如等車開進車位），做完回傳 true
   }
 }
 function instantRun(d) {
@@ -2050,13 +2057,14 @@ function instantRun(d) {
     else if (s.t === 'ride') placeOnFloor(d, s.fi, ELEV);
     else if (s.t === 'walk') { const e = s.pts[s.pts.length - 1]; if (d.fi !== s.fi) placeOnFloor(d, s.fi, e); d.body.position.set(e.x, 0.08, e.z); }
     else if (s.t === 'arrive') finishArrive(d, s);
+    else if (s.t === 'hook' && s.instant) s.instant(d);
   }
   d.moving = false;
 }
 let autonomy = true;
 function think(d, tn) {
   if (!autonomy || d.event) return;
-  if (d.hidden) { if (!d.liveAbsent && tn - d.homeAt > 24 && (live || onDuty(d))) setState(d, (live && randomStateFor(d, d.liveBase)) || (ENV.period === '清晨' ? 'coffee-first' : 'focus')); return; }  // 隔天（或上班時間到了）再來
+  if (d.hidden) { if (!d.liveAbsent && !d.plan.some(s => s.t === 'hook') && tn - d.homeAt > 24 && (live || onDuty(d))) setState(d, (live && randomStateFor(d, d.liveBase)) || (ENV.period === '清晨' ? 'coffee-first' : 'focus')); return; }  // 隔天（或上班時間到了）再來
   if (d.plan.length || tn < d.nextThink) return;
   if (live) { if (!d.liveAbsent) { const k = randomStateFor(d, d.liveBase); if (k) setState(d, k); } else d.nextThink = tn + 20; return; }
   if (!onDuty(d)) { setState(d, 'off-work'); return; }   // 下班時間到了
@@ -3032,7 +3040,8 @@ async function loadStudio() {
 setInterval(loadStudio, 15000);
 
 /* ===================== 啟動 ===================== */
-buildTextures(); buildTextures2(); buildTextures3(); if (window.OFFICE_EXT && OFFICE_EXT.textures) OFFICE_EXT.textures(EXT_H); buildBuilding(); layout(); buildNav(); buildFacade(); buildOutdoorNav(); refreshVis(); scene.add(fallPts);
+buildTextures(); buildTextures2(); buildTextures3(); if (window.OFFICE_EXT && OFFICE_EXT.textures) OFFICE_EXT.textures(EXT_H); buildBuilding(); layout(); buildNav(); if (window.OFFICE_REALISM) OFFICE_REALISM.ctx = { P, findRoom, FLOORS, navGrids, navFree, nearestFree, navPt, ELEV, now, rand, dolls };
+buildFacade(); buildOutdoorNav(); refreshVis(); scene.add(fallPts);
 FLOORS.forEach((fl, fi) => {    // 合併不會動的東西：小人、會切換顯示的道具、柱子另外處理
   const skip = new Set([fl.pillars, siteG, SAND && SAND.group]); dolls.forEach(d => { if (d.fi === fi) { skip.add(d.body); skip.add(d.deskProp); Object.values(d.extra).forEach(x => skip.add(x)); } });
   mergeStatic(fl.g, skip); if (fl.pillars) mergeStatic(fl.pillars, new Set());
