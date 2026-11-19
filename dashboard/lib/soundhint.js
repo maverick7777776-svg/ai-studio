@@ -8,5 +8,5 @@
   let done = false;
   const hide = () => { done = true; el.style.opacity = 0; el.style.transform = 'translate(-50%,-8px)'; setTimeout(() => el.remove(), 700); };
   ['pointerdown', 'keydown', 'touchstart'].forEach(e => addEventListener(e, hide, { once: true, passive: true, capture: true }));
-  addEventListener('load', () => setTimeout(() => { if (done) return; document.body.appendChild(el); requestAnimationFrame(() => { el.style.opacity = 1; el.style.transform = 'translate(-50%,0)'; }); }, 1200));
+  addEventListener('load', () => setTimeout(() => { if (done) return; document.body.appendChild(el); requestAnimationFrame(() => { el.style.opacity = 1; el.style.transform = 'translate(-50%,0)'; }); setTimeout(() => { if (!done) hide(); }, 7000); }, 1200));   // 7 秒沒人點也自己收（全自動畫面：不留常駐提示）
 })();
