@@ -121,9 +121,25 @@ function build(ctx) {
       const r = rng(4); x.fillStyle = '#efeeea'; x.fillRect(0, 0, w, h); speck(x, w, h, r, 24000, 150, 255, 0.18, 0.5, 1);
       x.fillStyle = 'rgba(50,50,48,.42)'; x.fillRect(0, 0, w, 4); x.fillRect(0, 0, 4, h);
     }, 1.2),
+    // 地下剖面用：土層（表土→黏土→砂礫→岩盤，水平分層、石塊、根）、混凝土、警示斑馬帶、紙箱
+    earth: ctex(512, 1024, (x, w, h) => {
+      const r = rng(17), bands = [[0, '#5b4634'], [0.06, '#7a5b3f'], [0.22, '#8d6c4b'], [0.45, '#a38867'], [0.62, '#8f8274'], [0.8, '#6f6a64'], [1, '#5f5b57']];
+      const g = x.createLinearGradient(0, 0, 0, h); bands.forEach(([k, c]) => g.addColorStop(k, c)); x.fillStyle = g; x.fillRect(0, 0, w, h);
+      for (let i = 0; i < 40; i++) { const y = r() * h, a = 0.05 + r() * 0.1; x.strokeStyle = `rgba(40,28,18,${a})`; x.lineWidth = 2 + r() * 6; x.beginPath(); x.moveTo(0, y); for (let k = 1; k <= 8; k++) x.lineTo(k * w / 8, y + (r() - 0.5) * 14); x.stroke(); }
+      speck(x, w, h, r, 30000, 40, 200, 0.12, 0.4, 1);
+      for (let i = 0; i < 260; i++) { const y = h * (0.4 + r() * 0.6), rr = 2 + r() * (y / h) * 9; { const v = 120 + r() * 70 | 0; x.fillStyle = `rgba(${v},${v - 6},${v - 14},.8)`; } x.beginPath(); x.ellipse(r() * w, y, rr * 1.4, rr, r() * 3, 0, 7); x.fill(); }
+      x.strokeStyle = 'rgba(60,40,24,.5)'; for (let i = 0; i < 40; i++) { let px = r() * w, py = 0; x.lineWidth = 0.6 + r() * 1.4; x.beginPath(); x.moveTo(px, py); for (let k = 0; k < 6; k++) { px += (r() - 0.5) * 18; py += 8 + r() * 22; x.lineTo(px, py); } x.stroke(); }
+    }),
+    conc: ctex(512, 512, (x, w, h) => {
+      const r = rng(29); x.fillStyle = '#c9c6bf'; x.fillRect(0, 0, w, h); speck(x, w, h, r, 26000, 120, 240, 0.08, 0.3, 1);
+      for (let i = 0; i < 18; i++) { const g = x.createRadialGradient(r() * w, r() * h, 2, r() * w, r() * h, 60 + r() * 90); g.addColorStop(0, 'rgba(90,86,80,.10)'); g.addColorStop(1, 'rgba(90,86,80,0)'); x.fillStyle = g; x.fillRect(0, 0, w, h); }
+      x.fillStyle = 'rgba(80,78,72,.35)'; [[0.25, 0.25], [0.75, 0.25], [0.25, 0.75], [0.75, 0.75]].forEach(([a, b]) => { x.beginPath(); x.arc(a * w, b * h, 5, 0, 7); x.fill(); });   // 模板螺栓孔
+    }, 2.4),
+    hazard: ctex(256, 256, (x, w, h) => { x.fillStyle = '#f0c232'; x.fillRect(0, 0, w, h); x.fillStyle = '#26262a'; for (let i = -4; i < 8; i++) { x.beginPath(); x.moveTo(i * 64, 0); x.lineTo(i * 64 + 32, 0); x.lineTo(i * 64 + 32 + h, h); x.lineTo(i * 64 + h, h); x.fill(); } }, 0.5),
+    carton: ctex(256, 256, (x, w, h) => { const r = rng(37); x.fillStyle = '#c99d66'; x.fillRect(0, 0, w, h); speck(x, w, h, r, 4000, 90, 200, 0.08, 0.2, 1); x.fillStyle = 'rgba(214,190,140,.9)'; x.fillRect(0, h * 0.46, w, h * 0.08); x.fillStyle = 'rgba(70,50,30,.35)'; x.fillRect(w * 0.1, h * 0.7, w * 0.3, 6); x.fillRect(w * 0.1, h * 0.76, w * 0.22, 6); }, 0.6),
     glow: ctex(128, 128, (x, w, h) => { const g = x.createRadialGradient(64, 64, 2, 64, 64, 64); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.35, 'rgba(255,255,255,.55)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, w, h); }),
   };
-  TX.pv.wrapS = TX.pv.wrapT = T.ClampToEdgeWrapping; TX.glow.wrapS = TX.glow.wrapT = T.ClampToEdgeWrapping;
+  TX.earth.repeat.set(1 / 12, 1 / 10.4); TX.earth.offset.set(0, 1); TX.pv.wrapS = TX.pv.wrapT = T.ClampToEdgeWrapping; TX.glow.wrapS = TX.glow.wrapT = T.ClampToEdgeWrapping;
   TX.wood.repeat.set(1, 1); TX.interior.wrapT = T.ClampToEdgeWrapping; TX.interior.repeat.set(1, 1);
 
   /* ===================== 環境反射：一個簡單的天空球，給玻璃和金屬反射 ===================== */
@@ -188,7 +204,37 @@ function build(ctx) {
     pathLamp: MS({ color: 0xfff0d8, emissive: 0xffb46b, emissiveIntensity: 0.2, roughness: 0.4 }), // 步道燈 3000K
     strip: MS({ color: 0xfff4de, emissive: 0xffc489, emissiveIntensity: 0.3, roughness: 0.4 }),    // 雨棚線性燈
   };
-  const REFL = ['frame', 'fin', 'bronze', 'bronze2', 'pv', 'alu', 'louver', 'metal', 'door', 'slab', 'mull', 'stoneF'];
+  M.finB = MS({ color: 0xc08a50, roughness: 0.42, metalness: 0.18, map: TX.finWood }, 0.6);
+  M.finC = MS({ color: 0xe2b77c, roughness: 0.36, metalness: 0.2, map: TX.finWood }, 0.7);
+  // 外層玻璃：低鐵 Low-E 玻璃的天空反射，上亮下暗的漸層，蓋在暖光室內圖外面
+  TX.sheen = ctex(64, 256, (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.5, 'rgba(150,150,150,1)'); g.addColorStop(1, 'rgba(60,60,60,1)'); x.fillStyle = g; x.fillRect(0, 0, w, h); });
+  M.sheen = new T.MeshStandardMaterial({ color: 0x9fb2c0, alphaMap: TX.sheen, transparent: true, opacity: 0.32, roughness: 0.04, metalness: 1, envMap: envTex, envMapIntensity: 1.4, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1 });
+  Object.assign(M, {
+    // 地下剖面（照圖紙 B1／B2）：土層、結構斷面、清水模、環氧樹脂地坪、車、管線、設備
+    earth: MS({ color: 0xffffff, roughness: 1, map: TX.earth }),
+    cutC: MS({ color: 0xa9a59c, roughness: 0.95, map: TX.conc }),
+    conc: MS({ color: 0xd4d1ca, roughness: 0.9, map: TX.conc }),
+    concW: MS({ color: 0xc4c0b7, roughness: 0.9, map: TX.conc, emissive: 0xffe8c8, emissiveIntensity: 0.03, emissiveMap: TX.conc }),
+    concI: MS({ color: 0xa9a69f, roughness: 0.9, map: TX.conc, emissive: 0xffe8c8, emissiveIntensity: 0.02 }),
+    concF: MS({ color: 0xb9b6ae, roughness: 0.55, map: TX.conc }, 0.3),
+    epoxy: MS({ color: 0x8d9a92, roughness: 0.35, metalness: 0.05 }, 0.5),           // 停車場環氧樹脂地坪：灰綠、半光
+    epoxyG: MS({ color: 0x9aa79e, roughness: 0.35 }, 0.5),
+    ledI: MS({ color: 0xffffff, emissive: 0xfff3e0, emissiveIntensity: 1.6, roughness: 0.4 }),
+    hazard: MS({ color: 0xffffff, roughness: 0.6, map: TX.hazard }),
+    carW: MS({ color: 0xf2f2ef, roughness: 0.22, metalness: 0.35 }, 1.4), carS: MS({ color: 0xa9aeb2, roughness: 0.25, metalness: 0.8 }, 1.4), carK: MS({ color: 0x3a3f46, roughness: 0.25, metalness: 0.6 }, 1.4),
+    carGlass: MS({ color: 0x1d252c, roughness: 0.05, metalness: 0.9 }, 1.6),
+    tire: MS({ color: 0x1f1f21, roughness: 0.85 }),
+    lampW: MS({ color: 0xffffff, emissive: 0xfff6e8, emissiveIntensity: 0.8 }), lampR: MS({ color: 0xc0262e, emissive: 0xd0202a, emissiveIntensity: 0.7 }),
+    rack: MS({ color: 0x3f6f9a, roughness: 0.45, metalness: 0.6 }, 0.6), rackS: MS({ color: 0xe08a2c, roughness: 0.5, metalness: 0.5 }, 0.5),
+    box: MS({ color: 0xffffff, roughness: 0.85, map: TX.carton }), box2: MS({ color: 0xe8dccb, roughness: 0.85, map: TX.carton }),
+    pipeC: MS({ color: 0x2fb9c9, roughness: 0.35, metalness: 0.4 }, 0.8), pipeO: MS({ color: 0xe2963a, roughness: 0.4, metalness: 0.4 }, 0.6),
+    steel: MS({ color: 0xd8dcdf, roughness: 0.18, metalness: 0.95, map: TX.brushed }, 1.5), steelB: MS({ color: 0xb6bbbf, roughness: 0.25, metalness: 0.9 }, 1.2),
+    pumpB: MS({ color: 0x2257b8, roughness: 0.3, metalness: 0.4 }, 0.8), motor: MS({ color: 0x1a3e86, roughness: 0.4, metalness: 0.5 }, 0.6),
+    valve: MS({ color: 0x9a1f24, roughness: 0.4, metalness: 0.3 }), valveR: MS({ color: 0xc8302f, roughness: 0.4, metalness: 0.3 }),
+    cab: MS({ color: 0xc9ccc8, roughness: 0.45, metalness: 0.4 }, 0.6), cabP: MS({ color: 0x2b3135, roughness: 0.2, metalness: 0.2, emissive: 0x3a8fd0, emissiveIntensity: 0.4 }),
+    ledG: MS({ color: 0x40ff80, emissive: 0x30ff70, emissiveIntensity: 1.5 }), ledR: MS({ color: 0xff4040, emissive: 0xff3030, emissiveIntensity: 1.5 }),
+  });
+  const REFL = ['frame', 'fin', 'finB', 'finC', 'bronze', 'bronze2', 'pv', 'alu', 'louver', 'metal', 'door', 'slab', 'mull', 'stoneF'];
   // 窗：每層一個材質，貼暖光室內圖並自己發光；晚上、有人的樓層更亮（不透明，全棟只看外觀）
   const glassMats = LEVELS.slice(0, NF).map(() => new T.MeshStandardMaterial({
     color: 0x5a524a, map: TX.interior, emissive: 0xffdcb0, emissiveMap: TX.interior, emissiveIntensity: 0.6, roughness: 0.14, metalness: 0.1, envMap: envTex, envMapIntensity: 0.45,
@@ -264,21 +310,22 @@ function build(ctx) {
   const fbox = (m, F, t0, t1, o0, o1, z0, z1, skip = '') => { const [x0, x1, y0, y1] = F.A(t0, t1, o0, o1); box(m, x0, x1, y0, y1, z0, z1, skip.replace('i', F.in).replace('a', F.ends)); };
   const fquad = (m, F, t0, t1, o, z0, z1, uv) => quad(m, F.P(t0, o, z0), F.P(t1, o, z0), F.P(t1, o, z1), F.P(t0, o, z1), uv);
   // 銅木鰭束 [沿面位置, 片數, 0＝落地／1＝二樓起]；南面主立面 5 片一束，北、西 3 片，東面成對密排（R01 四向圖）
+  // 2026-11-18 照圖紙：鰭改成「木格柵屏」，細木條密排（每條寬 0.08、間距 0.19），南面一屏 9 條、北面 5 條、東西 3 條
   const SPEC = {
-    S: [[4.5, 5, 0], [12.4, 5, 1], [19.6, 5, 1], [24.8, 5, 1], [28.4, 5, 0]],
-    E: [2.6, 5.4, 8.2, 11, 13.8, 16.6, 19.4, 22.2].map(t => [t, 2, 0]),
-    N: [[3.6, 3, 0], [8, 3, 0], [16, 3, 0], [21.5, 3, 0], [27.4, 3, 0]],
-    W: [2, 6, 10, 14, 18, 22].map(t => [t, 2, 0]),
+    S: [[4.5, 9, 0], [12.4, 9, 1], [19.6, 9, 1], [24.8, 7, 1], [28.4, 9, 0]],
+    E: [2.6, 5.4, 8.2, 11, 13.8, 16.6, 19.4, 22.2].map(t => [t, 3, 0]),
+    N: [[3.6, 5, 0], [8, 5, 0], [16, 5, 0], [21.5, 5, 0], [27.4, 5, 0]],
+    W: [2, 6, 10, 14, 18, 22].map(t => [t, 3, 0]),
   };
   // 西面（R01 SW 圖）：每 4 m 一根石材壁柱突出到陽台外緣，柱和柱中間一對銅鰭，整面是深格子
   const PIL = { W: [4, 8, 12, 16, 20] }, PW = 0.27;
-  const FG = 0.36, finSpan = ([tc, n]) => [tc - (n - 1) * FG / 2 - 0.1, tc + (n - 1) * FG / 2 + 0.1];
+  const FG = 0.19, finSpan = ([tc, n]) => [tc - (n - 1) * FG / 2 - 0.1, tc + (n - 1) * FG / 2 + 0.1];
   // ---- 玻璃：貼暖光室內圖（天花線燈、桌椅、盆栽），從外面看得到裡面亮著；1F 主入口、北面實牆處切開 ----
   for (const [k, F] of Object.entries(FACES)) {
     for (let f = 0; f < NF; f++) {
       // 貼圖橫向週期：辦公樓層 7 m 三組座位、1F 大廳 24 m（鏡射一組）
       const m = 'glass' + f, z0 = f ? Lv[f] + 0.25 : 0.12, z1 = Lv[f + 1] - 0.25, v = z => (z - z0) / (z1 - z0), U = f ? 7 : 24;
-      const gq = (a, b, za, zb) => fquad(m, F, a, b, 0, za, zb, [[a / U, v(za)], [b / U, v(za)], [b / U, v(zb)], [a / U, v(zb)]]);
+      const gq = (a, b, za, zb) => { fquad(m, F, a, b, 0, za, zb, [[a / U, v(za)], [b / U, v(za)], [b / U, v(zb)], [a / U, v(zb)]]); fquad('sheen', F, a, b, 0.02, za, zb, [[a / 9, za / 30], [b / 9, za / 30], [b / 9, zb / 30], [a / 9, zb / 30]]); };   // 外層反光玻璃
       if (f === 0 && k === 'S') { gq(0, 15, z0, z1); gq(17, 32, z0, z1); gq(15, 17, 3.28, z1); gq(15, 17, 0.12, 3.2); }
       else if (f === 0 && k === 'N') { gq(0, 9, z0, z1); gq(15, 32, z0, z1); }
       else gq(0, F.L, z0, z1);
@@ -337,7 +384,8 @@ function build(ctx) {
   // ---- 銅木鰭：每片厚 0.10、深 0.36、間距 0.36，掛在陽台外緣前面（片和片之間看得到縫），從地面（或二樓）一路到女兒牆頂，束和束之間是寬窗 ----
   for (const [k, F] of Object.entries(FACES)) SPEC[k].forEach(([tc, n, sf]) => {
     const z0 = sf ? Lv[1] - 0.2 : 0, z1 = PAR - 0.1;
-    for (let i = 0; i < n; i++) { const t = tc + (i - (n - 1) / 2) * FG; fbox('fin', F, t - 0.05, t + 0.05, OUT - 0.06, OUT + 0.39, z0, z1); }   // R02 ①：單片深 0.45
+    for (let i = 0; i < n; i++) { const t = tc + (i - (n - 1) / 2) * FG; fbox(['fin', 'finB', 'finC'][(i * 7 + Math.round(tc * 3)) % 3], F, t - 0.04, t + 0.04, OUT - 0.04, OUT + 0.34, z0, z1); }   // 木條三種色階，看起來像真的實木
+    for (let f = 1; f < NF; f++) fbox('bronze', F, tc - (n - 1) * FG / 2 - 0.04, tc + (n - 1) * FG / 2 + 0.04, OUT + 0.1, OUT + 0.16, Lv[f] - 0.12, Lv[f] - 0.04);   // 每層一道橫向固定鐵件
     if (n <= 3) for (let f = 1; f < NF; f++) fbox('bronze', F, tc - (n - 1) * FG / 2, tc + (n - 1) * FG / 2, OUT - 0.3, OUT - 0.06, Lv[f] + 0.25, Lv[f] + 0.33);   // 鰭掛在樓板邊的托架
   });
   for (const [k, ts] of Object.entries(PIL)) ts.forEach(t => fbox('stoneF', FACES[k], t - PW, t + PW, 0, OUT + 0.22, 0, PAR, 'i'));
@@ -412,14 +460,116 @@ function build(ctx) {
     });
   }
 
+  // 屋頂補件（照圖紙 RF）：設備屋外一排冷氣室外機、屋頂小樹、維修走道與排水溝
+  {
+    for (let i = 0; i < 5; i++) {   // 室外機：鋁殼、黑色圓形風扇格柵、銅管接到設備屋
+      const x = 19.4 + i * 2.1, y = 21.6, Mx = PM(x, y, RF, 0);
+      pbox('alu', Mx, 0, 0, 0.22, 1.5, 0.7, 1.05); pbox('dark', Mx, 0, 0, 0, 1.6, 0.8, 0.22);
+      [-0.36, 0.36].forEach(fx => { const g = new T.CylinderGeometry(0.28, 0.28, 0.03, 24); g.rotateX(Math.PI / 2); g.rotateX(Math.PI / 2); addGeo('dark', g, Mx.clone().multiply(L4(fx, -0.36, 0.8)).multiply(new T.Matrix4().makeRotationX(Math.PI / 2))); g.dispose(); });
+      pcyl('bronze', Mx, 0.6, 0.36, 0.3, 0.03, 0.03, 0.7, 8);
+    }
+    box('deck', 18.0, 30.0, 20.8, 22.4, RF, RF + 0.03, 'b');
+    flat('dark', 0.6, 31.4, 1.38, 1.5, RF + 0.005); flat('dark', 0.6, 31.4, 22.5, 22.62, RF + 0.005);   // 排水溝
+    { const cx = 16.95, cy = 21.2; box('planter', cx - 1.2, cx + 1.2, cy - 1.0, cy + 1.0, RF, RF + 0.6); flat('soil', cx - 1.1, cx + 1.1, cy - 0.9, cy + 0.9, RF + 0.55);
+      const Mx = PM(cx, cy, RF + 0.55, 0); pseg('trunk', Mx, new T.Vector3(0, 0, 0), new T.Vector3(0.1, 0.05, 1.6), 0.12, 0.08); pseg('trunk', Mx, new T.Vector3(0.05, 0.02, 1.0), new T.Vector3(-0.5, 0.2, 1.9), 0.07, 0.04);
+      [[0, 0, 2.3, 0.95, 'leafM'], [-0.55, 0.2, 2.1, 0.7, 'leafT'], [0.5, -0.2, 2.0, 0.7, 'leafD'], [0.1, 0.3, 2.75, 0.6, 'leafL']].forEach(([x, y, z, r, m], i) => lumpAt(m, Mx, x, y, z, r, 4400 + i, 1, 0.85)); }
+  }
+
   /* ===================== 基地環境 ===================== */
   TG = 'e';
-  const Z0 = -1.5;   // 模型底座厚度
-  // 底座側面
-  quad('plinth', [-16, -20, Z0], [48, -20, Z0], [48, -20, -0.12], [-16, -20, -0.12]);
-  quad('plinth', [48, 34, Z0], [-16, 34, Z0], [-16, 34, 0], [48, 34, 0]);
-  quad('plinth', [-16, -8, Z0], [-16, -20, Z0], [-16, -20, -0.12], [-16, -8, -0.12]); quad('plinth', [-16, 34, Z0], [-16, -8, Z0], [-16, -8, 0], [-16, 34, 0]);
-  quad('plinth', [48, -20, Z0], [48, -8, Z0], [48, -8, -0.12], [48, -20, -0.12]); quad('plinth', [48, -8, Z0], [48, 34, Z0], [48, 34, 0], [48, -8, 0]);
+  const Z0 = -10.4;   // 模型底座：挖到 B2 底板下面（照圖紙：地面下看得到 B1 停車場、B2 水箱泵浦）
+  // 底座側面＝土層剖面（表土、黏土、砂礫層、岩盤），南面在大樓正下方開一個剖切窗
+  const CUT = { x0: -0.6, x1: 32.6, z0: -9.8, z1: -0.75, y: -20, back: -8 };
+  quad('earth', [48, 34, Z0], [-16, 34, Z0], [-16, 34, 0], [48, 34, 0]);
+  quad('earth', [-16, -8, Z0], [-16, -20, Z0], [-16, -20, -0.12], [-16, -8, -0.12]); quad('earth', [-16, 34, Z0], [-16, -8, Z0], [-16, -8, 0], [-16, 34, 0]);
+  quad('earth', [48, -20, Z0], [48, -8, Z0], [48, -8, -0.12], [48, -20, -0.12]); quad('earth', [48, -8, Z0], [48, 34, Z0], [48, 34, 0], [48, -8, 0]);
+  {
+    const Y = CUT.y, S = (x0, x1, z0, z1, m = 'earth') => quad(m, [x0, Y, z0], [x1, Y, z0], [x1, Y, z1], [x0, Y, z1]);
+    S(-16, CUT.x0 - 0.4, Z0, -0.12); S(CUT.x1 + 0.4, 48, Z0, -0.12);
+    // 剖切面：結構體切開的斷面（混凝土灰），路面版、B1/B2 樓板、底板、兩側擋土牆
+    S(CUT.x0 - 0.4, CUT.x1 + 0.4, CUT.z1, -0.12, 'cutC'); S(CUT.x0 - 0.4, CUT.x1 + 0.4, -5.1, -4.6, 'cutC'); S(CUT.x0 - 0.4, CUT.x1 + 0.4, Z0, CUT.z0, 'cutC');
+    S(CUT.x0 - 0.4, CUT.x0, CUT.z0, CUT.z1, 'cutC'); S(CUT.x1, CUT.x1 + 0.4, CUT.z0, CUT.z1, 'cutC');
+    // 底下的方塊：剖切面往北看進去的室內殼（後牆、地板、天花、側牆）
+    const B = CUT.back, x0 = CUT.x0, x1 = CUT.x1;
+    [[-4.6, CUT.z1, 'epoxy'], [CUT.z0, -5.1, 'concF']].forEach(([zb, zt, fm]) => {
+      flat(fm, x0, x1, Y, B, zb);                                                   // 地板
+      quad('concI', [x0, B, zt], [x1, B, zt], [x1, Y, zt], [x0, Y, zt]);             // 天花（朝下）
+      quad('concW', [x0, B, zb], [x1, B, zb], [x1, B, zt], [x0, B, zt]);             // 後牆（朝南）
+      quad('concW', [x0, Y, zb], [x0, B, zb], [x0, B, zt], [x0, Y, zt]);             // 西牆（朝東）
+      quad('concW', [x1, B, zb], [x1, Y, zb], [x1, Y, zt], [x1, B, zt]);             // 東牆（朝西）
+      for (let x = x0 + 4; x < x1; x += 4) box('concI', x - 0.03, x + 0.03, B - 0.05, B, zb, zt, 'tb');   // 後牆模板縫
+      for (let x = 2; x < 32; x += 3) { box('ledI', x, x + 1.6, -13.05, -12.95, zt - 0.08, zt - 0.03, 't'); box('ledI', x, x + 1.6, -17.05, -16.95, zt - 0.08, zt - 0.03, 't'); }   // 線型燈
+    });
+    // ---------- B1 停車場（Z −4.6 → −0.75）：柱、車格、四台車、行車道箭頭、物流貨架、天花管線 ----------
+    const zB1 = -4.6, zC1 = CUT.z1;
+    [8, 16, 24].forEach(x => { box('conc', x - 0.35, x + 0.35, -13.35, -12.65, zB1, zC1, 'tb'); box('hazard', x - 0.37, x + 0.37, -13.37, -12.63, zB1, zB1 + 1.0, 'tb'); });
+    for (let x = 0.4; x <= 21.2; x += 2.6) flat('paint', x - 0.06, x + 0.06, -14.6, -8.2, zB1 + 0.01);   // 車格線
+    flat('paint', 0.4, 21.2, -14.66, -14.54, zB1 + 0.01);
+    const cars = [[1.7, 'carW'], [4.3, 'carS'], [6.9, 'carW'], [12.1, 'carK'], [17.3, 'carS']];
+    cars.forEach(([x, paint], i) => {   // 車頭朝北停進車格：長 4.6、寬 1.85、高 1.45
+      const Mx = PM(x, -11.3, zB1, 0);
+      pbox(paint, Mx, 0, 0, 0.3, 1.82, 4.5, 0.55); pbox(paint, Mx, 0, 0.25, 0.85, 1.6, 2.3, 0.06);
+      const cab = new T.BoxGeometry(1.56, 2.2, 0.52); const pp = cab.attributes.position; for (let k = 0; k < pp.count; k++) if (pp.getZ(k) > 0) pp.setY(k, pp.getY(k) * 0.8 + (pp.getY(k) > 0 ? -0.15 : 0.1)); cab.computeVertexNormals();
+      addGeo('carGlass', cab, Mx.clone().multiply(L4(0, 0.15, 1.17)));
+      pbox(paint, Mx, 0, 0.1, 1.43, 1.3, 1.25, 0.03);
+      [[-0.82, 1.45], [0.82, 1.45], [-0.82, -1.4], [0.82, -1.4]].forEach(([wx, wy]) => { const g = new T.CylinderGeometry(0.34, 0.34, 0.24, 18); g.rotateZ(Math.PI / 2); addGeo('tire', g, Mx.clone().multiply(L4(wx, wy, 0.34))); g.dispose(); });
+      pbox('lampW', Mx, -0.6, 2.26, 0.62, 0.36, 0.04, 0.1); pbox('lampW', Mx, 0.6, 2.26, 0.62, 0.36, 0.04, 0.1);
+      pbox('lampR', Mx, -0.62, -2.26, 0.66, 0.32, 0.04, 0.09); pbox('lampR', Mx, 0.62, -2.26, 0.66, 0.32, 0.04, 0.09);
+    });
+    [3, 13].forEach(x => { flat('paint', x, x + 2.2, -18.4, -18.24, zB1 + 0.01); quad('paint', [x + 2.2, -18.75, zB1 + 0.01], [x + 3.0, -18.32, zB1 + 0.01], [x + 3.0, -18.32, zB1 + 0.01], [x + 2.2, -17.89, zB1 + 0.01]); });   // 行車道箭頭往東
+    flat('tactile', x0 + 0.1, x1 - 0.1, -19.9, -19.78, zB1 + 0.01);
+    // 物流備品：鋼架三層、紙箱、棧板
+    for (let i = 0; i < 3; i++) {
+      const sx0 = 23.2 + i * 3.0, sy = -8.65;
+      [[sx0, sy - 0.45], [sx0 + 2.6, sy - 0.45], [sx0, sy + 0.45], [sx0 + 2.6, sy + 0.45]].forEach(([px, py]) => box('rack', px - 0.04, px + 0.04, py - 0.04, py + 0.04, zB1, zB1 + 2.6, 'b'));
+      [0.15, 0.95, 1.75, 2.5].forEach((h, j) => {
+        box('rackS', sx0, sx0 + 2.6, sy - 0.45, sy + 0.45, zB1 + h, zB1 + h + 0.05);
+        if (j < 3) for (let b = 0; b < 3; b++) { const bw = 0.6 + ((i * 7 + j * 3 + b) % 3) * 0.12, bh = 0.4 + ((i + j + b) % 3) * 0.12; box(b % 2 ? 'box2' : 'box', sx0 + 0.15 + b * 0.85, sx0 + 0.15 + b * 0.85 + bw, sy - 0.38, sy + 0.32, zB1 + h + 0.05, zB1 + h + 0.05 + bh); }
+      });
+    }
+    [[25.5, -12.2], [28.8, -12.6]].forEach(([px, py], i) => { box('wood', px - 0.6, px + 0.6, py - 0.5, py + 0.5, zB1, zB1 + 0.14); [[0, 0, 0.55], [0.6, 0.1, 0.45], [0.2, 0.5, 0.4]].slice(0, 3 - i).forEach(([a, b, h], k) => box(k % 2 ? 'box' : 'box2', px - 0.55 + a * 0.9, px - 0.05 + a * 0.9, py - 0.45 + b * 0.8, py + 0.05 + b * 0.8, zB1 + 0.14 + (k > 1 ? 0.5 : 0), zB1 + 0.14 + (k > 1 ? 0.5 : 0) + h)); });
+    // 天花管線（MEP）：消防水管青色、給水橘色、電纜線槽，沿東西向
+    const pipeX = (m, y, z, r) => { const g = new T.CylinderGeometry(r, r, x1 - x0 - 0.1, 12); g.rotateZ(Math.PI / 2); g.translate((x0 + x1) / 2, y, z); addGeo(m, g, null); g.dispose(); };
+    const pipeZ = (m, x, y, za, zb, r) => { const g = new T.CylinderGeometry(r, r, zb - za, 12); g.rotateX(Math.PI / 2); g.translate(x, y, (za + zb) / 2); addGeo(m, g, null); g.dispose(); };
+    pipeX('pipeC', -9.0, zC1 - 0.3, 0.11); pipeX('pipeC', -10.6, zC1 - 0.28, 0.08); pipeX('pipeO', -9.5, zC1 - 0.55, 0.07);
+    box('rack', x0 + 0.1, x1 - 0.1, -15.8, -15.2, zC1 - 0.42, zC1 - 0.38); for (let x = 1; x < 32; x += 2.5) box('rack', x, x + 0.04, -15.8, -15.2, zC1 - 0.38, zC1, 'tb');
+    [4, 12, 20, 28].forEach(x => pipeZ('pipeC', x, -8.25, zB1, zC1, 0.07));
+    // ---------- B2 機房（Z −9.8 → −5.1）：不鏽鋼水箱兩座、加壓泵三組、電氣盤一排、管線 ----------
+    const zB2 = CUT.z0, zC2 = -5.1;
+    box('epoxyG', x0, x1, Y, B, zB2, zB2 + 0.005, 'bsnew');
+    [[3.2, -11.6], [7.0, -11.6]].forEach(([tx, ty]) => {
+      const Mx = PM(tx, ty, zB2, 0), R0 = 1.45 / PS;
+      pcyl('conc', Mx, 0, 0, 0, R0 + 0.15, R0 + 0.15, 0.25, 36);
+      pcyl('steel', Mx, 0, 0, 0.25, R0, R0, 3.2 / PS, 40);
+      const top = 0.25 + 3.2 / PS; const dome = new T.SphereGeometry(R0, 36, 10, 0, Math.PI * 2, 0, Math.PI * 0.32); dome.rotateX(Math.PI / 2); dome.translate(0, 0, top - R0 * Math.cos(Math.PI * 0.32)); addGeo('steel', dome, Mx); dome.dispose();
+      for (let k = 1; k < 4; k++) pcyl('steelB', Mx, 0, 0, 0.25 + k * 0.78, R0 + 0.025, R0 + 0.025, 0.05, 40);   // 補強環
+      pcyl('steelB', Mx, 0, 0, top + 0.08, 0.25, 0.25, 0.12, 20);   // 人孔
+    });
+    [11.2, 13.8, 16.4].forEach((px, i) => {   // 加壓泵：混凝土基座＋藍色泵體＋馬達
+      const py = -11.2, zb = zB2 + 0.25;
+      box('conc', px - 0.9, px + 0.9, py - 0.7, py + 0.7, zB2, zb);
+      const Mx = PM(px, py, zb, 0);
+      pbox('pumpB', Mx, 0, 0, 0, 1.1, 0.5, 0.12);
+      const g1 = new T.CylinderGeometry(0.3, 0.3, 0.55, 22); g1.rotateZ(Math.PI / 2); addGeo('pumpB', g1, Mx.clone().multiply(L4(-0.25, 0, 0.45))); g1.dispose();
+      const g2 = new T.CylinderGeometry(0.24, 0.24, 0.6, 22); g2.rotateZ(Math.PI / 2); addGeo('motor', g2, Mx.clone().multiply(L4(0.33, 0, 0.42))); g2.dispose();
+      pcyl('pumpB', Mx, -0.25, 0, 0.7, 0.12, 0.12, 0.5, 14);
+      pipeZ('pipeC', px - 0.25, py, zb + 0.9, zC2 - 0.35, 0.09); pipeZ('pipeC', px - 0.25, py + 0.7, zB2 + 0.3, zC2 - 0.7, 0.08);
+      pcyl('valve', I4, px - 0.25, py, zb + 1.6, 0.13, 0.13, 0.14, 14); pcyl('valveR', I4, px - 0.25, py, zb + 1.76, 0.18, 0.18, 0.03, 16);
+    });
+    { const g = new T.CylinderGeometry(0.14, 0.14, 11.5, 14); g.rotateZ(Math.PI / 2); g.translate(11.7, -11.2, zC2 - 0.35); addGeo('pipeC', g, null); g.dispose(); }   // 出水集管
+    { const g = new T.CylinderGeometry(0.12, 0.12, 10.5, 14); g.rotateZ(Math.PI / 2); g.translate(9.0, -10.5, zC2 - 0.7); addGeo('pipeC', g, null); g.dispose(); }    // 吸水管接水箱
+    pipeZ('pipeC', 17.0, -11.2, zC2 - 0.4, zC2, 0.14);   // 立管穿樓板上去
+    pipeX('pipeO', -8.7, zC2 - 0.3, 0.08); pipeX('pipeC', -9.2, zC2 - 0.5, 0.06);
+    box('rack', x0 + 0.1, x1 - 0.1, -16.4, -15.8, zC2 - 0.4, zC2 - 0.36);
+    for (let i = 0; i < 9; i++) {   // 電氣盤：灰色盤體、門縫、指示燈
+      const ex = 20.4 + i * 1.3, ey = -8.4;
+      box('cab', ex, ex + 1.22, ey - 0.65, ey, zB2, zB2 + 2.2, 'n');
+      box('dark', ex + 0.6, ex + 0.62, ey - 0.66, ey - 0.65, zB2 + 0.1, zB2 + 2.1, 'tbn');
+      box(i % 3 ? 'ledG' : 'ledR', ex + 0.2, ex + 0.28, ey - 0.68, ey - 0.65, zB2 + 1.85, zB2 + 1.93, 'n'); box('ledG', ex + 0.34, ex + 0.42, ey - 0.68, ey - 0.65, zB2 + 1.85, zB2 + 1.93, 'n');
+      box('cabP', ex + 0.15, ex + 0.5, ey - 0.67, ey - 0.65, zB2 + 1.2, zB2 + 1.6, 'n');
+    }
+    box('rack', 20.4, 32.1, -8.9, -8.2, zB2 + 2.35, zB2 + 2.4); flat('tactile', 20.2, 32.3, -9.35, -9.25, zB2 + 0.01);   // 電纜架、警戒線
+  }
   // ---- 南側道路 12 m（路面 Z −0.12）＋人行道 3 m（B10） ----
   flat('asphalt', -16, 48, -20, -8, -0.12);
   for (let x = -16; x < 48; x += 5) { if (x + 2.5 > 12 && x < 20) continue; flat('paint', x, Math.min(48, x + 2.5), -14.06, -13.94, -0.112); }   // 中心虛線，不畫進斑馬線
@@ -685,7 +835,7 @@ function build(ctx) {
     PM(X, Y, 0).multiply(L4(0, -0.267, 0.42)), env));
 
   /* ===================== 合併成網格 ===================== */
-  const NO_CAST = new Set(['balGlass', 'paving', 'path', 'walk', 'asphalt', 'paint', 'tactile', 'lawn', 'soil', 'pebble', 'plinth', 'deck', 'strip', 'lamp', 'pathLamp']);
+  const NO_CAST = new Set(['earth', 'cutC', 'concI', 'concW', 'epoxy', 'epoxyG', 'concF', 'ledI', 'sheen', 'balGlass', 'paving', 'path', 'walk', 'asphalt', 'paint', 'tactile', 'lawn', 'soil', 'pebble', 'plinth', 'deck', 'strip', 'lamp', 'pathLamp']);
   for (const [k, o] of acc) {
     const [tg, m] = k.split('|');
     const g = new T.BufferGeometry();
@@ -694,11 +844,14 @@ function build(ctx) {
     const glass = m.startsWith('glass'), mat = glass ? glassMats[+m.slice(5)] : M[m];
     const me = new T.Mesh(g, mat); me.name = 'yuyu-' + m;
     me.castShadow = !NO_CAST.has(m); me.receiveShadow = m !== 'balGlass';
-    if (m === 'balGlass') me.renderOrder = 4;
+    if (m === 'balGlass') me.renderOrder = 4; if (m === 'sheen') me.renderOrder = 2;
     me.raycast = () => {};   // 點選只找娃娃，外牆不參加，滑鼠移動才不會卡
     (tg === 'b' ? building : env).add(me);
   }
   fans.forEach(f => f.children.forEach(b => { b.castShadow = true; b.raycast = () => {}; }));
+  // 地下兩層的照明：每層三盞點光（不投影），讓剖面裡的車、水箱、泵浦有立體感
+  const ugLights = [];
+  [[-2.7, 0xfff1dc], [-7.4, 0xf2f6ff]].forEach(([z, c]) => [5, 16, 27].forEach(x => { const L = new T.PointLight(c, 12, 14, 1.6); L.position.set(x, -15.5, z); env.add(L); ugLights.push(L); }));
 
   /* ===================== GPT（Quan 電腦上的 Codex）畫的貼圖：載到就換上，載不到留程式畫的 =====================
    * 原圖在 yuyu/tex/*.png（1536×1024），這裡用的是裁成可平鋪、調淡、縮小過的 jpg（做法見 yuyu/tex/make-tex.py） */
@@ -708,7 +861,7 @@ function build(ctx) {
     const setMap = (m, t, emis) => { m.map = t; if (emis) m.emissiveMap = t; m.needsUpdate = true; };
     load('office.jpg', t => { t.wrapT = T.ClampToEdgeWrapping; glassMats.slice(1).forEach(m => { m.userData.gpt = true; setMap(m, t, true); applyGlass(m, lastN); }); });
     load('lobby.jpg', t => { t.wrapT = T.ClampToEdgeWrapping; setMap(glassMats[0], t, true); });
-    load('fin.jpg', t => { t.repeat.set(2, 1); M.fin.color.set(0xf4e2c6); setMap(M.fin, t); });
+    load('fin.jpg', t => { t.repeat.set(2, 1); M.fin.color.set(0xf4e2c6); setMap(M.fin, t); M.finB.color.set(0xd9b58a); setMap(M.finB, t); M.finC.color.set(0xffeacb); setMap(M.finC, t); });
     load('stone.jpg', t => { t.repeat.set(1 / 1.2, 1 / 1.2); M.stoneF.color.set(0xc9c5bf); setMap(M.stoneF, t); });
   }
 
@@ -752,7 +905,7 @@ function build(ctx) {
       lastN = n;
       glassMats.forEach(m => applyGlass(m, n));
       M.lamp.emissiveIntensity = 0.15 + n * 2.8; M.pathLamp.emissiveIntensity = 0.12 + n * 2.4; M.strip.emissiveIntensity = 0.8 + n * 2.2; M.soffit.emissiveIntensity = 0.15 + n * 0.45;
-      signMat.emissiveIntensity = 0.04 + n * 1.2;
+      signMat.emissiveIntensity = 0.04 + n * 1.2; M.sheen.opacity = 0.32 - n * 0.22;
       poolMat.opacity = n * 0.85; poolMesh.visible = n > 0.03; haloMat.opacity = n * 0.9; haloG.visible = n > 0.03;
       if (envTex) REFL.forEach(k => { const m = M[k]; if (m.userData.e0 == null) m.userData.e0 = m.envMapIntensity; m.envMapIntensity = m.userData.e0 * (1 - n * 0.7); });
     },
