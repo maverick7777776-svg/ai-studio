@@ -75,11 +75,31 @@ function buildPlate(img, depthImg, o) {
   g.setAttribute('disp', new T.BufferAttribute(disp, 1)); g.computeBoundingSphere();
   const tex = new T.Texture(img); tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = 8; tex.generateMipmaps = true; tex.minFilter = T.LinearMipmapLinearFilter; tex.needsUpdate = true;
   const m = new T.Mesh(g, plateMat(tex, near, far)); m.frustumCulled = false; m.visible = false; scene.add(m);
+  if (o.indoor) m.material.uniforms.night.value = NIGHT * 0.3;   // 室內晚上燈還開著，只壓暗窗外
   return { mesh: m, A };
 }
 
+// 剖面由下往上，每層在做什麼（跟辦公大樓 office3d.js 的 FLOORS 一致；9F 廚房層是新加的，剖面圖上沒有，跟屋頂一起講）
+const FLOORS = [['B2', '機房層', '水箱・加壓機房・電氣室'], ['B1', '停車層', '停車場・物流備品'], ['1F', '大廳', '接待・靜音洽談包廂・活動舞台・夜航沙盤'], ['2F', '學習層', 'AI 學習教室・會議室'],
+  ['3F', '研究層', '投資研究圖書館・分析區・金融辦公室'], ['4F', '開發層', 'AI 開發區・測試實驗室・品管區'], ['5F', '創作層', '綠幕工作室・後製剪輯・繪畫室・錄音室'], ['6F', '共享層', '開放座位・咖啡吧'],
+  ['7F', '擴充層', '彈性擴充辦公・點靈室'], ['8F', '靜修層', '老闆辦公室・靜修書房・休憩區'], ['9F・RF', '廚房層・屋頂層', '掌杓人的專業廚房與員工餐廳・太陽能板與屋頂花園']];
+const FLOOR_TAGS = ['1F', 'B1', 'B2', '2F', '3F', '4F', '5F', '6F', '7F', '8F', '9F', 'RF'];   // 走的順序：進門的 1F → 往下 B1、B2 → 再一路往上到屋頂
+// 每層室內原畫（GPT 依剖面配置畫，放 intro/floors/<樓層>.jpg）；有幾張就走幾層，一張都沒有就退回剖面圖
+const FLOOR_ART = [['B2', '機房層', '水箱・加壓泵浦・電氣室'], ['B1', '停車層', '停車場・物流備品・收發室'], ['1F', '大廳', '接待櫃台・靜音洽談包廂・作品展示牆・活動舞台'], ['2F', '學習層', 'AI 學習教室・實作教室・會議室'],
+  ['3F', '研究層', '投資研究圖書館・分析區・金融辦公室'], ['4F', '開發層', 'AI 開發區・測試實驗室・驗證品管區'], ['5F', '創作層', '綠幕攝影棚・後製剪輯・繪畫室・錄音室'], ['6F', '共享層', '共享工作區・開放座位・咖啡吧・交誼區'],
+  ['7F', '擴充層', '彈性辦公區・點靈室'], ['8F', '靜修層', '老闆辦公室・個人靜修書房・家庭餐飲・休憩區'], ['9F', '廚房層', '掌杓人的熱廚區・冷藏庫・備料・洗滌・員工餐廳'], ['RF', '屋頂層', '屋頂花園・太陽能板・機電設備']]
+  .filter(f => FLOOR_TAGS.includes(f[0])).sort((a, b) => FLOOR_TAGS.indexOf(a[0]) - FLOOR_TAGS.indexOf(b[0]));
 /* ---------- 分鏡：每顆鏡頭都在自己原畫的座標裡（相機原點＝原畫的拍攝點，-z 往前） ---------- */
 // fov 40 ＝剛好塞滿畫面，越小越近；fx／fy 是直式手機時要把畫面中心偏到哪（-1 左 … 1 右）
+const fcap = f => `<b>${f[0]}　${f[1]}</b><small>${f[2]}</small>`;
+const FLOOR_MOVES = [
+  () => CM.dollyIn({ pos: [0, 0, 0], look: [0, -0.4, -20], dist: 1.5, ease: 'out' }),
+  () => CM.truck({ pos: [-0.8, 0, 0], look: [-0.8, -0.3, -20], dist: 1.6, ease: 'inOut' }),
+  () => CM.pan({ pos: [0, 0, 0], look: [-1.6, -0.3, -20], angle: -0.16, ease: 'inOut' }),
+  () => CM.rackFocus({ pos: [0, 0, 0], look: [0, -0.5, -20], near: [0, -1, -6], far: [0, 0, -18], fov: 37, aperture: 0.6 }),
+  () => CM.orbit({ center: [0, -0.2, -12], radius: 12, height: 0.2, a0: 0.06, a1: -0.06, ease: 'inOut' }),
+];
+const FLOOR_SHOTS = FLOOR_ART.map((f, i) => ({ img: 'f-' + f[0], src: `intro/floors/${f[0]}`, name: f[0] + ' ' + f[1], dur: 2.8, near: 3.5, far: 45, ap: 0.18, cap: fcap(f), floor: true, indoor: f[0] !== 'RF', move: FLOOR_MOVES[i % FLOOR_MOVES.length]() }));
 const SH = [
   { img: 'tree', name: '上搖', dur: 3.6, near: 5, far: 70, ap: 0.25, move: CM.tilt({ pos: [0, 0, 0], look: [0, -4.2, -20], angle: 0.42, ease: 'inOut' }) },
   { img: 'street', name: '推鏡', dur: 3.6, near: 5, far: 80, ap: 0.12, move: CM.dollyIn({ pos: [0, -0.2, 0], look: [0, -0.4, -30], dist: 1.6, ease: 'out' }) },
@@ -89,9 +109,11 @@ const SH = [
   { img: 'corner', name: '環繞', dur: 3.0, near: 6, far: 70, ap: 0.18, move: CM.orbit({ center: [0, 0, -15], radius: 15, height: 0, a0: -0.07, a1: 0.07, ease: 'inOut' }) },
   { img: 'entrance', name: '推拉變焦', dur: 3.8, near: 6, far: 60, ap: 0.25, fx: 0.15, move: (u, t) => { const k = CM.ease.inOut(u), z = lerp(-2.6, 0, k), f = 2 * Math.atan(Math.tan(20 * D2R) * (16 + z) / 16) / D2R; return { pos: new T.Vector3(0, 0, z), look: new T.Vector3(0, -0.2, z - 20), fov: f, roll: 0, focus: 16 + z }; } },
   // —— 走進室內 ——
-  { img: 'lobby', name: '推鏡＋變焦轉移', dur: 4.4, near: 3.5, far: 40, move: (u, t) => { const k = CM.ease.out(u); return { pos: new T.Vector3(0.2 * k, -0.25 * k, -1.8 * k), look: new T.Vector3(0.6 * k, -1.2, -20), fov: 40, roll: 0, focus: lerp(7.5, 10, CM.ease.inOut(u)), aperture: 0.3 }; } },
-  { img: 'cutaway', name: '升降（剖面逐層）', dur: 10, near: 18, far: 22, ap: 0, move: (u, t) => ({ pos: new T.Vector3(0, 0, 0), look: new T.Vector3(0, 0, -20), fov: camera.aspect < 1 ? 24 : 40, roll: 0, pitchN: lerp(-1, 1, CM.ease.inOut(clamp(u * 1.08 - 0.04))) }) },
-  { img: 'roof', name: '升降臂上拉', dur: 3.6, near: 6, far: 80, ap: 0.15, move: CM.craneUp({ pos: [0, -0.9, 0], look: [0, -1.6, -20], rise: 1.8, back: 0.6, lookRise: 1.0, ease: 'inOut' }) },
+  ...(FLOOR_SHOTS.length ? FLOOR_SHOTS.slice(0, 1) : []),
+  { img: 'lobby', indoor: true, name: '推鏡＋變焦轉移', cap: '<b>1F　大廳</b><small>夜航沙盤上的小火車，照真的班表在繞</small>', dur: 4.4, near: 3.5, far: 40, move: (u, t) => { const k = CM.ease.out(u); return { pos: new T.Vector3(0.2 * k, -0.25 * k, -1.8 * k), look: new T.Vector3(0.6 * k, -1.2, -20), fov: 40, roll: 0, focus: lerp(7.5, 10, CM.ease.inOut(u)), aperture: 0.3 }; } },
+  ...(FLOOR_SHOTS.length ? FLOOR_SHOTS.slice(1) : []),
+  ...(FLOOR_SHOTS.length ? [] : [{ img: 'cutaway', name: '升降（剖面逐層）', dur: 10, near: 18, far: 22, ap: 0, move: (u, t) => ({ pos: new T.Vector3(0, 0, 0), look: new T.Vector3(0, 0, -20), fov: camera.aspect < 1 ? 24 : 40, roll: 0, pitchN: lerp(-1, 1, CM.ease.inOut(clamp(u * 1.08 - 0.04))) }) }]),
+  ...(FLOOR_TAGS.includes('RF') ? [] : [{ img: 'roof', name: '升降臂上拉', dur: 3.6, near: 6, far: 80, ap: 0.15, move: CM.craneUp({ pos: [0, -0.9, 0], look: [0, -1.6, -20], rise: 1.8, back: 0.6, lookRise: 1.0, ease: 'inOut' }) }]),
   { img: 'aerial', name: '拉鏡＋空拍', dur: 40, near: 9, far: 70, ap: 0.08, fy: -0.1, move: (u, t) => { const k = CM.ease.out(clamp(u * 40 / 7)), a = Math.sin(t * 0.12) * 0.02;
       return { pos: new T.Vector3(Math.sin(a) * 3, lerp(-0.6, 0, k), lerp(-3.2, 0, k)), look: new T.Vector3(Math.sin(a) * 3, lerp(-1.6, -0.4, k), -30), fov: 40, roll: 0 }; } },
 ];
@@ -111,13 +133,10 @@ motes.frustumCulled = false; scene.add(motes);
 const capEl = document.getElementById('cap'), menuEl = document.getElementById('menu'), ringEl = document.getElementById('ring'), titleEl = document.getElementById('title'), loadEl = document.getElementById('load');
 const shotEl = QS.has('shots') ? Object.assign(document.body.appendChild(document.createElement('div')), { style: 'position:fixed;left:12px;bottom:10px;font:12px sans-serif;color:#fff8;letter-spacing:.1em;z-index:9' }) : null;
 const SI = n => DIR.shots.findIndex(x => x.img === n), SS = n => DIR.shots[SI(n)];
-// 剖面由下往上，每層在做什麼（跟辦公大樓 office3d.js 的 FLOORS 一致；9F 廚房層是新加的，剖面圖上沒有，跟屋頂一起講）
-const FLOORS = [['B2', '機房層', '水箱・加壓機房・電氣室'], ['B1', '停車層', '停車場・物流備品'], ['1F', '大廳', '接待・靜音洽談包廂・活動舞台・夜航沙盤'], ['2F', '學習層', 'AI 學習教室・會議室'],
-  ['3F', '研究層', '投資研究圖書館・分析區・金融辦公室'], ['4F', '開發層', 'AI 開發區・測試實驗室・品管區'], ['5F', '創作層', '綠幕工作室・後製剪輯・繪畫室・錄音室'], ['6F', '共享層', '開放座位・咖啡吧'],
-  ['7F', '擴充層', '彈性擴充辦公・點靈室'], ['8F', '靜修層', '老闆辦公室・靜修書房・休憩區'], ['9F・RF', '廚房層・屋頂層', '掌杓人的專業廚房與員工餐廳・太陽能板與屋頂花園']];
-const cutCap = t => { const sh = SS('cutaway'), s = DIR.at(t), f = FLOORS[clamp(Math.round((s.pitchN + 1) / 2 * (FLOORS.length - 1)), 0, FLOORS.length - 1)]; return `<b>${f[0]}　${f[1]}</b><small>${f[2]}</small>`; };
-const CAPS = [[0.5, 3.4, `${HHMM}　台北・${GREET}`], [SS('street').start + 0.5, SS('garden').start - 0.2, '餘裕之境'], [SS('entrance').start + 0.5, SS('lobby').start - 0.2, '大門開著，等你回來'],
-  [SS('lobby').start + 0.6, SS('cutaway').start - 0.2, '<b>1F　大廳</b><small>夜航沙盤上的小火車，照真的班表在繞</small>'], [SS('cutaway').start + 0.4, SS('roof').start - 0.3, cutCap]];
+const cutCap = t => { const s = DIR.at(t), f = FLOORS[clamp(Math.round((s.pitchN + 1) / 2 * (FLOORS.length - 1)), 0, FLOORS.length - 1)]; return `<b>${f[0]}　${f[1]}</b><small>${f[2]}</small>`; };
+const CAPS = [[0.5, 3.4, `${HHMM}　台北・${GREET}`], [SS('street').start + 0.5, SS('garden').start - 0.2, '餘裕之境'], [SS('entrance').start + 0.5, SS('entrance').start + SS('entrance').dur - 0.2, '大門開著，等你回來'],
+  ...DIR.shots.filter(x => x.cap).map(x => [x.start + 0.4, x.start + x.dur - 0.15, x.cap])];
+if (SI('cutaway') >= 0) CAPS.push([SS('cutaway').start + 0.4, SS('cutaway').start + SS('cutaway').dur - 0.3, cutCap]);
 let capNow = null;
 function setCap(t) { const c = CAPS.find(([a, b]) => t >= a && t < b), s = c ? (typeof c[2] === 'function' ? c[2](t) : c[2]) : ''; if (s !== capNow) { if (s && capNow) onFloor(); capNow = s; if (s) capEl.innerHTML = s; capEl.style.opacity = s ? 1 : 0; } }
 let menuTouched = QS.has('noauto') || QS.has('still');
@@ -140,8 +159,16 @@ function fit(s, sh, A) {
   s.fov = halfV * 2 / D2R;
   return s;
 }
+// 顯卡記憶體：二十幾張原畫全放上去，手機會畫不出來。只留上一顆、這一顆、下一顆的貼圖，其他的先收掉（圖還在，要用時再上）
+let texShot = -1;
+function manageTex(i) {
+  if (i === texShot) return; texShot = i;
+  const keep = new Set([i - 1, i, i + 1, i + 2].filter(k => k >= 0 && k < DIR.shots.length).map(k => DIR.shots[k].img));
+  for (const k in plates) { const tex = plates[k].mesh.material.uniforms.map.value; if (keep.has(k)) { if (!plates[k].up) { renderer.initTexture(tex); plates[k].up = true; } } else if (plates[k].up) { tex.dispose(); plates[k].up = false; } }
+}
 function frame(t) {
   const i = DIR.index(t), sh = DIR.shots[i], P = plates[sh.img];
+  manageTex(i);
   const s = fit(DIR.at(t), sh, P.A);
   CM.apply(camera, s);
   for (const k in plates) plates[k].mesh.visible = false;
@@ -189,14 +216,14 @@ function startSound() {
   try { if (!AC) { AC = new (window.AudioContext || window.webkitAudioContext)(); bus = AC.createGain(); bus.gain.value = 1; bus.connect(AC.destination); startAmbience(); } if (AC.state === 'suspended') AC.resume(); } catch (e) { /* 沒有也沒關係，至少有配樂 */ }
   music.play().then(() => { soundOn = true; soundEl.classList.remove('on'); try { sessionStorage.setItem('yuyu-sound', '1'); } catch (e) {} }).catch(() => { soundEl.classList.add('on'); });
 }
-function onFloor() { if (!AC || !soundOn) return; const sh = DIR.shots[DIR.index(nowT)]; if (sh.img === 'cutaway') { floorN++; chime([523, 587, 659, 784, 880, 1047, 1175, 1319, 1568, 1760, 2093][Math.min(10, floorN)], 0.035); } }
+function onFloor() { if (!AC || !soundOn) return; const sh = DIR.shots[DIR.index(nowT)]; if (sh.img === 'cutaway' || sh.floor) { floorN++; chime([523, 587, 659, 784, 880, 1047, 1175, 1319, 1568, 1760, 2093][Math.min(10, floorN)], 0.035); } }
 let nowT = 0, floorN = -1, lastShot = -1, titled = false;
 function sound(t) {
   if (!soundOn) return;
   music.volume = clamp(music.volume + 0.006, 0, 0.42);
   const i = DIR.index(t), sh = DIR.shots[i];
-  if (i !== lastShot) { if (lastShot >= 0) whoosh(0.035, 1.1); if (sh.img === 'cutaway') floorN = -1; lastShot = i; }
-  indoor = sh.img === 'lobby' || sh.img === 'cutaway' ? 1 : 0;
+  if (i !== lastShot) { if (lastShot >= 0) whoosh(0.035, 1.1); if (sh.img === 'entrance') floorN = -1; lastShot = i; }
+  indoor = sh.img === 'lobby' || sh.img === 'cutaway' || (sh.floor && sh.img !== 'f-RF') ? 1 : 0;
   if (amb) amb.gain.setTargetAtTime(indoor ? 0.15 : 1, AC.currentTime, 0.4);
   if (!titled && t >= TITLE_T) { titled = true; chime(784, 0.05); chime(988, 0.05, 0.16); chime(1175, 0.05, 0.32); }
 }
@@ -205,11 +232,11 @@ addEventListener('pointerdown', () => { if (!soundOn) startSound(); }, { passive
 
 /* ---------- 載入原畫，再開拍 ---------- */
 const loadImg = src => new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = no; im.src = src; });
-const names = [...new Set(SH.map(s => s.img))];
-Promise.all(names.map(n => Promise.all([loadImg(`intro/${n}.jpg`), loadImg(`intro/${n}.d.png`)]))).then(list => {
+const names = [...new Set(SH.map(s => s.img))], srcOf = n => (SH.find(s => s.img === n).src || `intro/${n}`);
+Promise.all(names.map(n => Promise.all([loadImg(`${srcOf(n)}.jpg`), loadImg(`${srcOf(n)}.d.png`)]))).then(list => {
   list.forEach(([im, dm], k) => { const sh = SH.find(s => s.img === names[k]); plates[names[k]] = buildPlate(im, dm, sh); });
   // 先把每張原畫都畫一次，讓貼圖上到顯卡，開拍時不卡
-  for (const k in plates) { plates[k].mesh.visible = true; renderer.compile(scene, camera); }
+  renderer.compile(scene, camera);   // 只編譯著色器；貼圖等輪到前一顆鏡頭才上顯卡（manageTex）
   loadEl.style.opacity = 0; const soundWasOn = soundOn;
   let offset = +(QS.get('t') || 0) || 0; const start = performance.now(), frozen = QS.has('still');
   const now = () => frozen ? offset : (performance.now() - start) / 1000 + offset;
@@ -217,6 +244,6 @@ Promise.all(names.map(n => Promise.all([loadImg(`intro/${n}.jpg`), loadImg(`intr
   addEventListener('pointerdown', e => { if (menuEl.contains(e.target) || soundEl.contains(e.target)) return; if (++taps < 2 && !soundWasOn) return; const t = now(); if (t < LAST - 0.5) offset += LAST - t; }, { passive: true });
   addEventListener('keydown', e => { if (e.key === 'Enter') location.href = 'office3d.html'; });
   (function loop() { const t = now(); nowT = t; frame(t); sound(t); requestAnimationFrame(loop); })();
-  window.__intro = { frame, camera, now, DIR, ready: true };
+  window.__intro = { frame, camera, now, DIR, plates, ready: true };
 }).catch(e => { loadEl.textContent = '原畫載入失敗，直接進辦公大樓'; setTimeout(() => { location.href = 'office3d.html'; }, 1500); console.error(e); });
 })();
