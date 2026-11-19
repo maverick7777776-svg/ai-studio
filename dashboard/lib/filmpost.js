@@ -3,6 +3,7 @@
  *   const post = FilmPost(renderer);
  *   post.render(scene, camera, { focus: 8, aperture: 1, blur: 0, bloom: 0.8, planet: null, punch: 0 });
  * 參數跟 CamMoves 回傳的鏡頭狀態同名，可以直接把 s 丟進來（缺的就用預設）。
+ * 拍原畫（2.5D）時傳 tone: 0、grade: 0.3，原畫的色不會被電影調色洗掉。
  * 手機會自動降解析度、少取樣，不關效果。
  */
 (function () {
@@ -36,11 +37,11 @@
           gl_FragColor = vec4(textureCube(env, vec3(-d.x, d.y, d.z)).rgb, 1.0); }` });
     const comp = new T.ShaderMaterial({
       uniforms: { tC: { value: null }, tD: { value: null }, tB1: { value: null }, tB2: { value: null }, useD: { value: 1 }, near: { value: 0.1 }, far: { value: 100 }, focus: { value: 10 }, aperture: { value: 0 },
-        res: { value: new T.Vector2() }, mblur: { value: 0 }, bloom: { value: 0.8 }, vig: { value: 0.32 }, grain: { value: 0.035 }, time: { value: 0 }, expo: { value: 1 }, punch: { value: 0 },
+        res: { value: new T.Vector2() }, mblur: { value: 0 }, bloom: { value: 0.8 }, vig: { value: 0.32 }, grain: { value: 0.035 }, time: { value: 0 }, expo: { value: 1 }, punch: { value: 0 }, tone: { value: 1 }, grade: { value: 1 },
         lift: { value: new T.Color(0x140c22) }, warm: { value: new T.Color(0xfff0dc) }, maxCoc: { value: lowGPU ? 9 : 14 } },
       vertexShader: VS, depthTest: false, depthWrite: false, toneMapped: false,
       fragmentShader: `uniform sampler2D tC; uniform sampler2D tD; uniform sampler2D tB1; uniform sampler2D tB2; uniform float useD;
-        uniform float near; uniform float far; uniform float focus; uniform float aperture; uniform vec2 res; uniform float mblur; uniform float bloom; uniform float vig; uniform float grain; uniform float time; uniform float expo; uniform float punch;
+        uniform float near; uniform float far; uniform float focus; uniform float aperture; uniform vec2 res; uniform float mblur; uniform float bloom; uniform float vig; uniform float grain; uniform float time; uniform float expo; uniform float punch; uniform float tone; uniform float grade;
         uniform vec3 lift; uniform vec3 warm; uniform float maxCoc; varying vec2 vUv;
         float lin(float d){ return (near * far) / (far - d * (far - near)); }
         float coc(vec2 uv){ if (useD < 0.5 || aperture <= 0.0) return 0.0; float z = lin(texture2D(tD, uv).r); return clamp(aperture * abs(z - focus) / max(z, 0.001) * maxCoc * 2.2, 0.0, maxCoc); }
@@ -58,8 +59,8 @@
             vec3 acc = col; for (int i = 1; i <= 12; i++) { float k = float(i) / 12.0 - 0.5; acc += texture2D(tC, vUv + vec2(k * mblur * 0.09, 0.0)).rgb; } col = acc / 13.0; }
           col += (texture2D(tB1, vUv).rgb * 0.7 + texture2D(tB2, vUv).rgb * 0.9) * bloom;
           col *= expo * (1.0 + punch * 0.6);
-          col = aces(col);
-          col = col * warm + lift * (1.0 - col) * 0.6;   // 暗部偏紫、亮部偏暖
+          col = mix(clamp(col, 0.0, 1.0), aces(col), tone);   // 拍原畫時 tone=0，保留原畫的色
+          col = mix(col, col * warm + lift * (1.0 - col) * 0.6, grade);   // 暗部偏紫、亮部偏暖
           vec2 q = vUv - 0.5; col *= 1.0 - vig * smoothstep(0.25, 0.85, length(q * vec2(res.x / res.y, 1.0) * 0.9));
           col = pow(col, vec3(1.0 / 2.2));
           col += (h(vUv * res + time * 61.0) - 0.5) * grain;
@@ -84,7 +85,7 @@
         const u = comp.uniforms;
         u.tC.value = src; u.tB1.value = b1.texture; u.tB2.value = b4.texture; u.near.value = camera.near; u.far.value = camera.far;
         u.focus.value = o.focus ?? 10; u.aperture.value = o.aperture ?? 0; u.res.value.set(W, H); u.mblur.value = o.blur || 0; u.bloom.value = o.bloom ?? 0.8;
-        u.vig.value = o.vignette ?? 0.32; u.grain.value = o.grain ?? 0.03; u.time.value = time; u.expo.value = o.exposure ?? 1; u.punch.value = o.punch || 0;
+        u.vig.value = o.vignette ?? 0.32; u.grain.value = o.grain ?? 0.03; u.time.value = time; u.expo.value = o.exposure ?? 1; u.punch.value = o.punch || 0; u.tone.value = o.tone ?? 1; u.grade.value = o.grade ?? 1;
         pass(comp, null);
       },
     };

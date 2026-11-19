@@ -110,7 +110,7 @@
       return (u, t) => { const c = at(subject, t), d = lerp(d0, d1, ez(ease, u)), fov = 2 * Math.atan(width / (2 * d)) * 180 / Math.PI;
         return S(c.clone().addScaledVector(n, d).add(new T.Vector3(0, height, 0)), c.clone(), fov, { focus: d }); }; },
     // 20 變焦轉移：對焦從近處物件轉到遠處的人（或反過來）。FilmPost 用 focus 做景深
-    rackFocus: ({ pos, look, near, far, fov = 35, aperture = 1, ease = 'inOut', reverse = false }) => { pos = V(pos); look = V(look);
+    rackFocus: ({ pos, look, near, far, fov = 35, aperture = 1, ease = 'inOut', reverse = false }) => { pos = V(pos); look = V(look); near = V(near); far = V(far);
       return (u, t) => { const P = pos.clone(), a = at(near, t).distanceTo(P), b = at(far, t).distanceTo(P), k = ez(ease, u); return S(P, at(look, t).clone(), fov, { focus: reverse ? lerp(b, a, k) : lerp(a, b, k), aperture }); }; },
     // 21 爆衝變焦：一口氣拉近，強調驚訝
     crashZoom: ({ pos, look, fov0 = 40, fov1 = 9, at: hit = 0.35 }) => { pos = V(pos); look = V(look);
