@@ -1,0 +1,11 @@
+Use your image generation tool to create ONE landscape image (wide 16:9-ish, as wide as the tool allows). Do not write code or edit files; just generate the image once and stop.
+
+Building: "Yuyu" mid-rise office tower (餘裕之境辦公大樓). Attached references: entrance.jpg and lobby.jpg are the APPROVED art style; cutaway.jpg is the building section showing each floor's layout (B2 to RF). aerial/corner show the exterior.
+
+Camera: eye level about 1.5 m, standing in the corridor of this floor looking into the space. Strong foreground / midground / background depth layers (good for a depth-map 2.5D parallax camera move): a clear foreground element near the lens, the main activity in the middle, windows or far wall in the back.
+
+Style: photorealistic architectural visualization with real materials and warm interior lighting, like a film still. ONLY the people are stylized: rounded clay-figure characters with big eyes, exactly like the two figures in lobby.jpg. People are small accents, 1 to 3 people doing this floor's work.
+Palette: cream white, deep black, low-saturation wood; small accents of purple and amber. Black-framed floor-to-ceiling windows; outside the windows, vertical bronze-wood fins and balcony planters are visible. Light wood slat ceiling with recessed downlights. Large pale stone or wood floor. Lots of plants.
+Do NOT: chibi isometric dollhouse, candy colors, any text, labels, signage lettering, logos, watermarks.
+
+This floor:
