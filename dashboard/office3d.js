@@ -781,8 +781,10 @@ function buildBuilding() {
       if (!dep && !fl.roof && fl.n > 0 && RUG_ROOMS.has(r.deco)) areaRug(g, r, col);   // 木地板房間鋪一張區域地毯
       mesh(rbox(r.w - 0.14, 0.03, r.d - 0.14, 0.34), new T.MeshStandardMaterial({ color: col, roughness: 0.9 }), r.cx, 0.075, r.cz, g).castShadow = false;
       partitions(g, r, col); decorate(r, g);
+      if (window.OFFICE_REALISM) OFFICE_REALISM.room(r, g, fl, fi, { ...EXT_H, renderer, floorPatch });   // 每日寫實升級：dashboard/realism/
       const lb = mkRoomLabel(r.name, '#' + new T.Color(col).getHexString(), new T.Vector3(r.cx, 0.15, r.row === 'back' ? r.z0 + 0.35 : r.z1 - 0.35)); lb.floor = fi; lb.room = r; roomLabels.push(lb);
     });
+    if (window.OFFICE_REALISM) OFFICE_REALISM.floor(fl, fi, g, { ...EXT_H, renderer, floorPatch, CORR, BW, BD });
     if (!fl.roof) buildStairs(g, fi);   // 每層都有樓梯（電梯後面），上下樓看得出來
     // 電梯廳
     const ex = 15.2, ez = -4.6;
@@ -3110,6 +3112,7 @@ function frame() {
   stepGlows(dt); stepLayout(dt);
   updateCamera(); updateCutWalls();
   if (window.OFFICE_EXT && OFFICE_EXT.tick) OFFICE_EXT.tick(t, dt);
+  if (window.OFFICE_REALISM) OFFICE_REALISM.tick(t, dt, focus);
   if (SAND && deepVisible(SAND.group)) SAND.tick(dt, taipei().h);
   sandCardTick(dt); autoTick(dt); chefTick(t, dt);
   if (FACADE && FACADE.tick) FACADE.tick(t, dt);
