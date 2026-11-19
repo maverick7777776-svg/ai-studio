@@ -41,6 +41,7 @@
   };
   function setData(d, src) {
     if (!d || typeof d !== 'object') return;
+    if (W.data && W.data.fetchedAt && d.fetchedAt && d.fetchedAt < W.data.fetchedAt) return;   // 只收比較新的資料
     const c = classify(d), prev = W.cond, prevT = W.tempC;
     Object.assign(W, c, { data: d, tempC: d.tempC != null ? +d.tempC : null, src, at: Date.now() });
     if (typeof applyEnv === 'function') applyEnv(true);
