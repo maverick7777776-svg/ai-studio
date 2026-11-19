@@ -1,21 +1,19 @@
-/* 餘裕之境・開場（第三版，約 32 秒，全自動）
- * 第二版用程式方塊蓋城市，質感差太多（Quan：「太爛了」）。這一版直接拍 Quan 核准的圖紙原畫（DT01）：
- *   每張原畫先用深度模型（Depth Anything V2）算出前後景，變成一張有深度的 3D 面，
- *   再用運鏡庫 lib/cammoves.js 去推、移、搖、升，近景移得快、遠景移得慢，看起來像真的攝影機在現場。
- *   後製 lib/filmpost.js 做景深、光暈、暗角、顆粒；原畫的色不洗掉（tone 0）。
- *   依台北時間：白天照原畫；黃昏、夜裡把天空壓暗、只留窗光與燈（同一張圖算出來，不另外畫）。
+/* 餘裕之境・開場（第四版，約 62 秒＋鳥瞰，全自動）
+ * 拍 Quan 核准的原畫（DT01 外觀＋每層室內）：原畫先用 AI 放大四倍細節（Real-ESRGAN），再用深度模型（Depth Anything V2）
+ * 變成有深度的 3D 面，用運鏡庫 lib/cammoves.js 推、移、搖、升，後製 lib/filmpost.js。
  *
- *  鏡 1  上搖       大樹樹幹往上搖到樹冠，台北時間問候
- *  鏡 2  推鏡       站在斑馬線前，慢慢推向大樓正面
- *  鏡 3  橫移       庭園：大樹與雕塑從前景滑過，大樓在後
- *  鏡 4  變焦轉移   步道長椅 → 對焦轉到遠處的大樓
- *  鏡 5  橫搖       入口旁的燈具植栽
- *  鏡 6  推拉變焦   雨棚與大門：門口不動、背景逼近
- *  鏡 7  環繞       帷幕與銅木鰭的轉角
- *  鏡 8  升降臂上拉 屋頂光電板與綠屋頂
- *  鏡 9  拉鏡＋空拍 整座園區鳥瞰，「餘裕之境」浮現，選單出現，8 秒後自動走進辦公大樓
+ * 第四版學的是全世界點閱最高的運鏡剪輯（研究紀錄在 docs/CAMERA-MOVES.md「熱門剪輯手法」）：
+ *   1. 踩拍剪接：配樂〈A New Life〉129 BPM，第 24.68 秒鼓點進來那一拍，剛好從大門穿進大廳；室內每層 6 拍一刀。
+ *      畫面時間跟著配樂走（不是各走各的），所以每一刀都在拍子上。
+ *   2. 甩鏡匹配轉場：上一顆鏡頭最後 0.2 秒加速甩出去、下一顆接著同方向甩進來再煞住（左右、上下、穿越變焦）。
+ *   3. 穿樓層：大廳往下甩到 B1、B2，再一路往上甩過每一層到屋頂，像一鏡到底的穿越機。
+ *   4. 變速：每顆鏡頭慢慢移，剪點前才加速。
+ *   5. 聲音設計：真錄音效（Mixkit 免費授權）。戶外鳥鳴／蟲鳴＋微風、街口車流；每層有自己的聲音（機房低鳴、
+ *      停車場發動車子、圖書館翻書、開發區打字、攝影棚快門、咖啡吧杯子、廚房煎鍋）；剪點有風切聲，
+ *      鼓點進來前有上升音，進門那一拍有低沉撞擊。
+ * 不再用溶接疊影、拿掉大部分景深（Quan：會模糊掉）。
  *
- * 網址參數：?t=12 從第 12 秒開始；?still 停在那一秒；?noauto 不自動進大樓；?shots 顯示鏡頭名稱；?h=21 假裝台北幾點
+ * 網址參數：?t=12 從第 12 秒開始；?still 停在那一秒；?noauto 不自動進大樓；?shots 顯示鏡頭名稱；?h=21 假裝台北幾點；?sd 不載高畫質原畫
  * 輕點：第一次輕點開聲音（右上角有小提示）；之後輕點跳到最後的鳥瞰。
  */
 (() => {
@@ -96,30 +94,31 @@ const FLOOR_MOVES = [
   () => CM.dollyIn({ pos: [0, 0, 0], look: [0, -0.4, -20], dist: 1.5, ease: 'out' }),
   () => CM.truck({ pos: [-0.8, 0, 0], look: [-0.8, -0.3, -20], dist: 1.6, ease: 'inOut' }),
   () => CM.pan({ pos: [0, 0, 0], look: [-1.6, -0.3, -20], angle: -0.16, ease: 'inOut' }),
-  () => CM.rackFocus({ pos: [0, 0, 0], look: [0, -0.5, -20], near: [0, -1, -6], far: [0, 0, -18], fov: 37, aperture: 0.6 }),
+  () => CM.pedestal({ pos: [0, -0.5, 0], look: [0, -0.7, -20], rise: 0.8, ease: 'inOut' }),
   () => CM.orbit({ center: [0, -0.2, -12], radius: 12, height: 0.2, a0: 0.06, a1: -0.06, ease: 'inOut' }),
 ];
-const FLOOR_SHOTS = FLOOR_ART.map((f, i) => ({ img: 'f-' + f[0], src: `intro/floors/${f[0]}`, name: f[0] + ' ' + f[1], dur: 2.8, near: 3.5, far: 45, ap: 0.18, cap: fcap(f), floor: true, indoor: f[0] !== 'RF', move: FLOOR_MOVES[i % FLOOR_MOVES.length]() }));
+const BEAT = 60 / 129.2, DROP = 24.68;   // 配樂的拍子：129.2 BPM，鼓點在 24.68 秒進來
+const FLOOR_SHOTS = FLOOR_ART.map((f, i) => ({ img: 'f-' + f[0], tag: f[0], src: `intro/floors/${f[0]}`, name: f[0] + ' ' + f[1], dur: BEAT * 6, tr: f[0] === '1F' ? 'in' : f[0].startsWith('B') ? 'down' : 'up', near: 3.5, far: 45, ap: 0.18, cap: fcap(f), floor: true, indoor: f[0] !== 'RF', move: FLOOR_MOVES[i % FLOOR_MOVES.length]() }));
 const SH = [
   { img: 'tree', name: '上搖', dur: 3.6, near: 5, far: 70, ap: 0.25, move: CM.tilt({ pos: [0, 0, 0], look: [0, -4.2, -20], angle: 0.42, ease: 'inOut' }) },
-  { img: 'street', name: '推鏡', dur: 3.6, near: 5, far: 80, ap: 0.12, move: CM.dollyIn({ pos: [0, -0.2, 0], look: [0, -0.4, -30], dist: 1.6, ease: 'out' }) },
-  { img: 'garden', name: '橫移', dur: 3.8, near: 4.5, far: 80, ap: 0.3, fx: -0.2, move: CM.truck({ pos: [-1.1, 0, 0], look: [-1.1, 0.2, -25], dist: 2.2, ease: 'inOut' }) },
-  { img: 'bench', name: '變焦轉移', dur: 3.6, near: 4, far: 70, fx: 0.1, move: CM.rackFocus({ pos: [0, 0, 0], look: [0.3, -0.4, -20], near: [0.5, -1.6, -7], far: [0.8, 2.5, -48], fov: 37, aperture: 1.1 }) },
-  { img: 'lamps', name: '橫搖', dur: 3.2, near: 4.5, far: 70, ap: 0.2, move: CM.pan({ pos: [0, 0, 0], look: [-2.2, 0, -20], angle: -0.2, ease: 'inOut' }) },
-  { img: 'corner', name: '環繞', dur: 3.0, near: 6, far: 70, ap: 0.18, move: CM.orbit({ center: [0, 0, -15], radius: 15, height: 0, a0: -0.07, a1: 0.07, ease: 'inOut' }) },
-  { img: 'entrance', name: '推拉變焦', dur: 3.8, near: 6, far: 60, ap: 0.25, fx: 0.15, move: (u, t) => { const k = CM.ease.inOut(u), z = lerp(-2.6, 0, k), f = 2 * Math.atan(Math.tan(20 * D2R) * (16 + z) / 16) / D2R; return { pos: new T.Vector3(0, 0, z), look: new T.Vector3(0, -0.2, z - 20), fov: f, roll: 0, focus: 16 + z }; } },
+  { img: 'street', name: '推鏡', tr: 'up', dur: 3.6, near: 5, far: 80, ap: 0.12, move: CM.dollyIn({ pos: [0, -0.2, 0], look: [0, -0.4, -30], dist: 1.6, ease: 'out' }) },
+  { img: 'garden', name: '橫移', tr: 'right', dur: 3.8, near: 4.5, far: 80, ap: 0.3, fx: -0.2, move: CM.truck({ pos: [-1.1, 0, 0], look: [-1.1, 0.2, -25], dist: 2.2, ease: 'inOut' }) },
+  { img: 'bench', name: '變焦轉移', tr: 'right', dur: 3.6, near: 4, far: 70, fx: 0.1, move: CM.rackFocus({ pos: [0, 0, 0], look: [0.3, -0.4, -20], near: [0.5, -1.6, -7], far: [0.8, 2.5, -48], fov: 37, aperture: 0.45 }) },
+  { img: 'lamps', name: '橫搖', tr: 'left', dur: 3.2, near: 4.5, far: 70, ap: 0.2, move: CM.pan({ pos: [0, 0, 0], look: [-2.2, 0, -20], angle: -0.2, ease: 'inOut' }) },
+  { img: 'corner', name: '環繞', tr: 'left', dur: 3.0, near: 6, far: 70, ap: 0.18, move: CM.orbit({ center: [0, 0, -15], radius: 15, height: 0, a0: -0.07, a1: 0.07, ease: 'inOut' }) },
+  { img: 'entrance', name: '推拉變焦', tr: 'in', dur: DROP - 20.8, near: 6, far: 60, ap: 0.25, fx: 0.15, move: (u, t) => { const k = CM.ease.inOut(u), z = lerp(-2.6, 0, k), f = 2 * Math.atan(Math.tan(20 * D2R) * (16 + z) / 16) / D2R; return { pos: new T.Vector3(0, 0, z), look: new T.Vector3(0, -0.2, z - 20), fov: f, roll: 0, focus: 16 + z }; } },
   // —— 走進室內 ——
   ...(FLOOR_SHOTS.length ? FLOOR_SHOTS.slice(0, 1) : []),
-  { img: 'lobby', indoor: true, name: '推鏡＋變焦轉移', cap: '<b>1F　大廳</b><small>夜航沙盤上的小火車，照真的班表在繞</small>', dur: 4.4, near: 3.5, far: 40, move: (u, t) => { const k = CM.ease.out(u); return { pos: new T.Vector3(0.2 * k, -0.25 * k, -1.8 * k), look: new T.Vector3(0.6 * k, -1.2, -20), fov: 40, roll: 0, focus: lerp(7.5, 10, CM.ease.inOut(u)), aperture: 0.3 }; } },
+  { img: 'lobby', indoor: true, tr: 'right', name: '推鏡＋變焦轉移', cap: '<b>1F　大廳</b><small>夜航沙盤上的小火車，照真的班表在繞</small>', dur: BEAT * 8, near: 3.5, far: 40, move: (u, t) => { const k = CM.ease.out(u); return { pos: new T.Vector3(0.2 * k, -0.25 * k, -1.8 * k), look: new T.Vector3(0.6 * k, -1.2, -20), fov: 40, roll: 0, focus: lerp(7.5, 10, CM.ease.inOut(u)), aperture: 0.1 }; } },
   ...(FLOOR_SHOTS.length ? FLOOR_SHOTS.slice(1) : []),
   ...(FLOOR_SHOTS.length ? [] : [{ img: 'cutaway', name: '升降（剖面逐層）', dur: 10, near: 18, far: 22, ap: 0, move: (u, t) => ({ pos: new T.Vector3(0, 0, 0), look: new T.Vector3(0, 0, -20), fov: camera.aspect < 1 ? 24 : 40, roll: 0, pitchN: lerp(-1, 1, CM.ease.inOut(clamp(u * 1.08 - 0.04))) }) }]),
   ...(FLOOR_TAGS.includes('RF') ? [] : [{ img: 'roof', name: '升降臂上拉', dur: 3.6, near: 6, far: 80, ap: 0.15, move: CM.craneUp({ pos: [0, -0.9, 0], look: [0, -1.6, -20], rise: 1.8, back: 0.6, lookRise: 1.0, ease: 'inOut' }) }]),
-  { img: 'aerial', name: '拉鏡＋空拍', dur: 40, near: 9, far: 70, ap: 0.08, fy: -0.1, move: (u, t) => { const k = CM.ease.out(clamp(u * 40 / 7)), a = Math.sin(t * 0.12) * 0.02;
+  { img: 'aerial', name: '拉鏡＋空拍', tr: 'up', dur: 40, near: 9, far: 70, ap: 0.08, fy: -0.1, move: (u, t) => { const k = CM.ease.out(clamp(u * 40 / 7)), a = Math.sin(t * 0.12) * 0.02;
       return { pos: new T.Vector3(Math.sin(a) * 3, lerp(-0.6, 0, k), lerp(-3.2, 0, k)), look: new T.Vector3(Math.sin(a) * 3, lerp(-1.6, -0.4, k), -30), fov: 40, roll: 0 }; } },
 ];
 SH.forEach(s => { s.cut = true; });
 const DIR = CM.Director(SH, { blend: 0 });
-const LAST = DIR.shots[SH.length - 1].start, TITLE_T = LAST + 1.2, MENU_T = LAST + 4.2, AUTO_GO = 8, XF = 0.7;   // XF：溶接秒數
+const LAST = DIR.shots[SH.length - 1].start, TITLE_T = LAST + BEAT * 2, MENU_T = LAST + 4.2, AUTO_GO = 8;
 
 /* ---------- 浮塵／螢火：在相機前面飄，白天是陽光裡的塵，夜裡是螢火 ---------- */
 const NP = 70, pg = new T.BufferGeometry(), pp = new Float32Array(NP * 3), seeds = [];
@@ -138,7 +137,7 @@ const CAPS = [[0.5, 3.4, `${HHMM}　台北・${GREET}`], [SS('street').start + 0
   ...DIR.shots.filter(x => x.cap).map(x => [x.start + 0.4, x.start + x.dur - 0.15, x.cap])];
 if (SI('cutaway') >= 0) CAPS.push([SS('cutaway').start + 0.4, SS('cutaway').start + SS('cutaway').dur - 0.3, cutCap]);
 let capNow = null;
-function setCap(t) { const c = CAPS.find(([a, b]) => t >= a && t < b), s = c ? (typeof c[2] === 'function' ? c[2](t) : c[2]) : ''; if (s !== capNow) { if (s && capNow) onFloor(); capNow = s; if (s) capEl.innerHTML = s; capEl.style.opacity = s ? 1 : 0; } }
+function setCap(t) { const c = CAPS.find(([a, b]) => t >= a && t < b), s = c ? (typeof c[2] === 'function' ? c[2](t) : c[2]) : ''; if (s !== capNow) { capNow = s; if (s) capEl.innerHTML = s; capEl.style.opacity = s ? 1 : 0; } }
 let menuTouched = QS.has('noauto') || QS.has('still');
 menuEl.addEventListener('pointerdown', () => { menuTouched = true; ringEl.style.strokeDashoffset = 56.5; }, { passive: true });
 
@@ -159,30 +158,45 @@ function fit(s, sh, A) {
   s.fov = halfV * 2 / D2R;
   return s;
 }
-// 顯卡記憶體：二十幾張原畫全放上去，手機會畫不出來。只留上一顆、這一顆、下一顆的貼圖，其他的先收掉（圖還在，要用時再上）
+// 顯卡記憶體：二十幾張高畫質原畫全放上去，手機會畫不出來。只留這一顆和下一顆的貼圖（硬切不再溶接，上一顆用不到），其他先收掉
 let texShot = -1;
-function manageTex(i) {
-  if (i === texShot) return; texShot = i;
-  const keep = new Set([i - 1, i, i + 1, i + 2].filter(k => k >= 0 && k < DIR.shots.length).map(k => DIR.shots[k].img));
-  for (const k in plates) { const tex = plates[k].mesh.material.uniforms.map.value; if (keep.has(k)) { if (!plates[k].up) { renderer.initTexture(tex); plates[k].up = true; } } else if (plates[k].up) { tex.dispose(); plates[k].up = false; } }
+function manageTex(i, force) {
+  if (i === texShot && !force) return; texShot = i;
+  const keep = new Set([i, i + 1].filter(k => k >= 0 && k < DIR.shots.length).map(k => DIR.shots[k].img));
+  for (const k in plates) { const P = plates[k], tex = P.mesh.material.uniforms.map.value;
+    if (keep.has(k)) { if (P.hd && tex.image !== P.hd) { tex.image = P.hd; tex.needsUpdate = true; P.up = false; } if (!P.up) { renderer.initTexture(tex); P.up = true; } }
+    else if (P.up) { tex.dispose(); P.up = false; } }
+}
+/* 甩鏡匹配轉場：上一顆最後 EXIT 秒往 tr 方向加速甩出去，下一顆前 ENTER 秒接著同方向甩進來再煞住；甩的時候加方向拖影。
+ * tr：right／left 左右甩、up／down 上下甩（穿樓層）、in 穿越變焦（往前衝進去） */
+const EXIT = 0.2, ENTER = 0.32, SWING = 0.2;
+function transition(t, i, sh, s) {
+  const nx = DIR.shots[i + 1], left = sh.start + sh.dur - t, since = t - sh.start, fx = { blur: 0, vblur: 0, zblur: 0 };
+  const push = (tr, k, sign) => {   // sign +1 甩出去，-1 從反方向甩進來
+    const d = tmpV.copy(s.look).sub(s.pos), L = d.length(), a = SWING * k * L;
+    if (tr === 'right') { s.look.x += a * sign; fx.blur = k * 1.2; } else if (tr === 'left') { s.look.x -= a * sign; fx.blur = k * 1.2; }
+    else if (tr === 'up') { s.look.y += a * sign; fx.vblur = k * 1.1; } else if (tr === 'down') { s.look.y -= a * sign; fx.vblur = k * 1.1; }
+    else if (tr === 'in') { if (sign > 0) s.fov *= 1 - 0.3 * k; fx.zblur = k * 1.3; }
+  };
+  if (nx && nx.tr && left < EXIT) push(nx.tr, (1 - left / EXIT) ** 2, 1);
+  if (sh.tr && since < ENTER) push(sh.tr, (1 - since / ENTER) ** 2, -1);
+  return fx;
 }
 function frame(t) {
   const i = DIR.index(t), sh = DIR.shots[i], P = plates[sh.img];
   manageTex(i);
-  const s = fit(DIR.at(t), sh, P.A);
+  const raw = DIR.at(t), fx = transition(t, i, sh, raw), s = fit(raw, sh, P.A);
   CM.apply(camera, s);
   for (const k in plates) plates[k].mesh.visible = false;
-  P.mesh.visible = true; P.mesh.material.uniforms.opacity.value = 1; P.mesh.renderOrder = 0; P.mesh.material.depthTest = true;
-  // 溶接：上一張原畫在新鏡頭前面慢慢淡掉
-  const since = t - sh.start;
-  if (i > 0 && since < XF) { const Q = plates[DIR.shots[i - 1].img]; Q.mesh.visible = true; Q.mesh.renderOrder = 1; Q.mesh.material.depthTest = false; Q.mesh.material.uniforms.opacity.value = 1 - CM.ease.inOut(since / XF); }
+  P.mesh.visible = true; P.mesh.material.uniforms.opacity.value = 1;   // 硬切：不再溶接疊影（會糊）
   // 浮塵貼著相機
   for (let k = 0; k < NP; k++) { const q = seeds[k], z = q[2], w = Math.tan(s.fov / 2 * D2R) * z;
     pp.set([q[0] * w * camera.aspect + Math.sin(t * 0.4 + q[3]) * 0.3, q[1] * w + Math.sin(t * 0.25 + q[3] * 2) * 0.4 + ((t * 0.08 + q[3]) % 1) * 0.3, -z], k * 3); }
   pg.attributes.position.needsUpdate = true; motes.position.copy(camera.position); motes.quaternion.copy(camera.quaternion);
   motes.material.opacity = (NIGHT > 0.5 ? 0.5 + 0.4 * Math.sin(t * 3) : 0.45);
-  const focus = s.focus ?? (sh.focusD || 14), ap = s.aperture ?? (sh.ap ?? 0.15);
-  post.render(scene, camera, { focus, aperture: ap, blur: 0, tone: 0, grade: 0.35, bloom: 0.3 + NIGHT * 0.3, threshold: NIGHT > 0.5 ? 0.6 : 0.85, vignette: 0.42, grain: 0.028, exposure: 1.0 });
+  // 景深只留在「變焦轉移」那幾顆（長椅、大廳），其他全清楚；銳化讓放大後的原畫邊緣利落
+  const focus = s.focus ?? 14, ap = s.aperture ?? 0;
+  post.render(scene, camera, { focus, aperture: ap, blur: fx.blur, vblur: fx.vblur, zblur: fx.zblur, sharp: 0.35, tone: 0, grade: 0.3, bloom: 0.12 + NIGHT * 0.35, threshold: NIGHT > 0.5 ? 0.6 : 0.9, vignette: 0.36, grain: 0.012, exposure: 1.0 });
   setCap(t);
   titleEl.classList.toggle('on', t >= TITLE_T);
   if (shotEl) shotEl.textContent = `${t.toFixed(1)}s　${sh.name}`;
@@ -190,60 +204,81 @@ function frame(t) {
   if (t >= MENU_T && !menuTouched) { const u = seg(t, MENU_T, MENU_T + AUTO_GO); ringEl.style.strokeDashoffset = (56.5 * (1 - u)).toFixed(1); if (u >= 1) { menuTouched = true; location.href = 'office3d.html'; } }
 }
 
-/* ---------- 聲音：配樂＋環境音（白天鳥鳴與風、夜裡蟲鳴）＋轉場與逐層的叮聲 ----------
- * 瀏覽器規定：沒有輕點過，網頁不能自己出聲。所以一打開就先試著播；被擋下就在右上角放一個小小的「輕點開聲音」，
- * 輕點畫面任何地方都會開（第一下只開聲音，不會跳過影片）。開過聲音會記住，進辦公大樓那頁也會提醒。 */
-const music = new Audio('audio/source/' + (NIGHT > 0.5 ? 'night-all-clair-de-lune-music-box.mp3' : NIGHT > 0.1 ? 'evening-all-golden-whisper.mp3' : 'morning-all-calm-morning.mp3'));
-music.loop = true; music.volume = 0; music.preload = 'auto';
+/* ---------- 聲音：電影配樂＋真錄音效 ----------
+ * 配樂〈A New Life〉（Mixkit 免費授權）：前 24 秒慢慢長出來，24.68 秒鼓點進來 → 畫面同一拍穿進大廳。
+ * 畫面的時間跟著配樂走（now() 會對齊 music.currentTime），所以剪點永遠在拍子上。
+ * 瀏覽器規定：沒有輕點過，網頁不能自己出聲。一打開先試著播；被擋下就在右上角放「輕點開聲音」，
+ * 輕點畫面任何地方都會開（第一下只開聲音，不會跳過影片），而且從畫面現在的秒數接上去。 */
+const music = new Audio('audio/intro/music.mp3');
+music.preload = 'auto'; music.volume = 0.9;
 const soundEl = document.getElementById('sound');
-let soundOn = false, AC = null, bus = null, amb = null, indoor = 0;
-function noiseBuf(sec) { const n = AC.sampleRate * sec, b = AC.createBuffer(1, n, AC.sampleRate), d = b.getChannelData(0); let last = 0; for (let i = 0; i < n; i++) { last = last * 0.97 + (Math.random() * 2 - 1) * 0.03; d[i] = last * 6; } return b; }
-function env(g, at, a, peak, rel) { g.gain.setValueAtTime(0.0001, at); g.gain.linearRampToValueAtTime(peak, at + a); g.gain.exponentialRampToValueAtTime(0.0001, at + a + rel); }
-function chime(f, v = 0.05, at = 0) { if (!AC) return; const t0 = AC.currentTime + at; [1, 2.76, 5.4].forEach((m, k) => { const o = AC.createOscillator(), g = AC.createGain(); o.type = 'sine'; o.frequency.value = f * m; env(g, t0, 0.005, v / (1 + k * 2.5), 1.6 / (1 + k)); o.connect(g); g.connect(bus); o.start(t0); o.stop(t0 + 2); }); }
-function whoosh(v = 0.05, dur = 0.9) { if (!AC) return; const s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain(), t0 = AC.currentTime; s.buffer = noiseBuf(dur); f.type = 'bandpass'; f.Q.value = 0.8; f.frequency.setValueAtTime(300, t0); f.frequency.exponentialRampToValueAtTime(1800, t0 + dur * 0.6); env(g, t0, dur * 0.45, v, dur * 0.55); s.connect(f); f.connect(g); g.connect(bus); s.start(t0); }
-function bird() { if (!AC || indoor > 0.5) return; const t0 = AC.currentTime, base = 2600 + Math.random() * 1600, n = 2 + (Math.random() * 3 | 0);
-  for (let i = 0; i < n; i++) { const o = AC.createOscillator(), g = AC.createGain(), a = t0 + i * (0.09 + Math.random() * 0.05); o.type = 'sine'; o.frequency.setValueAtTime(base, a); o.frequency.exponentialRampToValueAtTime(base * (1.3 + Math.random() * 0.4), a + 0.06); env(g, a, 0.01, 0.018, 0.07); o.connect(g); g.connect(amb); o.start(a); o.stop(a + 0.12); } }
-function startAmbience() {
-  amb = AC.createGain(); amb.gain.value = 1; amb.connect(bus);
-  const wind = AC.createBufferSource(), wf = AC.createBiquadFilter(), wg = AC.createGain(); wind.buffer = noiseBuf(4); wind.loop = true; wf.type = 'lowpass'; wf.frequency.value = 520; wg.gain.value = 0.05; wind.connect(wf); wf.connect(wg); wg.connect(amb); wind.start();
-  if (NIGHT > 0.5) {   // 蟲鳴：高頻正弦，被快速開關
-    const o = AC.createOscillator(), am = AC.createOscillator(), amG = AC.createGain(), g = AC.createGain(); o.frequency.value = 4300; am.type = 'square'; am.frequency.value = 28; amG.gain.value = 0.006; g.gain.value = 0.006;
-    am.connect(amG); amG.connect(g.gain); o.connect(g); g.connect(amb); o.start(); am.start();
-  } else (function loopBird() { bird(); setTimeout(loopBird, 1400 + Math.random() * 3200); })();
+let soundOn = false, AC = null, bus = null, amb = null;
+const SFX = {}, RAW = {};
+const SFX_NAMES = ['amb-day', 'amb-night', 'amb-city', 'amb-breeze', 'room-lobby', 'w1', 'w2', 'w3', 'w4', 'w5', 'riser', 'impact', 'bell', 'sparkle',
+  ...FLOOR_SHOTS.map(f => 'f-' + f.tag), 'f-6Fb', 'f-9Fb'].filter(n => n !== 'f-1F');
+SFX_NAMES.forEach(n => { RAW[n] = fetch(`audio/intro/${n}.mp3`).then(r => r.ok ? r.arrayBuffer() : null).catch(() => null); });
+function decodeAll() { SFX_NAMES.forEach(n => RAW[n].then(b => b && AC.decodeAudioData(b.slice(0)).then(buf => { SFX[n] = buf; if (n.startsWith('amb') || n === 'room-lobby') startLoop(n); }).catch(() => {}))); }
+function play(n, gain = 0.5, rate = 1, dest) { const b = SFX[n]; if (!AC || !b) return; const s = AC.createBufferSource(), g = AC.createGain(); s.buffer = b; s.playbackRate.value = rate; g.gain.value = gain; s.connect(g); g.connect(dest || bus); s.start(); }
+// 環境音：一直在背後循環，依鏡頭調大小（戶外鳥鳴或蟲鳴＋微風，街口有車流，進室內壓低、大廳有人聲）
+const LOOPS = {};
+function startLoop(n) { const s = AC.createBufferSource(), g = AC.createGain(); s.buffer = SFX[n]; s.loop = true; g.gain.value = 0; s.connect(g); g.connect(amb); s.start(); LOOPS[n] = g; }
+function loopLevels(sh) {
+  const out = !(sh.indoor || (sh.floor && sh.tag !== 'RF')), day = 1 - NIGHT;
+  return { 'amb-day': out ? 0.95 * Math.max(day, 0.25) : 0.05, 'amb-night': out ? 1.0 * NIGHT : 0.04 * NIGHT, 'amb-breeze': out ? 0.5 : 0,
+    'amb-city': ['street', 'garden'].includes(sh.img) ? 0.55 : sh.img === 'tree' || sh.img === 'entrance' ? 0.2 : 0,
+    'room-lobby': sh.img === 'lobby' || sh.tag === '1F' ? 0.6 : 0 };
 }
+// 事件表：每一刀的風切聲（峰值對準剪點）、鼓點前的上升音、進門那一拍的撞擊、每層自己的聲音、片名的鈴聲
+const PEAK = { w1: 1.1, w2: 0.72, w3: 0.26, w4: 0.4, w5: 0.34 };
+const EVENTS = [];
+DIR.shots.forEach((sh, k) => {
+  if (k > 0 && sh.tr) {
+    const floorCut = sh.floor && sh.tag !== '1F', w = sh.tr === 'in' ? 'w2' : sh.tr === 'left' || sh.tr === 'right' ? (k % 2 ? 'w1' : 'w5') : ['w3', 'w4', 'w5'][k % 3];
+    if (sh.img !== DIR.shots.find(x => x.tag === '1F')?.img) EVENTS.push({ at: sh.start - PEAK[w], n: w, g: floorCut ? 0.3 : 0.45, r: 0.94 + (k * 37 % 13) / 100 });
+  }
+  if (sh.floor && sh.tag !== '1F') { EVENTS.push({ at: sh.start + 0.08, n: 'f-' + sh.tag, g: sh.tag === 'B2' ? 0.6 : 0.9 }); if (sh.tag === '6F' || sh.tag === '9F') EVENTS.push({ at: sh.start + 0.9, n: 'f-' + sh.tag + 'b', g: 0.7 }); }
+});
+EVENTS.push({ at: DROP - 2.5, n: 'riser', g: 0.5 }, { at: DROP - 0.3, n: 'impact', g: 0.75 }, { at: TITLE_T - 0.84, n: 'sparkle', g: 0.35 }, { at: TITLE_T, n: 'bell', g: 0.4 });
+EVENTS.sort((a, b) => a.at - b.at);
+let evPrev = -1;
 function startSound() {
   if (soundOn) return;
-  try { if (!AC) { AC = new (window.AudioContext || window.webkitAudioContext)(); bus = AC.createGain(); bus.gain.value = 1; bus.connect(AC.destination); startAmbience(); } if (AC.state === 'suspended') AC.resume(); } catch (e) { /* 沒有也沒關係，至少有配樂 */ }
-  music.play().then(() => { soundOn = true; soundEl.classList.remove('on'); try { sessionStorage.setItem('yuyu-sound', '1'); } catch (e) {} }).catch(() => { soundEl.classList.add('on'); });
+  try { if (!AC) { AC = new (window.AudioContext || window.webkitAudioContext)(); bus = AC.createGain(); bus.gain.value = 0.9; bus.connect(AC.destination); amb = AC.createGain(); amb.gain.value = 1; amb.connect(bus); decodeAll(); } if (AC.state === 'suspended') AC.resume(); } catch (e) { /* 沒有也沒關係，至少有配樂 */ }
+  if (nowT < music.duration - 0.5 || !isFinite(music.duration)) try { music.currentTime = nowT; } catch (e) {}
+  music.play().then(() => { soundOn = true; evPrev = nowT; soundEl.classList.remove('on'); try { sessionStorage.setItem('yuyu-sound', '1'); } catch (e) {} }).catch(() => { soundEl.classList.add('on'); });
 }
-function onFloor() { if (!AC || !soundOn) return; const sh = DIR.shots[DIR.index(nowT)]; if (sh.img === 'cutaway' || sh.floor) { floorN++; chime([523, 587, 659, 784, 880, 1047, 1175, 1319, 1568, 1760, 2093][Math.min(10, floorN)], 0.035); } }
-let nowT = 0, floorN = -1, lastShot = -1, titled = false;
+let nowT = 0;
 function sound(t) {
-  if (!soundOn) return;
-  music.volume = clamp(music.volume + 0.006, 0, 0.42);
-  const i = DIR.index(t), sh = DIR.shots[i];
-  if (i !== lastShot) { if (lastShot >= 0) whoosh(0.035, 1.1); if (sh.img === 'entrance') floorN = -1; lastShot = i; }
-  indoor = sh.img === 'lobby' || sh.img === 'cutaway' || (sh.floor && sh.img !== 'f-RF') ? 1 : 0;
-  if (amb) amb.gain.setTargetAtTime(indoor ? 0.15 : 1, AC.currentTime, 0.4);
-  if (!titled && t >= TITLE_T) { titled = true; chime(784, 0.05); chime(988, 0.05, 0.16); chime(1175, 0.05, 0.32); }
+  if (!soundOn || !AC) return;
+  const sh = DIR.shots[DIR.index(t)], lv = loopLevels(sh);
+  for (const n in LOOPS) LOOPS[n].gain.setTargetAtTime(lv[n] ?? 0, AC.currentTime, 0.35);
+  if (t < evPrev - 0.05 || t > evPrev + 1) evPrev = t;   // 跳過或倒回：不補放跳過的聲音
+  for (const e of EVENTS) if (e.at > evPrev && e.at <= t) play(e.n, e.g, e.r || 1);
+  evPrev = t;
 }
 setTimeout(() => { startSound(); }, 300);   // 有的瀏覽器允許直接播（例如之前在這個網站點過），先試一次
 addEventListener('pointerdown', () => { if (!soundOn) startSound(); }, { passive: true, capture: true });
 
-/* ---------- 載入原畫，再開拍 ---------- */
-const loadImg = src => new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = no; im.src = src; });
-const names = [...new Set(SH.map(s => s.img))], srcOf = n => (SH.find(s => s.img === n).src || `intro/${n}`);
+/* ---------- 載入原畫，再開拍；開拍後在背景換上 AI 放大的高畫質原畫（依出場順序） ---------- */
+const loadImg = src => new Promise((ok, no) => { const im = new Image(); im.decoding = 'async'; im.onload = () => ok(im); im.onerror = no; im.src = src; });
+const names = [...new Set(SH.map(s => s.img))], srcOf = n => (SH.find(s => s.img === n).src || `intro/${n}`), hdOf = n => srcOf(n).replace(/^intro\//, 'intro/hd/');
 Promise.all(names.map(n => Promise.all([loadImg(`${srcOf(n)}.jpg`), loadImg(`${srcOf(n)}.d.png`)]))).then(list => {
   list.forEach(([im, dm], k) => { const sh = SH.find(s => s.img === names[k]); plates[names[k]] = buildPlate(im, dm, sh); });
-  // 先把每張原畫都畫一次，讓貼圖上到顯卡，開拍時不卡
   renderer.compile(scene, camera);   // 只編譯著色器；貼圖等輪到前一顆鏡頭才上顯卡（manageTex）
   loadEl.style.opacity = 0; const soundWasOn = soundOn;
+  if (!QS.has('sd')) (async () => { for (const n of names) { try { plates[n].hd = await loadImg(`${hdOf(n)}.jpg`); if (DIR.shots.slice(texShot, texShot + 2).some(x => x.img === n)) manageTex(texShot, true); } catch (e) { /* 沒有高畫質版就用原本的 */ } } })();
+  // 時鐘：有聲音時跟著配樂走（剪點才會在拍子上），沒聲音時用系統時間
   let offset = +(QS.get('t') || 0) || 0; const start = performance.now(), frozen = QS.has('still');
-  const now = () => frozen ? offset : (performance.now() - start) / 1000 + offset;
+  const now = () => {
+    if (frozen) return offset;
+    let t = (performance.now() - start) / 1000 + offset;
+    if (soundOn && !music.paused && !music.ended && music.currentTime > 0) { const d = music.currentTime - t; if (Math.abs(d) > 0.25) offset += d; else if (Math.abs(d) > 0.03) offset += d * 0.08; t = (performance.now() - start) / 1000 + offset; }
+    return t;
+  };
   let taps = 0;   // 第一下只開聲音；之後的輕點才跳到最後的鳥瞰
-  addEventListener('pointerdown', e => { if (menuEl.contains(e.target) || soundEl.contains(e.target)) return; if (++taps < 2 && !soundWasOn) return; const t = now(); if (t < LAST - 0.5) offset += LAST - t; }, { passive: true });
+  addEventListener('pointerdown', e => { if (menuEl.contains(e.target) || soundEl.contains(e.target)) return; if (++taps < 2 && !soundWasOn) return; const t = now(); if (t < LAST - 0.5) { offset += LAST - t; if (soundOn) try { music.currentTime = LAST; } catch (e) {} } }, { passive: true });
   addEventListener('keydown', e => { if (e.key === 'Enter') location.href = 'office3d.html'; });
   (function loop() { const t = now(); nowT = t; frame(t); sound(t); requestAnimationFrame(loop); })();
-  window.__intro = { frame, camera, now, DIR, plates, ready: true };
+  window.__intro = { frame, camera, now, DIR, plates, EVENTS, ready: true };
 }).catch(e => { loadEl.textContent = '原畫載入失敗，直接進辦公大樓'; setTimeout(() => { location.href = 'office3d.html'; }, 1500); console.error(e); });
 })();
