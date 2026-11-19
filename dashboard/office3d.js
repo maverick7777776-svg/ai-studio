@@ -1215,11 +1215,32 @@ function decorate(r, g) {
         sofa(g, x, z - sgn * 0.9, r.row === 'back' ? 0 : Math.PI, 0xe9dcc7); tableRound(g, x, z + sgn * 0.5, 0.6); lamp(g, x + 1.4, 1.0, z + sgn * 0.8); });
       makePlant(g, x0 + 0.8, outZ, 1.1); break; }
     case 'showcase': {  // 作品展示牆
-      standBoard(g, TEX.paint, 2.6, 1.8, x0 + 2.6, outZ); standBoard(g, TEX.swatch, 2.6, 1.8, x0 + 6.0, outZ); standBoard(g, TEX.logo, 2.6, 1.0, x0 + 9.4, outZ);
-      [0, 1].forEach(i => { mesh(rbox(0.9, 1.0, 0.9, 0.06), clay(C.white), x0 + 3.5 + i * 4, 0.58, cz, g); const o = buildProp(i ? 'orb' : 'flask'); o.scale.setScalar(1.6); o.position.set(x0 + 3.5 + i * 4, 1.4, cz); g.add(o); }); makePlant(g, x1 - 0.8, inZ, 1.0); break; }
+      {   // 展示牆（2026-11-19）：三片獨立的白色雙面展板（之間留走道），兩面都裝了細木框＋白卡紙的作品，上方軌道投射燈
+        const F = furnMats(), wz = outZ - sgn * 0.1;
+        [[TEX.paint, 2.4, 1.7, x0 + 2.6], [TEX.swatch, 2.4, 1.7, x0 + 6.0], [TEX.logo, 2.4, 1.0, x0 + 9.4]].forEach(([tx, w, h, x]) => {
+          mesh(new T.BoxGeometry(w + 0.6, 2.4, 0.16), clay(0xf6f3ec, { r: 0.92 }), x, 1.28, wz, g); mesh(new T.BoxGeometry(w + 0.62, 0.08, 0.18), F.blackSteel, x, 0.12, wz, g);
+          const art = new T.MeshPhysicalMaterial({ map: tx, roughness: 0.4, clearcoat: 0.6, clearcoatRoughness: 0.1 }); art.userData.real = true;
+          [-1, 1].forEach(fd => { const fz = wz + fd * 0.1; mesh(new T.BoxGeometry(w + 0.12, h + 0.12, 0.04), F.oak, x, 1.45, fz, g);
+            const mt = mesh(new T.PlaneGeometry(w, h), clay(0xfbfaf6, { r: 0.95 }), x, 1.45, fz + fd * 0.021, g); if (fd < 0) mt.rotation.y = Math.PI;
+            const pl = mesh(new T.PlaneGeometry(w * 0.82, h * 0.8), art, x, 1.45, fz + fd * 0.023, g); if (fd < 0) pl.rotation.y = Math.PI; pl.castShadow = false; });
+          const sp = mesh(cyl(0.06, 0.05, 0.16, 16), F.blackSteel, x, 3.05, wz + sgn * 1.2, g); sp.rotation.x = sgn * 0.8;
+          const cone = mesh(new T.ConeGeometry(w * 0.55, 1.6, 24, 1, true), new T.MeshBasicMaterial({ color: 0xfff1d6, transparent: true, opacity: 0.07, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide }), x, 2.3, wz + sgn * 0.62, g); cone.rotation.x = sgn * 0.75; cone.castShadow = false; cone.userData.keep = true; cone.raycast = () => {};
+        });
+        mesh(new T.BoxGeometry(10.4, 0.04, 0.04), F.blackSteel, x0 + 6.0, 3.15, wz + sgn * 1.2, g);   // 軌道
+      }
+      [0, 1].forEach(i => { mesh(new T.BoxGeometry(0.9, 1.0, 0.9), clay(0xf6f3ec, { r: 0.85 }), x0 + 3.5 + i * 4, 0.58, cz, g); { const vg = mesh(new T.BoxGeometry(0.8, 0.8, 0.8), new T.MeshPhysicalMaterial({ color: 0xf2f8f8, transparent: true, opacity: 0.16, roughness: 0.03, clearcoat: 1, depthWrite: false }), x0 + 3.5 + i * 4, 1.49, cz, g); vg.castShadow = false; vg.renderOrder = 3; vg.userData.keep = true; } const o = buildProp(i ? 'orb' : 'flask'); o.scale.setScalar(1.6); o.position.set(x0 + 3.5 + i * 4, 1.4, cz); g.add(o); }); makePlant(g, x1 - 0.8, inZ, 1.0); break; }
     case 'classroom': { // 教室：大螢幕＋一排排課桌椅
-      texBox(g, Math.min(7, r.w * 0.45), 2.6, 0.2, TEX.charts, cx, 2.0, outZ, C.ink, 0.9); mesh(rbox(1.0, 1.0, 0.6, 0.06), clay(C.wood2), cx + 4.4, 0.58, outZ + sgn * 0.8, g);
-      const cols = Math.max(3, Math.floor((r.w - 3) / 2.6)); for (let row = 0; row < 2; row++) for (let i = 0; i < cols; i++) { const x = cx + (i - (cols - 1) / 2) * 2.6, z = outZ + sgn * (2.8 + row * 2.0); mesh(rbox(1.8, 0.1, 0.7, 0.04), clay(C.wood), x, 0.82, z, g); [-0.7, 0.7].forEach(dx => mesh(rbox(0.08, 0.75, 0.6, 0.02), clay(C.cream2), x + dx, 0.42, z, g)); miniChair(g, x, z + sgn * 0.75, r.row === 'back' ? Math.PI : 0, 0x8cc3ee); }
+      texBox(g, Math.min(7, r.w * 0.45), 2.6, 0.2, TEX.charts, cx, 2.0, outZ, C.ink, 0.9);
+      { const F = furnMats(), lx = cx + 4.6, lz = outZ + sgn * 1.0;   // 講台：胡桃木＋大理石檯面＋筆電＋鵝頸麥克風
+        mesh(new T.BoxGeometry(1.1, 1.0, 0.6), F.walnut, lx, 0.58, lz, g); mesh(new T.BoxGeometry(1.16, 0.04, 0.66), F.marble, lx, 1.1, lz, g); mesh(new T.BoxGeometry(1.0, 0.08, 0.5), F.blackSteel, lx, 0.12, lz, g);
+        mesh(rbox(0.34, 0.015, 0.24, 0.01), clay(C.silver, { r: 0.3, m: 0.85 }), lx - 0.2, 1.13, lz, g); const mic = mesh(new T.TorusGeometry(0.15, 0.008, 6, 16, Math.PI * 0.6), F.blackSteel, lx + 0.35, 1.25, lz, g); mic.rotation.z = 1.2;
+        // 白板：鋁框亮面白板，上面有手寫流程圖，下緣筆槽放三支白板筆
+        const wx = cx - Math.min(7, r.w * 0.45) / 2 - 2.2; mesh(new T.BoxGeometry(3.0, 1.4, 0.04), clay(0xb8bcc2, { m: 0.8, r: 0.3 }), wx, 1.9, outZ, g);
+        const wb = new T.MeshPhysicalMaterial({ map: TEX.board, roughness: 0.15, clearcoat: 1, clearcoatRoughness: 0.05 }); wb.userData.real = true; [-1, 1].forEach(sd => { const pl = mesh(new T.PlaneGeometry(2.92, 1.32), wb, wx, 1.9, outZ + sd * 0.022, g); if (sd < 0) pl.rotation.y = Math.PI; pl.castShadow = false; });
+        mesh(new T.BoxGeometry(2.4, 0.04, 0.1), clay(0xb8bcc2, { m: 0.8, r: 0.3 }), wx, 1.18, outZ + sgn * 0.06, g); [0x2b2b2b, 0x2f6fd0, 0xd04040].forEach((c, k) => mesh(cyl(0.012, 0.012, 0.13, 8), clay(c), wx - 0.3 + k * 0.1, 1.215, outZ + sgn * 0.06, g).rotation.z = Math.PI / 2);
+        [-1, 1].forEach(sd => mesh(new T.BoxGeometry(0.05, 1.2, 0.05), clay(0xb8bcc2, { m: 0.8, r: 0.3 }), wx + sd * 1.3, 0.6, outZ, g)); }
+      const cols = Math.max(3, Math.floor((r.w - 3) / 2.6)); for (let row = 0; row < 2; row++) for (let i = 0; i < cols; i++) { const x = cx + (i - (cols - 1) / 2) * 2.6, z = outZ + sgn * (2.8 + row * 2.0); mesh(rbox(1.8, 0.035, 0.7, 0.01), furnMats().oak, x, 0.84, z, g); [-0.8, 0.8].forEach(dx => { mesh(new T.BoxGeometry(0.04, 0.8, 0.04), furnMats().blackSteel, x + dx, 0.43, z, g); mesh(new T.BoxGeometry(0.06, 0.03, 0.62), furnMats().blackSteel, x + dx, 0.05, z, g); }); mesh(new T.BoxGeometry(1.6, 0.3, 0.012), clay(0xd8d6cf, { r: 0.6 }), x, 0.6, z - sgn * 0.3, g);   // 課桌：橡木桌板、T 字黑鐵腳、前擋板
+        [-0.4, 0.4].forEach(dx => { mesh(rbox(0.3, 0.012, 0.21, 0.006), clay(C.silver, { r: 0.3, m: 0.85 }), x + dx, 0.865, z, g); mesh(rbox(0.2, 0.003, 0.28, 0.003), clay(0xfbf8f2, { r: 0.9 }), x + dx + 0.28, 0.86, z + 0.05, g); }); miniChair(g, x, z + sgn * 0.75, r.row === 'back' ? Math.PI : 0, 0x8cc3ee); }
       makePlant(g, x0 + 0.8, outZ, 1.0); break; }
     case 'tradewall': { // 金融辦公室：牆面多螢幕行情＋地球儀
       [-1, 0, 1].forEach(k => texBox(g, 3.4, 1.9, 0.16, TEX.charts, cx - 4 + k * 3.6, 2.2, outZ, C.ink, 0.95)); texBox(g, 3.0, 1.6, 0.16, TEX.charts, x1 - 3.4, 2.0, outZ, C.ink, 0.9);
