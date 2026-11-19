@@ -16,7 +16,7 @@
  *  鏡 9  拉鏡＋空拍 整座園區鳥瞰，「餘裕之境」浮現，選單出現，8 秒後自動走進辦公大樓
  *
  * 網址參數：?t=12 從第 12 秒開始；?still 停在那一秒；?noauto 不自動進大樓；?shots 顯示鏡頭名稱；?h=21 假裝台北幾點
- * 輕點：第一次輕點開聲音；之後輕點跳到最後的鳥瞰。
+ * 輕點：第一次輕點開聲音（右上角有小提示）；之後輕點跳到最後的鳥瞰。
  */
 (() => {
 const T = THREE, QS = new URLSearchParams(location.search), CM = CamMoves;
@@ -86,8 +86,11 @@ const SH = [
   { img: 'garden', name: '橫移', dur: 3.8, near: 4.5, far: 80, ap: 0.3, fx: -0.2, move: CM.truck({ pos: [-1.1, 0, 0], look: [-1.1, 0.2, -25], dist: 2.2, ease: 'inOut' }) },
   { img: 'bench', name: '變焦轉移', dur: 3.6, near: 4, far: 70, fx: 0.1, move: CM.rackFocus({ pos: [0, 0, 0], look: [0.3, -0.4, -20], near: [0.5, -1.6, -7], far: [0.8, 2.5, -48], fov: 37, aperture: 1.1 }) },
   { img: 'lamps', name: '橫搖', dur: 3.2, near: 4.5, far: 70, ap: 0.2, move: CM.pan({ pos: [0, 0, 0], look: [-2.2, 0, -20], angle: -0.2, ease: 'inOut' }) },
+  { img: 'corner', name: '環繞', dur: 3.0, near: 6, far: 70, ap: 0.18, move: CM.orbit({ center: [0, 0, -15], radius: 15, height: 0, a0: -0.07, a1: 0.07, ease: 'inOut' }) },
   { img: 'entrance', name: '推拉變焦', dur: 3.8, near: 6, far: 60, ap: 0.25, fx: 0.15, move: (u, t) => { const k = CM.ease.inOut(u), z = lerp(-2.6, 0, k), f = 2 * Math.atan(Math.tan(20 * D2R) * (16 + z) / 16) / D2R; return { pos: new T.Vector3(0, 0, z), look: new T.Vector3(0, -0.2, z - 20), fov: f, roll: 0, focus: 16 + z }; } },
-  { img: 'corner', name: '環繞', dur: 3.4, near: 6, far: 70, ap: 0.18, move: CM.orbit({ center: [0, 0, -15], radius: 15, height: 0, a0: -0.07, a1: 0.07, ease: 'inOut' }) },
+  // —— 走進室內 ——
+  { img: 'lobby', name: '推鏡＋變焦轉移', dur: 4.4, near: 3.5, far: 40, move: (u, t) => { const k = CM.ease.out(u); return { pos: new T.Vector3(0.2 * k, -0.25 * k, -1.8 * k), look: new T.Vector3(0.6 * k, -1.2, -20), fov: 40, roll: 0, focus: lerp(7.5, 10, CM.ease.inOut(u)), aperture: 0.3 }; } },
+  { img: 'cutaway', name: '升降（剖面逐層）', dur: 10, near: 18, far: 22, ap: 0, move: (u, t) => ({ pos: new T.Vector3(0, 0, 0), look: new T.Vector3(0, 0, -20), fov: camera.aspect < 1 ? 24 : 40, roll: 0, pitchN: lerp(-1, 1, CM.ease.inOut(clamp(u * 1.08 - 0.04))) }) },
   { img: 'roof', name: '升降臂上拉', dur: 3.6, near: 6, far: 80, ap: 0.15, move: CM.craneUp({ pos: [0, -0.9, 0], look: [0, -1.6, -20], rise: 1.8, back: 0.6, lookRise: 1.0, ease: 'inOut' }) },
   { img: 'aerial', name: '拉鏡＋空拍', dur: 40, near: 9, far: 70, ap: 0.08, fy: -0.1, move: (u, t) => { const k = CM.ease.out(clamp(u * 40 / 7)), a = Math.sin(t * 0.12) * 0.02;
       return { pos: new T.Vector3(Math.sin(a) * 3, lerp(-0.6, 0, k), lerp(-3.2, 0, k)), look: new T.Vector3(Math.sin(a) * 3, lerp(-1.6, -0.4, k), -30), fov: 40, roll: 0 }; } },
@@ -107,9 +110,16 @@ motes.frustumCulled = false; scene.add(motes);
 /* ---------- 文字 ---------- */
 const capEl = document.getElementById('cap'), menuEl = document.getElementById('menu'), ringEl = document.getElementById('ring'), titleEl = document.getElementById('title'), loadEl = document.getElementById('load');
 const shotEl = QS.has('shots') ? Object.assign(document.body.appendChild(document.createElement('div')), { style: 'position:fixed;left:12px;bottom:10px;font:12px sans-serif;color:#fff8;letter-spacing:.1em;z-index:9' }) : null;
-const CAPS = [[0.5, 3.4, `${HHMM}　台北・${GREET}`], [DIR.shots[1].start + 0.5, DIR.shots[2].start - 0.2, '餘裕之境'], [DIR.shots[5].start + 0.5, DIR.shots[6].start - 0.2, '大門開著，等你回來']];
+const SI = n => DIR.shots.findIndex(x => x.img === n), SS = n => DIR.shots[SI(n)];
+// 剖面由下往上，每層在做什麼（跟辦公大樓 office3d.js 的 FLOORS 一致；9F 廚房層是新加的，剖面圖上沒有，跟屋頂一起講）
+const FLOORS = [['B2', '機房層', '水箱・加壓機房・電氣室'], ['B1', '停車層', '停車場・物流備品'], ['1F', '大廳', '接待・靜音洽談包廂・活動舞台・夜航沙盤'], ['2F', '學習層', 'AI 學習教室・會議室'],
+  ['3F', '研究層', '投資研究圖書館・分析區・金融辦公室'], ['4F', '開發層', 'AI 開發區・測試實驗室・品管區'], ['5F', '創作層', '綠幕工作室・後製剪輯・繪畫室・錄音室'], ['6F', '共享層', '開放座位・咖啡吧'],
+  ['7F', '擴充層', '彈性擴充辦公・點靈室'], ['8F', '靜修層', '老闆辦公室・靜修書房・休憩區'], ['9F・RF', '廚房層・屋頂層', '掌杓人的專業廚房與員工餐廳・太陽能板與屋頂花園']];
+const cutCap = t => { const sh = SS('cutaway'), s = DIR.at(t), f = FLOORS[clamp(Math.round((s.pitchN + 1) / 2 * (FLOORS.length - 1)), 0, FLOORS.length - 1)]; return `<b>${f[0]}　${f[1]}</b><small>${f[2]}</small>`; };
+const CAPS = [[0.5, 3.4, `${HHMM}　台北・${GREET}`], [SS('street').start + 0.5, SS('garden').start - 0.2, '餘裕之境'], [SS('entrance').start + 0.5, SS('lobby').start - 0.2, '大門開著，等你回來'],
+  [SS('lobby').start + 0.6, SS('cutaway').start - 0.2, '<b>1F　大廳</b><small>夜航沙盤上的小火車，照真的班表在繞</small>'], [SS('cutaway').start + 0.4, SS('roof').start - 0.3, cutCap]];
 let capNow = null;
-function setCap(t) { const c = CAPS.find(([a, b]) => t >= a && t < b), s = c ? c[2] : ''; if (s !== capNow) { capNow = s; if (s) capEl.textContent = s; capEl.style.opacity = s ? 1 : 0; } }
+function setCap(t) { const c = CAPS.find(([a, b]) => t >= a && t < b), s = c ? (typeof c[2] === 'function' ? c[2](t) : c[2]) : ''; if (s !== capNow) { if (s && capNow) onFloor(); capNow = s; if (s) capEl.innerHTML = s; capEl.style.opacity = s ? 1 : 0; } }
 let menuTouched = QS.has('noauto') || QS.has('still');
 menuEl.addEventListener('pointerdown', () => { menuTouched = true; ringEl.style.strokeDashoffset = 56.5; }, { passive: true });
 
@@ -124,6 +134,7 @@ function fit(s, sh, A) {
   const d = tmpV.copy(s.look).sub(s.pos).normalize();
   let yaw = Math.atan2(d.x, -d.z), pitch = Math.asin(clamp(d.y, -1, 1));
   if (asp < A) yaw += (sh.fx || 0) * rangeY; if (asp > A) pitch += (sh.fy || 0) * rangeP;
+  if (s.pitchN != null) pitch = s.pitchN * rangeP;
   yaw = clamp(yaw, -rangeY, rangeY); pitch = clamp(pitch, -rangeP, rangeP);
   s.look.copy(s.pos).add(new T.Vector3(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), -Math.cos(yaw) * Math.cos(pitch)).multiplyScalar(20));
   s.fov = halfV * 2 / D2R;
@@ -152,10 +163,45 @@ function frame(t) {
   if (t >= MENU_T && !menuTouched) { const u = seg(t, MENU_T, MENU_T + AUTO_GO); ringEl.style.strokeDashoffset = (56.5 * (1 - u)).toFixed(1); if (u >= 1) { menuTouched = true; location.href = 'office3d.html'; } }
 }
 
-/* ---------- 聲音 ---------- */
-const music = new Audio('audio/source/' + (NIGHT > 0.5 ? 'night-all-clair-de-lune-music-box.mp3' : NIGHT > 0.1 ? 'evening-all-golden-whisper.mp3' : 'morning-all-calm-morning.mp3')); music.loop = true; music.volume = 0;
-let soundOn = false;
-function startSound() { if (soundOn) return; soundOn = true; music.play().catch(() => { soundOn = false; }); }
+/* ---------- 聲音：配樂＋環境音（白天鳥鳴與風、夜裡蟲鳴）＋轉場與逐層的叮聲 ----------
+ * 瀏覽器規定：沒有輕點過，網頁不能自己出聲。所以一打開就先試著播；被擋下就在右上角放一個小小的「輕點開聲音」，
+ * 輕點畫面任何地方都會開（第一下只開聲音，不會跳過影片）。開過聲音會記住，進辦公大樓那頁也會提醒。 */
+const music = new Audio('audio/source/' + (NIGHT > 0.5 ? 'night-all-clair-de-lune-music-box.mp3' : NIGHT > 0.1 ? 'evening-all-golden-whisper.mp3' : 'morning-all-calm-morning.mp3'));
+music.loop = true; music.volume = 0; music.preload = 'auto';
+const soundEl = document.getElementById('sound');
+let soundOn = false, AC = null, bus = null, amb = null, indoor = 0;
+function noiseBuf(sec) { const n = AC.sampleRate * sec, b = AC.createBuffer(1, n, AC.sampleRate), d = b.getChannelData(0); let last = 0; for (let i = 0; i < n; i++) { last = last * 0.97 + (Math.random() * 2 - 1) * 0.03; d[i] = last * 6; } return b; }
+function env(g, at, a, peak, rel) { g.gain.setValueAtTime(0.0001, at); g.gain.linearRampToValueAtTime(peak, at + a); g.gain.exponentialRampToValueAtTime(0.0001, at + a + rel); }
+function chime(f, v = 0.05, at = 0) { if (!AC) return; const t0 = AC.currentTime + at; [1, 2.76, 5.4].forEach((m, k) => { const o = AC.createOscillator(), g = AC.createGain(); o.type = 'sine'; o.frequency.value = f * m; env(g, t0, 0.005, v / (1 + k * 2.5), 1.6 / (1 + k)); o.connect(g); g.connect(bus); o.start(t0); o.stop(t0 + 2); }); }
+function whoosh(v = 0.05, dur = 0.9) { if (!AC) return; const s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain(), t0 = AC.currentTime; s.buffer = noiseBuf(dur); f.type = 'bandpass'; f.Q.value = 0.8; f.frequency.setValueAtTime(300, t0); f.frequency.exponentialRampToValueAtTime(1800, t0 + dur * 0.6); env(g, t0, dur * 0.45, v, dur * 0.55); s.connect(f); f.connect(g); g.connect(bus); s.start(t0); }
+function bird() { if (!AC || indoor > 0.5) return; const t0 = AC.currentTime, base = 2600 + Math.random() * 1600, n = 2 + (Math.random() * 3 | 0);
+  for (let i = 0; i < n; i++) { const o = AC.createOscillator(), g = AC.createGain(), a = t0 + i * (0.09 + Math.random() * 0.05); o.type = 'sine'; o.frequency.setValueAtTime(base, a); o.frequency.exponentialRampToValueAtTime(base * (1.3 + Math.random() * 0.4), a + 0.06); env(g, a, 0.01, 0.018, 0.07); o.connect(g); g.connect(amb); o.start(a); o.stop(a + 0.12); } }
+function startAmbience() {
+  amb = AC.createGain(); amb.gain.value = 1; amb.connect(bus);
+  const wind = AC.createBufferSource(), wf = AC.createBiquadFilter(), wg = AC.createGain(); wind.buffer = noiseBuf(4); wind.loop = true; wf.type = 'lowpass'; wf.frequency.value = 520; wg.gain.value = 0.05; wind.connect(wf); wf.connect(wg); wg.connect(amb); wind.start();
+  if (NIGHT > 0.5) {   // 蟲鳴：高頻正弦，被快速開關
+    const o = AC.createOscillator(), am = AC.createOscillator(), amG = AC.createGain(), g = AC.createGain(); o.frequency.value = 4300; am.type = 'square'; am.frequency.value = 28; amG.gain.value = 0.006; g.gain.value = 0.006;
+    am.connect(amG); amG.connect(g.gain); o.connect(g); g.connect(amb); o.start(); am.start();
+  } else (function loopBird() { bird(); setTimeout(loopBird, 1400 + Math.random() * 3200); })();
+}
+function startSound() {
+  if (soundOn) return;
+  try { if (!AC) { AC = new (window.AudioContext || window.webkitAudioContext)(); bus = AC.createGain(); bus.gain.value = 1; bus.connect(AC.destination); startAmbience(); } if (AC.state === 'suspended') AC.resume(); } catch (e) { /* 沒有也沒關係，至少有配樂 */ }
+  music.play().then(() => { soundOn = true; soundEl.classList.remove('on'); try { sessionStorage.setItem('yuyu-sound', '1'); } catch (e) {} }).catch(() => { soundEl.classList.add('on'); });
+}
+function onFloor() { if (!AC || !soundOn) return; const sh = DIR.shots[DIR.index(nowT)]; if (sh.img === 'cutaway') { floorN++; chime([523, 587, 659, 784, 880, 1047, 1175, 1319, 1568, 1760, 2093][Math.min(10, floorN)], 0.035); } }
+let nowT = 0, floorN = -1, lastShot = -1, titled = false;
+function sound(t) {
+  if (!soundOn) return;
+  music.volume = clamp(music.volume + 0.006, 0, 0.42);
+  const i = DIR.index(t), sh = DIR.shots[i];
+  if (i !== lastShot) { if (lastShot >= 0) whoosh(0.035, 1.1); if (sh.img === 'cutaway') floorN = -1; lastShot = i; }
+  indoor = sh.img === 'lobby' || sh.img === 'cutaway' ? 1 : 0;
+  if (amb) amb.gain.setTargetAtTime(indoor ? 0.15 : 1, AC.currentTime, 0.4);
+  if (!titled && t >= TITLE_T) { titled = true; chime(784, 0.05); chime(988, 0.05, 0.16); chime(1175, 0.05, 0.32); }
+}
+setTimeout(() => { startSound(); }, 300);   // 有的瀏覽器允許直接播（例如之前在這個網站點過），先試一次
+addEventListener('pointerdown', () => { if (!soundOn) startSound(); }, { passive: true, capture: true });
 
 /* ---------- 載入原畫，再開拍 ---------- */
 const loadImg = src => new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = no; im.src = src; });
@@ -164,12 +210,13 @@ Promise.all(names.map(n => Promise.all([loadImg(`intro/${n}.jpg`), loadImg(`intr
   list.forEach(([im, dm], k) => { const sh = SH.find(s => s.img === names[k]); plates[names[k]] = buildPlate(im, dm, sh); });
   // 先把每張原畫都畫一次，讓貼圖上到顯卡，開拍時不卡
   for (const k in plates) { plates[k].mesh.visible = true; renderer.compile(scene, camera); }
-  loadEl.style.opacity = 0;
+  loadEl.style.opacity = 0; const soundWasOn = soundOn;
   let offset = +(QS.get('t') || 0) || 0; const start = performance.now(), frozen = QS.has('still');
   const now = () => frozen ? offset : (performance.now() - start) / 1000 + offset;
-  addEventListener('pointerdown', e => { if (menuEl.contains(e.target)) { startSound(); return; } if (!soundOn) { startSound(); return; } const t = now(); if (t < LAST) offset += LAST - t; }, { passive: true });
+  let taps = 0;   // 第一下只開聲音；之後的輕點才跳到最後的鳥瞰
+  addEventListener('pointerdown', e => { if (menuEl.contains(e.target) || soundEl.contains(e.target)) return; if (++taps < 2 && !soundWasOn) return; const t = now(); if (t < LAST - 0.5) offset += LAST - t; }, { passive: true });
   addEventListener('keydown', e => { if (e.key === 'Enter') location.href = 'office3d.html'; });
-  (function loop() { const t = now(); frame(t); if (soundOn) music.volume = clamp(music.volume + 0.008, 0, 0.5); requestAnimationFrame(loop); })();
+  (function loop() { const t = now(); nowT = t; frame(t); sound(t); requestAnimationFrame(loop); })();
   window.__intro = { frame, camera, now, DIR, ready: true };
 }).catch(e => { loadEl.textContent = '原畫載入失敗，直接進辦公大樓'; setTimeout(() => { location.href = 'office3d.html'; }, 1500); console.error(e); });
 })();
