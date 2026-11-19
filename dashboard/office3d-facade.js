@@ -65,6 +65,21 @@ function build(ctx) {
     speck(x, w, h, r, 9000, 150, 255, 0.05, 0.22);
     x.fillStyle = grout; for (let i = 0; i <= n; i++) { x.fillRect(i * s - 1.5, 0, 3, h); x.fillRect(0, i * s - 1.5, w, 3); }
   }, rep);
+  // 葉叢紋理（2026-11-19）：一團團葉簇不再是光滑的球，表面是幾百片交疊的小葉子（亮面、暗縫、葉脈），凹凸跟著走
+  const foliageTex = (bump) => ctex(256, 256, (x, w, h) => {
+    const r = rng(bump ? 71 : 70); x.fillStyle = bump ? '#202020' : '#7c7c7c'; x.fillRect(0, 0, w, h);
+    for (let i = 0; i < 520; i++) {
+      const cx = r() * w, cy = r() * h, L = 9 + r() * 9, a = r() * 6.28, v = bump ? 120 + r() * 135 | 0 : 150 + r() * 105 | 0;
+      for (const ox of [-w, 0, w]) for (const oy of [-h, 0, h]) {
+        x.save(); x.translate(cx + ox, cy + oy); x.rotate(a);
+        x.fillStyle = `rgb(${v},${v},${v})`; x.beginPath(); x.ellipse(0, 0, L, L * 0.42, 0, 0, 6.283); x.fill();
+        x.strokeStyle = `rgba(0,0,0,${bump ? 0.5 : 0.22})`; x.lineWidth = 1.2; x.stroke();
+        x.strokeStyle = `rgba(255,255,255,${bump ? 0 : 0.18})`; x.lineWidth = 0.8; x.beginPath(); x.moveTo(-L * 0.8, 0); x.lineTo(L * 0.8, 0); x.stroke();
+        x.restore();
+      }
+    }
+  }, 1);
+  const FOL = { map: foliageTex(false), bump: foliageTex(true) };
   const TX = {
     paving: pavingTex(11, 4, 'rgba(120,114,100,.42)', 2.4),           // 0.6 m 方磚
     path: pavingTex(12, 8, 'rgba(130,112,86,.38)', 2.4, true),        // 0.3 m 暖色步道磚
@@ -204,6 +219,8 @@ function build(ctx) {
     pathLamp: MS({ color: 0xfff0d8, emissive: 0xffb46b, emissiveIntensity: 0.2, roughness: 0.4 }), // 步道燈 3000K
     strip: MS({ color: 0xfff4de, emissive: 0xffc489, emissiveIntensity: 0.3, roughness: 0.4 }),    // 雨棚線性燈
   };
+  FOL.map.repeat.set(2, 2); FOL.bump.repeat.set(2, 2); FOL.bump.colorSpace = T.NoColorSpace;
+  ['leafD', 'leafM', 'leafL', 'leafT', 'leafS', 'leafV', 'leafW', 'bloomA', 'bloomB', 'bloomC'].forEach(k => { const m = M[k]; m.map = FOL.map; m.bumpMap = FOL.bump; m.bumpScale = 4; m.roughness = 0.72; m.color.multiplyScalar(1.18); m.needsUpdate = true; });
   M.finB = MS({ color: 0xc08a50, roughness: 0.42, metalness: 0.18, map: TX.finWood }, 0.6);
   M.finC = MS({ color: 0xe2b77c, roughness: 0.36, metalness: 0.2, map: TX.finWood }, 0.7);
   // 外層玻璃：低鐵 Low-E 玻璃的天空反射，上亮下暗的漸層，蓋在暖光室內圖外面
