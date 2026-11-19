@@ -122,9 +122,11 @@
       const cols = [28, 210, 330, 450, 1000], hd = ['品名', '訂／收', '溫度', '外觀・結果'];
       x.fillStyle = '#2b3a4a'; x.font = '700 22px "Noto Sans TC",sans-serif'; hd.forEach((s, i) => x.fillText(s, cols[i], 98)); x.fillRect(24, 106, w - 48, 2);
       const rows = rec && rec.length ? rec : [{ nm: '（今天還沒到貨）', s: '' }];
-      rows.slice(0, 17).forEach((l, i) => { const y = 136 + i * 28; x.fillStyle = l.bad ? '#c0302a' : '#222'; x.font = '600 21px "Noto Sans TC",sans-serif';
+      rows.slice(0, 15).forEach((l, i) => { const y = 136 + i * 28; x.fillStyle = l.bad ? '#c0302a' : '#222'; x.font = '600 21px "Noto Sans TC",sans-serif';
         x.fillText(l.nm, cols[0], y); x.fillText(l.q || '', cols[1], y); x.fillText(l.t || '—', cols[2], y); x.fillText((l.s || '').slice(0, 26), cols[3], y);
         x.strokeStyle = 'rgba(0,0,0,.08)'; x.lineWidth = 1; x.beginPath(); x.moveTo(24, y + 8); x.lineTo(w - 24, y + 8); x.stroke(); });
+      const H = K.hyg, chk = ['車廂' + (H && H.truckT != null ? ` ${H.truckT}°C` : '') + '・乾淨無蟲', '全程離地', '生熟分車', '探針每次消毒', '外箱不入庫', H && H.coldMin ? `離冷 ${H.coldMin} 分` : '洗手髮帽手套'];
+      x.fillStyle = '#1d6a3a'; x.font = '700 19px "Noto Sans TC",sans-serif'; x.fillText((rec && rec.length ? '☑ ' : '☐ ') + chk.join('　☑ '), 28, h - 54);
       x.fillStyle = '#556'; x.font = '600 20px "Noto Sans TC",sans-serif'; x.fillText(rec && rec.sign ? rec.sign : '驗收人：掌杓人', 28, h - 22);
     });
     logBoard.material.map && logBoard.material.map.dispose(); logBoard.material.map = t; logBoard.material.needsUpdate = true;
@@ -173,8 +175,15 @@
     [-0.28, 0.28].forEach(x => { const p = new T.Mesh(new T.CylinderGeometry(0.014, 0.014, 0.72, 8), steel); p.position.set(x, 0.53, 0.06); g.add(p); });
     const hb = new T.Mesh(new T.CylinderGeometry(0.016, 0.016, 0.58, 8), steel); hb.rotation.z = Math.PI / 2; hb.position.set(0, 0.88, 0.06); g.add(hb);
     const grip = new T.Mesh(new T.CylinderGeometry(0.02, 0.02, 0.3, 10), rub); grip.rotation.z = Math.PI / 2; grip.position.set(0, 0.88, 0.06); g.add(grip);
+    const tag = new T.Mesh(new T.PlaneGeometry(0.5, 0.16), KM.std({ color: 0xffffff, roughness: 0.6, side: T.DoubleSide })); tag.position.set(0, 0.7, 0.07); g.add(tag);   // 分類牌：掛在推把下
     g.traverse(o => { o.userData.keep = true; });
-    const c = { i, g, load: [], home: null, d: null }; CARTS.push(c); return c;
+    const c = { i, g, tag, load: [], home: null, d: null, busy: false }; CARTS.push(c); tagCart(c, null); return c;
+  }
+  const CLS = { raw: ['#b8282a', '生肉・海鮮・蛋　專用'], cold: ['#2f7d4a', '蔬果・豆腐　冷藏'], room: ['#2a5f9a', '常溫・乾貨'] };
+  const TAGTX = {};
+  function tagCart(c, k) {   // 生熟分車：每台車掛上它今天載什麼
+    const key = k || 'none'; TAGTX[key] = TAGTX[key] || boardTex(256, 80, (x, w, h) => { const [col, txt] = CLS[k] || ['#6a6e74', '清潔推車・待用']; x.fillStyle = col; x.fillRect(0, 0, w, h); x.fillStyle = '#fff'; x.font = '800 26px "Noto Sans TC",sans-serif'; x.textAlign = 'center'; x.fillText(txt, w / 2, 50); });
+    c.tag.material.map = TAGTX[key]; c.tag.material.needsUpdate = true; c.cls = k;
   }
   function cartHome(c) {   // B1 電梯口旁的推車停放區
     const fg = C.floorGroups[B1]; fg.attach(c.g); c.d = null; c.home = C.P(11.4 + c.i * 0.75, -2.75); c.g.position.set(c.home.x, 0, c.home.z); c.g.rotation.set(0, Math.PI, 0); c.g.visible = true;
@@ -209,6 +218,9 @@
     [-1, 1].forEach(s => { const p = add(new T.PlaneGeometry(BL, BH), side, bx, by, s * BW / 2); p.rotation.y = s < 0 ? Math.PI : 0; const ip = add(new T.PlaneGeometry(BL, BH), inner, bx, by, s * (BW / 2 - 0.02)); ip.rotation.y = s < 0 ? 0 : Math.PI; });
     add(new T.BoxGeometry(BL, 0.05, BW), panel, bx, 0.62 + BH, 0); add(new T.BoxGeometry(BL, 0.06, BW), inner, bx, 0.64, 0); add(new T.BoxGeometry(0.05, BH, BW), panel, bx + BL / 2, by, 0);
     for (let i = 0; i < 8; i++) add(new T.BoxGeometry(BL - 0.1, 0.012, 0.03), chrome, bx, 0.68, -0.7 + i * 0.2);   // 地板止滑條
+    // 車廂裡的塑膠棧板：貨不直接放車廂地板（棧板高 12 公分、有排水縫）
+    const plt = KM.std({ map: boardTex(256, 128, (x, w, h) => { x.fillStyle = '#2f5d8a'; x.fillRect(0, 0, w, h); x.fillStyle = '#1d3d5c'; for (let i = 8; i < w; i += 24) x.fillRect(i, 0, 8, h); }), roughness: 0.6 });
+    [-0.45, 0.45].forEach(z => [0.75, -0.55].forEach(px => { const pl = add(new T.BoxGeometry(1.2, 0.12, 0.85), plt, bx + px, 0.73, z); void pl; }));
     [-1, 1].forEach(s => add(new T.BoxGeometry(0.06, BH + 0.04, 0.06), chrome, bx - BL / 2, by, s * BW / 2));   // 後門框
     add(new T.BoxGeometry(0.06, 0.06, BW), chrome, bx - BL / 2, 0.62 + BH, 0);
     if (cold) { const u = add(new T.BoxGeometry(0.32, 0.62, 1.4), KM.std({ color: 0xdfe1e0, roughness: 0.45 }), bx + BL / 2 + 0.16, 2.2, 0); void u;
@@ -229,7 +241,7 @@
     const shadow = new T.Mesh(new T.PlaneGeometry(5.0, 2.3), new T.MeshBasicMaterial({ map: boardTex(128, 64, (x, w, h) => { const gr = x.createRadialGradient(w / 2, h / 2, 4, w / 2, h / 2, w / 2); gr.addColorStop(0, 'rgba(0,0,0,.5)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = gr; x.fillRect(0, 0, w, h); }), transparent: true, depthWrite: false }));
     shadow.rotation.x = -Math.PI / 2; shadow.position.y = 0.04; g.add(shadow);
     g.traverse(o => { o.userData.keep = true; });
-    return { g, shutter, open: 0, want: 0, cargo: { x0: bx - BL / 2 + 0.35, x1: bx + BL / 2 - 0.3, y: 0.67, w: BW - 0.2 }, kind, anim: null };
+    return { g, shutter, open: 0, want: 0, cargo: { x0: bx - BL / 2 + 0.35, x1: bx + BL / 2 - 0.3, y: 0.8, w: BW - 0.2 }, kind, anim: null };
   }
   const TRUCKS = {};
   const V = (x, z) => new T.Vector3(x, 0.115, z);
@@ -258,6 +270,7 @@
       S('k-help', { pose: 'packing-box', hold: 'box', n: '幫忙搬貨', d: '下 B1 幫掌杓人卸貨、搬上推車' }),
       S('k-push', { pose: 'queue-ticket', n: '推貨車', d: '推著滿載的平板車進電梯上 9F', face: 'calm' }),
       S('k-putaway', { pose: 'packing-box', hold: 'box', n: '入庫上架', d: '冷藏的進冷藏庫、乾貨上層架，新貨放後排、舊貨往前（先進先出）' }),
+      S('k-wash', { pose: 'packing-box', n: '洗手、戴髮帽手套', d: '碰食材前在洗手台洗手 20 秒，戴上拋棄式髮帽和手套', face: 'calm' }),
       S('k-log', { pose: 'stand-holding-paper', hold: 'pen', n: '寫驗收記錄', d: '把今天每一項的數量、溫度、外觀與退貨寫進驗收記錄' }),
     ].forEach(s => { if (!C.SBY[s.k]) { C.STATES.push(s); C.SBY[s.k] = s; } });
   }
@@ -283,7 +296,8 @@
   OFFICE_REALISM.kitchen = K;
   function newDay(key) {
     K.key = key; K.P = planDay(key); K.am = K.pm = K.pm2 = 'idle'; K.rec = []; K.rec.sign = '';
-    drawMenu(K.P); drawLog(K.P, null);
+    drawMenu(K.P); drawLog(K.P, null); K.hyg = null;
+    if (RET) { RET.g.children.filter(o => o.userData.dims).forEach(o => RET.g.remove(o)); RET.crate = RET.flat = 0; }   // 昨天的空籃已經還給供應商
     // 昨天留下來的乾貨：放前排
     RACK.used.forEach(u => u.obj.parent && u.obj.parent.remove(u.obj)); RACK.used.length = 0;
     const yday = new Date(Date.parse(key) - 864e5).toISOString().slice(0, 10);
@@ -346,6 +360,65 @@
       C.logDiary(v.x, `掌杓人在群組喊人搬貨：${why}`); });
     return yes;
   }
+  /* ---------- 衛生：食材全程離地（2026-11-19 晚 Quan 指正後重做） ----------
+   * 依據：食品良好衛生規範準則（原材料、半成品與成品應分別存放，置於棧板或貨架上，不得直接放在地面）；
+   *       美國 FDA Food Code 3-305.11（食物存放至少離地 15 公分，或放在可移動推車／棧板上）；
+   *       驗收實務：在驗收台上逐項檢查、探針每次用酒精棉擦拭、生肉海鮮與蔬果分車、供應商的籃子紙箱保麗龍不進冷藏庫。
+   * 動線：車廂（塑膠棧板）→ 不鏽鋼驗收台（檢查）→ 分類推車（生肉海鮮蛋／蔬果豆腐／常溫乾貨各一台）→ 9F；沒有一件碰到地面。 */
+  const RAW = ['去骨雞腿', '排骨', '蛤蜊', '雞蛋'];
+  const clsOf = nm => RAW.includes(nm) ? 'raw' : CAT[nm].walkin ? 'cold' : 'room';
+  let ST = null, RET = null;
+  const SLOTS = () => { const D = dock(); return [{ x: D.HX - 1.05, z: D.bz1 + 1.55, ry: Math.PI, c: null }, { x: D.HX + 0.98, z: D.bz1 + 1.55, ry: Math.PI, c: null }]; };
+  let slots = null;
+  function steelM() { return KM.std({ color: 0xcfd3d6, metalness: 0.85, roughness: 0.28 }); }
+  function buildStation() {   // B1 卸貨區：不鏽鋼驗收台＋洗手台
+    const D = dock(), fg = C.floorGroups[B1], st = steelM(), g = new T.Group(); g.position.set(D.HX, 0, D.bz1 + 0.78); fg.add(g);
+    const add = (geo, m, x, y, z, p = g) => { const o = new T.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = true; o.receiveShadow = true; p.add(o); return o; };
+    add(new T.BoxGeometry(1.3, 0.03, 0.8), st, 0, 0.86, 0); add(new T.BoxGeometry(1.3, 0.06, 0.02), st, 0, 0.9, -0.4);   // 檯面＋後擋水邊
+    add(new T.BoxGeometry(1.24, 0.02, 0.74), st, 0, 0.22, 0);   // 下層架（離地 22 公分）
+    [-0.62, 0.62].forEach(x => [-0.37, 0.37].forEach(z => { add(new T.CylinderGeometry(0.02, 0.02, 0.86, 10), st, x, 0.43, z); add(new T.CylinderGeometry(0.03, 0.02, 0.03, 10), st, x, 0.015, z); }));
+    // 檯上：探針溫度計、酒精棉罐、驗收單夾板
+    add(new T.CylinderGeometry(0.004, 0.004, 0.16, 6), st, 0.52, 0.885, 0.28).rotation.z = Math.PI / 2;
+    add(new T.BoxGeometry(0.06, 0.02, 0.035), KM.std({ color: 0x1d5fa8, roughness: 0.4 }), 0.41, 0.885, 0.28);
+    add(new T.CylinderGeometry(0.04, 0.04, 0.13, 16), KM.std({ color: 0xf2f4f5, roughness: 0.35 }), 0.56, 0.94, 0.15);
+    add(new T.CylinderGeometry(0.041, 0.041, 0.02, 16), KM.std({ color: 0x2a9a5a, roughness: 0.4 }), 0.56, 1.01, 0.15);
+    const sign = add(new T.PlaneGeometry(0.62, 0.2), KM.std({ map: boardTex(320, 104, (x, w, h) => { x.fillStyle = '#f5f6f2'; x.fillRect(0, 0, w, h); x.fillStyle = '#1d4f8a'; x.fillRect(0, 0, w, 30); x.fillStyle = '#fff'; x.font = '800 20px "Noto Sans TC",sans-serif'; x.textAlign = 'center'; x.fillText('驗收台', w / 2, 22);
+      x.fillStyle = '#c0302a'; x.font = '900 30px "Noto Sans TC",sans-serif'; x.fillText('食材不落地', w / 2, 66); x.fillStyle = '#334'; x.font = '600 16px "Noto Sans TC",sans-serif'; x.fillText('生熟分車・探針每次消毒', w / 2, 92); }), roughness: 0.5 }), 0, 1.06, -0.405);
+    void sign;
+    // 洗手台（壁掛、感應龍頭、洗手乳、擦手紙）
+    const sk = new T.Group(); sk.position.set(13.42, 0, D.bz1 + 0.35); sk.rotation.y = -Math.PI / 2; fg.add(sk);
+    add(new T.BoxGeometry(0.46, 0.16, 0.36), st, 0, 0.84, 0.18, sk); add(new T.BoxGeometry(0.4, 0.02, 0.3), KM.std({ color: 0x9aa0a4, metalness: 0.9, roughness: 0.2 }), 0, 0.925, 0.18, sk);
+    add(new T.CylinderGeometry(0.015, 0.015, 0.2, 8), st, 0, 1.02, 0.05, sk).rotation.x = 0.9;
+    add(new T.BoxGeometry(0.1, 0.16, 0.07), KM.std({ color: 0xf2f2ee, roughness: 0.4 }), 0.18, 1.18, 0.04, sk);
+    add(new T.BoxGeometry(0.28, 0.32, 0.1), KM.std({ color: 0xe9ebec, roughness: 0.4 }), -0.05, 1.42, 0.05, sk);
+    add(new T.PlaneGeometry(0.34, 0.12), KM.std({ map: boardTex(256, 90, (x, w, h) => { x.fillStyle = '#2a7a4a'; x.fillRect(0, 0, w, h); x.fillStyle = '#fff'; x.font = '800 30px "Noto Sans TC",sans-serif'; x.textAlign = 'center'; x.fillText('碰食材前先洗手', w / 2, 40); x.font = '600 22px "Noto Sans TC",sans-serif'; x.fillText('濕・搓・沖・捧・擦　20 秒', w / 2, 74); }) }), -0.05, 1.68, 0.002, sk);
+    [g, sk].forEach(o => o.traverse(m => { m.userData.keep = true; }));
+    ST = { g, D };
+    // 9F 冷藏庫門外：拆箱台（籃子、紙箱、保麗龍拆下來不進冷藏庫，放回收台車）
+    const wi = C.findRoom('walkin'); if (wi) { const f9 = C.floorGroups[F9], r = new T.Group(); r.position.set(wi.room.x0 + 0.55, 0, -7.75); f9.add(r);
+      add(new T.BoxGeometry(0.62, 0.05, 0.9), KM.std({ color: 0x5a5f66, roughness: 0.6 }), 0, 0.15, 0, r);
+      [[-0.26, -0.38], [0.26, -0.38], [-0.26, 0.38], [0.26, 0.38]].forEach(([x, z]) => add(new T.CylinderGeometry(0.05, 0.05, 0.035, 12), KM.std({ color: 0x222222, roughness: 0.9 }), x, 0.06, z, r).rotation.z = Math.PI / 2);
+      add(new T.PlaneGeometry(0.5, 0.12), KM.std({ map: boardTex(256, 64, (x, w, h) => { x.fillStyle = '#6a6e74'; x.fillRect(0, 0, w, h); x.fillStyle = '#fff'; x.font = '800 24px "Noto Sans TC",sans-serif'; x.textAlign = 'center'; x.fillText('外箱・空籃 回收（不入庫）', w / 2, 42); }), side: T.DoubleSide }), 0, 0.3, 0.46, r);
+      r.traverse(m => { m.userData.keep = true; }); RET = { g: r, crate: 0, flat: 0 }; }
+  }
+  // 驗收台上的位置：前排兩格是檢查位，其他是暫放（下層架先、後排再疊）
+  const tableInspect = i => new T.Vector3((i % 2 ? 0.3 : -0.3), 0.875, 0.19);
+  const tableStage = k => k < 4 ? new T.Vector3(k % 2 ? 0.3 : -0.3, 0.235, k < 2 ? -0.18 : 0.18) : new T.Vector3((k % 2 ? 0.3 : -0.3), 0.875 + Math.floor((k - 4) / 2) * 0.28, -0.19);
+  function cartPos(c, k) { const z = 0.3 + (k % 2) * 0.4, y = 0.196 + c.load.slice(0, k).filter((_, j) => j % 2 === k % 2).reduce((a, q) => a + (q.userData.dims ? q.userData.dims.H : 0.26), 0); return new T.Vector3(0, y, z); }
+  function capOn(d) { if (!d.head || d.head.getObjectByName('k-cap') || (d.role && d.role.id === 'chef')) return;   // 掌杓人本來就戴頭巾
+    const cap = new T.Mesh(new T.SphereGeometry(0.49, 20, 12, 0, Math.PI * 2, 0, Math.PI * 0.5), KM.std({ color: 0xf7f8fa, roughness: 0.95 }));
+    const p = cap.geometry.attributes.position; for (let i = 0; i < p.count; i++) { const k = 1 + Math.sin(p.getX(i) * 40) * Math.cos(p.getZ(i) * 38) * 0.025; p.setXYZ(i, p.getX(i) * k, p.getY(i), p.getZ(i) * k); } cap.geometry.computeVertexNormals();
+    cap.name = "k-cap"; cap.position.set(0, 0.16, -0.03); cap.scale.set(1, 0.62, 1); d.head.add(cap); }
+  function capOff(d) { const c = d.head && d.head.getObjectByName('k-cap'); if (c) { c.parent.remove(c); c.geometry.dispose(); } }
+  function stripToReturn(o) {   // 冷藏庫門口拆箱：食材換進自家消毒過的有蓋收納盒，外包裝留在門外回收台車
+    if (!RET) return; const box = o.children.find(ch => ch.userData && ch.userData.dims); if (!box) return;
+    const kraft = PACK_OF(o) === 'carton'; RET.g.attach(box);
+    const pos = kraft ? new T.Vector3(0.0, 0.18 + RET.flat * 0.012, 0.0) : new T.Vector3(0, 0.18 + RET.crate * 0.05, 0);
+    if (kraft) { box.scale.set(1.05, 0.04, 1.4); RET.flat++; pos.x = 0.12; } else { RET.crate++; pos.x = -0.02; pos.z = -0.18; }
+    box.rotation.set(0, Math.PI / 2, 0); TW.push({ o: box, a: box.position.clone(), b: pos, t: 0, dur: 0.8 * PACE });
+  }
+  const PACK_OF = o => { const nm = o.userData.line && o.userData.line.nm; return nm && KM.PACK[nm] ? KM.PACK[nm][0] : 'crate'; };
+
   function delivery(kind, lines, tag, done) {
     const d = chef(); if (!d || !lines.length) return done();
     const tr = TRUCKS[kind] || (TRUCKS[kind] = truck(kind)); C.floorGroups[B1].add(tr.g); tr.g.visible = false;
@@ -354,93 +427,131 @@
     C.feed(`${SUP[kind]}的貨車開進 B1`, null);
     driveTruck(tr, 'in', () => { tr.want = 1;
       const team = [d, ...recruit(d)]; K.ev = C.joinEvent(team, 'kitchen', 1e6); K.team = team;
-      const D = dock(), spots = [[D.HX - 1.35, D.lz - 0.15, Math.PI * 0.75], [D.HX + 1.25, D.lz + 0.1, -Math.PI * 0.8], [D.HX + 0.1, D.lz + 0.85, Math.PI]];
+      const D = dock(), S = SLOTS(), spots = [[D.HX, D.bz1 + 1.42, Math.PI], [S[0].x, S[0].z + 0.95, Math.PI], [S[1].x, S[1].z + 0.95, Math.PI]];
       const ready = allArrive(team.length, () => receive(tr, items, lines, team, kind, done));
-      team.forEach((x, i) => go(x, i ? 'k-help' : 'k-receive', { fi: B1, pt: C.P(spots[i][0], spots[i][1]), heading: spots[i][2], exact: true }, i ? '下 B1 卸貨區幫忙搬貨' : `到 B1 卸貨區驗收${SUP[kind]}的貨`, ready));
+      team.forEach((x, i) => {   // 先洗手、戴髮帽和手套，才走到自己的位置
+        go(x, 'k-wash', { fi: B1, pt: C.P(13.05, D.bz1 + 0.35 + (i - 1) * 0.12), heading: Math.PI / 2, exact: true }, i ? '下 B1 幫忙搬貨，先到洗手台洗手' : `${SUP[kind]}的車到了，先洗手`, () => {
+          C.logDiary(x, x === d ? '洗手 20 秒（濕、搓、沖、捧、擦），換一雙新的拋棄式手套；頭巾、圍裙都穿好了' : '照掌杓人的規矩：洗手 20 秒、戴拋棄式髮帽、換手套，才碰貨');
+          later(2.2, () => { capOn(x); go(x, i ? 'k-help' : 'k-receive', { fi: B1, pt: C.P(spots[i][0], spots[i][1]), heading: spots[i][2], exact: true }, i ? '到推車旁邊等著接貨' : `到驗收台驗收${SUP[kind]}的貨`, ready); });
+        });
+      });
     });
   }
   function receive(tr, items, lines, team, kind, done) {
-    const d = team[0], D = dock(), fg = C.floorGroups[B1]; let k = 0, floor = [];
+    const d = team[0]; let k = 0, stage = 0, insp = 0;
     const groups = lines.map(l => ({ l, objs: items.filter(o => o.userData.line === l) }));
+    // 先排好每一件要上哪台車：生肉海鮮蛋一台、蔬果豆腐一台、常溫乾貨一台；同一類超過 8 件再開一台
+    const kept = []; groups.forEach(({ l, objs }) => objs.slice(0, l.got ?? l.packs).forEach(o => kept.push(o)));
+    const loads = []; ['raw', 'cold', 'room'].forEach(cl => { const a = kept.filter(o => clsOf(o.userData.line.nm) === cl); for (let i = 0; i < a.length; i += 8) loads.push({ cls: cl, items: a.slice(i, i + 8), cart: null, slot: null }); });
+    slots = SLOTS();
+    while (CARTS.length < 3) cartHome(cart(CARTS.length));
+    loads.slice(0, 2).forEach((q, i) => { const c = CARTS.find(c => !c.busy && !c.d); if (!c) return; c.busy = true; c.load.length = 0; q.cart = c; q.slot = slots[i]; slots[i].c = c; detachCart(c, B1, slots[i].x, slots[i].z, slots[i].ry); tagCart(c, q.cls); });
+    kept.forEach(o => { o.userData.load = loads.find(q => q.items.includes(o)); });
+    K.hyg = { truckT: kind === 'fresh' ? +(2.4 + hash(K.key + kind + '車溫') * 1.6).toFixed(1) : null, coldStart: null, coldMin: null, kind };
+    const place = (o, delay) => {   // 檢查完：放上它那台車；車還沒來就先放驗收台下層／後排（都離地）
+      const q = o.userData.load; later(delay, () => {
+        if (q && q.cart && q.slot) { const kk = q.cart.load.length; q.cart.load.push(o); moveTo(o, q.cart.g, cartPos(q.cart, kk), 0.8); o.rotation.set(0, Math.PI / 2, 0); }
+        else { moveTo(o, ST.g, tableStage(stage++), 0.8); o.rotation.set(0, 0, 0); }
+      });
+    };
     const next = () => {
       if (k >= groups.length) return sign();
       const { l, objs } = groups[k++], c = CAT[l.nm];
       const got = l.got ?? l.packs, bits = [];
       bits.push(`${l.nm}${got === l.packs ? ` ${l.packs} ${c.unit}，數量對` : `訂 ${l.packs} ${c.unit}只到 ${got}`}`);
-      if (l.temp != null) bits.push(`探針 ${l.temp}°C${l.temp <= 7 ? '' : '，太高'}`);
+      if (l.temp != null) { bits.push(`探針 ${l.temp}°C${l.temp <= 7 ? '' : '，太高'}`); if (K.hyg.coldStart == null) K.hyg.coldStart = hourNow(); }
       if (c.weigh && l.ok !== false) bits.push(`秤 ${(l.packs * c.pack / 1000 * (0.99 + hash(K.key + l.nm + '秤') * 0.03)).toFixed(2)} 公斤`);
       bits.push(l.issue && !/短少/.test(l.issue) ? c.qc[1] : c.qc[0]);
       say(d, bits.join('，') + (l.issue ? '……' : '。'));
+      if (l.temp != null) C.logDiary(d, `量 ${l.nm} 中心溫度前，探針先用 75% 酒精棉擦過；量完再擦一次才換下一項（生肉和蔬菜不共用沒消毒的探針）`);
       const keep = objs.slice(0, got), back = objs.slice(got);
       K.rec.push({ nm: l.nm, q: `${l.packs}／${got} ${c.unit}`, t: l.temp != null ? l.temp + '°C' : '', s: l.issue || c.qc[0] + '　合格', bad: !!l.issue });
       if (l.issue) { C.logDiary(d, `驗收 ${l.nm}：${l.issue}，請司機在送貨單上註記、簽名，要${SUP[kind]}補送`); later(2.5, () => say(d, l.issue + '，單子上幫我註記，下午補。')); }
-      // 卸下來，排在車尾地上（不合格的留在車上退回）
+      // 從車廂棧板拿到驗收台上檢查（不合格的放回車上退貨），檢查完放上分類推車
       const helper = team[1 + (k % Math.max(1, team.length - 1))] || null; if (helper && helper !== d) C.setState(helper, 'k-help', { dest: { stay: true }, say: '', quiet: true });
-      keep.forEach((o, i) => { const n = floor.length; const pos = new T.Vector3(D.HX - 0.75 + (n % 4) * 0.5, 0.0 + Math.floor(n / 8) * 0.3, D.bz1 + 0.55 + (Math.floor(n / 4) % 2) * 0.42); later(0.4 + i * 0.5, () => moveTo(o, fg, pos, 0.9)); floor.push(o); });
-      later(l.issue ? 6.5 : 4.2, next);
+      keep.forEach((o, i) => { later(0.3 + i * 0.6, () => { moveTo(o, ST.g, tableInspect(insp++), 0.9); o.rotation.set(0, 0, 0); }); place(o, 2.0 + i * 0.6); });
+      if (back.length) C.logDiary(d, `${l.nm} 退回的 ${back.length} ${c.unit}留在車上的棧板，沒卸下來`);
+      later(l.issue ? 6.5 : 4.4, next);
     };
     const sign = () => {
       say(d, '都點完了，簽收。短少跟退貨都寫在單上。'); C.setState(d, 'k-log', { dest: { stay: true }, say: '', quiet: true });
       const bad = lines.filter(l => l.issue);
       C.logDiary(d, `簽收${SUP[kind]}送貨單：收 ${lines.length - bad.filter(l => !l.got).length} 項${bad.length ? '，' + bad.map(l => `${l.nm}${l.got ? '短少／換貨' : '退回'}`).join('、') + '已註記待補' : '，全部合格'}`);
       later(3, () => { tr.want = 0; later(2.2, () => driveTruck(tr, 'out', () => { tr.g.children.filter(o => o.userData.line).forEach(o => tr.g.remove(o)); })); });
-      later(4, () => toCarts(floor, team, kind, done));
+      later(4, () => dispatch(loads, team, kind, done));
     };
-    later(2, () => { say(d, `我是餘裕之境的掌杓人，照採購單一項項點。`); later(3, next); });
+    later(1.5, () => {
+      const T0 = K.hyg.truckT;
+      say(d, T0 != null ? `我是餘裕之境的掌杓人。先看車廂：溫度顯示 ${T0}°C，車廂乾淨、沒有異味和蟲鼠痕跡，貨都在棧板上。` : '我是餘裕之境的掌杓人。先看車廂：乾淨乾燥、沒有蟲鼠痕跡，貨都在棧板上。');
+      C.logDiary(d, `檢查${SUP[kind]}貨車：${T0 != null ? `冷藏車廂 ${T0}°C（7°C 以下）、` : ''}車廂乾淨、沒有異味和蟲鼠痕跡、貨放在棧板上沒有碰車廂地板；合格才開始卸貨`);
+      later(4, () => { say(d, '照採購單一項項點。每一件都拿上驗收台看，看完直接上推車，不落地。'); later(3, next); });
+    });
   }
-  function toCarts(floor, team, kind, done) {
-    // 冷藏的先走（生鮮要在 20 分鐘內入庫），常溫和乾貨第二車
-    const cold = floor.filter(o => CAT[o.userData.line.nm].walkin).sort((a, b) => (CAT[b.userData.line.nm].cold || 0) - (CAT[a.userData.line.nm].cold || 0)), room = floor.filter(o => !CAT[o.userData.line.nm].walkin);
-    const loads = []; const chunk = (a, n) => { for (let i = 0; i < a.length; i += n) loads.push(a.slice(i, i + n)); };
-    chunk(cold, 8); chunk(room, 8);
-    while (CARTS.length < Math.min(3, loads.length)) cartHome(cart(CARTS.length));
-    const queue = loads.map((items, i) => ({ items, cart: CARTS[i % CARTS.length], i }));
-    loads.forEach((items, i) => { const c = CARTS[i % CARTS.length]; if (i < CARTS.length) { const D = dock(); detachCart(c, B1, D.HX - 2.2 + i * 1.2, D.lz + 0.2, Math.PI / 2); items.forEach((o, j) => later(0.3 + j * 0.35, () => { loadCart(c, [o]); })); } });
+  function dispatch(loads, team, kind, done) {
+    // 冷的先走（生鮮離開冷藏越短越好），常溫乾貨最後
+    const queue = loads.slice();
     let left = queue.length; const finish = () => { if (--left > 0) return; afterPutaway(team, kind, done); };
+    if (!left) return afterPutaway(team, kind, done);
     const workers = team.slice(0, Math.max(1, Math.min(team.length, queue.length)));
-    const take = (w) => { const q = queue.shift(); if (!q) return goHome(w); trip(w, q, () => { finish(); take(w); }); };
-    later(0.3 + 8 * 0.35 + 1, () => workers.forEach((w, i) => later(i * 1.5, () => take(w))));
-    // 沒分到推車的人：先回去做自己的事
-    team.slice(workers.length).forEach(x => later(4, () => { C.endEvent({ list: [x], done: false }); x.event = null; x.nextThink = C.now() + 2; }));
+    const take = (w) => { const q = queue.shift(); if (!q) return goHome(w); const run = () => trip(w, q, () => { finish(); take(w); }); if (q.cart) run(); else fetchCart(w, q, run); };
+    workers.forEach((w, i) => later(1 + i * 1.5, () => take(w)));
+    team.slice(workers.length).forEach(x => later(4, () => { capOff(x); C.endEvent({ list: [x], done: false }); x.event = null; x.nextThink = C.now() + 2; }));
+  }
+  const approach = (x, z, ry, dist = 0.85) => ({ x: x - dist * Math.sin(ry), z: z - dist * Math.cos(ry), h: ry });
+  function fetchCart(w, q, cb) {   // 去停放區推一台乾淨的空車到卸貨區，把驗收台上暫放的貨搬上去
+    const c = CARTS.find(c => !c.busy && !c.d); if (!c) { later(3, () => fetchCart(w, q, cb)); return; }
+    c.busy = true; c.load.length = 0; q.cart = c; tagCart(c, q.cls);
+    const sl = slots.find(s => !s.c) || slots[0]; sl.c = c; q.slot = sl;
+    const a = approach(c.g.position.x, c.g.position.z, c.g.rotation.y);
+    go(w, 'k-push', { fi: B1, pt: C.P(a.x, a.z), heading: a.h }, '去推一台乾淨的空推車', () => {
+      attachCart(c, w); const b = approach(sl.x, sl.z, sl.ry);
+      go(w, 'k-push', { fi: B1, pt: C.P(b.x, b.z), heading: b.h }, '推到驗收台旁邊', () => {
+        detachCart(c, B1, sl.x, sl.z, sl.ry); C.setState(w, 'k-help', { dest: { stay: true }, say: '', quiet: true });
+        q.items.forEach((o, i) => later(0.4 + i * 0.5, () => { const kk = c.load.length; c.load.push(o); moveTo(o, c.g, cartPos(c, kk), 0.7); o.rotation.set(0, Math.PI / 2, 0); }));
+        C.logDiary(w, `把驗收台上暫放的${CLS[q.cls][1].replace('　', '')}搬上推車（${q.items.length} 件）`);
+        later(1.4 + q.items.length * 0.5, cb);
+      });
+    });
   }
   function trip(w, q, cb) {
-    const c = q.cart; if (!c.load.length) loadCart(c, q.items);
-    const D = dock();
-    go(w, 'k-push', { fi: B1, pt: C.P(c.g.position.x, c.g.position.z - 0.85), heading: 0 }, '驗收完', () => {
-      attachCart(c, w);
-      const cold = q.items.some(o => CAT[o.userData.line.nm].walkin);
+    const c = q.cart, a = approach(c.g.position.x, c.g.position.z, c.g.rotation.y);
+    go(w, 'k-push', { fi: B1, pt: C.P(a.x, a.z), heading: a.h }, '驗收完', () => {
+      attachCart(c, w); if (q.slot) { q.slot.c = null; q.slot = null; }
+      const cold = q.cls !== 'room', raw = q.cls === 'raw';
       const wi = C.findRoom('walkin'), dr = C.findRoom('dry');
       const dest = cold ? { fi: F9, pt: C.P(wi.room.x0 + 1.6, -7.1), heading: Math.PI } : { fi: F9, pt: C.P(dr.room.cx + 0.6, -5.6), heading: Math.PI };
-      go(w, 'k-push', dest, cold ? '推生鮮上 9F 冷藏庫' : '推乾貨和根莖類上 9F 乾貨庫', () => {
+      go(w, 'k-push', dest, raw ? '推生肉海鮮車上 9F 冷藏庫（專用車，不跟蔬菜混）' : cold ? '推蔬果冷藏車上 9F 冷藏庫' : '推乾貨和根莖類上 9F 乾貨庫', () => {
         const items = c.load.slice(); c.load.length = 0;
         const byName = {}; items.forEach(o => { const n = o.userData.line.nm; byName[n] = (byName[n] || 0) + 1; });
         say(w, '點一下：' + Object.entries(byName).slice(0, 4).map(([n, k]) => `${n}${k}`).join('、') + (Object.keys(byName).length > 4 ? '……' : '') + '，對，沒少。');
         C.logDiary(w, '推上 9F 再點一次數：' + Object.entries(byName).map(([n, k]) => `${n} ${k} 件`).join('、') + '，跟驗收單一樣');
-        detachCart(c, F9, dest.pt.x, dest.pt.z - 0.9 * (cold ? 1 : 1), Math.PI);
+        detachCart(c, F9, dest.pt.x, dest.pt.z - 0.9, Math.PI);
         C.setState(w, 'k-putaway', { dest: { stay: true }, say: '', quiet: true });
         const fg = C.floorGroups[F9];
         items.forEach((o, i) => later(1.2 + i * 1.1, () => {
-          if (cold) { const door = new T.Vector3(wi.room.x0 + 1.6 + (i % 2 - 0.5) * 0.3, 0.6, -9.0); moveTo(o, fg, door, 0.9, () => { o.parent && o.parent.remove(o); }); }
+          if (cold) { const door = new T.Vector3(wi.room.x0 + 1.6 + (i % 2 - 0.5) * 0.3, raw ? 0.35 : 0.9, -9.0); moveTo(o, fg, door, 0.9, () => { stripToReturn(o); o.parent && o.parent.remove(o); }); }
           else stockRack([o], K.key);
         }));
         later(1.6 + items.length * 1.1, () => {
-          C.logDiary(w, cold ? '生鮮進冷藏庫：貼今天的進貨日標籤，新貨放後面、舊貨往前；生肉海鮮放最下層，蔬菜放上層，不讓血水滴到菜' : '乾貨和洋蔥蒜薑上層架：離地離牆，新貨放後排、昨天的往前排');
-          // 空車推回 B1 歸位
-          attachCart(c, w);
-          go(w, 'k-push', { fi: B1, pt: C.P(c.home.x, c.home.z + 0.85), heading: Math.PI }, '把空推車推回 B1 停放區', () => { cartHome(c); cb(); });
+          if (cold && K.hyg && K.hyg.coldStart != null) { const m = Math.max(1, Math.round((hourNow() - K.hyg.coldStart) * 60)); K.hyg.coldMin = Math.max(K.hyg.coldMin || 0, m); }
+          C.logDiary(w, raw ? `生肉、海鮮、蛋進冷藏庫最下層（雞肉放最底），保麗龍和紙箱在門口拆掉不進去，改裝自家消毒過的有蓋盒、貼品名／進貨日／使用期限；從卸貨到入庫 ${K.hyg && K.hyg.coldMin || '—'} 分鐘`
+            : cold ? `蔬果豆腐在冷藏庫門口換進自家洗淨消毒的有蓋食品級收納盒，貼品名、進貨日、使用期限，放上層（在生肉上面）；供應商的籃子疊回回收台車，明天還給${SUP.fresh}`
+            : '乾貨和洋蔥蒜薑上層架：外箱先看有沒有受潮蟲蛀，離地 15 公分以上、離牆，新貨放後排、昨天的往前排');
+          // 空車推回 B1 歸位（之後消毒擦拭）
+          attachCart(c, w); const h = approach(c.home.x, c.home.z, Math.PI);
+          go(w, 'k-push', { fi: B1, pt: C.P(h.x, h.z), heading: h.h }, '把空推車推回 B1 停放區', () => { cartHome(c); c.busy = false; tagCart(c, null); C.logDiary(w, '推車檯面用食品級消毒液擦過才停回去'); cb(); });
         });
       }, { slow: 1.5 });
       if (w.speed) w.speed = 1.5;
     });
-    void D;
   }
-  function goHome(w) { if (w.event) { w.event = null; } w.onArrive = null; w.nextThink = C.now() + 2; C.setState(w, 'stretch', { dest: { stay: true }, say: '', note: '搬完了，伸個懶腰回去做事' }); }
+  function goHome(w) { capOff(w); if (w.event) { w.event = null; } w.onArrive = null; w.nextThink = C.now() + 2; C.setState(w, 'stretch', { dest: { stay: true }, say: '', note: '搬完了，伸個懶腰回去做事' }); }
   function afterPutaway(team, kind, done) {
     const d = team[0]; K.rec.sign = `驗收人：掌杓人　送貨：${SUP[kind]}　幫忙：${team.slice(1).map(x => x.role.name).join('、') || '（自己來）'}`;
     drawLog(K.P, K.rec);
-    C.logDiary(d, `寫完進貨驗收記錄（${K.rec.length} 項），冷藏庫溫度 3.4°C 記上去`);
+    C.logDiary(d, `寫完進貨驗收記錄（${K.rec.length} 項），冷藏庫溫度 3.4°C 記上去${K.hyg && K.hyg.coldMin ? `；冷藏品從卸貨到入庫 ${K.hyg.coldMin} 分鐘（自訂上限 20 分）` : ''}；全程沒有一件貨碰到地面`);
     C.feed(`進貨驗收完成：${K.rec.length} 項${K.rec.some(r => r.bad) ? '，' + K.rec.filter(r => r.bad).map(r => r.nm).join('、') + '有問題已請供應商處理' : '，全部合格入庫'}`, d);
-    team.forEach(x => { if (x.event === K.ev) x.event = null; x.nextThink = C.now() + 3; });
+    team.forEach(x => { capOff(x); if (x.event === K.ev) x.event = null; x.nextThink = C.now() + 3; });
     if (K.ev) { K.ev.done = true; K.ev = null; }
     done();
   }
@@ -461,7 +572,7 @@
   function init() {
     T = window.THREE; KM = window.KITCHEN_MODELS; C = OFFICE_REALISM.ctx; if (!T || !KM || !C) return false;
     KM.init(T); B1 = C.FLOORS.findIndex(f => f.tag === 'B1'); F9 = C.FLOORS.findIndex(f => f.tag === '9F'); if (B1 < 0 || F9 < 0) return false;
-    PKR = C.findRoom('parking').room; addStates(); boards(); buildRack(); cartHome(cart(0)); cartHome(cart(1));
+    PKR = C.findRoom('parking').room; addStates(); boards(); buildRack(); buildStation(); cartHome(cart(0)); cartHome(cart(1));
     inited = true; return true;
   }
   let acc = 0;
