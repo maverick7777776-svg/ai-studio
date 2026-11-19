@@ -1,4 +1,4 @@
-/* 漂域・萬錨行 工作室：3D 等角辦公室預覽
+/* 餘裕之境 AI 虛擬工作室：3D 辦公大樓（主場景）
  * 全部由程式組出來（Three.js r160.1 UMD，放在 vendor/，file:// 可直接開）。
  * 沒有用任何外部模型或圖檔；漫畫符號與表情都是 canvas 即時畫的。
  */
@@ -393,7 +393,7 @@ function buildTextures() {
 
 function buildTextures2() {
   TEX.kanban = cvs(512, 256, (x) => { x.fillStyle = '#fbf6ea'; x.fillRect(0, 0, 512, 256); x.strokeStyle = '#d8c9a8'; x.lineWidth = 6; x.strokeRect(3, 3, 506, 250); [['待辦', '#8cc3ee'], ['進行中', '#e8c36a'], ['完成', '#9fd36b']].forEach(([n, c], i) => { const cx = 20 + i * 166; x.fillStyle = c; x.fillRect(cx, 14, 150, 34); txt(x, n, cx + 75, 32, 24, '#2a2533'); for (let k = 0; k < 3 - (i === 1 ? 1 : 0); k++) { x.save(); x.translate(cx + 75, 100 + k * 52); x.rotate(k % 2 ? 0.05 : -0.05); x.fillStyle = ['#fff3a0', '#ffc7da', '#c9f0d8', '#d9ccff'][(i + k) % 4]; x.fillRect(-60, -22, 120, 44); x.strokeStyle = '#8a7a50'; x.lineWidth = 2; x.strokeRect(-60, -22, 120, 44); x.restore(); } }); });
-  TEX.logo = cvs(512, 112, (x) => { x.fillStyle = '#3a2f5c'; x.fillRect(0, 0, 512, 112); x.strokeStyle = '#e8c36a'; x.lineWidth = 6; x.strokeRect(5, 5, 502, 102); txt(x, '漂域・萬錨行 工作室', 256, 58, 44, '#e8c36a'); });
+  TEX.logo = cvs(512, 112, (x) => { x.fillStyle = '#3a2f5c'; x.fillRect(0, 0, 512, 112); x.strokeStyle = '#e8c36a'; x.lineWidth = 6; x.strokeRect(5, 5, 502, 102); txt(x, '餘裕之境 AI 虛擬工作室', 256, 58, 40, '#e8c36a'); });
   TEX.books = cvs(512, 256, (x) => { x.fillStyle = '#7a5a3c'; x.fillRect(0, 0, 512, 256); for (let r = 0; r < 4; r++) { x.fillStyle = '#9a7650'; x.fillRect(0, r * 64 + 58, 512, 8); let px = 8; while (px < 500) { const w = rand(14, 30), h = rand(34, 52); x.fillStyle = pick(['#9a7bd6', '#e8c36a', '#46d9c0', '#f3a6c4', '#8cc3ee', '#fbf3e2', '#e35d6a', '#2a2733']); x.fillRect(px, r * 64 + 58 - h, w, h); px += w + 2; } } });
   TEX.charts = cvs(512, 224, (x) => { x.fillStyle = '#0b1736'; x.fillRect(0, 0, 512, 224); [[8, 8], [262, 8], [8, 116], [262, 116]].forEach(([ox, oy], q) => { x.strokeStyle = '#22386e'; x.lineWidth = 2; x.strokeRect(ox, oy, 242, 100); if (q % 2 === 0) { for (let i = 0; i < 8; i++) { const h = rand(15, 80); x.fillStyle = i % 2 ? '#3ff0d0' : '#e8c36a'; x.fillRect(ox + 14 + i * 28, oy + 92 - h, 18, h); } } else { x.strokeStyle = q === 1 ? '#3ff0d0' : '#e8c36a'; x.lineWidth = 4; x.beginPath(); for (let i = 0; i <= 8; i++) { const px = ox + 10 + i * 28, py = oy + 80 - rand(0, 60) - i * 3; i ? x.lineTo(px, py) : x.moveTo(px, py); } x.stroke(); } }); });
   TEX.paint = cvs(256, 256, (x) => { x.fillStyle = '#fbf3e2'; x.fillRect(0, 0, 256, 256); for (let i = 0; i < 14; i++) { x.fillStyle = pick(['#9a7bd6', '#e8c36a', '#46d9c0', '#f3a6c4', '#8cc3ee', '#2a2733']); x.globalAlpha = 0.8; x.beginPath(); x.ellipse(rand(30, 226), rand(30, 226), rand(20, 60), rand(10, 40), rand(0, 3), 0, TAU); x.fill(); } x.globalAlpha = 1; });
@@ -961,7 +961,8 @@ function realTex() {
     woodBump: bumpOf(x => { for (let i = 0; i < 120; i++) { const y = rand(0, 256), v = rand(90, 170) | 0; x.strokeStyle = `rgb(${v},${v},${v})`; x.lineWidth = rand(0.5, 1.6); x.beginPath(); x.moveTo(0, y); x.lineTo(256, y + rand(-2, 2)); x.stroke(); } }),
     brushed: rep(cvs(256, 256, x => { x.fillStyle = '#d6d8dc'; x.fillRect(0, 0, 256, 256); for (let i = 0; i < 500; i++) { const v = rand(170, 250) | 0; x.fillStyle = `rgba(${v},${v},${v},${rand(0.2, 0.5)})`; x.fillRect(0, rand(0, 256), 256, rand(0.5, 1.5)); } })),
     paint: bumpOf(x => { for (let i = 0; i < 9000; i++) { const v = rand(110, 150) | 0; x.fillStyle = `rgb(${v},${v},${v})`; x.fillRect(rand(0, 256), rand(0, 256), 1.5, 1.5); } }),
-    pool: cvs(128, 128, x => { const g = x.createRadialGradient(64, 64, 2, 64, 64, 64); g.addColorStop(0, 'rgba(255,236,205,1)'); g.addColorStop(0.25, 'rgba(255,226,186,.55)'); g.addColorStop(1, 'rgba(255,220,180,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); }),
+    // 嵌燈照在地上的光：照現實的光束衰減（中心最亮、邊緣平滑淡出，相鄰燈的光會融在一起），不是一顆顆硬邊白圓
+    pool: cvs(128, 128, x => { const g = x.createRadialGradient(64, 64, 0, 64, 64, 64); for (let k = 0; k <= 10; k++) { const r = k / 10, a = Math.pow(Math.cos(Math.min(1, r) * Math.PI / 2), 2.4); g.addColorStop(r, `rgba(255,${Math.round(228 + 8 * (1 - r))},${Math.round(190 + 15 * (1 - r))},${a.toFixed(3)})`); } x.fillStyle = g; x.fillRect(0, 0, 128, 128); }),
   };
   return REAL.tex;
 }
@@ -997,8 +998,8 @@ function realify(root, skip) {
 function buildDownlights(fl, g) {
   const X = realTex(), pos = [], uv = [];
   const quadAt = (x, z, r) => { const y = 0.13; pos.push(x - r, y, z - r, x - r, y, z + r, x + r, y, z + r, x - r, y, z - r, x + r, y, z + r, x + r, y, z - r); uv.push(0, 0, 0, 1, 1, 1, 0, 0, 1, 1, 1, 0); };
-  fl.rooms.forEach(r => { if (fl.roof) return; const nx = Math.max(1, Math.round(r.w / 2.6)), nz = Math.max(1, Math.round(r.d / 2.6)); for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) quadAt(r.x0 + (i + 0.5) * r.w / nx, r.z0 + (j + 0.5) * r.d / nz, 1.15); });
-  if (!fl.roof) for (let x = -15; x <= 15; x += 3) quadAt(x, 0, 0.9);   // 走廊
+  fl.rooms.forEach(r => { if (fl.roof) return; const nx = Math.max(1, Math.round(r.w / 2.6)), nz = Math.max(1, Math.round(r.d / 2.6)); for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) quadAt(r.x0 + (i + 0.5) * r.w / nx, r.z0 + (j + 0.5) * r.d / nz, 1.7); });
+  if (!fl.roof) for (let x = -15; x <= 15; x += 3) quadAt(x, 0, 1.3);   // 走廊
   if (!pos.length) return;
   const geo = new T.BufferGeometry(); geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new T.Float32BufferAttribute(uv, 2));
   if (!REAL.poolMat) REAL.poolMat = new T.MeshBasicMaterial({ map: X.pool, transparent: true, opacity: 0.18, depthWrite: false, blending: T.AdditiveBlending });
@@ -1007,7 +1008,7 @@ function buildDownlights(fl, g) {
 function realNight(n) {   // 白天／晚上換環境光、嵌燈亮度
   if (!REAL.envDay) return;
   const want = n > 0.55 ? REAL.envNight : REAL.envDay; if (scene.environment !== want) scene.environment = want;
-  if (REAL.poolMat) REAL.poolMat.opacity = 0.05 + n * 0.55;
+  if (REAL.poolMat) REAL.poolMat.opacity = 0.04 + n * 0.26;   // 夜裡也只是柔和的光暈，不蓋過地板材質
 }
 
 let oldDoor = null;
@@ -1033,8 +1034,10 @@ function buildBuilding() {
       if (!dep && !fl.roof && fl.n > 0 && RUG_ROOMS.has(r.deco)) areaRug(g, r, col);   // 木地板房間鋪一張區域地毯
       mesh(rbox(r.w - 0.14, 0.03, r.d - 0.14, 0.34), new T.MeshStandardMaterial({ color: col, roughness: 0.9 }), r.cx, 0.075, r.cz, g).castShadow = false;
       partitions(g, r, col); decorate(r, g);
+      if (window.OFFICE_REALISM) OFFICE_REALISM.room(r, g, fl, fi, { ...EXT_H, renderer, floorPatch });   // 每日寫實升級：dashboard/realism/
       const lb = mkRoomLabel(r.name, '#' + new T.Color(col).getHexString(), new T.Vector3(r.cx, 0.15, r.row === 'back' ? r.z0 + 0.35 : r.z1 - 0.35)); lb.floor = fi; lb.room = r; roomLabels.push(lb);
     });
+    if (window.OFFICE_REALISM) OFFICE_REALISM.floor(fl, fi, g, { ...EXT_H, renderer, floorPatch, CORR, BW, BD });
     if (!fl.roof) buildStairs(g, fi);   // 每層都有樓梯（電梯後面），上下樓看得出來
     // 電梯廳
     const ex = 15.2, ez = -4.6;
@@ -2320,6 +2323,7 @@ function destFor(d, st) {
     return { fi: h.fi, pt: P(sp.x + 0.9, sp.z + 0.35), heading: rand(-0.6, 0.6) };
   }
   const pl = STATE_PLACE[st.k];
+  if (window.OFFICE_REALISM && OFFICE_REALISM.errand) { const ex = OFFICE_REALISM.errand(d, st, pl); if (ex) return ex; }   // 每日寫實升級：去 B1 收包裹、拿備品，去 B2 巡機房
   if (SAND && (pl === 'pantry' || st.k === 'stretch') && st.seat !== 'chair' && Math.random() < 0.22) {   // 休息時去大廳看沙盤上的小火車
     const v = pick(SAND.viewSpots), p = P(SAND_AT.x + v[0], SAND_AT.z + v[1] * 0.92);
     if (!navGrids[SAND.fi] || navFree(navGrids[SAND.fi], p)) return { fi: SAND.fi, pt: p, heading: v[2] };
@@ -2339,13 +2343,18 @@ function makePlan(d, dest) {
     return [{ t: 'arrive', dest }];
   }
   const steps = []; let fi = d.fi, cur = P(d.body.position.x, d.body.position.z);
-  if (d.hidden) { steps.push({ t: 'show' }); if (SITE && !dest.hide) { const s = pickSpawn(); placeOnFloor(d, GF, s); fi = GF; cur = s.clone(); } }   // 上班從人行道或斑馬線走進來
+  const cm = window.OFFICE_REALISM && OFFICE_REALISM.commute ? OFFICE_REALISM.commute(d, d.hidden && !dest.hide ? 'in' : dest.hide && !d.hidden ? 'out' : null) : null;   // 開車上下班：停 B1
+  if (cm && cm.dir === 'in') { steps.push({ t: 'hook', fn: cm.drive, instant: cm.done }); placeOnFloor(d, cm.fi, cm.door); fi = cm.fi; cur = P(cm.door.x, cm.door.z); }
+  if (cm && cm.dir === 'out') dest = Object.assign({}, dest, { fi: cm.fi, pt: P(cm.door.x, cm.door.z) });
+  if (d.hidden && cm && cm.dir === 'in') steps.push({ t: 'show' });
+  else if (d.hidden) { steps.push({ t: 'show' }); if (SITE && !dest.hide) { const s = pickSpawn(); placeOnFloor(d, GF, s); fi = GF; cur = s.clone(); } }   // 上班從人行道或斑馬線走進來
   const walk = (f, a, b) => { if (a.distanceTo(b) < 0.15) return; steps.push({ t: 'walk', pts: routePts(f, a, b), fi: f }); };
   // 目的地落在桌子、沙發、圓桌裡（坐自己椅子除外）：改站到旁邊最近的空地，不要站進傢俱
   if (dest.pt && !dest.sit && !dest.hide && !dest.exact && navGrids[dest.fi] && !navFree(navGrids[dest.fi], dest.pt)) { const c = nearestFree(navGrids[dest.fi], dest.pt); if (c >= 0) { const q = navPt(c); dest.pt = P(q.x, q.z); } }
   if (fi !== dest.fi) { walk(fi, cur, ELEV); steps.push({ t: 'ride', fi: dest.fi }); fi = dest.fi; cur = ELEV.clone(); }
   walk(fi, cur, dest.pt);
   if (dest.hide) steps.push({ t: 'hide' });
+  if (cm && cm.dir === 'out') steps.push({ t: 'hook', fn: cm.drive, instant: cm.done });
   steps.push({ t: 'arrive', dest });
   return steps;
 }
@@ -2418,6 +2427,7 @@ function stepNav(d, dt) {
       else { p.x += dx / dist * step; p.z += dz / dist * step; const want = Math.atan2(dx, dz); let df = want - d.heading; df = Math.atan2(Math.sin(df), Math.cos(df)); d.heading += df * Math.min(1, dt * 10); d.body.rotation.y = d.heading; }
       d.moving = true; d.arrived = false; break; }
     case 'arrive': finishArrive(d, s); d.plan.shift(); break;
+    case 'hook': d.moving = false; if (s.fn(d, dt)) { d.plan.shift(); stepNav(d, 0); } break;   // 外掛步驟（例如等車開進車位），做完回傳 true
   }
 }
 function instantRun(d) {
@@ -2429,13 +2439,14 @@ function instantRun(d) {
     else if (s.t === 'ride') placeOnFloor(d, s.fi, ELEV);
     else if (s.t === 'walk') { const e = s.pts[s.pts.length - 1]; if (d.fi !== s.fi) placeOnFloor(d, s.fi, e); d.body.position.set(e.x, 0.08, e.z); }
     else if (s.t === 'arrive') finishArrive(d, s);
+    else if (s.t === 'hook' && s.instant) s.instant(d);
   }
   d.moving = false;
 }
 let autonomy = true;
 function think(d, tn) {
   if (!autonomy || d.event) return;
-  if (d.hidden) { if (!d.liveAbsent && tn - d.homeAt > 24 && (live || onDuty(d))) setState(d, (live && randomStateFor(d, d.liveBase)) || (ENV.period === '清晨' ? 'coffee-first' : 'focus')); return; }  // 隔天（或上班時間到了）再來
+  if (d.hidden) { if (!d.liveAbsent && !d.plan.some(s => s.t === 'hook') && tn - d.homeAt > 24 && (live || onDuty(d))) setState(d, (live && randomStateFor(d, d.liveBase)) || (ENV.period === '清晨' ? 'coffee-first' : 'focus')); return; }  // 隔天（或上班時間到了）再來
   if (d.plan.length || tn < d.nextThink) return;
   if (live) { if (!d.liveAbsent) { const k = randomStateFor(d, d.liveBase); if (k) setState(d, k); } else d.nextThink = tn + 20; return; }
   if (!onDuty(d)) { setState(d, 'off-work'); return; }   // 下班時間到了
@@ -2450,7 +2461,7 @@ let focus = null, tween = null;
 function viewFor(fi) {
   const a = innerWidth / innerHeight;
   if (fi == null) {   // 整棟：外觀比較矮胖，剖面比較高，依實際高度決定縮放
-    const s = spanY(), need = ((s.hi - s.lo) * 0.82 + 17.4) / 2 * (LAYOUT.mode === 'ext' ? 1.45 : 1.32), hh = Math.max(need, 30 / Math.min(1, a * 0.75));
+    const s = spanY(), need = ((s.hi - s.lo) * 0.82 + 17.4) / 2 * (LAYOUT.mode === 'ext' ? 1.45 : 1.32), hh = Math.max(need, 30 / Math.min(1, a * (a < 0.7 ? 0.9 : 0.75)));   // 直式手機：基地兩側稍微裁掉，大樓放大一點，不要上半畫面空空的
     return { target: new T.Vector3(LAYOUT.mode === 'ext' ? 3 : 0, midY() + (LAYOUT.mode === 'ext' ? 3 : 2), 0.5), zoom: 9.5 / hh };
   }
   const hh = Math.max(13, (a < 0.8 ? 14 : 21) / a);  // 直式手機稍微裁邊，人才看得清楚
@@ -2720,7 +2731,7 @@ function stepGlows(dt) {   // 開燈關燈用淡入淡出，不要一下跳
 /* 季節飄落物：春天花瓣、夏天光點（晚上螢火蟲）、秋天落葉、冬天東北季風細雨 */
 const FALL_N = 420, fallPos = new Float32Array(FALL_N * 3), fallVel = new Float32Array(FALL_N * 3);
 const fallGeo = new T.BufferGeometry(); fallGeo.setAttribute('position', new T.BufferAttribute(fallPos, 3));
-const fallMat = new T.PointsMaterial({ size: 9, transparent: true, depthWrite: false, sizeAttenuation: false });
+const fallMat = new T.PointsMaterial({ size: 0.45, transparent: true, depthWrite: false, sizeAttenuation: true });   // 用真實大小（公尺）並隨距離變小，遠看整棟時不會滿天大橘點
 const fallPts = new T.Points(fallGeo, fallMat); fallPts.frustumCulled = false; fallPts.renderOrder = 8;
 let fallKind = '';
 const FALL_TEX = {};
@@ -2736,13 +2747,15 @@ function fallTex(kind) {
   return (FALL_TEX[kind] = cvs(64, 64, draw));
 }
 function resetFall(i, top) {
-  fallPos[i * 3] = rand(-30, 40); fallPos[i * 3 + 1] = top ? rand(46, 54) : rand(-2, 52); fallPos[i * 3 + 2] = rand(-28, 28);
-  const k = fallKind;
+  // 落葉、花瓣從樹冠高度落下，只在大樓外的庭園與街道（現實裡不會從五十公尺高空、也不會穿過室內）；雨與螢火蟲才用整片天空
+  const k = fallKind, low = k === 'leaf' || k === 'petal', yTop = low ? rand(5, 11) : rand(46, 54);
+  let x, z, n = 0; do { x = rand(-30, 40); z = rand(-28, 28); } while (++n < 12 && Math.abs(x) < BW / 2 + 1.2 && Math.abs(z) < BD / 2 + 1.2);
+  fallPos[i * 3] = x; fallPos[i * 3 + 1] = top ? yTop : low ? rand(0, 11) : rand(-2, 52); fallPos[i * 3 + 2] = z;
   fallVel[i * 3] = k === 'rain' ? -2.2 : rand(-0.4, 0.4); fallVel[i * 3 + 2] = k === 'rain' ? 1.2 : rand(-0.4, 0.4);
   fallVel[i * 3 + 1] = k === 'rain' ? -rand(16, 22) : k === 'mote' || k === 'firefly' ? rand(-0.15, 0.25) : -rand(1.0, 2.0);
 }
 function setFall(kind) {
-  fallKind = kind; fallMat.map = fallTex(kind); fallMat.size = kind === 'rain' ? 13 : kind === 'firefly' ? 10 : kind === 'mote' ? 6 : 8; fallMat.needsUpdate = true;
+  fallKind = kind; fallMat.map = fallTex(kind); fallMat.size = kind === 'rain' ? 0.9 : kind === 'firefly' ? 0.5 : kind === 'mote' ? 0.3 : 0.45; fallMat.needsUpdate = true;
   const n = kind === 'firefly' ? 80 : kind === 'mote' ? 55 : kind === 'rain' ? FALL_N : 170; fallGeo.setDrawRange(0, n);
   for (let i = 0; i < FALL_N; i++) resetFall(i, false);
   fallGeo.attributes.position.needsUpdate = true;
@@ -2965,8 +2978,11 @@ function planBookings() {
     for (const st of slots.slice(i % 3).concat(slots)) {
       const room = BOOK.rooms.find(r => !busy[r].some(([a, b]) => st < b && st + dur > a)); if (!room) continue;
       busy[room].push([st, st + dur]);
-      const b = { id: host.role.id + key, room, start: st, end: st + dur, host, members, topic: mt ? '各組進度' : pick(BOOK_TOPICS), state: 'booked' };
-      BOOK.list.push(b); feed(`【預約】${fmtH(st)} ${findRoom(room).room.name}：${host.role.name}「${b.topic}」`, host); [host, ...members].forEach(d => logDiary(d, `今天 ${fmtH(st)} 在${findRoom(room).room.name}有會：${host.role.name}的「${b.topic}」`));
+      const past = st + dur <= tp.h;   // 開頁面時已經開完的會：只記成「開過了」，不再當新預約公告、門牌也不會顯示成下一場
+      const b = { id: host.role.id + key, room, start: st, end: st + dur, host, members, topic: mt ? '各組進度' : pick(BOOK_TOPICS), state: past ? 'done' : 'booked' };
+      BOOK.list.push(b); const rn = findRoom(room).room.name;
+      if (!past) feed(`【預約】${fmtH(st)} ${rn}：${host.role.name}「${b.topic}」`, host);
+      [host, ...members].forEach(d => logDiary(d, past ? `今天 ${fmtH(st)} 在${rn}開過會：${host.role.name}的「${b.topic}」` : `今天 ${fmtH(st)} 在${rn}有會：${host.role.name}的「${b.topic}」`));
       break;
     }
   });
@@ -3342,7 +3358,7 @@ function diaryHtml(d) {
 }
 // 工作日記（memory/journals/<角色>/）：npm run serve 時從 /data.json 讀；格式是「時間｜做了什麼｜當下小狀態｜下一步」
 function journalHtml(d) {
-  if (!d.journal || !d.journal.length) return `<h4>工作日記</h4><p class="empty">${live ? '這個月還沒有日記' : '用 npm run serve 開啟時，這裡會顯示 memory/journals 裡的工作日記與決策'}</p>`;
+  if (!d.journal || !d.journal.length) return live ? `<h4>工作日記</h4><p class="empty">這個月還沒有日記</p>` : '';   // 單獨開啟（預覽）時沒有日記資料就整段不顯示，不把開發說明露給觀眾
   const rows = [];
   d.journal.slice().reverse().forEach(l => {
     let m;
@@ -3402,7 +3418,7 @@ let live = false; const liveKey = {};
 async function loadStudio() {
   if (!/^https?:/.test(location.protocol)) return;
   try {
-    const r = await fetch('/data.json', { cache: 'no-store' }); if (!r.ok) return; const data = await r.json();
+    const r = await fetch('/data.json', { cache: 'no-store' }); if (!r.ok) { if (!live) clearInterval(studioPoll); return; } const data = await r.json();   // 預覽（沒有 npm run serve）時沒有 data.json：試一次就停，不每 15 秒刷一次 404
     const roles = data.roles || data.office?.roles || [];
     if (!roles.length) return;
     live = true;
@@ -3416,10 +3432,11 @@ async function loadStudio() {
     if (DEBUG) renderLib();
   } catch (e) { /* 單獨開啟時沒有資料，維持自主上演 */ }
 }
-setInterval(loadStudio, 15000);
+const studioPoll = setInterval(loadStudio, 15000);
 
 /* ===================== 啟動 ===================== */
-buildTextures(); buildTextures2(); buildTextures3(); if (window.OFFICE_EXT && OFFICE_EXT.textures) OFFICE_EXT.textures(EXT_H); buildBuilding(); layout(); buildNav(); buildFacade(); buildOutdoorNav(); refreshVis(); scene.add(fallPts);
+buildTextures(); buildTextures2(); buildTextures3(); if (window.OFFICE_EXT && OFFICE_EXT.textures) OFFICE_EXT.textures(EXT_H); buildBuilding(); layout(); buildNav(); if (window.OFFICE_REALISM) OFFICE_REALISM.ctx = { P, findRoom, FLOORS, navGrids, navFree, nearestFree, navPt, ELEV, now, rand, dolls };
+buildFacade(); buildOutdoorNav(); refreshVis(); scene.add(fallPts);
 try { buildRealEnv(); const allDolls = new Set(); dolls.forEach(d => { allDolls.add(d.body); if (d.deskProp) allDolls.add(d.deskProp); Object.values(d.extra || {}).forEach(x => allDolls.add(x)); }); FLOORS.forEach(fl => { realify(fl.g, new Set([...allDolls, SAND && SAND.group].filter(Boolean))); buildDownlights(fl, fl.g); }); } catch (e) { console.warn('寫實材質載入失敗', e); }
 FLOORS.forEach((fl, fi) => {    // 合併不會動的東西：小人、會切換顯示的道具、柱子另外處理
   const skip = new Set([fl.pillars, siteG, SAND && SAND.group]); dolls.forEach(d => { if (d.fi === fi) { skip.add(d.body); skip.add(d.deskProp); Object.values(d.extra).forEach(x => skip.add(x)); } });
@@ -3445,13 +3462,14 @@ resize(); renderCard(); renderLib(); loadStudio();
  */
 const CLEAN = !QS.has('ui'); if (CLEAN) document.body.classList.add('clean');
 let uiT = 0;
-function showUI() { if (!CLEAN) return; document.body.classList.add('ui'); uiT = 6; }
-['.hud', '#floors', '#feed'].forEach(q => { const n = document.querySelector(q); if (n) ['pointerdown', 'input', 'wheel'].forEach(ev => n.addEventListener(ev, () => { if (document.body.classList.contains('ui')) uiT = 6; }, { passive: true })); });
+function showUI() { if (!CLEAN) return; document.body.classList.add('ui'); uiT = 6; uiAt = performance.now(); }
+let uiAt = 0;   // 用真實時間算幾秒後收起（畫面很卡時 dt 被限制在 0.1，舊寫法會拖很久才收）
+['.hud', '#floors', '#feed'].forEach(q => { const n = document.querySelector(q); if (n) ['pointerdown', 'input', 'wheel'].forEach(ev => n.addEventListener(ev, () => { if (document.body.classList.contains('ui')) { uiT = 6; uiAt = performance.now(); } }, { passive: true })); });
 const AUTO = { idle: 0, step: -1, next: 0, on: !QS.has('still') && !QS.has('shot') };
 ['pointerdown', 'wheel', 'keydown'].forEach(ev => addEventListener(ev, () => { AUTO.idle = 0; AUTO.step = -1; }, { passive: true }));
 function busyFloor() { const n = FLOORS.map((f, i) => dolls.filter(d => d.fi === i && !d.hidden && !d.riding).length); let b = -1, bi = GF; n.forEach((v, i) => { if (FLOORS[i].roof) return; const k = v + Math.random() * 2; if (k > b) { b = k; bi = i; } }); return bi; }
 function autoTick(dt) {
-  if (uiT > 0 && (uiT -= dt) <= 0) document.body.classList.remove('ui');
+  if (uiT > 0 && performance.now() - uiAt > uiT * 1000) { uiT = 0; document.body.classList.remove('ui'); }
   if (!AUTO.on || selected || tween && AUTO.step < 0) return;
   AUTO.idle += dt; if (AUTO.idle < (AUTO.step < 0 ? 14 : 0)) return;
   if (!tween) controls.az += dt * 0.035;                       // 慢慢繞著轉
@@ -3489,6 +3507,15 @@ function adaptRes(dt) {
   let d = fps.dpr; if (f < 28 && d > GFX.minDpr) d = Math.max(GFX.minDpr, d - 0.25); else if (f > 55 && d < GFX.dpr) d = Math.min(GFX.dpr, d + 0.25);
   if (d !== fps.dpr && !document.hidden) { fps.dpr = d; renderer.setPixelRatio(d); resize(); }
 }
+/* 光源預算：每多一盞即時點光，畫面上每個像素都要多算一次（手機最吃這個）。
+ * 樓層裡的細節燈（B1 燈管、道具燈籠、展示球）只在鏡頭進到那一層時才開；整棟遠看時只留每層的室內主燈與地下剖面燈。
+ * 只在焦點換樓層時切換一次（three.js 會把光源數量不同的著色器各快取一份，不會每格重編）。 */
+const LIGHT_BUDGET = { list: null, focus: undefined };
+function lightBudget() {
+  if (LIGHT_BUDGET.focus === focus && LIGHT_BUDGET.list) return; LIGHT_BUDGET.focus = focus;
+  if (!LIGHT_BUDGET.list) { LIGHT_BUDGET.list = []; floorGroups.forEach((g, fi) => g.traverse(o => { if (o.isPointLight && !floorLights.includes(o)) LIGHT_BUDGET.list.push({ l: o, fi }); })); }
+  LIGHT_BUDGET.list.forEach(e => { let o = e.l.parent; while (o && !floorGroups.includes(o)) o = o.parent; e.fi = o ? floorGroups.indexOf(o) : e.fi; e.l.visible = focus === e.fi; });   // 小人身上的燈籠會跟著人換樓層，所以每次重找所在樓層
+}
 function frame() {
   const dt = Math.min(clock.getDelta(), 0.1), t = clock.elapsedTime;
   const pn = performance.now(); WCLK.ms += Math.min(pn - (WCLK.last ?? pn), 5000) * WCLK.speed; WCLK.last = pn;   // 世界時鐘用真實經過時間，畫面卡也不會慢
@@ -3498,8 +3525,9 @@ function frame() {
   stepTween(dt);
   dolls.forEach(d => poseDoll(d, animT, sdt));
   stepGlows(dt); stepLayout(dt);
-  updateCamera(); updateCutWalls();
+  updateCamera(); updateCutWalls(); lightBudget();
   if (window.OFFICE_EXT && OFFICE_EXT.tick) OFFICE_EXT.tick(t, dt);
+  if (window.OFFICE_REALISM) OFFICE_REALISM.tick(t, dt, focus);
   if (SAND && deepVisible(SAND.group)) SAND.tick(dt, taipei().h);
   sandCardTick(dt); autoTick(dt); chefTick(t, dt);
   if (FACADE && FACADE.tick) FACADE.tick(t, dt);
@@ -3535,7 +3563,7 @@ function frame() {
     const on = !!l.room && focus === l.floor;   // 全棟時不掛樓層牌，進到那層才顯示房間名
     l.el.classList.toggle('hidden', !on); if (on) { l.pos.copy(l.local); l.pos.y += floorGroups[l.floor].position.y; project(l.pos, l.el, 12); }
   });
-  stepFall(dt, t);
+  fallPts.visible = focus == null; if (fallPts.visible) stepFall(dt, t);   // 進到樓層裡就不顯示戶外的落葉雨點
   if (window.WEATHER && WEATHER.tick) { try { WEATHER.tick(dt, t); } catch (e) { /* 天氣出錯不影響場景 */ } }
   audioFrame(dt);
   countT += dt; if (countT > (WCLK.speed > 1 ? 0.25 : 1)) { countT = 0; applyEnv(); bookingTick(); liftFeed(); if (selected) { const w = document.getElementById('cardWhere'); if (w) w.textContent = '現在在：' + whereOf(selected); if (selected.diaryShown !== selected.diaryVer) { const dn = document.getElementById('diaryNow'); if (dn) dn.innerHTML = diaryHtml(selected); selected.diaryShown = selected.diaryVer; } } }
