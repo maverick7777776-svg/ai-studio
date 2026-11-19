@@ -16,14 +16,15 @@
 (function () {
 'use strict';
 const SV = 1.2;                                            // 垂直放大倍率
-const LEVELS = [0, 4.8, 9, 13.2, 17.4, 21.6, 25.8, 30, 34.2];   // B07 地上八層對齊標高
+const LEVELS = [0, 4.8, 9, 13.2, 17.4, 21.6, 25.8, 30, 34.2, 38.4];   // B07 地上八層對齊標高＋9F 廚房層（2026-11 加蓋，同樣 4.2 m 樓高）
+const NF = LEVELS.length - 1;   // 地上樓層數
 window.YUYU_LEVELS = LEVELS.map(z => z * SV);              // 給 office3d.js 排樓層
-const RF = 34.2;
+const RF = LEVELS[NF];
 
 /* ---------- BD01 數字（括號是圖號） ---------- */
 const BD = {
-  pvX: [2, 5.5, 9, 12.5], pvY: [2, 6, 10, 14, 18], pvW: 3.1, pvD: 3.4, pvTop: 34.65,   // B06
-  mech: { x0: 18.5, x1: 29.5, y0: 4, y1: 20, top: 37.2, fans: [[21, 8.5], [24, 8.5], [27, 8.5], [21, 15.5], [24, 15.5], [27, 15.5]] },   // R01：東半部大百葉設備屋
+  pvX: [2, 5.5, 9, 12.5], pvY: [2, 6, 10, 14, 18], pvW: 3.1, pvD: 3.4, pvTop: RF + 0.45,   // B06
+  mech: { x0: 18.5, x1: 29.5, y0: 4, y1: 20, top: RF + 3.0, fans: [[21, 8.5], [24, 8.5], [27, 8.5], [21, 15.5], [24, 15.5], [27, 15.5]] },   // R01：東半部大百葉設備屋
   // R03 基地平面 T01–T10＋R01 四向圖裡的小喬木、粉花樹：[X, Y, 種類, 種在花槽裡]
   //   big＝大喬木 H7.2／冠 4.4（R03 ①）、young＝前庭小喬木 H6.0／冠 3.2、bloom＝粉花樹 H4.8／冠 3.2
   trees: [
@@ -189,7 +190,7 @@ function build(ctx) {
   };
   const REFL = ['frame', 'fin', 'bronze', 'bronze2', 'pv', 'alu', 'louver', 'metal', 'door', 'slab', 'mull', 'stoneF'];
   // 窗：每層一個材質，貼暖光室內圖並自己發光；晚上、有人的樓層更亮（不透明，全棟只看外觀）
-  const glassMats = LEVELS.slice(0, 8).map(() => new T.MeshStandardMaterial({
+  const glassMats = LEVELS.slice(0, NF).map(() => new T.MeshStandardMaterial({
     color: 0x5a524a, map: TX.interior, emissive: 0xffdcb0, emissiveMap: TX.interior, emissiveIntensity: 0.6, roughness: 0.14, metalness: 0.1, envMap: envTex, envMapIntensity: 0.45,
   }));
   glassMats.forEach(m => (m.userData.k = 0.3));
@@ -274,7 +275,7 @@ function build(ctx) {
   const FG = 0.36, finSpan = ([tc, n]) => [tc - (n - 1) * FG / 2 - 0.1, tc + (n - 1) * FG / 2 + 0.1];
   // ---- 玻璃：貼暖光室內圖（天花線燈、桌椅、盆栽），從外面看得到裡面亮著；1F 主入口、北面實牆處切開 ----
   for (const [k, F] of Object.entries(FACES)) {
-    for (let f = 0; f < 8; f++) {
+    for (let f = 0; f < NF; f++) {
       // 貼圖橫向週期：辦公樓層 7 m 三組座位、1F 大廳 24 m（鏡射一組）
       const m = 'glass' + f, z0 = f ? Lv[f] + 0.25 : 0.12, z1 = Lv[f + 1] - 0.25, v = z => (z - z0) / (z1 - z0), U = f ? 7 : 24;
       const gq = (a, b, za, zb) => fquad(m, F, a, b, 0, za, zb, [[a / U, v(za)], [b / U, v(za)], [b / U, v(zb)], [a / U, v(zb)]]);
@@ -297,9 +298,9 @@ function build(ctx) {
     box(m, -out, 32 + out, -out, inn, z0, z1); box(m, -out, 32 + out, 24 - inn, 24 + out, z0, z1);
     box(m, -out, inn, inn, 24 - inn, z0, z1, 'sn'); box(m, 32 - inn, 32 + out, inn, 24 - inn, z0, z1, 'sn');
   };
-  for (let f = 1; f < 8; f++) ring('slab', Lv[f] - 0.25, Lv[f] + 0.25, OUT, 0.3);
+  for (let f = 1; f < NF; f++) ring('slab', Lv[f] - 0.25, Lv[f] + 0.25, OUT, 0.3);
   for (const [k, F] of Object.entries(FACES)) {
-    for (let f = 1; f < 8; f++) {
+    for (let f = 1; f < NF; f++) {
       const zb = Lv[f] + 0.25, zr = zb + 1.0;
       fbox('mull', F, CW, F.L - CW, OUT - 0.09, OUT - 0.02, zr, zr + 0.06, 'a');            // 扶手
       fquad('balGlass', F, CW, F.L - CW, OUT - 0.055, zb, zr);                              // 玻璃欄板
@@ -311,7 +312,7 @@ function build(ctx) {
     const rp = rng(77), LEAF = ['leafV', 'leafW', 'leafV', 'leafM'];
     for (const [k, F] of Object.entries(FACES)) {
       const spans = [...SPEC[k].map(finSpan), ...(PIL[k] || []).map(t => [t - PW - 0.1, t + PW + 0.1])];
-      for (let f = 1; f < 8; f++) {
+      for (let f = 1; f < NF; f++) {
         for (let t = CW + 0.9; t < F.L - CW - 0.7; t += 1.3 + rp() * 0.8) {
           if (spans.some(([a, b]) => t > a - 0.75 && t < b + 0.75)) continue;
           if (rp() < 0.18) continue;
@@ -330,14 +331,14 @@ function build(ctx) {
     const xa = cx ? 32 - CW : -OUT - 0.05, xb = cx ? 32 + OUT + 0.05 : CW, ya = cy ? 24 - CW : -OUT - 0.05, yb = cy ? 24 + OUT + 0.05 : CW;
     box('stoneF', xa, xb, ya, yb, 0, PAR);
   });
-  ring('stoneF', Lv[8] - 0.25, PAR, OUT, 0.3);
+  ring('stoneF', Lv[NF] - 0.25, PAR, OUT, 0.3);
   ring('bronze', PAR, PAR + 0.06, OUT + 0.04, 0.34);
   ring('charcoal', 0, 0.12, 0.12, 0.3);
   // ---- 銅木鰭：每片厚 0.10、深 0.36、間距 0.36，掛在陽台外緣前面（片和片之間看得到縫），從地面（或二樓）一路到女兒牆頂，束和束之間是寬窗 ----
   for (const [k, F] of Object.entries(FACES)) SPEC[k].forEach(([tc, n, sf]) => {
     const z0 = sf ? Lv[1] - 0.2 : 0, z1 = PAR - 0.1;
     for (let i = 0; i < n; i++) { const t = tc + (i - (n - 1) / 2) * FG; fbox('fin', F, t - 0.05, t + 0.05, OUT - 0.06, OUT + 0.39, z0, z1); }   // R02 ①：單片深 0.45
-    if (n <= 3) for (let f = 1; f < 8; f++) fbox('bronze', F, tc - (n - 1) * FG / 2, tc + (n - 1) * FG / 2, OUT - 0.3, OUT - 0.06, Lv[f] + 0.25, Lv[f] + 0.33);   // 鰭掛在樓板邊的托架
+    if (n <= 3) for (let f = 1; f < NF; f++) fbox('bronze', F, tc - (n - 1) * FG / 2, tc + (n - 1) * FG / 2, OUT - 0.3, OUT - 0.06, Lv[f] + 0.25, Lv[f] + 0.33);   // 鰭掛在樓板邊的托架
   });
   for (const [k, ts] of Object.entries(PIL)) ts.forEach(t => fbox('stoneF', FACES[k], t - PW, t + PW, 0, OUT + 0.22, 0, PAR, 'i'));
   // ---- 主入口（B09）：中心 (16,0)，雙扇玻璃門淨寬 2、高 3.2，門把 1.00–1.65 ----
