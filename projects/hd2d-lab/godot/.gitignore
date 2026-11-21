@@ -1,0 +1,10 @@
+# Godot 4 產生物（不進 repo）
+.godot/
+*.import
+/android/
+/export/
+*.translation
+# 截圖中間檔
+shots/_frames/
+# 網頁匯出若過大只留說明（見 NOTES.md）
+web-export/*.pck.tmp
