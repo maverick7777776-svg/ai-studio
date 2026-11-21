@@ -278,6 +278,27 @@ window.__ROSTER__ = [
   ]
  },
  {
+  "id": "facility",
+  "name": "巡脈人",
+  "post": "機電值班工程師",
+  "dept": "direct",
+  "lead": 0,
+  "sup": "boss",
+  "skills": [
+   "高低壓配電巡檢",
+   "給水與消防泵浦",
+   "發電機與電瓶",
+   "污水與集水坑",
+   "值班交接"
+  ],
+  "tools": [
+   "node tools/realism/plant-log.mjs",
+   "dashboard/realism/plant-data.js",
+   "B2 機房 3D 巡檢路線",
+   "auto-skill-finder"
+  ]
+ },
+ {
   "id": "fin-chart",
   "name": "刻線師",
   "post": "圖表與關鍵價",

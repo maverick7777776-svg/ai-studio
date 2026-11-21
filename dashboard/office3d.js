@@ -51,6 +51,7 @@ const LOOKS = [
   { id: 'fin-model', name: '秤島匠', post: '估值建模師', dept: 'fin', hair: 'bob', hc: C.ink, outfit: 'jacket', top: C.cream, glasses: 1, prop: 'scale' },
   // 掌杓人：矮壯、白廚師服、橘圍裙下襬過膝、頭巾在後腦打大結、腰後掛一支用到發黑的長柄湯杓；站在 6F 咖啡吧的爐台，不坐辦公桌
   { id: 'chef', name: '掌杓人', post: '廚師', dept: 'direct', hair: 'short', hc: C.ink, outfit: 'apron', top: C.white, apron: 0xd9622b, hat: 'kerchief', prop: 'ladle', stout: 1, station: 'stove' },
+  { id: 'facility', name: '巡脈人', post: '機電值班工程師', dept: 'direct', hair: 'short', hc: C.brown, outfit: 'jacket', top: 0x3a4250, hat: 'hardhat', prop: 'clipboard' },
   { id: 'fin-research', name: '點島客', post: '股票研究員', dept: 'fin', hair: 'spiky', hc: C.lav, outfit: 'hoodie', top: C.purple, prop: 'telescope' },
 ];
 // 名冊有、外觀表沒有的新角色：依 id 穩定地挑一套外觀，不會因為新增職位就少一個小人
@@ -572,7 +573,7 @@ const FLOORS = [
   { n: -2, tag: 'B2', name: '機房層', note: '水箱・加壓機房・電氣室', rooms: [
     { id: 'tanks', name: '水箱室', row: 'back', x: [-16.5, -1], deco: 'tanks', col: 0xc9d6e2 },
     { id: 'pumps', name: '加壓機房', row: 'back', x: [-1, EXL], deco: 'pumps', col: 0xbcd3e6 },
-    { id: 'elec', name: '電氣室', row: 'front', x: [-16.5, EXL], deco: 'elec', col: 0xd9d4c4 },
+    { id: 'elec', name: '電氣室', row: 'front', x: [-16.5, EXL], roles: [], pin: ['facility'], spot: [8.6, -0.6], deco: 'elec', col: 0xd9d4c4 },
   ] },
   { n: -1, tag: 'B1', name: '停車層', note: '停車場・物流備品', rooms: [
     { id: 'parking', name: '停車場', row: 'back', x: [-16.5, EXL], deco: 'parking', col: 0xcfcbc2 },
@@ -1064,6 +1065,9 @@ function buildBuilding() {
 /* 房間擺設 */
 function decorate(r, g) {
   const { cx, cz, x0, x1, outZ, inZ, sgn } = r;
+  // 每日寫實升級的房間可以整間換掉佈置（dashboard/realism/），回傳 true 就不畫舊的
+  const RD = window.OFFICE_REALISM && OFFICE_REALISM.deco && OFFICE_REALISM.deco[r.deco];
+  if (RD) { try { if (RD(r, g, { ...EXT_H, renderer, floorPatch }) === true) return; } catch (e) { console.warn('寫實佈置失敗，改用舊的', r.deco, e); } }
   const plants = (n = 2) => { makePlant(g, x0 + 0.8, outZ, 1.0); if (n > 1) makePlant(g, x1 - 0.8, outZ, 1.1); };
   switch (r.deco) {
     case 'kanban': standBoard(g, TEX.kanban, 4.4, 2.2, cx, outZ); plants(); makePlant(g, x1 - 0.8, inZ, 0.9); break;
