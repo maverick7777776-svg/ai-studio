@@ -1296,8 +1296,8 @@ func _apply_state(s: Dictionary) -> void:
 func _process(delta: float) -> void:
 	frame += 1
 	var t := Time.get_ticks_msec() / 1000.0
-	if shot_path != "":
-		t = frame / 30.0
+	if shot_path != "" or Engine.get_write_movie_path() != "":
+		t = frame / float(Engine.physics_ticks_per_second if Engine.get_write_movie_path() == "" else 24)
 	# 天氣與時段（auto 模式每幀重算目標）
 	if frame % 30 == 0 and shot_path == "":
 		target = _preset(_resolve_time(), _resolve_rain())
