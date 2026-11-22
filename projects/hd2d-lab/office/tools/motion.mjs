@@ -1,4 +1,4 @@
-// 逐格錄 10 秒動態：node tools/motion.mjs <輸出資料夾> <查詢字串> [格數=300]
+// 逐格錄動態：node tools/motion.mjs <輸出資料夾> <查詢字串> [格數=300]（第 2 輪用 450 格＝15 秒）
 import { chromium } from '/opt/node-tools/node_modules/playwright/index.mjs';
 const [dir, qs, n = '300'] = process.argv.slice(2);
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
