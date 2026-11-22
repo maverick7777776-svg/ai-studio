@@ -69,6 +69,7 @@ var shrine_light: OmniLight3D
 var k_override := 0.0          # 測試用：--k=1.5 讓 800×450 縮圖與 1600×900 同構圖
 var cam_mode := "r3"           # --cam=r2 用第 2 輪機位重拍（同機位對比）
 var tower_root: Node3D
+var board_mat: ShaderMaterial    # 第 4 輪：坡後像素天空看板
 
 
 func _ready() -> void:
@@ -456,7 +457,7 @@ func _update_camera(t: float) -> void:
 			dist = vs.y / (2.0 * tan(deg_to_rad(10.0)) * PX * k2)
 		else:
 			# 第 3 輪：焦點面 1 texel = 3 px（900 高），畫面多 33% 的世界 → 上緣放得下屋頂線、水塔、亮天與樹冠底
-			cam_target = Vector3(-0.2, 2.9, -2.6)
+			cam_target = Vector3(-0.2, 3.4, -2.6)  # 第 4 輪：再上移 0.5 m，讓坡後天空看板露出上緣
 			var k := maxf(1.0, roundf(vs.y / 300.0)) if k_override <= 0.0 else k_override
 			dist = vs.y / (2.0 * tan(deg_to_rad(10.0)) * PX * k)
 	var off := Basis(Vector3.UP, yaw) * (Vector3(0, sin(pitch), cos(pitch)) * dist)
@@ -923,8 +924,31 @@ func _build_background() -> void:
 		var sc := box(Vector3(1.6, 8.0, 1.6), c + Vector3(0, 4.0, 0), _flat(Color(0.2, 0.2, 0.2)))
 		sc.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 	# 遠山兩層＋地平線
+	_build_sky_board()
 	_mountain("mtn_near", Vector3(-30, -2.0, -150), Vector2(330, 16))
 	_mountain("mtn_far", Vector3(20, -2.0, -240), Vector2(560, 46))
+
+
+## 第 4 輪：坡後像素天空看板。22° 俯角下無限遠的天空進不了畫面，但立在目標後方約 20 m 的看板會被
+## 上緣視線先打到（桌機上緣視線在看板處約 y 5.4 m，坡頂地面 3 m）。像素密度 24·D_focus/D_board ≈ 16 texel/m。
+func _build_sky_board() -> void:
+	board_mat = ShaderMaterial.new()
+	board_mat.shader = preload("res://shaders/sky_board.gdshader")
+	board_mat.set_shader_parameter("noise_a", tex("noise_a"))
+	board_mat.set_shader_parameter("noise_b", tex("noise_b"))
+	var size := Vector2(120.0, 28.0)
+	board_mat.set_shader_parameter("board_size", size)
+	board_mat.set_shader_parameter("base_y", -1.0)
+	board_mat.set_shader_parameter("texel", 16.0)
+	var q := QuadMesh.new()
+	q.size = size
+	var mi := MeshInstance3D.new()
+	mi.mesh = q
+	mi.material_override = board_mat
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.position = Vector3(5.0, -1.0 + size.y * 0.5, -22.0)
+	mi.rotation_degrees.y = -15.0
+	add_child(mi)
 
 
 func _base_y(x: float) -> float:
@@ -1528,6 +1552,9 @@ func _apply_state(s: Dictionary) -> void:
 	sky_mat.set_shader_parameter("cloud_cover", s["cover"])
 	sky_mat.set_shader_parameter("stars", s["stars"])
 	sky_mat.set_shader_parameter("energy", s["sky_e"])
+	if board_mat:
+		for kk in [["top_color", "top"], ["mid_color", "mid"], ["horizon_color", "hor"], ["cloud_light", "cl"], ["cloud_dark", "cd"], ["sun_color", "skysun"], ["cloud_cover", "cover"], ["stars", "stars"], ["energy", "sky_e"]]:
+			board_mat.set_shader_parameter(kk[0], s[kk[1]])
 	env.ambient_light_energy = s["amb"]
 	env.ambient_light_color = s["amb_col"]
 	fill_light.light_energy = s["fill"]
