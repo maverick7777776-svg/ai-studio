@@ -51,6 +51,7 @@ const LOOKS = [
   { id: 'fin-model', name: '秤島匠', post: '估值建模師', dept: 'fin', hair: 'bob', hc: C.ink, outfit: 'jacket', top: C.cream, glasses: 1, prop: 'scale' },
   // 掌杓人：矮壯、白廚師服、橘圍裙下襬過膝、頭巾在後腦打大結、腰後掛一支用到發黑的長柄湯杓；站在 6F 咖啡吧的爐台，不坐辦公桌
   { id: 'chef', name: '掌杓人', post: '廚師', dept: 'direct', hair: 'short', hc: C.ink, outfit: 'apron', top: C.white, apron: 0xd9622b, hat: 'kerchief', prop: 'ladle', stout: 1, station: 'stove' },
+  { id: 'facility', name: '巡脈人', post: '機電值班工程師', dept: 'direct', hair: 'short', hc: C.brown, outfit: 'jacket', top: 0x3a4250, hat: 'hardhat', prop: 'clipboard' },
   { id: 'fin-research', name: '點島客', post: '股票研究員', dept: 'fin', hair: 'spiky', hc: C.lav, outfit: 'hoodie', top: C.purple, prop: 'telescope' },
 ];
 // 名冊有、外觀表沒有的新角色：依 id 穩定地挑一套外觀，不會因為新增職位就少一個小人
@@ -572,7 +573,7 @@ const FLOORS = [
   { n: -2, tag: 'B2', name: '機房層', note: '水箱・加壓機房・電氣室', rooms: [
     { id: 'tanks', name: '水箱室', row: 'back', x: [-16.5, -1], deco: 'tanks', col: 0xc9d6e2 },
     { id: 'pumps', name: '加壓機房', row: 'back', x: [-1, EXL], deco: 'pumps', col: 0xbcd3e6 },
-    { id: 'elec', name: '電氣室', row: 'front', x: [-16.5, EXL], deco: 'elec', col: 0xd9d4c4 },
+    { id: 'elec', name: '電氣室', row: 'front', x: [-16.5, EXL], roles: [], pin: ['facility'], spot: [8.6, -0.6], deco: 'elec', col: 0xd9d4c4 },
   ] },
   { n: -1, tag: 'B1', name: '停車層', note: '停車場・物流備品', rooms: [
     { id: 'parking', name: '停車場', row: 'back', x: [-16.5, EXL], deco: 'parking', col: 0xcfcbc2 },
@@ -802,7 +803,7 @@ function miniChair(g, x, z, ry = 0, col = C.black) {   // 單椅：包布坐墊�
   [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, k]) => { const l = mesh(cyl(0.014, 0.012, 0.42, 6), F.blackSteel, a * 0.2, 0.2, k * 0.19, c); l.rotation.set(k * 0.06, 0, -a * 0.06); l.castShadow = false; });
 }
 function sofa(g, x, z, ry, col = C.purple) {   // 現代沙發：木腳＋底座＋三塊分開的坐墊＋靠墊＋細扶手＋抱枕
-  const F = furnMats(), fb = fabric(col), s = new T.Group(); s.position.set(x, 0.08, z); s.rotation.y = ry; g.add(s);
+  const F = furnMats(), fb = fabric(new T.Color(col).lerp(new T.Color(0x3b3540), 0.3).getHex()), s = new T.Group(); s.position.set(x, 0.08, z);   // 布色往深灰壓一點，像真的沙發布 s.rotation.y = ry; g.add(s);
   [-1.08, 1.08].forEach(a => [-0.36, 0.36].forEach(b => mesh(cyl(0.03, 0.022, 0.14, 8), F.walnut, a, 0.07, b, s)));
   mesh(rbox(2.4, 0.22, 0.95, 0.05), fb, 0, 0.25, 0, s);
   [-0.73, 0, 0.73].forEach(o => { mesh(rbox(0.71, 0.17, 0.74, 0.07), fb, o, 0.44, 0.07, s); mesh(rbox(0.71, 0.5, 0.2, 0.09), fb, o, 0.68, -0.34, s); });
@@ -1065,6 +1066,9 @@ function buildBuilding() {
 /* 房間擺設 */
 function decorate(r, g) {
   const { cx, cz, x0, x1, outZ, inZ, sgn } = r;
+  // 每日寫實升級的房間可以整間換掉佈置（dashboard/realism/），回傳 true 就不畫舊的
+  const RD = window.OFFICE_REALISM && OFFICE_REALISM.deco && OFFICE_REALISM.deco[r.deco];
+  if (RD) { try { if (RD(r, g, { ...EXT_H, renderer, floorPatch }) === true) return; } catch (e) { console.warn('寫實佈置失敗，改用舊的', r.deco, e); } }
   const plants = (n = 2) => { makePlant(g, x0 + 0.8, outZ, 1.0); if (n > 1) makePlant(g, x1 - 0.8, outZ, 1.1); };
   switch (r.deco) {
     case 'kanban': standBoard(g, TEX.kanban, 4.4, 2.2, cx, outZ); plants(); makePlant(g, x1 - 0.8, inZ, 0.9); break;
@@ -1074,13 +1078,31 @@ function decorate(r, g) {
       miniChair(g, cx - L / 2 - 0.7, cz, Math.PI / 2); miniChair(g, cx + L / 2 + 0.7, cz, -Math.PI / 2);
       standBoard(g, TEX.board, 3.4, 1.9, cx, outZ); plants(); break; }
     case 'pantry': {
-      mesh(rbox(8, 0.95, 0.85, 0.08), clay(C.cream2), cx - 1.5, 0.55, outZ, g); mesh(rbox(8.1, 0.08, 0.95, 0.04), clay(C.wood), cx - 1.5, 1.05, outZ, g);
-      const bo = mesh(cyl(0.28, 0.28, 0.75, 16), clay(0xf3a6c4), cx - 4.2, 1.5, outZ, g); mesh(sph(0.3, 14, 8), clay(0xf3a6c4), cx - 4.2, 1.9, outZ, g);
-      mesh(rbox(0.8, 0.8, 0.6, 0.06), clay(C.black, { r: 0.4 }), cx - 2.6, 1.5, outZ, g); mesh(sph(0.05), clay(C.red, { e: C.red, ei: 1 }), cx - 2.4, 1.65, outZ + sgn * 0.32, g);
-      mesh(rbox(0.9, 0.55, 0.65, 0.06), clay(C.silver, { m: 0.4, r: 0.4 }), cx - 1.2, 1.4, outZ, g); mesh(cyl(0.45, 0.4, 0.4, 16), clay(C.white), cx + 0.4, 1.3, outZ, g);
-      for (let i = 0; i < 5; i++) mesh(cyl(0.07, 0.06, 0.14, 10), clay([C.purple, C.cream, C.pink, C.teal, C.gold][i]), cx + 1.4 + i * 0.3, 1.18, outZ + 0.1, g);
-      mesh(rbox(1.2, 2.3, 1.0, 0.1), clay(C.silver, { m: 0.2, r: 0.35 }), x1 - 1.1, 1.2, outZ, g);
-      tableRound(g, cx + 0.5, cz + 0.2 * sgn, 1.1); [0, 1, 2, 3].forEach(i => { const a = i * Math.PI / 2 + 0.6; mesh(cyl(0.3, 0.3, 0.1, 14), fuzz(C.purple, C.lav), cx + 0.5 + Math.cos(a) * 1.7, 0.5, cz + 0.2 * sgn + Math.sin(a) * 1.7, g); });
+      {   // 咖啡吧（2026-11-19 寫實化）：橡木下櫃＋白色大理石檯面＋背牆開放層架；義式咖啡機（不鏽鋼、雙沖煮頭、壓力錶）、磨豆機、玻璃門冰箱、杯架、水槽龍頭
+        const F = furnMats(), kx = cx - 1.5, kz = outZ, fz = sgn;   // fz：朝房間那一側
+        mesh(new T.BoxGeometry(8, 0.86, 0.66), F.oak, kx, 0.51, kz, g); mesh(new T.BoxGeometry(7.9, 0.08, 0.6), F.blackSteel, kx, 0.12, kz + fz * 0.02, g);
+        for (let k = 0; k < 8; k++) { mesh(new T.BoxGeometry(0.004, 0.76, 0.01), F.blackSteel, kx - 4 + (k + 1) * 0.888, 0.55, kz + fz * 0.335, g); mesh(new T.BoxGeometry(0.3, 0.02, 0.02), F.brass, kx - 4 + k * 0.888 + 0.444, 0.84, kz + fz * 0.345, g); }   // 門片縫與黃銅把手
+        mesh(new T.BoxGeometry(8.1, 0.05, 0.72), F.marble, kx, 0.97, kz, g);
+        for (let k = 0; k < 2; k++) { mesh(new T.BoxGeometry(7.6, 0.04, 0.3), F.oak, kx, 1.65 + k * 0.5, kz - fz * 0.2, g); }   // 背牆層架
+        for (let k = 0; k < 14; k++) { const sx = kx - 3.4 + k * 0.5; if (k % 3 === 2) { mesh(cyl(0.07, 0.07, 0.22, 16), new T.MeshPhysicalMaterial({ color: 0xe8f2ee, transmission: 0.6, roughness: 0.08, transparent: true, opacity: 0.6 }), sx, 1.79, kz - fz * 0.2, g); mesh(cyl(0.06, 0.06, 0.12, 12), clay([0x5a3b26, 0x8a6a3e, 0xc9a77c][k % 3], { r: 0.9 }), sx, 1.74, kz - fz * 0.2, g); } else { for (let c = 0; c < 2; c++) mesh(cyl(0.045, 0.04, 0.09, 16), F.ceramic, sx - 0.06 + c * 0.12, 2.22, kz - fz * 0.2, g); } }
+        // 義式咖啡機
+        const em = new T.Group(); em.position.set(kx - 1.8, 1.0, kz - fz * 0.05); g.add(em);
+        const ss = new T.MeshPhysicalMaterial({ color: 0xd4d7db, metalness: 1, roughness: 0.18, clearcoat: 0.5 }); ss.userData.real = true;
+        mesh(rbox(0.85, 0.45, 0.5, 0.04), ss, 0, 0.225, 0, em); mesh(new T.BoxGeometry(0.86, 0.04, 0.5), F.blackSteel, 0, 0.47, 0, em); mesh(new T.BoxGeometry(0.7, 0.02, 0.18), F.blackSteel, 0, 0.03, fz * 0.3, em);
+        [-0.2, 0.2].forEach(dx => { mesh(cyl(0.05, 0.05, 0.08, 16), ss, dx, 0.27, fz * 0.29, em); const h = mesh(cyl(0.012, 0.012, 0.16, 8), F.walnut, dx, 0.22, fz * 0.38, em); h.rotation.x = Math.PI / 2; mesh(cyl(0.035, 0.03, 0.07, 14), F.ceramic, dx, 0.075, fz * 0.3, em); });
+        [-0.1, 0.1].forEach(dx => { const gg = mesh(new T.CircleGeometry(0.045, 20), clay(0xf4f2ea, { r: 0.3 }), dx, 0.38, fz * 0.252, em); if (fz < 0) gg.rotation.y = Math.PI; });
+        for (let k = 0; k < 6; k++) mesh(cyl(0.035, 0.03, 0.07, 14), F.ceramic, -0.3 + k * 0.12, 0.53, 0, em);   // 機頂溫杯
+        // 磨豆機
+        mesh(rbox(0.2, 0.36, 0.26, 0.03), F.blackSteel, kx - 0.9, 1.18, kz - fz * 0.05, g); mesh(new T.CylinderGeometry(0.08, 0.05, 0.2, 16), new T.MeshPhysicalMaterial({ color: 0x6b4a2e, transmission: 0.3, roughness: 0.1, transparent: true, opacity: 0.8 }), kx - 0.9, 1.46, kz - fz * 0.05, g);
+        // 水槽＋鵝頸龍頭
+        mesh(new T.BoxGeometry(0.5, 0.02, 0.38), clay(0x9aa0a6, { m: 0.9, r: 0.25 }), kx + 0.6, 1.0, kz, g); const fau = mesh(new T.TorusGeometry(0.1, 0.012, 8, 16, Math.PI), F.brass, kx + 0.6, 1.2, kz - fz * 0.15, g); fau.rotation.y = Math.PI / 2; mesh(cyl(0.012, 0.012, 0.2, 8), F.brass, kx + 0.6, 1.1, kz - fz * 0.25, g);
+        // 玻璃門冰箱（看得到裡面的牛奶、氣泡水）
+        const fx = x1 - 1.1; [-1, 1].forEach(e => mesh(new T.BoxGeometry(0.05, 2.0, 0.7), F.blackSteel, fx + e * 0.425, 1.08, kz, g)); mesh(new T.BoxGeometry(0.9, 0.1, 0.7), F.blackSteel, fx, 2.03, kz, g); mesh(new T.BoxGeometry(0.9, 0.12, 0.7), F.blackSteel, fx, 0.14, kz, g); mesh(new T.BoxGeometry(0.9, 2.0, 0.04), F.blackSteel, fx, 1.08, kz - fz * 0.33, g);   // 冰箱外殼只做框，前面是玻璃門
+        const gd = mesh(new T.BoxGeometry(0.8, 1.8, 0.02), new T.MeshPhysicalMaterial({ color: 0xdfeef0, transparent: true, opacity: 0.25, roughness: 0.05, depthWrite: false }), fx, 1.1, kz + fz * 0.36, g); gd.castShadow = false;
+        mesh(new T.BoxGeometry(0.78, 1.76, 0.02), clay(0xf4f2ea, { e: 0xfff4dc, ei: 0.5 }), fx, 1.1, kz - fz * 0.3, g); for (let k = 0; k < 4; k++) mesh(new T.BoxGeometry(0.78, 0.015, 0.55), clay(0xdfe6ea, { r: 0.2 }), fx, 0.29 + k * 0.42, kz, g);
+        for (let k = 0; k < 4; k++) for (let b = 0; b < 5; b++) mesh(cyl(0.035, 0.035, 0.24, 10), clay([0xfbf8f2, 0x6fb3c9, 0x8cc37a, 0xe8b04a][k], { r: 0.4 }), fx - 0.28 + b * 0.14, 0.42 + k * 0.42, kz + fz * 0.2, g);
+      }
+      tableRound(g, cx + 0.5, cz + 0.2 * sgn, 1.1); [0, 1, 2, 3].forEach(i => { const a = i * Math.PI / 2 + 0.6; { const px = cx + 0.5 + Math.cos(a) * 1.7, pz = cz + 0.2 * sgn + Math.sin(a) * 1.7; mesh(cyl(0.24, 0.24, 0.08, 24), fabric(0x5e5070), px, 0.52, pz, g); mesh(new T.TorusGeometry(0.18, 0.012, 6, 24), furnMats().brass, px, 0.3, pz, g).rotation.x = Math.PI / 2; [0, 1, 2, 3].forEach(l => { const lg = mesh(cyl(0.012, 0.012, 0.46, 6), furnMats().blackSteel, px + Math.cos(l * 1.57) * 0.17, 0.3, pz + Math.sin(l * 1.57) * 0.17, g); lg.castShadow = false; }); } });
       for (let i = 0; i < 4; i++) miniChair(g, x0 + 1.2 + i * 0.75, inZ + sgn * -0.2, Math.PI / 2 + (r.row === 'back' ? 0 : Math.PI) * 0, C.purple);
       mesh(rbox(1.4, 1.8, 0.5, 0.05), clay(C.wood), x0 + 1.0, 1.0, outZ + sgn * 1.4, g); for (let i = 0; i < 6; i++) mesh(rbox(0.28, 0.2, 0.2, 0.04), clay([C.red, C.gold, C.teal, C.pink, C.sage, C.lav][i]), x0 + 0.6 + (i % 3) * 0.4, 0.9 + Math.floor(i / 3) * 0.7, outZ + sgn * 1.4, g);
       plants(0); break; }
@@ -1100,7 +1122,20 @@ function decorate(r, g) {
       lamp(g, sx + 2.0, 0.1, cz - 1.9);   // 立燈
       makePlant(g, x0 + 0.8, outZ, 1.4); makePlant(g, x1 - 0.8, outZ, 1.2); makePlant(g, x1 - 0.8, inZ, 1.0); break; }
     case 'servers': {
-      for (let i = 0; i < 3; i++) { const x = x0 + 1.6 + i * 1.5; mesh(rbox(1.1, 2.7, 1.0, 0.08), clay(C.black, { r: 0.4 }), x, 1.45, outZ, g); for (let k = 0; k < 6; k++) mesh(rbox(0.8, 0.07, 0.04, 0.02), clay(k % 2 ? C.teal : C.gold, { e: k % 2 ? C.teal : C.gold, ei: 1.2 }), x, 0.65 + k * 0.38, outZ + sgn * 0.52, g); }
+      {   // 伺服器機櫃（2026-11-19）：42U 黑色機櫃、六角網孔門（看得到裡面一台台主機的燈號）、上方理線槽、地上冷通道蓋板
+        const F = furnMats();
+        const mesh2 = cvs(64, 128, (x, w, h) => { x.fillStyle = '#111'; x.fillRect(0, 0, w, h); for (let j = 0; j < h; j += 5) for (let i = (j / 5 % 2) * 2.5; i < w; i += 5) { x.fillStyle = '#3a3c40'; x.fillRect(i, j, 3, 3); } });
+        mesh2.wrapS = mesh2.wrapT = T.RepeatWrapping; mesh2.repeat.set(2, 4);
+        const door = new T.MeshStandardMaterial({ map: mesh2, alphaMap: mesh2, transparent: true, opacity: 0.85, metalness: 0.6, roughness: 0.4, side: T.DoubleSide }); door.userData.real = true;
+        const leds = [];
+        for (let i = 0; i < 3; i++) { const x = x0 + 1.6 + i * 1.5; mesh(new T.BoxGeometry(1.1, 2.7, 1.0), F.blackSteel, x, 1.45, outZ - sgn * 0.02, g);
+          for (let k = 0; k < 14; k++) { mesh(new T.BoxGeometry(0.96, 0.12, 0.02), clay(0x2a2c30, { r: 0.5, m: 0.4 }), x, 0.32 + k * 0.165, outZ + sgn * 0.47, g); for (let l = 0; l < 3; l++) leds.push([x - 0.4 + l * 0.05, 0.32 + k * 0.165, outZ + sgn * 0.485, (k + l + i) % 5 === 0 ? 0xffb340 : 0x3ad6a0]); }
+          const dm = mesh(new T.PlaneGeometry(1.0, 2.6), door, x, 1.45, outZ + sgn * 0.505, g); if (sgn < 0) dm.rotation.y = Math.PI; dm.castShadow = false; dm.userData.keep = true;
+          mesh(new T.BoxGeometry(1.1, 0.12, 0.3), clay(0x8a8f96, { m: 0.6, r: 0.4 }), x, 2.92, outZ, g); }
+        const lm = new T.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 1.6 }), im = new T.InstancedMesh(new T.BoxGeometry(0.02, 0.02, 0.01), lm, leds.length); const m4 = new T.Matrix4(), cc = new T.Color();
+        leds.forEach(([lx, ly, lz, c], k) => { m4.makeTranslation(lx, ly, lz); im.setMatrixAt(k, m4); im.setColorAt(k, cc.setHex(c)); }); im.userData.keep = true; g.add(im);
+        const fl = mesh(new T.BoxGeometry(4.6, 0.02, 1.2), new T.MeshStandardMaterial({ map: floorTex().raised, roughness: 0.7 }), x0 + 3.1, 0.125, outZ + sgn * 1.15, g); fl.castShadow = false;
+      }
       [0, 1].forEach(i => { const b = mesh(lumpy(sph(0.5, 14, 10), 0.12, 6, i), fuzz(i ? C.purple : C.lav, C.white), x1 - 1.4 - i * 1.3, 0.4, outZ + sgn * 0.6, g); b.scale.set(1.2, 0.8, 1); });
       standBoard(g, TEX.board, 2.6, 1.5, x1 - 3.4, outZ); makePlant(g, x1 - 0.8, inZ, 0.9); break; }
     case 'seal': {
@@ -1137,9 +1172,9 @@ function decorate(r, g) {
       for (let row = 0; row < 2; row++) for (let i = 0; i < 4; i++) miniChair(g, cx - 2.7 + i * 1.8, sz + sgn * (3.0 + row * 1.0), r.row === 'back' ? Math.PI : 0, C.purple);
       [-1, 1].forEach(s => { const c = mesh(new T.ConeGeometry(0.4, 0.8, 12), clay(0xfff1c2, { e: 0xffd98a, ei: 0.9 }), cx + s * 3.9, 2.8, sz - sgn * 1.4, g); c.rotation.z = s * 0.6; }); break; }
     case 'bossroom': {
-      mesh(cyl(3.6, 3.6, 0.04, 36), fuzz(0x4a3b6d, C.lav), cx, 0.11, cz + 0.2, g).receiveShadow = true;
+      areaRug(g, { w: 11, d: 8.4, cx, cz: cz + 0.2 }, 0x4a3b6d);
       const w = buildProp('wheel'); w.scale.setScalar(3.4); w.position.set(x1 - 1.6, 2.1, outZ); w.rotation.x = 0; g.add(w); mesh(cyl(0.07, 0.07, 1.4, 8), clay(C.wood2), x1 - 1.6, 0.8, outZ - 0.04, g);
-      texBox(g, 3.6, 2.8, 0.6, TEX.books, x0 + 2.3, 1.5, outZ, C.wood2); [0, 1].forEach(i => { const t = buildProp('flask'); t.scale.setScalar(0); }); mesh(rbox(1.2, 1.9, 0.6, 0.06), clay(C.black), x1 - 3.6, 1.0, outZ, g); mesh(cyl(0.2, 0.1, 0.4, 12), clay(C.gold, { m: 0.7, r: 0.3 }), x1 - 3.6, 2.15, outZ, g); makePlant(g, x0 + 0.8, inZ, 1.2); makePlant(g, x1 - 0.8, inZ, 1.0); break; }
+      texBox(g, 3.6, 2.8, 0.6, TEX.books, x0 + 2.3, 1.5, outZ, C.wood2); [0, 1].forEach(i => { const t = buildProp('flask'); t.scale.setScalar(0); }); mesh(new T.BoxGeometry(1.4, 0.8, 0.5), furnMats().walnut, x1 - 3.6, 0.5, outZ, g); mesh(new T.BoxGeometry(1.42, 0.03, 0.52), furnMats().marble, x1 - 3.6, 0.915, outZ, g); mesh(new T.BoxGeometry(1.3, 0.08, 0.4), furnMats().blackSteel, x1 - 3.6, 0.06, outZ, g); lamp(g, x1 - 3.2, 1.2, outZ); mesh(cyl(0.12, 0.08, 0.3, 24), furnMats().brass, x1 - 3.9, 1.08, outZ, g); makePlant(g, x0 + 0.8, inZ, 1.2); makePlant(g, x1 - 0.8, inZ, 1.0); break; }
     case 'spirit': {
       const ring = mesh(new T.TorusGeometry(2.9, 0.06, 8, 40), clay(C.lav, { e: 0x9a7bd6, ei: 1.0 }), cx, 0.14, cz, g); ring.rotation.x = Math.PI / 2; ring.castShadow = false;
       mesh(cyl(0.5, 0.65, 1.0, 20), clay(C.black), x1 - 2.0, 0.6, outZ, g); mesh(sph(0.55, 24, 16), new T.MeshPhysicalMaterial({ color: C.lav, emissive: 0x9a7bd6, emissiveIntensity: 1.1, roughness: 0.1 }), x1 - 2.0, 1.75, outZ, g);
@@ -1205,7 +1240,13 @@ function decorate(r, g) {
       for (let i = 0; i < 2; i++) { const x = cx - 3 + i * 6; mesh(rbox(4.2, 0.1, 1.2, 0.05), clay(C.wood2), x, 0.85, outZ + sgn * 0.6, g); [-1, 0, 1].forEach(k => texBox(g, 1.3, 0.8, 0.08, TEX.paint, x + k * 1.35, 1.45, outZ + sgn * 0.3, C.ink, 0.7)); [-1.6, 1.6].forEach(dx => mesh(rbox(0.1, 0.8, 1.0, 0.02), clay(C.ink), x + dx, 0.45, outZ + sgn * 0.6, g)); miniChair(g, x, outZ + sgn * 1.7, r.row === 'back' ? Math.PI : 0); }
       sofa(g, cx, inZ - sgn * 0.6, r.row === 'back' ? Math.PI : 0, 0x8a7bb8); makePlant(g, x1 - 0.8, inZ, 0.9); break; }
     case 'recording': { // 錄音室：吸音板、麥克風、鍵盤、鋼琴
-      for (let i = 0; i < 6; i++) mesh(rbox(1.2, 1.2, 0.12, 0.08), clay(i % 2 ? 0x6d5a9c : 0x8a76c0, { r: 1 }), x0 + 1.5 + i * 1.5, 1.8, outZ - sgn * 0.2, g);
+      {   // 吸音牆（2026-11-19）：布包吸音板（有織紋）＋實木二次元擴散板交錯，下面一排橡木條吸音
+        const F = furnMats();
+        for (let i = 0; i < 6; i++) { const x = x0 + 1.5 + i * 1.5;
+          if (i % 3 === 1) { mesh(new T.BoxGeometry(1.2, 1.2, 0.04), F.walnut, x, 1.8, outZ - sgn * 0.24, g); for (let a = 0; a < 6; a++) for (let b = 0; b < 6; b++) { const dpt = 0.03 + ((a * 7 + b * 3) % 5) * 0.025; mesh(new T.BoxGeometry(0.18, 0.18, dpt), F.oak, x - 0.5 + a * 0.2, 1.3 + b * 0.2, outZ - sgn * (0.22 - dpt / 2), g).castShadow = false; } }
+          else mesh(rbox(1.2, 1.2, 0.08, 0.03), fabric(i % 2 ? 0x5e5070 : 0x7a6a8c), x, 1.8, outZ - sgn * 0.2, g); }
+        for (let k = 0; k < 40; k++) mesh(new T.BoxGeometry(0.04, 0.8, 0.04), F.oak, x0 + 0.9 + k * 0.23, 0.55, outZ - sgn * 0.22, g).castShadow = false;
+      }
       mesh(cyl(0.03, 0.03, 1.6, 8), clay(C.ink), cx - 2, 0.85, cz, g); mesh(cap(0.12, 0.2), clay(0x333340), cx - 2, 1.75, cz, g); mesh(rbox(2.4, 0.18, 0.8, 0.04), clay(C.ink), cx + 1.5, 0.9, cz, g); mesh(rbox(2.3, 0.04, 0.4, 0.02), clay(C.white), cx + 1.5, 1.0, cz + 0.15 * sgn, g); [-1, 1].forEach(s2 => mesh(rbox(0.1, 0.8, 0.6, 0.02), clay(C.ink), cx + 1.5 + s2 * 1.0, 0.45, cz, g));
       mesh(rbox(1.6, 1.0, 0.7, 0.08), clay(C.ink, { r: 0.3 }), x1 - 2.0, 0.6, outZ + sgn * 0.3, g); mesh(rbox(1.5, 0.05, 0.25, 0.02), clay(C.white), x1 - 2.0, 1.12, outZ + sgn * 0.6, g); makePlant(g, x1 - 0.8, inZ, 0.9); break; }
     case 'cowork': {    // 開放座位：長桌、筆電、吊燈
@@ -3376,7 +3417,7 @@ async function loadStudio() {
 const studioPoll = setInterval(loadStudio, 15000);
 
 /* ===================== 啟動 ===================== */
-buildTextures(); buildTextures2(); buildTextures3(); if (window.OFFICE_EXT && OFFICE_EXT.textures) OFFICE_EXT.textures(EXT_H); buildBuilding(); layout(); buildNav(); if (window.OFFICE_REALISM) OFFICE_REALISM.ctx = { P, findRoom, FLOORS, navGrids, navFree, nearestFree, navPt, ELEV, now, rand, dolls };
+buildTextures(); buildTextures2(); buildTextures3(); if (window.OFFICE_EXT && OFFICE_EXT.textures) OFFICE_EXT.textures(EXT_H); buildBuilding(); layout(); buildNav(); if (window.OFFICE_REALISM) OFFICE_REALISM.ctx = { P, findRoom, FLOORS, navGrids, navFree, nearestFree, navPt, ELEV, now, rand, dolls, STATES, SBY, setState, joinEvent, endEvent, after, feed, logDiary, isFree, onDuty, ENV, WCLK, hm, floorGroups, floorY };
 buildFacade(); buildOutdoorNav(); refreshVis(); scene.add(fallPts);
 try { buildRealEnv(); const allDolls = new Set(); dolls.forEach(d => { allDolls.add(d.body); if (d.deskProp) allDolls.add(d.deskProp); Object.values(d.extra || {}).forEach(x => allDolls.add(x)); }); FLOORS.forEach(fl => { realify(fl.g, new Set([...allDolls, SAND && SAND.group].filter(Boolean))); buildDownlights(fl, fl.g); }); } catch (e) { console.warn('寫實材質載入失敗', e); }
 FLOORS.forEach((fl, fi) => {    // 合併不會動的東西：小人、會切換顯示的道具、柱子另外處理
