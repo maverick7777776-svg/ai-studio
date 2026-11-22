@@ -443,7 +443,7 @@ func _update_camera(t: float) -> void:
 		yaw = deg_to_rad(-20.0)
 		dist = vs.x / (2.0 * tan(deg_to_rad(9.0)) * PX * (3.0 if k_override <= 0.0 else k_override))
 		# 第 3 輪：像素比 3（與桌機一致）；角色放在下三分點
-		cam_target = Vector3(-4.9, 3.3, -2.6)
+		cam_target = Vector3(-4.0, 2.3, -2.0)
 	else:
 		# 桌機：22° 俯視、FOV 20° 長焦；焦點面 1 texel = 4 螢幕 px（900 高時）→ D = H/(2·tan10°·24·k)
 		cam.keep_aspect = Camera3D.KEEP_HEIGHT
@@ -1051,12 +1051,12 @@ func _build_taiwan_details() -> void:
 	decal_quad("shrine", Vector3(-6.3, 0.5, -0.74))
 	# 第 3 輪：神龕光改成真的暖燈（有陰影、照得到 3 m 外的角色側臉）
 	var sl := OmniLight3D.new()
-	sl.position = Vector3(-6.05, 0.95, -0.3)
+	sl.position = Vector3(-5.6, 1.25, 0.15)
 	sl.light_color = Color(1.0, 0.56, 0.3)
 	sl.omni_range = 3.9
 	sl.omni_attenuation = 0.7
 	sl.light_energy = 0.8
-	sl.shadow_enabled = true
+	sl.shadow_enabled = false  # 野薑花會擋住角色側臉；不開陰影
 	sl.light_volumetric_fog_energy = 0.6
 	add_child(sl)
 	shrine_light = sl
@@ -1463,7 +1463,7 @@ func _preset(mode: String, rain: float) -> Dictionary:
 				"cl": Color(0.22, 0.24, 0.36), "cd": Color(0.05, 0.06, 0.12), "skysun": Color(0.7, 0.75, 1.0), "cover": 0.38, "stars": 1.2, "sky_e": 1.0,
 				"amb": 0.6, "amb_col": Color(0.2, 0.3, 0.75), "fog_col": Color(0.08, 0.1, 0.18), "fog_d": 0.006, "vol_d": 0.004, "vol_alb": Color(0.8, 0.85, 1.0),
 				"win": 1.3, "winl": 2.6, "lamp": 1.0, "fill": 0.0, "exposure": 1.7, "rim": Color(0.6, 0.7, 1.0), "rim_s": 0.25,
-				"shadow_tint": Color(0.75, 0.82, 1.2), "hi_tint": Color(1.0, 0.9, 0.75), "split": 0.15, "glow": 0.6, "fogtree": 0.03, "shadow_lift": 0.02, "dark_lift": Color(0.028, 0.036, 0.08), "shrine": 2.2,
+				"shadow_tint": Color(0.75, 0.82, 1.2), "hi_tint": Color(1.0, 0.9, 0.75), "split": 0.15, "glow": 0.6, "fogtree": 0.03, "shadow_lift": 0.02, "dark_lift": Color(0.028, 0.036, 0.08), "shrine": 3.2,
 			}
 		_:  # dusk：左後方側逆光、仰角 16°，光穿過榕樹冠往鏡頭右前方
 			p = {
@@ -1471,7 +1471,7 @@ func _preset(mode: String, rain: float) -> Dictionary:
 				"top": Color(0.2, 0.22, 0.45), "mid": Color(0.6, 0.48, 0.62), "hor": Color(1.0, 0.76, 0.55), "gnd": Color(0.18, 0.16, 0.22),
 				"cl": Color(1.3, 0.92, 0.72), "cd": Color(0.36, 0.3, 0.48), "skysun": Color(1.0, 0.76, 0.5), "cover": 0.5, "stars": 0.0, "sky_e": 1.0,
 				"amb": 0.2, "amb_col": Color(0.28, 0.36, 0.72), "fog_col": Color(0.45, 0.45, 0.62), "fog_d": 0.0015, "vol_d": 0.0004, "vol_alb": Color(1.0, 1.0, 1.0),
-				"win": 1.2, "winl": 1.2, "lamp": 0.3, "fill": 0.12, "exposure": 1.55, "rim": Color(1.0, 0.78, 0.52), "rim_s": 2.5,
+				"win": 0.75, "winl": 1.2, "lamp": 0.3, "fill": 0.12, "exposure": 1.55, "rim": Color(1.0, 0.78, 0.52), "rim_s": 2.5,
 				"shadow_tint": Color(0.5, 0.66, 1.45), "hi_tint": Color(1.0, 0.92, 0.82), "split": 0.1, "glow": 0.6, "fogtree": 0.35, "shadow_lift": 0.015, "dark_lift": Color(0.0, 0.012, 0.04), "shrine": 0.7,
 			}
 	p["rain"] = rain
@@ -1491,7 +1491,7 @@ func _preset(mode: String, rain: float) -> Dictionary:
 		p["cover"] = 0.97
 		p["skysun"] = Color(0, 0, 0)
 		p["amb_col"] = Color(0.42, 0.48, 0.6)
-		p["amb"] = 0.42 if mode != "night" else 0.25
+		p["amb"] = 0.3 if mode != "night" else 0.25
 		p["fog_col"] = Color(0.4, 0.44, 0.52)
 		p["fog_d"] = maxf(p["fog_d"] * 2.5, 0.008)
 		p["vol_d"] = 0.006
@@ -1500,7 +1500,7 @@ func _preset(mode: String, rain: float) -> Dictionary:
 		p["winl"] *= 1.6
 		p["lamp"] = maxf(p["lamp"], 1.2)
 		p["vig"] = 0.5
-		p["curve"] = 0.5
+		p["curve"] = 1.0
 		p["ssr_out"] = 4.0
 		p["dark_lift"] = Color(0.006, 0.014, 0.04) if mode != "night" else Color(0.02, 0.028, 0.065)
 		p["shrine"] *= 1.3
@@ -1509,7 +1509,7 @@ func _preset(mode: String, rain: float) -> Dictionary:
 		p["shadow_tint"] = Color(0.8, 0.88, 1.12)
 		p["split"] = 0.12
 		p["rim_s"] = 0.6
-		p["exposure"] *= 0.95
+		p["exposure"] *= 1.15
 	return p
 
 
@@ -1595,7 +1595,7 @@ func _place_reflection_puddles() -> void:
 		var k: float = C.y / (C.y + w.y)
 		var P: Vector3 = C + (Vector3(w.x, -w.y, w.z) - C) * k
 		pts.append(Vector2(P.x, P.z))
-	var pud := PackedVector4Array([Vector4(pts[0].x + 0.1, pts[0].y + 0.2, 1.5, 0.85), Vector4(2.4, 3.2, 1.6, 0.9), Vector4(-3.9, 3.6, 1.3, 0.8), Vector4(pts[1].x, pts[1].y, 1.6, 0.9), Vector4(4.4, 0.4, 1.1, 0.7)])
+	var pud := PackedVector4Array([Vector4(pts[0].x + 0.1, pts[0].y + 0.1, 1.7, 1.5), Vector4(2.4, 3.2, 1.6, 0.9), Vector4(-3.9, 3.6, 1.3, 0.8), Vector4(pts[1].x, pts[1].y, 1.6, 0.9), Vector4(4.4, 0.4, 1.1, 0.7)])
 	ground_mat.set_shader_parameter("puddles", pud)
 	print("reflection puddles: ", pts)
 
