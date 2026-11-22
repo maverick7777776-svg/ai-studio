@@ -700,9 +700,15 @@ func _build_banyan() -> void:
 		[Vector3(-2.2, -0.3, -2.4), Vector3(2.0, 1.3, 1.8)], [Vector3(1.8, 1.5, -2.2), Vector3(2.0, 1.2, 1.7)],
 		[Vector3(4.9, -0.7, -0.4), Vector3(1.7, 1.1, 1.6)],
 	]
+	# 光隧道：沿太陽方向在樹冠上打 5 條通道，光束就從這裡切出來
+	var sdir := Vector3(-0.6, 0.37, -0.71).normalized()
+	tunnels = [[center + Vector3(-2.2, 0.0, 1.0), 0.55], [center + Vector3(0.6, 0.5, 0.2), 0.5], [center + Vector3(2.6, -0.4, 1.2), 0.6],
+		[center + Vector3(-0.6, -0.6, 2.4), 0.45], [center + Vector3(1.4, 1.0, -1.6), 0.5]]
+	tunnel_dir = sdir
 	var cubes: Array = []
 	for c in clumps:
-		cubes.append_array(_voxel_clump(center + c[0], c[1], 3.0 / PX, 0.3))
+		cubes.append_array(_voxel_clump(center + c[0], c[1], 3.0 / PX, 0.4))
+	tunnels = []
 	_voxel_multimesh(cubes, 3.0 / PX, true)
 	print("banyan voxels: ", cubes.size())
 	# 氣根
@@ -730,7 +736,7 @@ func _voxel_clump(c: Vector3, r: Vector3, vs: float, holes: float) -> Array:
 	n2.seed = rng.randi()
 	n2.frequency = 1.3
 	var pal := [Color(0.1, 0.22, 0.24), Color(0.17, 0.34, 0.25), Color(0.32, 0.5, 0.22), Color(0.6, 0.7, 0.26)]
-	var sun_side := Vector3(-0.85, 0.35, -0.4).normalized()
+	var sun_side := Vector3(-0.6, 0.4, -0.7).normalized()
 	var lo := ((c - r * 1.25) / vs).floor()
 	var hi := ((c + r * 1.25) / vs).ceil()
 	for ix in range(int(lo.x), int(hi.x)):
@@ -742,6 +748,14 @@ func _voxel_clump(c: Vector3, r: Vector3, vs: float, holes: float) -> Array:
 				if f < 0.8 or f > 1.0:
 					continue
 				if n2.get_noise_3dv(p) < -1.0 + holes * 1.6 and f > 0.86:
+					continue
+				var cut := false
+				for tu in tunnels:
+					var rel: Vector3 = p - tu[0]
+					if (rel - tunnel_dir * rel.dot(tunnel_dir)).length() < tu[1]:
+						cut = true
+						break
+				if cut:
 					continue
 				var nrm := q.normalized()
 				var shade := nrm.y * 0.6 + nrm.dot(sun_side) * 0.35 + n2.get_noise_3dv(p * 2.0) * 0.25
@@ -787,6 +801,8 @@ func _build_near_branch() -> void:
 
 
 var tree_center := Vector3.ZERO
+var tunnels: Array = []
+var tunnel_dir := Vector3.UP
 
 
 # ---------------------------------------------------------------- 遠景
@@ -1313,8 +1329,8 @@ func _build_fog_volumes() -> void:
 	fog_tree = FogVolume.new()
 	fog_tree.shape = RenderingServer.FOG_VOLUME_SHAPE_ELLIPSOID
 	# 沿光束路徑擺一顆細長橢球霧：從樹冠往右前方斜下（只有在樹冠陰影裡的霧才切得出光束）
-	fog_tree.size = Vector3(9, 4.5, 20)
-	fog_tree.position = Vector3(-0.5, 3.6, -0.5)
+	fog_tree.size = Vector3(9, 4.5, 18)
+	fog_tree.position = Vector3(-2.8, 3.4, 1.6)
 	var fm := FogMaterial.new()
 	fm.density = 0.05
 	fm.albedo = Color(1.0, 0.97, 0.94)
@@ -1322,7 +1338,7 @@ func _build_fog_volumes() -> void:
 	fm.edge_fade = 0.5
 	fog_tree.material = fm
 	add_child(fog_tree)
-	fog_tree.look_at_from_position(fog_tree.position, fog_tree.position + Vector3(0.83, -0.28, 0.48), Vector3.UP)
+	fog_tree.look_at_from_position(fog_tree.position, fog_tree.position + Vector3(0.6, -0.37, 0.71), Vector3.UP)
 	fog_water = FogVolume.new()
 	fog_water.shape = RenderingServer.FOG_VOLUME_SHAPE_BOX
 	fog_water.size = Vector3(5, 1.2, 30)
@@ -1423,12 +1439,12 @@ func _preset(mode: String, rain: float) -> Dictionary:
 			}
 		_:  # dusk：左後方側逆光、仰角 16°，光穿過榕樹冠往鏡頭右前方
 			p = {
-				"sun_dir": Vector3(-16, -122, 0), "sun_col": Color(1.0, 0.74, 0.5), "sun_e": 4.2, "sun_fog": 5.0,
+				"sun_dir": Vector3(-22, -140, 0), "sun_col": Color(1.0, 0.74, 0.5), "sun_e": 7.0, "sun_fog": 6.0,
 				"top": Color(0.2, 0.22, 0.45), "mid": Color(0.6, 0.48, 0.62), "hor": Color(1.0, 0.76, 0.55), "gnd": Color(0.18, 0.16, 0.22),
 				"cl": Color(1.3, 0.92, 0.72), "cd": Color(0.36, 0.3, 0.48), "skysun": Color(1.0, 0.76, 0.5), "cover": 0.5, "stars": 0.0, "sky_e": 1.0,
 				"amb": 0.35, "amb_col": Color(0.36, 0.4, 0.62), "fog_col": Color(0.55, 0.5, 0.66), "fog_d": 0.0025, "vol_d": 0.0018, "vol_alb": Color(1.0, 1.0, 1.0),
-				"win": 0.9, "winl": 1.0, "lamp": 0.3, "fill": 0.4, "exposure": 1.05, "rim": Color(1.0, 0.78, 0.52), "rim_s": 2.5,
-				"shadow_tint": Color(0.78, 0.85, 1.15), "hi_tint": Color(1.0, 0.9, 0.78), "split": 0.1, "glow": 0.6, "fogtree": 0.07,
+				"win": 0.9, "winl": 1.0, "lamp": 0.3, "fill": 0.5, "exposure": 1.15, "rim": Color(1.0, 0.78, 0.52), "rim_s": 2.5,
+				"shadow_tint": Color(0.78, 0.85, 1.15), "hi_tint": Color(1.0, 0.9, 0.78), "split": 0.1, "glow": 0.6, "fogtree": 0.1,
 			}
 	p["rain"] = rain
 	p["wet"] = 0.62 + rain * 0.38
