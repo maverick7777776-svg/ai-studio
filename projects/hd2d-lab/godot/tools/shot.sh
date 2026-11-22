@@ -6,4 +6,5 @@ OUT="$1"; RES="$2"; shift 2
 GODOT="${GODOT:-/home/user/tools/Godot_v4.4.1-stable_linux.x86_64}"
 FRAME="${SHOT_FRAME:-75}"
 cd "$(dirname "$0")/.."
-xvfb-run -a -s "-screen 0 1920x1920x24" "$GODOT" --path . --resolution "$RES" --fixed-fps 30 -- --shot="$OUT" --shot-frame="$FRAME" --hide-ui "$@" 2>&1 | grep -E "SHOT|SCRIPT ERROR|Parse Error" || true
+source tools/xvfb.sh
+"$GODOT" --path . --resolution "$RES" --fixed-fps 30 --quit-after $((FRAME+20)) -- --shot="$OUT" --shot-frame="$FRAME" --hide-ui "$@" 2>&1 | grep -E "SHOT|SCRIPT ERROR|Parse Error|ERROR: Failed" || true

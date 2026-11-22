@@ -380,9 +380,9 @@ func _update_camera(t: float) -> void:
 		# 直向手機：鏡頭往角色與老屋靠，水平視角固定，垂直多看天空與前景
 		cam.keep_aspect = Camera3D.KEEP_WIDTH
 		cam.fov = 21.0
-		cam_target = Vector3(-0.9, 3.2, -2.0)
+		cam_target = Vector3(-0.9, 3.4, -2.0)
 		var pitch := deg_to_rad(10.5)
-		cam_base_pos = cam_target + Vector3(0, sin(pitch), cos(pitch)) * 27.0
+		cam_base_pos = cam_target + Vector3(0, sin(pitch), cos(pitch)) * 22.0
 	else:
 		cam.keep_aspect = Camera3D.KEEP_HEIGHT
 		cam.fov = 28.0
@@ -761,7 +761,7 @@ func _build_background() -> void:
 	# 檳榔樹
 	for p in [Vector3(-3.5, 3.0, -16.0), Vector3(5.2, 3.0, -15.5), Vector3(17.0, 3.0, -19.5), Vector3(-21.0, 3.0, -18.0), Vector3(7.4, 3.0, -21.0), Vector3(24.0, 3.0, -22.0)]:
 		p.y = _base_y(p.x)
-		var hgt := rng.randf_range(8.0, 10.5) + (3.0 - p.y) * 0.6
+		var hgt: float = rng.randf_range(8.0, 10.5) + (3.0 - p.y) * 0.6
 		cyl(0.1, 0.13, hgt, p + Vector3(0, hgt * 0.5, 0), pixel_mat("plaster_b", Color(0.7, 0.72, 0.62), 0.9), Vector3(0, 0, rng.randf_range(-3, 3)), 6)
 		for r in 2:
 			var s := Sprite3D.new()
@@ -775,7 +775,7 @@ func _build_background() -> void:
 			s.rotation_degrees.y = r * 90.0 + 20.0
 			add_child(s)
 	# 遠山兩層＋地平線
-	_mountain("mtn_near", Vector3(0, -2.0, -140), Vector2(330, 26))
+	_mountain("mtn_near", Vector3(-30, -2.0, -150), Vector2(330, 16))
 	_mountain("mtn_far", Vector3(20, -2.0, -240), Vector2(560, 46))
 
 
@@ -1037,8 +1037,8 @@ func _build_particles() -> void:
 	rain_fx.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	# 雨滴水花
 	var smat := _particle_mat("p_splash", 1, 1, false)
-	smat.albedo_color = Color(0.8, 0.85, 0.95)
-	splash_fx = _particles(500, 0.3, Vector3(-1, 0.06, 1), Vector3(12, 0.0, 9), Vector2(0.15, 0.1), smat)
+	smat.albedo_color = Color(0.55, 0.6, 0.7)
+	splash_fx = _particles(260, 0.25, Vector3(-1, 0.04, 1), Vector3(12, 0.0, 9), Vector2(0.09, 0.06), smat)
 	var spm := splash_fx.process_material as ParticleProcessMaterial
 	spm.gravity = Vector3.ZERO
 	spm.scale_min = 0.6
@@ -1202,12 +1202,12 @@ func _preset(mode: String, rain: float) -> Dictionary:
 			}
 		"night":
 			p = {
-				"sun_dir": Vector3(-35, -40, 0), "sun_col": Color(0.55, 0.65, 1.0), "sun_e": 0.35,
+				"sun_dir": Vector3(-35, -40, 0), "sun_col": Color(0.55, 0.65, 1.0), "sun_e": 0.7,
 				"top": Color(0.02, 0.03, 0.08), "mid": Color(0.05, 0.07, 0.16), "hor": Color(0.16, 0.14, 0.26), "gnd": Color(0.03, 0.03, 0.05),
 				"cl": Color(0.22, 0.24, 0.36), "cd": Color(0.05, 0.06, 0.12), "skysun": Color(0.7, 0.75, 1.0), "cover": 0.38, "stars": 1.2, "sky_e": 1.0,
-				"amb": 0.35, "fog_col": Color(0.08, 0.1, 0.18), "fog_d": 0.008, "vol_d": 0.018, "vol_alb": Color(0.8, 0.85, 1.0),
-				"win": 3.2, "winl": 2.6, "lamp": 1.0, "exposure": 1.25, "rim": Color(0.6, 0.7, 1.0), "rim_s": 0.6,
-				"shadow_tint": Color(0.25, 0.3, 0.6), "hi_tint": Color(1.0, 0.8, 0.6), "split": 0.3, "glow": 1.2, "fogtree": 0.02,
+				"amb": 0.55, "fog_col": Color(0.08, 0.1, 0.18), "fog_d": 0.008, "vol_d": 0.018, "vol_alb": Color(0.8, 0.85, 1.0),
+				"win": 1.3, "winl": 2.2, "lamp": 1.0, "exposure": 1.25, "rim": Color(0.6, 0.7, 1.0), "rim_s": 0.6,
+				"shadow_tint": Color(0.25, 0.3, 0.6), "hi_tint": Color(1.0, 0.8, 0.6), "split": 0.3, "glow": 0.6, "fogtree": 0.02,
 			}
 		_:  # dusk 約 16:30–17:30，低角度斜陽從左前方
 			p = {
