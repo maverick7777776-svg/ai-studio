@@ -926,6 +926,14 @@ function build(ctx) {
       poolMat.opacity = n * 0.85; poolMesh.visible = n > 0.03; haloMat.opacity = n * 0.9; haloG.visible = n > 0.03;
       if (envTex) REFL.forEach(k => { const m = M[k]; if (m.userData.e0 == null) m.userData.e0 = m.envMapIntensity; m.envMapIntensity = m.userData.e0 * (1 - n * 0.7); });
     },
+    setSeason(se) {   // 高雄常綠樹多：四季差在綠的深淺與色溫；粉花樹只在春天開花，其他季節是綠葉
+      const LEAF = ['leafD', 'leafM', 'leafL', 'leafT', 'leafS', 'leafV', 'leafW'], BLOOM = ['bloomA', 'bloomB', 'bloomC'];
+      [...LEAF, ...BLOOM].forEach(k => { if (!M[k].userData.c0) M[k].userData.c0 = M[k].color.clone(); });
+      const to = { 春: [0xb8d860, 0.12], 夏: [0x2f6a2a, 0.18], 秋: [0xc9a24a, 0.28], 冬: [0x7a8466, 0.24] }[se] || [0xffffff, 0];
+      const tint = new T.Color(to[0]);
+      LEAF.forEach(k => M[k].color.copy(M[k].userData.c0).lerp(tint, to[1]));
+      BLOOM.forEach((k, i) => { const c = M[k].userData.c0.clone(); if (se !== '春') c.copy(M[['leafM', 'leafT', 'leafL'][i]].color); M[k].color.copy(c); });
+    },
     tick(t, dt) { const d = Math.min(0.1, dt || 0.016) * 7; fans.forEach((f, i) => (f.rotation.z += d * (i ? 0.92 : 1))); },
   };
 }

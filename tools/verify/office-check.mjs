@@ -184,10 +184,14 @@ for (const v of VIEWS) {
   }
   /* ---------- 夜航旅程 ---------- */
   if (!QUICK) {
-    const { ctx, page, log } = await open(v, '/journey.html', 12000);
-    await shot(page, join(OUT, `journey-${v.id}.jpg`));
-    metrics[`journey-${v.id}`] = { loadMs: log.loadMs, mb: +(log.bytes / 1e6).toFixed(2), reqs: log.reqs, fps: await measureFps(page, 3) };
-    report(`夜航 ${v.id}`, log); await ctx.close();
+    let j = null;
+    try {   // 夜航頁在雲端軟體繪圖下可能整頁崩潰；記成問題、不中斷整份驗證
+      j = await open(v, '/journey.html', 12000);
+      await shot(j.page, join(OUT, `journey-${v.id}.jpg`));
+      metrics[`journey-${v.id}`] = { loadMs: j.log.loadMs, mb: +(j.log.bytes / 1e6).toFixed(2), reqs: j.log.reqs, fps: await measureFps(j.page, 3) };
+      report(`夜航 ${v.id}`, j.log);
+    } catch (e) { add('中', `夜航 ${v.id}`, '頁面在量幀數時關閉：' + String(e.message || e).slice(0, 120) + '（雲端 swiftshader，待真機確認）'); }
+    if (j) await j.ctx.close().catch(() => {});
   }
 }
 await browser.close(); server.close();

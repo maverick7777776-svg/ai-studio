@@ -2662,6 +2662,7 @@ function applyEnv(force) {
     ENV.key = sKey;
     seasonMats.leafA.color.set(S.leafA); seasonMats.leafB.color.set(S.leafB); seasonMats.lawn.color.set(S.lawn).multiplyScalar(0.8); seasonMats.leafA.color.multiplyScalar(1.25); seasonMats.leafB.color.multiplyScalar(1.25);
     setFall(se === '夏' && sk.night > 0.5 ? 'firefly' : S.fall);
+    if (FACADE && FACADE.setSeason) FACADE.setSeason(se);   // 外觀基地樹也跟季節
   }
   clockEl.textContent = `${tp.m}/${tp.d}（${WEEK[tp.wd] ?? ''}）${se}・${per} ${String(tp.hh).padStart(2, '0')}:${tp.mm}`;
 }
