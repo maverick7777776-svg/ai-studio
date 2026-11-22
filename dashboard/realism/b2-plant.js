@@ -20,7 +20,10 @@
 
   /* ---------- 共用小工具 ---------- */
   const canvasTex = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return t; };
-  const std = o => new T.MeshStandardMaterial(Object.assign({ roughness: 0.6, metalness: 0 }, o));
+  // 同色同參數的材質共用一份（材質數少、繪製批次才合得起來）；有貼圖或要個別改的才各自 new
+  const MATS = new Map();
+  const std = o => { const plain = !o.map && !o.transparent && !o.side; const k = plain ? JSON.stringify(o) : null;
+    if (k && MATS.has(k)) return MATS.get(k); const m = new T.MeshStandardMaterial(Object.assign({ roughness: 0.6, metalness: 0 }, o)); if (k) MATS.set(k, m); return m; };
   const keep = o => { o.traverse(m => { m.userData.keep = true; }); return o; };
   function box(g, w, h, d, m, x, y, z) { const o = new T.Mesh(new T.BoxGeometry(w, h, d), m); o.position.set(x, y, z); o.castShadow = true; o.receiveShadow = true; g.add(o); return o; }
   function cylY(g, r, h, m, x, y, z, seg = 18) { const o = new T.Mesh(new T.CylinderGeometry(r, r, h, seg), m); o.position.set(x, y, z); o.castShadow = true; o.receiveShadow = true; g.add(o); return o; }
@@ -268,7 +271,7 @@
     // 值班台旁的巡檢紀錄板（每輪抄完更新）
     const lb = new T.Group(); lb.position.set(cx + 10.6, 0, inZ - sgn * 0.35); lb.rotation.y = sgn > 0 ? Math.PI : 0; g.add(lb);
     [-0.62, 0.62].forEach(dx => box(lb, 0.05, 1.8, 0.05, std({ color: 0x9aa0a6, metalness: 0.7 }), dx, 0.9, 0));
-    BOARD = new T.Mesh(new T.PlaneGeometry(1.2, 0.84), std({ color: 0xffffff, roughness: 0.5 })); BOARD.position.set(0, 1.35, 0.03); BOARD.userData.keep = true; lb.add(BOARD);
+    BOARD = new T.Mesh(new T.PlaneGeometry(1.2, 0.84), new T.MeshStandardMaterial({ color: 0xffffff, roughness: 0.5 })); BOARD.position.set(0, 1.35, 0.03); BOARD.userData.keep = true; lb.add(BOARD);
     box(lb, 1.26, 0.9, 0.03, std({ color: 0xb8bcc2, metalness: 0.6 }), 0, 1.35, 0.0);
     SPOT.desk = { x: cx + 10.6, z: inZ - sgn * 1.2, h: Math.PI - toWall };
   }
