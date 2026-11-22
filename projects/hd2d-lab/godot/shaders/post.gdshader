@@ -7,6 +7,7 @@ uniform float grain = 0.015;
 uniform vec4 shadow_tint : source_color = vec4(0.78, 0.85, 1.15, 1.0); // 乘在暗部的係數（<1 去紅、>1 加藍）
 uniform vec4 highlight_tint : source_color = vec4(1.0, 0.9, 0.78, 1.0);
 uniform float split_amount = 0.1;
+uniform float shadow_lift = 0.012; // 最暗處補一點藍紫，讓暗部不是死黑也不是褐色
 
 float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 
@@ -23,6 +24,10 @@ void fragment() {
 	float l = dot(c, vec3(0.299, 0.587, 0.114));
 	// 暗部：減紅加藍（不整體提亮）
 	c = mix(c, c * shadow_tint.rgb, 1.0 - smoothstep(0.0, 0.4, l));
+	// 深暗部：先去飽和再染藍紫（避免紅磚、木頭的暗面變褐色）
+	float ll = dot(c, vec3(0.299, 0.587, 0.114));
+	c = mix(c, vec3(ll) * vec3(0.8, 0.88, 1.35), (1.0 - smoothstep(0.0, 0.3, ll)) * 0.75);
+	c += vec3(0.35, 0.4, 1.0) * shadow_lift * (1.0 - smoothstep(0.0, 0.22, l));
 	// 亮部：輕微暖
 	c = mix(c, c * highlight_tint.rgb, smoothstep(0.55, 1.0, l) * split_amount * 4.0);
 	float v = smoothstep(1.25, 0.35, r);

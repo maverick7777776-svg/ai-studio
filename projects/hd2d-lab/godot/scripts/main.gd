@@ -368,7 +368,7 @@ func _build_environment() -> void:
 	env.volumetric_fog_emission = Color(0.02, 0.025, 0.05)
 	# 色彩
 	env.adjustment_enabled = true
-	env.adjustment_contrast = 1.12
+	env.adjustment_contrast = 1.2
 	env.adjustment_saturation = 0.94
 	we.environment = env
 	add_child(we)
@@ -613,7 +613,7 @@ func _window(pos: Vector3, lit: bool, strength: float, open_shutter := false) ->
 func _build_annex() -> void:
 	var wood := pixel_mat("wood", Color.WHITE, 0.8)
 	var wd := pixel_mat("wood_dark", Color.WHITE, 0.8)
-	var metal := pixel_mat("metal", Color.WHITE, 0.4)
+	var metal := pixel_mat("metal", Color(0.8, 0.8, 0.8), 0.65)
 	box(Vector3(3.6, 3.1, 2.0), Vector3(4.8, 1.55, -6.5), wood)       # 後面的木屋室
 	box(Vector3(3.6, 0.12, 4.0), Vector3(4.8, 0.06, -3.5), pixel_mat("stone_block", Color(0.75, 0.72, 0.7), 0.6))
 	for p in [Vector3(6.45, 1.5, -1.7), Vector3(6.45, 1.5, -5.4), Vector3(3.15, 1.5, -1.7)]:
@@ -1430,21 +1430,21 @@ func _preset(mode: String, rain: float) -> Dictionary:
 		"night":
 			p = {
 				# 冷色月光從右後方
-				"sun_dir": Vector3(-35, 150, 0), "sun_col": Color(0.55, 0.62, 1.0), "sun_e": 0.25, "sun_fog": 1.5,
+				"sun_dir": Vector3(-35, 150, 0), "sun_col": Color(0.55, 0.62, 1.0), "sun_e": 0.15, "sun_fog": 1.5,
 				"top": Color(0.02, 0.03, 0.08), "mid": Color(0.05, 0.07, 0.16), "hor": Color(0.16, 0.14, 0.26), "gnd": Color(0.03, 0.03, 0.05),
 				"cl": Color(0.22, 0.24, 0.36), "cd": Color(0.05, 0.06, 0.12), "skysun": Color(0.7, 0.75, 1.0), "cover": 0.38, "stars": 1.2, "sky_e": 1.0,
-				"amb": 0.3, "amb_col": Color(0.28, 0.34, 0.6), "fog_col": Color(0.08, 0.1, 0.18), "fog_d": 0.006, "vol_d": 0.006, "vol_alb": Color(0.8, 0.85, 1.0),
-				"win": 1.3, "winl": 2.2, "lamp": 1.0, "fill": 0.0, "exposure": 1.3, "rim": Color(0.6, 0.7, 1.0), "rim_s": 1.0,
-				"shadow_tint": Color(0.75, 0.82, 1.2), "hi_tint": Color(1.0, 0.9, 0.75), "split": 0.15, "glow": 0.6, "fogtree": 0.03,
+				"amb": 0.45, "amb_col": Color(0.28, 0.34, 0.6), "fog_col": Color(0.08, 0.1, 0.18), "fog_d": 0.006, "vol_d": 0.006, "vol_alb": Color(0.8, 0.85, 1.0),
+				"win": 1.3, "winl": 2.6, "lamp": 1.0, "fill": 0.0, "exposure": 1.7, "rim": Color(0.6, 0.7, 1.0), "rim_s": 0.25,
+				"shadow_tint": Color(0.75, 0.82, 1.2), "hi_tint": Color(1.0, 0.9, 0.75), "split": 0.15, "glow": 0.6, "fogtree": 0.03, "shadow_lift": 0.02,
 			}
 		_:  # dusk：左後方側逆光、仰角 16°，光穿過榕樹冠往鏡頭右前方
 			p = {
 				"sun_dir": Vector3(-22, -140, 0), "sun_col": Color(1.0, 0.74, 0.5), "sun_e": 7.0, "sun_fog": 6.0,
 				"top": Color(0.2, 0.22, 0.45), "mid": Color(0.6, 0.48, 0.62), "hor": Color(1.0, 0.76, 0.55), "gnd": Color(0.18, 0.16, 0.22),
 				"cl": Color(1.3, 0.92, 0.72), "cd": Color(0.36, 0.3, 0.48), "skysun": Color(1.0, 0.76, 0.5), "cover": 0.5, "stars": 0.0, "sky_e": 1.0,
-				"amb": 0.35, "amb_col": Color(0.36, 0.4, 0.62), "fog_col": Color(0.55, 0.5, 0.66), "fog_d": 0.0025, "vol_d": 0.0018, "vol_alb": Color(1.0, 1.0, 1.0),
-				"win": 0.9, "winl": 1.0, "lamp": 0.3, "fill": 0.5, "exposure": 1.15, "rim": Color(1.0, 0.78, 0.52), "rim_s": 2.5,
-				"shadow_tint": Color(0.78, 0.85, 1.15), "hi_tint": Color(1.0, 0.9, 0.78), "split": 0.1, "glow": 0.6, "fogtree": 0.1,
+				"amb": 0.32, "amb_col": Color(0.3, 0.36, 0.66), "fog_col": Color(0.45, 0.45, 0.62), "fog_d": 0.0015, "vol_d": 0.0010, "vol_alb": Color(1.0, 1.0, 1.0),
+				"win": 0.9, "winl": 1.0, "lamp": 0.3, "fill": 0.35, "exposure": 1.1, "rim": Color(1.0, 0.78, 0.52), "rim_s": 2.5,
+				"shadow_tint": Color(0.5, 0.66, 1.45), "hi_tint": Color(1.0, 0.92, 0.82), "split": 0.1, "glow": 0.6, "fogtree": 0.09, "shadow_lift": 0.015,
 			}
 	p["rain"] = rain
 	p["wet"] = 0.62 + rain * 0.38
@@ -1522,6 +1522,7 @@ func _apply_state(s: Dictionary) -> void:
 		(m as ShaderMaterial).set_shader_parameter("rim_color", s["rim"])
 		(m as ShaderMaterial).set_shader_parameter("rim_dir", rd)
 	char_mat.set_shader_parameter("rim_strength", s["rim_s"])
+	post_mat.set_shader_parameter("shadow_lift", s["shadow_lift"] if s.has("shadow_lift") else 0.0)
 	post_mat.set_shader_parameter("shadow_tint", s["shadow_tint"])
 	post_mat.set_shader_parameter("highlight_tint", s["hi_tint"])
 	post_mat.set_shader_parameter("split_amount", s["split"])

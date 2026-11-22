@@ -9,8 +9,8 @@ cd "$(dirname "$0")/.."
 TMP="$(mktemp -d)"
 source tools/xvfb.sh
 "$GODOT" --path . --resolution "$RES" --fixed-fps 24 \
-  --write-movie "$TMP/f.png" --quit-after "$N" -- --hide-ui --no-rain "$@" >/dev/null 2>&1 || true
+  --write-movie "$TMP/f.png" --quit-after "$N" -- --hide-ui --no-drift "$@" >/dev/null 2>&1 || true
 "$FF" -y -loglevel error -framerate 24 -i "$TMP/f%08d.png" -c:v libx264 -pix_fmt yuv420p -crf 18 "$OUT.mp4"
-"$FF" -y -loglevel error -framerate 24 -i "$TMP/f%08d.png" -vf "fps=12,scale=640:-1:flags=neighbor,split[a][b];[a]palettegen=max_colors=192[p];[b][p]paletteuse=dither=bayer:bayer_scale=4" "$OUT.gif"
+"$FF" -y -loglevel error -framerate 24 -i "$TMP/f%08d.png" -vf "fps=12,scale=480:-1:flags=neighbor,split[a][b];[a]palettegen=max_colors=192[p];[b][p]paletteuse=dither=bayer:bayer_scale=4" "$OUT.gif"
 ls "$TMP" | wc -l
 rm -rf "$TMP"
