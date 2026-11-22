@@ -62,6 +62,13 @@ var reflection_probe: ReflectionProbe
 var voxel_mats: Array = []
 var probe_dirty := -1.0
 var egret_fx: GPUParticles3D
+var egret: Sprite3D            # 第 3 輪：站在水圳裡的白鷺（站／啄水／起跳 3 格）
+var egret_fly: Sprite3D        # 起飛後的拍翅 4 格
+var egret_home := Vector3(7.9, -0.22, 0.6)
+var shrine_light: OmniLight3D
+var k_override := 0.0          # 測試用：--k=1.5 讓 800×450 縮圖與 1600×900 同構圖
+var cam_mode := "r3"           # --cam=r2 用第 2 輪機位重拍（同機位對比）
+var tower_root: Node3D
 
 
 func _ready() -> void:
@@ -86,6 +93,8 @@ func _ready() -> void:
 	state = target.duplicate()
 	_apply_state(state)
 	_update_camera(0.0)
+	_place_reflection_puddles()
+	_build_egret()
 	_build_near_branch()
 
 
@@ -109,6 +118,10 @@ func _parse_args() -> void:
 			no_drift = true
 		elif a.begins_with("--rain-at="):
 			rain_at = float(a.substr(10))
+		elif a.begins_with("--k="):
+			k_override = float(a.substr(4))
+		elif a.begins_with("--cam="):
+			cam_mode = a.substr(6)
 	if shot_path != "":
 		rain_auto = false
 
@@ -358,17 +371,17 @@ func _build_environment() -> void:
 	env.volumetric_fog_enabled = true
 	env.volumetric_fog_density = 0.012
 	env.volumetric_fog_anisotropy = 0.5
-	env.volumetric_fog_length = 48.0
-	env.volumetric_fog_detail_spread = 1.6
+	env.volumetric_fog_length = 56.0  # 鏡頭離場景約 35 m，霧體必須涵蓋到老屋後方
+	env.volumetric_fog_detail_spread = 1.0  # 均分深度切片：場景在 25–45 m，不要把解析度全給鏡頭前
 	env.volumetric_fog_gi_inject = 0.0
-	env.volumetric_fog_ambient_inject = 0.12
+	env.volumetric_fog_ambient_inject = 0.0  # 第 3 輪：歸零，霧只被光照亮 → 光束之間是暗的
 	env.volumetric_fog_sky_affect = 0.0
 	env.volumetric_fog_temporal_reprojection_enabled = true
-	env.volumetric_fog_temporal_reprojection_amount = 0.9
-	env.volumetric_fog_emission = Color(0.02, 0.025, 0.05)
+	env.volumetric_fog_temporal_reprojection_amount = 0.6  # 0.9 會把移動的葉影抹成霧紗
+	env.volumetric_fog_emission = Color(0, 0, 0)
 	# 色彩
 	env.adjustment_enabled = true
-	env.adjustment_contrast = 1.2
+	env.adjustment_contrast = 1.3
 	env.adjustment_saturation = 0.94
 	we.environment = env
 	add_child(we)
@@ -428,16 +441,24 @@ func _update_camera(t: float) -> void:
 		cam_target = Vector3(-4.6, 2.6, -2.4)
 		pitch = deg_to_rad(28.0)
 		yaw = deg_to_rad(-20.0)
-		dist = vs.x / (2.0 * tan(deg_to_rad(9.0)) * PX * 2.0)
+		dist = vs.x / (2.0 * tan(deg_to_rad(9.0)) * PX * (3.0 if k_override <= 0.0 else k_override))
+		# 第 3 輪：像素比 3（與桌機一致）；角色放在下三分點
+		cam_target = Vector3(-4.9, 3.3, -2.6)
 	else:
 		# 桌機：22° 俯視、FOV 20° 長焦；焦點面 1 texel = 4 螢幕 px（900 高時）→ D = H/(2·tan10°·24·k)
 		cam.keep_aspect = Camera3D.KEEP_HEIGHT
 		cam.fov = 20.0
-		cam_target = Vector3(-0.2, 1.2, -1.6)
 		pitch = deg_to_rad(22.0)
 		yaw = deg_to_rad(-15.0)
-		var k := maxf(1.0, roundf(vs.y / 225.0))
-		dist = vs.y / (2.0 * tan(deg_to_rad(10.0)) * PX * k)
+		if cam_mode == "r2":
+			cam_target = Vector3(-0.2, 1.2, -1.6)
+			var k2 := maxf(1.0, roundf(vs.y / 225.0))
+			dist = vs.y / (2.0 * tan(deg_to_rad(10.0)) * PX * k2)
+		else:
+			# 第 3 輪：焦點面 1 texel = 3 px（900 高），畫面多 33% 的世界 → 上緣放得下屋頂線、水塔、亮天與樹冠底
+			cam_target = Vector3(-0.2, 2.9, -2.6)
+			var k := maxf(1.0, roundf(vs.y / 300.0)) if k_override <= 0.0 else k_override
+			dist = vs.y / (2.0 * tan(deg_to_rad(10.0)) * PX * k)
 	var off := Basis(Vector3.UP, yaw) * (Vector3(0, sin(pitch), cos(pitch)) * dist)
 	cam_base_pos = cam_target + off
 	# 極慢的鏡頭呼吸（幅度為第 1 輪的 1/3）；--no-drift 時固定
@@ -566,7 +587,7 @@ func _build_house() -> void:
 	# 窗戶：二樓兩扇（亮），一樓一扇
 	_window(Vector3(-1.55, 4.55, -2.48), true, 1.0)
 	_window(Vector3(1.55, 4.55, -2.48), true, 1.0, true)
-	_window(Vector3(1.7, 1.75, -2.48), true, 0.6)
+	_window(Vector3(1.7, 1.75, -2.48), true, 1.0)
 	# 一樓窗上的鐵皮雨遮（角落那片）
 	box(Vector3(1.9, 0.05, 0.9), Vector3(1.7, 2.6, -2.1), pixel_mat("metal", Color(0.95, 0.95, 0.95), 0.45), Vector3(18, 0, 0))
 	box(Vector3(0.05, 0.6, 0.05), Vector3(0.8, 2.35, -1.7), _flat(Color(0.3, 0.3, 0.32)))
@@ -701,7 +722,8 @@ func _build_banyan() -> void:
 		[Vector3(4.9, -0.7, -0.4), Vector3(1.7, 1.1, 1.6)],
 	]
 	# 光隧道：沿太陽方向在樹冠上打 5 條通道，光束就從這裡切出來
-	var sdir := Vector3(-0.6, 0.37, -0.71).normalized()
+	# 第 3 輪：太陽方位從 -140° 轉到 -118°：光束橫切畫面（與視線約 100°），而不是迎著鏡頭被透視壓短
+	var sdir := Vector3(-0.807, 0.407, -0.429).normalized()
 	tunnels = [[center + Vector3(-2.2, 0.0, 1.0), 0.55], [center + Vector3(0.6, 0.5, 0.2), 0.5], [center + Vector3(2.6, -0.4, 1.2), 0.6],
 		[center + Vector3(-0.6, -0.6, 2.4), 0.45], [center + Vector3(1.4, 1.0, -1.6), 0.5]]
 	tunnel_dir = sdir
@@ -736,7 +758,7 @@ func _voxel_clump(c: Vector3, r: Vector3, vs: float, holes: float) -> Array:
 	n2.seed = rng.randi()
 	n2.frequency = 1.3
 	var pal := [Color(0.1, 0.22, 0.24), Color(0.17, 0.34, 0.25), Color(0.32, 0.5, 0.22), Color(0.6, 0.7, 0.26)]
-	var sun_side := Vector3(-0.6, 0.4, -0.7).normalized()
+	var sun_side := Vector3(-0.807, 0.407, -0.429).normalized()
 	var lo := ((c - r * 1.25) / vs).floor()
 	var hi := ((c + r * 1.25) / vs).ceil()
 	for ix in range(int(lo.x), int(hi.x)):
@@ -779,6 +801,7 @@ func _voxel_multimesh(cubes: Array, vs: float, shadows: bool) -> MultiMeshInstan
 	mmi.multimesh = mm
 	var m := ShaderMaterial.new()
 	m.shader = preload("res://shaders/voxel.gdshader")
+	m.set_shader_parameter("wind_strength", 0.5)  # 第 3 輪：擺幅減半，葉影不再把光束抹糊
 	voxel_mats.append(m)
 	mmi.material_override = m
 	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shadows else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -795,7 +818,7 @@ func _build_near_branch() -> void:
 	var cubes := _voxel_clump(p, Vector3(0.9, 0.32, 0.6), 2.0 / PX, 0.35)
 	cubes.append_array(_voxel_clump(p + right * 0.9 + up * 0.08, Vector3(0.5, 0.22, 0.4), 2.0 / PX, 0.35))
 	for cc in cubes:
-		cc[1] = (cc[1] as Color).darkened(0.35)
+		cc[1] = (cc[1] as Color).darkened(0.08)
 	near_branch = _voxel_multimesh(cubes, 2.0 / PX, false)
 	near_branch.visible = not portrait
 
@@ -895,6 +918,10 @@ func _build_background() -> void:
 			s.position = p + Vector3(0, hgt + 0.1, 0)
 			s.rotation_degrees.y = r * 90.0 + 20.0
 			add_child(s)
+	# 第 3 輪：右岸草地的長影條紋——沿光線往回擺 3 根只投影、不顯示的「樹幹／屋角」
+	for c in [Vector3(4.2, 0, -14.7), Vector3(7.2, 0, -9.7), Vector3(5.2, 0, -19.7)]:
+		var sc := box(Vector3(1.6, 8.0, 1.6), c + Vector3(0, 4.0, 0), _flat(Color(0.2, 0.2, 0.2)))
+		sc.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 	# 遠山兩層＋地平線
 	_mountain("mtn_near", Vector3(-30, -2.0, -150), Vector2(330, 16))
 	_mountain("mtn_far", Vector3(20, -2.0, -240), Vector2(560, 46))
@@ -1008,20 +1035,31 @@ func _build_taiwan_details() -> void:
 	# 屋頂水塔（不鏽鋼）
 	var steel := _flat(Color(0.78, 0.8, 0.82), 0.28)
 	steel.metallic = 0.85
-	box(Vector3(1.1, 0.5, 1.1), Vector3(-0.6, 8.2, -5.6), _flat(Color(0.35, 0.33, 0.33), 0.8))
-	cyl(0.52, 0.52, 1.15, Vector3(-0.6, 9.05, -5.6), steel, Vector3.ZERO, 14)
-	cyl(0.2, 0.52, 0.2, Vector3(-0.6, 9.72, -5.6), steel, Vector3.ZERO, 14)
+	# 第 3 輪：移到騎樓後方木屋室的屋頂（鐵架台），讓它在新構圖的上緣完整入鏡、吃到斜陽
+	var tw := Vector3(5.6, 3.68, -6.7)
+	var leg := _flat(Color(0.3, 0.28, 0.28), 0.7)
+	for o in [Vector3(-0.45, 0, -0.45), Vector3(0.45, 0, -0.45), Vector3(-0.45, 0, 0.45), Vector3(0.45, 0, 0.45)]:
+		box(Vector3(0.07, 0.7, 0.07), tw + o + Vector3(0, 0.35, 0), leg)
+	box(Vector3(1.1, 0.08, 1.1), tw + Vector3(0, 0.72, 0), leg)
+	cyl(0.52, 0.52, 1.15, tw + Vector3(0, 1.34, 0), steel, Vector3.ZERO, 14)
+	cyl(0.2, 0.52, 0.2, tw + Vector3(0, 2.01, 0), steel, Vector3.ZERO, 14)
+	cyl(0.03, 0.03, 0.9, tw + Vector3(0.62, 0.95, 0.3), _flat(Color(0.55, 0.56, 0.58), 0.4))
 	# 榕樹下的土地公小祠（紅牆、燕尾、神龕暖光）
 	box(Vector3(1.0, 0.8, 0.6), Vector3(-6.3, 0.45, -1.05), _flat(Color(0.6, 0.18, 0.15), 0.8))
 	box(Vector3(1.3, 0.12, 0.85), Vector3(-6.3, 0.9, -1.05), _flat(Color(0.2, 0.2, 0.24), 0.6))
 	box(Vector3(1.2, 0.1, 0.8), Vector3(-6.3, 0.05, -1.0), pixel_mat("stone_block", Color(0.8, 0.78, 0.76), 0.7))
 	decal_quad("shrine", Vector3(-6.3, 0.5, -0.74))
+	# 第 3 輪：神龕光改成真的暖燈（有陰影、照得到 3 m 外的角色側臉）
 	var sl := OmniLight3D.new()
-	sl.position = Vector3(-6.3, 0.45, -0.55)
-	sl.light_color = Color(1.0, 0.5, 0.3)
-	sl.omni_range = 1.6
+	sl.position = Vector3(-6.05, 0.95, -0.3)
+	sl.light_color = Color(1.0, 0.56, 0.3)
+	sl.omni_range = 3.9
+	sl.omni_attenuation = 0.7
 	sl.light_energy = 0.8
+	sl.shadow_enabled = true
+	sl.light_volumetric_fog_energy = 0.6
 	add_child(sl)
+	shrine_light = sl
 	# 騎樓下的機車
 	pixel_sprite("scooter", Vector3(5.6, 0.12, -2.7), {"yaw": 12.0})
 	# 水圳岸：生鏽鐵欄杆、水桶、竹畚箕、岸邊野薑花
@@ -1138,14 +1176,14 @@ func _build_vegetation() -> void:
 		var p := Vector3(rng.randf_range(10.6, 19), 0, rng.randf_range(-7, 7))
 		pxf.append(Transform3D(Basis().rotated(Vector3.UP, rng.randf_range(-0.4, 0.4)).scaled(Vector3.ONE * rng.randf_range(1.0, 1.6)), p))
 		pcol.append(Color(1, 1, 1, rng.randf()))
-	multimesh_cards("pampas", Vector2(24, 48) / PX, pxf, pcol, foliage_material("pampas", 0.5, 0, {"trans": 1.2}), true, true)
+	multimesh_cards("pampas", Vector2(24, 48) / PX, pxf, pcol, foliage_material("pampas", 0.5, 0, {"trans": 0.5, "tint": Color(0.72, 0.66, 0.56)}), true, true)
 	# 直向構圖專用的前景芒草
 	var qxf: Array = []
 	var qcol: Array = []
 	for i in 24:
 		qxf.append(Transform3D(Basis().rotated(Vector3.UP, rng.randf_range(-0.4, 0.4)).scaled(Vector3.ONE * rng.randf_range(1.2, 1.8)), Vector3(rng.randf_range(-10.0, -6.0), 0, rng.randf_range(6.0, 9.0))))
 		qcol.append(Color(1, 1, 1, rng.randf()))
-	portrait_only.append(multimesh_cards("pampas", Vector2(24, 48) / PX, qxf, qcol, foliage_material("pampas", 0.5, 0, {"trans": 1.2}), true, false))
+	portrait_only.append(multimesh_cards("pampas", Vector2(24, 48) / PX, qxf, qcol, foliage_material("pampas", 0.5, 0, {"trans": 0.35, "tint": Color(0.3, 0.27, 0.24)}), true, false))
 	var gxf: Array = []
 	var gcol: Array = []
 	for i in 34:
@@ -1283,18 +1321,7 @@ func _build_particles() -> void:
 	bpm.anim_speed_max = 18.0 * 9.0
 	# 5. 白鷺飛過遠景
 	# 白鷺：沿坡頂邊緣低飛橫越（22° 俯角下天空不入鏡，改在暗色坡頂前飛過），4 格拍翅
-	var egret := _particles(2, 12.0, Vector3(-22, 3.7, -11.5), Vector3(0.3, 0.25, 0.6), Vector2(0.62, 0.31), _particle_mat("p_egret4", 4, 1))
-	egret.preprocess = 4.0
-	egret_fx = egret
-	var epm := egret.process_material as ParticleProcessMaterial
-	epm.direction = Vector3(1, 0.04, 0.06)
-	epm.spread = 3
-	epm.initial_velocity_min = 4.2
-	epm.initial_velocity_max = 4.8
-	epm.gravity = Vector3.ZERO
-	epm.anim_speed_min = 12.0 * 1.6
-	epm.anim_speed_max = 12.0 * 1.9
-	egret.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# （第 3 輪：白鷺改成 _build_egret() 的腳本角色，站在水圳裡、偶爾起飛）
 	# 6. 炊煙（煙囪）
 	var sm := _particle_mat("p_smoke", 1, 1, true, true)
 	sm.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR
@@ -1328,17 +1355,18 @@ func _build_particles() -> void:
 func _build_fog_volumes() -> void:
 	fog_tree = FogVolume.new()
 	fog_tree.shape = RenderingServer.FOG_VOLUME_SHAPE_ELLIPSOID
-	# 沿光束路徑擺一顆細長橢球霧：從樹冠往右前方斜下（只有在樹冠陰影裡的霧才切得出光束）
-	fog_tree.size = Vector3(9, 4.5, 18)
-	fog_tree.position = Vector3(-2.8, 3.4, 1.6)
+	# 第 3 輪：霧只放在「樹冠底 → 石階前 3 m」這一段光路上（沿光線方向的細長橢球），
+	# 不延伸到老屋正面與中央地面；密度提高到 0.35，全域霧降到 0.0004 → 光束之間的空氣是暗的。
+	fog_tree.size = Vector3(4.0, 3.2, 7.5)
+	fog_tree.position = Vector3(-4.0, 4.75, -2.45)
 	var fm := FogMaterial.new()
-	fm.density = 0.05
+	fm.density = 0.35
 	fm.albedo = Color(1.0, 0.97, 0.94)
-	fm.height_falloff = 0.1
-	fm.edge_fade = 0.5
+	fm.height_falloff = 0.0
+	fm.edge_fade = 0.3
 	fog_tree.material = fm
 	add_child(fog_tree)
-	fog_tree.look_at_from_position(fog_tree.position, fog_tree.position + Vector3(0.6, -0.37, 0.71), Vector3.UP)
+	fog_tree.look_at_from_position(fog_tree.position, fog_tree.position + Vector3(0.807, -0.407, 0.429), Vector3.UP)
 	fog_water = FogVolume.new()
 	fog_water.shape = RenderingServer.FOG_VOLUME_SHAPE_BOX
 	fog_water.size = Vector3(5, 1.2, 30)
@@ -1423,31 +1451,34 @@ func _preset(mode: String, rain: float) -> Dictionary:
 				"sun_dir": Vector3(-42, -115, 0), "sun_col": Color(1.0, 0.95, 0.88), "sun_e": 2.6, "sun_fog": 2.0,
 				"top": Color(0.25, 0.47, 0.82), "mid": Color(0.5, 0.7, 0.92), "hor": Color(0.86, 0.9, 0.92), "gnd": Color(0.4, 0.42, 0.4),
 				"cl": Color(1.0, 0.98, 0.95), "cd": Color(0.62, 0.68, 0.78), "skysun": Color(1.0, 0.95, 0.85), "cover": 0.42, "stars": 0.0, "sky_e": 1.0,
-				"amb": 0.55, "amb_col": Color(0.55, 0.62, 0.78), "fog_col": Color(0.66, 0.74, 0.86), "fog_d": 0.003, "vol_d": 0.002, "vol_alb": Color(0.95, 0.97, 1.0),
+				"amb": 0.55, "amb_col": Color(0.55, 0.62, 0.78), "fog_col": Color(0.66, 0.74, 0.86), "fog_d": 0.003, "vol_d": 0.0006, "vol_alb": Color(0.95, 0.97, 1.0),
 				"win": 0.25, "winl": 0.0, "lamp": 0.0, "fill": 0.3, "exposure": 1.0, "rim": Color(1.0, 0.95, 0.85), "rim_s": 1.0,
-				"shadow_tint": Color(0.78, 0.85, 1.15), "hi_tint": Color(1.0, 0.98, 0.94), "split": 0.08, "glow": 0.4, "fogtree": 0.08,
+				"shadow_tint": Color(0.78, 0.85, 1.15), "hi_tint": Color(1.0, 0.98, 0.94), "split": 0.08, "glow": 0.4, "fogtree": 0.2, "dark_lift": Color(0.0, 0.006, 0.02), "shrine": 0.3,
 			}
 		"night":
 			p = {
 				# 冷色月光從右後方
-				"sun_dir": Vector3(-35, 150, 0), "sun_col": Color(0.55, 0.62, 1.0), "sun_e": 0.15, "sun_fog": 1.5,
+				"sun_dir": Vector3(-35, 150, 0), "sun_col": Color(0.55, 0.62, 1.0), "sun_e": 0.4, "sun_fog": 1.0,
 				"top": Color(0.02, 0.03, 0.08), "mid": Color(0.05, 0.07, 0.16), "hor": Color(0.16, 0.14, 0.26), "gnd": Color(0.03, 0.03, 0.05),
 				"cl": Color(0.22, 0.24, 0.36), "cd": Color(0.05, 0.06, 0.12), "skysun": Color(0.7, 0.75, 1.0), "cover": 0.38, "stars": 1.2, "sky_e": 1.0,
-				"amb": 0.45, "amb_col": Color(0.28, 0.34, 0.6), "fog_col": Color(0.08, 0.1, 0.18), "fog_d": 0.006, "vol_d": 0.006, "vol_alb": Color(0.8, 0.85, 1.0),
+				"amb": 0.6, "amb_col": Color(0.2, 0.3, 0.75), "fog_col": Color(0.08, 0.1, 0.18), "fog_d": 0.006, "vol_d": 0.004, "vol_alb": Color(0.8, 0.85, 1.0),
 				"win": 1.3, "winl": 2.6, "lamp": 1.0, "fill": 0.0, "exposure": 1.7, "rim": Color(0.6, 0.7, 1.0), "rim_s": 0.25,
-				"shadow_tint": Color(0.75, 0.82, 1.2), "hi_tint": Color(1.0, 0.9, 0.75), "split": 0.15, "glow": 0.6, "fogtree": 0.03, "shadow_lift": 0.02,
+				"shadow_tint": Color(0.75, 0.82, 1.2), "hi_tint": Color(1.0, 0.9, 0.75), "split": 0.15, "glow": 0.6, "fogtree": 0.03, "shadow_lift": 0.02, "dark_lift": Color(0.028, 0.036, 0.08), "shrine": 2.2,
 			}
 		_:  # dusk：左後方側逆光、仰角 16°，光穿過榕樹冠往鏡頭右前方
 			p = {
-				"sun_dir": Vector3(-22, -140, 0), "sun_col": Color(1.0, 0.74, 0.5), "sun_e": 7.0, "sun_fog": 6.0,
+				"sun_dir": Vector3(-24, -118, 0), "sun_col": Color(1.0, 0.74, 0.5), "sun_e": 9.0, "sun_fog": 12.0,
 				"top": Color(0.2, 0.22, 0.45), "mid": Color(0.6, 0.48, 0.62), "hor": Color(1.0, 0.76, 0.55), "gnd": Color(0.18, 0.16, 0.22),
 				"cl": Color(1.3, 0.92, 0.72), "cd": Color(0.36, 0.3, 0.48), "skysun": Color(1.0, 0.76, 0.5), "cover": 0.5, "stars": 0.0, "sky_e": 1.0,
-				"amb": 0.32, "amb_col": Color(0.3, 0.36, 0.66), "fog_col": Color(0.45, 0.45, 0.62), "fog_d": 0.0015, "vol_d": 0.0010, "vol_alb": Color(1.0, 1.0, 1.0),
-				"win": 0.9, "winl": 1.0, "lamp": 0.3, "fill": 0.35, "exposure": 1.1, "rim": Color(1.0, 0.78, 0.52), "rim_s": 2.5,
-				"shadow_tint": Color(0.5, 0.66, 1.45), "hi_tint": Color(1.0, 0.92, 0.82), "split": 0.1, "glow": 0.6, "fogtree": 0.09, "shadow_lift": 0.015,
+				"amb": 0.2, "amb_col": Color(0.28, 0.36, 0.72), "fog_col": Color(0.45, 0.45, 0.62), "fog_d": 0.0015, "vol_d": 0.0004, "vol_alb": Color(1.0, 1.0, 1.0),
+				"win": 1.2, "winl": 1.2, "lamp": 0.3, "fill": 0.12, "exposure": 1.55, "rim": Color(1.0, 0.78, 0.52), "rim_s": 2.5,
+				"shadow_tint": Color(0.5, 0.66, 1.45), "hi_tint": Color(1.0, 0.92, 0.82), "split": 0.1, "glow": 0.6, "fogtree": 0.35, "shadow_lift": 0.015, "dark_lift": Color(0.0, 0.012, 0.04), "shrine": 0.7,
 			}
 	p["rain"] = rain
 	p["wet"] = 0.62 + rain * 0.38
+	p["vig"] = 0.34
+	p["curve"] = 0.7 if mode == "dusk" else 0.35
+	p["ssr_out"] = 3.0
 	if rain > 0.5:
 		# 雨天：冷灰的世界裡，窗燈和路燈是唯一的暖色
 		p["sun_e"] *= 0.08
@@ -1467,7 +1498,12 @@ func _preset(mode: String, rain: float) -> Dictionary:
 		p["fogtree"] = 0.04
 		p["win"] *= 1.6
 		p["winl"] *= 1.6
-		p["lamp"] = maxf(p["lamp"], 0.8)
+		p["lamp"] = maxf(p["lamp"], 1.2)
+		p["vig"] = 0.5
+		p["curve"] = 0.5
+		p["ssr_out"] = 4.0
+		p["dark_lift"] = Color(0.006, 0.014, 0.04) if mode != "night" else Color(0.02, 0.028, 0.065)
+		p["shrine"] *= 1.3
 		p["fill"] = 0.0
 		p["hi_tint"] = Color(1, 1, 1)
 		p["shadow_tint"] = Color(0.8, 0.88, 1.12)
@@ -1522,6 +1558,11 @@ func _apply_state(s: Dictionary) -> void:
 		(m as ShaderMaterial).set_shader_parameter("rim_color", s["rim"])
 		(m as ShaderMaterial).set_shader_parameter("rim_dir", rd)
 	char_mat.set_shader_parameter("rim_strength", s["rim_s"])
+	post_mat.set_shader_parameter("dark_lift", s["dark_lift"])
+	post_mat.set_shader_parameter("vignette", s["vig"])
+	post_mat.set_shader_parameter("s_curve", s["curve"])
+	env.ssr_fade_out = s["ssr_out"]
+	shrine_light.light_energy = s["shrine"]
 	post_mat.set_shader_parameter("shadow_lift", s["shadow_lift"] if s.has("shadow_lift") else 0.0)
 	post_mat.set_shader_parameter("shadow_tint", s["shadow_tint"])
 	post_mat.set_shader_parameter("highlight_tint", s["hi_tint"])
@@ -1543,6 +1584,73 @@ func _apply_state(s: Dictionary) -> void:
 	for vm in voxel_mats:
 		(vm as ShaderMaterial).set_shader_parameter("speed", windk)
 	water_mat.set_shader_parameter("sky_tint", s["hor"])
+	water_mat.set_shader_parameter("sky_mid", s["mid"])
+
+
+## 第 3 輪：把一個水窪放在「一樓窗燈 → 地面 → 鏡頭」的鏡射點上（窗高 h1、鏡頭高 h2：x = L·h1/(h1+h2)）
+func _place_reflection_puddles() -> void:
+	var C := cam.position
+	var pts: Array = []
+	for w in [Vector3(1.7, 1.75, -2.48), Vector3(-1.55, 4.55, -2.48)]:
+		var k: float = C.y / (C.y + w.y)
+		var P: Vector3 = C + (Vector3(w.x, -w.y, w.z) - C) * k
+		pts.append(Vector2(P.x, P.z))
+	var pud := PackedVector4Array([Vector4(pts[0].x + 0.1, pts[0].y + 0.2, 1.5, 0.85), Vector4(2.4, 3.2, 1.6, 0.9), Vector4(-3.9, 3.6, 1.3, 0.8), Vector4(pts[1].x, pts[1].y, 1.6, 0.9), Vector4(4.4, 0.4, 1.1, 0.7)])
+	ground_mat.set_shader_parameter("puddles", pud)
+	print("reflection puddles: ", pts)
+
+
+## 第 3 輪：白鷺——站在水圳淺水裡（站／低頭啄水／起跳 3 格），每 30 秒一輪：站 6.5 s → 起飛 4.5 s → 離開 → 飛回
+func _build_egret() -> void:
+	egret = Sprite3D.new()
+	egret.texture = tex("egret_stand")
+	egret.hframes = 3
+	egret.pixel_size = 1.0 / PX
+	egret.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	egret.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+	egret.shaded = true
+	egret.offset = Vector2(0, 8)
+	egret.position = egret_home
+	egret.rotation_degrees.y = -15.0
+	add_child(egret)
+	egret_fly = Sprite3D.new()
+	egret_fly.texture = tex("p_egret4")
+	egret_fly.hframes = 4
+	egret_fly.pixel_size = 1.0 / PX
+	egret_fly.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	egret_fly.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+	egret_fly.shaded = true
+	egret_fly.rotation_degrees.y = -15.0
+	egret_fly.visible = false
+	add_child(egret_fly)
+
+
+func _egret_path(u: float) -> Vector3:
+	# 起飛：往右後上方的拋物線（先貼水面加速，再爬升越過右上角）
+	return egret_home + Vector3(7.0 * u, 0.5 + 1.0 * u + 7.0 * u * u, -10.0 * u)
+
+
+func _update_egret(t: float) -> void:
+	var et := fmod(t, 30.0)
+	if et < 6.5:
+		egret.visible = true
+		egret_fly.visible = false
+		var f := 0
+		if et > 2.6 and et < 3.4:
+			f = 1
+		elif et > 6.15:
+			f = 2
+		egret.frame = f
+	elif et < 11.0 or et >= 25.5:
+		egret.visible = false
+		egret_fly.visible = true
+		var u := (et - 6.5) / 4.5 if et < 11.0 else 1.0 - (et - 25.5) / 4.5
+		egret_fly.position = _egret_path(u)
+		egret_fly.flip_h = et >= 25.5
+		egret_fly.frame = int(et * 9.0) % 4
+	else:
+		egret.visible = false
+		egret_fly.visible = false
 
 
 ## 與 shaders/wind.gdshaderinc 相同的陣風公式
@@ -1575,6 +1683,8 @@ func _process(delta: float) -> void:
 	var fr := 1 if ph < 0.14 else (2 if int(t * 1.4) % 2 == 1 else 0)
 	char_sprite.frame = fr
 	char_shadow.frame = fr
+	if egret:
+		_update_egret(t)
 	# 風鈴：讀同一道陣風
 	var g := _gust(chime.global_position, t)
 	chime.rotation.z = sin(t * 2.3) * 0.08 + g * 0.22 + sin(t * 5.1) * 0.03 * g
@@ -1595,4 +1705,6 @@ func _process(delta: float) -> void:
 		var img := get_viewport().get_texture().get_image()
 		img.save_png(shot_path)
 		print("SHOT ", shot_path, " ", img.get_size())
+		if egret:
+			print("egret px ", cam.unproject_position(egret.global_position), " char px ", cam.unproject_position(char_pos), " visible ", egret.visible)
 		get_tree().quit()

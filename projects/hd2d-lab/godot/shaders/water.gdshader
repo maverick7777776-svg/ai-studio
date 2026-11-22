@@ -6,6 +6,7 @@ uniform sampler2D noise_a : filter_linear_mipmap, repeat_enable;
 uniform sampler2D noise_b : filter_linear_mipmap, repeat_enable;
 uniform vec4 deep_color : source_color = vec4(0.05, 0.08, 0.1, 1.0);
 uniform vec4 sky_tint : source_color = vec4(1.0, 0.76, 0.55, 1.0);
+uniform vec4 sky_mid : source_color = vec4(0.6, 0.48, 0.62, 1.0); // 第 3 輪：天頂反射色
 uniform vec4 shallow_color : source_color = vec4(0.08, 0.12, 0.12, 1.0);
 uniform float flow_speed = 0.35;
 uniform float rain = 0.0;
@@ -56,7 +57,10 @@ void fragment() {
 	ROUGHNESS = 0.03 + rain * 0.03;
 	// 自加菲涅耳權重：越遠越亮（SSR／反射探針之外，再補一點天空色，避免水面讀成暗石板）
 	ALBEDO *= (1.0 - fres);
-	EMISSION = sky_tint.rgb * fres * 0.18;
+	// 第 3 輪：俯角 22° 時真實菲涅耳只有 ~6%，水圳會讀成暗石板。補一層「天空倒影」：
+	// 平滑處映天頂色、波峰的像素亮點映地平線暖色 → 一眼看得出是水。
+	float glint = step(0.62, h0 + (texture(noise_b, p * 0.6 - vec2(0.0, -t * flow_speed * 0.5)).r - 0.5) * 0.5);
+	EMISSION = mix(sky_mid.rgb * 0.16, sky_tint.rgb * 0.55, glint) + sky_tint.rgb * fres * 0.18;
 	METALLIC = 0.0;
 	SPECULAR = 0.8;
 	// 一點點像素泡沫（白點）沿岸

@@ -79,6 +79,12 @@ void fragment() {
 	if (rain > 0.01) rn = ripple(pix, TIME) * rain * (0.25 + puddle);
 	// 平時水窪也有一點點微風擾動
 	float wob = sin(pix.x * 6.0 + TIME * 1.3) * sin(pix.y * 5.0 - TIME * 1.1) * 0.03 * puddle;
-	NORMAL_MAP = vec3(0.5 + rn.x * 0.35 + wob, 0.5 + rn.y * 0.35 + wob, 1.0);
+	// 第 3 輪：雨天在濕石板上加一層「沿 z 變化快、沿 x 變化慢」的法線擾動 → 燈的倒影拉成往鏡頭的長條
+	float streak = 0.0;
+	if (rain > 0.01) {
+		vec2 sp = vec2(pix.x * 0.5, pix.y * 4.0);
+		streak = (texture(noise_tex, sp).r - 0.5) * rain * (1.0 - gmask) * 0.9;
+	}
+	NORMAL_MAP = vec3(0.5 + rn.x * 0.35 + wob, 0.5 + rn.y * 0.35 + wob + streak, 1.0);
 	NORMAL_MAP_DEPTH = 1.0;
 }

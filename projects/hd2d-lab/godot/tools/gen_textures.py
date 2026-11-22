@@ -759,5 +759,33 @@ def taiwan_props():
     save(img, "bird")
 
 
-egret4(); decals(); taiwan_props()
+def egret_stand():
+    """第 3 輪：站在水圳裡的白鷺，3 格（每格 16x16）：0 站立 S 形頸、1 低頭啄水、2 展翅起跳。面向 +x。"""
+    img = Image.new("RGBA", (48, 16), (0, 0, 0, 0)); d = ImageDraw.Draw(img)
+    W_ = (252, 250, 244, 255); S = (196, 202, 216, 255); B = (236, 186, 60, 255); K = (40, 40, 46, 255)
+    # 0 站立
+    o = 0
+    d.ellipse([o + 3, 7, o + 10, 10], fill=W_); d.line([o + 4, 10, o + 9, 10], fill=S)
+    d.line([o + 9, 7, o + 10, 5, o + 9, 3, o + 10, 1], fill=W_); d.line([o + 10, 7, o + 11, 5, o + 10, 3, o + 11, 1], fill=W_)
+    d.line([o + 12, 1, o + 14, 2], fill=B); d.point((o + 11, 0), fill=W_)
+    d.line([o + 2, 8, o + 1, 9], fill=S)  # 尾羽
+    d.line([o + 6, 11, o + 6, 15], fill=K); d.line([o + 8, 11, o + 8, 15], fill=K)
+    # 1 低頭啄水
+    o = 16
+    d.ellipse([o + 3, 7, o + 10, 10], fill=W_); d.line([o + 4, 10, o + 9, 10], fill=S)
+    d.line([o + 2, 7, o + 1, 6], fill=S)
+    d.line([o + 10, 8, o + 12, 10, o + 13, 12], fill=W_); d.line([o + 10, 9, o + 12, 11, o + 14, 12], fill=W_)
+    d.line([o + 14, 13, o + 15, 15], fill=B)
+    d.line([o + 6, 11, o + 6, 15], fill=K); d.line([o + 8, 11, o + 8, 15], fill=K)
+    # 2 展翅起跳
+    o = 32
+    d.ellipse([o + 4, 8, o + 10, 11], fill=W_)
+    d.line([o + 10, 8, o + 12, 6, o + 12, 4], fill=W_); d.line([o + 13, 4, o + 15, 5], fill=B)
+    d.polygon([(o + 5, 8), (o + 1, 1), (o + 3, 0), (o + 9, 7)], fill=W_); d.line([o + 1, 1, o + 4, 6], fill=S)
+    d.polygon([(o + 7, 8), (o + 8, 2), (o + 10, 2), (o + 10, 8)], fill=S)
+    d.line([o + 6, 12, o + 4, 15], fill=K); d.line([o + 8, 12, o + 7, 15], fill=K)
+    save(img, "egret_stand")
+
+
+egret4(); decals(); taiwan_props(); egret_stand()
 print("textures ->", OUT, len(os.listdir(OUT)))

@@ -8,6 +8,8 @@ uniform vec4 shadow_tint : source_color = vec4(0.78, 0.85, 1.15, 1.0); // 乘在
 uniform vec4 highlight_tint : source_color = vec4(1.0, 0.9, 0.78, 1.0);
 uniform float split_amount = 0.1;
 uniform float shadow_lift = 0.012; // 最暗處補一點藍紫，讓暗部不是死黑也不是褐色
+uniform float s_curve = 0.0; // 第 3 輪：亮度 S 曲線（中間調往兩端推，光束與暗縫分得開）
+uniform vec3 dark_lift = vec3(0.0); // 第 3 輪：最暗 ~15% 直接加一層藍（夜景 (8,10,22) 而不是 (1,1,3)）
 
 float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 
@@ -21,6 +23,10 @@ void fragment() {
 	c.r = texture(screen_tex, uv + off).r;
 	c.g = texture(screen_tex, uv).g;
 	c.b = texture(screen_tex, uv - off).b;
+	float l0 = dot(c, vec3(0.299, 0.587, 0.114));
+	float lc = clamp(l0, 0.0, 1.0);
+	float ls = mix(lc, lc * lc * (3.0 - 2.0 * lc), s_curve);
+	c *= ls / max(l0, 1e-4);
 	float l = dot(c, vec3(0.299, 0.587, 0.114));
 	// 暗部：減紅加藍（不整體提亮）
 	c = mix(c, c * shadow_tint.rgb, 1.0 - smoothstep(0.0, 0.4, l));
@@ -28,6 +34,7 @@ void fragment() {
 	float ll = dot(c, vec3(0.299, 0.587, 0.114));
 	c = mix(c, vec3(ll) * vec3(0.8, 0.88, 1.35), (1.0 - smoothstep(0.0, 0.3, ll)) * 0.75);
 	c += vec3(0.35, 0.4, 1.0) * shadow_lift * (1.0 - smoothstep(0.0, 0.22, l));
+	c += dark_lift * (1.0 - smoothstep(0.0, 0.16, l));
 	// 亮部：輕微暖
 	c = mix(c, c * highlight_tint.rgb, smoothstep(0.55, 1.0, l) * split_amount * 4.0);
 	float v = smoothstep(1.25, 0.35, r);
