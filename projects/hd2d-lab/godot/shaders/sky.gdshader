@@ -58,9 +58,12 @@ void sky() {
 			float s = step(0.9975, fract(sin(dot(sp, vec2(12.9898, 78.233))) * 43758.5453));
 			col += vec3(s) * stars * (1.0 - m) * smoothstep(0.05, 0.3, y);
 		}
-	} else if (AT_CUBEMAP_PASS) {
-		// 給環境光／反射用的版本：雲取平均值
-		col = mix(col, mix(cloud_dark.rgb, cloud_light.rgb, 0.5), cloud_cover * 0.5 * smoothstep(0.0, 0.2, y));
+	} else if (AT_CUBEMAP_PASS && y > -0.05) {
+		// 給反射用的低成本版本：一層雲噪聲，讓 SSR 退回天空反射時也有晚霞
+		vec2 uv = d.xz / (y + 0.12) + vec2(TIME * cloud_speed, 0.0);
+		float n = clamp((texture(noise_b, uv * 0.175).r - 0.5) * 2.4 + 0.5, 0.0, 1.0);
+		float m = smoothstep(1.0 - cloud_cover, 1.0 - cloud_cover + 0.22, n) * smoothstep(-0.05, 0.08, y);
+		col = mix(col, mix(cloud_dark.rgb, cloud_light.rgb, 0.6) + sun_color.rgb * pow(max(sdot, 0.0), 6.0) * 0.4, m * 0.9);
 	}
 	COLOR = col * energy;
 }

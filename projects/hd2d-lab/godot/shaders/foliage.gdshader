@@ -15,12 +15,7 @@ uniform vec4 emission_color : source_color = vec4(0.0);
 
 varying float v_shade;
 
-float gust(vec3 p, float t) {
-	// 陣風：慢速大尺度起伏＋偶發尖峰，往 +x 推進（風從左吹來）
-	float g = 0.5 + 0.5 * sin(t * 0.45 - p.x * 0.06 + sin(t * 0.17) * 1.5);
-	float pulse = pow(max(0.0, sin(t * 0.31 - p.x * 0.05 + 0.7)), 8.0);
-	return g * 0.6 + pulse * 1.2;
-}
+#include "res://shaders/wind.gdshaderinc"
 
 void vertex() {
 	vec3 wp = VERTEX;

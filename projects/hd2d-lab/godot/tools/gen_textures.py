@@ -386,6 +386,18 @@ def character():
                     if 0 <= X < w and 0 <= Y < h and sp[X, Y][3] > 0 and sp[X, Y][:3] != O[:3]:
                         p[x, y] = O; break
     save(img, "character")
+    # idle 動畫：3 格（0 原樣、1 眨眼、2 草帽帶與衣角飄），每格 22px 寬、左右各留 1px 透明避免取樣滲色
+    sheet = Image.new("RGBA", (66, h), (0, 0, 0, 0))
+    f1 = img.copy(); q1 = f1.load()
+    for x in (6, 7, 8, 11, 12, 13):
+        if q1[x, 10][3] > 0: q1[x, 10] = skin + (255,)
+    q1[7, 10] = (150, 100, 90, 255); q1[12, 10] = (150, 100, 90, 255)
+    f2 = img.copy(); q2 = f2.load()
+    q2[14, 5] = hat_b + (255,); q2[15, 4] = hat_b + (255,); q2[16, 4] = hat_b + (255,); q2[17, 3] = O
+    q2[15, 20] = shirt_d + (255,); q2[14, 21] = shirt_d + (255,)
+    for i, f in enumerate((img, f1, f2)):
+        sheet.paste(f, (i * 22 + 1, 0))
+    save(sheet, "character_sheet")
     # normal map：以距離輪廓的距離做鼓起
     a = [[1 if p[x, y][3] > 0 else 0 for x in range(w)] for y in range(h)]
     dist = [[0] * w for _ in range(h)]
@@ -409,6 +421,9 @@ def character():
                 L = math.sqrt(nx * nx + ny * ny + nz * nz)
                 q[x, y] = (int((nx / L * .5 + .5) * 255), int((ny / L * .5 + .5) * 255), int((nz / L * .5 + .5) * 255))
     save(nm, "character_n")
+    nsheet = Image.new("RGB", (66, h), (128, 128, 255))
+    for i in range(3): nsheet.paste(nm, (i * 22 + 1, 0))
+    save(nsheet, "character_sheet_n")
 
 
 # ---------- 小物 ----------
@@ -640,4 +655,109 @@ roots(); grass_tuft(); pampas(); ginger_lily(); flowers()
 potted("pot_basil", (70, 128, 60)); potted("pot_chili", (60, 110, 56), (220, 40, 30)); orchid()
 character(); bicycle(); slippers(); cat(); laundry(); windows(); door(); sign(); chime(); palm_crown(); mountains()
 particles(); ui_icons(); noise_tex()
+
+
+# ---------- 第 2 輪新增：貼花、台灣元素、四格白鷺 ----------
+def egret4():
+    """白鷺 4 格拍翅（每格 24x12）。"""
+    img = Image.new("RGBA", (96, 12), (0, 0, 0, 0)); d = ImageDraw.Draw(img)
+    W_ = (252, 250, 244, 255); S = (200, 204, 214, 255); B = (236, 186, 60, 255); K = (50, 50, 56, 255)
+    wings = [(-5, -4), (-2, -5), (2, 1), (-1, -2)]
+    for i, (a, b) in enumerate(wings):
+        ox = i * 24
+        d.line([ox + 6, 7, ox + 15, 7], fill=W_); d.line([ox + 7, 8, ox + 14, 8], fill=S)  # 身
+        d.line([ox + 15, 7, ox + 18, 5, ox + 20, 5], fill=W_); d.line([ox + 21, 5, ox + 23, 6], fill=B)  # 頸、喙
+        d.line([ox + 6, 8, ox + 1, 10], fill=K)  # 腳
+        d.line([ox + 9, 7, ox + 6 + a, 6 + b], fill=W_); d.line([ox + 12, 7, ox + 10 + a, 6 + b], fill=W_)
+        d.line([ox + 10, 7, ox + 8 + a, 7 + b], fill=S)
+    save(img, "p_egret4")
+
+
+def decals():
+    rr = random.Random(77)
+    # 苔蘚斑 16x16
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0)); p = img.load()
+    for k in range(60):
+        x, y = int(rr.gauss(8, 3)), int(rr.gauss(8, 3))
+        if 0 <= x < 16 and 0 <= y < 16: p[x, y] = rr.choice([(70, 104, 52), (90, 122, 56), (52, 84, 50)]) + (255,)
+    save(img, "d_moss")
+    # 裂縫 16x16
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0)); p = img.load()
+    x, y = 2, 3
+    for k in range(18):
+        p[x % 16, y % 16] = (36, 32, 38, 255); x += 1; y += rr.choice([0, 0, 1, -1]); y = max(0, min(15, y))
+        if k == 8:
+            bx, by = x, y
+            for j in range(5): p[bx % 16, min(15, by + j)] = (40, 36, 42, 255); bx += rr.choice([0, 1])
+    save(img, "d_crack")
+    # 落葉堆 16x16
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0)); p = img.load()
+    for k in range(26):
+        x, y = int(rr.gauss(8, 3)), int(rr.gauss(8, 2.5))
+        c = rr.choice([(196, 186, 80), (160, 170, 70), (210, 150, 60), (140, 120, 60)])
+        for (ox, oy) in ((0, 0), (1, 0)):
+            if 0 <= x + ox < 16 and 0 <= y + oy < 16: p[x + ox, y + oy] = c + (255,)
+    save(img, "d_leaves")
+    # 接觸陰影（柔邊暗圓，像素化 4 階）
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0)); p = img.load()
+    for y in range(16):
+        for x in range(16):
+            dd = math.hypot((x - 7.5) / 7.5, (y - 7.5) / 7.5)
+            if dd < 1: p[x, y] = (10, 12, 24, int(((1 - dd) * 4) // 1 * 50))
+    save(img, "d_shadow")
+    # 水溝蓋（鑄鐵格柵）24x12
+    img = Image.new("RGBA", (24, 12), (54, 52, 56, 255)); d = ImageDraw.Draw(img)
+    d.rectangle([0, 0, 23, 11], outline=(84, 80, 82, 255))
+    for x in range(3, 22, 3): d.line([x, 2, x, 9], fill=(16, 16, 20, 255))
+    d.point((5, 1), fill=(140, 80, 50, 255)); d.point((17, 10), fill=(140, 80, 50, 255))
+    save(img, "d_drain")
+
+
+def taiwan_props():
+    # 鐵窗花 28x30（白漆鐵條＋花紋，透明底）
+    img = Image.new("RGBA", (28, 30), (0, 0, 0, 0)); d = ImageDraw.Draw(img)
+    c = (226, 230, 226, 255); c2 = (170, 176, 176, 255)
+    d.rectangle([0, 0, 27, 29], outline=c); d.rectangle([1, 1, 26, 28], outline=c2)
+    for x in range(5, 27, 5): d.line([x, 1, x, 28], fill=c)
+    d.line([1, 15, 26, 15], fill=c)
+    for cx, cy in ((7, 8), (20, 8), (7, 22), (20, 22)):
+        d.ellipse([cx - 3, cy - 3, cx + 3, cy + 3], outline=c)
+        d.point((cx, cy), fill=(200, 80, 70, 255))
+    save(img, "grille")
+    # 機車 36x24（側面，紅色車殼）
+    img = Image.new("RGBA", (36, 24), (0, 0, 0, 0)); d = ImageDraw.Draw(img)
+    for cx in (7, 28):
+        d.ellipse([cx - 5, 13, cx + 5, 23], fill=(30, 30, 34, 255)); d.ellipse([cx - 2, 16, cx + 2, 20], fill=(150, 150, 150, 255))
+    d.polygon([(4, 14), (12, 9), (24, 9), (31, 14), (26, 17), (10, 17)], fill=(190, 50, 46, 255))
+    d.rectangle([12, 6, 23, 9], fill=(40, 36, 40, 255))
+    d.line([27, 9, 30, 2], fill=(70, 70, 74, 255)); d.line([27, 2, 33, 2], fill=(60, 60, 64, 255))
+    d.rectangle([31, 3, 34, 5], fill=(250, 236, 180, 255)); d.line([10, 17, 26, 17], fill=(120, 30, 30, 255))
+    save(img, "scooter")
+    # 水桶 10x12
+    img = Image.new("RGBA", (10, 12), (0, 0, 0, 0)); d = ImageDraw.Draw(img)
+    d.polygon([(0, 2), (9, 2), (8, 11), (1, 11)], fill=(60, 130, 190, 255)); d.line([0, 2, 9, 2], fill=(120, 180, 220, 255))
+    d.arc([1, -3, 8, 5], 180, 360, fill=(200, 200, 200, 255))
+    save(img, "bucket")
+    # 竹畚箕 14x8
+    img = Image.new("RGBA", (14, 8), (0, 0, 0, 0)); d = ImageDraw.Draw(img)
+    d.polygon([(0, 7), (13, 7), (11, 1), (2, 1)], fill=(196, 168, 100, 255))
+    for x in range(2, 12, 2): d.line([x, 2, x, 6], fill=(150, 120, 70, 255))
+    save(img, "basket")
+    # 土地公小祠正面 24x24（紅牆、燕尾小屋頂、內有暖光神龕）
+    img = Image.new("RGBA", (24, 24), (0, 0, 0, 0)); d = ImageDraw.Draw(img)
+    d.rectangle([3, 10, 20, 23], fill=(178, 52, 44, 255))
+    d.polygon([(0, 10), (23, 10), (19, 4), (4, 4)], fill=(60, 60, 70, 255))
+    d.point((0, 9), fill=(60, 60, 70, 255)); d.point((23, 9), fill=(60, 60, 70, 255))
+    d.line([4, 4, 19, 4], fill=(230, 180, 60, 255))
+    d.rectangle([8, 13, 15, 21], fill=(255, 180, 90, 255)); d.rectangle([10, 15, 13, 19], fill=(150, 80, 40, 255))
+    d.rectangle([2, 21, 21, 23], fill=(120, 116, 110, 255))
+    save(img, "shrine")
+    # 小鳥（停在電線上）6x5
+    img = Image.new("RGBA", (6, 5), (0, 0, 0, 0)); p = img.load()
+    for (x, y) in ((1, 1), (2, 1), (1, 2), (2, 2), (3, 2), (4, 2), (2, 3), (3, 3), (5, 3)): p[x, y] = (40, 36, 44, 255)
+    p[0, 1] = (200, 140, 60, 255)
+    save(img, "bird")
+
+
+egret4(); decals(); taiwan_props()
 print("textures ->", OUT, len(os.listdir(OUT)))

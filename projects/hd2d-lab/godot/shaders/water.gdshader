@@ -4,8 +4,9 @@ render_mode depth_draw_opaque;
 
 uniform sampler2D noise_a : filter_linear_mipmap, repeat_enable;
 uniform sampler2D noise_b : filter_linear_mipmap, repeat_enable;
-uniform vec4 deep_color : source_color = vec4(0.08, 0.12, 0.13, 1.0);
-uniform vec4 shallow_color : source_color = vec4(0.18, 0.24, 0.2, 1.0);
+uniform vec4 deep_color : source_color = vec4(0.05, 0.08, 0.1, 1.0);
+uniform vec4 sky_tint : source_color = vec4(1.0, 0.76, 0.55, 1.0);
+uniform vec4 shallow_color : source_color = vec4(0.08, 0.12, 0.12, 1.0);
 uniform float flow_speed = 0.35;
 uniform float rain = 0.0;
 uniform float wave = 0.6;
@@ -52,7 +53,10 @@ void fragment() {
 	NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
 	float fres = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 4.0);
 	ALBEDO = mix(deep_color.rgb, shallow_color.rgb, clamp(h0, 0.0, 1.0) * 0.5);
-	ROUGHNESS = 0.02 + rain * 0.04;
+	ROUGHNESS = 0.03 + rain * 0.03;
+	// 自加菲涅耳權重：越遠越亮（SSR／反射探針之外，再補一點天空色，避免水面讀成暗石板）
+	ALBEDO *= (1.0 - fres);
+	EMISSION = sky_tint.rgb * fres * 0.18;
 	METALLIC = 0.0;
 	SPECULAR = 0.8;
 	// 一點點像素泡沫（白點）沿岸

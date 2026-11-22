@@ -11,6 +11,8 @@ uniform float rain = 0.0;
 uniform float grass_edge_x = -6.0;  // 左邊（榕樹下）變草地
 uniform float grass_right_x = 99.0; // 右岸草地
 uniform float puddle_amount = 1.0;
+// 5 個形狀清楚的水窪：(x, z, 半徑x, 半徑z)
+uniform vec4 puddles[5];
 
 varying vec3 wpos;
 
@@ -52,7 +54,14 @@ void fragment() {
 	gmask = max(gmask, smoothstep(0.0, 0.6, (wpos.x - grass_right_x) + (nz - 0.5) * 1.0));
 	gmask = floor(gmask * 4.0) / 4.0;
 	vec3 base = mix(stone, grass, gmask);
-	float puddle = m.r * (1.0 - gmask) * puddle_amount;
+	float pd = 0.0;
+	for (int i = 0; i < 5; i++) {
+		vec4 P = puddles[i];
+		vec2 q = (pix - P.xy) / P.zw;
+		float e = length(q) + (texture(noise_tex, pix * 0.35 + float(i)).r - 0.5) * 0.55;
+		pd = max(pd, step(e, 1.0));
+	}
+	float puddle = max(pd, m.r * 0.35) * (1.0 - gmask) * puddle_amount;
 	float gap = m.g;
 	float wet = wetness;
 	// 濕了就變暗、飽和
@@ -62,7 +71,8 @@ void fragment() {
 	float rough = mix(0.75, 0.22, wet);
 	rough = mix(rough, 0.9, gap * 0.6);
 	rough = mix(rough, 0.6, gmask);
-	rough = mix(rough, 0.015, puddle * wet);
+	rough = mix(rough, 0.01, puddle * wet);
+	rough = mix(rough, 0.05, step(0.99, wet) * (1.0 - gmask));
 	ROUGHNESS = rough;
 	SPECULAR = mix(0.5, 0.65, wet);
 	vec2 rn = vec2(0.0);
