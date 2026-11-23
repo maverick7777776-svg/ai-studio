@@ -18,9 +18,23 @@
     addEventListener('keydown', e => { if (shown && e.key === 'Escape') hide(true); });
     addEventListener('message', e => { if (e.data && e.data.type === 'hd2d-roof-ready') { ready = true; push(); } });
   }
+  // 雨量：優先用辦公室的高雄即時天氣系統（window.WEATHER，dashboard/weather.js）；沒有它時讀同目錄 weather.json（氣象署資料），規則與 weather.js 相同
+  let wj = null, wjAt = -1e9;
+  function fromData(d) {
+    const now = d.weather || '', mm = d.rainMm || 0; let rain = 0;
+    if (/雨|雷/.test(now) || mm > 0) rain = Math.min(1, 0.35 + mm / 15);
+    if (/大雨|豪雨|雷/.test(now) || mm >= 10) rain = 1;
+    if ((!now || now === '-') && d.forecast && /雨/.test(d.forecast.wx || '')) rain = 0.4;
+    if (d.typhoon) rain = Math.max(rain, 0.9);
+    return rain;
+  }
+  function loadWj() {
+    const t = Date.now(); if (t - wjAt < 600000) return; wjAt = t;
+    fetch('weather.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(j => { if (j) wj = j; }).catch(() => {});
+  }
   function rainNow() {
-    try { const E = R.ctx && R.ctx.ENV; if (E) { if (typeof E.rain === 'number') return E.rain; if (E.wx && typeof E.wx.rain === 'number') return E.wx.rain; } } catch (e) {}
-    return null;
+    try { const W = window.WEATHER; if (W && W.data && typeof W.rain === 'number') return W.rain; } catch (e) {}
+    loadWj(); return wj ? fromData(wj) : null;
   }
   function push() {
     if (!fr || !fr.contentWindow) return;
