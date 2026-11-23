@@ -118,6 +118,9 @@ body:not(.debug) #side{bottom:auto;max-height:calc(100vh - 76px);max-height:calc
     #floors{top:auto;bottom:12px;right:12px;transform:none;flex-direction:row}
   .fl{min-width:0;flex:1;padding:6px 4px;font-size:14px}
 }
+/* 手機觸控目標至少 40px（Apple／Google 建議 44／48，這裡 12 顆樓層鈕要塞進直式畫面，取 40） */
+@media (pointer:coarse){.fl{min-height:40px;min-width:52px;display:flex;align-items:center;justify-content:center}#floors{gap:2px!important}.vol{padding:8px 12px}.vol input{height:40px}#volIco{min-width:28px;min-height:28px;display:inline-flex;align-items:center;justify-content:center}}
+@media (pointer:coarse) and (max-height:640px){.fl{min-height:34px}}
 /* 夜航沙盤小卡 */
 #sandCard{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translate(-50%,12px);width:min(420px,calc(100vw - 32px));box-sizing:border-box;padding:12px 16px;border-radius:14px;background:rgba(20,16,24,.72);border:1px solid rgba(255,240,215,.2);color:#f6efe2;backdrop-filter:blur(8px);opacity:0;pointer-events:none;transition:opacity .5s,transform .5s;z-index:6;font-size:14px;line-height:1.6}
 #sandCard.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
@@ -135,9 +138,8 @@ body.clean:not(.ui) .hud,body.clean:not(.ui) #floors,body.clean:not(.ui) #feed{o
 <div id="labels"></div>
 
 <div class="hud">
-  <div class="brand"><b>餘裕之境</b><small>漂域・萬錨行 工作室</small></div>
+  <div class="brand"><b>餘裕之境</b><small>AI 虛擬工作室</small></div>
   <div class="clock" id="clock"></div>
-  <div class="speed" id="speed" title="世界時鐘"><button data-v="0" aria-label="暫停">⏸</button><button data-v="1" class="on">×1</button><button data-v="10">×10</button><button data-v="60">×60</button><button data-v="now" title="回到現在的台灣時間">現在</button></div>
   <label class="vol" title="音量"><span id="volIco">♪</span><input id="vol" type="range" min="0" max="100" aria-label="音量"></label>
   <button id="btnAuto" class="on dbg">自主行動</button>
   <button id="btnShuffle" class="dbg">全員隨機</button>
@@ -158,6 +160,16 @@ body.clean:not(.ui) .hud,body.clean:not(.ui) #floors,body.clean:not(.ui) #feed{o
 <script src="office3d-concept.js"></script>
 <script src="office3d-facade.js"></script>
 <script src="office3d-sandtable.js"></script>
+<script src="realism/index.js"></script>
+<script src="realism/b1-parking.js"></script>
+<script src="realism/kitchen-data.js"></script>
+<script src="realism/kitchen-models.js"></script>
+<script src="realism/kitchen-supply.js"></script>
+<script src="realism/plant-data.js"></script>
+<script src="realism/b2-plant.js"></script>
+<script src="realism/flex-office.js"></script>
+<script src="realism/dev-floor.js"></script>
 <script src="office3d.js"></script>
+<script src="lib/soundhint.js"></script>
 </body>
 </html>
