@@ -317,7 +317,8 @@ luma 0–255；satS＝HSV S 平均；orange＝S>50、V>30 的有色像素中，�
 - 雨景 p50 43、夜景 satS 130，審查列的 P2（雨景補天光、夜景 125）這輪沒動。
 - 沒有實機 fps；以上是製作代理自評。
 
-## 12. 接進辦公樓（2026-11-23）
-- `dashboard/hd2d/roof.html` 是 `projects/hd2d-lab/office/roof.html` 的複本（改場景請改 projects 那份再複製）。
-- `dashboard/realism/roof-hd2d.js`：鏡頭來到屋頂層（或點「屋頂花園」房名）1.6 秒後淡入全螢幕 HD-2D；輕點、Esc、切樓層都會淡出；不在畫面時 iframe 暫停。無常駐按鈕。
-- 掛勾：`office3d.js` 房名點擊呼叫 `OFFICE_REALISM.pick`；`realism/index.js` 加 `pick`；`office3d.html` 加 script。
+## 12. 接進辦公樓（2026-11-24 改版）
+- 第一版（淡入全螢幕 iframe）被 Quan 否決：「怎麼只有進到頂樓才有、不是應該頂替掉嗎、人物要自己會移動有自主意識」。已撤掉。
+- 現在：`dashboard/realism/roof-garden.js` 用 `OFFICE_REALISM.deco.garden` 整間換掉 RF「屋頂花園」的舊佈置，用像素精靈（取自 roof.html）立在大樓真 3D 裡：鋪面、三個花床、樹、池塘、長椅、傘桌、水龍頭、鳥浴盆、貓窩、蝴蝶、麻雀；吃大樓的光影晝夜與天氣。
+- 住戶「小餘」有自己的腦袋（`R.garden.MIND`／`log`）：口渴、體力、花床乾濕（隨氣溫風雨）、落葉累積、貓餓；下雨不澆水、撐傘去躲、午休坐長椅、清晨傍晚澆水、17:30 下班隔天 7:30 回來。測試：`OFFICE_REALISM.garden.step(秒)`、`.force('rest'|'water'|'sweep'|'cat'|'look', 花床編號)`。
+- `roof.html` 仍保留在 projects 當獨立展示（有體積光、景深等完整後製）。
