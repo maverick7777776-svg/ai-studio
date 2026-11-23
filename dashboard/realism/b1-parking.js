@@ -325,31 +325,104 @@
     const p = seg.c.getPointAt(u), t = seg.c.getTangentAt(u), dx = seg.rev ? -t.x : t.x, dz = seg.rev ? -t.z : t.z;
     b.car.position.set(p.x, 0.115, p.z); b.car.rotation.y = Math.atan2(-dz, dx);
   }
-  function step(b, dir, dt) {   // 回傳 true＝開到了
-    if (!b.anim && dir === 'in' && b.parked) return true;     // 已經停好（重新規劃時不要從頭再開一次）
-    if (!b.anim && dir === 'out' && !b.parked && !b.car.visible) return true;
-    if (!b.anim || b.anim.dir !== dir) { b.anim = { dir, segs: dir === 'in' ? routeIn(b) : routeOut(b), i: 0, s: 0 }; b.car.visible = true; b.parked = false; }
-    const a = b.anim, seg = a.segs[a.i], L = seg.c.getLength(), left = L - a.s;
+  function step(S, dir, dt) {   // S＝這一趟：{ b 車位, car 這個人的車 }；回傳 true＝開到了
+    const b = S.b;
+    if (!S.anim && dir === 'in' && b.parked && b.car === S.car) return true;   // 已經停好（重新規劃時不要從頭再開一次）
+    if (!S.anim && dir === 'out' && S.gone) return true;
+    if (!S.anim) { S.anim = { segs: dir === 'in' ? routeIn(b) : routeOut(b), i: 0, s: 0 }; S.car.visible = true; b.parked = false; b.moving = S.car; }
+    const a = S.anim, seg = a.segs[a.i], L = seg.c.getLength(), left = L - a.s;
     const v = seg.rev ? 1.2 : Math.min(4.2, 1.0 + left * 0.8, 1.0 + a.s * 1.5);   // 倒車慢；起步、進格都慢下來
-    a.s = Math.min(L, a.s + v * dt); place(b, seg, a.s / L);
-    if (a.s >= L) { a.i++; a.s = 0; if (a.i >= a.segs.length) { b.anim = null; done(b, dir === 'in'); return true; } }
+    a.s = Math.min(L, a.s + v * dt); place({ car: S.car }, seg, a.s / L);
+    if (a.s >= L) { a.i++; a.s = 0; if (a.i >= a.segs.length) { done(S, dir === 'in'); return true; } }
     return false;
   }
-  function done(b, parked) { b.anim = null; b.parked = parked; b.car.visible = parked; b.car.position.set(b.x, 0.115, b.z); b.car.rotation.y = Math.PI / 2; }
+  function done(S, parked) {
+    const b = S.b; S.anim = null; b.moving = null;
+    if (parked) { b.parked = true; b.car = S.car; S.car.visible = true; S.car.position.set(b.x, 0.115, b.z); S.car.rotation.y = Math.PI / 2; }
+    else { S.gone = true; S.car.visible = false; if (b.car === S.car) { b.car = null; b.parked = false; b.owner = null; } }
+  }
   OFFICE_REALISM.bays = BAYS;
-  function owners(C) {   // 依名字雜湊固定挑六位開車族（掌杓人一早要進貨，一定開車）
-    if (BAYS.ownersSet || !C.dolls || !C.dolls.length) return; BAYS.ownersSet = 1;
-    const ids = C.dolls.map(d => d.role && d.role.id).filter(Boolean).sort((a, b) => hash(a + '車') - hash(b + '車'));
-    if (ids.includes('chef')) { ids.splice(ids.indexOf('chef'), 1); ids.unshift('chef'); }
-    BAYS.forEach((b, i) => { b.owner = ids[i] || null; });
+
+  /* 開不開車，每個人每天自己想：有沒有車、住多遠、愛不愛開車、在不在意環保、今天的天氣、是不是快遲到了。
+   * 想好的理由寫進當天日記。車位先到先停；電動車找充電格，油車不佔充電格；停滿了就停外面再走進來。 */
+  const taipeiMs = () => { const O = window.__office; return (O && O.WCLK ? O.WCLK.ms : Date.now()) + 8 * 3600e3; };
+  const dayKey = () => new Date(taipeiMs()).toISOString().slice(0, 10);
+  function weather(key) {
+    const m = +key.slice(5, 7), wet = [5, 6, 7, 8, 9].includes(m) ? 0.34 : [12, 1, 2].includes(m) ? 0.3 : 0.22, h = hash(key + '天氣');
+    return { rain: h < wet * 0.45 ? 2 : h < wet ? 1 : 0, cold: [12, 1, 2].includes(m) && hash(key + '寒流') < 0.35, hot: [6, 7, 8, 9].includes(m) && hash(key + '高溫') < 0.5 };
+  }
+  OFFICE_REALISM.weather = () => weather(dayKey());
+  const PALETTE = [0xf1f0ec, 0x23345c, 0xe4e7ea, 0x8e1c26, 0x3b3f44, 0xd8d6cf, 0x56606a, 0x2e4a3c, 0x7a6a58, 0x101114, 0xb7bcc2, 0x9db6c8];
+  function person(id) {
+    const own = hash(id + '有車') < 0.55;
+    return { own, ev: own && hash(id + '電動車') < 0.28, love: hash(id + '愛開車'), green: hash(id + '在意環保'), km: Math.round(2 + hash(id + '住多遠') * 34),
+      col: PALETTE[Math.floor(hash(id + '車色') * PALETTE.length)], type: hash(id + '車型') < 0.4 ? 'suv' : 'sedan' };
+  }
+  function plateOf(id, ev) {
+    const L = 'ABCDEFGHJKLMNPRSTUVWXYZ', c = k => L[Math.floor(hash(id + '牌' + k) * L.length)];
+    return (ev ? 'E' + c(1) + c(2) : c(1) + c(2) + c(3)) + '-' + String(Math.floor(hash(id + '號') * 9000) + 1000);
+  }
+  const PLANS = {};
+  function decide(d) {
+    const id = d.role.id, key = dayKey(), k = id + '|' + key; if (PLANS[k]) return PLANS[k];
+    const p = person(id), w = weather(key), why = [];
+    let drive = false;
+    if (!p.own) why.push(p.km <= 4 ? '家住附近，走路來' : hash(id + '騎車') < 0.4 ? '沒有車，騎機車來' : '沒有車，搭捷運來');
+    else {
+      let s = p.love * 0.5 + Math.min(1, p.km / 30) * 0.45 - p.green * 0.4 + (hash(k + '心情') - 0.5) * 0.35;
+      if (w.rain === 2) { s += 0.4; why.push('外面下大雨'); } else if (w.rain === 1) { s += 0.15; why.push('有點毛毛雨'); }
+      if (w.cold) { s += 0.15; why.push('寒流來，騎車太冷'); }
+      if (w.hot) { s += 0.08; why.push('天氣很熱'); }
+      if (hash(k + '快遲到') < 0.12) { s += 0.3; why.push('今天睡過頭快遲到'); }
+      if (id === 'chef') { s += 0.35; why.push('清晨就要進廚房、班次還沒那麼密'); }
+      if (p.km > 22) why.push(`住 ${p.km} 公里外`);
+      drive = s > 0.42;
+      if (!drive) why.unshift(p.green > 0.6 ? '想少開一天車，搭大眾運輸' : p.km <= 6 ? '路不遠，騎腳踏車來' : '今天不想塞車，搭捷運');
+      else if (!why.length) why.push(p.love > 0.6 ? '喜歡自己開車' : '順路要辦事');
+    }
+    return (PLANS[k] = { drive, p, why: why.slice(0, 2).join('、'), logged: false });
+  }
+  OFFICE_REALISM.decide = decide;
+  const CARS = {}, TRIPS = {};
+  function carOf(id) {
+    if (!CARS[id]) { const p = person(id), c = car(p.col, p.type, plateOf(id, p.ev)); c.visible = false; PK.g.add(c); CARS[id] = c; }
+    return CARS[id];
+  }
+  function pickBay(id, ev) {
+    const mine = BAYS.find(b => b.owner === id); if (mine) return mine;
+    const free = BAYS.filter(b => !b.owner && !b.moving);
+    if (ev && free.includes(BAYS[2])) return BAYS[2];
+    const ok = free.filter(b => b !== BAYS[2]).sort((a, c) => (c.x - a.x) + (hash(id + a.k) - hash(id + c.k)) * 6);   // 多半挑離電梯近的，但每個人習慣不同
+    return ok[0] || null;
   }
   OFFICE_REALISM.commute = (d, dir) => {
     const C = OFFICE_REALISM.ctx; if (!dir || !PK || !C || !d.role) return null;
-    owners(C); const id = d.role.id, b = BAYS.find(x => x.owner === id); if (!b) return null;
-    const fi = C.FLOORS.findIndex(f => f.tag === 'B1'); if (fi < 0) return null;
-    const door = C.P(b.x + 1.0, PK.bz1 + 0.65);
-    return { dir, fi, door, drive: (dd, dt) => step(b, dir, dt), done: () => done(b, dir === 'in') };
+    const id = d.role.id, plan = decide(d), fi = C.FLOORS.findIndex(f => f.tag === 'B1'); if (fi < 0) return null;
+    if (dir === 'in' && !plan.logged) { plan.logged = true; C.logDiary(d, (plan.drive ? '今天開車來：' : '今天沒開車：') + plan.why); }
+    if (!plan.drive) return null;
+    let S = TRIPS[id];
+    if (dir === 'in') {
+      if (!S || S.gone || S.dir !== 'in') {
+        const b = pickBay(id, plan.p.ev);
+        if (!b) { if (!plan.full) { plan.full = 1; C.logDiary(d, 'B1 車位滿了，停到隔壁的收費停車場再走過來'); } return null; }
+        b.owner = id; S = TRIPS[id] = { b, car: carOf(id), dir: 'in' };
+      }
+    } else {
+      if (!S || S.gone || !S.b.parked || S.b.car !== S.car) return null;   // 車停在外面：走正門出去
+      if (S.dir !== 'out') S = TRIPS[id] = { b: S.b, car: S.car, dir: 'out' };
+    }
+    const T2 = S, door = C.P(T2.b.x + 1.0, PK.bz1 + 0.65);
+    return { dir, fi, door, drive: (dd, dt) => step(T2, dir, dt), done: () => { if (!T2.gone && !(dir === 'in' && T2.b.parked)) done(T2, dir === 'in'); } };
   };
+  // 打開頁面時已經在公司、今天又決定開車的人：車早就停好了（照誰比較早到，先到先停）
+  function seedParked(C) {
+    if (seedParked.done || !C.dolls || !C.dolls.length) return; seedParked.done = 1;
+    C.dolls.filter(d => d.role && !d.hidden).sort((a, b) => a.owl - b.owl).forEach(d => {
+      const plan = decide(d); if (!plan.drive) return;
+      const b = pickBay(d.role.id, plan.p.ev); if (!b) return;
+      b.owner = d.role.id; const S = TRIPS[d.role.id] = { b, car: carOf(d.role.id), dir: 'in' }; done(S, true);
+    });
+  }
   // 跑腿：休息時偶爾去 B1 收包裹、拿備品；後端工程師偶爾下 B2 看機房
   OFFICE_REALISM.errand = (d, st, pl) => {
     const C = OFFICE_REALISM.ctx; if (!C || !d.role) return null;
@@ -371,11 +444,12 @@
         if (patch) patch.material = slabMaterial(info.S);
         // 拿掉舊的方塊車與舊格線（舊格線被地板蓋住了），換成真車形
         g.children.filter(o => o.isGroup && Math.abs(o.rotation.y - Math.PI / 2) < 1e-3 && Math.abs(o.position.z - (r.outZ + 1.8)) < 1e-3 && o.position.x > r.x0 && o.position.x < r.x1).forEach(o => g.remove(o));
-        // 六個車位各有一位開車上班的人（第 3 格是電動車，停著就在充電）；人下班，車就開走
-        const cars = [[0, 0xf1f0ec, 'sedan', 'ABC-1288'], [1, 0x23345c, 'suv', 'RFX-6021'], [2, 0xe4e7ea, 'sedan', 'EV-0101'], [3, 0x8e1c26, 'sedan', 'BKL-3307'], [4, 0x3b3f44, 'suv', 'ENT-0918'], [5, 0xd8d6cf, 'sedan', 'YUY-0520']];
+        // 六個車位一開始是空的；誰開車來、停哪一格，由每個人當天自己決定（見上面 decide）
         PK = { r, g, laneZ: info.laneZ, bz1: info.bz1 };
-        cars.forEach(([k, col, type, plate]) => { const c = car(col, type, plate), x = r.x0 + 1 + k * 4.3 + 2.15, z = r.outZ + 1.8;
-          c.position.set(x, 0.115, z); c.rotation.y = Math.PI / 2; g.add(c); BAYS.push({ k, x, z, car: c, owner: null, anim: null, parked: true }); });
+        const blockM = new T.MeshBasicMaterial({ colorWrite: false, depthWrite: false });   // 看不見的擋板：讓走路的人不要穿過車位
+        for (let k = 0; k < 6; k++) { const x = r.x0 + 1 + k * 4.3 + 2.15, z = r.outZ + 1.8;
+          const bl = new T.Mesh(new T.BoxGeometry(3.8, 1.0, 4.0), blockM); bl.position.set(x, 0.6, z); bl.userData.keep = true; bl.renderOrder = -1; g.add(bl);
+          BAYS.push({ k, x, z, car: null, owner: null, moving: null, parked: false }); }
         services(r, g, info);
         gate(r, g, info.laneZ);
       } else if (r.deco === 'shelves') {
@@ -403,12 +477,12 @@
     tick(t, dt, focus) {
       // 老燈管偶爾閃兩下；充電樁指示燈慢慢呼吸
       if (flick) { const k = (t % 9.7) < 0.35 ? (Math.sin(t * 60) > 0 ? 0.2 : 2.2) : 2.2; flick.material.emissiveIntensity = k; }
-      if (OFFICE_REALISM.ctx) owners(OFFICE_REALISM.ctx);
-      const charging = BAYS[2] && BAYS[2].parked && BAYS[2].owner;
+      if (OFFICE_REALISM.ctx) seedParked(OFFICE_REALISM.ctx);
+      const charging = BAYS[2] && BAYS[2].parked && BAYS[2].owner && person(BAYS[2].owner).ev;
       tubes.forEach(m => { if (m.userData.pulse) m.material.emissiveIntensity = charging ? 1.0 + Math.sin(t * 5) * 0.9 : 0.5; });
       if (evLed) evLed.material.color.set(charging ? 0x2aff9a : 0x3a8cff), evLed.material.emissive.set(charging ? 0x2aff9a : 0x3a8cff);
       // 柵欄機：有車在入口附近就抬桿
-      if (GATE) { const near = BAYS.some(b => b.anim && Math.abs(b.car.position.x - GATE.x) < 3.2); GATE.up += ((near ? 1 : 0) - GATE.up) * Math.min(1, dt * 3); GATE.pv.rotation.x = GATE.up * 1.45; }
+      if (GATE) { const near = BAYS.some(b => b.moving && Math.abs(b.moving.position.x - GATE.x) < 3.2) || (OFFICE_REALISM.gateNear && OFFICE_REALISM.gateNear(GATE.x)); GATE.up += ((near ? 1 : 0) - GATE.up) * Math.min(1, dt * 3); GATE.pv.rotation.x = GATE.up * 1.45; }
       // 地下室燈一直開著；白天有天光從剖面灑進來，燈的光暈收一點，免得地坪過曝（照世界時鐘的台灣時間）
       const O = window.__office, ms = O && O.WCLK ? O.WCLK.ms : Date.now(), hr = ((ms / 3600e3 + 8) % 24 + 24) % 24;
       const day = Math.max(0, Math.min(1, Math.min(hr - 6, 18.5 - hr) / 1.5));
