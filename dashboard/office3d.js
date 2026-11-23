@@ -2584,7 +2584,7 @@ const floorBtns = FLOORS.map((f, i) => { const b = document.createElement('butto
 const btnMode = document.createElement('button'); btnMode.className = 'fl all mode'; btnMode.title = '外觀：看整棟大樓；剖面：各層拉開看裡面';
 btnMode.onclick = () => { if (focus != null) setFocus(null); setLayout(LAYOUT.mode === 'ext' ? 'cut' : 'ext'); };
 floorsEl.append(btnMode, ...[...floorBtns].reverse(), btnAll);
-roomLabels.forEach(l => { if (l.room) l.el.onclick = () => setFocus(l.floor, l.room); });
+roomLabels.forEach(l => { if (l.room) l.el.onclick = () => { setFocus(l.floor, l.room); if (window.OFFICE_REALISM && OFFICE_REALISM.pick) OFFICE_REALISM.pick(l.room, l.floor); }; });   // 每日寫實升級：點房間名
 
 /* ===================== 台灣時間與季節：天色、日照、作息、季節景物 ===================== */
 const QS = new URLSearchParams(location.search);

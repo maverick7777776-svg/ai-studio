@@ -316,3 +316,8 @@ luma 0–255；satS＝HSV S 平均；orange＝S>50、V>30 的有色像素中，�
 - 兩道寬光束沒做真正的 soft particle（與地面／物件交界的深度淡出），靠長度方向提前淡掉來避開。
 - 雨景 p50 43、夜景 satS 130，審查列的 P2（雨景補天光、夜景 125）這輪沒動。
 - 沒有實機 fps；以上是製作代理自評。
+
+## 12. 接進辦公樓（2026-11-23）
+- `dashboard/hd2d/roof.html` 是 `projects/hd2d-lab/office/roof.html` 的複本（改場景請改 projects 那份再複製）。
+- `dashboard/realism/roof-hd2d.js`：鏡頭來到屋頂層（或點「屋頂花園」房名）1.6 秒後淡入全螢幕 HD-2D；輕點、Esc、切樓層都會淡出；不在畫面時 iframe 暫停。無常駐按鈕。
+- 掛勾：`office3d.js` 房名點擊呼叫 `OFFICE_REALISM.pick`；`realism/index.js` 加 `pick`；`office3d.html` 加 script。
