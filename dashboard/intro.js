@@ -30,7 +30,7 @@ const GREET = TH < 5 ? '這麼晚了，還在忙嗎' : TH < 11 ? '早安' : TH <
 /* ---------- 渲染器＋後製 ---------- */
 const stage = document.getElementById('stage');
 const renderer = new T.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); renderer.setSize(innerWidth, innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 3));   // 手機多半是 3 倍螢幕；卡在 2 會被瀏覽器再放大 1.5 倍，整個畫面變糊（Quan 11-24） renderer.setSize(innerWidth, innerHeight);
 renderer.outputColorSpace = T.SRGBColorSpace; renderer.toneMapping = T.NoToneMapping;
 stage.appendChild(renderer.domElement);
 const post = FilmPost(renderer);
@@ -58,22 +58,26 @@ const plateMat = (tex, near, far) => new T.ShaderMaterial({
       vec3 o = night < 0.5 ? mix(c, dusk, night * 2.0) : mix(dusk, deep, night * 2.0 - 1.0);
       gl_FragColor = vec4(o, opacity); }` });
 
+// 景深起伏只留三成：AI 估的深度在邊緣有雜訊，起伏開滿的話鏡頭一動，柱子會扭成波浪、燈桿被拉成糊糊一條（Quan 11-24：還是會糊掉）
+const RELIEF = +(QS.get('relief') ?? 0.3), MID = 0.45;
 function buildPlate(img, depthImg, o) {
   const A = img.width / img.height, near = o.near || 6, far = o.far || 90;
   const cv = document.createElement('canvas'); cv.width = depthImg.width; cv.height = depthImg.height;
   const cx = cv.getContext('2d'); cx.drawImage(depthImg, 0, 0); const dd = cx.getImageData(0, 0, cv.width, cv.height).data;
-  const sample = (u, v) => { const x = Math.min(cv.width - 1, Math.round(u * (cv.width - 1))), y = Math.min(cv.height - 1, Math.round((1 - v) * (cv.height - 1))); return dd[(y * cv.width + x) * 4] / 255; };
+  const px = (x, y) => dd[(Math.min(cv.height - 1, y) * cv.width + Math.min(cv.width - 1, x)) * 4] / 255;
+  const sample = (u, v) => { const fx = u * (cv.width - 1), fy = (1 - v) * (cv.height - 1), x = Math.floor(fx), y = Math.floor(fy), a = fx - x, b = fy - y;   // 雙線性取樣：最近點取樣會讓直線（柱子、燈桿）變成鋸齒波浪
+    return (px(x, y) * (1 - a) + px(x + 1, y) * a) * (1 - b) + (px(x, y + 1) * (1 - a) + px(x + 1, y + 1) * a) * b; };
   const NX = Math.round(Math.min(320, cv.width)), NY = Math.round(NX / A);
   const g = new T.PlaneGeometry(1, 1, NX, NY), P = g.attributes.position, UV = g.attributes.uv, disp = new Float32Array(P.count);
   const ty = Math.tan(FI / 2), tx = ty * A;
   for (let i = 0; i < P.count; i++) {
-    const u = UV.getX(i), v = UV.getY(i), d = sample(u, v), z = 1 / lerp(1 / far, 1 / near, d);
+    const u = UV.getX(i), v = UV.getY(i), d = sample(u, v), z = 1 / lerp(1 / far, 1 / near, lerp(MID, d, RELIEF));
     disp[i] = d; P.setXYZ(i, (u * 2 - 1) * tx * z, (v * 2 - 1) * ty * z, -z);
   }
   g.setAttribute('disp', new T.BufferAttribute(disp, 1)); g.computeBoundingSphere();
   const tex = new T.Texture(img); tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = 8; tex.generateMipmaps = true; tex.minFilter = T.LinearMipmapLinearFilter; tex.needsUpdate = true;
   const m = new T.Mesh(g, plateMat(tex, near, far)); m.frustumCulled = false; m.visible = false; scene.add(m);
-  if (o.indoor) m.material.uniforms.night.value = NIGHT * 0.3;   // 室內晚上燈還開著，只壓暗窗外
+  if (o.indoor) m.material.uniforms.night.value = 0;   // 室內原畫本身就是開燈的樣子，不再疊紫色夜色（會讓畫面發灰、變糊）
   if (o.nightArt) m.material.uniforms.night.value = 0;   // 已經是畫好的夜景，不再用程式壓暗
   return { mesh: m, A };
 }
@@ -176,8 +180,8 @@ function transition(t, i, sh, s) {
   const push = (tr, k, sign) => {   // sign +1 甩出去，-1 從反方向甩進來
     const d = tmpV.copy(s.look).sub(s.pos), L = d.length(), a = SWING * k * L;
     if (tr === 'right') { s.look.x += a * sign; fx.blur = k * 1.2; } else if (tr === 'left') { s.look.x -= a * sign; fx.blur = k * 1.2; }
-    else if (tr === 'up') { s.look.y += a * sign; fx.vblur = k * 1.1; } else if (tr === 'down') { s.look.y -= a * sign; fx.vblur = k * 1.1; }
-    else if (tr === 'in') { if (sign > 0) s.fov *= 1 - 0.3 * k; fx.zblur = k * 1.3; }
+    else if (tr === 'up') { s.look.y += a * sign; fx.vblur = k * 0.6; } else if (tr === 'down') { s.look.y -= a * sign; fx.vblur = k * 0.6; }
+    else if (tr === 'in') { if (sign > 0) s.fov *= 1 - 0.3 * k; fx.zblur = k * 0.7; }
   };
   if (nx && nx.tr && left < EXIT) push(nx.tr, (1 - left / EXIT) ** 2, 1);
   if (sh.tr && since < ENTER) push(sh.tr, (1 - since / ENTER) ** 2, -1);
@@ -196,8 +200,8 @@ function frame(t) {
   pg.attributes.position.needsUpdate = true; motes.position.copy(camera.position); motes.quaternion.copy(camera.quaternion);
   motes.material.opacity = (NIGHT > 0.5 ? 0.5 + 0.4 * Math.sin(t * 3) : 0.45);
   // 景深只留在「變焦轉移」那幾顆（長椅、大廳），其他全清楚；銳化讓放大後的原畫邊緣利落
-  const focus = s.focus ?? 14, ap = s.aperture ?? 0;
-  post.render(scene, camera, { focus, aperture: ap, blur: fx.blur, vblur: fx.vblur, zblur: fx.zblur, sharp: 0.35, tone: 0, grade: 0.3, bloom: 0.12 + NIGHT * 0.35, threshold: NIGHT > 0.5 ? 0.6 : 0.9, vignette: 0.36, grain: 0.012, exposure: 1.0 });
+  const focus = s.focus ?? 14, ap = 0;   // 不做景深模糊：Quan 要每一格都清楚
+  post.render(scene, camera, { focus, aperture: ap, blur: fx.blur, vblur: fx.vblur, zblur: fx.zblur, sharp: 0.35, tone: 0, grade: 0.3, bloom: 0.05 + NIGHT * 0.07, threshold: 0.88, vignette: 0.36, grain: 0.012, exposure: 1.0 });
   setCap(t);
   titleEl.classList.toggle('on', t >= TITLE_T);
   if (shotEl) shotEl.textContent = `${t.toFixed(1)}s　${sh.name}`;
@@ -272,11 +276,14 @@ const loadPair = async n => {
   }
   return Promise.all([loadImg(`${srcOf(n)}.jpg`), loadImg(`${srcOf(n)}.d.png`)]);
 };
-Promise.all(names.map(loadPair)).then(list => {
+Promise.all(names.map(loadPair)).then(async list => {
   list.forEach(([im, dm], k) => { const sh = SH.find(s => s.img === names[k]); plates[names[k]] = buildPlate(im, dm, sh); });
   renderer.compile(scene, camera);   // 只編譯著色器；貼圖等輪到前一顆鏡頭才上顯卡（manageTex）
+  // 開頭兩顆鏡頭等高畫質版到了才開拍（最多等 8 秒），不然一開場就是放大的低解析圖
+  if (!QS.has('sd')) await Promise.race([Promise.all(names.slice(0, 2).map(n => loadImg(`${hdOf(n)}.jpg`).then(im => { plates[n].hd = im; }).catch(() => {}))), new Promise(r => setTimeout(r, 8000))]);
   loadEl.style.opacity = 0; const soundWasOn = soundOn;
-  if (!QS.has('sd')) (async () => { for (const n of names) { try { plates[n].hd = await loadImg(`${hdOf(n)}.jpg`); if (DIR.shots.slice(texShot, texShot + 2).some(x => x.img === n)) manageTex(texShot, true); } catch (e) { /* 沒有高畫質版就用原本的 */ } } })();
+  if (!QS.has('sd')) { let q = 0; const worker = async () => { while (q < names.length) { const n = names[q++]; if (plates[n].hd) continue; try { plates[n].hd = await loadImg(`${hdOf(n)}.jpg`); if (texShot >= 0 && DIR.shots.slice(texShot, texShot + 2).some(x => x.img === n)) manageTex(texShot, true); } catch (e) { /* 沒有高畫質版就用原本的 */ } } };
+    [worker(), worker(), worker()]; }   // 三條線同時抓，依出場順序
   // 時鐘：有聲音時跟著配樂走（剪點才會在拍子上），沒聲音時用系統時間
   let offset = +(QS.get('t') || 0) || 0; const start = performance.now(), frozen = QS.has('still');
   const now = () => {
