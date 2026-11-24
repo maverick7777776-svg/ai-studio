@@ -121,6 +121,7 @@
       "metrics-review",
       "wanxiang-learning-engine（萬象股界課程、知識樹、複習、XP 設計）",
       "product-tracking-design-tracking-plan（上線指標與追蹤計畫）",
+      "tarot 塔羅（提問鏡子，用牌面逼出更好的問題，不當預測；vendor/tarot，安全審查與台灣用法見 SOURCE.md）",
       "auto-skill-finder（缺技能時先找現成的：已安裝→未啟用→skills.sh；安裝新技能要 Quan 同意）"
     ],
     "connectors": [
