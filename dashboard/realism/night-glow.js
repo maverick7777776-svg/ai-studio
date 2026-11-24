@@ -39,7 +39,7 @@
         let s = 7; const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
         for (let y = 0; y < n; y++) {
           const v = 1 - y / n, fade = Math.pow(1 - v, 0.9), brk = 0.55 + 0.45 * Math.sin(v * 90 + rnd() * 2) * (rnd() < 0.82 ? 1 : 0);
-          const w = n * (0.16 + 0.22 * v) * (0.8 + rnd() * 0.4), cx = n / 2 + (rnd() - 0.5) * n * 0.08 * v;
+          const w = n * (0.3 + 0.16 * v) * (0.8 + rnd() * 0.4), cx = n / 2 + (rnd() - 0.5) * n * 0.08 * v;
           const g = x.createLinearGradient(cx - w, 0, cx + w, 0);
           const a = Math.max(0, fade * brk);
           g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.5, `rgba(255,255,255,${a.toFixed(3)})`); g.addColorStop(1, 'rgba(255,255,255,0)');
@@ -140,8 +140,8 @@
     const geo = new T.PlaneGeometry(1, 1); geo.translate(0, 0.5, 0);   // 底邊在燈下，往 +Y（之後轉向鏡頭）延伸
     const mat = new T.MeshBasicMaterial({ map: X.streak, transparent: true, depthWrite: false, blending: T.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -3 });
     streaks = new T.InstancedMesh(geo, mat, spots.length); streaks.frustumCulled = false; streaks.renderOrder = 4; streaks.raycast = () => {};
-    const warm = new T.Color(0xffc488), lobby = new T.Color(0xffd9a8);
-    spots.forEach((s, i) => streaks.setColorAt(i, (s.lobby ? lobby : warm).clone().multiplyScalar(s.k * 1.7)));   // 加法混色：亮路面上倒影要夠亮才看得出來
+    const warm = new T.Color(0xffb46a), lobby = new T.Color(0xffc283);   // 偏琥珀，倒影在濕地上才不會變成灰白
+    spots.forEach((s, i) => streaks.setColorAt(i, (s.lobby ? lobby : warm).clone().multiplyScalar(s.k * 1.3)));   // 加法混色：亮路面上倒影要夠亮才看得出來
     streaks.visible = false; F.group.parent.add(streaks);
     const rg = new T.PlaneGeometry(1, 1); rg.rotateX(-Math.PI / 2);
     ripples = new T.InstancedMesh(rg, new T.MeshBasicMaterial({ map: X.ripple, color: 0xcfe0f2, transparent: true, depthWrite: false, opacity: 0.55, polygonOffset: true, polygonOffsetFactor: -3 }), RIP_N);
@@ -167,7 +167,7 @@
         vC.copy(cam); vP.copy(s.p);
         vY.set(vC.x - vP.x, 0, vC.z - vP.z); const d = vY.length() || 1; vY.divideScalar(d);
         const camH = Math.max(1, vC.y - vP.y), L = Math.min(9, Math.max(1.6, s.h * 1.5 * Math.min(2.6, d / camH) + 0.8));
-        vX.set(-vY.z, 0, vY.x).multiplyScalar(s.w * 1.5);   // 右手座標：X×Y 要朝上，不然整片是背面會被剔掉 vY.multiplyScalar(L);
+        vX.set(-vY.z, 0, vY.x).multiplyScalar(s.w * 1.5); vY.multiplyScalar(L);   // 右手座標：X×Y 要朝上，不然整片是背面會被剔掉
         // 平面原本在 XY；要躺在地上：本地 X→vX、本地 Y→vY（水平朝鏡頭）、本地 Z→上
         M4.makeBasis(vX, vY, vZ); M4.setPosition(vP.x, vP.y + 0.03, vP.z); M4.premultiply(inv);
         streaks.setMatrixAt(i, M4);
