@@ -53,6 +53,19 @@ const LOOKS = [
   { id: 'chef', name: '掌杓人', post: '廚師', dept: 'direct', hair: 'short', hc: C.ink, outfit: 'apron', top: C.white, apron: 0xd9622b, hat: 'kerchief', prop: 'ladle', stout: 1, station: 'stove' },
   { id: 'facility', name: '巡脈人', post: '機電值班工程師', dept: 'direct', hair: 'short', hc: C.brown, outfit: 'jacket', top: 0x3a4250, hat: 'hardhat', prop: 'clipboard' },
   { id: 'fin-research', name: '點島客', post: '股票研究員', dept: 'fin', hair: 'spiky', hc: C.lav, outfit: 'hoodie', top: C.purple, prop: 'telescope' },
+  // 2026-11-24 第一批新角色（依各樓層實際功能補上；2D 定裝圖待 Quan 核准，這裡先用程式外形）
+  { id: 'guard', name: '留燈人', post: '大樓管理員（保全）', dept: 'direct', hair: 'short', hc: C.ink, outfit: 'jacket', top: 0x2f3d5c, hat: 'captain', prop: 'lantern' },
+  { id: 'curator', name: '懸卷師', post: '策展人', dept: 'design', hair: 'bun', hc: C.brown, outfit: 'jacket', top: 0x8a6f9e, prop: 'scroll' },
+  { id: 'mailclerk', name: '接舷人', post: '收發員', dept: 'direct', hair: 'short', hc: C.brown, outfit: 'hoodie', top: 0xc98a3b, hat: 'cap', prop: 'clipboard', stout: 1 },
+  { id: 'instructor', name: '授槳人', post: 'AI 講師', dept: 'direct', hair: 'short', hc: C.ink, outfit: 'jacket', top: C.white, glasses: 1, prop: 'pencil' },
+  { id: 'librarian', name: '索典人', post: '研究圖書館員', dept: 'intel', hair: 'bun', hc: C.white, outfit: 'hoodie', top: 0x5b6e4f, glasses: 1, prop: 'quill' },
+  { id: 'audio', name: '磨音匠', post: '錄音與混音工程師', dept: 'design', hair: 'spiky', hc: C.ink, outfit: 'hoodie', top: C.black, hat: 'headset', prop: 'note' },
+  { id: 'barista', name: '萃杯人', post: '咖啡師', dept: 'direct', hair: 'long', hc: C.brown, outfit: 'apron', top: C.cream, apron: 0x3f6b4b, prop: 'cup' },
+  { id: 'souschef', name: '點鮮人', post: '副主廚（驗收與備料）', dept: 'direct', hair: 'short', hc: C.ink, outfit: 'apron', top: C.white, apron: 0x5a8fa3, hat: 'tall', prop: 'clipboard' },
+  { id: 'hygiene', name: '驗溫司', post: '食品衛生管理員', dept: 'direct', hair: 'bob', hc: C.ink, outfit: 'robe', top: C.white, glasses: 1, prop: 'magnifier' },
+  { id: 'dietitian', name: '衡食師', post: '營養師', dept: 'direct', hair: 'bob', hc: C.brown, outfit: 'hoodie', top: 0xf3dfa0, prop: 'scale' },
+  { id: 'cleaner', name: '拂塵人', post: '清潔員', dept: 'direct', hair: 'short', hc: C.grey, outfit: 'hoodie', top: 0x9aa4ae, hat: 'bandana', prop: 'mug', stout: 1 },
+  { id: 'gardener', name: '養根人', post: '園藝師', dept: 'direct', hair: 'short', hc: C.brown, outfit: 'jacket', top: 0xa58f5f, hat: 'beret', prop: 'flask', stout: 1 },
 ];
 // 名冊有、外觀表沒有的新角色：依 id 穩定地挑一套外觀，不會因為新增職位就少一個小人
 function autoLook(id) {
@@ -93,12 +106,26 @@ const QUIRKS = {
   gatekeeper: ['sharp-tongued-boss', 'rule-lawyer'], growth: ['hot-blooded', 'gossip-hub'], inventory: ['deadpan'], legal: ['rule-lawyer', 'deadpan'],
   manager: ['meeting-forever', 'caffeine-addict'], product: ['airhead-rookie'], proposal: ['hot-blooded'], researcher: ['slacker-pro'], reviewer: ['rule-lawyer'],
   secretary: ['gossip-hub', 'snack-hoarder'], support: ['overworked'], tester: ['doom-sayer'], ux: ['plant-whisperer', 'perfectionist'], verifier: ['tsundere'], composer: ['snack-hoarder'],
+  guard: ['mysterious-senior'], curator: ['gossip-hub'], mailclerk: ['snack-hoarder'], instructor: ['hot-blooded'], librarian: ['rule-lawyer'], audio: ['slacker-pro'],
+  barista: ['caffeine-addict'], souschef: ['overworked'], hygiene: ['sharp-tongued-boss'], dietitian: ['tsundere'], cleaner: ['chuuni'], gardener: ['plant-whisperer'],
 };
 
 /* 各職業招牌動作 */
 const SIG = {
   boss: { n: '一舵定航', say: '全員，轉舵！', m: 'turn', fx: ['focus', 'sparkle'], bubble: 'shout' },
   chef: { n: '一鍋知人', say: '吃了再說。', m: 'raise', fx: ['sparkle'] },
+  guard: { n: '一燈守門', say: '請問您找哪一位？', m: 'raise', fx: ['glint'] },
+  curator: { n: '一牆成章', say: '這件，要掛在眼睛的高度。', m: 'frame', fx: ['sparkle'] },
+  mailclerk: { n: '一件不落', say: '簽收一下喔。', m: 'point', fx: ['num'] },
+  instructor: { n: '一槳一課', say: '你試試看？', m: 'point', fx: ['q', 'sparkle'] },
+  librarian: { n: '一問見典', say: '出處在這裡。', m: 'eye', fx: ['glint'] },
+  audio: { n: '一耳定響', say: '先量一下。', m: 'headset', fx: ['note'] },
+  barista: { n: '一杯醒時', say: '今天想醒，還是想歇？', m: 'raise', fx: ['sparkle', 'heart'] },
+  souschef: { n: '一庫知鮮', say: '標籤貼了嗎？', m: 'point', fx: ['num'] },
+  hygiene: { n: '一表守潔', say: '洗手了嗎？二十秒。', m: 'eye', fx: ['focus', 'ex'] },
+  dietitian: { n: '一盤見衡', say: '這週吃到幾種顏色了？', m: 'raise', fx: ['sparkle'] },
+  cleaner: { n: '一拂四色', say: '小心地滑。', m: 'sweep', fx: ['sparkle'] },
+  gardener: { n: '一土知天', say: '先摸摸土。', m: 'pour', fx: ['splash'] },
   secretary: { n: '掌燈照案', say: '這份我替您標好重點了。', m: 'raise', fx: ['sparkle'] },
   awakener: { n: '點靈', say: '醒來吧，新同事。', m: 'raise', fx: ['focus', 'sparkle', 'sparkle2'] },
   manager: { n: '揮旗排舟', say: '第三艘，出發！', m: 'wave', fx: ['speed'], bubble: 'shout' },
@@ -577,23 +604,23 @@ const FLOORS = [
   ] },
   { n: -1, tag: 'B1', name: '停車層', note: '停車場・物流備品', rooms: [
     { id: 'parking', name: '停車場', row: 'back', x: [-16.5, EXL], deco: 'parking', col: 0xcfcbc2 },
-    { id: 'logistics', name: '物流備品室', row: 'front', x: [-16.5, -1], deco: 'shelves', col: 0xe3d3b4 },
-    { id: 'mailroom', name: '收發室', row: 'front', x: [-1, EXL], deco: 'mailroom', col: 0xe8dcc4 },
+    { id: 'logistics', name: '物流備品室', row: 'front', x: [-16.5, -1], roles: [], pin: ['cleaner'], spot: [2.4, -0.6], deco: 'shelves', col: 0xe3d3b4 },
+    { id: 'mailroom', name: '收發室', row: 'front', x: [-1, EXL], roles: [], pin: ['mailclerk'], spot: [0.6, -0.6], deco: 'mailroom', col: 0xe8dcc4 },
   ] },
   { n: 1, tag: '1F', name: '大廳', note: '大廳接待・訪客洽談（靜音包廂）・活動舞台', rooms: [
     { id: 'contest', name: '活動舞台', row: 'back', x: [-16.5, -1], deco: 'stage', col: 0xf1c9d8 },
     { id: 'client', name: '訪客洽談（靜音包廂）', row: 'back', x: [-1, EXL], deco: 'booths', col: 0xbfd9f2 },
-    { id: 'gallery1', name: '作品展示牆', row: 'front', x: [-16.5, -3], deco: 'showcase', col: 0xe8dcc4 },
-    { id: 'lobby', name: '接待大廳', row: 'front', x: [-3, EXL], deco: 'lobby', col: 0xd9c6e8, gate: [-1.25, 1.25] },   // gate：外側矮牆對著南面正門留缺口
+    { id: 'gallery1', name: '作品展示牆', row: 'front', x: [-16.5, -3], roles: [], pin: ['curator'], spot: [1.6, -0.6], deco: 'showcase', col: 0xe8dcc4 },
+    { id: 'lobby', name: '接待大廳', row: 'front', x: [-3, EXL], roles: [], pin: ['guard'], spot: [3.2, -0.6], deco: 'lobby', col: 0xd9c6e8, gate: [-1.25, 1.25] },   // gate：外側矮牆對著南面正門留缺口
   ] },
   { n: 2, tag: '2F', name: '學習層', note: 'AI 學習教室・會議室', rooms: [
-    { id: 'classroom', name: 'AI 學習教室', row: 'back', x: [-16.5, -1], deco: 'classroom', col: 0xcfe0f5 },
+    { id: 'classroom', name: 'AI 學習教室', row: 'back', x: [-16.5, -1], roles: [], pin: ['instructor'], spot: [0, -2.6], deco: 'classroom', col: 0xcfe0f5 },
     { id: 'meet', name: '會議室', row: 'back', x: [-1, EXL], deco: 'meeting', col: 0xbfd9f2 },
     { id: 'workshop', name: 'AI 實作教室', row: 'front', x: [-16.5, 3], deco: 'classroom', col: 0xd6e8f0 },
     { id: 'meet2', name: '小會議室', row: 'front', x: [3, EXL], deco: 'meeting', col: 0xc9dcef },
   ] },
   { n: 3, tag: '3F', name: '研究層', note: '投資研究圖書館・分析區・金融辦公室', rooms: [
-    { id: 'archive', name: '投資研究圖書館', row: 'back', x: [-16.5, -1], deco: 'archive', col: 0xe8d8c0 },
+    { id: 'archive', name: '投資研究圖書館', row: 'back', x: [-16.5, -1], roles: [], pin: ['librarian'], spot: [2.0, -0.6], deco: 'archive', col: 0xe8d8c0 },
     { id: 'intel', name: '分析區', dept: 'intel', row: 'back', x: [-1, EXL], roles: [], deco: 'datawall' },
     { id: 'fin', name: '金融辦公室', dept: 'fin', row: 'front', x: [-16.5, EXL], roles: [], deco: 'tradewall' },
   ] },
@@ -606,12 +633,12 @@ const FLOORS = [
     { id: 'design', name: '內容創作工作室', dept: 'design', row: 'back', x: [-16.5, -1], roles: [], deco: 'greenscreen' },
     { id: 'edit', name: '後製剪輯室', row: 'back', x: [-1, EXL], deco: 'editing', col: 0xcfd2ee },
     { id: 'paint', name: '繪畫室', row: 'front', x: [-16.5, -1], deco: 'easel', col: 0xf6d3e0 },
-    { id: 'record', name: '錄音室', row: 'front', x: [-1, EXL], deco: 'recording', col: 0xd8cbe8 },
+    { id: 'record', name: '錄音室', row: 'front', x: [-1, EXL], roles: [], pin: ['audio'], spot: [1.0, -0.6], deco: 'recording', col: 0xd8cbe8 },
   ] },
   { n: 6, tag: '6F', name: '共享層', note: '共享工作區・開放座位・咖啡吧', rooms: [
     { id: 'project', name: '共享工作區', dept: 'project', row: 'back', x: [-16.5, -1], roles: [], deco: 'kanban' },
     { id: 'cowork', name: '開放座位', row: 'back', x: [-1, EXL], deco: 'cowork', col: 0xe6d9bf },
-    { id: 'pantry', name: '咖啡吧', row: 'front', x: [-16.5, -3], deco: 'pantry', col: 0xf7d9a8 },
+    { id: 'pantry', name: '咖啡吧', row: 'front', x: [-16.5, -3], roles: [], pin: ['barista'], spot: [2.6, -0.6], deco: 'pantry', col: 0xf7d9a8 },
     { id: 'lounge6', name: '交誼區', row: 'front', x: [-3, EXL], deco: 'lounge', col: 0xd8e6c4 },
   ] },
   { n: 7, tag: '7F', name: '擴充層', note: '彈性擴充辦公・點靈室', rooms: [
@@ -629,14 +656,14 @@ const FLOORS = [
     { id: 'hotline', name: '熱廚區', row: 'back', x: [-16.5, 1], roles: [], pin: ['chef'], spot: [-0.6, -0.55], deco: 'hotline', col: 0xd9dcdc },
     { id: 'walkin', name: '冷藏冷凍庫', row: 'back', x: [1, 7.5], deco: 'walkin', col: 0xd3dade },
     { id: 'dry', name: '乾貨庫', row: 'back', x: [7.5, EXL], deco: 'drystore', col: 0xe3d8c4 },
-    { id: 'prep', name: '備料區', row: 'front', x: [-16.5, -5], deco: 'prep', col: 0xdadedd },
-    { id: 'wash', name: '洗滌區', row: 'front', x: [-5, 2], deco: 'dishwash', col: 0xd5dcdf },
-    { id: 'canteen', name: '員工餐廳', row: 'front', x: [2, EXL], deco: 'canteen', col: 0xf1dfc0 },
+    { id: 'prep', name: '備料區', row: 'front', x: [-16.5, -5], roles: [], pin: ['souschef'], spot: [1.2, -0.6], deco: 'prep', col: 0xdadedd },
+    { id: 'wash', name: '洗滌區', row: 'front', x: [-5, 2], roles: [], pin: ['hygiene'], spot: [0, -0.6], deco: 'dishwash', col: 0xd5dcdf },
+    { id: 'canteen', name: '員工餐廳', row: 'front', x: [2, EXL], roles: [], pin: ['dietitian'], spot: [2.4, -0.6], deco: 'canteen', col: 0xf1dfc0 },
   ] },
   { n: 10, tag: 'RF', name: '屋頂層', note: '太陽能板・機電設備・屋頂花園', roof: true, rooms: [
     { id: 'solar', name: '太陽能板', row: 'back', x: [-16.5, -1], deco: 'solar', col: 0xd2dce8 },
     { id: 'mech', name: '機電設備', row: 'back', x: [-1, EXL], deco: 'mech', col: 0xd6d2c8 },
-    { id: 'garden', name: '屋頂花園', row: 'front', x: [-16.5, EXL], deco: 'garden', col: 0xa9cf9f },
+    { id: 'garden', name: '屋頂花園', row: 'front', x: [-16.5, EXL], roles: [], pin: ['gardener'], spot: [-6, -0.6], deco: 'garden', col: 0xa9cf9f },
   ] },
 ];
 const GF = FLOORS.findIndex(f => f.tag === '1F');   // 一樓（地面層）的索引

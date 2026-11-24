@@ -88,6 +88,26 @@ window.__ROSTER__ = [
   ]
  },
  {
+  "id": "audio",
+  "name": "磨音匠",
+  "post": "錄音與混音工程師",
+  "dept": "design",
+  "lead": 0,
+  "sup": "ux",
+  "skills": [
+   "響度量測與標準化",
+   "EQ 與動態處理",
+   "檔案格式與交付規格",
+   "多喇叭試聽",
+   "音效庫整理"
+  ],
+  "tools": [
+   "音檔規格單與響度紀錄",
+   "參考試聽曲與交付規格表",
+   "auto-skill-finder"
+  ]
+ },
+ {
   "id": "awakener",
   "name": "點墨師",
   "post": "工作室管理",
@@ -110,6 +130,26 @@ window.__ROSTER__ = [
    "propose_skills",
    "task-observer",
    "save-token-quota",
+   "auto-skill-finder"
+  ]
+ },
+ {
+  "id": "barista",
+  "name": "萃杯人",
+  "post": "咖啡師",
+  "dept": "direct",
+  "lead": 0,
+  "sup": "boss",
+  "skills": [
+   "手沖與義式萃取",
+   "磨豆刻度校正",
+   "奶泡與拉花",
+   "咖啡因估算",
+   "器具清潔保養"
+  ],
+  "tools": [
+   "飲品配方簿",
+   "咖啡因攝取提醒表",
    "auto-skill-finder"
   ]
  },
@@ -190,6 +230,26 @@ window.__ROSTER__ = [
   ]
  },
  {
+  "id": "cleaner",
+  "name": "拂塵人",
+  "post": "清潔員",
+  "dept": "direct",
+  "lead": 0,
+  "sup": "boss",
+  "skills": [
+   "分區清潔排程",
+   "色碼抹布管理",
+   "清潔劑稀釋與 SDS",
+   "垃圾分類回收",
+   "設施異常回報"
+  ],
+  "tools": [
+   "分區清潔排程表",
+   "四色抹布分區規則與清潔劑稀釋表",
+   "auto-skill-finder"
+  ]
+ },
+ {
   "id": "composer",
   "name": "聽霧師",
   "post": "音樂創作師",
@@ -245,6 +305,26 @@ window.__ROSTER__ = [
   ]
  },
  {
+  "id": "curator",
+  "name": "懸卷師",
+  "post": "策展人",
+  "dept": "design",
+  "lead": 0,
+  "sup": "ux",
+  "skills": [
+   "選件與主題策劃",
+   "展籤撰寫",
+   "牆面配置與動線",
+   "檔期管理",
+   "作品紀錄"
+  ],
+  "tools": [
+   "展籤格式與檔期表",
+   "1F 作品展示牆配置圖",
+   "auto-skill-finder"
+  ]
+ },
+ {
   "id": "devops",
   "name": "錨鏈工",
   "post": "維運與部署工程師",
@@ -274,6 +354,26 @@ window.__ROSTER__ = [
    "工具櫃 studio kit secrets \u003c資料夾>",
    "code-review",
    "security-review",
+   "auto-skill-finder"
+  ]
+ },
+ {
+  "id": "dietitian",
+  "name": "衡食師",
+  "post": "營養師",
+  "dept": "direct",
+  "lead": 0,
+  "sup": "boss",
+  "skills": [
+   "菜單營養計算",
+   "每日飲食指南六大類",
+   "國人膳食營養素參考攝取量",
+   "份量標示",
+   "飲食衛教"
+  ],
+  "tools": [
+   "菜譜營養標示表",
+   "一週菜單六大類平衡表",
    "auto-skill-finder"
   ]
  },
@@ -524,6 +624,26 @@ window.__ROSTER__ = [
   ]
  },
  {
+  "id": "gardener",
+  "name": "養根人",
+  "post": "園藝師",
+  "dept": "direct",
+  "lead": 0,
+  "sup": "boss",
+  "skills": [
+   "依天氣排澆水",
+   "修剪與施肥",
+   "病蟲害巡查",
+   "防颱措施",
+   "熱帶植物選種"
+  ],
+  "tools": [
+   "屋頂花園養護日誌",
+   "依天氣的澆水與防颱規則表",
+   "auto-skill-finder"
+  ]
+ },
+ {
   "id": "gatekeeper",
   "name": "關印司",
   "post": "守門員",
@@ -581,6 +701,66 @@ window.__ROSTER__ = [
   ]
  },
  {
+  "id": "guard",
+  "name": "留燈人",
+  "post": "大樓管理員（保全）",
+  "dept": "direct",
+  "lead": 0,
+  "sup": "boss",
+  "skills": [
+   "門禁與訪客管理",
+   "巡邏打卡",
+   "緊急通報流程",
+   "交接簿撰寫",
+   "個資最小蒐集"
+  ],
+  "tools": [
+   "訪客登記簿與訪客證號碼牌",
+   "整點巡邏點位表",
+   "auto-skill-finder"
+  ]
+ },
+ {
+  "id": "hygiene",
+  "name": "驗溫司",
+  "post": "食品衛生管理員",
+  "dept": "direct",
+  "lead": 0,
+  "sup": "boss",
+  "skills": [
+   "食品良好衛生規範",
+   "HACCP 重要管制點",
+   "溫度監控",
+   "清潔消毒與病媒防治",
+   "衛生教育訓練"
+  ],
+  "tools": [
+   "衛生自主檢查表",
+   "GHP 條文對照與改正追蹤表",
+   "auto-skill-finder"
+  ]
+ },
+ {
+  "id": "instructor",
+  "name": "授槳人",
+  "post": "AI 講師",
+  "dept": "direct",
+  "lead": 0,
+  "sup": "boss",
+  "skills": [
+   "ADDIE 教學設計",
+   "學習目標撰寫",
+   "示範與練習設計",
+   "小測與評量",
+   "常見問題整理"
+  ],
+  "tools": [
+   "小課講義與練習題庫",
+   "常見卡關清單",
+   "auto-skill-finder"
+  ]
+ },
+ {
   "id": "inventory",
   "name": "點屜師",
   "post": "盤點員",
@@ -629,6 +809,46 @@ window.__ROSTER__ = [
    "review-contract",
    "auto-skill-finder",
    "工具櫃 studio kit ocr \u003cpdf 或圖片> [--out 文字.md]"
+  ]
+ },
+ {
+  "id": "librarian",
+  "name": "索典人",
+  "post": "研究圖書館員",
+  "dept": "intel",
+  "lead": 0,
+  "sup": "analyst",
+  "skills": [
+   "編目與主題詞",
+   "參考諮詢訪談",
+   "文獻檢索",
+   "出處追蹤",
+   "館藏盤點"
+  ],
+  "tools": [
+   "研究館藏目錄",
+   "參考諮詢紀錄",
+   "auto-skill-finder"
+  ]
+ },
+ {
+  "id": "mailclerk",
+  "name": "接舷人",
+  "post": "收發員",
+  "dept": "direct",
+  "lead": 0,
+  "sup": "boss",
+  "skills": [
+   "收件登記",
+   "分類與分送",
+   "逾期追蹤",
+   "檔案類型辨識",
+   "收發紀錄"
+  ],
+  "tools": [
+   "收件登記簿",
+   "未領件追蹤表",
+   "auto-skill-finder"
   ]
  },
  {
@@ -814,6 +1034,26 @@ window.__ROSTER__ = [
    "工具櫃 studio kit secrets \u003c資料夾>",
    "工具櫃 studio kit sast \u003c資料夾> [--config p/javascript,p/python]",
    "code-review"
+  ]
+ },
+ {
+  "id": "souschef",
+  "name": "點鮮人",
+  "post": "副主廚（驗收與備料）",
+  "dept": "direct",
+  "lead": 0,
+  "sup": "boss",
+  "skills": [
+   "食材驗收與溫度量測",
+   "先進先出／先到期先出",
+   "備料清單",
+   "庫存與叫貨",
+   "標籤與日期管理"
+  ],
+  "tools": [
+   "食材庫存與效期表",
+   "驗收單",
+   "auto-skill-finder"
   ]
  },
  {

@@ -1,6 +1,6 @@
 # 角色對照表
 
-35 位角色，行主陽台加六個部門（含漂價廳＝金融操盤室）。完整名冊與篩選理由見 [ROSTER.md](ROSTER.md)；關印司的完整角色卡見 [cards/gatekeeper.md](cards/gatekeeper.md)。
+47 位角色，行主陽台加六個部門（含漂價廳＝金融操盤室）。完整名冊與篩選理由見 [ROSTER.md](ROSTER.md)；關印司的完整角色卡見 [cards/gatekeeper.md](cards/gatekeeper.md)。
 
 每個角色的真實職能與工具箱寫在 `roles/<id>.json` 的 `toolkit`，總表見 [docs/TOOLS-GAP.md](../docs/TOOLS-GAP.md)。每個角色三份檔案：設定 `roles/<id>.json`、提示詞 `roles/prompts/<id>.md`、記憶 `memory/roles/<id>.md`；人事檔在 `memory/hr/ledger/<id>.json`。舊 id 保留不改，舊流程與紀錄照樣能用。
 
@@ -15,6 +15,15 @@
 | awakener | 點墨師 | 工作室管理 | claude-code | complex | boss |
 | chef | 掌杓人 | 廚師 | claude-code | routine | boss |
 | facility | 巡脈人 | 機電值班工程師 | claude-code | routine | boss |
+| guard | 留燈人 | 大樓管理員（保全），1F 接待大廳 | claude-code | routine | boss |
+| mailclerk | 接舷人 | 收發員，B1 收發室 | claude-code | routine | boss（日常聽 secretary） |
+| cleaner | 拂塵人 | 清潔員，全樓巡迴 | claude-code | routine | boss（日常聽 facility） |
+| gardener | 養根人 | 園藝師，RF 屋頂花園 | claude-code | routine | boss（日常聽 facility） |
+| instructor | 授槳人 | AI 講師，2F AI 學習教室 | claude-code | standard | boss（日常聽 awakener） |
+| barista | 萃杯人 | 咖啡師，6F 咖啡吧 | claude-code | routine | boss（日常聽 chef） |
+| souschef | 點鮮人 | 副主廚（驗收與備料），9F | claude-code | routine | boss（日常聽 chef） |
+| hygiene | 驗溫司 | 食品衛生管理員，9F | claude-code | standard | boss |
+| dietitian | 衡食師 | 營養師，9F 員工餐廳 | claude-code | standard | boss |
 
 ## 引航室
 
@@ -53,6 +62,8 @@
 | copywriter | 題籤人 | 文案 | claude-code | routine | ux |
 | composer | 聽霧師 | 音樂創作師 | claude-code | routine | ux |
 | growth | 插旗人 | 成長行銷 | claude-code | routine | ux |
+| curator | 懸卷師 | 策展人，1F 作品展示牆 | claude-code | routine | ux |
+| audio | 磨音匠 | 錄音與混音工程師，5F 錄音室 | claude-code | routine | ux |
 
 ## 契檯
 
@@ -60,6 +71,7 @@
 |---|---|---|---|---|---|
 | analyst | 數漂人（主管） | 資料分析師 | claude-code | complex | boss |
 | researcher | 遠鏡客 | 研究員 | claude-code | complex | analyst |
+| librarian | 索典人 | 研究圖書館員，3F 投資研究圖書館 | claude-code | routine | analyst |
 | finance | 秤契師 | 財務分析師 | claude-code | routine | analyst |
 
 ## 金融辦公室（獨立部門，不屬於萬象股界）
