@@ -1009,7 +1009,9 @@ function buildDownlights(fl, g) {
 function realNight(n) {   // 白天／晚上換環境光、嵌燈亮度
   if (!REAL.envDay) return;
   const want = n > 0.55 ? REAL.envNight : REAL.envDay; if (scene.environment !== want) scene.environment = want;
-  if (REAL.poolMat) REAL.poolMat.opacity = 0.04 + n * 0.26;   // 夜裡也只是柔和的光暈，不蓋過地板材質
+  // 學娃娃屋夜景影片：深夜天花嵌燈調暗到三成，改由桌燈／立燈／吊燈各自在地上投一圈暖光（realism/night-glow.js），亮暗對比才出得來
+  const late = ENV.period === '深夜' ? 0.35 : 1;
+  if (REAL.poolMat) REAL.poolMat.opacity = 0.04 + n * 0.26 * late;   // 夜裡也只是柔和的光暈，不蓋過地板材質
 }
 
 let oldDoor = null;
@@ -3440,7 +3442,7 @@ async function loadStudio() {
 const studioPoll = setInterval(loadStudio, 15000);
 
 /* ===================== 啟動 ===================== */
-buildTextures(); buildTextures2(); buildTextures3(); if (window.OFFICE_EXT && OFFICE_EXT.textures) OFFICE_EXT.textures(EXT_H); buildBuilding(); layout(); buildNav(); if (window.OFFICE_REALISM) OFFICE_REALISM.ctx = { P, findRoom, FLOORS, navGrids, navFree, nearestFree, navPt, ELEV, now, rand, dolls, STATES, SBY, setState, joinEvent, endEvent, after, feed, logDiary, isFree, onDuty, ENV, WCLK, hm, floorGroups, floorY };
+buildTextures(); buildTextures2(); buildTextures3(); if (window.OFFICE_EXT && OFFICE_EXT.textures) OFFICE_EXT.textures(EXT_H); buildBuilding(); layout(); buildNav(); if (window.OFFICE_REALISM) OFFICE_REALISM.ctx = { camera, controls, LAYOUT, get FACADE() { return FACADE; }, get focus() { return focus; }, P, findRoom, FLOORS, navGrids, navFree, nearestFree, navPt, ELEV, now, rand, dolls, STATES, SBY, setState, joinEvent, endEvent, after, feed, logDiary, isFree, onDuty, ENV, WCLK, hm, floorGroups, floorY };
 buildFacade(); buildOutdoorNav(); refreshVis(); scene.add(fallPts);
 try { buildRealEnv(); const allDolls = new Set(); dolls.forEach(d => { allDolls.add(d.body); if (d.deskProp) allDolls.add(d.deskProp); Object.values(d.extra || {}).forEach(x => allDolls.add(x)); }); FLOORS.forEach(fl => { realify(fl.g, new Set([...allDolls, SAND && SAND.group].filter(Boolean))); buildDownlights(fl, fl.g); }); } catch (e) { console.warn('寫實材質載入失敗', e); }
 FLOORS.forEach((fl, fi) => {    // 合併不會動的東西：小人、會切換顯示的道具、柱子另外處理
@@ -3477,13 +3479,31 @@ function autoTick(dt) {
   if (uiT > 0 && performance.now() - uiAt > uiT * 1000) { uiT = 0; document.body.classList.remove('ui'); }
   if (!AUTO.on || selected || tween && AUTO.step < 0) return;
   AUTO.idle += dt; if (AUTO.idle < (AUTO.step < 0 ? 14 : 0)) return;
-  if (!tween) controls.az += dt * 0.035;                       // 慢慢繞著轉
+  if (AUTO.cue && (AUTO.cue.t -= dt) <= 0) { const c = AUTO.cue; AUTO.cue = c.next || null; c.fn(); }   // 一個鏡頭裡的第二拍、第三拍
+  if (!tween && !AUTO.hold) controls.az += dt * 0.035;         // 慢慢繞著轉
   if ((AUTO.next -= dt) > 0) return;
-  AUTO.step = (AUTO.step + 1) % 4; AUTO.next = AUTO.step === 1 ? 18 : 15;
+  AUTO.step = (AUTO.step + 1) % 6; AUTO.next = AUTO.step === 1 ? 18 : AUTO.step === 2 ? 17 : AUTO.step === 4 ? 20 : 15; AUTO.cue = null; AUTO.hold = 0;
   if (AUTO.step === 0) setFocus(null);
   else if (AUTO.step === 1 && SAND) { setFocus(SAND.fi); const w = SAND.group.getWorldPosition(new T.Vector3()); goTo({ target: new T.Vector3(w.x, floorY(SAND.fi) + 0.95, w.z), zoom: 3.2, pol: 0.86 }, 2.2); }
-  else if (AUTO.step === 2) setFocus(busyFloor());
+  else if (AUTO.step === 2) planReveal(busyFloor());
+  else if (AUTO.step === 4) craneDown();
   else setFocus(null);
+}
+/* 2026-11-24 學參考影片的兩個運鏡（自己的節奏）：
+ *  平面→立體：先從正上方看整層像一張平面圖，停一拍讓人看懂格局，再慢慢倒下成斜俯的立體剖面，順便轉 20°。
+ *  緩降推近：只在外觀、晚上或下雨時。從高處看大樓入口，十幾秒慢慢降低、推近，像空拍機落下，最後停在入口雨遮的暖光前。 */
+function planReveal(fi) {
+  setFocus(fi); const v = viewFor(fi), az = controls.az;
+  goTo({ ...v, pol: 0.05, az }, 1.8); AUTO.hold = 1;
+  AUTO.cue = { t: 3.6, fn: () => goTo({ pol: 0.92, az: az + 0.35, zoom: v.zoom * 1.12 }, 5.5), next: { t: 5.6, fn: () => { AUTO.hold = 0; } } };
+}
+function craneDown() {
+  const wet = window.WEATHER && WEATHER.rain > 0.05;
+  if (LAYOUT.mode !== 'ext' || !(ENV.night > 0.5 || wet)) { setFocus(null); AUTO.next = 15; return; }
+  setFocus(null); const v = viewFor(null), door = typeof SITE !== 'undefined' && SITE && SITE.door ? new T.Vector3(SITE.door.x, floorY(GF) + 2.2, SITE.door.z + 2) : v.target.clone();
+  const az = controls.az + wrapA(0.25 - controls.az);
+  goTo({ target: door.clone().add(new T.Vector3(0, 9, 0)), zoom: v.zoom * 1.5, pol: 0.42, az }, 2.4); AUTO.hold = 1;
+  AUTO.cue = { t: 2.6, fn: () => goTo({ target: door, zoom: v.zoom * 3.1, pol: 1.12, az: az + 0.18 }, 14) };
 }
 const clock = new T.Clock(); let countT = 0, animT = 0;
 const sv = new T.Vector3(), av = new T.Vector3(), UP = new T.Vector3(0, 0.62, 0);

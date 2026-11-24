@@ -100,7 +100,7 @@
   let wetMats = null;
   function wetGround(k) {
     if (!wetMats) { wetMats = []; const g = scene.getObjectByName && scene.getObjectByName('yuyu-facade'); (g || scene).traverse(o => { if (o.isMesh && o.material && !Array.isArray(o.material) && o.material.isMeshStandardMaterial && o.position && o.material.map && o.material.roughness > 0.6 && !wetMats.some(w => w.m === o.material)) wetMats.push({ m: o.material, r: o.material.roughness, c: o.material.color.clone() }); }); }
-    wetMats.forEach(w => { w.m.roughness = w.r * (1 - 0.6 * k); w.m.color.copy(w.c).multiplyScalar(1 - 0.22 * k); });
+    wetMats.forEach(w => { w.m.roughness = w.r * (1 - 0.6 * k); w.m.color.copy(w.c).multiplyScalar(1 - (0.22 + 0.28 * ((H.ENV && H.ENV.night) || 0)) * k); /* 夜裡濕路面更深，燈的倒影才浮得出來（學雨夜街角） */ });
   }
   // 每格：雨跟著風斜、颱風閃電
   W.tick = function (dt, t) {

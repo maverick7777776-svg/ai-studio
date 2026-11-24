@@ -915,8 +915,16 @@ function build(ctx) {
     else m.emissiveIntensity = 0.5 + k * 0.25 + n * (0.25 + k * 0.45);
     m.envMapIntensity = 0.45 - n * 0.35;
   };
+  // 雨夜倒影用的光點（BD 座標 X,Y、燈高 h 公尺、亮度 k）：學雨夜街角影片，濕路面會把燈拉成一條長倒影；1F 大廳落地窗的暖光也算
+  const lightSpots = [
+    ...BD.lamps.map(([X, Y]) => ({ X, Y, h: 4.4, k: 1, w: 0.55 })),
+    ...BD.pathLights.map(([X, Y]) => ({ X, Y, h: 0.6, k: 0.6, w: 0.3 })),
+    { X: 16, Y: -1.3, h: 3.0, k: 1, w: 1.4, lobby: 1 },
+    ...[3, 7, 11, 21, 25, 29].map(X => ({ X, Y: -0.05, h: 1.7, k: 0.55, w: 1.6, lobby: 1 })),
+    { X: 20, Y: 24.42, h: 3.18, k: 0.5, w: 0.35 },
+  ];
   return {
-    group, env, building, site,
+    group, env, building, site, lightSpots,
     setFloorGlow(i, k) { const m = glassMats[i]; if (m) { m.userData.k = k; applyGlass(m, lastN); } },
     setNight(n) {
       lastN = n;
