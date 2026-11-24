@@ -74,6 +74,7 @@ function buildPlate(img, depthImg, o) {
   const tex = new T.Texture(img); tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = 8; tex.generateMipmaps = true; tex.minFilter = T.LinearMipmapLinearFilter; tex.needsUpdate = true;
   const m = new T.Mesh(g, plateMat(tex, near, far)); m.frustumCulled = false; m.visible = false; scene.add(m);
   if (o.indoor) m.material.uniforms.night.value = NIGHT * 0.3;   // 室內晚上燈還開著，只壓暗窗外
+  if (o.nightArt) m.material.uniforms.night.value = 0;   // 已經是畫好的夜景，不再用程式壓暗
   return { mesh: m, A };
 }
 
@@ -262,7 +263,16 @@ addEventListener('pointerdown', () => { if (!soundOn) startSound(); }, { passive
 /* ---------- 載入原畫，再開拍；開拍後在背景換上 AI 放大的高畫質原畫（依出場順序） ---------- */
 const loadImg = src => new Promise((ok, no) => { const im = new Image(); im.decoding = 'async'; im.onload = () => ok(im); im.onerror = no; im.src = src; });
 const names = [...new Set(SH.map(s => s.img))], srcOf = n => (SH.find(s => s.img === n).src || `intro/${n}`), hdOf = n => srcOf(n).replace(/^intro\//, 'intro/hd/');
-Promise.all(names.map(n => Promise.all([loadImg(`${srcOf(n)}.jpg`), loadImg(`${srcOf(n)}.d.png`)]))).then(list => {
+// 夜裡（台北時間）外觀改用 GPT 畫的真夜景 intro/night/<名稱>；沒有那張就退回白天原畫＋程式壓暗
+const NIGHT_ART = ['tree', 'street', 'garden', 'bench', 'lamps', 'corner', 'entrance'];
+const loadPair = async n => {
+  const sh = SH.find(s => s.img === n);
+  if (NIGHT >= 0.45 && NIGHT_ART.includes(n) && !QS.has('day')) {
+    try { const pair = await Promise.all([loadImg(`intro/night/${n}.jpg`), loadImg(`intro/night/${n}.d.png`)]); SH.filter(s => s.img === n).forEach(s => { s.src = `intro/night/${n}`; s.nightArt = true; }); return pair; } catch (e) { /* 沒有夜景就用白天 */ }
+  }
+  return Promise.all([loadImg(`${srcOf(n)}.jpg`), loadImg(`${srcOf(n)}.d.png`)]);
+};
+Promise.all(names.map(loadPair)).then(list => {
   list.forEach(([im, dm], k) => { const sh = SH.find(s => s.img === names[k]); plates[names[k]] = buildPlate(im, dm, sh); });
   renderer.compile(scene, camera);   // 只編譯著色器；貼圖等輪到前一顆鏡頭才上顯卡（manageTex）
   loadEl.style.opacity = 0; const soundWasOn = soundOn;
