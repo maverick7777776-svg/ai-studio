@@ -1,0 +1,9 @@
+Use your image generation tool to create ONE image at the highest resolution the tool allows, with the SAME aspect ratio and orientation as the attached day image. Do not write code or edit files; generate the image once and stop.
+
+The attached image is a daytime close-up of the Yuyu office tower exterior: the decorative lighting and the planters.
+Make the NIGHT version of exactly this picture: keep the composition, camera position, lens, framing, every object, plant, paving joint and architectural element in the same place, so the day and night images can be swapped one-for-one. Change only the time of day and the lighting.
+
+Time: blue hour turning into night: deep blue-violet sky fading to dark, last cool glow at the horizon.
+Lighting: warm amber light glowing from the windows and interior; real streetlamps, bollard path lights, step lights, canopy downlights and planter uplights switched on, with believable light pools on the ground and soft falloff; cool blue ambient fill in the shadows.
+Palette: cream, deep black, purple (sky and shadows) and amber (lamps and windows). Photorealistic architectural visualization, real materials.
+Do NOT add people, cars, animals or any new objects; no added text, logos or watermarks; no candy colors.

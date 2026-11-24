@@ -1,0 +1,10 @@
+Use your image generation tool to create ONE landscape image (16:9-ish, the widest and highest resolution the tool allows). Do not write code or edit files; generate the image once and stop.
+
+Redraw the attached 9F.png (9F kitchen floor of the Yuyu office tower) keeping the same art style, the same eye-level camera height (~1.5 m), the same composition and the same characters. Real architecture and materials; only the people are stylized rounded clay figures with big eyes (style reference lobby.jpg).
+
+Changes for this version:
+- Remove the purple glow behind the kitchen completely. No colored/purple light anywhere in the kitchen.
+- Lighting like a real professional commercial kitchen: clean warm-white (about 3500-4000K) overhead light on brushed stainless steel, bright and even over work surfaces, realistic reflections; the adjoining staff cafeteria keeps warm wood interior lighting.
+- Keep all areas clearly: stainless wok / stir-fry hot line with flames under a large stainless range hood; walk-in cold-room doors; prep tables with vegetables; dishwashing area with racks; and the staff dining room with wooden tables seen through the wide opening on the right.
+- Keep the head chef: short and stocky, white chef jacket, orange apron, head scarf, tossing a wok. Keep the one cook at the prep table.
+Do NOT: any text, letters, labels, logos or watermarks; no candy colors.

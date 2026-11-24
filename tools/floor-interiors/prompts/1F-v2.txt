@@ -1,0 +1,14 @@
+Use your image generation tool to create ONE landscape image (16:9-ish, the widest and highest resolution the tool allows). Do not write code or edit files; generate the image once and stop.
+
+Redraw the attached 1F.png (1F lobby of the Yuyu office tower) keeping the same art style, the same eye-level camera height (~1.5 m) and a similar composition with foreground / midground / background depth. Style reference: lobby.jpg and entrance.jpg (approved). Real architecture and materials; only the people are stylized rounded clay figures with big eyes like in lobby.jpg.
+
+Changes for this version:
+- Only 1 or 2 people in total (e.g. one receptionist behind the desk, optionally one visitor). No crowd.
+- Every lobby feature must read clearly and not be blocked by people:
+  1. Reception desk: marble with a waterfall edge (the marble wraps down the side) combined with vertical light-wood slats.
+  2. Quiet meeting pods: black-framed glass booths with soft warm light inside.
+  3. Artwork display wall: a gallery wall of framed works, gently spot-lit.
+  4. Event stage: a low wooden platform with a lectern-free clean front and warm uplights.
+  5. Center: the night-train miniature diorama table (railway loop, small station, trees, tiny warm lights), like lobby.jpg.
+Palette: cream white, deep black, low-saturation wood, small accents of purple and amber. Black-framed floor-to-ceiling windows with bronze-wood vertical fins and planters outside. Light wood slat ceiling with recessed downlights, pale stone floor, plenty of plants.
+Do NOT: chibi isometric dollhouse, candy colors, any text, letters, labels, logos or watermarks.
