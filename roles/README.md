@@ -1,6 +1,6 @@
 # 角色對照表
 
-47 位角色，行主陽台加六個部門（含漂價廳＝金融操盤室）。完整名冊與篩選理由見 [ROSTER.md](ROSTER.md)；關印司的完整角色卡見 [cards/gatekeeper.md](cards/gatekeeper.md)。
+64 位角色，行主陽台加六個部門（含漂價廳＝金融操盤室）。完整名冊與篩選理由見 [ROSTER.md](ROSTER.md)；關印司的完整角色卡見 [cards/gatekeeper.md](cards/gatekeeper.md)。
 
 每個角色的真實職能與工具箱寫在 `roles/<id>.json` 的 `toolkit`，總表見 [docs/TOOLS-GAP.md](../docs/TOOLS-GAP.md)。每個角色三份檔案：設定 `roles/<id>.json`、提示詞 `roles/prompts/<id>.md`、記憶 `memory/roles/<id>.md`；人事檔在 `memory/hr/ledger/<id>.json`。舊 id 保留不改，舊流程與紀錄照樣能用。
 
@@ -24,6 +24,19 @@
 | souschef | 點鮮人 | 副主廚（驗收與備料），9F | claude-code | routine | boss（日常聽 chef） |
 | hygiene | 驗溫司 | 食品衛生管理員，9F | claude-code | standard | boss |
 | dietitian | 衡食師 | 營養師，9F 員工餐廳 | claude-code | standard | boss |
+| receptionist | 迎帆人 | 櫃台接待，1F 接待大廳櫃台（日班） | claude-code | routine | boss（日常聽 secretary） |
+| parking | 引車人 | 停車場管理員，B1 停車場 | claude-code | routine | boss（日常聽 facility） |
+| storekeeper | 守倉人 | 倉管，B1 物流備品室 | claude-code | routine | boss（日常聽 facility） |
+| avtech | 連幕師 | 會議室視聽技術員，2F 會議室 | claude-code | routine | boss（日常聽 secretary） |
+| ta | 陪練客 | 實作助教，2F AI 實作教室 | claude-code | routine | boss（日常聽 instructor） |
+| community | 理座人 | 共享空間經理，6F 開放座位與交誼區 | claude-code | routine | boss（日常聽 manager） |
+| nurse | 守息師 | 職場護理師，8F 休憩區（健康服務室） | claude-code | standard | boss |
+| hr | 排班司 | 人力資源專員，7F 彈性辦公區 | claude-code | routine | boss |
+| safety | 防險人 | 職業安全衛生管理員，7F 擴充預留區（職安室） | claude-code | standard | boss |
+| pastry | 揉糖人 | 甜點師，9F 備料區（烘焙角） | claude-code | routine | boss（日常聽 chef） |
+| linecook | 掌火手 | 熱廚廚師（大量烹調），9F 熱廚區 | claude-code | routine | boss（日常聽 chef） |
+| steward | 淨盤人 | 洗滌與器具管理員，9F 洗滌區 | claude-code | routine | boss（日常聽 chef） |
+| housekeeper | 理宅人 | 居家管家，8F 家庭餐飲與靜修書房 | claude-code | routine | boss |
 
 ## 引航室
 
@@ -52,6 +65,7 @@
 | tester | 踩霧匠 | 測試員 | claude-code | routine | gatekeeper |
 | reviewer | 驗墨師 | 審查員 | claude-code | complex | gatekeeper |
 | legal | 刻契人 | 合約與法遵 | claude-code | complex | gatekeeper |
+| devicelab | 試機匠 | 裝置相容性測試工程師，4F 測試實驗室（裝置牆） | claude-code | routine | gatekeeper |
 
 ## 繪籤房
 
@@ -64,6 +78,9 @@
 | growth | 插旗人 | 成長行銷 | claude-code | routine | ux |
 | curator | 懸卷師 | 策展人，1F 作品展示牆 | claude-code | routine | ux |
 | audio | 磨音匠 | 錄音與混音工程師，5F 錄音室 | claude-code | routine | ux |
+| eventplanner | 張燈客 | 活動企劃，1F 活動舞台 | claude-code | routine | ux |
+| photographer | 捕光人 | 攝影師，5F 內容創作工作室（綠幕） | claude-code | routine | ux |
+| colorist | 染幀師 | 剪輯調色師，5F 後製剪輯室 | claude-code | routine | ux |
 
 ## 契檯
 

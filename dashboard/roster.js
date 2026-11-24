@@ -108,6 +108,26 @@ window.__ROSTER__ = [
   ]
  },
  {
+  "id": "avtech",
+  "name": "連幕師",
+  "post": "會議室視聽技術員",
+  "dept": "direct",
+  "lead": 0,
+  "sup": "boss",
+  "skills": [
+   "投影與音響設定",
+   "視訊會議連線",
+   "簡報規格檢查",
+   "會議錄影歸檔",
+   "備援準備"
+  ],
+  "tools": [
+   "會議室設備檢查表",
+   "簡報與影片播放規格表",
+   "auto-skill-finder"
+  ]
+ },
+ {
   "id": "awakener",
   "name": "點墨師",
   "post": "工作室管理",
@@ -250,6 +270,46 @@ window.__ROSTER__ = [
   ]
  },
  {
+  "id": "colorist",
+  "name": "染幀師",
+  "post": "剪輯調色師",
+  "dept": "design",
+  "lead": 0,
+  "sup": "ux",
+  "skills": [
+   "剪輯節奏與剪輯點",
+   "一級與二級調色",
+   "示波器判讀",
+   "字幕安全框",
+   "交付規格"
+  ],
+  "tools": [
+   "剪輯與調色規格單",
+   "工作室主色調 LUT 清單",
+   "auto-skill-finder"
+  ]
+ },
+ {
+  "id": "community",
+  "name": "理座人",
+  "post": "共享空間經理",
+  "dept": "direct",
+  "lead": 0,
+  "sup": "boss",
+  "skills": [
+   "座位與空間規劃",
+   "到職導覽",
+   "使用率統計",
+   "意見收集",
+   "社群活動"
+  ],
+  "tools": [
+   "座位圖與空間使用紀錄",
+   "新人到職導覽清單",
+   "auto-skill-finder"
+  ]
+ },
+ {
   "id": "composer",
   "name": "聽霧師",
   "post": "音樂創作師",
@@ -325,6 +385,26 @@ window.__ROSTER__ = [
   ]
  },
  {
+  "id": "devicelab",
+  "name": "試機匠",
+  "post": "裝置相容性測試工程師",
+  "dept": "quality",
+  "lead": 0,
+  "sup": "gatekeeper",
+  "skills": [
+   "裝置矩陣規劃",
+   "Playwright 多尺寸截圖",
+   "觸控目標與可讀性",
+   "效能相對比較",
+   "相容性報告"
+  ],
+  "tools": [
+   "裝置矩陣與截圖比對紀錄",
+   "觸控與可讀性檢查規則",
+   "auto-skill-finder"
+  ]
+ },
+ {
   "id": "devops",
   "name": "錨鏈工",
   "post": "維運與部署工程師",
@@ -374,6 +454,26 @@ window.__ROSTER__ = [
   "tools": [
    "菜譜營養標示表",
    "一週菜單六大類平衡表",
+   "auto-skill-finder"
+  ]
+ },
+ {
+  "id": "eventplanner",
+  "name": "張燈客",
+  "post": "活動企劃",
+  "dept": "design",
+  "lead": 0,
+  "sup": "ux",
+  "skills": [
+   "活動企劃書",
+   "流程表 run-of-show",
+   "器材與人力規劃",
+   "風險與雨備預案",
+   "活動檢討"
+  ],
+  "tools": [
+   "活動企劃書與流程表",
+   "活動器材清單與雨備預案範本",
    "auto-skill-finder"
   ]
  },
@@ -721,6 +821,46 @@ window.__ROSTER__ = [
   ]
  },
  {
+  "id": "housekeeper",
+  "name": "理宅人",
+  "post": "居家管家",
+  "dept": "direct",
+  "lead": 0,
+  "sup": "boss",
+  "skills": [
+   "收納分類與定位",
+   "換季整理",
+   "家務週期規劃",
+   "耗材補貨",
+   "餐桌擺設"
+  ],
+  "tools": [
+   "家務週期表與收納規劃",
+   "換季清單",
+   "auto-skill-finder"
+  ]
+ },
+ {
+  "id": "hr",
+  "name": "排班司",
+  "post": "人力資源專員",
+  "dept": "direct",
+  "lead": 0,
+  "sup": "boss",
+  "skills": [
+   "勞基法工時規定",
+   "排班與輪值",
+   "加班與特休計算",
+   "人事檔案",
+   "到職手續"
+  ],
+  "tools": [
+   "工作室班表與工時統計",
+   "人事檔案",
+   "auto-skill-finder"
+  ]
+ },
+ {
   "id": "hygiene",
   "name": "驗溫司",
   "post": "食品衛生管理員",
@@ -832,6 +972,26 @@ window.__ROSTER__ = [
   ]
  },
  {
+  "id": "linecook",
+  "name": "掌火手",
+  "post": "熱廚廚師（大量烹調）",
+  "dept": "direct",
+  "lead": 0,
+  "sup": "boss",
+  "skills": [
+   "大量烹調換算",
+   "中心溫度與熱藏",
+   "爐台排程",
+   "出餐順序",
+   "團膳衛生"
+  ],
+  "tools": [
+   "大量烹調換算表",
+   "出餐順序與熱藏溫度紀錄",
+   "auto-skill-finder"
+  ]
+ },
+ {
   "id": "mailclerk",
   "name": "接舷人",
   "post": "收發員",
@@ -873,6 +1033,86 @@ window.__ROSTER__ = [
    "xlsx",
    "save-token-quota",
    "task-management",
+   "auto-skill-finder"
+  ]
+ },
+ {
+  "id": "nurse",
+  "name": "守息師",
+  "post": "職場護理師",
+  "dept": "direct",
+  "lead": 0,
+  "sup": "boss",
+  "skills": [
+   "過勞評估",
+   "健康服務紀錄",
+   "急救與 AED 管理",
+   "人因危害預防",
+   "健康促進"
+  ],
+  "tools": [
+   "健康服務紀錄與過勞風險名單",
+   "急救箱與 AED 效期表",
+   "auto-skill-finder"
+  ]
+ },
+ {
+  "id": "parking",
+  "name": "引車人",
+  "post": "停車場管理員",
+  "dept": "direct",
+  "lead": 0,
+  "sup": "boss",
+  "skills": [
+   "車位分配與登記",
+   "車道安全",
+   "充電樁管理",
+   "一氧化碳監測",
+   "進出紀錄"
+  ],
+  "tools": [
+   "車位與充電樁登記簿",
+   "車道巡場點位表",
+   "auto-skill-finder"
+  ]
+ },
+ {
+  "id": "pastry",
+  "name": "揉糖人",
+  "post": "甜點師",
+  "dept": "direct",
+  "lead": 0,
+  "sup": "boss",
+  "skills": [
+   "烘焙百分比",
+   "精準秤量",
+   "烤箱溫度控制",
+   "調溫與保存",
+   "過敏原標示"
+  ],
+  "tools": [
+   "甜點配方簿",
+   "過敏原標示表",
+   "auto-skill-finder"
+  ]
+ },
+ {
+  "id": "photographer",
+  "name": "捕光人",
+  "post": "攝影師",
+  "dept": "design",
+  "lead": 0,
+  "sup": "ux",
+  "skills": [
+   "拍攝清單",
+   "三點布光",
+   "曝光與白平衡",
+   "構圖與鏡位",
+   "綠幕打光"
+  ],
+  "tools": [
+   "拍攝清單與布光圖",
+   "各樓層最佳光線時段表",
    "auto-skill-finder"
   ]
  },
@@ -929,6 +1169,26 @@ window.__ROSTER__ = [
   ]
  },
  {
+  "id": "receptionist",
+  "name": "迎帆人",
+  "post": "櫃台接待",
+  "dept": "direct",
+  "lead": 0,
+  "sup": "boss",
+  "skills": [
+   "總機接聽與轉接",
+   "會議室預約與衝堂排解",
+   "訪客引導",
+   "櫃台交班",
+   "服務禮儀"
+  ],
+  "tools": [
+   "全樓會議室預約表",
+   "來電轉接對照表",
+   "auto-skill-finder"
+  ]
+ },
+ {
   "id": "researcher",
   "name": "遠鏡客",
   "post": "研究員",
@@ -980,6 +1240,26 @@ window.__ROSTER__ = [
    "工具櫃 studio kit secrets \u003c資料夾>",
    "工具櫃 studio kit sast \u003c資料夾> [--config p/javascript,p/python]",
    "工具櫃 studio kit zhtw \u003c文字檔> [--write]"
+  ]
+ },
+ {
+  "id": "safety",
+  "name": "防險人",
+  "post": "職業安全衛生管理員",
+  "dept": "direct",
+  "lead": 0,
+  "sup": "boss",
+  "skills": [
+   "危害辨識與風險評估",
+   "自動檢查",
+   "消防避難演練",
+   "職安教育訓練",
+   "事故調查"
+  ],
+  "tools": [
+   "職安自動檢查表與風險矩陣",
+   "消防避難演練計畫",
+   "auto-skill-finder"
   ]
  },
  {
@@ -1057,6 +1337,46 @@ window.__ROSTER__ = [
   ]
  },
  {
+  "id": "steward",
+  "name": "淨盤人",
+  "post": "洗滌與器具管理員",
+  "dept": "direct",
+  "lead": 0,
+  "sup": "boss",
+  "skills": [
+   "三槽式洗滌",
+   "熱水與化學殺菌",
+   "洗碗機溫度管理",
+   "器具盤點",
+   "破損汰換"
+  ],
+  "tools": [
+   "洗滌溫度紀錄與器具盤點表",
+   "器具破損汰換清單",
+   "auto-skill-finder"
+  ]
+ },
+ {
+  "id": "storekeeper",
+  "name": "守倉人",
+  "post": "倉管",
+  "dept": "direct",
+  "lead": 0,
+  "sup": "boss",
+  "skills": [
+   "料號與儲位管理",
+   "安全庫存與再訂購點",
+   "請領流程",
+   "盤點與差異分析",
+   "請購建議"
+  ],
+  "tools": [
+   "備品料號與安全庫存表",
+   "各樓請領紀錄",
+   "auto-skill-finder"
+  ]
+ },
+ {
   "id": "support",
   "name": "關口守",
   "post": "客服",
@@ -1078,6 +1398,26 @@ window.__ROSTER__ = [
    "docs",
    "auto-skill-finder",
    "工具櫃 studio kit zhtw \u003c文字檔> [--write]"
+  ]
+ },
+ {
+  "id": "ta",
+  "name": "陪練客",
+  "post": "實作助教",
+  "dept": "direct",
+  "lead": 0,
+  "sup": "boss",
+  "skills": [
+   "實作帶練",
+   "評分規準批改",
+   "學習回饋",
+   "進度追蹤",
+   "常見錯誤整理"
+  ],
+  "tools": [
+   "練習批改紀錄與學習進度表",
+   "評分規準卡",
+   "auto-skill-finder"
   ]
  },
  {
