@@ -59,7 +59,8 @@ function workerSprite(f = 0, pose = 'pour') {
   const p = new Pix(40, 56); const O = 10, b = f ? -1 : 0; // O：上方留給雨傘；b：呼吸時上半身抬 1px
   const SK = 0xf0c4a0, SKd = 0xd09c7c, HA = 0x2a2432, HAh = 0x4a4462, SH = 0xf2f0ea, SHd = 0xb8bccc, AP = 0x3a6e5a, APd = 0x2a5246, TR = 0x5a6680, TRd = 0x444e66, SO = 0xf4f2ec, SOd = 0x9a9aa4, LY = 0x34a8b8, CN = 0x3a9a8a, CNh = 0x72c4b4, CNd = 0x26665e;
   // 腿與鞋
-  for (const x0 of (pose === 'walk' ? (f ? [11, 21] : [15, 17]) : [13, 19])) { p.rect(x0, O + 36, 4, 6, TR); p.rect(x0, O + 36, 1, 6, TRd); p.rect(x0 - (x0 < 16 ? 1 : 0), O + 42, 5, 2, SO); p.rect(x0 - (x0 < 16 ? 1 : 0), O + 44, 5, 1, SOd); }
+  if (pose === 'sit') { for (const [x0, dy] of [[13, 1], [16, 0]]) { p.rect(x0, O + 35 + dy, 9, 3, TR); p.rect(x0, O + 35 + dy, 9, 1, TRd); p.rect(x0 + 7, O + 37 + dy, 3, 5, TR); p.rect(x0 + 6, O + 42 + dy, 5, 2, SO); p.rect(x0 + 6, O + 44 + dy, 5, 1, SOd); } } // 坐姿：大腿往前、小腿垂下
+  else for (const x0 of (pose === 'walk' ? (f ? [11, 21] : [15, 17]) : [13, 19])) { p.rect(x0, O + 36, 4, 6, TR); p.rect(x0, O + 36, 1, 6, TRd); p.rect(x0 - (x0 < 16 ? 1 : 0), O + 42, 5, 2, SO); p.rect(x0 - (x0 < 16 ? 1 : 0), O + 44, 5, 1, SOd); } // 走路：兩腳前後交錯
   // 身體：襯衫＋圍裙＋掛繩識別證
   for (let y = 21; y < 37; y++) { const half = y < 24 ? 5 + (y - 21) : 7; for (let x = 17 - half; x <= 17 + half; x++) p.px(x, O + y + (y < 33 ? b : 0), x < 13 ? SHd : SH); }
   for (let y = 25; y < 37; y++) for (let x = 12; x <= 22; x++) p.px(x, O + y + (y < 33 ? b : 0), x < 14 ? APd : AP);
@@ -165,7 +166,7 @@ function butterflySprite(f, col) { const p = new Pix(8, 7); const rows = f ? [".
   let WORKER = null;
 
   function build(r, g, h) {
-    T = h.T; H = h; G = g; ROOM = r; built = true; sprites.length = 0; OBST.length = 0; BEDS.length = 0; A.birds = []; A.bfs = []; GRID = null;
+    T = h.T; H = h; G = new T.Group(); G.name = 'roof-garden'; g.add(G); ROOM = r; built = true; sprites.length = 0; OBST.length = 0; BEDS.length = 0; A.birds = []; A.bfs = []; GRID = null;
     const { x0, x1, cx, cz, outZ, inZ, sgn } = r; const season = SEASON();
     const zBack = Math.min(inZ, outZ) + 0.9, zFront = Math.max(inZ, outZ) - 0.2;       // 後排（遠離鏡頭）、前緣
     SPOT.back = zBack; SPOT.front = zFront;
@@ -237,6 +238,7 @@ function butterflySprite(f, col) { const p = new Pix(8, 7); const rows = f ? [".
     // 水珠
     const N = 28, geo = new T.BufferGeometry(); geo.setAttribute('position', new T.BufferAttribute(new Float32Array(N * 3), 3));
     A.waterN = N; A.water = new T.Points(geo, new T.PointsMaterial({ color: 0xc8e4f4, size: 2.6, sizeAttenuation: false })); A.water.frustumCulled = false; G.add(A.water);
+    G.traverse(o => { if (o.isMesh || o.isPoints || o.isSprite) o.userData.keep = true; });   // 不給大樓合併，才能整組藏起來
     return true;
   }
 
@@ -380,6 +382,8 @@ function butterflySprite(f, col) { const p = new Pix(8, 7); const rows = f ? [".
   function visible() { let o = G; while (o) { if (o.visible === false) return false; o = o.parent; } return true; }
   function tick(t, dt, focus) {
     if (!built || !G) return; if (dt > 0.25) dt = 0.25;
+    if (R0.roofInset && R0.roofInset.on) { if (G.visible) G.visible = false; return; }   // 原版 HD-2D 屋頂在畫時，這個備用花園整個藏起來
+    if (!G.visible) G.visible = true;
     if (!visible()) { acc = 0; return; }
     animT += dt; const O = window.__office, az = O && O.controls ? O.controls.az : Math.PI / 4;
     const camRx = Math.cos(az), camRz = -Math.sin(az);

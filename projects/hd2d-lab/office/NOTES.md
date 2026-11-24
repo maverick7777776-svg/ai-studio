@@ -322,3 +322,10 @@ luma 0–255；satS＝HSV S 平均；orange＝S>50、V>30 的有色像素中，�
 - 現在：`dashboard/realism/roof-garden.js` 用 `OFFICE_REALISM.deco.garden` 整間換掉 RF「屋頂花園」的舊佈置，用像素精靈（取自 roof.html）立在大樓真 3D 裡：鋪面、三個花床、樹、池塘、長椅、傘桌、水龍頭、鳥浴盆、貓窩、蝴蝶、麻雀；吃大樓的光影晝夜與天氣。
 - 住戶「小餘」有自己的腦袋（`R.garden.MIND`／`log`）：口渴、體力、花床乾濕（隨氣溫風雨）、落葉累積、貓餓；下雨不澆水、撐傘去躲、午休坐長椅、清晨傍晚澆水、17:30 下班隔天 7:30 回來。測試：`OFFICE_REALISM.garden.step(秒)`、`.force('rest'|'water'|'sweep'|'cat'|'look', 花床編號)`。
 - `roof.html` 仍保留在 projects 當獨立展示（有體積光、景深等完整後製）。
+
+## 13. 重做：大樓屋頂直接用原版畫面（2026-11-24）
+- Quan：「怎麼一放上去就完全不一樣了」。像素花園（第 12 節）退成備援，屋頂改由 `dashboard/realism/roof-hd2d.js` 把 `dashboard/hd2d/roof.html?inset=1` 開在透明、不吃滑鼠的 iframe，疊在大樓畫布上。
+- 每格把大樓鏡頭換成屋頂座標（1 單位＝0.34 m，原版中心 (0,12) 對齊大樓中心）同步呼叫 `__inset.frame()`，兩邊同一格出圖。看整棟外觀或 RF 層在畫面上才畫。
+- inset 模式：透明背景（html/body/畫面外 alpha 0，用深度判斷）、裁切面只畫屋頂、天空/城市看板/鏡頭專用前景葉子不畫（天空只在水窪倒影那一趟畫）、前景花箱不做失焦方塊、時間跟大樓時鐘、雨量氣溫跟 weather.js。
+- 失敗（不支援 WebGL2 等）超過 5 次自動退回像素花園。
+- 小餘的自主行動在 roof.html 的 MIND（`window.__mind`）。
