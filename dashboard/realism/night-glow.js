@@ -200,7 +200,7 @@
     const H = window.__wxHost, m = H && H.fallMat; if (!m || !C.controls) return;
     if (Math.abs(m.size - RS.set) > 1e-4) RS.base = m.size;
     if (H.fallKind !== 'rain') { RS.set = m.size; return; }
-    const f = Math.min(1, Math.max(0.06, (C.controls.dist || 120) / 140));
+    const f = Math.min(1, Math.max(0.05, (C.controls.dist || 120) / 160)) * 0.8;   // 2026-11-24 Quan 問「白色一條條的是甚麼」：推近時雨絲再細一點
     m.size = RS.set = RS.base * f;
   }
   R.zone({
