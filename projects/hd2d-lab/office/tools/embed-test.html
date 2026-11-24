@@ -1,0 +1,7 @@
+<!doctype html><meta charset="utf-8"><title>嵌入測試</title>
+<body style="margin:0;background:#222;font:14px system-ui;color:#eee">
+<p style="padding:8px">父頁：iframe 嵌入 roof.html?embed=1，用 postMessage 切時段與雨。</p>
+<iframe id="f" src="../roof.html?embed=1&t=dusk" style="width:800px;height:450px;border:0;display:block"></iframe>
+<script>
+addEventListener('message', e => { if (e.data && e.data.type === 'hd2d-roof-ready') { document.title = 'ready'; const f = document.getElementById('f').contentWindow; f.postMessage({ type: 'hd2d-roof', t: 'night', rain: 1 }, '*'); } });
+</script>

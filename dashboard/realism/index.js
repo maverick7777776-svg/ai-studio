@@ -13,6 +13,7 @@
     zone(z) { zones.push(z); },
     room(r, g, fl, fi, H) { zones.forEach(z => { if (!z.off && z.room && (!z.floor_tag || z.floor_tag === fl.tag)) safe(z, 'room', () => z.room(r, g, fl, fi, H)); }); },
     floor(fl, fi, g, H) { zones.forEach(z => { if (!z.off && z.floor && (!z.floor_tag || z.floor_tag === fl.tag)) safe(z, 'floor', () => z.floor(fl, fi, g, H)); }); },
+    pick(r, fi) { zones.forEach(z => { if (!z.off && z.pick) safe(z, 'pick', () => z.pick(r, fi)); }); },
     tick(t, dt, focus) { zones.forEach(z => { if (!z.off && z.tick) safe(z, 'tick', () => z.tick(t, dt, focus)); }); },
   };
 })();
