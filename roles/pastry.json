@@ -43,7 +43,7 @@
     "loop": {
       "makes": "甜點配方卡（公克、溫度、時間、過敏原）與每週甜點",
       "cadence": "Quan 問就出；每週一道新甜點",
-      "command": "",
+      "command": "node tools/studio.mjs crew bake --formula \"麵粉:100,...\" --flour <公克>",
       "landsIn": "memory/works/pastry",
       "usedBy": [
         "quan",
@@ -133,6 +133,7 @@
       "過敏原標示"
     ],
     "ready": [
+      "烘焙百分比：crew bake",
       "甜點配方簿（memory/works/pastry/，烘焙百分比）",
       "過敏原標示表",
       "auto-skill-finder（缺技能時先找現成的；安裝新技能要 Quan 同意）"

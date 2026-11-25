@@ -43,7 +43,7 @@
     "loop": {
       "makes": "收件登記簿與每週未領件清單",
       "cadence": "有新檔案就登記；每週一份未領件清單",
-      "command": "",
+      "command": "node tools/studio.mjs crew mail",
       "landsIn": "memory/works/mailclerk",
       "usedBy": [
         "secretary",
@@ -134,6 +134,7 @@
       "收發紀錄"
     ],
     "ready": [
+      "收件簿：crew mail（檔頭判斷類型，三天未分送提醒）",
       "收件登記簿（memory/works/mailclerk/）",
       "未領件追蹤表（三天未處理就提醒）",
       "auto-skill-finder（缺技能時先找現成的；安裝新技能要 Quan 同意）"

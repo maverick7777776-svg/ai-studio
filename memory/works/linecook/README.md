@@ -9,5 +9,6 @@
 
 日期｜類別｜名稱｜檔案或連結｜說明
 
+- 2026-11-25｜作品｜🎖 初作 大量烹調表：番茄炒蛋蓋飯 × 64｜memory/works/linecook/batch/tomato-egg-rice-64.md｜放大 32 倍
 - 2026-11-25｜方案｜定裝圖（Quan 2026-11-25 12:25 核准：「都合併」）｜reference/art/new-roles/17-lineup.png、17-in-building.png｜GPT 依角色檔外形畫，3D 外形照圖調整。
 - 2026-11-24｜方案｜角色方案「一爐百人」｜roles/linecook.json｜招牌能力、做事方法與作品迴路的設計。外形 2D 圖待 Quan 核准；初作等上工後實際做出第一件再登記。

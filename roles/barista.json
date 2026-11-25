@@ -43,7 +43,7 @@
     "loop": {
       "makes": "飲品配方卡（豆、公克、水溫、秒數、出液量）與每日飲品單",
       "cadence": "Quan 問就出；每週一個新配方",
-      "command": "",
+      "command": "node tools/studio.mjs crew brew <pour|espresso|cold> --cups N",
       "landsIn": "memory/works/barista",
       "usedBy": [
         "quan",
@@ -133,6 +133,7 @@
       "器具清潔保養"
     ],
     "ready": [
+      "沖煮配方：crew brew（含咖啡因估計）",
       "飲品配方簿（memory/works/barista/）",
       "咖啡因攝取提醒表",
       "auto-skill-finder（缺技能時先找現成的；安裝新技能要 Quan 同意）"

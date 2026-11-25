@@ -103,6 +103,7 @@ window.__ROSTER__ = [
    "音效庫整理"
   ],
   "tools": [
+   "響度量測：crew loudness",
    "音檔規格單與響度紀錄",
    "參考試聽曲與交付規格表",
    "auto-skill-finder"
@@ -169,6 +170,7 @@ window.__ROSTER__ = [
    "器具清潔保養"
   ],
   "tools": [
+   "沖煮配方：crew brew",
    "飲品配方簿",
    "咖啡因攝取提醒表",
    "auto-skill-finder"
@@ -380,6 +382,7 @@ window.__ROSTER__ = [
    "作品紀錄"
   ],
   "tools": [
+   "作品展選件：crew exhibit",
    "展籤格式與檔期表",
    "1F 作品展示牆配置圖",
    "auto-skill-finder"
@@ -400,6 +403,7 @@ window.__ROSTER__ = [
    "相容性報告"
   ],
   "tools": [
+   "裝置相容性測試：crew devices",
    "裝置矩陣與截圖比對紀錄",
    "觸控與可讀性檢查規則",
    "auto-skill-finder"
@@ -453,6 +457,7 @@ window.__ROSTER__ = [
    "飲食衛教"
   ],
   "tools": [
+   "營養標示：crew nutrition",
    "菜譜營養標示表",
    "一週菜單六大類平衡表",
    "auto-skill-finder"
@@ -739,6 +744,7 @@ window.__ROSTER__ = [
    "熱帶植物選種"
   ],
   "tools": [
+   "澆水判斷：crew water",
    "屋頂花園養護日誌",
    "依天氣的澆水與防颱規則表",
    "auto-skill-finder"
@@ -856,6 +862,7 @@ window.__ROSTER__ = [
    "到職手續"
   ],
   "tools": [
+   "班表與工時檢查：crew shifts",
    "工作室班表與工時統計",
    "人事檔案",
    "auto-skill-finder"
@@ -876,6 +883,7 @@ window.__ROSTER__ = [
    "衛生教育訓練"
   ],
   "tools": [
+   "GHP 每日自主檢查表：crew hygiene",
    "衛生自主檢查表",
    "GHP 條文對照與改正追蹤表",
    "auto-skill-finder"
@@ -967,6 +975,7 @@ window.__ROSTER__ = [
    "館藏盤點"
   ],
   "tools": [
+   "館藏目錄：crew catalog",
    "研究館藏目錄",
    "參考諮詢紀錄",
    "auto-skill-finder"
@@ -987,6 +996,7 @@ window.__ROSTER__ = [
    "團膳衛生"
   ],
   "tools": [
+   "大量烹調換算：crew scale",
    "大量烹調換算表",
    "出餐順序與熱藏溫度紀錄",
    "auto-skill-finder"
@@ -1007,6 +1017,7 @@ window.__ROSTER__ = [
    "收發紀錄"
   ],
   "tools": [
+   "收件簿：crew mail",
    "收件登記簿",
    "未領件追蹤表",
    "auto-skill-finder"
@@ -1052,6 +1063,8 @@ window.__ROSTER__ = [
    "健康促進"
   ],
   "tools": [
+   "過勞評估：crew overwork",
+   "班表：memory/works/hr/shifts/",
    "健康服務紀錄與過勞風險名單",
    "急救箱與 AED 效期表",
    "auto-skill-finder"
@@ -1092,6 +1105,7 @@ window.__ROSTER__ = [
    "過敏原標示"
   ],
   "tools": [
+   "烘焙百分比：crew bake",
    "甜點配方簿",
    "過敏原標示表",
    "auto-skill-finder"
@@ -1259,6 +1273,7 @@ window.__ROSTER__ = [
    "事故調查"
   ],
   "tools": [
+   "風險矩陣：crew risk",
    "職安自動檢查表與風險矩陣",
    "消防避難演練計畫",
    "auto-skill-finder"

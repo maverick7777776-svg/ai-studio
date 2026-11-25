@@ -17,6 +17,7 @@ import { KITS, runKit, doctor } from './lib/kit.mjs';
 import * as atelier from './lib/atelier.mjs';
 import * as standard from './lib/standard.mjs';
 import * as kitchen from './lib/kitchen.mjs';
+import * as crew from './lib/crew.mjs';
 
 const [cmd, ...rest] = process.argv.slice(2);
 const flags = {};
@@ -393,6 +394,27 @@ switch (cmd) {
       } else if (sub === 'gallery') console.log(`✓ 已產生 ${path.relative(ROOT, atelier.buildGallery())}`);
       else if (sub === 'prompt') { const r = atelier.selfStartPrompt(); if (!r.ok) { console.error(r.reason); process.exitCode = 3; } else process.stdout.write(r.text); }
       else die('用法：studio atelier <muse|idea|brief|submit|review|produce|list|gallery|prompt>（見 docs/ATELIER.md）');
+    } catch (e) { die(e.message); }
+    break;
+  }
+  case 'crew': {   // 大樓新角色的實際工具（docs/CREW-TOOLS.md）
+    const [sub, a1, a2] = args;
+    try {
+      if (sub === 'mail') { const r = crew.mailScan({ dir: flags.dir || undefined, date: flags.date || today() }); console.log(`✓ 收件簿 ${r.total} 件（新登記 ${r.added.length}、逾期 ${r.overdue.length}）→ ${crew.rel(r.file)}`); }
+      else if (sub === 'hygiene') { const n = (k) => (flags[k] == null ? undefined : Number(flags[k])); const r = crew.hygieneCheck({ date: flags.date || today(), fridge: n('fridge'), freezer: n('freezer'), hot: n('hot'), rinse: n('rinse'), notes: flags.notes || '' }); for (const [k, v] of Object.entries(r.temps)) console.log(`  ${k}：${v}`); console.log(`✓ ${crew.rel(r.file)}`); if (r.bad.length) process.exitCode = 1; }
+      else if (sub === 'nutrition') { if (!a1) die('用法：studio crew nutrition <菜譜 id|all>'); const ids = a1 === 'all' ? kitchen.loadRecipes().map((x) => x.id) : [a1]; for (const id of ids) { const r = crew.nutrition(id); console.log(`  ${r.recipe.name}：每份 ${Math.round(r.per.kcal)} 大卡、蛋白質 ${r.per.protein.toFixed(1)} 公克、鈉 ${Math.round(r.per.na)} 毫克（${r.unsure.length} 樣待核對）`); } }
+      else if (sub === 'loudness') { const r = crew.loudness({ dir: flags.dir || undefined }); for (const x of r.rows) console.log(`  ${x.ok ? '✓' : '·'} ${x.I} LUFS  ${x.tp} dBTP  ${x.name}`); console.log(`✓ ${crew.rel(r.file)}`); }
+      else if (sub === 'shifts') { const r = crew.shifts({ month: flags.month || today().slice(0, 7) }); console.log(`✓ ${r.rows.length} 人，${r.bad.length} 人要重排 → ${crew.rel(r.file)}`); if (r.bad.length) process.exitCode = 1; }
+      else if (sub === 'overwork') { const h = String(flags.ot || a1 || '').split(',').map(Number).filter((x) => !Number.isNaN(x)); if (!h.length) die('用法：studio crew overwork --ot 最近一個月,前一個月,...（加班小時）'); const r = crew.overwork(h); console.log(`過勞風險：${r.level}（${r.why}）`); }
+      else if (sub === 'risk') { const r = crew.risk(a1 ?? flags.s, a2 ?? flags.l); console.log(`風險 ${r.score} 分，${r.level}：${r.act}`); }
+      else if (sub === 'brew') { const r = crew.brew({ method: a1 || 'pour', dose: flags.dose, ratio: flags.ratio, cups: Number(flags.cups) || 1 }); console.log(`${r.method}：粉 ${r.dose} 克、水 ${r.water} 克（${r.ratio}）、水溫 ${r.temp}°C、${r.time}、研磨 ${r.grind}；咖啡因約 ${r.caffeineMg} 毫克（${r.caffeineNote}）`); }
+      else if (sub === 'bake') { if (!flags.formula || !flags.flour) die('用法：studio crew bake --formula "麵粉:100,奶油:60,糖:50,蛋:50" --flour 200'); const fm = Object.fromEntries(String(flags.formula).split(/[,，]/).map((x) => x.split(/[:：]/)).map(([k, v]) => [k.trim(), Number(v)])); for (const x of crew.bakersPercent(fm, Number(flags.flour))) console.log(`  ${x.name.padEnd(6)} ${String(x.pct).padStart(5)}%  ${x.grams} 克`); }
+      else if (sub === 'scale') { if (!a1 || !flags.people) die('用法：studio crew scale <菜譜 id> --people 人數'); const r = crew.scaleUp(a1, Number(flags.people)); console.log(r.text); }
+      else if (sub === 'water') { const r = crew.watering(); console.log(`今天：${r.act}（${r.reasons.join('；')}）→ ${crew.rel(r.file)}`); }
+      else if (sub === 'catalog') { const r = crew.catalog(); console.log(`✓ 館藏 ${r.rows.length} 份 → ${crew.rel(r.file)}`); }
+      else if (sub === 'exhibit') { const r = crew.exhibit({ count: Number(flags.count) || 8 }); console.log(`✓ 選 ${r.pick.length} 件（候選 ${r.candidates}）→ ${crew.rel(r.file)}`); }
+      else if (sub === 'devices') { const r = spawnSync(process.execPath, [p('tools', 'crew', 'devices.mjs'), ...(a1 ? [a1] : [])], { stdio: 'inherit' }); process.exitCode = r.status || 0; }
+      else die('用法：studio crew <mail|hygiene|nutrition|loudness|shifts|overwork|risk|brew|bake|scale|water|catalog|exhibit|devices>（見 docs/CREW-TOOLS.md）');
     } catch (e) { die(e.message); }
     break;
   }

@@ -43,7 +43,7 @@
     "loop": {
       "makes": "每日衛生自主檢查表與改正追蹤",
       "cadence": "每天開伙前一次；每月一次教育訓練",
-      "command": "",
+      "command": "node tools/studio.mjs crew hygiene --fridge <°C> --freezer <°C> --hot <°C> --rinse <°C>",
       "landsIn": "memory/works/hygiene",
       "usedBy": [
         "chef",
@@ -135,6 +135,7 @@
       "衛生教育訓練"
     ],
     "ready": [
+      "GHP 每日自主檢查表：crew hygiene（不合格回傳錯誤碼）",
       "衛生自主檢查表（memory/works/hygiene/）",
       "GHP 條文對照與改正追蹤表",
       "auto-skill-finder（缺技能時先找現成的；安裝新技能要 Quan 同意）"
