@@ -137,7 +137,7 @@
     const st = cyl(g, 0.2, 0.23, 0.38, std({ color: 0x8a8f96, roughness: 0.5 }), x0 + 1.25 + 1.75 * 2 + 0.875, Y0 + 0.19, (z0 + z1) / 2 + 0.6, 20);   // 圓形踏凳（kick step）
     st.castShadow = true;
     // 閱覽長桌＋綠罩檯燈＋椅子
-    const tx = x1 - 3.4, tz = F + k * 3.2, TL = 3.6;
+    const tx = x1 - 2.9, tz = F + k * 3.2, TL = 3.4;   // 館員座位（spot）在桌子西邊
     box(g, TL, 0.05, 1.0, m.oak, tx, Y0 + 0.74, tz); [-1, 1].forEach(s => { box(g, 0.08, 0.7, 0.8, m.walnut, tx + s * (TL / 2 - 0.25), Y0 + 0.37, tz); }); box(g, TL - 0.6, 0.12, 0.03, m.walnut, tx, Y0 + 0.62, tz, false);
     for (let i = 0; i < 3; i++) { const lx = tx - TL / 3 + i * TL / 3; bankerLamp(g, lx, Y0 + 0.765, tz, 0); bankerLamp(g, lx, Y0 + 0.765, tz, PI); [-1, 1].forEach(s => chair(g, lx, tz + s * 0.85, s > 0 ? PI : 0)); }
     for (let i = 0; i < 3; i++) { const u = hash('open' + i); const ob = box(g, 0.32, 0.02, 0.22, m.paper, tx - 1.1 + i * 1.2 + u * 0.2, Y0 + 0.775, tz + (i % 2 ? 0.25 : -0.25), false); ob.rotation.y = u - 0.5; }
