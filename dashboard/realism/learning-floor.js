@@ -278,7 +278,8 @@
       box(g, 0.32, 0.012, 0.22, mats().lapBase, tx, Y0 + 0.76, tz);
       room.C = clock(g, F - 0.4, 2.65, r.z1 - 0.6, ry);
       const rows = [r.z0 + 2.05, r.z0 + 3.95, r.z0 + 6.55];
-      for (let c = 0; c < 6; c++) for (const z of rows) desk(g, F + 2.85 + c * 2.3, z, ry, { col: 0x4a6b5d, notes: false });
+      const sp = r.spot ? [r.cx + r.spot[0], r.cz + r.spot[1] - 0.3] : null;   // 助教的座位（名冊 pin＋spot）那格不放課桌
+      for (let c = 0; c < 6; c++) for (const z of rows) { const x = F + 2.85 + c * 2.3; if (sp && Math.abs(x - sp[0]) < 1.6 && Math.abs(z - sp[1]) < 1.5) continue; desk(g, x, z, ry, { col: 0x4a6b5d, notes: false }); }
       H.makePlant(g, r.x1 - 0.7, r.z1 - 0.8, 1.0);
     }
     room.S = doorSign(g, r, PLAN[room.id].title);

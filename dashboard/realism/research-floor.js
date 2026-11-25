@@ -137,7 +137,7 @@
     const st = cyl(g, 0.2, 0.23, 0.38, std({ color: 0x8a8f96, roughness: 0.5 }), x0 + 1.25 + 1.75 * 2 + 0.875, Y0 + 0.19, (z0 + z1) / 2 + 0.6, 20);   // 圓形踏凳（kick step）
     st.castShadow = true;
     // 閱覽長桌＋綠罩檯燈＋椅子
-    const tx = x1 - 3.4, tz = F + k * 3.2, TL = 3.6;
+    const tx = x1 - 2.9, tz = F + k * 3.2, TL = 3.4;   // 館員座位（spot）在桌子西邊
     box(g, TL, 0.05, 1.0, m.oak, tx, Y0 + 0.74, tz); [-1, 1].forEach(s => { box(g, 0.08, 0.7, 0.8, m.walnut, tx + s * (TL / 2 - 0.25), Y0 + 0.37, tz); }); box(g, TL - 0.6, 0.12, 0.03, m.walnut, tx, Y0 + 0.62, tz, false);
     for (let i = 0; i < 3; i++) { const lx = tx - TL / 3 + i * TL / 3; bankerLamp(g, lx, Y0 + 0.765, tz, 0); bankerLamp(g, lx, Y0 + 0.765, tz, PI); [-1, 1].forEach(s => chair(g, lx, tz + s * 0.85, s > 0 ? PI : 0)); }
     for (let i = 0; i < 3; i++) { const u = hash('open' + i); const ob = box(g, 0.32, 0.02, 0.22, m.paper, tx - 1.1 + i * 1.2 + u * 0.2, Y0 + 0.775, tz + (i % 2 ? 0.25 : -0.25), false); ob.rotation.y = u - 0.5; }
@@ -208,6 +208,74 @@
       const p = plane(wall, pw - 0.012, ph - 0.012, new T.MeshStandardMaterial({ map: t, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0.85, roughness: 0.25 }), (c - 1) * pw, Y0 + 1.0 + ph * 1.5 - rr * ph, 0.012); p.userData.keep = true; FIN.walls.push({ t, kind }); });
     return wall;
   }
+
+  /* ---------- 研究部門的家具：工作站、網椅、晨會室、資料終端、印表機、報告櫃 ---------- */
+  let SCR = null;
+  function screenMat() {
+    if (SCR) return SCR;
+    const t = canvasTex(256, 160, (x, w, h) => { x.fillStyle = '#0d1118'; x.fillRect(0, 0, w, h); x.strokeStyle = '#2a3140'; for (let j = 0; j < 4; j++) { x.beginPath(); x.moveTo(8, 30 + j * 30); x.lineTo(w - 8, 30 + j * 30); x.stroke(); }
+      x.strokeStyle = '#ff5a5a'; x.lineWidth = 2; x.beginPath(); for (let i = 0; i < 60; i++) { const y = 90 - Math.sin(i * 0.21) * 22 - i * 0.5 + (hash('s' + i) - 0.5) * 10; i ? x.lineTo(8 + i * 4, y) : x.moveTo(8, y); } x.stroke();
+      for (let i = 0; i < 40; i++) { x.fillStyle = 'rgba(120,140,170,.5)'; const hh = 4 + hash('v' + i) * 14; x.fillRect(8 + i * 6, 150 - hh, 3, hh); } x.fillStyle = '#e0a03a'; x.fillRect(8, 6, 60, 8); x.fillStyle = '#c9d1db'; x.fillRect(180, 6, 66, 8); });
+    const t2 = canvasTex(256, 160, (x, w, h) => { x.fillStyle = '#f4f5f7'; x.fillRect(0, 0, w, h); x.fillStyle = '#1f4f9a'; x.fillRect(0, 0, w, 14); x.fillStyle = '#c9ced6'; for (let j = 0; j < 12; j++) for (let c = 0; c < 5; c++) x.fillRect(8 + c * 49, 22 + j * 11, 44, 7); x.fillStyle = '#3ad67a'; x.fillRect(8 + 3 * 49, 22 + 5 * 11, 44, 7); });
+    SCR = [new T.MeshStandardMaterial({ map: t, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0.75, roughness: 0.3 }), new T.MeshStandardMaterial({ map: t2, emissive: 0xffffff, emissiveMap: t2, emissiveIntensity: 0.6, roughness: 0.3 })];
+    return SCR;
+  }
+  function taskChair(g, x, z, ry) {
+    const m = mats(), c = new T.Group(); c.position.set(x, Y0, z); c.rotation.y = ry; g.add(c);
+    const mesh = std({ color: 0x2b2e33, roughness: 0.85 });
+    for (let i = 0; i < 5; i++) { const a = i * 2 * PI / 5, leg = box(c, 0.03, 0.03, 0.3, m.dark, Math.sin(a) * 0.14, 0.06, Math.cos(a) * 0.14, false); leg.rotation.y = a; cyl(c, 0.025, 0.025, 0.04, m.black, Math.sin(a) * 0.28, 0.025, Math.cos(a) * 0.28, 8).castShadow = false; }
+    cyl(c, 0.025, 0.025, 0.32, m.dark, 0, 0.24, 0, 8); box(c, 0.48, 0.07, 0.46, mesh, 0, 0.45, 0); const bk = box(c, 0.46, 0.52, 0.04, mesh, 0, 0.8, -0.23); bk.rotation.x = -0.1;
+    [-1, 1].forEach(s => box(c, 0.04, 0.03, 0.26, m.dark, s * 0.26, 0.64, -0.02, false));
+  }
+  /* 研究員工作站：桌板＋螢幕臂雙螢幕＋鍵盤＋電話＋網椅；坐在 local +z 面向 -z */
+  function workstation(g, x, z, ry, k) {
+    const m = mats(), d = new T.Group(); d.position.set(x, Y0, z); d.rotation.y = ry; g.add(d); const S = screenMat();
+    box(d, 1.6, 0.03, 0.75, m.oak, 0, 0.73, 0); [-1, 1].forEach(s => box(d, 0.05, 0.71, 0.65, m.dark, s * 0.75, 0.36, 0, false)); box(d, 1.5, 0.35, 0.02, std({ color: 0x5c6670, roughness: 0.9 }), 0, 0.98, -0.37);   // 隔屏布板
+    cyl(d, 0.015, 0.015, 0.35, m.dark, 0, 0.92, -0.25, 8); box(d, 0.6, 0.03, 0.03, m.dark, 0, 1.08, -0.22, false);
+    [-0.29, 0.29].forEach((o, i) => { const mon = new T.Group(); mon.position.set(o, 1.12, -0.2); mon.rotation.y = -o * 0.5; d.add(mon); box(mon, 0.56, 0.34, 0.025, m.black, 0, 0, 0, false); plane(mon, 0.53, 0.31, S[(i + k) % 2], 0, 0, 0.0135); });
+    box(d, 0.44, 0.015, 0.14, m.black, 0, 0.75, 0.12, false); box(d, 0.07, 0.012, 0.1, m.black, 0.32, 0.745, 0.13, false);
+    box(d, 0.18, 0.05, 0.2, std({ color: 0x2b2e33, roughness: 0.5 }), -0.6, 0.77, 0.0, false);   // 桌上電話
+    if (k % 3 === 0) { box(d, 0.21, 0.02, 0.3, m.paper, 0.55, 0.75, 0.1, false); const cup = cyl(d, 0.035, 0.03, 0.09, std({ color: 0xf2f1ec, roughness: 0.4 }), -0.4, 0.79, 0.2, 12); cup.castShadow = false; }
+    box(d, 0.42, 0.6, 0.5, std({ color: 0x8a9099, metalness: 0.4, roughness: 0.45 }), 0.5, 0.32, -0.08, false);   // 活動櫃
+    taskChair(d, 0, 0.62, PI);
+  }
+  /* 晨會室：玻璃隔間＋會議桌＋大螢幕（研究部每天 08:00 晨會） */
+  function morningRoom(g, xa, xb, za, zb) {
+    const m = mats(), cx = (xa + xb) / 2, cz = (za + zb) / 2, w = xb - xa, d = zb - za;
+    const glass = new T.MeshPhysicalMaterial({ color: 0xdfeef0, transparent: true, opacity: 0.18, roughness: 0.05, metalness: 0, depthWrite: false }); glass.userData.real = true;
+    const frame = std({ color: 0x2a2c30, metalness: 0.6, roughness: 0.4 });
+    const wallX = (x, za2, zb2) => { const gl = box(g, 0.02, 2.4, zb2 - za2, glass, x, Y0 + 1.2, (za2 + zb2) / 2, false); gl.userData.keep = true; box(g, 0.05, 0.05, zb2 - za2, frame, x, Y0 + 2.42, (za2 + zb2) / 2, false); box(g, 0.05, 0.05, zb2 - za2, frame, x, Y0 + 0.03, (za2 + zb2) / 2, false); };
+    const wallZ = (z, xa2, xb2) => { const gl = box(g, xb2 - xa2, 2.4, 0.02, glass, (xa2 + xb2) / 2, Y0 + 1.2, z, false); gl.userData.keep = true; box(g, xb2 - xa2, 0.05, 0.05, frame, (xa2 + xb2) / 2, Y0 + 2.42, z, false); box(g, xb2 - xa2, 0.05, 0.05, frame, (xa2 + xb2) / 2, Y0 + 0.03, z, false); };
+    wallX(xb, za, zb - 1.1);   // 東面留門
+    wallZ(za, xa, xb);
+    const frost = canvasTex(256, 32, (x, W2, H2) => { x.fillStyle = 'rgba(255,255,255,.75)'; x.fillRect(0, 0, W2, H2); x.fillStyle = 'rgba(40,40,50,.6)'; font(x, 18, 700); x.fillText('晨會室 08:00', 8, 23); });
+    plane(g, 1.4, 0.18, std({ map: frost, roughness: 0.5, transparent: true }), xb - 1.2, Y0 + 1.45, za - 0.012, PI).userData.keep = true;
+    const tl = w - 1.6; box(g, tl, 0.05, 1.1, m.walnut, cx - 0.2, Y0 + 0.74, cz); [-1, 1].forEach(s => box(g, 0.1, 0.7, 0.7, m.dark, cx - 0.2 + s * (tl / 2 - 0.4), Y0 + 0.36, cz, false));
+    const n = Math.max(2, Math.floor(tl / 0.9)); for (let i = 0; i < n; i++) { const x = cx - 0.2 - tl / 2 + 0.45 + i * (tl - 0.9) / Math.max(1, n - 1); taskChair(g, x, cz - 0.85, 0); taskChair(g, x, cz + 0.85, PI); }
+    const tvT = canvasTex(512, 288, (x, W2, H2) => { x.fillStyle = '#0b0f17'; x.fillRect(0, 0, W2, H2); x.fillStyle = '#e8eaed'; font(x, 30); x.fillText('今日晨會', 20, 46); font(x, 22, 600); x.fillStyle = '#c9d1db'; ['1. 昨日盤勢回顧（模擬）', '2. 重大訊息與法說會', '3. 產業週報進度', '4. 今日關注與分工'].forEach((s2, i) => x.fillText(s2, 24, 100 + i * 42)); x.fillStyle = '#e0a03a'; font(x, 16, 700); x.fillText('內部研究用・不構成投資建議', 24, H2 - 16); });
+    box(g, 0.06, 0.9, 1.6, m.black, xa + 0.06, Y0 + 1.5, cz); plane(g, 1.54, 0.84, new T.MeshStandardMaterial({ map: tvT, emissive: 0xffffff, emissiveMap: tvT, emissiveIntensity: 0.8 }), xa + 0.095, Y0 + 1.5, cz, PI / 2).userData.keep = true;
+    taskChair(g, xb - 0.6, cz, -PI / 2);
+  }
+  function terminalDesk(g, x, z) {
+    const m = mats(), S = screenMat(); box(g, 1.9, 0.03, 0.85, m.walnut, x, Y0 + 0.73, z); [-1, 1].forEach(s => box(g, 0.05, 0.71, 0.75, m.dark, x + s * 0.9, Y0 + 0.36, z, false));
+    for (let r2 = 0; r2 < 2; r2++) for (let c = 0; c < 2; c++) { const mon = new T.Group(); mon.position.set(x - 0.3 + c * 0.6, Y0 + 1.06 + r2 * 0.36, z - 0.22); mon.rotation.y = (c ? -1 : 1) * 0.15; g.add(mon); box(mon, 0.58, 0.35, 0.025, m.black, 0, 0, 0, false); plane(mon, 0.55, 0.32, S[(r2 + c) % 2], 0, 0, 0.0135); }
+    cyl(g, 0.02, 0.02, 0.75, m.dark, x, Y0 + 1.1, z - 0.32, 8); box(g, 0.5, 0.015, 0.16, std({ color: 0x1c1c1f, roughness: 0.6 }), x, Y0 + 0.755, z + 0.1, false); box(g, 0.12, 0.012, 0.16, std({ color: 0xe8b04a, roughness: 0.6 }), x + 0.35, Y0 + 0.755, z + 0.1, false);   // 專用鍵盤（色鍵）
+    const tg = canvasTex(256, 48, (c2, w2, h2) => { c2.fillStyle = '#1d1b22'; c2.fillRect(0, 0, w2, h2); c2.fillStyle = '#e8c36a'; font(c2, 24); c2.fillText('資料終端（共用）', 10, 33); }); plane(g, 0.6, 0.11, std({ map: tg, roughness: 0.5 }), x, Y0 + 0.66, z + 0.43);
+    taskChair(g, x, z + 0.75, PI);
+  }
+  function printerStation(g, x, z, ry) {
+    const m = mats(), p = new T.Group(); p.position.set(x, Y0, z); p.rotation.y = ry; g.add(p);
+    box(p, 0.62, 0.95, 0.66, std({ color: 0xe9e9e6, roughness: 0.5 }), 0, 0.48, 0); box(p, 0.62, 0.18, 0.66, std({ color: 0xd2d3d0, roughness: 0.5 }), 0, 1.04, 0); box(p, 0.3, 0.02, 0.2, m.black, 0.1, 1.0, 0.25, false); box(p, 0.22, 0.003, 0.28, m.paper, -0.1, 0.96, 0.1, false);
+    box(p, 0.16, 0.08, 0.02, new T.MeshBasicMaterial({ color: 0x5aa7e8 }), 0.2, 1.08, 0.335, false);
+    box(p, 0.4, 0.7, 0.4, std({ color: 0x2f5f8a, roughness: 0.6 }), 0.62, 0.35, 0.05); box(p, 0.3, 0.02, 0.04, m.black, 0.62, 0.71, 0.1, false);   // 機密文件回收箱（上鎖投入口）
+  }
+  function reportShelf(g, x, z, len, ry) {
+    const m = mats(), s = new T.Group(); s.position.set(x, Y0, z); s.rotation.y = ry; g.add(s);
+    box(s, len, 1.1, 0.4, m.walnut, 0, 0.55, 0); box(s, len + 0.04, 0.03, 0.44, m.oak, 0, 1.11, 0);
+    const cols = [0xf1efe8, 0x2b4a7a, 0xf1efe8, 0x8a2b2b, 0xf1efe8, 0x2f4a33];
+    for (let lv = 0; lv < 2; lv++) { let px = -len / 2 + 0.08; let q = 0; while (px < len / 2 - 0.1) { const t = 0.06; box(s, t, 0.3, 0.26, std({ color: cols[q % cols.length], roughness: 0.6 }), px + t / 2, 0.22 + lv * 0.48, 0.05, false); px += t + 0.004; q++; } }
+    for (let q = 0; q < 3; q++) box(s, 0.22, 0.02, 0.3, m.paper, -len / 2 + 0.4 + q * 0.5, 1.13 + q * 0.02, 0, false);
+  }
   function buildFin(r, g) {
     const m = mats(), { x0, x1, sgn } = r, zW = r.z0 + 0.3;   // 前排：行情牆放走廊側，面向房內（不擋鏡頭）
     carpet(g, r, '#3a4348', '#353e43');
@@ -231,6 +299,22 @@
     const gx = x1 - 0.9, gz = r.z0 + 0.95; cyl(g, 0.22, 0.28, 0.7, m.walnut, gx, Y0 + 0.35, gz, 16);
     const globe = new T.Mesh(new T.SphereGeometry(0.32, 28, 20), new T.MeshStandardMaterial({ map: canvasTex(256, 128, (c, w, h) => { c.fillStyle = '#c9d8c4'; c.fillRect(0, 0, w, h); c.fillStyle = '#a88f5f'; for (let i = 0; i < 26; i++) { c.beginPath(); c.ellipse(hash('g' + i) * w, 20 + hash('h' + i) * 90, 8 + hash('s' + i) * 26, 5 + hash('t' + i) * 16, hash('r' + i) * 3, 0, 6.28); c.fill(); } }), roughness: 0.5 }));
     globe.position.set(gx, Y0 + 1.06, gz); globe.rotation.z = 0.41; g.add(globe); const mer = new T.Mesh(new T.TorusGeometry(0.35, 0.012, 6, 32), m.brass); mer.position.copy(globe.position); mer.rotation.y = PI / 2; g.add(mer);
+    // 西側：晨會室＋共用資料終端＋兩張研究員工作站（新人／支援座位）
+    morningRoom(g, x0 + 0.35, x0 + 5.6, r.z0 + 5.3, r.z1 - 0.35);
+    terminalDesk(g, x0 + 7.3, r.z0 + 4.2);
+    [0, 1].forEach(i => workstation(g, x0 + 6.9 + i * 1.75, r.z0 + 6.6, 0, i));
+    printerStation(g, -3.6, r.z0 + 0.85, 0);
+    // 東側：兩排研究員工作站（面對面）、報告櫃、討論區
+    for (let i = 0; i < 4; i++) { const wx = 5.0 + i * 1.75; workstation(g, wx, 5.0, PI, i + 1); workstation(g, wx, 6.0, 0, i + 2); }
+    // 靠窗：一排低儲物櫃＋長條花槽（研究部常見的窗邊收納，也把大空間分出走道）
+    { const L = 8.4, ccx = -1.6, ccz = r.z1 - 0.55; box(g, L, 0.72, 0.5, mats().walnut, ccx, Y0 + 0.36, ccz); box(g, L + 0.04, 0.03, 0.54, mats().oak, ccx, Y0 + 0.735, ccz);
+      for (let q = 0; q < 8; q++) box(g, 0.004, 0.6, 0.01, mats().dark, ccx - L / 2 + (q + 1) * L / 9, Y0 + 0.38, ccz - 0.255, false);
+      const pl = std({ color: 0x3b4046, roughness: 0.6 }); box(g, L - 0.6, 0.22, 0.3, pl, ccx, Y0 + 0.86, ccz); const leaf = std({ color: 0x3e6b3a, roughness: 0.8 });
+      for (let q = 0; q < 26; q++) { const u = hash('pl' + q), b = new T.Mesh(new T.SphereGeometry(0.12 + u * 0.07, 10, 8), leaf); b.position.set(ccx - L / 2 + 0.45 + q * (L - 0.9) / 25, Y0 + 1.02 + u * 0.08, ccz + (u - 0.5) * 0.12); b.scale.y = 0.8; b.castShadow = true; g.add(b); }
+      for (let q = 0; q < 3; q++) box(g, 0.24, 0.02 + q * 0.01, 0.32, mats().paper, ccx + 2.6 + q * 0.05, Y0 + 0.76 + q * 0.02, ccz, false); }
+    reportShelf(g, x1 - 0.3, 6.2, 3.2, -PI / 2); reportShelf(g, 9.4, r.z1 - 0.4, 3.0, PI);
+    [[4.8, 8.8], [7.2, 8.8]].forEach(([tx, tz]) => { cyl(g, 0.45, 0.45, 0.03, mats().oak, tx, Y0 + 0.73, tz, 24); cyl(g, 0.04, 0.04, 0.7, mats().dark, tx, Y0 + 0.37, tz, 8); cyl(g, 0.25, 0.25, 0.02, mats().dark, tx, Y0 + 0.01, tz, 16); [0, 1, 2].forEach(q => { const a = q * 2.1 + 0.4; taskChair(g, tx + Math.cos(a) * 0.85, tz + Math.sin(a) * 0.85, -a - PI / 2); }); });
+    [[x1 - 0.6, r.z1 - 0.6], [2.9, r.z0 + 0.8]].forEach(([px, pz]) => H.makePlant(g, px, pz, 1.1));
     H.makePlant(g, x0 + 0.8, r.z0 + 1.2, 0.9);
     return true;
   }
