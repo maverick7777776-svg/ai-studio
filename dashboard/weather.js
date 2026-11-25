@@ -11,7 +11,7 @@
   const H = window.__wxHost; if (!H) return;   // office3d.js 在自己的閉包裡，只透過這個橋把需要的東西交出來
   const { key, hemi, renderer, scene, ENV, dolls, speak, isFree, applyEnv, setFall, fallGeo, fallVel, fallMat, FALL_N } = H;
   // 雨絲：比季節細雨更長更亮，灰天也看得到
-  const rainTex = (() => { const c = document.createElement('canvas'); c.width = 32; c.height = 128; const x = c.getContext('2d'); const g = x.createLinearGradient(0, 0, 0, 128); g.addColorStop(0, 'rgba(235,242,255,0)'); g.addColorStop(0.6, 'rgba(235,242,255,.75)'); g.addColorStop(1, 'rgba(255,255,255,.95)'); x.strokeStyle = g; x.lineWidth = 2.2; x.lineCap = 'round'; x.beginPath(); x.moveTo(17, 2); x.lineTo(15, 126); x.stroke(); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+  const rainTex = (() => { const c = document.createElement('canvas'); c.width = 32; c.height = 128; const x = c.getContext('2d'); const g = x.createLinearGradient(0, 0, 0, 128); g.addColorStop(0, 'rgba(235,242,255,0)'); g.addColorStop(0.6, 'rgba(210,222,238,.45)'); g.addColorStop(1, 'rgba(230,238,250,.7)'); x.strokeStyle = g; x.lineWidth = 1.1; x.lineCap = 'round'; x.beginPath(); x.moveTo(17, 2); x.lineTo(15, 126); x.stroke(); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
   const W = window.WEATHER = { data: null, cond: 'clear', cloud: 0, rain: 0, wind: 0, fog: 0, typhoon: false, tempC: null, src: '', at: 0 };
   const q = new URLSearchParams(location.search);
 
@@ -100,7 +100,7 @@
   let wetMats = null;
   function wetGround(k) {
     if (!wetMats) { wetMats = []; const g = scene.getObjectByName && scene.getObjectByName('yuyu-facade'); (g || scene).traverse(o => { if (o.isMesh && o.material && !Array.isArray(o.material) && o.material.isMeshStandardMaterial && o.position && o.material.map && o.material.roughness > 0.6 && !wetMats.some(w => w.m === o.material)) wetMats.push({ m: o.material, r: o.material.roughness, c: o.material.color.clone() }); }); }
-    wetMats.forEach(w => { w.m.roughness = w.r * (1 - 0.6 * k); w.m.color.copy(w.c).multiplyScalar(1 - 0.22 * k); });
+    wetMats.forEach(w => { w.m.roughness = w.r * (1 - 0.6 * k); w.m.color.copy(w.c).multiplyScalar(1 - (0.22 + 0.28 * ((H.ENV && H.ENV.night) || 0)) * k); /* 夜裡濕路面更深，燈的倒影才浮得出來（學雨夜街角） */ });
   }
   // 每格：雨跟著風斜、颱風閃電
   W.tick = function (dt, t) {
