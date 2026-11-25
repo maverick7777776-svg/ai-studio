@@ -83,6 +83,7 @@ window.__ROSTER__ = [
    "higgsfield-video-effects",
    "hyperframes-talking-head-edit",
    "split-paper-poster",
+   "tarot 塔羅",
    "auto-skill-finder",
    "工具櫃 studio kit vectorize \u003cpng/jpg> [--svg 輸出.svg] [--threshold 50]"
   ]
@@ -679,6 +680,7 @@ window.__ROSTER__ = [
    "metrics-review",
    "wanxiang-learning-engine",
    "product-tracking-design-tracking-plan",
+   "tarot 塔羅",
    "auto-skill-finder"
   ]
  },
