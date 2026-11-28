@@ -1,301 +1,325 @@
 [
- {
-  "at": "2026-11-19T17:06:40.111Z",
-  "out": "reference/verify/2026-11-19",
-  "count": {
-   "嚴重": 0,
-   "中": 3,
-   "輕": 0
+  {
+    "at": "2026-11-19T17:06:40.111Z",
+    "out": "reference/verify/2026-11-19",
+    "count": {
+      "嚴重": 0,
+      "中": 3,
+      "輕": 0
+    },
+    "desktop": {
+      "calls": 1366,
+      "lights": 10,
+      "tris": 853826,
+      "mats": 1115,
+      "mb": 1.77
+    },
+    "phone": {
+      "calls": 1362,
+      "lights": 10,
+      "tris": 770930,
+      "mats": 1115,
+      "mb": 1.77
+    }
   },
-  "desktop": {
-   "calls": 1366,
-   "lights": 10,
-   "tris": 853826,
-   "mats": 1115,
-   "mb": 1.77
+  {
+    "at": "2026-11-21T20:39:45.407Z",
+    "out": "reference/verify/2026-11-22-早",
+    "count": {
+      "嚴重": 0,
+      "中": 2,
+      "輕": 0
+    },
+    "desktop": {
+      "calls": 1302,
+      "lights": 10,
+      "tris": 802322,
+      "mats": 1316,
+      "mb": 1.94
+    },
+    "phone": {
+      "calls": 1290,
+      "lights": 10,
+      "tris": 718342,
+      "mats": 1316,
+      "mb": 1.94
+    }
   },
-  "phone": {
-   "calls": 1362,
-   "lights": 10,
-   "tris": 770930,
-   "mats": 1115,
-   "mb": 1.77
+  {
+    "at": "2026-11-21T20:49:11.294Z",
+    "out": "reference/verify/2026-11-22-早",
+    "count": {
+      "嚴重": 0,
+      "中": 2,
+      "輕": 0
+    },
+    "desktop": {
+      "calls": 1302,
+      "lights": 10,
+      "tris": 802322,
+      "mats": 1295,
+      "mb": 1.94
+    },
+    "phone": {
+      "calls": 1290,
+      "lights": 10,
+      "tris": 718342,
+      "mats": 1295,
+      "mb": 1.94
+    }
+  },
+  {
+    "at": "2026-11-22T01:22:58.320Z",
+    "out": "reference/verify/2026-11-22-週日",
+    "count": {
+      "嚴重": 0,
+      "中": 2,
+      "輕": 0
+    },
+    "desktop": {
+      "calls": 1331,
+      "lights": 9,
+      "tris": 833192,
+      "mats": 1351,
+      "mb": 1.94
+    },
+    "phone": {
+      "calls": 1361,
+      "lights": 9,
+      "tris": 783378,
+      "mats": 1323,
+      "mb": 1.94
+    }
+  },
+  {
+    "at": "2026-11-22T11:19:13.063Z",
+    "out": "reference/verify/2026-11-22-週日修",
+    "count": {
+      "嚴重": 0,
+      "中": 2,
+      "輕": 0
+    },
+    "desktop": {
+      "calls": 1342,
+      "lights": 10,
+      "tris": 835408,
+      "mats": 1323,
+      "mb": 1.94
+    },
+    "phone": {
+      "calls": 1338,
+      "lights": 10,
+      "tris": 749324,
+      "mats": 1323,
+      "mb": 1.94
+    }
+  },
+  {
+    "at": "2026-11-23T02:27:49.789Z",
+    "out": "reference/verify/2026-11-23-早",
+    "count": {
+      "嚴重": 0,
+      "中": 2,
+      "輕": 0
+    },
+    "desktop": {
+      "calls": 1479,
+      "lights": 9,
+      "tris": 926518,
+      "mats": 1371,
+      "mb": 1.96
+    },
+    "phone": {
+      "calls": 1361,
+      "lights": 9,
+      "tris": 783186,
+      "mats": 1371,
+      "mb": 1.96
+    }
+  },
+  {
+    "at": "2026-11-23T02:39:55.484Z",
+    "out": "reference/verify/2026-11-23-早",
+    "count": {
+      "嚴重": 0,
+      "中": 2,
+      "輕": 0
+    },
+    "desktop": {
+      "calls": 1423,
+      "lights": 9,
+      "tris": 896110,
+      "mats": 1369,
+      "mb": 1.97
+    },
+    "phone": {
+      "calls": 1411,
+      "lights": 9,
+      "tris": 812274,
+      "mats": 1369,
+      "mb": 1.97
+    }
+  },
+  {
+    "at": "2026-11-23T13:06:34.521Z",
+    "out": "reference/verify/2026-11-23-晚",
+    "count": {
+      "嚴重": 0,
+      "中": 2,
+      "輕": 0
+    },
+    "desktop": {
+      "calls": 1302,
+      "lights": 9,
+      "tris": 802322,
+      "mats": 1399,
+      "mb": 1.98
+    },
+    "phone": {
+      "calls": 1392,
+      "lights": 10,
+      "tris": 780092,
+      "mats": 1399,
+      "mb": 1.98
+    }
+  },
+  {
+    "at": "2026-11-24T01:03:48.093Z",
+    "out": "reference/verify/2026-11-24-早",
+    "count": {
+      "嚴重": 0,
+      "中": 2,
+      "輕": 0
+    },
+    "desktop": {
+      "calls": 1369,
+      "lights": 9,
+      "tris": 864236,
+      "mats": 1450,
+      "mb": 2.03
+    },
+    "phone": {
+      "calls": 1293,
+      "lights": 9,
+      "tris": 751196,
+      "mats": 1450,
+      "mb": 2.03
+    }
+  },
+  {
+    "at": "2026-11-24T14:20:04.085Z",
+    "out": "reference/verify/2026-11-24-晚",
+    "count": {
+      "嚴重": 2,
+      "中": 3,
+      "輕": 1
+    },
+    "desktop": {
+      "calls": 1284,
+      "lights": 9,
+      "tris": 802202,
+      "mats": 1547,
+      "mb": 2.49
+    },
+    "phone": {
+      "calls": 1324,
+      "lights": 10,
+      "tris": 748102,
+      "mats": 1553,
+      "mb": 2.49
+    }
+  },
+  {
+    "at": "2026-11-24T14:59:22.826Z",
+    "out": "reference/verify/2026-11-24-晚3",
+    "count": {
+      "嚴重": 0,
+      "中": 2,
+      "輕": 0
+    },
+    "desktop": {
+      "calls": 1390,
+      "lights": 10,
+      "tris": 862118,
+      "mats": 1547,
+      "mb": 2.49
+    },
+    "phone": {
+      "calls": 1272,
+      "lights": 9,
+      "tris": 718222,
+      "mats": 1533,
+      "mb": 2.49
+    }
+  },
+  {
+    "at": "2026-11-25T01:15:16.345Z",
+    "out": "reference/verify/2026-11-25-早1",
+    "count": {
+      "嚴重": 0,
+      "中": 2,
+      "輕": 0
+    },
+    "desktop": {
+      "calls": 1265,
+      "lights": 9,
+      "tris": 802090,
+      "mats": 1621,
+      "mb": 2.51
+    },
+    "phone": {
+      "calls": 1253,
+      "lights": 9,
+      "tris": 718110,
+      "mats": 1650,
+      "mb": 2.51
+    }
+  },
+  {
+    "at": "2026-11-25T04:42:54.718Z",
+    "out": "reference/verify/2026-11-25-金融補滿",
+    "count": {
+      "嚴重": 0,
+      "中": 2,
+      "輕": 0
+    },
+    "desktop": {
+      "calls": 1315,
+      "lights": 9,
+      "tris": 834152,
+      "mats": 1643,
+      "mb": 2.53
+    },
+    "phone": {
+      "calls": 1353,
+      "lights": 9,
+      "tris": 778924,
+      "mats": 1643,
+      "mb": 2.53
+    }
+  },
+  {
+    "at": "2026-11-28T21:01:03.778Z",
+    "out": "reference/verify/2026-11-29-5F",
+    "count": {
+      "嚴重": 0,
+      "中": 2,
+      "輕": 0
+    },
+    "desktop": {
+      "calls": 1421,
+      "lights": 10,
+      "tris": 881724,
+      "mats": 2004,
+      "mb": 2.63
+    },
+    "phone": {
+      "calls": 1409,
+      "lights": 10,
+      "tris": 797744,
+      "mats": 2004,
+      "mb": 2.63
+    },
+    "note": "5F 創作層升級；基準（升級前）desktop calls 1383、phone 1370，升級後 +2.7%／+2.8%"
   }
- },
- {
-  "at": "2026-11-21T20:39:45.407Z",
-  "out": "reference/verify/2026-11-22-早",
-  "count": {
-   "嚴重": 0,
-   "中": 2,
-   "輕": 0
-  },
-  "desktop": {
-   "calls": 1302,
-   "lights": 10,
-   "tris": 802322,
-   "mats": 1316,
-   "mb": 1.94
-  },
-  "phone": {
-   "calls": 1290,
-   "lights": 10,
-   "tris": 718342,
-   "mats": 1316,
-   "mb": 1.94
-  }
- },
- {
-  "at": "2026-11-21T20:49:11.294Z",
-  "out": "reference/verify/2026-11-22-早",
-  "count": {
-   "嚴重": 0,
-   "中": 2,
-   "輕": 0
-  },
-  "desktop": {
-   "calls": 1302,
-   "lights": 10,
-   "tris": 802322,
-   "mats": 1295,
-   "mb": 1.94
-  },
-  "phone": {
-   "calls": 1290,
-   "lights": 10,
-   "tris": 718342,
-   "mats": 1295,
-   "mb": 1.94
-  }
- },
- {
-  "at": "2026-11-22T01:22:58.320Z",
-  "out": "reference/verify/2026-11-22-週日",
-  "count": {
-   "嚴重": 0,
-   "中": 2,
-   "輕": 0
-  },
-  "desktop": {
-   "calls": 1331,
-   "lights": 9,
-   "tris": 833192,
-   "mats": 1351,
-   "mb": 1.94
-  },
-  "phone": {
-   "calls": 1361,
-   "lights": 9,
-   "tris": 783378,
-   "mats": 1323,
-   "mb": 1.94
-  }
- },
- {
-  "at": "2026-11-22T11:19:13.063Z",
-  "out": "reference/verify/2026-11-22-週日修",
-  "count": {
-   "嚴重": 0,
-   "中": 2,
-   "輕": 0
-  },
-  "desktop": {
-   "calls": 1342,
-   "lights": 10,
-   "tris": 835408,
-   "mats": 1323,
-   "mb": 1.94
-  },
-  "phone": {
-   "calls": 1338,
-   "lights": 10,
-   "tris": 749324,
-   "mats": 1323,
-   "mb": 1.94
-  }
- },
- {
-  "at": "2026-11-23T02:27:49.789Z",
-  "out": "reference/verify/2026-11-23-早",
-  "count": {
-   "嚴重": 0,
-   "中": 2,
-   "輕": 0
-  },
-  "desktop": {
-   "calls": 1479,
-   "lights": 9,
-   "tris": 926518,
-   "mats": 1371,
-   "mb": 1.96
-  },
-  "phone": {
-   "calls": 1361,
-   "lights": 9,
-   "tris": 783186,
-   "mats": 1371,
-   "mb": 1.96
-  }
- },
- {
-  "at": "2026-11-23T02:39:55.484Z",
-  "out": "reference/verify/2026-11-23-早",
-  "count": {
-   "嚴重": 0,
-   "中": 2,
-   "輕": 0
-  },
-  "desktop": {
-   "calls": 1423,
-   "lights": 9,
-   "tris": 896110,
-   "mats": 1369,
-   "mb": 1.97
-  },
-  "phone": {
-   "calls": 1411,
-   "lights": 9,
-   "tris": 812274,
-   "mats": 1369,
-   "mb": 1.97
-  }
- },
- {
-  "at": "2026-11-23T13:06:34.521Z",
-  "out": "reference/verify/2026-11-23-晚",
-  "count": {
-   "嚴重": 0,
-   "中": 2,
-   "輕": 0
-  },
-  "desktop": {
-   "calls": 1302,
-   "lights": 9,
-   "tris": 802322,
-   "mats": 1399,
-   "mb": 1.98
-  },
-  "phone": {
-   "calls": 1392,
-   "lights": 10,
-   "tris": 780092,
-   "mats": 1399,
-   "mb": 1.98
-  }
- },
- {
-  "at": "2026-11-24T01:03:48.093Z",
-  "out": "reference/verify/2026-11-24-早",
-  "count": {
-   "嚴重": 0,
-   "中": 2,
-   "輕": 0
-  },
-  "desktop": {
-   "calls": 1369,
-   "lights": 9,
-   "tris": 864236,
-   "mats": 1450,
-   "mb": 2.03
-  },
-  "phone": {
-   "calls": 1293,
-   "lights": 9,
-   "tris": 751196,
-   "mats": 1450,
-   "mb": 2.03
-  }
- },
- {
-  "at": "2026-11-24T14:20:04.085Z",
-  "out": "reference/verify/2026-11-24-晚",
-  "count": {
-   "嚴重": 2,
-   "中": 3,
-   "輕": 1
-  },
-  "desktop": {
-   "calls": 1284,
-   "lights": 9,
-   "tris": 802202,
-   "mats": 1547,
-   "mb": 2.49
-  },
-  "phone": {
-   "calls": 1324,
-   "lights": 10,
-   "tris": 748102,
-   "mats": 1553,
-   "mb": 2.49
-  }
- },
- {
-  "at": "2026-11-24T14:59:22.826Z",
-  "out": "reference/verify/2026-11-24-晚3",
-  "count": {
-   "嚴重": 0,
-   "中": 2,
-   "輕": 0
-  },
-  "desktop": {
-   "calls": 1390,
-   "lights": 10,
-   "tris": 862118,
-   "mats": 1547,
-   "mb": 2.49
-  },
-  "phone": {
-   "calls": 1272,
-   "lights": 9,
-   "tris": 718222,
-   "mats": 1533,
-   "mb": 2.49
-  }
- },
- {
-  "at": "2026-11-25T01:15:16.345Z",
-  "out": "reference/verify/2026-11-25-早1",
-  "count": {
-   "嚴重": 0,
-   "中": 2,
-   "輕": 0
-  },
-  "desktop": {
-   "calls": 1265,
-   "lights": 9,
-   "tris": 802090,
-   "mats": 1621,
-   "mb": 2.51
-  },
-  "phone": {
-   "calls": 1253,
-   "lights": 9,
-   "tris": 718110,
-   "mats": 1650,
-   "mb": 2.51
-  }
- },
- {
-  "at": "2026-11-25T04:42:54.718Z",
-  "out": "reference/verify/2026-11-25-金融補滿",
-  "count": {
-   "嚴重": 0,
-   "中": 2,
-   "輕": 0
-  },
-  "desktop": {
-   "calls": 1315,
-   "lights": 9,
-   "tris": 834152,
-   "mats": 1643,
-   "mb": 2.53
-  },
-  "phone": {
-   "calls": 1353,
-   "lights": 9,
-   "tris": 778924,
-   "mats": 1643,
-   "mb": 2.53
-  }
- }
 ]
