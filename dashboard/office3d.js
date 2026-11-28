@@ -667,7 +667,7 @@ const FLOORS = [
     { id: 'quality', name: '驗證品管區', dept: 'quality', row: 'front', x: [-16.5, EXL], roles: [], deco: 'seal' },
   ] },
   { n: 5, tag: '5F', name: '創作層', note: '內容創作工作室（綠幕）・後製剪輯・繪畫室・錄音室', rooms: [
-    { id: 'design', name: '內容創作工作室', dept: 'design', row: 'back', x: [-16.5, -1], roles: [], deco: 'greenscreen' },
+    { id: 'design', name: '內容創作工作室', dept: 'design', row: 'back', x: [-16.5, -1], roles: [], spots: [[-2.4, -1.8], [-0.1, -1.8], [2.2, -1.8], [4.5, -1.8], [6.8, -1.8], [-2.4, 1.2], [-0.1, 1.2], [2.2, 1.2], [4.5, 1.2], [6.8, 1.2]], deco: 'greenscreen' },   // spots：西邊 4.5 m 留給攝影棚角
     { id: 'edit', name: '後製剪輯室', row: 'back', x: [-1, EXL], roles: [], pin: ['colorist'], spot: [0, -0.6], deco: 'editing', col: 0xcfd2ee },
     { id: 'paint', name: '繪畫室', row: 'front', x: [-16.5, -1], deco: 'easel', col: 0xf6d3e0 },
     { id: 'record', name: '錄音室', row: 'front', x: [-1, EXL], roles: [], pin: ['audio'], spot: [1.0, -0.6], deco: 'recording', col: 0xd8cbe8 },
@@ -949,7 +949,7 @@ function partitions(g, r, col) {
 
 /* 區域地毯：羊毛平織、米白底＋細邊框＋部門色細線，四角流蘇感（學透天 3D 還原圖客廳的地毯） */
 const RUG_TEX = {};
-const RUG_ROOMS = new Set(['lounge', 'dining', 'myroom', 'bossroom', 'lobby', 'showcase', 'booths', 'meeting', 'canteen', 'cowork', 'easel']);   // 廚房、機房、倉庫不鋪
+const RUG_ROOMS = new Set(['lounge', 'dining', 'myroom', 'bossroom', 'lobby', 'showcase', 'booths', 'meeting', 'canteen', 'cowork']);   // 廚房、機房、倉庫不鋪
 function fabricRug(map) { const m = new T.MeshPhysicalMaterial({ map, roughness: 1, sheen: 0.6, sheenRoughness: 0.6, sheenColor: new T.Color(0xffffff), bumpMap: furnMats().weave, bumpScale: 0.8 }); return m; }
 function areaRug(g, r, col) {
   const key = col; if (!RUG_TEX[key]) RUG_TEX[key] = cvs(256, 176, (x, w, h) => {
