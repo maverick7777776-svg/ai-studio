@@ -43,7 +43,7 @@
     "loop": {
       "makes": "音檔規格單與標準化後的音檔",
       "cadence": "有新音樂或音效就處理；每月檢查一次播放清單",
-      "command": "",
+      "command": "node tools/studio.mjs crew loudness",
       "landsIn": "memory/works/audio",
       "usedBy": [
         "composer",
@@ -132,6 +132,7 @@
       "音效庫整理"
     ],
     "ready": [
+      "響度量測：crew loudness（ffmpeg ebur128，目標 −14 LUFS／−1 dBTP）",
       "音檔規格單與響度紀錄（memory/works/audio/）",
       "參考試聽曲與交付規格表",
       "auto-skill-finder（缺技能時先找現成的；安裝新技能要 Quan 同意）"

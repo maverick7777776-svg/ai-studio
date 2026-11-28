@@ -43,7 +43,7 @@
     "loop": {
       "makes": "每月職安自動檢查表與風險改善追蹤",
       "cadence": "每月一次；每半年一次演練",
-      "command": "",
+      "command": "node tools/studio.mjs crew risk <嚴重度> <可能性>",
       "landsIn": "memory/works/safety",
       "usedBy": [
         "boss",
@@ -135,6 +135,7 @@
       "事故調查"
     ],
     "ready": [
+      "風險矩陣：crew risk（5×5）",
       "職安自動檢查表與風險矩陣（memory/works/safety/）",
       "消防避難演練計畫",
       "auto-skill-finder（缺技能時先找現成的；安裝新技能要 Quan 同意）"

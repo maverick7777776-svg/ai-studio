@@ -43,7 +43,7 @@
     "loop": {
       "makes": "裝置相容性報告（每個問題附截圖與尺寸）",
       "cadence": "每次大改版跑一次；每週跑一次主頁",
-      "command": "",
+      "command": "node tools/studio.mjs crew devices [頁面]",
       "landsIn": "memory/works/devicelab",
       "usedBy": [
         "frontend",
@@ -133,6 +133,7 @@
       "相容性報告"
     ],
     "ready": [
+      "裝置相容性測試：crew devices（Playwright，5 種螢幕）",
       "裝置矩陣與截圖比對紀錄（memory/works/devicelab/）",
       "觸控與可讀性檢查規則",
       "auto-skill-finder（缺技能時先找現成的；安裝新技能要 Quan 同意）"

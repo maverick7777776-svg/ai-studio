@@ -43,7 +43,7 @@
     "loop": {
       "makes": "館藏目錄與參考諮詢回覆（附原文出處）",
       "cadence": "新資料進館就編目；每月一次館藏盤點",
-      "command": "",
+      "command": "node tools/studio.mjs crew catalog",
       "landsIn": "memory/works/librarian",
       "usedBy": [
         "researcher",
@@ -134,6 +134,7 @@
       "館藏盤點"
     ],
     "ready": [
+      "館藏目錄：crew catalog",
       "研究館藏目錄（memory/works/librarian/）",
       "參考諮詢紀錄",
       "auto-skill-finder（缺技能時先找現成的；安裝新技能要 Quan 同意）"

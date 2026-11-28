@@ -43,7 +43,7 @@
     "loop": {
       "makes": "每道菜的營養標示與一週菜單平衡報告",
       "cadence": "每道新菜一張標示；每週一份平衡報告",
-      "command": "",
+      "command": "node tools/studio.mjs crew nutrition all",
       "landsIn": "memory/works/dietitian",
       "usedBy": [
         "chef",
@@ -133,6 +133,7 @@
       "飲食衛教"
     ],
     "ready": [
+      "營養標示：crew nutrition（食藥署食品營養成分資料庫 2,213 筆）",
       "菜譜營養標示表（memory/works/dietitian/）",
       "一週菜單六大類平衡表",
       "auto-skill-finder（缺技能時先找現成的；安裝新技能要 Quan 同意）"

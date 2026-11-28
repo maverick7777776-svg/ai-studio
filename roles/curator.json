@@ -43,7 +43,7 @@
     "loop": {
       "makes": "每檔展覽企劃：主題、選件、展籤、牆面配置、檔期",
       "cadence": "每月一檔",
-      "command": "",
+      "command": "node tools/studio.mjs crew exhibit --count 8",
       "landsIn": "memory/works/curator",
       "usedBy": [
         "quan",
@@ -134,6 +134,7 @@
       "作品紀錄"
     ],
     "ready": [
+      "作品展選件：crew exhibit（初作優先、每人最多 2 件）",
       "展籤格式與檔期表（memory/works/curator/）",
       "1F 作品展示牆配置圖",
       "auto-skill-finder（缺技能時先找現成的；安裝新技能要 Quan 同意）"

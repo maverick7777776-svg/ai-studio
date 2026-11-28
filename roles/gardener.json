@@ -43,7 +43,7 @@
     "loop": {
       "makes": "屋頂花園養護日誌與每週養護計畫",
       "cadence": "每天看天氣排一次；每週一份計畫；颱風警報時加一份防颱清單",
-      "command": "",
+      "command": "node tools/studio.mjs crew water",
       "landsIn": "memory/works/gardener",
       "usedBy": [
         "quan",
@@ -134,6 +134,7 @@
       "熱帶植物選種"
     ],
     "ready": [
+      "澆水判斷：crew water（讀高雄即時天氣）",
       "屋頂花園養護日誌（memory/works/gardener/）",
       "依天氣的澆水與防颱規則表",
       "auto-skill-finder（缺技能時先找現成的；安裝新技能要 Quan 同意）"

@@ -43,7 +43,7 @@
     "loop": {
       "makes": "大量烹調換算表與出餐溫度紀錄",
       "cadence": "每天員工餐一次",
-      "command": "",
+      "command": "node tools/studio.mjs crew scale <菜譜 id> --people N",
       "landsIn": "memory/works/linecook",
       "usedBy": [
         "chef",
@@ -134,6 +134,7 @@
       "團膳衛生"
     ],
     "ready": [
+      "大量烹調換算：crew scale（附出餐溫度檢查）",
       "大量烹調換算表（memory/works/linecook/）",
       "出餐順序與熱藏溫度紀錄",
       "auto-skill-finder（缺技能時先找現成的；安裝新技能要 Quan 同意）"

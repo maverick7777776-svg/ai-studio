@@ -43,7 +43,7 @@
     "loop": {
       "makes": "每月班表、工時與加班統計",
       "cadence": "每月一份；有新角色就建檔",
-      "command": "",
+      "command": "node tools/studio.mjs crew shifts --month YYYY-MM",
       "landsIn": "memory/works/hr",
       "usedBy": [
         "boss",
@@ -134,6 +134,7 @@
       "到職手續"
     ],
     "ready": [
+      "班表與工時檢查：crew shifts（勞基法七休一、每週 40 小時）",
       "工作室班表與工時統計（memory/works/hr/）",
       "人事檔案（memory/hr/ledger/ 的對照與維護）",
       "auto-skill-finder（缺技能時先找現成的；安裝新技能要 Quan 同意）"

@@ -43,7 +43,7 @@
     "loop": {
       "makes": "每月健康服務紀錄與過勞風險名單",
       "cadence": "每月一份；高風險隨時通報",
-      "command": "",
+      "command": "node tools/studio.mjs crew overwork --ot <近一個月>,<前一個月>,...",
       "landsIn": "memory/works/nurse",
       "usedBy": [
         "boss",
@@ -135,6 +135,8 @@
       "健康促進"
     ],
     "ready": [
+      "過勞評估：crew overwork（異常工作負荷促發疾病預防指引）",
+      "班表：memory/works/hr/shifts/",
       "健康服務紀錄與過勞風險名單（memory/works/nurse/）",
       "急救箱與 AED 效期表",
       "auto-skill-finder（缺技能時先找現成的；安裝新技能要 Quan 同意）"
