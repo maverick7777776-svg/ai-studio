@@ -867,7 +867,7 @@ function miniChair(g, x, z, ry = 0, col = C.black) {   // 單椅：包布坐墊�
   [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, k]) => { const l = mesh(cyl(0.014, 0.012, 0.42, 6), F.blackSteel, a * 0.2, 0.2, k * 0.19, c); l.rotation.set(k * 0.06, 0, -a * 0.06); l.castShadow = false; });
 }
 function sofa(g, x, z, ry, col = C.purple) {   // 現代沙發：木腳＋底座＋三塊分開的坐墊＋靠墊＋細扶手＋抱枕
-  const F = furnMats(), fb = fabric(new T.Color(col).lerp(new T.Color(0x3b3540), 0.3).getHex()), s = new T.Group(); s.position.set(x, 0.08, z);   // 布色往深灰壓一點，像真的沙發布 s.rotation.y = ry; g.add(s);
+  const F = furnMats(), fb = fabric(new T.Color(col).lerp(new T.Color(0x3b3540), 0.3).getHex()), s = new T.Group(); s.position.set(x, 0.08, z); s.rotation.y = ry; g.add(s);   // 布色往深灰壓一點，像真的沙發布（11/19 註解吃掉了這兩句，沙發一直沒放進場景）
   [-1.08, 1.08].forEach(a => [-0.36, 0.36].forEach(b => mesh(cyl(0.03, 0.022, 0.14, 8), F.walnut, a, 0.07, b, s)));
   mesh(rbox(2.4, 0.22, 0.95, 0.05), fb, 0, 0.25, 0, s);
   [-0.73, 0, 0.73].forEach(o => { mesh(rbox(0.71, 0.17, 0.74, 0.07), fb, o, 0.44, 0.07, s); mesh(rbox(0.71, 0.5, 0.2, 0.09), fb, o, 0.68, -0.34, s); });
@@ -1098,7 +1098,7 @@ function buildBuilding() {
       else if (dep) floorPatch(g, r.w - 0.3, r.d - 0.3, r.cx, 0.09, r.cz, TEX.carpet, tint, 1.0);
       else if (FLOOR_BY_DECO[r.deco]) floorPatchKind(g, r.w - 0.3, r.d - 0.3, r.cx, 0.09, r.cz, FLOOR_BY_DECO[r.deco]);
       else floorPatch(g, r.w - 0.3, r.d - 0.3, r.cx, 0.09, r.cz, TEX.wood, new T.Color(col).lerp(new T.Color(0xffffff), 0.9), 4.5);
-      if (!dep && !fl.roof && fl.n > 0 && RUG_ROOMS.has(r.deco)) areaRug(g, r, col);   // 木地板房間鋪一張區域地毯
+      if (!dep && !fl.roof && fl.n > 0 && RUG_ROOMS.has(r.deco) && !(window.OFFICE_REALISM && OFFICE_REALISM.norug && OFFICE_REALISM.norug.has(r.id))) areaRug(g, r, col);   // 寫實模組自己鋪地毯的房間不鋪舊的   // 木地板房間鋪一張區域地毯
       mesh(rbox(r.w - 0.14, 0.03, r.d - 0.14, 0.34), new T.MeshStandardMaterial({ color: col, roughness: 0.9 }), r.cx, 0.075, r.cz, g).castShadow = false;
       partitions(g, r, col); decorate(r, g);
       if (window.OFFICE_REALISM) OFFICE_REALISM.room(r, g, fl, fi, { ...EXT_H, renderer, floorPatch });   // 每日寫實升級：dashboard/realism/
