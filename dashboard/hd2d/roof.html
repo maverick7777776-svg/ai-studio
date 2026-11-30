@@ -565,6 +565,81 @@ W.fans = []; { const fanT = tex(fanTex().done()), grT = tex(grilleTex().done());
   plane(30 / TD, 12 / TD, stdMat({ map: tex(signRF()) }), [40.6, 5.6, s.z1 + .06], null, { cast: false });
   box(1.2, 1.8, .5, stdMat({ color: 0xb8bcb8, roughness: .5 }), [39.6, 1.3, s.z1 + .25]); box(.36, .3, .04, stdMat({ color: 0xf0c419 }), [39.6, 1.7, s.z1 + .52]);
   spriteObj(slipperSprite(), { w: 16 / TD, h: 6 / TD, pos: [43.2, .02, s.z1 + 1.2], yaw: 0, cast: false }).rotation.x = 0; }
+// ── 屋頂設備補齊（2026-11-30 每日寫實升級，照現實屋頂做法）
+//   1. 廁所／茶水間排風：梯間西牆出來的鍍鋅方風管（每 2.4 單位一道法蘭）→ 帆布軟接頭 → 箱型排風機（側掛馬達、皮帶護罩、可拆檢修門）
+//      坐在 4 顆彈簧避震器（下墊橡膠墊）的鋼底座上 → 出口上升管 → 鵝頸彎頭朝下出風（防雨）＋防鳥網；旁邊有就地維修開關。
+//      現實依據：風機不可直接鎖在結構上，要坐避震器並以軟接頭與風管隔開（Fantech、Systemair 安裝說明）；屋頂排風口加防鳥網。
+//   2. 光電：直流線槽從陣列沿屋面走到變流器架（兩台變流器、散熱鰭片、顯示幕、運轉燈）、交流斷路器箱、「太陽光電・直流高壓」警示牌。
+//   3. 避雷：梯間屋頂四角避雷針、女兒牆頂裸銅導線（每 2 單位一個固定夾）、梯間轉角引下線（建築技術規則建築設備編避雷設備章）。
+//   4. 屋面落水頭（圓頂濾網）。重複件一律 InstancedMesh。
+{ const v3 = (x, y, z) => new THREE.Vector3(x, y, z), Q0 = new THREE.Quaternion(), S1 = new THREE.Vector3(1, 1, 1);
+  const TM = (x, y, z, sx = 1, sy = 1, sz = 1, ry = 0) => new THREE.Matrix4().compose(v3(x, y, z), ry ? new THREE.Quaternion().setFromEuler(new THREE.Euler(0, ry, 0)) : Q0, v3(sx, sy, sz));
+  const inst = (geo, mat, ms, cast = true) => { const im = new THREE.InstancedMesh(geo, mat, ms.length); ms.forEach((m, i) => im.setMatrixAt(i, m)); im.castShadow = cast; im.receiveShadow = true; scene.add(im); return im; };
+  const UB = new THREE.BoxGeometry(1, 1, 1), UC = new THREE.CylinderGeometry(.5, .5, 1, 8, 1);
+  const galv = stdMat({ map: T.steel, color: 0xd4d8d4, roughness: .38, metalness: .6 }), galvD = stdMat({ map: T.steel, color: 0x9aa09c, roughness: .45, metalness: .55 });
+  const canvasM = stdMat({ color: 0x4a4a46, roughness: .95 }), fanM = stdMat({ map: T.ac, color: 0xc0c8c4, roughness: .5, metalness: .35 }), motorM = stdMat({ color: 0x2f5f88, roughness: .45, metalness: .3 });
+  const springM = stdMat({ color: 0xd8b020, roughness: .45, metalness: .5 }), padM = M.black, invM = stdMat({ color: 0xe2e4e0, roughness: .5, metalness: .25 });
+  const yel = stdMat({ color: 0xf0c419, roughness: .6 }), redM = stdMat({ color: 0xc0302a, roughness: .5 });
+  W.invScr = new THREE.MeshBasicMaterial({ color: 0x2e6c84 }); W.invLed = new THREE.MeshBasicMaterial({ color: 0x40e070 });
+  // —— 1. 排風系統 ——
+  const DZ = -8.5, DY0 = 1.85, DY1 = 2.95, DW = 1.4;
+  box(38 - 32.2, DY1 - DY0, DW, galv, [(38 + 32.2) / 2, (DY0 + DY1) / 2, DZ]);                          // 水平風管（梯間 → 風機）
+  inst(UB, galvD, [36.2, 34, 33.4].map(x => TM(x, (DY0 + DY1) / 2, DZ, .12, DY1 - DY0 + .14, DW + .14)));    // 法蘭接頭
+  box(.5, DY1 - DY0 + .1, DW + .1, galvD, [38.1, (DY0 + DY1) / 2, DZ]);                                  // 穿牆處泛水框
+  const sup = []; [36.8, 34.7].forEach(x => { [-1, 1].forEach(s => sup.push(TM(x, (DY0 - .05) / 2 + .1, DZ + s * .85, .12, DY0 - .25, .12))); sup.push(TM(x, DY0 - .08, DZ, .14, .14, 2.0)); });
+  inst(UB, M.rail, sup);                                                                                  // 風管 H 型支架
+  inst(UB, padM, [36.8, 34.7].flatMap(x => [-1, 1].map(s => TM(x, .06, DZ + s * .85, .5, .12, .5))), false); // 支架下的橡膠墊（不鑽防水層）
+  box(.4, DY1 - DY0 + .06, DW + .06, canvasM, [32.0, (DY0 + DY1) / 2, DZ]);                            // 帆布軟接頭（進風）
+  const FX0 = 28.6, FX1 = 31.8, FY0 = 1.25, FY1 = 3.45;                                                  // 箱型排風機
+  box(FX1 - FX0, FY1 - FY0, 2.2, fanM, [(FX0 + FX1) / 2, (FY0 + FY1) / 2, DZ]);
+  box(1.4, 1.4, .06, galvD, [30.6, (FY0 + FY1) / 2, DZ + 1.13]);                                        // 檢修門
+  inst(UB, M.dark, [[29.95, 2.55], [31.25, 2.55], [29.95, 1.65], [31.25, 1.65]].map(([x, y]) => TM(x, y, DZ + 1.17, .1, .1, .04)), false); // 門扣
+  const mot = cyl(.42, .42, 1.1, motorM, [29.4, 2.35, DZ + 1.7], [0, 0, Math.PI / 2], 12); mot.rotation.set(0, 0, Math.PI / 2); // 馬達（側掛）
+  box(1.3, .9, .3, galvD, [29.4, 2.35, DZ + 1.27]);                                                     // 皮帶護罩
+  box(FX1 - FX0 + .6, .22, 2.6, M.rail, [(FX0 + FX1) / 2, 1.0, DZ]);                                    // 鋼底座
+  const sp = [[FX0 + .2, -1.05], [FX1 - .2, -1.05], [FX0 + .2, 1.05], [FX1 - .2, 1.05]];
+  inst(UC, springM, sp.map(([x, s]) => TM(x, .55, DZ + s, .42, .62, .42)));                            // 彈簧避震器
+  inst(UB, padM, sp.map(([x, s]) => TM(x, .12, DZ + s, .62, .2, .62)), false);                          // 避震器下的橡膠墊＋座
+  box(.4, 1.1, 1.1, canvasM, [28.4, 2.35, DZ]);                                                         // 帆布軟接頭（出風）
+  box(1.2, 1.1, 1.1, galv, [27.6, 2.35, DZ]);                                                           // 方轉出口段
+  box(1.1, 3.1, 1.1, galv, [26.55, 3.35, DZ]);                                                          // 上升管
+  inst(UB, galvD, [2.6, 4.0].map(y => TM(26.55, y, DZ, 1.24, .12, 1.24)));                              // 上升管法蘭
+  box(2.6, 1.0, 1.1, galv, [25.75, 5.35, DZ]);                                                          // 鵝頸彎頭（橫段）
+  box(1.1, 1.3, 1.1, galv, [24.95, 4.5, DZ]);                                                           // 鵝頸彎頭（朝下段）
+  plane(1.0, 1.0, stdMat({ map: tex(grilleTex().done()), alphaTest: .5, side: THREE.DoubleSide }), [24.95, 3.84, DZ], [Math.PI / 2, 0, 0], { cast: false }); // 防鳥網
+  box(.06, 1.1, .06, M.rail, [32.9, .55, DZ + 1.6]); box(.06, 1.1, .06, M.rail, [33.5, .55, DZ + 1.6]); box(.9, .08, .1, M.rail, [33.2, 1.05, DZ + 1.6]);
+  box(.7, .8, .32, invM, [33.2, 1.45, DZ + 1.7]); box(.12, .3, .12, redM, [33.45, 1.45, DZ + 1.9]);     // 就地維修開關（紅把手）
+  // —— 2. 光電：直流線槽、變流器架、交流斷路器、警示牌 ——
+  box(.5, .18, 5.6, galv, [1.6, .32, -12.2]); box(4.0, .18, .5, galv, [3.4, .32, -15.0]);              // 線槽（墊塊上）
+  inst(UB, padM, [[1.6, -10.4], [1.6, -12.2], [1.6, -14], [3, -15], [4.8, -15]].map(([x, z]) => TM(x, .1, z, .6, .2, .6)), false);
+  const IX0 = 4.4, IX1 = 7.6, IZ = -16.2;
+  inst(UB, M.rail, [TM(IX0, 1.45, IZ, .14, 2.9, .14), TM(IX1, 1.45, IZ, .14, 2.9, .14), TM((IX0 + IX1) / 2, 2.6, IZ, IX1 - IX0 + .2, .12, .14), TM((IX0 + IX1) / 2, .9, IZ, IX1 - IX0 + .2, .12, .14)]);
+  [5.2, 6.8].forEach((x, i) => { box(1.2, 1.4, .5, invM, [x, 1.75, IZ + .32]);
+    inst(UB, galvD, [-.45, -.15, .15, .45].map(dx => TM(x + dx, 1.75, IZ + .05, .06, 1.2, .1)), false);  // 背面散熱鰭片
+    box(.5, .3, .04, W.invScr, [x, 2.1, IZ + .58], null, { cast: false }); box(.1, .08, .04, W.invLed, [x + .42, 2.1, IZ + .58], null, { cast: false });
+    rod(v3(x, 1.05, IZ + .35), v3(x, .4, IZ + .9), .07, M.dark); });
+  box(.8, .9, .36, invM, [8.6, 1.4, IZ + .3]); box(.12, .3, .12, redM, [8.85, 1.4, IZ + .52]);          // 交流斷路器箱
+  box(.05, 1.6, .05, M.rail, [8.6, .55, IZ + .1]);
+  box(.8, .34, .04, yel, [6.0, 2.85, IZ + .1], null, { cast: false });                                 // 「太陽光電・直流高壓」警示牌
+  rod(v3(8.6, 1.0, IZ + .3), v3(13.6, 1.0, IZ + .3), .08, M.dark);                                       // 交流出線沿水塔後走到梯間
+  // —— 3. 避雷 ——
+  const s = STAIR, top = s.h + .25, rods = [[s.x0 + .4, s.z0 + .4], [s.x1 - .4, s.z0 + .4], [s.x0 + .4, s.z1 - .4], [s.x1 - .4, s.z1 - .4]];
+  inst(new THREE.CylinderGeometry(.03, .07, 1, 6), M.copper, rods.map(([x, z]) => TM(x, top + 1.3, z, 1, 2.6, 1)));   // 避雷針
+  inst(UB, M.rail, rods.map(([x, z]) => TM(x, top + .05, z, .45, .1, .45)), false);
+  const PT = 1.73, clips = [];
+  rod(v3(s.x0 + .4, top + .12, s.z0 + .4), v3(s.x1 - .4, top + .12, s.z0 + .4), .035, M.copper, 4); rod(v3(s.x0 + .4, top + .12, s.z1 - .4), v3(s.x1 - .4, top + .12, s.z1 - .4), .035, M.copper, 4);
+  rod(v3(s.x0 + .4, top + .12, s.z0 + .4), v3(s.x0 + .4, top + .12, s.z1 - .4), .035, M.copper, 4);
+  rod(v3(s.x0 + .12, top, s.z1 - .12), v3(s.x0 + .12, PT, s.z1 - .12), .04, M.copper, 4);              // 引下線
+  rod(v3(ROOF.x0 - .3, PT, ROOF.z0 - .3), v3(s.x0, PT, ROOF.z0 - .3), .035, M.copper, 4);               // 後女兒牆頂導線
+  rod(v3(ROOF.x0 - .3, PT, ROOF.z0 - .3), v3(ROOF.x0 - .3, PT, ROOF.z1 + .3), .035, M.copper, 4);
+  rod(v3(ROOF.x1 + .3, PT, s.z1), v3(ROOF.x1 + .3, PT, ROOF.z1 + .3), .035, M.copper, 4);
+  for (let x = ROOF.x0; x < s.x0; x += 2) clips.push(TM(x, PT - .04, ROOF.z0 - .3, .12, .1, .2));
+  for (let z = ROOF.z0 + 1; z < ROOF.z1; z += 2) { clips.push(TM(ROOF.x0 - .3, PT - .04, z, .2, .1, .12)); if (z > s.z1) clips.push(TM(ROOF.x1 + .3, PT - .04, z, .2, .1, .12)); }
+  inst(UB, M.rail, clips, false);
+  inst(new THREE.CylinderGeometry(.03, .06, 1, 6), M.copper, [-40, -20, 0, 20].map(x => TM(x, PT + .6, ROOF.z0 - .3, 1, 1.2, 1)));   // 女兒牆短避雷針
+  // —— 4. 落水頭（女兒牆腳，圓頂濾網）——
+  inst(new THREE.CylinderGeometry(.22, .34, .3, 8, 1), M.dark, [[-46, -16.2], [-30, -16.2], [16, -16.2], [-49, 18], [49, 20], [-20, 40.2], [20, 40.2]].map(([x, z]) => TM(x, .12, z)), false);
+}
 // ── 藤架（木）＋九重葛＋長椅＋小桌＋串燈
 { const p = PERG; for (const x of [p.x0, p.x1]) for (const z of [p.z0, p.z1]) box(.4, p.h, .4, M.wood, [x, p.h / 2, z]);
   for (const z of [p.z0, p.z1]) box(p.x1 - p.x0 + 1.4, .35, .25, M.wood, [(p.x0 + p.x1) / 2, p.h - .05, z]);
@@ -1411,6 +1486,7 @@ function animate(dt, t) {
   { const u = ((t + 3) % 16) / 5; pigeons.forEach((m, i) => { const o = m.userData.o; m.visible = u < 1.2 && rainCur < .7; const s = 128; const P = placeAt(s); const x = P.x + lerp(70, -70, u) + o[0] * 2.2 + i * 1.6; m.position.set(x, yAt(s, 6.6) + o[1] * 1.4 + Math.sin(u * 4 + i) * .8, P.z + o[0]); m.lookAt(camera.position); m.scale.x = -1; }); pigeonMat.map = PG[Math.floor(t * 9) % 4]; }
   // 冷氣風扇、貓、麻雀、角色
   W.fans.forEach((f, i) => f.rotation.z -= dt * (7 + i));
+  { const day = 1 - U.uNight.value; W.invScr.color.setRGB(.1 + .08 * day, .2 + .25 * day, .26 + .3 * day); W.invLed.color.setRGB(.1, .2 + .7 * day, .15 + .3 * day); } // 變流器：白天發電（螢幕亮、綠燈），夜晚待機
   { const cf = (Math.floor(t * 1.2) % 6 === 0) ? 1 : 0; W.cat.userData.vis.material.map = W.catT[cf]; W.cat.userData.vis.material.emissiveMap = W.catR[cf]; }
   W.birds.forEach((bd, i) => { const ph = (t * .35 + i * .37) % 1; bd.position.y = bd.userData.y0 + (ph < .06 ? Math.sin(ph / .06 * Math.PI) * .3 : 0); bd.position.x += ph < .06 ? dt * (i % 2 ? 1 : -1) * .6 : 0; bd.scale.x = Math.floor(t * .5 + i * 1.7) % 2 ? -1 : 1; bd.userData.vis.material.map = W.birdT[Math.floor(t * 2 + i) % 3 === 0 ? 1 : 0]; bd.visible = rainCur < .5; });
   MIND.step(dt); MIND.draw(t);   // 小餘：自己決定做什麼（見上方 MIND）
