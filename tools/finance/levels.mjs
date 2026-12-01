@@ -142,7 +142,7 @@ function cluster(cands, C) {
   return zones;
 }
 
-function pickLevels(rows) {
+function pickLevels(rows, pos) {
   const N = rows.length, last = rows[N - 1], C = last.c;
   const { out, fib } = candidates(rows);
   const zones = cluster(out, C);
@@ -157,14 +157,21 @@ function pickLevels(rows) {
   L.recentHigh = { key: '近期高點', lo: rec.h, hi: rec.h, txt: fmt(rec.h), rule: '近 20 個交易日的最高價', basis: [`${md(rec.d)} 盤中最高 ${fmt(rec.h)}${rec.c < rec.h ? `，當天收 ${fmt(rec.c)}` : ''}`] };
   const r1 = above[0];
   if (r1) L.r1 = mk('第一壓力', r1, '現價以上、最近的一個價位群（2 種以上方法重疊或單一強訊號）');
-  const restA = above.filter(z => z !== r1 && (!r1 || apart(z, r1)) && Math.abs(z.mid - rec.h) / C > 0.01);
-  const tp1 = restA[0]; if (tp1) L.tp1 = mk('第一次停利（保盈利）', tp1, '第一壓力之上的下一個價位群');
-  const restB = restA.filter(z => z !== tp1 && (!tp1 || apart(z, tp1)));
-  const tp2 = restB.sort((a, b) => b.score - a.score || a.lo - b.lo)[0];
-  const recZ = { lo: rec.h, hi: rec.h, mid: rec.h, score: 2, kinds: new Set(['swingH']), items: [{ why: `${md(rec.d)} 近期高點 ${fmt(rec.h)}（上方沒有其他價位群，以近期高點代替）` }] };
-  if (!tp1 && rec.h > C * 1.01) L.tp1 = mk('第一次停利（保盈利）', recZ, '第一壓力之上沒有其他價位群，用近期高點');
-  else if (tp1 && !tp2 && rec.h > tp1.hi * 1.01) L.tp2 = mk('二次停利', recZ, '再往上沒有其他價位群，用近期高點');
-  if (tp2) { const z = restB.filter(x => x.lo >= tp1.hi).sort((a, b) => b.score - a.score || a.lo - b.lo)[0] || tp2; L.tp2 = mk('二次停利', z, '再往上、方法重疊最多（分數最高）的價位群'); }
+  // 停利一定要在成本之上：有部位且現價低於成本時，停利從成本往上找；成本與現價之間的壓力另標「回本前壓力」
+  const under = pos && pos.cost > C;
+  const base = under ? pos.cost : C;
+  const ext = [1.272, 1.618].map(r => { const p = fib.lo.l + r * (fib.hi.h - fib.lo.l); return { lo: p, hi: p, mid: p, score: 1, kinds: new Set(['ext']), items: [{ why: `${md(fib.lo.d)} 低 ${fmt(fib.lo.l)} ↔ ${md(fib.hi.d)} 高 ${fmt(fib.hi.h)} 的 ${(r * 100).toFixed(1)}% 延伸位（上方沒有成交過的價位，只是數學推算，參考性較低）` }] }; });
+  const recZ = { lo: rec.h, hi: rec.h, mid: rec.h, score: 2, kinds: new Set(['swingH']), items: [{ why: `${md(rec.d)} 近期高點 ${fmt(rec.h)}` }] };
+  const pool = (under ? [...above, recZ, ...ext] : [...above, recZ]).filter(z => z.lo > base * 1.004 && z !== r1 && (!r1 || apart(z, r1)) && (z === recZ || Math.abs(z.mid - rec.h) / C > 0.01)).sort((a, b) => a.lo - b.lo);
+  const tp1 = pool[0];
+  if (tp1) L.tp1 = mk('第一次停利（保盈利）', tp1, under ? `你的成本 ${fmt(pos.cost)} 以上、最近的一個價位群（到這裡才有盈利可保）` : (tp1 === recZ ? '第一壓力之上沒有其他價位群，用近期高點' : '第一壓力之上的下一個價位群'));
+  const restB = pool.filter(z => z !== tp1 && (!tp1 || apart(z, tp1)));
+  const tp2 = under ? restB[0] : (restB.filter(z => z !== recZ).sort((a, b) => b.score - a.score || a.lo - b.lo)[0] || restB[0]);
+  if (tp2) L.tp2 = mk('二次停利', tp2, under ? '第一次停利之上的下一個價位群' : '再往上、方法重疊最多（分數最高）的價位群');
+  if (under) {
+    const mid = above.filter(z => z !== r1 && (!r1 || apart(z, r1)) && z.hi < pos.cost * 0.996 && Math.abs(z.mid - rec.h) / C > 0.01).sort((a, b) => b.score - a.score)[0];
+    if (mid) L.back = mk('回本前壓力', mid, `第一壓力到你的成本 ${fmt(pos.cost)} 之間、方法重疊最多的價位群（還沒回本，不算停利）`);
+  }
   const s1 = below[0]; if (s1) L.def = mk('防守（減碼）', s1, '現價以下、最近的一個價位群');
   const struct = below.filter(z => z !== s1 && (!s1 || apart(z, s1)) && [...z.kinds].some(k => ['swingL', 'boxL', 'gapUp'].includes(k)));
   const s2 = struct[0] || below.find(z => z !== s1 && (!s1 || apart(z, s1)));
@@ -172,7 +179,7 @@ function pickLevels(rows) {
   // 突破型關卡：收盤站上才算
   const brk = [r1 && { p: snap(r1.hi), why: `收盤站上第一壓力上緣 ${fmt(snap(r1.hi))}` }, { p: rec.h, why: `收盤站上近期高點 ${fmt(rec.h)}` }].filter(Boolean).sort((a, b) => a.p - b.p);
   const uniq = brk.filter((b, i) => i === 0 || Math.abs(b.p - brk[i - 1].p) / C > 0.01);
-  if (uniq.length < 2 && tp1) uniq.push({ p: snap(tp1.hi), why: `收盤站上第一次停利區上緣 ${fmt(snap(tp1.hi))}` });
+  if (uniq.length < 2 && tp1 && tp1.hi > uniq[0].p * 1.01) uniq.push({ p: snap(tp1.hi), why: `收盤站上第一次停利區上緣 ${fmt(snap(tp1.hi))}` });
   if (uniq[0]) L.add1 = { key: '加碼', lo: uniq[0].p, hi: uniq[0].p, txt: fmt(uniq[0].p), rule: '突破確認型關卡：收盤價站上才成立（盤中碰到不算）', basis: [uniq[0].why] };
   if (uniq[1]) L.add2 = { key: '二次加碼', lo: uniq[1].p, hi: uniq[1].p, txt: fmt(uniq[1].p), rule: '第二道突破確認：收盤站上更高一層', basis: [uniq[1].why] };
   return { L, C, last, fib, zones };
@@ -187,7 +194,7 @@ function positions() {
 }
 
 // ---------- 畫圖（SVG） ----------
-const COLOR = { '近期高點': '#5b6472', '第一壓力': '#b7791f', '第一次停利（保盈利）': '#7c4dbe', '二次停利': '#9b5de5', '防守（減碼）': '#1f8a70', '最後防守（停損）': '#0f5c4a', '加碼': '#c2410c', '二次加碼': '#9a3412', cost: '#2563eb' };
+const COLOR = { '近期高點': '#5b6472', '第一壓力': '#b7791f', '第一次停利（保盈利）': '#7c4dbe', '二次停利': '#9b5de5', '防守（減碼）': '#1f8a70', '最後防守（停損）': '#0f5c4a', '加碼': '#c2410c', '二次加碼': '#9a3412', '回本前壓力': '#8a8f98', cost: '#2563eb' };
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 
 function svg(code, name, rows, R, pos) {
@@ -212,7 +219,7 @@ function svg(code, name, rows, R, pos) {
     g.push(`<line x1="${padL}" x2="${chartR}" y1="${y(p)}" y2="${y(p)}" stroke="#e7e3da"/><text x="${padL - 8}" y="${y(p) + 5}" font-size="13" text-anchor="end" fill="#8a8f98">${r2(p)}</text>`);
   }
   // 關卡帶
-  const order = ['tp2', 'tp1', 'add2', 'r1', 'add1', 'recentHigh', 'def', 'stop'];
+  const order = ['tp2', 'tp1', 'add2', 'back', 'r1', 'add1', 'recentHigh', 'def', 'stop'];
   for (const k of order) { const l = L[k]; if (!l) continue; const c = COLOR[l.key];
     if (l.hi > l.lo) g.push(`<rect x="${padL}" y="${y(l.hi)}" width="${chartR - padL}" height="${Math.max(2, y(l.lo) - y(l.hi))}" fill="${c}" opacity="0.13"/>`);
     g.push(`<line x1="${padL}" x2="${chartR}" y1="${y(l.hi)}" y2="${y(l.hi)}" stroke="${c}" stroke-dasharray="${k.startsWith('add') ? '2 4' : '6 4'}" stroke-width="1.4"/>`);
@@ -256,7 +263,7 @@ function svg(code, name, rows, R, pos) {
 
 function report(code, name, rows, R, pos, src) {
   const { L, C, last, fib } = R;
-  const order = ['tp2', 'tp1', 'add2', 'r1', 'add1', 'recentHigh', 'def', 'stop'];
+  const order = ['tp2', 'tp1', 'add2', 'back', 'r1', 'add1', 'recentHigh', 'def', 'stop'];
   const lv = order.map(k => L[k]).filter(Boolean).sort((a, b) => b.hi - a.hi);
   const out = [];
   out.push(`# ${code} ${name}：技術關卡（${last.d}）`, '');
@@ -295,8 +302,8 @@ if (!codes.length) { console.error('用法：node tools/finance/levels.mjs <代�
 const POS = positions();
 for (const code of codes) {
   const { name, rows, src } = loadDaily(code);
-  const R = pickLevels(rows);
   const pos = POS[code] && POS[code].cost ? POS[code] : null;
+  const R = pickLevels(rows, pos);
   const base = path.join(OUT, `${code}-${name}-關卡`);
   fs.writeFileSync(base + '圖.svg', svg(code, name, rows, R, pos));
   fs.writeFileSync(base + '.md', report(code, name, rows, R, pos, src));
