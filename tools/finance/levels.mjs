@@ -306,6 +306,21 @@ function background(code, lastDate) {
     days.push({ d, f: n(row[4]), t: n(row[10]), dl: n(row[11]), all: n(row[18]) });
   }
   if (days.length) { bg.inst = days; bg.src.push('證交所 T86（三大法人買賣超日報）'); }
+  // 融資融券：最近一天與 10 個交易日前
+  const mg = [];
+  for (const d of [lastDate[0], lastDate[lastDate.length - 1]]) {
+    const ymd = d.replace(/-/g, ''); const cf = path.join(f, 'margin-' + ymd + '.json'); let j = null;
+    if (fs.existsSync(cf)) { try { j = JSON.parse(fs.readFileSync(cf, 'utf8')); } catch {} }
+    if (!j) { j = get(`https://www.twse.com.tw/rwd/zh/marginTrading/MI_MARGN?date=${ymd}&selectType=ALL&response=json`); if (j && j.stat === 'OK') fs.writeFileSync(cf, JSON.stringify(j)); }
+    const row = (j?.tables || []).flatMap(t => t.data || []).find(r => String(r[0]).trim() === code);
+    if (row) { const n = x => Number(String(x).replace(/,/g, '')); mg.push({ d, buy: n(row[2]), sell: n(row[3]), bal: n(row[6]), short: n(row[12]), note: String(row[15] || '').trim() }); }
+  }
+  if (mg.length === 2) { bg.margin = { from: mg[0], to: mg[1] }; bg.src.push('證交所 MI_MARGN（融資融券餘額）'); }
+  try {
+    const ann = cached('t187ap04_L', 'https://openapi.twse.com.tw/v1/opendata/t187ap04_L');
+    const mine = (ann || []).filter(x => x['公司代號'] === code);
+    bg.ann = mine.map(x => ({ d: x['發言日期'], t: x['主旨 '] || x['主旨'] || '' })); bg.src.push('證交所 OpenAPI t187ap04_L（上市公司每日重大訊息）');
+  } catch {}
   return bg;
 }
 
@@ -378,6 +393,107 @@ function svg(code, name, rows, R, pos, LG) {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="'Noto Sans TC','Noto Sans CJK TC','Microsoft JhengHei',sans-serif">${g.join('')}</svg>`;
 }
 
+
+// ======================= 關卡劇本：每個關卡的觸發條件、依據、反方、試算 =======================
+const FEE = 0.001425, TAX = 0.003; // 手續費（未打折）、證交稅（個股）
+const sellNet = (p, cost, sh) => Math.round(p * sh * (1 - FEE - TAX) - cost * sh * (1 + FEE));
+function signals(I, BG) {
+  const bull = [], bear = [];
+  (I.macd.hist > 0 ? bull : bear).push(`MACD 柱狀體${I.macd.hist > 0 ? '在零軸上（DIF 在 DEA 之上）' : '在零軸下（DIF 在 DEA 之下）'}`);
+  (I.kd.K > I.kd.D ? bull : bear).push(`KD：K ${I.kd.K.toFixed(1)} ${I.kd.K > I.kd.D ? '>' : '<'} D ${I.kd.D.toFixed(1)}${I.kdPrev.K <= I.kdPrev.D && I.kd.K > I.kd.D ? '（今天黃金交叉）' : I.kdPrev.K >= I.kdPrev.D && I.kd.K < I.kd.D ? '（今天死亡交叉）' : ''}`);
+  (I.rsi >= 50 ? bull : bear).push(`RSI ${I.rsi.toFixed(1)}`);
+  (I.obv >= I.obvMa ? bull : bear).push(`OBV ${I.obv >= I.obvMa ? '在' : '跌破'} 20 日均值${I.obv >= I.obvMa ? '之上' : ''}`);
+  (I.st.dir === 1 ? bull : bear).push(`Supertrend ${I.st.dir === 1 ? '多方' : `空方，壓在 ${fmt(I.st.line)}`}`);
+  if (I.adx >= 25) (I.pdi > I.ndi ? bull : bear).push(`ADX ${I.adx.toFixed(1)}，${I.pdi > I.ndi ? '多方' : '空方'}趨勢成形`); else bear.push(`ADX ${I.adx.toFixed(1)} 不到 25，趨勢還不明確，突破容易失敗`);
+  if (I.rsi >= 70) bear.push('RSI 進入過熱區'); if (Math.abs(I.bias20) >= 10) bear.push(`乖離率 ${I.bias20.toFixed(1)}%，離 20 日線很遠`);
+  if (BG.inst) { const f = BG.inst.reduce((a, d) => a + d.f, 0), t = BG.inst.reduce((a, d) => a + d.t, 0); (f >= 0 ? bull : bear).push(`外資近 ${BG.inst.length} 日${f >= 0 ? '買超' : '賣超'} ${Math.abs(f).toLocaleString()} 張`); if (t) (t > 0 ? bull : bear).push(`投信近 ${BG.inst.length} 日${t > 0 ? '買超' : '賣超'} ${Math.abs(t).toLocaleString()} 張`); }
+  if (BG.margin && BG.margin.from.bal) { const ch = (BG.margin.to.bal - BG.margin.from.bal) / BG.margin.from.bal * 100; if (ch >= 15) bear.push(`融資 10 日增加 ${ch.toFixed(0)}%，散戶追價、籌碼變亂，急跌時有斷頭賣壓`); else if (ch <= -10) bull.push(`融資 10 日減少 ${Math.abs(ch).toFixed(0)}%，籌碼沉澱`); }
+  return { bull, bear };
+}
+function playbook(R, pos, BG) {
+  const { L, C, I } = R; const o = ['', '## 關卡劇本（每個關卡：觸發條件、依據、反方、試算）', ''];
+  o.push('> 下面每一條都是「如果價格走到這裡、出現這些條件，代表什麼」。是否買賣、買賣多少由你決定，這裡只列依據與數字。試算用手續費 0.1425%（未打折）、證交稅 0.3%；零股的最低手續費依券商規定，沒算進去。', '');
+  const { bull, bear } = signals(I, BG);
+  o.push('**今天的多空依據總表**', '', `- 偏多：${bull.join('；') || '無'}`, `- 偏空：${bear.join('；') || '無'}`, '- 消息面：由投研會議的每日新聞整合補上（公告／報導／傳聞分開標）。', '');
+  const sh = pos?.shares, cost = pos?.cost;
+  const realBE = cost ? cost * (1 + FEE) / (1 - FEE - TAX) : null;
+  const volNeed = `成交量至少是 5 日均量的 1.2 倍`;
+  const avgAfter = (p, add) => (cost * sh + p * add) / (sh + add);
+  const byKey = id => L[id];
+  const blocks = [];
+  const tp = (l, n) => { if (!l || !pos) return; const p = (l.lo + l.hi) / 2; const parts = [Math.max(1, Math.round(sh / 3)), Math.round(sh / 2), sh];
+    blocks.push([`### ${l.key}：${l.txt}`,
+      `- **意思**：${l.rule}`, `- **價位依據**：${l.basis.join('；')}`,
+      `- **觸發**：盤中碰到 ${l.txt}。若碰到後收盤又跌回 ${fmt(snap(l.lo))} 以下、留長上影線，代表這層賣壓確認；若收盤站上且量能放大，壓力被消化，往下一層看${n === 1 && L.tp2 ? `（${L.tp2.txt}）` : ''}。`,
+      `- **反方**：${bear.slice(0, 3).join('；') || '目前沒有明顯反方訊號'}`,
+      `- **賣出試算（${sh} 股、成本 ${fmt(cost)}）**：賣 ${parts[0]} 股 ≈ ${sellNet(p, cost, parts[0]).toLocaleString()} 元；賣 ${parts[1]} 股 ≈ ${sellNet(p, cost, parts[1]).toLocaleString()} 元；全部 ≈ ${sellNet(p, cost, sh).toLocaleString()} 元（含手續費與稅）。`,
+      `- **失效**：還沒到這裡就先收盤跌破防守 ${L.def ? L.def.txt : ''}，這條停利就暫時用不到。`].join('\n')); };
+  const brk = (l) => { if (!l) return; const p = l.lo; const isAvg = /攤平/.test(l.key);
+    const lines = [`### ${l.key}：${l.txt}`, `- **意思**：${l.rule}`, `- **價位依據**：${l.basis.join('；')}`,
+      `- **觸發（三個都要）**：① 收盤站上 ${l.txt}；② ${volNeed}；③ 至少一個指標同步轉強：MACD 柱翻紅或變長、KD 黃金交叉、或收盤站上 Supertrend ${fmt(I.st.line)}。`,
+      `- **現在支持的理由**：${bull.join('；') || '無'}`, `- **現在反對的理由**：${bear.join('；') || '無'}`,
+      `- **假突破判定**：突破後 3 個交易日內收盤跌回 ${l.txt} 以下＝突破失敗。`];
+    if (pos) { const a1 = sh, a2 = Math.max(1, Math.round(sh / 2));
+      lines.push(`- **${isAvg ? '攤平' : '加碼'}試算**：在 ${l.txt} 買 ${a2} 股 → 均價 ${avgAfter(p, a2).toFixed(2)}、共 ${sh + a2} 股；買 ${a1} 股 → 均價 ${avgAfter(p, a1).toFixed(2)}、共 ${sh + a1} 股、多投入約 ${Math.round(p * a1 * (1 + FEE)).toLocaleString()} 元。`);
+      if (isAvg) lines.push(`- **攤平的代價**：均價會降，但總部位變大；若之後跌到最後防守 ${L.stop ? L.stop.txt : ''}，虧損是原本的 ${L.stop ? (((L.stop.lo - avgAfter(p, a1)) * (sh + a1)) / ((L.stop.lo - cost) * sh)).toFixed(1) : '—'} 倍（以買 ${a1} 股計）。這筆加買的出場標準要先定好：收盤跌回突破價下方，或跌破防守 ${L.def ? L.def.txt : ''}。`);
+      else lines.push(`- **加碼後的出場標準**：收盤跌回 ${l.txt} 下方（突破失敗），或跌破保盈利線。`); }
+    blocks.push(lines.join('\n')); };
+  const sup = (l, last) => { if (!l) return; const p = l.lo;
+    const lines = [`### ${l.key}：${l.txt}${l.zone ? `（支撐區 ${l.zone}）` : ''}`, `- **意思**：${l.rule}`, `- **價位依據**：${l.basis.join('；')}`,
+      `- **觸發**：收盤跌破 ${l.txt}（盤中跌破、收盤站回不算）。下跌時量能放大、外資同步賣超、或 KD／MACD 同時死叉，失守的可信度更高。`,
+      `- **為什麼放在這裡**：支撐區下緣再減 0.5×ATR（${(0.5 * I.atr).toFixed(2)} 元），避開一般的盤中波動。`,
+      `- **跳空風險**：個股沒有夜盤，利空消息（例如融資斷頭、重大訊息）常讓隔天直接跳空開在 ${l.txt} 之下，實際成交價可能更低。`];
+    if (pos) { const half = Math.max(1, Math.round(sh / 2)); lines.push(last ? `- **全部賣出試算**：在 ${l.txt} 賣 ${sh} 股 ≈ ${sellNet(p, cost, sh).toLocaleString()} 元（含手續費與稅）。` : `- **減碼試算**：在 ${l.txt} 賣 ${half} 股 ≈ ${sellNet(p, cost, half).toLocaleString()} 元；剩 ${sh - half} 股看最後防守 ${L.stop ? L.stop.txt : ''}。`); }
+    lines.push(`- **失效**：跌破後隔天收盤就站回 ${l.txt} 之上，視為假跌破。`);
+    blocks.push(lines.join('\n')); };
+  // 由上而下
+  tp(byKey('tp2'), 2); tp(byKey('tp1'), 1);
+  if (L.breakeven) blocks.push([`### 解套價：${L.breakeven.txt}`, `- **意思**：你的成本。`, `- **含費用的真正打平價**：${realBE.toFixed(2)}（成本 × 買進手續費，再扣賣出手續費與證交稅），比帳面成本高 ${((realBE / cost - 1) * 100).toFixed(2)}%。`, `- **離現價**：還要漲 ${sp(pct(cost, C))}。`].join('\n'));
+  if (L.trap) blocks.push([`### 套牢壓力區：${L.trap.txt}`, `- **意思**：${L.trap.rule}`, `- **價位依據**：${L.trap.basis.join('；')}`, `- **怎麼看**：價格進到這區時，若量放大但收黑或留長上影，代表解套賣壓出籠；若量大且收盤站上這區上緣，代表賣壓被消化。`].join('\n'));
+  if (L.recentHigh && !(L.tp1 && L.tp1.txt === L.recentHigh.txt)) blocks.push([`### 近期高點：${L.recentHigh.txt}`, `- **意思**：${L.recentHigh.rule}`, `- **依據**：${L.recentHigh.basis.join('；')}`].join('\n'));
+  brk(byKey('add2')); if (L.r1) blocks.push([`### 第一壓力：${L.r1.txt}`, `- **意思**：${L.r1.rule}`, `- **價位依據**：${L.r1.basis.join('；')}`, `- **怎麼看**：第一次碰到通常會有賣壓；收盤站上才看下一層（${L.add1 ? L.add1.key + ' ' + L.add1.txt : ''}）。`].join('\n'));
+  brk(byKey('add1'));
+  if (L.keep) blocks.push([`### 保盈利線：${L.keep.txt}`, `- **意思**：${L.keep.rule}`, `- **依據**：${L.keep.basis.join('；')}`, `- **觸發**：收盤跌破就代表獲利開始回吐。`].join('\n'));
+  sup(byKey('def'), false); sup(byKey('stop'), true);
+  o.push(blocks.join('\n\n'), '');
+  o.push(...scenarios(R, pos, BG));
+  return o;
+}
+
+
+// ======================= 往後的情境推演（K 線是落後的，先把可能的路想好） =======================
+function scenarios(R, pos, BG) {
+  const { L, C, I, last } = R; const atr = I.atr; const o = ['## 往後的情境推演', ''];
+  o.push('> K 線、指標都是已經發生的事。這一段先把「接下來可能怎麼走、遇到什麼消息」想好，每種情境走到哪個關卡、帳面變多少都先算出來。這不是預測，三種情境都可能發生。', '');
+  const pl = p => pos ? `，帳面 ${Math.round((p - pos.cost) * pos.shares).toLocaleString()} 元` : '';
+  const up = snap(C * 1.1), dn = snap(C * 0.9);
+  o.push('**正常波動範圍（用 ATR 估，不是預測）**', '',
+    `- 明天：大約 ${fmt(snap(C - atr))}–${fmt(snap(C + atr))}（±1 ATR）；漲跌停 ${fmt(dn)}–${fmt(up)}`,
+    `- 一週（5 天）：大約 ${fmt(snap(C - atr * Math.sqrt(5)))}–${fmt(snap(C + atr * Math.sqrt(5)))}`,
+    `- 一個月（20 天）：大約 ${fmt(snap(C - atr * Math.sqrt(20)))}–${fmt(snap(C + atr * Math.sqrt(20)))}`,
+    `- 落在這個範圍內的關卡比較可能被測試到：${['r1', 'add1', 'trap', 'def', 'stop', 'breakeven', 'tp1'].map(k => L[k]).filter(l => l && Math.abs(l.lo - C) <= atr * Math.sqrt(5)).map(l => `${l.key} ${l.txt}`).join('、') || '一週內沒有'}`, '');
+  const seq = ['add1', 'r1', 'trap', 'breakeven', 'tp1', 'tp2'].map(k => L[k]).filter(l => l && l.lo > C).sort((a, b) => a.lo - b.lo);
+  o.push('**情境一：利多（例如月營收或財報優於預期、法人回補、題材發酵）**', '',
+    `- 會看到：跳空或長紅站上 ${L.add1 ? L.add1.txt : '第一壓力'}，量放大到 5 日均量 1.5 倍以上，MACD 柱變長、KD 黃金交叉、Supertrend 翻多。`,
+    `- 一路會碰到：${seq.map(l => `${l.key} ${l.txt}${pl((l.lo + l.hi) / 2)}`).join(' → ') || '上方沒有關卡'}。`,
+    `- 要注意：到套牢壓力區常會被解套賣壓壓回；若利多只是一天的消息、量能接不上，容易變成假突破（3 天內跌回突破價）。`, '');
+  o.push('**情境二：盤整（沒有新消息）**', '',
+    `- 會看到：在 ${L.def ? L.def.txt : '防守'} 到 ${L.r1 ? L.r1.txt : '第一壓力'} 之間來回，ADX 掉到 20 以下，布林通道變窄，量縮。`,
+    `- 意思：多空都在等消息；盤整越久、布林通道越窄，之後出方向時波動通常越大。`, '');
+  const gaps = [{ t: '跳空 1 個 ATR', p: snap(C - atr) }, { t: '跳空 2 個 ATR', p: snap(C - 2 * atr) }].filter(g => g.p > dn).concat([{ t: '開盤跌停（−10%）', p: dn }]);
+  o.push('**情境三：利空（例如重大訊息不好、融資斷頭、外資大賣、大盤急跌）**', '',
+    '- 會看到：隔天直接跳空開低（個股沒有夜盤，晚上的消息都會在開盤一次反映），量大收黑，KD、MACD 同時死叉。',
+    '- 如果跳空開低，價位會落在哪：',
+    ...gaps.map(g => `  - ${g.t}：開在 ${fmt(g.p)}${pl(g.p)}；${L.stop && g.p < L.stop.lo ? `已經在最後防守 ${L.stop.txt} 之下，停損價成交不到，只能用更低的價格出場` : L.def && g.p < L.def.lo ? `跌破防守 ${L.def.txt}，還在最後防守之上` : '還在防守之上'}`),
+    `- 融資斷頭的連鎖：融資買進的人維持率低於 130% 會被追繳，隔天不補就被斷頭賣出，賣壓會集中在開盤。${BG.margin ? `目前融資 ${BG.margin.to.bal.toLocaleString()} 張，10 日前 ${BG.margin.from.bal.toLocaleString()} 張；融資越多，急跌時斷頭賣壓越大。` : ''}`, '');
+  o.push('**接下來要盯的事件與消息**', '',
+    '- 11 月營收：依規定每月 10 日前公布（觀測站），和 10 月比是否延續。',
+    '- 每天盤後：三大法人買賣超（T86）、融資融券餘額（MI_MARGN）、重大訊息（觀測站）。',
+    '- 會讓關卡失效的消息：減資、處置股、財報虧損擴大、大股東申報轉讓、主要客戶或報價變化；出現時隔天的關卡要重算。',
+    '- 新聞由投研會議每天整合，每則標「公司公告／官方統計／媒體報導／市場傳聞」。', '');
+  return o;
+}
+
 // ======================= 報告 =======================
 function report(code, name, rows, R, pos, src, LG, BG) {
   const { L, C, last, fib, vp, I, piv, avHi } = R;
@@ -393,11 +509,14 @@ function report(code, name, rows, R, pos, src, LG, BG) {
   else o.push('- 月營收：未查到');
   if (BG.val) o.push(`- 本益比 ${BG.val.pe}、股價淨值比 ${BG.val.pb}、殖利率 ${BG.val.dy}（${BG.val.date}）｜已核對`);
   if (BG.inst) { const s = k => BG.inst.reduce((a, d) => a + d[k], 0); o.push(`- 三大法人近 ${BG.inst.length} 個交易日（${md(BG.inst[0].d)}–${md(BG.inst[BG.inst.length - 1].d)}）：外資 ${s('f').toLocaleString()} 張、投信 ${s('t').toLocaleString()} 張、自營商 ${s('dl').toLocaleString()} 張，合計 ${s('all').toLocaleString()} 張｜已核對`); }
+  if (BG.margin) { const { from: f0, to: t0 } = BG.margin; const ch = t0.bal - f0.bal; o.push(`- 融資餘額 ${t0.bal.toLocaleString()} 張（${md(t0.d)}），比 ${md(f0.d)} 的 ${f0.bal.toLocaleString()} 張${ch >= 0 ? '增加' : '減少'} ${Math.abs(ch).toLocaleString()} 張（${f0.bal ? sp(ch / f0.bal * 100) : '—'}）；融券 ${t0.short.toLocaleString()} 張${t0.note ? `；註記「${t0.note}」待核對（可能是暫停融資或處置）` : ''}${f0.note ? `；${md(f0.d)} 註記「${f0.note}」待核對` : ''}｜已核對`); }
+  o.push(BG.ann && BG.ann.length ? `- 今日重大訊息：${BG.ann.map(a => a.t).join('；')}｜已核對` : '- 今日重大訊息：證交所當日清單中沒有這檔');
   o.push('- 公司在做什麼、重大訊息、法說與產業動態：由 tw-stock-research 技能補在這裡（每則標日期與來源，報導與公告分開）。');
   o.push('', '## 十種關卡', '');
   o.push(pos ? '| 關卡 | 價位 | 離現價 | 離成本 | 到此損益試算 |\n|---|---|---|---|---|' : '| 關卡 | 價位 | 離現價 |\n|---|---|---|');
   for (const l of lv) { const m = (l.lo + l.hi) / 2; o.push(pos ? `| ${l.key} | ${l.txt} | ${sp(pct(m, C))} | ${l.id === 'breakeven' ? '—' : sp(pct(m, pos.cost))} | ${Math.round((m - pos.cost) * pos.shares).toLocaleString()} 元 |` : `| ${l.key} | ${l.txt} | ${sp(pct(m, C))} |`); }
   if (R.state === 'loss') o.push('', `目前套牢中，所以「保盈利線」（移動停利）不適用；價格站上成本 ${fmt(pos.cost)} 之後才會出現。成本以下的突破關卡標為「攤平（突破型）」，因為還沒獲利就加買屬於攤平，不是加碼。`);
+  o.push(...playbook(R, pos, BG));
   o.push('', '## 每個價位怎麼算的', '');
   for (const l of lv) o.push(`### ${l.key}：${l.txt}${l.zone ? `（支撐區 ${l.zone}）` : ''}`, `- 規則：${l.rule}`, ...l.basis.map(b => `- 依據：${b}`), '');
   o.push('## 指標狀態（只描述現況）', '', '| 指標 | 數值 | 狀態 |', '|---|---|---|', ...LG.map(it => `| ${it.k} | ${it.v} | ${it.t} |`), '');
