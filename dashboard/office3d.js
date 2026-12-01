@@ -3047,9 +3047,10 @@ const BOOK_TOPICS = ['週進度對齊', '新案子啟動', '上線前檢查', '�
 const fmtH = h => String(Math.floor(h)).padStart(2, '0') + ':' + String(Math.round(h % 1 * 60)).padStart(2, '0');
 function planBookings() {
   const tp = taipei(), key = tp.m + '/' + tp.d; if (BOOK.day === key) return; BOOK.day = key; BOOK.list = [];
+  const busy = { meet: [], meet2: [] }, desk = deskBooking(tp, busy);   // 投研會議先排（週末只有 ?desk 預覽會開）
   if (tp.wd === 0 || tp.wd === 6) { refreshBookSigns(); return; }   // 週末不排會
-  const hosts = ['boss', 'manager', 'architect', 'gatekeeper', 'ux', 'fin-chief'].map(byId).filter(Boolean);
-  const slots = [9.5, 10.5, 11, 14, 15, 16, 16.5], busy = { meet: [], meet2: [] };
+  const hosts = ['boss', 'manager', 'architect', 'gatekeeper', 'ux', ...(desk ? [] : ['fin-chief'])].map(byId).filter(Boolean);
+  const slots = [9.5, 10.5, 11, 14, 15, 16, 16.5];
   hosts.forEach((host, i) => {
     const mt = TALK.meetings[host.role.id];
     let members = mt ? [...new Set(mt.items.map(([id]) => id))].map(byId).filter(Boolean) : [];
@@ -3081,11 +3082,13 @@ function startBooking(b) {
   const ev = joinEvent([host, ...rest], 'meeting', 1e6); b.ev = ev; b.state = 'in-use'; b.talked = 0;
   setState(host, 'x-meeting', { dest: { fi: f.fi, pt: P(r.cx - L / 2 - 0.9, r.cz), heading: Math.PI / 2 }, say: '', note: `在${r.name}主持「${b.topic}」（預約 ${fmtH(b.start)}–${fmtH(b.end)}）` });
   rest.forEach((d, i) => { const s2 = seats[i]; setState(d, 'x-meeting-listen', { dest: { fi: f.fi, pt: P(s2[0], s2[1]), heading: s2[2] }, say: '', note: `到${r.name}開${host.role.name}的「${b.topic}」` }); });
-  whenAll(ev, () => { b.arrived = true; meetingTalk(b, host, rest); });
+  whenAll(ev, () => { if (b.arrived) return; b.arrived = true; meetingTalk(b, host, rest); });
+  if (b.desk) after(75, () => { if (!b.arrived && !ev.done) { b.arrived = true; meetingTalk(b, host, rest); } });   // 投研會議：有人還在路上也先開，邊走邊講
   refreshBookSigns();
 }
 function meetingTalk(b, host, rest) {
   if (b.ev.done) return;
+  if (b.desk) return deskTalk(b, host, rest);
   const mt = TALK.meetings[host.role.id], mine = mt ? mt.items.filter(([id]) => rest.some(d => d.role.id === id)) : [];
   const first = !b.talked++;
   const talk = first && mine.length ? [[host, mt.open], ...mine.slice(0, 3).map(([id, t]) => [rest.find(d => d.role.id === id), t])]
@@ -3107,6 +3110,69 @@ function bookingTick() {
     else if (b.state === 'in-use' && h >= b.end) endBooking(b);
   });
 }
+/* ===================== 漂價廳投研會議（資料來自 tools/finance/desk.mjs 真的跑出來的報告）=====================
+ * window.DESK_MEETINGS 是每次投研會議的結果：誰出席、誰立論、誰質疑、每個人實際說過的一句話、結論與報告路徑。
+ * 這裡只負責「讓大家走去會議室把那場會重演一次」：發言內容一字不改照實際紀錄，不寫死。
+ * 最近 14 天有開過投研會議，觀漂令當天的例行會就改成這場；?desk 可以立刻開（預覽用）。
+ */
+const DESK = (Array.isArray(window.DESK_MEETINGS) ? window.DESK_MEETINGS : []).filter(m => m && m.date && (Date.now() - Date.parse(m.date + 'T00:00:00+08:00')) < 14 * 864e5);
+function deskBooking(tp, busy) {
+  const m = DESK[(tp.d + tp.m) % Math.max(1, DESK.length)]; if (!m) return null;
+  const host = byId(m.chair || 'fin-chief'); if (!host) return null;
+  const ids = [...new Set((m.lines || []).map(l => l[0]).concat([m.pro, m.con]))].filter(id => id && id !== host.role.id);
+  const members = ids.map(byId).filter(Boolean).slice(0, 8); if (members.length < 2) return null;
+  const qs = QS.has('desk'), now = tp.h;
+  if (!qs && (tp.wd === 0 || tp.wd === 6)) { deskPaper(m); return null; }
+  const st = qs ? now : [10, 14, 15.5].find(x => x + 1 > now) ?? 14;
+  const dur = qs ? 1.5 : 1, past = !qs && st + dur <= now, room = 'meet';
+  busy[room].push([st, st + dur]);
+  const b = { id: 'desk' + m.code + m.date, room, start: st, end: st + dur, host, members, topic: `投研會議：${m.name} ${m.code}`, desk: m, state: past ? 'done' : 'booked' };
+  BOOK.list.push(b);
+  const rn = findRoom(room).room.name;
+  if (!past) feed(`【預約】${fmtH(st)} ${rn}：觀漂令「${b.topic}」（${m.date} 的研究，結論${m.stance}）`, host);
+  [host, ...members].forEach(d => logDiary(d, `${past ? '今天開過' : '今天 ' + fmtH(st) + ' 要開'}${b.topic}；報告在 ${m.report}`));
+  deskPaper(m);
+  return b;
+}
+function deskTalk(b, host, rest) {
+  const m = b.desk, lines = m.lines || [], here = id => [host, ...rest].find(d => d.role.id === id);
+  if (!b.talked++) {
+    let t = 0;
+    lines.forEach(([id, phase, text]) => {
+      const d = here(id) || host, who = here(id) ? '' : `（代${roleName(id)}念）`;
+      after(t, () => { if (!b.ev.done) { speak(d, who + text); logDiary(d, `投研會議【${phase}】${who}${text}`); } }); t += Math.min(9, 3.2 + text.length * 0.08);
+    });
+    after(t + 1, () => { if (!b.ev.done) { speak(host, `結論：${m.stance}。${m.oneLine || ''}`.slice(0, 80)); feed(`【投研會議】${m.name} ${m.code}：${m.stance}｜${m.oneLine || ''}｜報告 ${m.report}`, host); } });
+    after(t + 12, () => meetingTalk(b, host, rest));
+    return;
+  }
+  const f = m.followUps || [];
+  const talk = f.length && Math.random() < 0.6 ? (x => [[here(x.owner) || host, `${x.date} 我會追：${x.what}`.slice(0, 60)], [host, '記下來，到時候再開會']])(pick(f))
+    : [[pick(rest), pick(['這個數字我再對一次出處', '分歧的地方照原文留著', '會後我把逐字稿整理好', '業外跟本業要分開看'])], [host, pick(['好，下一題', '出處呢？', '先這樣定'])]];
+  talk.forEach(([d, t], i) => after(i * 3.6, () => { if (!b.ev.done) speak(d, t); }));
+  after(talk.length * 3.6 + rand(14, 24), () => meetingTalk(b, host, rest));
+}
+const roleName = id => (byId(id) && byId(id).role.name) || id;
+// 會議桌上放一份真的研究報告（封面寫股票、日期與結論）
+let deskPaperMesh = null;
+function deskPaper(m) {
+  const f = findRoom('meet'); if (!f) return; const r = f.room;
+  const cv = document.createElement('canvas'); cv.width = 256; cv.height = 340; const x = cv.getContext('2d');
+  x.fillStyle = '#fbf7ee'; x.fillRect(0, 0, 256, 340); x.fillStyle = '#2b2a33'; x.fillRect(0, 0, 256, 54);
+  x.fillStyle = '#f4ecdc'; x.font = '700 22px sans-serif'; x.fillText('漂價廳研究報告', 16, 36);
+  x.fillStyle = '#2b2a33'; x.font = '800 34px sans-serif'; x.fillText(`${m.name} ${m.code}`, 16, 104);
+  x.font = '500 20px sans-serif'; x.fillText(m.date, 16, 136);
+  x.fillStyle = { 偏正: '#2f8f6a', 偏負: '#c0505c', 分歧: '#b0862e' }[String(m.stance).slice(0, 2)] || '#5d5a6b'; x.font = '800 30px sans-serif'; x.fillText(`結論：${m.stance}`, 16, 184);
+  x.fillStyle = '#4a4855'; x.font = '400 17px sans-serif';
+  const words = String(m.oneLine || ''); for (let i = 0, y = 218; i < words.length && y < 300; i += 13, y += 24) x.fillText(words.slice(i, i + 13), 16, y);
+  x.fillStyle = '#8b8797'; x.font = '400 14px sans-serif'; x.fillText('技術研究，非投資建議', 16, 326);
+  const tex = new T.CanvasTexture(cv); tex.colorSpace = T.SRGBColorSpace;
+  if (deskPaperMesh) { deskPaperMesh.material.map.dispose(); deskPaperMesh.material.map = tex; deskPaperMesh.material.needsUpdate = true; return; }
+  deskPaperMesh = new T.Mesh(new T.PlaneGeometry(0.42, 0.56), new T.MeshStandardMaterial({ map: tex, roughness: 0.85 }));
+  deskPaperMesh.rotation.x = -Math.PI / 2; deskPaperMesh.rotation.z = 0.12; deskPaperMesh.position.set(r.cx - 0.6, 0.931, r.cz + 0.2);
+  floorGroups[f.fi].add(deskPaperMesh);
+}
+
 // 會議室門口的牌子：使用中／下一場幾點／今天沒有預約
 const bookSigns = new Map();
 function bookSign(id) {
