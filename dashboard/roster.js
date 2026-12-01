@@ -85,7 +85,8 @@ window.__ROSTER__ = [
    "split-paper-poster",
    "tarot 塔羅",
    "auto-skill-finder",
-   "工具櫃 studio kit vectorize \u003cpng/jpg> [--svg 輸出.svg] [--threshold 50]"
+   "工具櫃 studio kit vectorize \u003cpng/jpg> [--svg 輸出.svg] [--threshold 50]",
+   "hallmark"
   ]
  },
  {
@@ -726,7 +727,8 @@ window.__ROSTER__ = [
    "auto-skill-finder",
    "工具櫃 studio kit a11y \u003c網址或 html 檔>",
    "工具櫃 studio kit lighthouse \u003c網址或 html 檔>",
-   "工具櫃 studio kit shot \u003c網址或 html 檔> [--width 1280] [--height 800]"
+   "工具櫃 studio kit shot \u003c網址或 html 檔> [--width 1280] [--height 800]",
+   "hallmark"
   ]
  },
  {
@@ -1495,7 +1497,8 @@ window.__ROSTER__ = [
    "auto-skill-finder",
    "工具櫃 studio kit a11y \u003c網址或 html 檔>",
    "工具櫃 studio kit vectorize \u003cpng/jpg> [--svg 輸出.svg] [--threshold 50]",
-   "工具櫃 studio kit shot \u003c網址或 html 檔> [--width 1280] [--height 800]"
+   "工具櫃 studio kit shot \u003c網址或 html 檔> [--width 1280] [--height 800]",
+   "hallmark"
   ]
  },
  {
