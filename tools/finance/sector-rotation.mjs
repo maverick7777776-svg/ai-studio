@@ -31,8 +31,39 @@ export function rankSectors(sectors, quotes, idxChg) {
     if (n < 3) continue;
     out.push({ k, name: IND_NAME[k] || k, n, avg: sum / n, valT, valY }); allToday += valT; allY += valY;
   }
-  for (const r of out) { r.rel = idxChg == null ? null : r.avg - idxChg; r.volRatio = allToday && allY && r.valY ? (r.valT / allToday) / (r.valY / allY) : null; r.ok = r.rel != null && r.volRatio != null && r.rel >= 0.5 && r.volRatio >= 1; }
+  for (const r of out) { r.rel = idxChg == null ? null : r.avg - idxChg; r.volRatio = allToday && allY && r.valY ? (r.valT / allToday) / (r.valY / allY) : null; r.ok = r.rel != null && r.volRatio != null && r.rel >= 0.5 && r.volRatio >= 1;
+    r.weak = r.rel != null && r.rel >= 0.5 && r.volRatio != null && r.volRatio < 1; } // 價漲量縮：只算弱訊號，不算輪動成立
   return out.sort((a, b) => (b.rel ?? -99) - (a.rel ?? -99));
 }
-export const sectorLine = r => r ? `族群：${r.name}，今日相對大盤 ${r.rel >= 0 ? '+' : ''}${r.rel.toFixed(2)}%、量比 ${r.volRatio?.toFixed(2) ?? '—'}（成交值占比對昨天），輪動${r.ok ? '成立' : '不成立'}` : '族群：資料不足，輪動判斷不了';
+// r：盤中排名那筆；mid：sectorStage 結果；ch：sectorChips（昨天）
+export const rotationOk = (r, mid) => !!(r?.ok && (mid?.buyable ?? true));
+export const sectorLine = (r, mid, ch) => {
+  if (!r) return '族群：資料不足，輪動判斷不了';
+  const intraday = `今日相對大盤 ${r.rel >= 0 ? '+' : ''}${r.rel.toFixed(2)}%、量比 ${r.volRatio?.toFixed(2) ?? '—'}${r.weak ? '（價漲量縮，弱訊號）' : ''}`;
+  const midTxt = mid ? `；5 日相對強弱 ${mid.rs5 == null ? '—' : (mid.rs5 >= 0 ? '+' : '') + mid.rs5.toFixed(1) + '%'}、20 日 ${mid.rs20 == null ? '—' : (mid.rs20 >= 0 ? '+' : '') + mid.rs20.toFixed(1) + '%'}（${mid.stage}）` : '';
+  const chTxt = ch && (ch.inst != null || ch.margin != null) ? `；昨天族群法人 ${ch.inst == null ? '—' : (ch.inst >= 0 ? '+' : '') + ch.inst.toLocaleString()} 張、融資 ${ch.margin == null ? '—' : (ch.margin >= 0 ? '+' : '') + ch.margin.toLocaleString()} 張` : '';
+  const ok = rotationOk(r, mid);
+  return `族群：${r.name}，${intraday}${midTxt}${chTxt} → 輪動${ok ? '成立' : r.ok ? '盤中轉強但中期還沒轉強（觀察，不新買）' : '不成立'}`;
+};
 export const leaders = (ranked, k = 3) => ranked.filter(r => r.ok).slice(0, k).map(r => `${r.name}（${r.rel >= 0 ? '+' : ''}${r.rel.toFixed(2)}%、量比 ${r.volRatio.toFixed(2)}）`);
+
+// ---------- 中期階段：族群相對加權的 5 日、20 日強弱（Quan 12/03 v6：5 日 RS 上升且高於 20 日＝改善／領先可做，掉下來＝轉弱不新買） ----------
+// 上櫃沒有分類指數可抓，所以一律用「代表股等權重」自組族群指數（上市用 STOCK_DAY、上櫃用 tradingStock），對加權指數算相對強弱。
+// series：{ code: [{ d, c }] }（各代表股日收盤）；taiex：[{ d, c }]
+export function sectorStage(series, taiex) {
+  const tx = Object.fromEntries(taiex.map(x => [x.d, x.c]));
+  const days = [...new Set(Object.values(series).flat().map(x => x.d))].filter(d => tx[d]).sort();
+  const idx = []; let level = 100;
+  for (let i = 1; i < days.length; i++) { const rets = Object.values(series).map(s => { const m = Object.fromEntries(s.map(x => [x.d, x.c])); return m[days[i]] && m[days[i - 1]] ? m[days[i]] / m[days[i - 1]] - 1 : null; }).filter(v => v != null);
+    if (!rets.length) continue; level *= 1 + rets.reduce((a, b) => a + b, 0) / rets.length; idx.push({ d: days[i], rs: level / tx[days[i]] }); }
+  if (idx.length < 21) return { stage: '資料不足', rs5: null, rs20: null };
+  const now = idx.at(-1).rs, rs5 = (now / idx.at(-6).rs - 1) * 100, rs20 = (now / idx.at(-21).rs - 1) * 100;
+  // 5 日相對強弱「上升且高於 20 日」＝改善／領先；5 日轉負＝轉弱；兩者都負＝落後
+  const stage = rs5 > 0 && rs5 > rs20 ? '改善／領先' : rs5 > 0 ? '領先但動能放緩' : rs20 > 0 ? '轉弱' : '落後';
+  return { stage, rs5, rs20, buyable: rs5 > 0 && rs5 > rs20 };
+}
+// 族群籌碼彙總（張）：inst＝{code: 三大法人買賣超}，margin＝{code: 融資增減}
+export function sectorChips(list, inst, margin) {
+  let i = 0, m = 0, ni = 0, nm = 0; for (const s of list) { if (inst[s.code] != null) { i += inst[s.code]; ni++; } if (margin[s.code] != null) { m += margin[s.code]; nm++; } }
+  return { inst: ni ? i : null, margin: nm ? m : null };
+}

@@ -20,7 +20,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { buildSectors, rankSectors, sectorLine, leaders } from './sector-rotation.mjs';
+import { buildSectors, rankSectors, sectorLine, leaders, sectorStage, sectorChips, rotationOk } from './sector-rotation.mjs';
 import { volPace, newFlow, updateFlow, flowStats, bookRatio, screen, screenText, judgePending } from './intraday-filter.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -160,8 +160,30 @@ const SHORT = () => ORDERS.filter(o => /短期/.test(o.account));
 function sectorsData() {
   if (state.sectors) return state.sectors;
   const b = buildSectors({ profileL: json('https://openapi.twse.com.tw/v1/opendata/t187ap03_L') || [], profileO: json('https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap03_O') || [], dayL: json('https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL') || [], dayO: json('https://www.tpex.org.tw/openapi/v1/tpex_mainboard_quotes') || [] });
-  state.sectors = { sectors: b.sectors, ind: Object.fromEntries(ORDERS.map(o => [o.code, b.industryOf[o.code]])) }; save(); return state.sectors;
+  state.sectors = { sectors: b.sectors, ind: Object.fromEntries(ORDERS.map(o => [o.code, b.industryOf[o.code]])), mid: {}, chips: {} };
+  // 短期條件單所屬族群：中期階段（代表股等權重對加權的 5／20 日相對強弱）＋昨天族群法人與融資
+  const ks = [...new Set(SHORT().map(o => state.sectors.ind[o.code]).filter(Boolean))];
+  if (ks.length && !RP) {
+    const months = [2, 1, 0].map(b => { const d = tw(); return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() - b, 1)).toISOString().slice(0, 7); });
+    const taiex = months.flatMap(ym => { const j = json(`https://www.twse.com.tw/rwd/zh/afterTrading/FMTQIK?date=${ym.replace('-', '')}01&response=json`); sleep(3000); return (j?.data || []).map(r => { const [y, m, d] = r[0].split('/'); return { d: `${+y + 1911}-${m}-${d}`, c: n(r[4]) }; }); });
+    const lastDay = taiex.at(-1)?.d?.replace(/-/g, '');
+    const t86 = lastDay ? json(`https://www.twse.com.tw/rwd/zh/fund/T86?date=${lastDay}&selectType=ALLBUT0999&response=json`) : null; sleep(3000);
+    const otcI = lastDay ? json(`https://www.tpex.org.tw/www/zh-tw/insti/dailyTrade?type=Daily&sect=EW&date=${lastDay.slice(0, 4)}/${lastDay.slice(4, 6)}/${lastDay.slice(6)}&response=json`) : null;
+    const mm = lastDay ? json(`https://www.twse.com.tw/rwd/zh/marginTrading/MI_MARGN?date=${lastDay}&selectType=ALL&response=json`) : null; sleep(3000);
+    const om = json('https://www.tpex.org.tw/openapi/v1/tpex_mainboard_margin_balance') || [];
+    const inst = {}, margin = {};
+    for (const r of t86?.data || []) inst[String(r[0]).trim()] = Math.round(n(r[18]) / 1000);
+    for (const r of otcI?.tables?.[0]?.data || []) inst[String(r[0]).trim()] = Math.round(n(r[23]) / 1000);
+    for (const r of (mm?.tables || []).flatMap(t => t.data || [])) { const c = String(r[0]).trim(); if (/^\d{4}$/.test(c) && n(r[6]) != null && n(r[5]) != null) margin[c] = n(r[6]) - n(r[5]); }
+    for (const x of om) { const c = String(x.SecuritiesCompanyCode).trim(); if (n(x.MarginPurchaseBalance) != null) margin[c] = n(x.MarginPurchaseBalance) - n(x.MarginPurchaseBalancePreviousDay); }
+    for (const k of ks) { const list = b.sectors[k] || []; const series = {};
+      for (const m of list) { series[m.code] = months.flatMap(ym => { const j = m.ex === 'otc' ? json(`https://www.tpex.org.tw/www/zh-tw/afterTrading/tradingStock?code=${m.code}&date=${ym.replace('-', '/')}/01&response=json`) : json(`https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY?date=${ym.replace('-', '')}01&stockNo=${m.code}&response=json`); sleep(m.ex === 'otc' ? 800 : 3000);
+        return ((m.ex === 'otc' ? j?.tables?.[0]?.data : j?.data) || []).map(r => { const [y, mo, d] = r[0].split('/'); return { d: `${+y + 1911}-${mo}-${d}`, c: n(r[6]) }; }).filter(x => x.c != null); }); }
+      state.sectors.mid[k] = sectorStage(series, taiex.filter(x => x.c != null)); state.sectors.chips[k] = sectorChips(list, inst, margin); }
+  }
+  save(); return state.sectors;
 }
+const midOf = code => { const sd = sectorsData(); const k = sd.ind[code]; return [sd.mid?.[k] || null, sd.chips?.[k] || null]; };
 let ROT = null; // { at, ranked }
 function scanRotation(MK, force = false) {
   if (!force && ROT && Date.now() - ROT.at < 5 * 60e3) return ROT.ranked;
@@ -180,9 +202,9 @@ function rotationCheck(MK) {
   const cps = ['09:15', '10:30', '12:00']; const cp = cps.filter(c => hm() >= c).at(-1);
   if (!cp || !SHORT().length || state['rot:' + cp] || hm() > '13:25') return [];
   state['rot:' + cp] = 1; const ranked = scanRotation(MK, true); const out = [];
-  for (const od of SHORT()) { const r = ownSector(od.code, ranked); const K = `ord:${od.code}:paused`; const lines = [`${cp} 族群輪動檢查｜${sectorLine(r)}`];
-    if (r && !r.ok) { if (!state[K]) lines.push(`⏸ 暫停：${od.code} ${od.name} 的條件單先不掛／先刪（族群沒輪到）`); state[K] = 1; const ld = leaders(ranked); lines.push(ld.length ? `今天資金在：${ld.join('、')}，可依這些族群重篩短線標的` : '今天沒有明顯的強勢族群（相對大盤 +0.5% 且量比 ≥ 1），短線先觀望'); }
-    else if (r && r.ok && state[K]) { state[K] = 0; lines.push(`▶ 恢復：${od.code} ${od.name} 的族群輪到了，條件單恢復有效`); }
+  for (const od of SHORT()) { const r = ownSector(od.code, ranked); const [mid, ch] = midOf(od.code); const ok = rotationOk(r, mid); const K = `ord:${od.code}:paused`; const lines = [`${cp} 族群輪動檢查｜${sectorLine(r, mid, ch)}`];
+    if (r && !ok) { if (!state[K]) lines.push(`⏸ 暫停：${od.code} ${od.name} 的條件單先不掛／先刪（族群沒輪到）`); state[K] = 1; const ld = leaders(ranked); lines.push(ld.length ? `今天資金在：${ld.join('、')}，可依這些族群重篩短線標的` : '今天沒有明顯的強勢族群（相對大盤 +0.5% 且量比 ≥ 1），短線先觀望'); lines.push('單次不成立不代表整天，下一個檢查點會重算'); }
+    else if (r && ok && state[K]) { state[K] = 0; lines.push(`▶ 恢復：${od.code} ${od.name} 的族群輪到了，條件單恢復有效`); }
     out.push({ p: { code: od.code, name: od.name }, name: `${od.name}【${od.account}】`, z: null, lines, sizing: [] }); }
   return out;
 }
@@ -213,11 +235,11 @@ function checkOrder(od, q, MK) {
     if (!filled && cancelLo != null && lo != null && lo <= cancelLo) { state[K('void')] = 1; lines.push(`❌ 條件失效：限價還沒成交就先跌破 ${cancelLo}（${od.invalidIf}），這筆取消，不要再掛`); }
     else if (!filled && cancelHi != null && hi != null && hi >= cancelHi) { state[K('void')] = 1; lines.push(`❌ 條件失效：先突破 ${cancelHi}，不追，這筆取消（掛著的限價單記得刪）`); }
     else {
-      if (od.warnAt != null && z <= od.warnAt && !state[K('warn')]) { state[K('warn')] = 1; if (/短期/.test(od.account)) lines.push(sectorLine(ownSector(od.code, scanRotation(MK)))); lines.push(`⏳ 預警：已回到 ${z}（預警價 ${od.warnAt}），接近限價區；要掛的單：${od.legs.map(l => `${l.price} 買 ${lotTxt(l.shares)}`).join('、')}`); }
+      if (od.warnAt != null && z <= od.warnAt && !state[K('warn')]) { state[K('warn')] = 1; if (/短期/.test(od.account)) lines.push(sectorLine(ownSector(od.code, scanRotation(MK)), ...midOf(od.code))); lines.push(`⏳ 預警：已回到 ${z}（預警價 ${od.warnAt}），接近限價區；要掛的單：${od.legs.map(l => `${l.price} 買 ${lotTxt(l.shares)}`).join('、')}`); }
       const band = nearBand(od.code, z);
       for (const l of od.legs) { const r = cond(K('leg' + l.price), z - l.price, band, (lo ?? z) <= l.price);
         if (r === 'near' && !state[K('warn')]) lines.push(`⏳ 預警：離限價 ${l.price} 只剩 ${f2(z - l.price)} 元，約 ${(LAG_MIN - LAG.零股撮合).toFixed(0)} 分鐘內可能到；買 ${lotTxt(l.shares)}`);
-        if (r === 'hit' && /短期/.test(od.account)) { const rs = ownSector(od.code, scanRotation(MK)); if (!rs?.ok) { state[K('paused')] = 1; lines.push(`⏸ 到價 ${l.price}（現價 ${z}）但族群沒輪到 → 先不買 ${lotTxt(l.shares)}（條件單暫停）`, sectorLine(rs)); const ld = leaders(scanRotation(MK)); if (ld.length) lines.push(`今天資金在：${ld.join('、')}`); continue; } lines.push(sectorLine(rs)); }
+        if (r === 'hit' && /短期/.test(od.account)) { const rs = ownSector(od.code, scanRotation(MK)); const [mid, ch] = midOf(od.code); if (!rotationOk(rs, mid)) { state[K('paused')] = 1; lines.push(`⏸ 到價 ${l.price}（現價 ${z}）但族群沒輪到 → 先不買 ${lotTxt(l.shares)}（條件單暫停）`, sectorLine(rs, mid, ch)); const ld = leaders(scanRotation(MK)); if (ld.length) lines.push(`今天資金在：${ld.join('、')}`); continue; } lines.push(sectorLine(rs, mid, ch)); }
         if (r === 'hit') { const s = screen(-1, { z, level: l.price, band, pace: null, flow: flowStats(state['flow:' + od.code] ||= newFlow()), book: bookRatio(q), idxChg: MK[od.ex === 'otc' ? 'o00' : 't00']?.chg, idxMove5: MK[od.ex === 'otc' ? 'o00' : 't00']?.move5, stockChg: y ? (z / y - 1) * 100 : null, instPrev: null, min: minOpen() });
           lines.push(`🔔 到價：${l.price} 買 ${lotTxt(l.shares)}（現價 ${z}，今低 ${lo}）｜賣壓檢查：${s.confirmed ? '⚠️ 跌勢帶量、內盤多，接刀風險高，成交後盯緊停損' : '跌勢沒有帶量，屬一般回檔'}（${s.others.join('、')}）`); }
       }
