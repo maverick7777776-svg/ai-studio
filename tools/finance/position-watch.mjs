@@ -81,12 +81,17 @@ const nearBand = (code, price) => { const atr = META[code]?.atr; return Math.max
 // ---------- 手續費、證交稅、股數試算 ----------
 const fee = (price, qty) => Math.max(Math.floor(price * qty * 0.001425 * FEES.discount), qty % 1000 === 0 ? FEES.minFeeLot : FEES.minFeeOdd);
 const tax = (code, price, qty) => Math.floor(price * qty * (/^00/.test(code) ? 0.001 : 0.003));
-function sizing(p, bid, ask) {
+// 整張持股（1000 股以上）用整張報價、以「張」為單位四捨到整張；零股持股用盤中零股報價
+function sizing(p, bid, ask, lotBid, lotAsk) {
   if (!p.shares) return ['股數還沒登記，算不出股數試算'];
-  const parts = [['1/3', Math.floor(p.shares / 3)], ['1/2', Math.floor(p.shares / 2)], ['全部', p.shares]].filter(([, q]) => q > 0);
-  const lines = [];
-  if (bid) lines.push(`賣出試算（零股買價 ${bid}${FEES.discount === 1 ? '，手續費用牌價，你的券商折扣還沒設定' : `，手續費 ${FEES.discount} 折`}）：` + parts.map(([k, q]) => { const net = bid * q - fee(bid, q) - tax(p.code, bid, q); const pl = p.cost ? net - (p.cost * q + fee(p.cost, q)) : null; return `${k}＝${q} 股，實拿 ${money(net)}${pl != null ? `，這部分損益 ${money(pl)}` : ''}`; }).join('；'));
-  if (ask) lines.push(`加買試算（零股賣價 ${ask}）：` + parts.map(([k, q]) => { const c = ask * q + fee(ask, q); const avg = p.cost ? (p.cost * p.shares + ask * q) / (p.shares + q) : null; return `加 ${q} 股（持股的 ${k}），要 ${money(c)}${avg ? `，平均成本變 ${f2(avg)}` : ''}`; }).join('；'));
+  const lots = p.shares >= 1000; const unit = lots ? 1000 : 1;
+  const qty = f => lots ? Math.max(1, Math.floor(p.shares / 1000 * f)) * 1000 : Math.floor(p.shares * f);
+  const parts = [['1/3', qty(1 / 3)], ['1/2', qty(1 / 2)], ['全部', p.shares]].filter(([, q], i, a) => q > 0 && a.findIndex(x => x[1] === q) === i);
+  const label = q => lots ? `${q / 1000} 張（${q.toLocaleString()} 股）` : `${q} 股`;
+  if (lots) { bid = lotBid ?? bid; ask = lotAsk ?? ask; }
+  const lines = []; const kind = lots ? '整股' : '零股';
+  if (bid) lines.push(`賣出試算（${kind}買價 ${bid}${FEES.discount === 1 ? '，手續費用牌價，你的券商折扣還沒設定' : `，手續費 ${FEES.discount} 折`}）：` + parts.map(([k, q]) => { const net = bid * q - fee(bid, q) - tax(p.code, bid, q); const pl = p.cost ? net - (p.cost * q + fee(p.cost, q)) : null; return `${k}＝${label(q)}，實拿 ${money(net)}${pl != null ? `，這部分損益 ${money(pl)}` : ''}`; }).join('；'));
+  if (ask) lines.push(`加買試算（${kind}賣價 ${ask}）：` + parts.map(([k, q]) => { const c = ask * q + fee(ask, q); const avg = p.cost ? (p.cost * p.shares + ask * q) / (p.shares + q) : null; return `加 ${label(q)}（持股的 ${k}），要 ${money(c)}${avg ? `，平均成本變 ${f2(avg)}` : ''}`; }).join('；'));
   return lines;
 }
 
@@ -108,7 +113,7 @@ function check(p, q, odd, MK) {
   const idx = MK[p.ex === 'otc' ? 'o00' : 't00'] || {};
   const ctx = { z, band, pace: volPace(vol, av, min), flow: flowStats(F), book: bookRatio(q), idxChg: idx.chg, idxMove5: idx.move5, stockChg: chg, instPrev: META[p.code]?.inst?.net ?? null, min };
   const scr = (dir, level) => screen(dir, { ...ctx, level });
-  const near = (name, price, gap, dir) => { const s = scr(dir, price); return `⏳ 預警：離${name} ${price} 只剩 ${f2(Math.abs(gap))} 元（${f2(Math.abs(gap) / z * 100)}%），照近期波動，約 ${LAG_MIN.toFixed(0)} 分鐘內（你收到通知到零股成交的時間）可能碰到｜動能檢查 ${Math.round((s.momentum ?? 0) * 100)}% 同向（${s.others.join('、') || '資料不足'}）`; };
+  const near = (name, price, gap, dir) => { const s = scr(dir, price); return `⏳ 預警：離${name} ${price} 只剩 ${f2(Math.abs(gap))} 元（${f2(Math.abs(gap) / z * 100)}%），照近期波動，約 ${(p.shares >= 1000 ? LAG_MIN - LAG.零股撮合 : LAG_MIN).toFixed(0)} 分鐘內（你收到通知到${p.shares >= 1000 ? '整股' : '零股'}成交的時間）可能碰到｜動能檢查 ${Math.round((s.momentum ?? 0) * 100)}% 同向（${s.others.join('、') || '資料不足'}）`; };
   // risk＝你設的停損／防守：碰到立刻報（附篩選）；一般關卡：先放進待確認，站穩且篩選過才報
   const hitLine = (name, price, dir, risk) => {
     const key = K(name + '@' + price), s = scr(dir, price);
@@ -121,6 +126,7 @@ function check(p, q, odd, MK) {
   if (p.defense != null) below('你設的防守', p.defense, true);
   if (p.takeProfit != null) above('你設的停利', p.takeProfit);
   if (p.cost != null) above('你的成本價', p.cost);
+  if (p.addOn != null) above('你設的加碼價', p.addOn);
   for (const lv of Object.values(META[p.code]?.L || {})) {
     if (!lv?.lo) continue; if (/防守|停損/.test(lv.key) && (p.defense != null || p.stop != null)) continue; // 已用你設的價位
     if (y != null && lv.lo > y) above(`關卡「${lv.key}」`, lv.lo); else below(`關卡「${lv.key}」`, lv.hi ?? lv.lo, /防守|停損/.test(lv.key));
@@ -142,7 +148,7 @@ function check(p, q, odd, MK) {
   if (!lines.length) return null;
   const I = META[p.code]?.inst; const fs3 = ctx.flow;
   lines.push(`背景：昨天（${I?.date || '—'}）三大法人 ${I ? `外資 ${I.f ?? '—'}、投信 ${I.t ?? '—'}、自營 ${I.dl ?? '—'}，合計 ${I.net} 張` : '查不到'}；盤中法人買賣官方 15:00 後才公布，今天大資金方向用推估：外盤 ${fs3.dayOuterShare == null ? '—' : Math.round(fs3.dayOuterShare * 100) + '%'}、大單淨${fs3.dayBigNet >= 0 ? '買' : '賣'} ${Math.abs(fs3.dayBigNet).toLocaleString()} 張；量能步調 ${ctx.pace == null ? '—' : f2(ctx.pace) + ' 倍'}`);
-  return { p, name: q.n, z, chg, bid, ask, t: q.t || q['%'], lines, sizing: sizing(p, bid, ask) };
+  return { p, name: q.n, z, chg, bid, ask, t: q.t || q['%'], lotBid: first(q.b), lotAsk: first(q.a), lines, sizing: sizing(p, bid, ask, first(q.b), first(q.a)) };
 }
 
 function newsAndFlags() {
@@ -167,7 +173,7 @@ function print(alerts) {
   if (state.fakes?.length) console.log(`今天已濾掉的假突破／假跌破 ${state.fakes.length} 則（收盤報告列出）`);
   for (const a of alerts) {
     const pl = a.p.cost && a.z && a.p.shares ? `；帳面 ${money((a.z - a.p.cost) * a.p.shares)}（${f2((a.z / a.p.cost - 1) * 100)}%）` : '';
-    console.log(`■ ${a.p.code} ${a.name || a.p.name || ''}${a.z ? ` 現價 ${a.z}（${a.chg >= 0 ? '+' : ''}${f2(a.chg)}%，報價時間 ${a.t}）；零股買 ${a.bid ?? '—'}／賣 ${a.ask ?? '—'}` : ''}${pl}`);
+    console.log(`■ ${a.p.code} ${a.name || a.p.name || ''}${a.z ? ` 現價 ${a.z}（${a.chg >= 0 ? '+' : ''}${f2(a.chg)}%，報價時間 ${a.t}）；${a.p.shares >= 1000 ? '整股' : '零股'}買 ${a.p.shares >= 1000 ? (a.lotBid ?? '—') : (a.bid ?? '—')}／賣 ${a.p.shares >= 1000 ? (a.lotAsk ?? '—') : (a.ask ?? '—')}` : ''}${pl}`);
     for (const l of a.lines) console.log('  - ' + l);
     for (const l of a.sizing) console.log('  · ' + l);
   }
