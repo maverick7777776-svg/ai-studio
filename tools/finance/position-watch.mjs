@@ -20,7 +20,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { buildSectors, rankSectors, sectorLine, leaders, sectorStage, sectorChips, rotationOk } from './sector-rotation.mjs';
+import { buildSectors, rankSectors, sectorLine, leaders, sectorStage, sectorChips, rotationOk, topStocks, topLine } from './sector-rotation.mjs';
 import { volPace, newFlow, updateFlow, flowStats, bookRatio, screen, screenText, judgePending } from './intraday-filter.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -195,11 +195,11 @@ function scanRotation(MK, force = false) {
   for (let i = 0; i < codes.length; i += 50) {
     const chunk = codes.slice(i, i + 50); const ex = encodeURIComponent(chunk.map(c => `${c.ex}_${c.code}.tw`).join('|'));
     const j = RP ? null : json(`https://mis.twse.com.tw/stock/api/getStockInfo.jsp?ex_ch=${ex}&json=1&delay=0&_=${Date.now()}`);
-    for (const q of j?.msgArray || []) quotes[q.c] = { z: n(q.z) ?? first(q.b), y: n(q.y), v: n(q.v) };
+    for (const q of j?.msgArray || []) quotes[q.c] = { z: n(q.z) ?? first(q.b), y: n(q.y), v: n(q.v), n: q.n };
     sleep(1500);
   }
   if (RP && state.rpRotation) Object.assign(quotes, state.rpRotation); // 重播測試用
-  ROT = { at: Date.now(), ranked: rankSectors(sectors, quotes, MK.t00?.chg) }; return ROT.ranked;
+  ROT = { at: Date.now(), ranked: rankSectors(sectors, quotes, MK.t00?.chg), quotes }; return ROT.ranked;
 }
 const ownSector = (code, ranked) => ranked.find(r => r.k === sectorsData().ind[code]) || null;
 function rotationCheck(MK) {
@@ -210,6 +210,8 @@ function rotationCheck(MK) {
     const r = ownSector(od.code, ranked); const [mid, ch] = midOf(od.code); const ok = rotationOk(r, mid); const K = `ord:${od.code}:paused`; const lines = [`${cp} 族群輪動檢查｜${sectorLine(r, mid, ch)}`];
     if (r && !ok) { if (!state[K]) lines.push(`⏸ 暫停：${od.code} ${od.name} 的條件單先不掛／先刪（族群沒輪到）`); state[K] = 1; const ld = leaders(ranked); lines.push(ld.length ? `今天資金在：${ld.join('、')}，可依這些族群重篩短線標的` : '今天沒有明顯的強勢族群（相對大盤 +0.5% 且量比 ≥ 1），短線先觀望'); lines.push('單次不成立不代表整天，下一個檢查點會重算'); }
     else if (r && ok && state[K]) { state[K] = 0; lines.push(`▶ 恢復：${od.code} ${od.name} 的族群輪到了，條件單恢復有效`); }
+    // 輪動成立的族群列最強前 3 檔（雙帳戶那串判斷短線標的：突破前日高或開盤區間上緣＋量比）
+    for (const g of ranked.filter(x => x.ok).slice(0, 3)) { const t = topStocks(sectorsData().sectors[g.k] || [], ROT.quotes, MK.t00?.chg, minOpen()); if (t.length) lines.push(`${g.name} 最強：${t.map(topLine).join('；')}`); }
     const pref = PREFER.map(k => ranked.find(x => x.k === k)).filter(Boolean);
     if (pref.length) lines.push(`盤前點名的備選族群：${pref.map(x => `${x.name} ${x.rel >= 0 ? '+' : ''}${x.rel.toFixed(2)}%、量比 ${x.volRatio?.toFixed(2) ?? '—'}${x.ok ? '（成立）' : x.weak ? '（價漲量縮）' : ''}`).join('；')}`);
     out.push({ p: { code: od.code, name: od.name }, name: `${od.name}【${od.account}】`, z: null, lines, sizing: [] }); }
@@ -259,6 +261,12 @@ function checkOrder(od, q, MK) {
     for (const [i, l] of od.legs.entries()) {
       if (/回到\s*\d/.test(l.cond)) { const [a, b] = numsIn(l.cond); if (z >= a && z <= (b ?? a) && !state[K('touch' + i)]) { state[K('touch' + i)] = 1; lines.push(`🔔 到價：回到 ${a}–${b ?? a} 區間（現價 ${z}），條件是「${l.cond}」→ 這是收盤條件，現在先不動；13:15 預告、13:20 最終提醒才是${actTxt(od, l)}的時點`); } }
     }
+    // 起始倉（Quan 12/03：長期不能只等拉回，要有起始倉）：starter＝{ maxPrice, floor, shares, times:['09:20','10:30'] }，盤中即時、每個時點報一次，買到一次後不再報
+    if (od.starter && !state[K('starterDone')]) { const st = od.starter; const times = st.times || ['09:20', '10:30']; const t0 = times.filter(t => hm() >= t).at(-1);
+      if (t0 && !state[K('starter' + t0)] && hm() < '13:15') { state[K('starter' + t0)] = 1;
+        const okP = st.maxPrice == null || z <= st.maxPrice, okF = st.floor == null || (lo ?? z) > st.floor;
+        if (okP && okF) { state[K('starterDone')] = 1; lines.push(`🟢 ${t0} 起始倉：買進 ${od.code} ${od.name} ${lotTxt(st.shares)}，現價 ${z}（條件：≤ ${st.maxPrice} 且沒破 ${st.floor}，成立）`); }
+        else lines.push(`— ${t0} 起始倉不成立：${!okP ? `現價 ${z} 高於 ${st.maxPrice}` : `今天已跌破 ${st.floor}（今低 ${lo}）`} → 不動${t0 === times.at(-1) ? '，今天不再報' : `，${times[times.indexOf(t0) + 1]} 再看`}`); } }
     // 收盤條件（Quan 12/03：不能等 13:30，收盤前 5 分鐘就要明確提醒；13:25 後試撮不能撤單）
     // 13:15 預告（離條件多遠）；13:20 最終提醒（扣掉送達＋下單約 3.5 分鐘，13:25 前來得及掛）；13:31 收盤確認
     const t = hm(); const stage = t >= '13:20' && t < '13:31' ? 'final' : t >= '13:15' && t < '13:20' ? 'pre' : null;

@@ -13,8 +13,8 @@ export function buildSectors({ profileL = [], profileO = [], dayL = [], dayO = [
   for (const x of profileO) { ind[String(x.SecuritiesCompanyCode).trim()] = String(x.SecuritiesIndustryCode).trim(); ex[String(x.SecuritiesCompanyCode).trim()] = 'otc'; }
   const num = s => { const v = Number(String(s ?? '').replace(/,/g, '')); return Number.isFinite(v) ? v : 0; };
   const rows = [
-    ...dayL.map(x => ({ code: String(x.Code).trim(), val: num(x.TradeValue) })),
-    ...dayO.map(x => ({ code: String(x.SecuritiesCompanyCode).trim(), val: num(x.TransactionAmount) })),
+    ...dayL.map(x => ({ code: String(x.Code).trim(), val: num(x.TradeValue), yHigh: num(x.HighestPrice) })),
+    ...dayO.map(x => ({ code: String(x.SecuritiesCompanyCode).trim(), val: num(x.TransactionAmount), yHigh: num(x.High) })),
   ].filter(r => ind[r.code] && /^\d{4}$/.test(r.code) && r.val > 0);
   const S = {};
   for (const r of rows) (S[ind[r.code]] ||= []).push({ ...r, ex: ex[r.code] });
@@ -67,3 +67,13 @@ export function sectorChips(list, inst, margin) {
   let i = 0, m = 0, ni = 0, nm = 0; for (const s of list) { if (inst[s.code] != null) { i += inst[s.code]; ni++; } if (margin[s.code] != null) { m += margin[s.code]; nm++; } }
   return { inst: ni ? i : null, margin: nm ? m : null };
 }
+
+// 族群裡最強的前 k 檔（短線找標的用）：相對大盤、量比（今天成交值 ÷ 昨天同時段應有的成交值）、離前日高
+import { volFrac } from './intraday-filter.mjs';
+export function topStocks(list, quotes, idxChg, min, k = 3) {
+  return list.map(s => { const q = quotes[s.code]; if (!q || q.z == null || !q.y) return null;
+    const chg = (q.z / q.y - 1) * 100; const valT = (q.v || 0) * 1000 * q.z;
+    return { code: s.code, name: q.n || s.code, z: q.z, rel: idxChg == null ? chg : chg - idxChg, volRatio: s.val ? valT / (s.val * volFrac(min)) : null, toHigh: s.yHigh ? (q.z / s.yHigh - 1) * 100 : null, yHigh: s.yHigh };
+  }).filter(Boolean).sort((a, b) => b.rel - a.rel).slice(0, k);
+}
+export const topLine = t => `${t.code} ${t.name} ${t.z}（相對大盤 ${t.rel >= 0 ? '+' : ''}${t.rel.toFixed(2)}%、量比 ${t.volRatio?.toFixed(2) ?? '—'}、離前日高 ${t.yHigh ?? '—'} ${t.toHigh == null ? '' : (t.toHigh >= 0 ? '+' : '') + t.toHigh.toFixed(2) + '%'}）`;
