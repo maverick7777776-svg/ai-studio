@@ -79,3 +79,13 @@ Quan 給了 `daman-ovo-0404/tarot-skill`。MIT 授權，已放進 repo；靜態�
 | hallmark | 21 種版面骨架、30 多套主題，出版前抽籤決定構圖避免每頁長一樣；`sloplint.mjs` 截圖掃出 AI 慣用版面毛病（紫色漸層、萬用三欄卡片、空洞標語） | 展圖匠（網頁、面板交件前檢查）、量步師（版面骨架）、彩圖師（字型配色參考） |
 
 判斷：跟 ui-ux-pro-max 互補。ui-ux-pro-max 管設計系統與技術棧準則，hallmark 管「看起來像不像 AI 做的」與版面多樣性。只用原理，配色仍照 Quan 的審美。
+
+## 2026-12-02 新增：img2threejs 參考圖轉 Three.js（vendor/img2threejs）
+
+每日外部成果整合帶回：`img2threejs/img2threejs`，Apache-2.0，GitHub 約 2.2 萬星。forge 腳本只用 Python 標準庫、無網路；安裝器不跑，影像辨識整合沒收（細節見 `vendor/img2threejs/SOURCE.md`）。
+
+| 技能 | 做什麼 | 分給誰 |
+|---|---|---|
+| img2threejs | 參考圖裡的物體用純程式重建成 Three.js 模型：讀圖→規格→產生程式→截圖並排比對自我修正→（需要時）加骨架 | 展圖匠（照核准 2D 原畫重建大樓道具）、彩圖師（2D 原畫附細節清單） |
+
+判斷：直接補 Quan「先 2D 再 3D、3D 要跟 2D 一樣」的流程缺口。只重建工作室自己核准的原創圖。
