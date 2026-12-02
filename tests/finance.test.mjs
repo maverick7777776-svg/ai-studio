@@ -102,3 +102,14 @@ test('時光機：機率加總 100%、同一 seed 可重現、價位不合理會
   assert.deepEqual(a, b);
   assert.throws(() => simulate(rows, { entry: 100, tp: 99, sl: 95 }));
 });
+
+// ---- 族群輪動 ----
+import { rankSectors, sectorLine } from '../tools/finance/sector-rotation.mjs';
+test('族群輪動：族群比大盤強且成交值占比放大＝成立；落後大盤＝不成立', () => {
+  const sectors = { '24': [{ code: 'a', val: 100 }, { code: 'b', val: 100 }, { code: 'c', val: 100 }], '32': [{ code: 'd', val: 100 }, { code: 'e', val: 100 }, { code: 'f', val: 100 }] };
+  const q = { a: { z: 103, y: 100, v: 2 }, b: { z: 102, y: 100, v: 2 }, c: { z: 104, y: 100, v: 2 }, d: { z: 99, y: 100, v: 0.5 }, e: { z: 100, y: 100, v: 0.5 }, f: { z: 99.5, y: 100, v: 0.5 } };
+  const r = rankSectors(sectors, q, 0.5);
+  assert.equal(r[0].k, '24'); assert.equal(r[0].ok, true);
+  const g = r.find(x => x.k === '32'); assert.equal(g.ok, false);
+  assert.match(sectorLine(g), /不成立/);
+});
