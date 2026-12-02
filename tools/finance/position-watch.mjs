@@ -43,7 +43,11 @@ const first = s => n(String(s || '').split('_')[0]);
 const positions = JSON.parse(fs.readFileSync(POS, 'utf8'));
 // 雙帳戶條件單（雙帳戶選股那串維護，同資料夾 pending-orders.json）：盤中限價到價、收盤條件 13:20 預告＋收盤確認、到價提醒
 const ORDERS_FILE = path.join(path.dirname(POS), 'pending-orders.json');
-const ORDERS = (() => { try { return JSON.parse(fs.readFileSync(ORDERS_FILE, 'utf8')).orders || []; } catch { return []; } })();
+const ORDERS_DOC = (() => { try { return JSON.parse(fs.readFileSync(ORDERS_FILE, 'utf8')); } catch { return {}; } })();
+const ORDERS = ORDERS_DOC.orders || [];
+// 盤前摘要（morningUpdate）點名的備選族群，輪動檢查時一併報它們的狀態
+const ALIAS = { '22': /生技|醫療/, '27': /電信|通信/, '17': /金融/, '24': /半導體/, '15': /航運/, '23': /油電|公用/, '38': /居家|民生/, '02': /食品/ };
+const PREFER = Object.entries(ALIAS).filter(([, re]) => re.test(String(ORDERS_DOC.morningUpdate || '') + String(ORDERS_DOC.preferSectors || ''))).map(([k]) => k);
 const DIR = path.dirname(POS);
 const FEES = { discount: 1, minFeeOdd: 1, minFeeLot: 20, ...(fs.existsSync(path.join(DIR, 'fees.json')) ? JSON.parse(fs.readFileSync(path.join(DIR, 'fees.json'), 'utf8')) : {}) };
 const STATE = path.join(DIR, `watch-state-v2-${today()}.json`);
@@ -202,9 +206,12 @@ function rotationCheck(MK) {
   const cps = ['09:15', '10:30', '12:00']; const cp = cps.filter(c => hm() >= c).at(-1);
   if (!cp || !SHORT().length || state['rot:' + cp] || hm() > '13:25') return [];
   state['rot:' + cp] = 1; const ranked = scanRotation(MK, true); const out = [];
-  for (const od of SHORT()) { const r = ownSector(od.code, ranked); const [mid, ch] = midOf(od.code); const ok = rotationOk(r, mid); const K = `ord:${od.code}:paused`; const lines = [`${cp} 族群輪動檢查｜${sectorLine(r, mid, ch)}`];
+  for (const od of SHORT()) { if (/暫停/.test(od.status || '') && state[`ord:${od.code}:paused`] === undefined) state[`ord:${od.code}:paused`] = 1;
+    const r = ownSector(od.code, ranked); const [mid, ch] = midOf(od.code); const ok = rotationOk(r, mid); const K = `ord:${od.code}:paused`; const lines = [`${cp} 族群輪動檢查｜${sectorLine(r, mid, ch)}`];
     if (r && !ok) { if (!state[K]) lines.push(`⏸ 暫停：${od.code} ${od.name} 的條件單先不掛／先刪（族群沒輪到）`); state[K] = 1; const ld = leaders(ranked); lines.push(ld.length ? `今天資金在：${ld.join('、')}，可依這些族群重篩短線標的` : '今天沒有明顯的強勢族群（相對大盤 +0.5% 且量比 ≥ 1），短線先觀望'); lines.push('單次不成立不代表整天，下一個檢查點會重算'); }
     else if (r && ok && state[K]) { state[K] = 0; lines.push(`▶ 恢復：${od.code} ${od.name} 的族群輪到了，條件單恢復有效`); }
+    const pref = PREFER.map(k => ranked.find(x => x.k === k)).filter(Boolean);
+    if (pref.length) lines.push(`盤前點名的備選族群：${pref.map(x => `${x.name} ${x.rel >= 0 ? '+' : ''}${x.rel.toFixed(2)}%、量比 ${x.volRatio?.toFixed(2) ?? '—'}${x.ok ? '（成立）' : x.weak ? '（價漲量縮）' : ''}`).join('；')}`);
     out.push({ p: { code: od.code, name: od.name }, name: `${od.name}【${od.account}】`, z: null, lines, sizing: [] }); }
   return out;
 }
@@ -230,6 +237,9 @@ function checkOrder(od, q, MK) {
   const head = `【${od.account}】${od.code} ${od.name}`;
   if (/盤中限價/.test(od.type)) {
     if (state[K('void')]) return null;
+    // 暫停中（例如族群輪動轉弱）：等 09:15／10:30／12:00 輪動檢查成立恢復後才報到價；暫停期間只在跌破失效價時報取消
+    const paused = /暫停/.test(od.status || '') ? state[K('paused')] !== 0 : state[K('paused')] === 1;
+    if (paused) { if (od.stopClose != null && lo != null && lo <= od.stopClose && !state[K('void')]) { state[K('void')] = 1; return { p: { code: od.code, name: od.name }, name: `${od.name}【${od.account}】`, z, chg: y ? (z / y - 1) * 100 : null, lines: [`❌ 暫停中的條件單已失效：先跌破 ${od.stopClose}，這筆取消`], sizing: [] }; } return null; }
     const filled = od.legs.some(l => state[K('leg' + l.price)] === 'hit');
     const cancelLo = od.stopClose, cancelHi = od.targets?.[0];
     if (!filled && cancelLo != null && lo != null && lo <= cancelLo) { state[K('void')] = 1; lines.push(`❌ 條件失效：限價還沒成交就先跌破 ${cancelLo}（${od.invalidIf}），這筆取消，不要再掛`); }
@@ -247,7 +257,7 @@ function checkOrder(od, q, MK) {
   } else {
     // 到價提醒（區間）：盤中碰到區間就先提醒一次
     for (const [i, l] of od.legs.entries()) {
-      if (/回到\s*\d/.test(l.cond)) { const [a, b] = numsIn(l.cond); if (z >= a && z <= (b ?? a) && !state[K('touch' + i)]) { state[K('touch' + i)] = 1; lines.push(`🔔 到價：回到 ${a}–${b ?? a} 區間（現價 ${z}），條件是「${l.cond}」，收盤再確認；${actTxt(od, l)}`); } }
+      if (/回到\s*\d/.test(l.cond)) { const [a, b] = numsIn(l.cond); if (z >= a && z <= (b ?? a) && !state[K('touch' + i)]) { state[K('touch' + i)] = 1; lines.push(`🔔 到價：回到 ${a}–${b ?? a} 區間（現價 ${z}），條件是「${l.cond}」→ 這是收盤條件，現在先不動；13:15 預告、13:20 最終提醒才是${actTxt(od, l)}的時點`); } }
     }
     // 收盤條件（Quan 12/03：不能等 13:30，收盤前 5 分鐘就要明確提醒；13:25 後試撮不能撤單）
     // 13:15 預告（離條件多遠）；13:20 最終提醒（扣掉送達＋下單約 3.5 分鐘，13:25 前來得及掛）；13:31 收盤確認
