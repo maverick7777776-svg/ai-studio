@@ -128,7 +128,8 @@
       "tarot 塔羅（創意靈感、世界觀與角色象徵，只借象徵意義；vendor/tarot，見 SOURCE.md）",
       "auto-skill-finder（缺技能時先找現成的：已安裝→未啟用→skills.sh；安裝新技能要 Quan 同意）",
       "工具櫃 studio kit vectorize <png/jpg> [--svg 輸出.svg] [--threshold 50]（點陣圖轉向量 SVG；加 --role 自己的 id 會存報告並登記作品集）",
-      "hallmark（字型與配色搭配參考，vendor/hallmark；生圖要付費金鑰不用）"
+      "hallmark（字型與配色搭配參考，vendor/hallmark；生圖要付費金鑰不用）",
+      "img2threejs 第 1 階段細節清單（出 2D 原畫時列細節，讓 3D 照得準，vendor/img2threejs）"
     ],
     "connectors": [
       "Figma"

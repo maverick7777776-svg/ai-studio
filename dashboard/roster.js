@@ -86,7 +86,8 @@ window.__ROSTER__ = [
    "tarot 塔羅",
    "auto-skill-finder",
    "工具櫃 studio kit vectorize \u003cpng/jpg> [--svg 輸出.svg] [--threshold 50]",
-   "hallmark"
+   "hallmark",
+   "img2threejs 第 1 階段細節清單"
   ]
  },
  {
@@ -728,7 +729,8 @@ window.__ROSTER__ = [
    "工具櫃 studio kit a11y \u003c網址或 html 檔>",
    "工具櫃 studio kit lighthouse \u003c網址或 html 檔>",
    "工具櫃 studio kit shot \u003c網址或 html 檔> [--width 1280] [--height 800]",
-   "hallmark"
+   "hallmark",
+   "img2threejs"
   ]
  },
  {
