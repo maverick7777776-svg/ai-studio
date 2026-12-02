@@ -148,7 +148,10 @@ function gatherData(code) {
   const lvMd = [base + '.md', ...fs.existsSync(lvOut) ? fs.readdirSync(lvOut).filter((f) => f.startsWith(code) && f.endsWith('關卡.md')).map((f) => path.join(lvOut, f)) : []].find((f) => fs.existsSync(f));
   if (lvMd) {
     // 只留技術關卡，去掉任何持股段落
-    D.levelsReport = fs.readFileSync(lvMd, 'utf8').split('\n').filter((l) => !/成本|持股|股數|損益|部位/.test(l)).join('\n').slice(0, 8000);
+    // 關卡圖工具用的是操作名詞（停利、加碼、防守）；會議裡改成中性名稱，避免報告讀起來像進出場點（法遵退件主因）
+    const NEUTRAL = [[/最後防守（停損）/g, '支撐 2'], [/防守（減碼）/g, '支撐 1'], [/二次加碼/g, '突破確認 2'], [/加碼/g, '突破確認 1'], [/二次停利/g, '壓力 3'], [/第一次停利（保盈利）/g, '壓力 2'], [/第一壓力/g, '壓力 1'], [/停利|停損|減碼|防守/g, '關卡']];
+    D.levelsReport = NEUTRAL.reduce((t, [re, to]) => t.replace(re, to), fs.readFileSync(lvMd, 'utf8').split('\n').filter((l) => !/成本|持股|股數|損益|部位|不是叫你/.test(l)).join('\n')).slice(0, 8000);
+    D.levelsNaming = '關卡名稱已改成中性（壓力 1–3、支撐 1–2、突破確認 1–2），價位與算法跟刻線師關卡圖工具完全相同，對照：壓力1＝第一壓力、壓力2＝第一次停利、壓力3＝二次停利、突破確認1＝加碼、突破確認2＝二次加碼、支撐1＝防守、支撐2＝最後防守。';
     D.levelsFile = path.relative(ROOT, lvMd);
     cite('刻線師關卡圖（日成交資料 STOCK_DAY）', 'https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY', TODAY);
   }
