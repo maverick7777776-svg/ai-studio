@@ -13,6 +13,7 @@
     "test": "node --test tests/format.test.mjs tests/runtime.test.mjs tests/company.test.mjs tests/kit.test.mjs tests/guard.test.mjs tests/atelier.test.mjs tests/standard.test.mjs tests/kitchen.test.mjs tests/crew.test.mjs",
     "verify": "node tools/studio.mjs verify",
     "trading-room": "node tools/finance/trading-room.mjs",
-    "levels": "node tools/finance/levels.mjs"
+    "levels": "node tools/finance/levels.mjs",
+    "desk": "node tools/finance/desk.mjs"
   }
 }
