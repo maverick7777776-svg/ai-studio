@@ -193,10 +193,16 @@ function checkOrder(od, q, MK) {
     for (const [i, l] of od.legs.entries()) {
       if (/回到\s*\d/.test(l.cond)) { const [a, b] = numsIn(l.cond); if (z >= a && z <= (b ?? a) && !state[K('touch' + i)]) { state[K('touch' + i)] = 1; lines.push(`🔔 到價：回到 ${a}–${b ?? a} 區間（現價 ${z}），條件是「${l.cond}」，收盤再確認；${actTxt(od, l)}`); } }
     }
-    // 收盤條件：13:20–13:25 用現價預告一次
-    const t = hm();
-    if (t >= '13:20' && t <= '13:29' && !state[K('preview')]) { state[K('preview')] = 1;
-      for (const l of od.legs) { const ok = closeCond(l.cond, z, lo, y, o); if (ok) lines.push(`⏰ 收盤預告（現價 ${z}）：「${l.cond}」目前成立 → 收盤若維持：${actTxt(od, l)} ${lotTxt(l.shares)}${l.batch ? `（第 ${l.batch} 批）` : ''}；尾盤集合競價可掛 13:25–13:30`); } }
+    // 收盤條件（Quan 12/03：不能等 13:30，收盤前 5 分鐘就要明確提醒；13:25 後試撮不能撤單）
+    // 13:15 預告（離條件多遠）；13:20 最終提醒（扣掉送達＋下單約 3.5 分鐘，13:25 前來得及掛）；13:31 收盤確認
+    const t = hm(); const stage = t >= '13:20' && t < '13:31' ? 'final' : t >= '13:15' && t < '13:20' ? 'pre' : null;
+    if (stage && !state[K(stage)]) { state[K(stage)] = 1; if (stage === 'final') state[K('pre')] = 1;
+      for (const l of od.legs) { const ok = closeCond(l.cond, z, lo, y, o); if (ok == null) continue;
+        const lv = numsIn(l.cond)[/站上/.test(l.cond) ? numsIn(l.cond.slice(0, l.cond.indexOf('站上'))).length : 0];
+        const gap = lv != null ? `（離 ${lv} ${z >= lv ? '+' : ''}${f2(z - lv)} 元）` : '';
+        const act = `${actTxt(od, l)} ${od.code} ${od.name} ${lotTxt(l.shares)}${l.batch ? `（第 ${l.batch} 批）` : ''}`;
+        if (stage === 'pre') lines.push(`⏰ 13:15 預告：「${l.cond}」現價 ${z}${gap}，目前${ok ? '成立' : '未成立'}；13:20 給最終提醒`);
+        else lines.push(ok ? `🔔 13:20 最終提醒：「${l.cond}」成立（現價 ${z}${gap}）→ ${act}，13:25 前掛單（收盤集合競價），或收盤後用盤後定價 14:00–14:30` : `— 13:20 最終提醒：「${l.cond}」未成立（現價 ${z}${gap}）→ 不動`); } }
   }
   if (!lines.length) return null;
   lines.push(riskLine(od));
