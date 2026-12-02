@@ -40,6 +40,9 @@ const money = v => `${v < 0 ? '-' : ''}${Math.abs(Math.round(v)).toLocaleString(
 const first = s => n(String(s || '').split('_')[0]);
 
 const positions = JSON.parse(fs.readFileSync(POS, 'utf8'));
+// 雙帳戶條件單（雙帳戶選股那串維護，同資料夾 pending-orders.json）：盤中限價到價、收盤條件 13:20 預告＋收盤確認、到價提醒
+const ORDERS_FILE = path.join(path.dirname(POS), 'pending-orders.json');
+const ORDERS = (() => { try { return JSON.parse(fs.readFileSync(ORDERS_FILE, 'utf8')).orders || []; } catch { return []; } })();
 const DIR = path.dirname(POS);
 const FEES = { discount: 1, minFeeOdd: 1, minFeeLot: 20, ...(fs.existsSync(path.join(DIR, 'fees.json')) ? JSON.parse(fs.readFileSync(path.join(DIR, 'fees.json'), 'utf8')) : {}) };
 const STATE = path.join(DIR, `watch-state-v2-${today()}.json`);
@@ -151,6 +154,62 @@ function check(p, q, odd, MK) {
   return { p, name: q.n, z, chg, bid, ask, t: q.t || q['%'], lotBid: first(q.b), lotAsk: first(q.a), lines, sizing: sizing(p, bid, ask, first(q.b), first(q.a)) };
 }
 
+// ---------- 條件單 ----------
+const numsIn = t => (String(t).match(/\d+(?:\.\d+)?/g) || []).map(Number);
+// 收盤條件文字 → 用現價（或收盤價）判斷是否成立；看不懂的回 null
+function closeCond(text, z, lo, y, o) {
+  const [a, b] = numsIn(text);
+  if (/回測\s*\d/.test(text)) return lo >= a && lo <= (b ?? a) + 0.5 && z >= a && o != null && z > o; // 回測區間不破且收紅
+  if (/回到\s*\d/.test(text)) return z >= a && z <= (b ?? a) && (!/不破\s*(\d+)/.test(text) || z >= numsIn(text.match(/不破\s*(\d+(?:\.\d+)?)/)[1])[0]);
+  if (/守住/.test(text)) return z >= a;
+  if (/站上/.test(text)) return z >= numsIn(text.match(/站上\s*(\d+(?:\.\d+)?)/)[1])[0];
+  if (/跌破/.test(text)) return z < a;
+  return null;
+}
+const lotTxt = sh => sh == null ? '張數到價後重算' : sh % 1000 === 0 ? `${sh / 1000} 張（${sh.toLocaleString()} 股）` : `${sh} 股`;
+const riskLine = od => `風險：${od.stopClose != null ? `收盤跌破 ${od.stopClose} 停損` : '停損見持股設定'}${od.maxLoss ? `，最大虧損 ${od.maxLoss}` : ''}${od.timeStop ? `；${od.timeStop}` : ''}`;
+const actTxt = (od, leg) => leg.action ? `${leg.action}` : /觀察/.test(od.account) ? '到價提醒（重算張數）' : '買進';
+function checkOrder(od, q, MK) {
+  const z = n(q.z) ?? first(q.b); if (z == null) return null;
+  const y = n(q.y), lo = n(q.l), hi = n(q.h), o = n(q.o); const K = s => `ord:${od.code}:${s}`; const lines = [];
+  const head = `【${od.account}】${od.code} ${od.name}`;
+  if (/盤中限價/.test(od.type)) {
+    if (state[K('void')]) return null;
+    const filled = od.legs.some(l => state[K('leg' + l.price)] === 'hit');
+    const cancelLo = od.stopClose, cancelHi = od.targets?.[0];
+    if (!filled && cancelLo != null && lo != null && lo <= cancelLo) { state[K('void')] = 1; lines.push(`❌ 條件失效：限價還沒成交就先跌破 ${cancelLo}（${od.invalidIf}），這筆取消，不要再掛`); }
+    else if (!filled && cancelHi != null && hi != null && hi >= cancelHi) { state[K('void')] = 1; lines.push(`❌ 條件失效：先突破 ${cancelHi}，不追，這筆取消（掛著的限價單記得刪）`); }
+    else {
+      if (od.warnAt != null && z <= od.warnAt && !state[K('warn')]) { state[K('warn')] = 1; lines.push(`⏳ 預警：已回到 ${z}（預警價 ${od.warnAt}），接近限價區；要掛的單：${od.legs.map(l => `${l.price} 買 ${lotTxt(l.shares)}`).join('、')}`); }
+      const band = nearBand(od.code, z);
+      for (const l of od.legs) { const r = cond(K('leg' + l.price), z - l.price, band, (lo ?? z) <= l.price);
+        if (r === 'near' && !state[K('warn')]) lines.push(`⏳ 預警：離限價 ${l.price} 只剩 ${f2(z - l.price)} 元，約 ${(LAG_MIN - LAG.零股撮合).toFixed(0)} 分鐘內可能到；買 ${lotTxt(l.shares)}`);
+        if (r === 'hit') { const s = screen(-1, { z, level: l.price, band, pace: null, flow: flowStats(state['flow:' + od.code] ||= newFlow()), book: bookRatio(q), idxChg: MK[od.ex === 'otc' ? 'o00' : 't00']?.chg, idxMove5: MK[od.ex === 'otc' ? 'o00' : 't00']?.move5, stockChg: y ? (z / y - 1) * 100 : null, instPrev: null, min: minOpen() });
+          lines.push(`🔔 到價：${l.price} 買 ${lotTxt(l.shares)}（現價 ${z}，今低 ${lo}）｜賣壓檢查：${s.confirmed ? '⚠️ 跌勢帶量、內盤多，接刀風險高，成交後盯緊停損' : '跌勢沒有帶量，屬一般回檔'}（${s.others.join('、')}）`); }
+      }
+    }
+  } else {
+    // 到價提醒（區間）：盤中碰到區間就先提醒一次
+    for (const [i, l] of od.legs.entries()) {
+      if (/回到\s*\d/.test(l.cond)) { const [a, b] = numsIn(l.cond); if (z >= a && z <= (b ?? a) && !state[K('touch' + i)]) { state[K('touch' + i)] = 1; lines.push(`🔔 到價：回到 ${a}–${b ?? a} 區間（現價 ${z}），條件是「${l.cond}」，收盤再確認；${actTxt(od, l)}`); } }
+    }
+    // 收盤條件：13:20–13:25 用現價預告一次
+    const t = hm();
+    if (t >= '13:20' && t <= '13:29' && !state[K('preview')]) { state[K('preview')] = 1;
+      for (const l of od.legs) { const ok = closeCond(l.cond, z, lo, y, o); if (ok) lines.push(`⏰ 收盤預告（現價 ${z}）：「${l.cond}」目前成立 → 收盤若維持：${actTxt(od, l)} ${lotTxt(l.shares)}${l.batch ? `（第 ${l.batch} 批）` : ''}；尾盤集合競價可掛 13:25–13:30`); } }
+  }
+  if (!lines.length) return null;
+  lines.push(riskLine(od));
+  return { p: { code: od.code, name: od.name, ex: od.ex }, name: `${od.name} ${head.slice(0, head.indexOf('】') + 1)}`, z, chg: y ? (z / y - 1) * 100 : null, t: q.t, lines, sizing: [] };
+}
+function closeConfirm(arr) {
+  const out = [];
+  for (const od of ORDERS) { if (/盤中限價/.test(od.type)) continue; const q = arr.find(x => x.c === od.code); const z = n(q?.z); if (z == null) continue;
+    const lines = od.legs.map(l => { const ok = closeCond(l.cond, z, n(q.l), n(q.y), n(q.o)); return ok == null ? null : `${ok ? '✅ 收盤成立' : '— 收盤未成立'}：「${l.cond}」（收 ${z}）${ok ? ` → ${actTxt(od, l)} ${lotTxt(l.shares)}${l.batch ? `（第 ${l.batch} 批）` : ''}，可用盤後定價（14:00–14:30，以收盤價成交）` : ''}`; }).filter(Boolean);
+    if (lines.some(x => x.startsWith('✅'))) out.push({ p: { code: od.code, name: od.name }, name: `${od.name}【${od.account}】`, z, chg: null, lines: [...lines.filter(x => x.startsWith('✅')), riskLine(od)], sizing: [] }); }
+  return out;
+}
+
 function newsAndFlags() {
   const out = []; const a = json('https://openapi.twse.com.tw/v1/opendata/t187ap04_L') || [], b = json('https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap04_O') || [];
   const pun = [...(json('https://openapi.twse.com.tw/v1/announcement/punish') || []).map(x => x.Code), ...(json('https://www.tpex.org.tw/openapi/v1/tpex_disposal_information') || []).map(x => x.SecuritiesCompanyCode)];
@@ -173,7 +232,7 @@ function print(alerts) {
   if (state.fakes?.length) console.log(`今天已濾掉的假突破／假跌破 ${state.fakes.length} 則（收盤報告列出）`);
   for (const a of alerts) {
     const pl = a.p.cost && a.z && a.p.shares ? `；帳面 ${money((a.z - a.p.cost) * a.p.shares)}（${f2((a.z / a.p.cost - 1) * 100)}%）` : '';
-    console.log(`■ ${a.p.code} ${a.name || a.p.name || ''}${a.z ? ` 現價 ${a.z}（${a.chg >= 0 ? '+' : ''}${f2(a.chg)}%，報價時間 ${a.t}）；${a.p.shares >= 1000 ? '整股' : '零股'}買 ${a.p.shares >= 1000 ? (a.lotBid ?? '—') : (a.bid ?? '—')}／賣 ${a.p.shares >= 1000 ? (a.lotAsk ?? '—') : (a.ask ?? '—')}` : ''}${pl}`);
+    console.log(`■ ${a.p.code} ${a.name || a.p.name || ''}${a.z ? ` 現價 ${a.z}${a.chg != null ? `（${a.chg >= 0 ? '+' : ''}${f2(a.chg)}%${a.t ? `，報價時間 ${a.t}` : ''}）` : ''}${(a.bid ?? a.lotBid) != null ? `；${a.p.shares >= 1000 ? '整股' : '零股'}買 ${a.p.shares >= 1000 ? (a.lotBid ?? '—') : (a.bid ?? '—')}／賣 ${a.p.shares >= 1000 ? (a.lotAsk ?? '—') : (a.ask ?? '—')}` : ''}` : ''}${pl}`);
     for (const l of a.lines) console.log('  - ' + l);
     for (const l of a.sizing) console.log('  · ' + l);
   }
@@ -183,7 +242,7 @@ let tick = 0, blockedSince = null, MKT = {};
 while (!ONCE && !RP && hm() < '09:00') { if ((Date.now() - T0) / 60e3 > MAXMIN) { console.log(`CONTINUE ${hm()} 還沒開盤，重新啟動`); process.exit(0); } sleep(30e3); }
 while (ONCE || RP || hm() <= UNTIL) {
   if (!ONCE && (Date.now() - T0) / 60e3 > MAXMIN) { console.log(`CONTINUE ${hm()} 已監看 ${MAXMIN} 分鐘，重新啟動接續`); process.exit(0); }
-  const ex = encodeURIComponent([...positions.map(p => `${p.ex || 'tse'}_${p.code}.tw`), 'tse_t00.tw', 'otc_o00.tw'].join('|'));
+  const ex = encodeURIComponent([...new Set([...positions, ...ORDERS].map(p => `${p.ex || 'tse'}_${p.code}.tw`)), 'tse_t00.tw', 'otc_o00.tw'].join('|'));
   let j, o;
   if (RP) { const fr = RP[tick]; if (!fr) { console.log(`DONE 重播結束｜假突破／假跌破 ${state.fakes?.length || 0} 則：${(state.fakes || []).map(f => `${f.code} ${f.name} ${f.level}（${f.at}→${f.back} 退回）`).join('；')}`); process.exit(0); } VCLOCK = fr.hm; j = { msgArray: fr.q }; o = { msgArray: fr.o || [] }; }
   else { j = json(`https://mis.twse.com.tw/stock/api/getStockInfo.jsp?ex_ch=${ex}&json=1&delay=0&_=${Date.now()}`); o = json(`https://mis.twse.com.tw/stock/api/getOddInfo.jsp?ex_ch=${ex}&json=1&delay=0&_=${Date.now()}`); }
@@ -193,7 +252,8 @@ while (ONCE || RP || hm() <= UNTIL) {
   // 大盤：加權（t00）、櫃買（o00）今天漲跌與近 10 輪（約 5 分鐘）方向
   const MK = {}; for (const q of (j?.msgArray || []).filter(q => ['t00', 'o00'].includes(q.c))) { const z = n(q.z), y = n(q.y); if (z == null) continue; const h = (state['idx:' + q.c] ||= []); h.push(z); if (h.length > 11) h.shift(); MK[q.c] = { z, chg: y ? (z / y - 1) * 100 : null, move5: h.length > 1 ? z - h[0] : null }; }
   MKT = MK;
-  for (const q of (j?.msgArray || []).filter(q => !['t00', 'o00'].includes(q.c))) { const p = positions.find(x => x.code === q.c); const odd = (o?.msgArray || []).find(x => x.c === q.c); if (p) { const a = check(p, q, odd, MK); if (a) alerts.push(a); } }
+  for (const q of (j?.msgArray || []).filter(q => !['t00', 'o00'].includes(q.c))) { const p = positions.find(x => x.code === q.c); const odd = (o?.msgArray || []).find(x => x.c === q.c); if (p) { const a = check(p, q, odd, MK); if (a) alerts.push(a); } for (const od of ORDERS.filter(x => x.code === q.c)) { const a = checkOrder(od, q, MK); if (a) alerts.push(a); } }
+  if (hm() >= '13:31' && !state.closeDone) { state.closeDone = 1; const c = closeConfirm(j?.msgArray || []); save(); print([...alerts, ...c]); console.log(`收盤確認完成｜已濾掉的假突破／假跌破 ${state.fakes?.length || 0} 則：${(state.fakes || []).map(f => `${f.code} ${f.name} ${f.level}（${f.at}→${f.back} 退回）`).join('；') || '無'}`); process.exit(0); }
   if (tick % 20 === 0 && !RP) alerts.push(...newsAndFlags());
   save();
   if (SEED) { console.error(`[seed] ${hms()} 已記下目前狀態 ${alerts.length} 則不報`); SEED = false; tick++; sleep(INTERVAL); continue; }
