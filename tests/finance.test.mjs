@@ -118,7 +118,7 @@ import { sectorStage, rotationOk } from '../tools/finance/sector-rotation.mjs';
 test('族群中期階段：近 5 日相對加權轉強且高於 20 日＝改善／領先；盤中強但中期轉弱＝不新買', () => {
   const days = Array.from({ length: 30 }, (_, i) => `2026-11-${String(i + 1).padStart(2, '0')}`);
   const taiex = days.map(d => ({ d, c: 100 }));
-  const up = { a: days.map((d, i) => ({ d, c: 100 + (i > 24 ? (i - 24) * 3 : 0) })) };
+  const up = { a: days.map((d, i) => ({ d, c: i <= 24 ? 124 - i : 100 + (i - 24) * 3 })) }; // 先跌後彈：5 日強度高於 20 日
   const s = sectorStage(up, taiex); assert.equal(s.buyable, true); assert.equal(s.stage, '改善／領先');
   const fade = { a: days.map((d, i) => ({ d, c: i < 24 ? 100 + i * 2 : 146 - (i - 24) * 2 })) };
   const f = sectorStage(fade, taiex); assert.equal(f.buyable, false); assert.equal(f.stage, '轉弱');
