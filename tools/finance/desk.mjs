@@ -356,7 +356,9 @@ async function meeting(code) {
   // ---------- 存檔 ----------
   const title = `${D.name}（${code}）投研會議研究報告`;
   const left = (legal.json.issues || []).map((i) => `- 「${i.quote}」：${i.why}${i.fix ? ` → ${i.fix}` : ''}`).join('\n');
-  const report = `${concl.body}\n\n---\n法遵審稿（刻契人）：${pass ? '通過' : '未通過'}${revised ? '（退回修改一次後）' : ''}${left ? `，${pass ? '附帶意見' : '還沒改好的地方'}：\n${left}` : ''}\n`;
+  // 法遵沒過：報告最上面就要看得到，免得只讀開頭的人當成可以引用的定稿（原本只寫在最後一行）
+  const banner = pass ? '' : `> ⚠️ **法遵審稿未通過（草稿，不可引用或轉傳）**：刻契人列出 ${(legal.json.issues || []).length} 處還沒改好，見文末。改完重審通過前，這份只能當內部討論稿。\n\n`;
+  const report = `${banner}${concl.body}\n\n---\n法遵審稿（刻契人）：${pass ? '通過' : '未通過'}${revised ? '（退回修改一次後）' : ''}${left ? `，${pass ? '附帶意見' : '還沒改好的地方'}：\n${left}` : ''}\n`;
   fs.writeFileSync(path.join(dir, '研究報告.md'), report);
   fs.writeFileSync(path.join(dir, '會議逐字稿.md'), [`# ${D.name}（${code}）投研會議逐字稿　${TODAY}`, '', '> 每位發言者都是自己的獨立工作階段（自己的提示詞與記憶）。技術研究，非投資建議。', '',
     `出席：${[...new Set(transcript.map((t) => t.name))].join('、')}　主席：觀漂令　立論方：${nameOf(pro)}　質疑方：${nameOf(con)}`, '',
