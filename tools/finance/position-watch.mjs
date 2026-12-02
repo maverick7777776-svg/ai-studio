@@ -262,7 +262,9 @@ function checkOrder(od, q, MK) {
       if (/回到\s*\d/.test(l.cond)) { const [a, b] = numsIn(l.cond); if (z >= a && z <= (b ?? a) && !state[K('touch' + i)]) { state[K('touch' + i)] = 1; lines.push(`🔔 到價：回到 ${a}–${b ?? a} 區間（現價 ${z}），條件是「${l.cond}」→ 這是收盤條件，現在先不動；13:15 預告、13:20 最終提醒才是${actTxt(od, l)}的時點`); } }
     }
     // 起始倉（Quan 12/03：長期不能只等拉回，要有起始倉）：starter＝{ maxPrice, floor, shares, times:['09:20','10:30'] }，盤中即時、每個時點報一次，買到一次後不再報
-    if (od.starter && !state[K('starterDone')]) { const st = od.starter; const times = st.times || ['09:20', '10:30']; const t0 = times.filter(t => hm() >= t).at(-1);
+    if (od.starter && !state[K('starterDone')]) { const st0 = od.starter; const ct = String(st0.cond || '');
+      const st = { ...st0, maxPrice: st0.maxPrice ?? (ct.match(/[≤<]=?\s*(\d+(?:\.\d+)?)/) ? +ct.match(/[≤<]=?\s*(\d+(?:\.\d+)?)/)[1] : null), floor: st0.floor ?? (ct.match(/跌?破\s*(\d+(?:\.\d+)?)/) ? +ct.match(/跌?破\s*(\d+(?:\.\d+)?)/)[1] : null) };
+      const times = st.times || (String(st0.when || '').match(/\d{1,2}:\d{2}/g) || ['09:20', '10:30']).map(t => t.padStart(5, '0')); const t0 = times.filter(t => hm() >= t).at(-1);
       if (t0 && !state[K('starter' + t0)] && hm() < '13:15') { state[K('starter' + t0)] = 1;
         const okP = st.maxPrice == null || z <= st.maxPrice, okF = st.floor == null || (lo ?? z) > st.floor;
         if (okP && okF) { state[K('starterDone')] = 1; lines.push(`🟢 ${t0} 起始倉：買進 ${od.code} ${od.name} ${lotTxt(st.shares)}，現價 ${z}（條件：≤ ${st.maxPrice} 且沒破 ${st.floor}，成立）`); }
