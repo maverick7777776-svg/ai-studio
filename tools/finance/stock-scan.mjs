@@ -8,6 +8,7 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { analyzePatterns } from './patterns.mjs';
+import { analyzeRules, NOT_AUTO } from './rulebook.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const argv = process.argv.slice(2);
@@ -167,8 +168,8 @@ function classify(T, F, L) {
   if (T.adx != null) tags.push(T.adx >= 25 ? '趨勢盤' : T.adx < 20 ? '盤整盤' : '趨勢醞釀');
   const has = t => tags.includes(t); const fit = [];
   const add = (k, ok, why) => fit.push({ k, ok, why });
-  add('本益比、本益比位階', !has('累計虧損') && !has('ETF') && !(has('景氣循環') && has('本業虧損')), has('累計虧損') ? '累計虧損時本益比算不出來或失真' : has('景氣循環') && has('本業虧損') ? '景氣循環股在谷底時本業虧損，本益比會極高或失真，要反過來讀' : has('ETF') ? 'ETF 看折溢價與成分股，不看本益比' : '獲利為正，可用');
-  add('股價淨值比、淨值比位階', !has('ETF'), has('景氣循環') || has('金融') ? '景氣循環與金融股的主要估值工具' : '輔助用');
+  add('本益比、本益比位階', !has('累計虧損') && !has('ETF') && !has('本業虧損'), has('累計虧損') ? '累計虧損時本益比算不出來或失真' : has('景氣循環') && has('本業虧損') ? '景氣循環股在谷底時本業虧損，本益比會極高或失真，要反過來讀' : has('本業虧損') ? '本業虧損、獲利靠業外撐，本益比不反映本業，改看淨值比與營收' : has('ETF') ? 'ETF 看折溢價與成分股，不看本益比' : '獲利為正，可用');
+  add('股價淨值比、淨值比位階', !has('ETF'), has('景氣循環') || has('金融') ? '景氣循環與金融股的主要估值工具' : has('本業虧損') || has('累計虧損') ? '虧損股主要估值工具（本益比失效時）' : '輔助用');
   add('殖利率', !has('ETF') || true, has('金融') || has('高殖利率') ? '金融、高股息股的主要觀察項' : has('景氣循環') ? '配息隨景氣大起大落，用近 3–5 年平均較穩' : '輔助用');
   add('營收連月成長、營收驚喜、三率三升', !has('ETF'), has('營收高成長') ? '成長型的主要依據' : has('景氣循環') ? '營收受報價牽動大，要拆量與價（看公司備註）' : '可用');
   add('KD、威廉 WR、布林通道', true, has('盤整盤') ? 'ADX 低、盤整盤：這類擺盪指標比較準' : has('趨勢盤') ? '趨勢盤時容易長時間鈍化（高檔或低檔一直不動），參考價值下降' : '可用，留意鈍化');
@@ -211,6 +212,14 @@ if (txDay) src('期交所 OpenAPI 期貨每日行情（含夜盤 TradingSession�
 if (Object.values(all.us).some(Boolean)) src('FRED（美國聖路易聯準銀行）S&P 500、那斯達克、道瓊收盤');
 src('證交所 OpenAPI：公司基本資料、月營收、季報 EPS、營益分析、本益比、處置、注意、當沖標的、除權息預告、重大訊息、董監持股與質押、每日收盤');
 
+// 加權指數日線（FMTQIK 每月一次），給相對強度、Beta、法人逆勢買超、CANSLIM 的 M 用
+const TAIEX = (() => { const out = [];
+  for (const m of monthsBack(8)) { const f = path.join(LVC, `taiex-${m}.json`); let j = null;
+    const fresh = fs.existsSync(f) && (m !== monthsBack(1)[0] || Date.now() - fs.statSync(f).mtimeMs < 3600e3);
+    if (fresh) { try { j = JSON.parse(fs.readFileSync(f, 'utf8')); } catch {} }
+    if (!j) { j = json(`https://www.twse.com.tw/rwd/zh/afterTrading/FMTQIK?date=${m}&response=json`); if (j && j.stat === 'OK') fs.writeFileSync(f, JSON.stringify(j)); }
+    for (const r of j?.data || []) { const [y, mm, dd] = r[0].split('/'); out.push({ d: `${+y + 1911}-${mm}-${dd}`, c: n(r[4]) }); } }
+  if (out.length) src('證交所 FMTQIK 加權指數每日收盤'); return out; })();
 for (const code of codes) {
   const { name, rows } = rowsOf(code);
   const L = { code }; const out = []; const layers = [];
@@ -253,6 +262,18 @@ for (const code of codes) {
     `近 3 天 K 線訊號：${T.candles.join('、') || '無明顯型態'}（只描述形狀，要配合位置與量）`,
     '型態與各家法則：見下一層']);
   else layer('技術面', '查不到', ['日成交資料不足（上櫃股或證交所暫時擋查詢）']);
+  // 3c 法則總庫（App 條件、均線、趨勢、突破、指標、量價、K 線、相對強度、風險公式、時間季節）
+  const ctxR = (() => { if (!T) return null; const idx = Object.fromEntries(TAIEX.map(z => [z.d, z.c])); const pair = rows.filter(z => idx[z.d] != null).map(z => ({ d: z.d, s: z.c, m: idx[z.d] }));
+    let rs = null, ret6 = null, mkt6 = null, beta = null, mktUp = null;
+    if (pair.length > 120) { const a = pair.at(-1), b = pair.at(-121); ret6 = (a.s / b.s - 1) * 100; mkt6 = (a.m / b.m - 1) * 100; rs = Math.max(0, Math.min(100, 50 + (ret6 - mkt6))); 
+      const rr = pair.slice(-121).map((z, k, A) => k ? [Math.log(z.s / A[k - 1].s), Math.log(z.m / A[k - 1].m)] : null).filter(Boolean); const mx = rr.reduce((s2, r) => s2 + r[1], 0) / rr.length, my = rr.reduce((s2, r) => s2 + r[0], 0) / rr.length; beta = rr.reduce((s2, r) => s2 + (r[1] - mx) * (r[0] - my), 0) / rr.reduce((s2, r) => s2 + (r[1] - mx) ** 2, 0); }
+    if (TAIEX.length > 60) { const tc = TAIEX.map(z => z.c); mktUp = tc.at(-1) > tc.slice(-60).reduce((a2, b2) => a2 + b2, 0) / 60; }
+    return { atr: T.atr, candles: T.candles, rs, ret6, mkt6, beta, mktUp, capital: F.capital, epsYoY: null, instNet: null, idx }; })();
+  if (ctxR && C) { ctxR.instNet = C.inst.reduce((a2, d) => a2 + d.all, 0); const tcs = TAIEX; ctxR.contra = C.inst.filter(d => { const k = tcs.findIndex(z => z.d === d.d); return k > 0 && tcs[k].c / tcs[k - 1].c - 1 < -0.005 && d.all > 0; }).map(d => `${d.d.slice(5)} 買 ${d.all.toLocaleString()} 張`); }
+  const RB = ctxR ? analyzeRules(rows, ctxR) : null;
+  if (RB) { const fams = [...new Set(RB.map(z => z.fam))]; const sigs = RB.filter(z => z.sig).map(z => z.sig);
+    layer('法則總庫（指標、系統、理論）', '已查', [...fams.flatMap(f => [`**【${f}】**`, ...RB.filter(z => z.fam === f).map(z => `${z.k}：${z.v}`)]), `**【不自動判讀】**`, ...NOT_AUTO.map(([k, why]) => `${k}：${why}`), `今天成立的訊號（${sigs.length} 個）：${sigs.join('、') || '沒有'}`]); }
+  else layer('法則總庫（指標、系統、理論）', '查不到', ['日成交資料不足']);
   // 3b 型態與法則理論訊號
   const PT = T ? analyzePatterns(rows, T.atr) : null;
   if (PT) layer('型態與法則理論', '已查', [...PT.done.map(d => `**${d.k}**：${d.v}`), ...PT.notAuto.map(d => `**${d.k}**：不自動判讀，${d.why}`), `今天成立的訊號：${PT.signals.length ? PT.signals.join('、') : '沒有'}（訊號只描述規則狀態；各訊號的歷史勝率要等回測）`]);
