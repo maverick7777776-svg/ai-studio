@@ -284,6 +284,7 @@ const HELP = `AI 虛擬工作室
                                    執行流程（inventory、release）；--agents 讓每個角色在自己的獨立工作階段判斷
   take <id> --name --brief [--kind task|research|creative|ops] [--assignee 角色]
                                    接下任何項目（不需要 repo），用 run task <id> --agents 執行
+  desk <代號> [代號…] [--rounds 2]  漂價廳投研會議：五位分析師各自查 → 開會辯論 → 研究報告（非投資建議）
   propose --role --title --idea    員工私下提案（會參加創意大賽）
   contest [--agents|--votes f] [--force]  舉辦創意大賽並發獎
   journal [角色|company]           看本月日記（角色日記或公司決策日誌）
@@ -323,6 +324,9 @@ switch (cmd) {
   case 'status': cmdStatus(); break;
   case 'brief': cmdBrief(); break;
   case 'take': cmdTake(); break;
+  case 'desk': { // 漂價廳投研會議：各自研究 → 開會辯論 → 研究報告（tools/finance/desk.mjs）
+    const r = spawnSync(process.execPath, [p('tools', 'finance', 'desk.mjs'), ...args, ...Object.entries(flags).flatMap(([k, v]) => [`--${k}`, ...(v === true ? [] : [String(v)])])], { stdio: 'inherit' });
+    process.exitCode = r.status || 0; break; }
   case 'stock': { const r = cmdStock(); if (r.status === 'error') process.exitCode = 1; if (r.status === 'waiting') process.exitCode = 2; break; }
   case 'propose': cmdPropose(); break;
   case 'contest': cmdContest(); break;
