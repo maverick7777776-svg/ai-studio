@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const argv = process.argv.slice(2); const opt = (k, d) => { const i = argv.indexOf(k); return i >= 0 ? argv[i + 1] : d; };
 const POS = opt('--positions', '/mnt/project-files/ai-studio/finance/持倉/positions.json');
-const UNTIL = opt('--until', '13:31'); const INTERVAL = Number(opt('--interval', 60)) * 1000;
+const UNTIL = opt('--until', '13:31'); const MAXMIN = Number(opt('--max-minutes', 110)); const T0 = Date.now(); const INTERVAL = Number(opt('--interval', 60)) * 1000;
 const tw = () => new Date(Date.now() + 8 * 3600e3); const hm = () => tw().toISOString().slice(11, 16); const today = () => tw().toISOString().slice(0, 10);
 const sleep = ms => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
 const n = s => { const v = Number(String(s ?? '').replace(/,/g, '')); return Number.isFinite(v) && s !== '-' && s !== '' ? v : null; };
@@ -40,6 +40,7 @@ function check(p, q) {
   const chg = y ? (z / y - 1) * 100 : null; const L = LV[p.code] || {};
   const side = (key, price, cond) => { const k = `${key}@${price}`; const now = cond ? 'hit' : 'off'; const was = state[p.code + k]; state[p.code + k] = now; return now === 'hit' && was !== 'hit'; };
   const lines = [];
+  if (p.cost != null && side('cost', p.cost, z >= p.cost)) lines.push(`回到你的成本價 ${p.cost}（現價 ${z}）`);
   if (p.stop != null && side('stop', p.stop, z <= p.stop)) lines.push(`你設的停損 ${p.stop} 已觸及（現價 ${z}）`);
   if (p.defense != null && side('defense', p.defense, z <= p.defense)) lines.push(`你設的防守 ${p.defense} 已觸及（現價 ${z}）`);
   if (p.takeProfit != null && side('tp', p.takeProfit, z >= p.takeProfit)) lines.push(`你設的停利 ${p.takeProfit} 已觸及（現價 ${z}）`);
@@ -52,11 +53,14 @@ function check(p, q) {
   return out;
 }
 
-let tick = 0;
+let tick = 0, blockedSince = null;
+while (hm() < '09:00') { if ((Date.now() - T0) / 60e3 > MAXMIN) { console.log(`CONTINUE ${hm()} 還沒開盤，重新啟動`); process.exit(0); } sleep(30e3); }
 while (hm() <= UNTIL) {
-  const ex = positions.map(p => `tse_${p.code}.tw`).join('|');
+  if ((Date.now() - T0) / 60e3 > MAXMIN) { console.log(`CONTINUE ${hm()} 已監看 ${MAXMIN} 分鐘，重新啟動接續`); process.exit(0); }
+  const ex = positions.map(p => `${p.ex || 'tse'}_${p.code}.tw`).join('|');
   const j = json(`https://mis.twse.com.tw/stock/api/getStockInfo.jsp?ex_ch=${encodeURIComponent(ex)}&json=1&delay=0&_=${Date.now()}`);
   const alerts = [];
+  if (!j) { blockedSince ??= Date.now(); if (Date.now() - blockedSince > 10 * 60e3 && !state.blockedNote) { state.blockedNote = hm(); save(); console.log(`ALERT ${hm()} 即時報價連續 10 分鐘抓不到（證交所擋查詢），監看暫時失明`); process.exit(0); } } else { blockedSince = null; state.blockedNote = null; }
   for (const q of j?.msgArray || []) { const p = positions.find(x => x.code === q.c); if (p) alerts.push(...check(p, q)); }
   if (tick % 10 === 0) for (const p of positions) { // 每 10 分鐘查一次公告與處置注意
     const nw = newsOf(p.code).filter(t => !state['news:' + t]); nw.forEach(t => (state['news:' + t] = 1)); if (nw.length) alerts.push({ code: p.code, lines: nw.map(t => `重大訊息：${t}`) });
