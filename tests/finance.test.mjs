@@ -92,3 +92,13 @@ test('待確認：退回另一邊＝假訊號；站穩兩輪且篩選過＝確�
   const pw = { level: 18.85 }; let v; for (let i = 0; i < 8; i++) v = judgePending(pw, 1, 19.0, weak).verdict;
   assert.equal(v, 'weak');
 });
+
+// ---- 交易模擬時光機（日 K 版） ----
+import { simulate } from '../tools/finance/timemachine.mjs';
+test('時光機：機率加總 100%、同一 seed 可重現、價位不合理會擋', () => {
+  const rows = []; let c = 100; for (let i = 0; i < 200; i++) { const nc = c * (1 + Math.sin(i * 1.7) * 0.02); rows.push({ d: `2026-01-${i}`, h: Math.max(c, nc) * 1.01, l: Math.min(c, nc) * 0.99, c: nc }); c = nc; }
+  const a = simulate(rows, { entry: 100, tp: 106, sl: 95, days: 10, n: 2000, seed: 7 }), b = simulate(rows, { entry: 100, tp: 106, sl: 95, days: 10, n: 2000, seed: 7 });
+  assert.ok(Math.abs(a.win + a.loss + a.none - 1) < 1e-9);
+  assert.deepEqual(a, b);
+  assert.throws(() => simulate(rows, { entry: 100, tp: 99, sl: 95 }));
+});
