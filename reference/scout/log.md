@@ -5,6 +5,23 @@
 
 <!-- 新紀錄寫在這行下面 -->
 
+## 2026-12-02
+
+**看過**
+- img2threejs/img2threejs（Apache-2.0，★2.2 萬）參考圖用程式重建 Three.js 模型 → **收**
+- pascalorg/editor（MIT，★2.6 萬）瀏覽器 3D 建築編輯器（BIM、MCP）→ 只學原理：樓層、牆、門窗用參數描述的資料結構，日後大樓改版可借鏡；整套太大不收
+- gamedev-skills/awesome-gamedev-agent-skills（Apache-2.0）79 個遊戲開發技能 → 下次評，挑 Three.js／網頁相關的
+- htdt/godogen（MIT）遊戲引擎類技能 → 觀察
+- lemomo-ai/lemo-opuscar（授權不明）程式做電影風格 → 拒絕進 repo，運鏡原理下次看
+- microsoft/SkillOpt（MIT）自動優化技能文字 → 觀察，點墨師可能用得到
+- Illyism/seo-skills（MIT）30 個 SEO 技能 → 跟已裝 searchfit-seo 重疊，先不收
+- 昨天排隊的 marketingskills、archify：今天 GitHub 權限只開工作室 repo，讀不到細節，改用 clone 下次評
+
+**收進來**：img2threejs → vendor/img2threejs，分給展圖匠、彩圖師
+**只學原理**：pascalorg/editor
+**拒絕**：lemo-opuscar（授權不明）
+
+
 ## 2026-12-01（第一次試跑）
 
 **看過**
