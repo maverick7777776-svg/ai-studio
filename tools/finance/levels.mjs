@@ -48,6 +48,10 @@ const roc = s => { const [y, m, d] = s.split('/'); return `${Number(y) + 1911}-$
 const r2 = n => Math.round(n * 100) / 100;
 const tick = p => p < 10 ? 0.01 : p < 50 ? 0.05 : p < 100 ? 0.1 : p < 500 ? 0.5 : p < 1000 ? 1 : 5; // 台股升降單位
 const snap = p => { const t = tick(p); return r2(Math.round(p / t) * t); };
+const floorT = p => { const t = tick(p); return r2(Math.floor(p / t + 1e-9) * t); };
+const ceilT = p => { const t = tick(p); return r2(Math.ceil(p / t - 1e-9) * t); };
+// 漲跌停價：以參考價（通常是前一天收盤）±10%，漲停往下取到升降單位、跌停往上取（不能用四捨五入，會超過 10%）
+const limits = ref => ({ up: floorT(ref * 1.1), dn: ceilT(ref * 0.9) });
 const fmt = p => { const t = tick(p); return p.toFixed(t >= 1 ? 0 : t >= 0.1 ? 1 : 2); };
 const pct = (a, b) => (a / b - 1) * 100;
 const sp = n => (n >= 0 ? '+' : '') + n.toFixed(1) + '%';
@@ -75,11 +79,35 @@ function loadDaily(code) {
     for (const r of j.data) {
       const o = num(r[3]), h = num(r[4]), l = num(r[5]), c = num(r[6]);
       if (o == null || c == null) continue; // 停牌
-      rows.push({ d: roc(r[0]), v: Math.round(num(r[1]) / 1000), o, h, l, c });
+      rows.push({ d: roc(r[0]), v: Math.round(num(r[1]) / 1000), o, h, l, c, ex: /^X/.test(String(r[7] || '').trim()) }); // 漲跌價差開頭 X＝除權息日
     }
   }
   if (!rows.length) throw new Error(`${code} 查無證交所日成交資料（上櫃股票尚未支援）`);
-  return { name, rows, src };
+  const adj = adjustExRights(code, rows);
+  if (adj.some(a => a.factor)) src.push('https://www.twse.com.tw/rwd/zh/exRight/TWT49U（除權除息計算結果表）');
+  return { name, rows, src, adj };
+}
+
+// 除權息還原：證交所日成交是「未還原」價格，除權息那天會出現假缺口，轉折點、斐波那契、均線都會偏掉。
+// 用 TWT49U 的「除權息前收盤價」與「除權息參考價」算還原係數，把除權息日之前的開高低收都乘上去（向後還原，現價不動）。
+function adjustExRights(code, rows) {
+  const out = [];
+  for (let k = rows.length - 1; k > 0; k--) {
+    if (!rows[k].ex) continue;
+    // 整個月查一次（單日查詢容易被證交所擋），同月份的其他股票也能共用快取
+    const [Y, M] = rows[k].d.split('-').map(Number); const ym = `${Y}${String(M).padStart(2, '0')}`; const end = new Date(Date.UTC(Y, M, 0)).getUTCDate();
+    const f = path.join(CACHE, `twt49u-${ym}.json`);
+    let j = null; if (fs.existsSync(f)) { try { j = JSON.parse(fs.readFileSync(f, 'utf8')); } catch {} }
+    if (!j) { j = get(`https://www.twse.com.tw/rwd/zh/exRight/TWT49U?startDate=${ym}01&endDate=${ym}${end}&response=json`); if (j && j.stat === 'OK') fs.writeFileSync(f, JSON.stringify(j)); }
+    const day = `${Y - 1911}年${String(M).padStart(2, '0')}月${rows[k].d.slice(8)}日`;
+    const r = (j?.data || []).find(x => String(x[1]).trim() === code && String(x[0]).trim() === day);
+    const pre = r && num(r[3]), ref = r && num(r[4]);
+    if (!pre || !ref) { out.push({ d: rows[k].d, factor: null, note: `${rows[k].d} 除權息，查不到參考價，之前的價格沒有還原（缺口與轉折可能失真）` }); continue; }
+    const factor = ref / pre;
+    for (let i = 0; i < k; i++) { const x = rows[i]; x.o *= factor; x.h *= factor; x.l *= factor; x.c *= factor; }
+    out.push({ d: rows[k].d, factor, pre, ref, kind: String(r[6] || '').trim(), note: `${rows[k].d} 除${String(r[6] || '權息').trim()}：前收 ${pre}、參考價 ${ref}，之前的價格已乘 ${factor.toFixed(4)} 還原` });
+  }
+  return out.reverse();
 }
 
 // ---------- 候選價位 ----------
@@ -122,7 +150,9 @@ function indicators(rows) {
     rsi: rsi[i], adx: adx[i], pdi: pdi[i], ndi: ndi[i], kd: kd[i], kdPrev: kd[i - 1],
     bias20: (x.c / S(rows, 20, i) - 1) * 100,
     obv: obv[i], obvMa: obv.slice(-20).reduce((s, v) => s + v, 0) / 20, mfi: mfi[i],
-    volRatio: x.v / (rows.slice(-6, -1).reduce((s, y) => s + y.v, 0) / 5),
+    volRatio: (() => { const a = rows.slice(-6, -1).reduce((s, y) => s + y.v, 0) / 5; return a > 0 ? x.v / a : null; })(),
+    avgVol20: rows.slice(-20).reduce((s, y) => s + y.v, 0) / Math.min(20, N),
+    limit: (() => { if (N < 2 || x.ex) return null; const lm = limits(rows[i - 1].c); return x.c >= lm.up ? (x.h === x.l ? 'upLocked' : 'up') : x.c <= lm.dn ? (x.h === x.l ? 'dnLocked' : 'dn') : null; })(),
     st: st_[i], chandelier: hh22 - 3 * atr[i], hh22,
     don20: { hi: Math.max(...rows.slice(-20).map(y => y.h)), lo: Math.min(...rows.slice(-20).map(y => y.l)) },
   };
@@ -249,6 +279,10 @@ function pickLevels(rows, pos) {
   const struct = below.filter(z => z !== s1 && (!s1 || z.hi < s1.lo - buf) && [...z.kinds].some(k => ['swingL', 'boxL', 'gapUp'].includes(k)));
   const s2 = struct[0] || below.find(z => z !== s1 && (!s1 || z.hi < s1.lo - buf));
   if (s2) L.stop = { ...mk('stop', '最後防守（停損）', s2, `防守之下第一個結構價位（波段低點／整理區低點／缺口），再留 0.5×ATR 緩衝；收盤跌破代表這段結構被破壞`), lo: snap(s2.lo - buf), hi: snap(s2.lo - buf), txt: fmt(snap(s2.lo - buf)), zone: zt(s2) };
+  // 下方沒有方法重疊的支撐（價格在回看期間的低檔）：改用波動距離，不讓防守／停損空著
+  if (!L.def) L.def = one('def', '防守（減碼）', C - 2 * atr, '現價下方沒有兩種方法重疊的支撐（價格在回看期間的低檔），改用波動距離：現價 − 2×ATR；收盤跌破才算', [`ATR(14) ${atr.toFixed(2)} 元`, '沒有結構支撐，這條的可信度比一般防守低']);
+  if (!L.stop) { const lowAll = Math.min(...rows.slice(-LOOK).map(x => x.l)); const p = Math.min(lowAll - buf, L.def.lo - atr);
+    L.stop = one('stop', '最後防守（停損）', p, '防守之下沒有結構價位，改用「回看期間最低價 − 0.5×ATR」與「防守 − 1×ATR」較低者', [`回看期間最低價 ${fmt(lowAll)}`, `防守 ${L.def.txt} − ATR ${atr.toFixed(2)}`]); }
   // 突破型：收盤站上；在成本以下買進叫攤平
   const brk = [r1 && { p: snap(r1.hi), why: `收盤站上第一壓力上緣 ${fmt(snap(r1.hi))}` }, { p: rec.h, why: `收盤站上近期高點 ${fmt(rec.h)}` }].filter(Boolean).sort((a, b) => a.p - b.p)
     .filter((b, k, arr) => k === 0 || Math.abs(b.p - arr[k - 1].p) / C > 0.01);
@@ -270,7 +304,10 @@ function lights(I, last) {
   const cross = I.kdPrev.K <= I.kdPrev.D && I.kd.K > I.kd.D ? '，今天黃金交叉' : I.kdPrev.K >= I.kdPrev.D && I.kd.K < I.kd.D ? '，今天死亡交叉' : '';
   L.push({ k: 'KD(9)', v: `K ${f1(I.kd.K)}／D ${f1(I.kd.D)}`, t: (I.kd.K >= 80 ? '高檔' : I.kd.K <= 20 ? '低檔' : '中間') + cross, tone: I.kd.K > I.kd.D ? 1 : -1 });
   L.push({ k: '乖離率 BIAS20', v: `${I.bias20 >= 0 ? '+' : ''}${f1(I.bias20)}%`, t: Math.abs(I.bias20) >= 10 ? '離 20 日線很遠' : Math.abs(I.bias20) >= 5 ? '離 20 日線偏遠' : '貼近 20 日線', tone: Math.abs(I.bias20) >= 10 ? 2 : 0 });
-  L.push({ k: '量能', v: `今日量是 5 日均量的 ${I.volRatio.toFixed(2)} 倍`, t: I.volRatio >= 1.5 ? '明顯放量' : I.volRatio <= 0.7 ? '量縮' : '量平', tone: I.volRatio >= 1.5 ? 1 : I.volRatio <= 0.7 ? -1 : 0 });
+  if (I.volRatio == null) L.push({ k: '量能', v: '前 5 日沒有成交量', t: '無法比較（可能停牌或剛恢復交易）', tone: 0 });
+  else L.push({ k: '量能', v: `今日量是 5 日均量的 ${I.volRatio.toFixed(2)} 倍`, t: I.volRatio >= 1.5 ? '明顯放量' : I.volRatio <= 0.7 ? '量縮' : '量平', tone: I.volRatio >= 1.5 ? 1 : I.volRatio <= 0.7 ? -1 : 0 });
+  if (I.limit) L.push({ k: '漲跌停', v: { up: '收漲停', upLocked: '漲停鎖死（一價到底）', dn: '收跌停', dnLocked: '跌停鎖死（一價到底）' }[I.limit], t: '當天價量被漲跌停限制，指標與量比失真；隔天常延續跳空，關卡要隔天重算', tone: /up/.test(I.limit) ? 2 : -2 });
+  if (I.avgVol20 < 200) L.push({ k: '流動性', v: `近 20 日平均 ${Math.round(I.avgVol20).toLocaleString()} 張`, t: '成交量少：關卡價可能掛不到、滑價大，突破與跌破也較容易是假訊號', tone: -2 });
   L.push({ k: 'OBV', v: I.obv >= I.obvMa ? '在 20 日均值之上' : '在 20 日均值之下', t: I.obv >= I.obvMa ? '資金量能偏流入' : '資金量能偏流出', tone: I.obv >= I.obvMa ? 1 : -1 });
   L.push({ k: 'MFI(14)', v: f1(I.mfi), t: I.mfi >= 80 ? '資金流入過熱' : I.mfi <= 20 ? '資金流出過度' : '中性', tone: I.mfi >= 80 ? 2 : I.mfi <= 20 ? -2 : 0 });
   L.push({ k: 'Supertrend', v: `${fmt(I.st.line)}`, t: I.st.dir === 1 ? '多方（價格在線上）' : '空方（價格在線下）', tone: I.st.dir });
@@ -466,7 +503,7 @@ function scenarios(R, pos, BG) {
   const { L, C, I, last } = R; const atr = I.atr; const o = ['## 往後的情境推演', ''];
   o.push('> K 線、指標都是已經發生的事。這一段先把「接下來可能怎麼走、遇到什麼消息」想好，每種情境走到哪個關卡、帳面變多少都先算出來。這不是預測，三種情境都可能發生。', '');
   const pl = p => pos ? `，帳面 ${Math.round((p - pos.cost) * pos.shares).toLocaleString()} 元` : '';
-  const up = snap(C * 1.1), dn = snap(C * 0.9);
+  const { up, dn } = limits(C);
   o.push('**正常波動範圍（用 ATR 估，不是預測）**', '',
     `- 明天：大約 ${fmt(snap(C - atr))}–${fmt(snap(C + atr))}（±1 ATR）；漲跌停 ${fmt(dn)}–${fmt(up)}`,
     `- 一週（5 天）：大約 ${fmt(snap(C - atr * Math.sqrt(5)))}–${fmt(snap(C + atr * Math.sqrt(5)))}`,
@@ -487,7 +524,7 @@ function scenarios(R, pos, BG) {
     ...gaps.map(g => `  - ${g.t}：開在 ${fmt(g.p)}${pl(g.p)}；${L.stop && g.p < L.stop.lo ? `已經在最後防守 ${L.stop.txt} 之下，停損價成交不到，只能用更低的價格出場` : L.def && g.p < L.def.lo ? `跌破防守 ${L.def.txt}，還在最後防守之上` : '還在防守之上'}`),
     `- 融資斷頭的連鎖：融資買進的人維持率低於 130% 會被追繳，隔天不補就被斷頭賣出，賣壓會集中在開盤。${BG.margin ? `目前融資 ${BG.margin.to.bal.toLocaleString()} 張，10 日前 ${BG.margin.from.bal.toLocaleString()} 張；融資越多，急跌時斷頭賣壓越大。` : ''}`, '');
   o.push('**接下來要盯的事件與消息**', '',
-    '- 11 月營收：依規定每月 10 日前公布（觀測站），和 10 月比是否延續。',
+    (() => { const [y, m, d] = last.d.split('-').map(Number); const rm = Number(d) <= 10 ? (m === 1 ? 12 : m - 1) : m; const pm = rm === 1 ? 12 : rm - 1; const due = Number(d) <= 10 ? m : (m === 12 ? 1 : m + 1); return `- ${rm} 月營收：依規定 ${due} 月 10 日前公布（觀測站），和 ${pm} 月比是否延續。`; })(),
     '- 每天盤後：三大法人買賣超（T86）、融資融券餘額（MI_MARGN）、重大訊息（觀測站）。',
     '- 會讓關卡失效的消息：減資、處置股、財報虧損擴大、大股東申報轉讓、主要客戶或報價變化；出現時隔天的關卡要重算。',
     '- 新聞由投研會議每天整合，每則標「公司公告／官方統計／媒體報導／市場傳聞」。', '');
@@ -504,6 +541,7 @@ function report(code, name, rows, R, pos, src, LG, BG) {
   o.push(`- 收盤 ${fmt(C)}（${last.d}），高 ${fmt(last.h)}、低 ${fmt(last.l)}、量 ${last.v.toLocaleString()} 張｜**已核對**：證交所 STOCK_DAY`);
   o.push(`- 部位狀態：${STATE_TXT[R.state]}${pos ? `；成本 ${fmt(pos.cost)}、${pos.shares} 股、帳面 ${sp(pct(C, pos.cost))}（約 ${Math.round((C - pos.cost) * pos.shares).toLocaleString()} 元，未含手續費與稅）` : ''}`);
   o.push(`- ATR(14) ${I.atr.toFixed(2)} 元（每天平均波動約 ${(I.atr / C * 100).toFixed(1)}%）`);
+  for (const a of R.adj || []) o.push(`- 除權息還原：${a.note}`);
   o.push('', '## 資料背景（臺股研究技能＋證交所開放資料）', '');
   if (BG.rev) o.push(`- 月營收 ${BG.rev.ym}：${BG.rev.amt.toFixed(2)} 億元，月增 ${sp(BG.rev.mom)}、年增 ${sp(BG.rev.yoy)}、累計年增 ${sp(BG.rev.cum)}${BG.rev.note && BG.rev.note !== '-' ? `；公司備註：${BG.rev.note}` : ''}｜已核對`);
   else o.push('- 月營收：未查到');
@@ -551,9 +589,9 @@ async function png(svgPath, pngPath) {
 if (!codes.length) { console.error('用法：node tools/finance/levels.mjs <代號> [代號…] [--pos 代號:成本:股數] [--out 資料夾] [--no-bg]'); process.exit(1); }
 const POS = positions();
 for (const code of codes) {
-  const { name, rows, src } = loadDaily(code);
+  const { name, rows, src, adj } = loadDaily(code);
   const pos = POS[code] && POS[code].cost ? POS[code] : null;
-  const R = pickLevels(rows, pos);
+  const R = pickLevels(rows, pos); R.adj = adj;
   const LG = lights(R.I, R.last);
   const BG = argv.includes('--no-bg') ? { src: [] } : background(code, rows.slice(-10).map(x => x.d));
   const base = path.join(OUT, `${code}-${name}-關卡`);
