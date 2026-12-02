@@ -34,3 +34,4 @@
 - 2026-12-01 | push-main（常態） | ai-studio | 每日外部成果整合排程（trig_01THBCt4GXXfyUvku17jXaJX）的成果：授權清楚、靜態審查無疑慮、npm test 通過即可直接合併進 main，不用再問。Quan 於 13:28（UTC）在決定卡按「直接合併，不用問我」。僅限這個排程的 PR；付費、金鑰、部署與其他紅線仍要個別同意 | Quan | 有效
 - 2026-12-01 | push-main | ai-studio | 合併 PR #64（刻線師個股技術關卡圖工具），Quan 於 13:52（UTC）在決定卡按「合併進 main」 | Quan | 已使用
 - 2026-12-02 | push-main | ai-studio | 合併 PR #66（漂價廳投研會議：給代號就分工研究、開會辯論、法遵審稿、3D 會議室重演；首批百一、台化），Quan 於 05:46（UTC）在串裡回「進」 | Quan | 已使用
+- 2026-12-02 | push-main | ai-studio | 合併 PR #65（刻線師關卡圖改版：名詞依持股狀態、技術指標、關卡劇本、情境推演），Quan 於 19:51（UTC）在決定卡按「合併進 main」 | Quan | 已使用
