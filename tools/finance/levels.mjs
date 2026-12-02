@@ -54,22 +54,23 @@ const sp = n => (n >= 0 ? '+' : '') + n.toFixed(1) + '%';
 const md = s => s.slice(5).replace('-', '/');
 
 // ---------- 資料：證交所 STOCK_DAY（上市）；查不到再試櫃買 ----------
+let DATASRC = '臺灣證券交易所「個股日成交資訊」STOCK_DAY', DATASRC_SHORT = '證交所 STOCK_DAY';
 function monthsBack(n) {
   const tw = new Date(Date.now() + 8 * 3600e3); const out = [];
   for (let i = n - 1; i >= 0; i--) { const d = new Date(Date.UTC(tw.getUTCFullYear(), tw.getUTCMonth() - i, 1)); out.push(d.toISOString().slice(0, 10).replace(/-/g, '')); }
   return out;
 }
 function loadDaily(code) {
-  const rows = []; let name = code; const src = [];
+  const rows = []; let name = code; const src = []; let miss = 0;
   const thisMonth = monthsBack(1)[0];
-  for (const m of monthsBack(MONTHS)) {
+  for (const m of monthsBack(MONTHS).reverse()) {
     const f = path.join(CACHE, `${code}-${m}.json`);
     let j = null;
     const fresh = fs.existsSync(f) && (m !== thisMonth || Date.now() - fs.statSync(f).mtimeMs < 3600e3);
     if (fresh) { try { j = JSON.parse(fs.readFileSync(f, 'utf8')); } catch { j = null; } }
     const url = `https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY?date=${m}&stockNo=${code}&response=json`;
     if (!j) { j = get(url); if (j) fs.writeFileSync(f, JSON.stringify(j)); }
-    if (!j || j.stat !== 'OK') { if (j && /查詢無資料|沒有符合/.test(j.stat || '')) continue; log(`${code} ${m} 抓不到：${j?.stat || '連線失敗'}`); continue; }
+    if (!j || j.stat !== 'OK') { if (j && /查詢無資料|沒有符合/.test(j.stat || '')) { if (!rows.length && ++miss >= 2) break; continue; } log(`${code} ${m} 抓不到：${j?.stat || '連線失敗'}`); continue; }
     name = (j.title || '').split(' ')[2] || name;
     src.push(url.replace('&response=json', ''));
     for (const r of j.data) {
@@ -78,8 +79,35 @@ function loadDaily(code) {
       rows.push({ d: roc(r[0]), v: Math.round(num(r[1]) / 1000), o, h, l, c });
     }
   }
-  if (!rows.length) throw new Error(`${code} 查無證交所日成交資料（上櫃股票尚未支援）`);
-  return { name, rows, src };
+  if (!rows.length) return loadDailyTpex(code);
+  rows.sort((a, b) => a.d < b.d ? -1 : 1); src.reverse();
+  DATASRC = '臺灣證券交易所「個股日成交資訊」STOCK_DAY'; DATASRC_SHORT = '證交所 STOCK_DAY';
+  return { name, rows, src, ex: 'tse' };
+}
+// 上櫃：櫃買中心「個股日成交資訊」tradingStock（張數、仟元；欄位：日期、張數、仟元、開、高、低、收、漲跌、筆數）
+function loadDailyTpex(code) {
+  const rows = []; let name = code; const src = [];
+  const thisMonth = monthsBack(1)[0];
+  for (const m of monthsBack(MONTHS)) {
+    const f = path.join(CACHE, `otc-${code}-${m}.json`);
+    let j = null;
+    const fresh = fs.existsSync(f) && (m !== thisMonth || Date.now() - fs.statSync(f).mtimeMs < 3600e3);
+    if (fresh) { try { j = JSON.parse(fs.readFileSync(f, 'utf8')); } catch { j = null; } }
+    const url = `https://www.tpex.org.tw/www/zh-tw/afterTrading/tradingStock?code=${code}&date=${m.slice(0, 4)}/${m.slice(4, 6)}/01&response=json`;
+    if (!j) { j = get(url); if (j && j.stat === 'ok') fs.writeFileSync(f, JSON.stringify(j)); }
+    const data = j?.tables?.[0]?.data;
+    if (!j || j.stat !== 'ok' || !data) { log(`${code} ${m} 櫃買抓不到：${j?.stat || '連線失敗'}`); continue; }
+    name = j.name || name;
+    src.push(url.replace('&response=json', ''));
+    for (const r of data) {
+      const o = num(r[3]), h = num(r[4]), l = num(r[5]), c = num(r[6]);
+      if (o == null || c == null) continue;
+      rows.push({ d: roc(r[0]), v: Math.round(num(r[1])), o, h, l, c });
+    }
+  }
+  if (!rows.length) throw new Error(`${code} 證交所與櫃買中心都查無日成交資料`);
+  DATASRC = '櫃買中心「個股日成交資訊」tradingStock'; DATASRC_SHORT = '櫃買中心 tradingStock';
+  return { name, rows, src, ex: 'otc' };
 }
 
 // ---------- 候選價位 ----------
@@ -249,7 +277,7 @@ function svg(code, name, rows, R, pos) {
     if (l.cost) sub = `${pos.shares} 股｜現價帳面 ${sp(pct(C, pos.cost))}（${Math.round((C - pos.cost) * pos.shares).toLocaleString()} 元）`;
     g.push(`<text x="${chartR + 28}" y="${a.ly + 21}" font-size="12.5" fill="#5b6472">${esc(sub)}</text>`);
   }
-  g.push(`<text x="40" y="${H - 44}" font-size="12.5" fill="#8a8f98">資料：臺灣證券交易所「個股日成交資訊」STOCK_DAY（已核對官方資料）。價位由轉折高低點、未回補缺口、均線、斐波那契、成交密集區等方法重疊算出，算法見同名報告。</text>`);
+  g.push(`<text x="40" y="${H - 44}" font-size="12.5" fill="#8a8f98">資料：${DATASRC}（已核對官方資料）。價位由轉折高低點、未回補缺口、均線、斐波那契、成交密集區等方法重疊算出，算法見同名報告。</text>`);
   g.push(`<text x="40" y="${H - 22}" font-size="13" font-weight="700" fill="#b42318">技術研究，非投資建議。「停利／防守／加碼」只是關卡類型名稱，不代表建議買進或賣出；損益為未含手續費與稅的試算。</text>`);
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="'Noto Sans TC','Noto Sans CJK TC','Microsoft JhengHei',sans-serif">${g.join('')}</svg>`;
 }
@@ -261,7 +289,7 @@ function report(code, name, rows, R, pos, src) {
   const out = [];
   out.push(`# ${code} ${name}：技術關卡（${last.d}）`, '');
   out.push(`> 技術研究，非投資建議。以下價位都是用公開方法從證交所日成交資料算出來的「關卡」，名稱沿用常見說法（停利、防守、加碼），**不是叫你在那裡買或賣**，也不是目標價。`, '');
-  out.push(`- 收盤 ${fmt(C)}（${last.d}），當日高 ${fmt(last.h)}、低 ${fmt(last.l)}、量 ${last.v.toLocaleString()} 張｜**已核對**：證交所 STOCK_DAY`);
+  out.push(`- 收盤 ${fmt(C)}（${last.d}），當日高 ${fmt(last.h)}、低 ${fmt(last.l)}、量 ${last.v.toLocaleString()} 張｜**已核對**：${DATASRC_SHORT}`);
   out.push(`- 回看 ${Math.min(LOOK, rows.length)} 個交易日；大波段：${fib.lo.d} 低 ${fmt(fib.lo.l)}、${fib.hi.d} 高 ${fmt(fib.hi.h)}（${fib.up ? '先低後高，屬上漲段' : '先高後低，屬下跌段'}）`);
   if (pos) out.push(`- 部位：成本均價 ${fmt(pos.cost)}、${pos.shares} 股；現價帳面 ${sp(pct(C, pos.cost))}（約 ${Math.round((C - pos.cost) * pos.shares).toLocaleString()} 元，未含手續費與稅）`);
   out.push('', '## 八種關卡', '');

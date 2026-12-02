@@ -1,0 +1,94 @@
+// 金融工具離線測試：用人造日線檢查型態與法則總庫不會壞、訊號方向合理（不連網）
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { analyzePatterns } from '../tools/finance/patterns.mjs';
+import { analyzeRules, NOT_AUTO } from '../tools/finance/rulebook.mjs';
+
+const day = i => new Date(Date.UTC(2026, 0, 2) + i * 864e5).toISOString().slice(0, 10);
+function series(N, f) {
+  const R = []; let prev = f(0);
+  for (let i = 0; i < N; i++) { const c = f(i); const o = prev; R.push({ d: day(i), o, h: Math.max(o, c) * 1.01, l: Math.min(o, c) * 0.99, c, v: 1000 + (i % 7) * 50 }); prev = c; }
+  return R;
+}
+const wave = (base, slope) => i => base + slope * i + Math.sin(i / 4) * base * 0.03;
+
+test('型態：日線不到 60 天不判讀', () => {
+  const r = analyzePatterns(series(30, wave(100, 0)), 2);
+  assert.match(r.done[0].v, /不到 60 天/);
+});
+
+test('型態：穩定上漲判成上升趨勢、穩定下跌判成下降趨勢', () => {
+  const up = analyzePatterns(series(200, wave(50, 0.3)), 1.5);
+  const dn = analyzePatterns(series(200, wave(120, -0.3)), 1.5);
+  const dow = r => r.done.find(x => /道氏/.test(x.k))?.v || '';
+  assert.match(dow(up), /上升/);
+  assert.match(dow(dn), /下降/);
+});
+
+test('法則總庫：輸出格式完整、沒有 NaN', () => {
+  for (const f of [wave(50, 0.3), wave(120, -0.3), wave(80, 0)]) {
+    const out = analyzeRules(series(260, f), { atr: 2 });
+    assert.ok(out.length > 30, `規則數 ${out.length}`);
+    for (const z of out) {
+      assert.ok(z.fam && z.k, '每條都有家族與名稱');
+      assert.equal(typeof z.v, 'string');
+      assert.doesNotMatch(z.v, /NaN|undefined|Infinity/, `${z.k}：${z.v}`);
+    }
+  }
+});
+
+test('法則總庫：多頭排列時 Minervini／Weinstein 不會判成下跌', () => {
+  const out = analyzeRules(series(260, wave(50, 0.3)), { atr: 1.5 });
+  const w = out.find(z => /Weinstein/.test(z.k) || /Weinstein/.test(z.fam));
+  if (w) assert.doesNotMatch(w.v, /第 ?4 ?階段|下跌階段/);
+});
+
+test('法則總庫：報告用詞不出現買賣指令', () => {
+  const out = analyzeRules(series(260, wave(50, 0.3)), { atr: 1.5 });
+  for (const z of out) assert.doesNotMatch(`${z.v}${z.sig || ''}`, /建議買進|建議賣出|目標價/);
+});
+
+test('不自動判讀清單每條都有原因', () => {
+  assert.ok(NOT_AUTO.length >= 10);
+  for (const [k, why] of NOT_AUTO) { assert.ok(k); assert.ok(why && why.length > 4); }
+});
+
+// ---- 盤中層層篩選 ----
+import { volFrac, volPace, newFlow, updateFlow, flowStats, screen, judgePending } from '../tools/finance/intraday-filter.mjs';
+
+test('日內量能曲線：開盤量大、收盤到 100%', () => {
+  assert.ok(volFrac(30) > 30 / 270, '開盤半小時成交占比高於平均');
+  assert.equal(volFrac(270), 1);
+  assert.ok(Math.abs(volPace(2200, 10000, 30) - 1) < 0.01, '30 分鐘成交 22% 均量＝步調 1 倍');
+});
+
+test('內外盤與大單：成交在委賣價算外盤，一輪量超過平常 3 倍算大單', () => {
+  const F = newFlow();
+  updateFlow(F, { v: '1000', z: '50', a: '50.1_', b: '50_' }, 10000);
+  updateFlow(F, { v: '1300', z: '50.1', a: '50.2_', b: '50.1_' }, 10000); // 300 張打在委賣 → 外盤大單
+  updateFlow(F, { v: '1310', z: '50.1', a: '50.2_', b: '50.1_' }, 10000); // 10 張打在委買 → 內盤
+  const s = flowStats(F);
+  assert.ok(s.outerShare > 0.9);
+  assert.equal(s.bigNet, 300);
+});
+
+const base = { z: 19.05, band: 0.3, pace: 1.5, flow: { outerShare: 0.8, bigNet: 500 }, book: 2, idxChg: 0.5, idxMove5: 10, stockChg: 5, instPrev: 100, min: 60 };
+test('篩選：帶量、外盤、大單、大盤同向的突破＝確認', () => {
+  const s = screen(1, { ...base, level: 18.85 });
+  assert.equal(s.confirmed, true);
+  assert.ok(s.pass >= 7);
+});
+test('篩選：量縮、內盤、大單在賣、大盤往下、只擦到＝不確認', () => {
+  const s = screen(1, { ...base, z: 18.86, level: 18.85, pace: 0.6, flow: { outerShare: 0.3, bigNet: -200 }, book: 0.4, idxMove5: -10, stockChg: 0.2, idxChg: 0, instPrev: -800 });
+  assert.equal(s.confirmed, false);
+  assert.ok(s.bad.length >= 5);
+});
+test('待確認：退回另一邊＝假訊號；站穩兩輪且篩選過＝確認；一直不過＝條件不足', () => {
+  const good = screen(1, { ...base, level: 18.85 }), weak = screen(1, { ...base, level: 18.85, pace: 0.5, flow: { outerShare: 0.3, bigNet: -1 }, book: 0.5, idxMove5: -1, stockChg: 0, idxChg: 0, instPrev: -1 });
+  assert.equal(judgePending({ level: 18.85 }, 1, 18.80, good).verdict, 'fake');
+  const pd = { level: 18.85 };
+  assert.equal(judgePending(pd, 1, 19.0, good).verdict, 'wait');
+  assert.equal(judgePending(pd, 1, 19.0, good).verdict, 'confirmed');
+  const pw = { level: 18.85 }; let v; for (let i = 0; i < 8; i++) v = judgePending(pw, 1, 19.0, weak).verdict;
+  assert.equal(v, 'weak');
+});

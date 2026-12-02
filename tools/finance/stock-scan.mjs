@@ -59,8 +59,23 @@ function rowsOf(code) {
     name = (j.title || '').split(/\s+/)[2] || name;
     for (const r of j.data) { const o = n(r[3]), h = n(r[4]), l = n(r[5]), c = n(r[6]); if (o == null || c == null) continue; const [y, mm, dd] = r[0].split('/'); rows.push({ d: `${+y + 1911}-${mm}-${dd}`, v: Math.round(n(r[1]) / 1000), val: n(r[2]), o, h, l, c, ex: /^X/.test(String(r[7]).trim()) }); }
   }
-  if (rows.length) src('證交所 STOCK_DAY 個股日成交（未還原；跨除權息的長天期比較要小心）');
-  return { name, rows };
+  if (rows.length) { src('證交所 STOCK_DAY 個股日成交（未還原；跨除權息的長天期比較要小心）'); return { name, rows, ex: 'tse' }; }
+  return rowsOtc(code);
+}
+// 上櫃：櫃買中心 tradingStock（張、仟元），快取和關卡圖共用 otc-<代號>-<月>.json
+function rowsOtc(code) {
+  const rows = []; let name = code;
+  for (const m of monthsBack(13)) {
+    const f = path.join(LVC, `otc-${code}-${m}.json`); let j = null;
+    const fresh = fs.existsSync(f) && (m !== monthsBack(1)[0] || Date.now() - fs.statSync(f).mtimeMs < 3600e3);
+    if (fresh) { try { j = JSON.parse(fs.readFileSync(f, 'utf8')); } catch {} }
+    if (!j) { j = json(`https://www.tpex.org.tw/www/zh-tw/afterTrading/tradingStock?code=${code}&date=${m.slice(0, 4)}/${m.slice(4, 6)}/01&response=json`); if (j && j.stat === 'ok') fs.writeFileSync(f, JSON.stringify(j)); }
+    const data = j?.tables?.[0]?.data; if (!data) continue;
+    name = j.name || name;
+    for (const r of data) { const o = n(r[3]), h = n(r[4]), l = n(r[5]), c = n(r[6]); if (o == null || c == null) continue; const [y, mm, dd] = r[0].split('/'); rows.push({ d: `${+y + 1911}-${mm}-${dd}`, v: Math.round(n(r[1])), val: n(r[2]) * 1000, o, h, l, c, ex: false }); }
+  }
+  if (rows.length) src('櫃買中心 tradingStock 個股日成交（上櫃；未還原，除權息日未標記）');
+  return { name, rows, ex: rows.length ? 'otc' : null };
 }
 
 // ---------- 指標 ----------
@@ -118,7 +133,8 @@ function candles(w) {
 }
 
 // ---------- 籌碼：近 10 個交易日法人、融資券 ----------
-function chips(code, dates) {
+function chips(code, dates, ex = 'tse') {
+  if (ex === 'otc') return chipsOtc(code, dates);
   const inst = [];
   for (const d of dates) { const ymd = d.replace(/-/g, ''); const f = path.join(LVC, 't86', ymd + '.json'); let j = null;
     if (fs.existsSync(f)) { try { j = JSON.parse(fs.readFileSync(f, 'utf8')); } catch {} }
@@ -137,11 +153,30 @@ function chips(code, dates) {
     ftTogether3: last3.length === 3 && last3.some(d => d.f > 0 && d.t > 0), margin: m, shortRatio: m && m.bal ? m.short / m.bal * 100 : null };
 }
 
+// 上櫃籌碼：櫃買中心 insti/dailyTrade（逐日）＋ OpenAPI 融資融券餘額（最新一日）
+function chipsOtc(code, dates) {
+  const inst = [];
+  for (const d of dates) { const f = path.join(LVC, 't86', `otc-${d.replace(/-/g, '')}.json`); let j = null;
+    if (fs.existsSync(f)) { try { j = JSON.parse(fs.readFileSync(f, 'utf8')); } catch {} }
+    if (!j) { j = json(`https://www.tpex.org.tw/www/zh-tw/insti/dailyTrade?type=Daily&sect=EW&date=${d.replace(/-/g, '/')}&response=json`); if (j && j.stat === 'ok') fs.writeFileSync(f, JSON.stringify(j)); }
+    const r = j?.tables?.[0]?.data?.find(x => String(x[0]).trim() === code); if (!r) continue;
+    const k = s => Math.round(n(s) / 1000); inst.push({ d, f: k(r[10]), t: k(r[13]), dl: k(r[22]), all: k(r[23]) }); }
+  if (inst.length) src('櫃買中心 三大法人買賣明細（逐日）');
+  const streak = key => { let s = 0; const sign = Math.sign(inst.at(-1)?.[key] || 0); if (!sign) return 0; for (let k = inst.length - 1; k >= 0 && Math.sign(inst[k][key]) === sign; k--) s++; return s * sign; };
+  const last3 = inst.slice(-3);
+  const mr = (daily('tpex_margin', 'https://www.tpex.org.tw/openapi/v1/tpex_mainboard_margin_balance') || []).find(x => String(x.SecuritiesCompanyCode).trim() === code);
+  const m = mr ? { bal: n(mr.MarginPurchaseBalance), short: n(mr.ShortSaleBalance), limit: n(mr.MarginPurchaseQuota), note: String(mr.Note || '').trim(), use: n(mr.MarginPurchaseUtilizationRate) } : null;
+  if (m) src('櫃買中心 OpenAPI 融資融券餘額');
+  return { inst, fStreak: streak('f'), tStreak: streak('t'), sync: inst.length ? (inst.at(-1).f > 0 && inst.at(-1).t > 0 && inst.at(-1).dl > 0 ? '三大法人同步買超' : inst.at(-1).f < 0 && inst.at(-1).t < 0 && inst.at(-1).dl < 0 ? '三大法人同步賣超' : '方向不一致') : null,
+    ftTogether3: last3.length === 3 && last3.some(d => d.f > 0 && d.t > 0), margin: m, shortRatio: m && m.bal ? m.short / m.bal * 100 : null };
+}
+
 // ---------- 集保股權分散（每週）：大戶比率 ----------
 function holders(code) {
   const f = path.join(CACHE, `tdcc-${TODAY}.csv`); let t = fs.existsSync(f) ? fs.readFileSync(f, 'utf8') : null;
   if (!t) { t = fetchText('https://opendata.tdcc.com.tw/getOD.ashx?id=1-5'); if (t && t.includes('證券代號')) fs.writeFileSync(f, t); else return null; }
-  const rows = t.split(/\r?\n/).filter(l => l.includes(`,${code},`)).map(l => l.split(','));
+  // 證券代號欄有補空白（例「2801  」），要先去空白再比對，否則會誤配到「人數」欄剛好等於代號的別檔
+  const rows = t.split(/\r?\n/).map(l => l.split(',')).filter(r => String(r[1] || '').trim() === code);
   if (!rows.length) return null; src('集保結算所 股權分散表（每週）');
   const lv = k => rows.find(r => Number(r[2]) === k); const pct = k => n(lv(k)?.[5]) || 0;
   const big400 = [12, 13, 14, 15].reduce((s, k) => s + pct(k), 0), big1000 = pct(15), small = [1, 2, 3, 4, 5].reduce((s, k) => s + pct(k), 0);
@@ -195,6 +230,23 @@ const all = {
   pcr: daily('PutCallRatio', 'https://openapi.taifex.com.tw/v1/PutCallRatio'), fx: daily('fx', 'https://openapi.taifex.com.tw/v1/DailyForeignExchangeRates'),
   us: Object.fromEntries(['SP500', 'NASDAQCOM', 'DJIA'].map(s => [s, daily('fred-' + s, `https://fred.stlouisfed.org/graph/fredgraph.csv?id=${s}`, u => { const t = fetchText(u); if (!t || !t.includes(',')) return null; return t.trim().split('\n').slice(1).map(l => l.split(',')).filter(r => n(r[1]) != null).slice(-30).map(r => ({ d: r[0], v: n(r[1]) })); })])),
 };
+// 上櫃資料集（櫃買 OpenAPI），轉成和上市一樣的欄位名，後面程式共用
+let OTCA = null;
+function otcAll() {
+  if (OTCA) return OTCA; const T = 'https://www.tpex.org.tw/openapi/v1/'; const g = k => daily('tpex-' + k, T + k) || [];
+  const cc = x => String(x.SecuritiesCompanyCode ?? '').trim();
+  OTCA = {
+    profile: g('mopsfin_t187ap03_O').map(x => ({ 公司代號: cc(x), 產業別: x.SecuritiesIndustryCode, 實收資本額: x['Paidin.Capital.NTDollars'] })),
+    rev: g('mopsfin_t187ap05_O'),
+    eps: g('mopsfin_t187ap14_O').map(x => ({ 公司代號: cc(x), 產業別: x['產業別'], '基本每股盈餘(元)': x['基本每股盈餘'], 年度: x.Year, 季別: x['季別'], 營業外收入及支出: x['營業外收入及支出'], 營業利益: x['營業利益'], 營業收入: x['營業收入'], 稅後淨利: x['稅後淨利'] })),
+    val: g('tpex_mainboard_peratio_analysis').map(x => ({ Code: cc(x), PEratio: x.PriceEarningRatio, PBratio: x.PriceBookRatio, DividendYield: x.YieldRatio, Date: x.Date })),
+    punish: g('tpex_disposal_information').map(x => ({ Code: cc(x), DispositionPeriod: x.DispositionPeriod, ReasonsOfDisposition: x.DispositionReasons, DispositionMeasures: (String(x.DisposalCondition || '').match(/處置措施：\(1\)([^；;(]+)/) || [, '見櫃買公告'])[1].trim() })),
+    notice: g('tpex_trading_warning_information').map(x => ({ Code: cc(x), TradingInfoForAttention: x.TradingInformation })),
+    news: g('mopsfin_t187ap04_O').map(x => ({ ...x, 公司代號: cc(x) })),
+  };
+  for (const [k, v] of Object.entries(OTCA)) if (v.length) src(`櫃買中心 OpenAPI ${k}`);
+  return OTCA;
+}
 const by = (arr, code, k = '公司代號') => (Array.isArray(arr) ? arr : []).filter(x => String(x[k] ?? x.Code).trim() === code);
 
 // 產業熱度：今天各產業平均漲跌與成交金額（上市普通股）
@@ -221,20 +273,21 @@ const TAIEX = (() => { const out = [];
     for (const r of j?.data || []) { const [y, mm, dd] = r[0].split('/'); out.push({ d: `${+y + 1911}-${mm}-${dd}`, c: n(r[4]) }); } }
   if (out.length) src('證交所 FMTQIK 加權指數每日收盤'); return out; })();
 for (const code of codes) {
-  const { name, rows } = rowsOf(code);
+  const { name, rows, ex: MKT } = rowsOf(code);
+  const A = MKT === 'otc' ? { ...all, ...otcAll(), margin3: null, dt: null, exdiv: null, insiders: null } : all;
   const L = { code }; const out = []; const layers = [];
   const layer = (k, status, lines) => layers.push({ k, status, lines });
-  if (!rows.length) { log(`${code} 抓不到日成交（上櫃股票還不支援，或證交所暫時擋查詢）`); }
+  if (!rows.length) { log(`${code} 抓不到日成交（證交所與櫃買中心都查不到，或暫時擋查詢）`); }
   const T = rows.length >= 30 ? tech(rows) : null;
-  const P = by(all.profile, code)[0], R = by(all.rev, code)[0], E = by(all.eps, code)[0], M3 = by(all.margin3, code)[0], V = by(all.val, code, 'Code')[0];
+  const P = by(A.profile, code)[0], R = by(A.rev, code)[0], E = by(A.eps, code)[0], M3 = by(A.margin3, code)[0], V = by(A.val, code, 'Code')[0];
   const F = { industry: P ? (IND_NAME[P['產業別']] || P['產業別']) : E?.['產業別'], capital: P ? n(P['實收資本額']) : null, eps: E ? n(E['基本每股盈餘(元)']) : null, epsQ: E ? `${E['年度']} 年第 ${E['季別']} 季累計` : null,
-    gm: M3 ? n(M3['毛利率(%)(營業毛利)/(營業收入)']) : null, opMargin: M3 ? n(M3['營業利益率(%)(營業利益)/(營業收入)']) : null, net: M3 ? n(M3['稅後純益率(%)(稅後純益)/(營業收入)']) : null,
+    gm: M3 ? n(M3['毛利率(%)(營業毛利)/(營業收入)']) : null, opMargin: M3 ? n(M3['營業利益率(%)(營業利益)/(營業收入)']) : E?.['營業收入'] ? r2(n(E['營業利益']) / n(E['營業收入']) * 100) : null, net: M3 ? n(M3['稅後純益率(%)(稅後純益)/(營業收入)']) : E?.['營業收入'] ? r2(n(E['稅後淨利']) / n(E['營業收入']) * 100) : null,
     nonOp: E ? n(E['營業外收入及支出']) : null, opInc: E ? n(E['營業利益']) : null,
     revYoY: R ? n(R['營業收入-去年同月增減(%)']) : null, revMoM: R ? n(R['營業收入-上月比較增減(%)']) : null, revCum: R ? n(R['累計營業收入-前期比較增減(%)']) : null, revYm: R ? R['資料年月'] : null, revNote: R?.['備註'],
     pe: V ? n(V.PEratio) : null, pb: V ? n(V.PBratio) : null, dy: V ? n(V.DividendYield) : null };
-  const pun = by(all.punish, code, 'Code'), noti = by(all.notice, code, 'Code').filter(x => x.Code), dt = by(all.dt, code, 'Code')[0], ex = by(all.exdiv, code, 'Code'), news = by(all.news, code), ins = by(all.insiders, code);
+  const pun = by(A.punish, code, 'Code'), noti = by(A.notice, code, 'Code').filter(x => x.Code), dt = by(A.dt, code, 'Code')[0], ex = by(A.exdiv, code, 'Code'), news = by(A.news, code), ins = by(A.insiders, code);
   L.disposition = pun.length > 0;
-  const C = T ? chips(code, rows.slice(-10).map(x => x.d)) : null;
+  const C = T ? chips(code, rows.slice(-10).map(x => x.d), MKT) : null;
   const HD = holders(code);
   const K = T ? classify(T, F, L) : { tags: ['資料不足'], fit: [] };
 
@@ -246,7 +299,7 @@ for (const code of codes) {
   layer('基本面', F.eps != null || F.revYoY != null ? '已查' : '查不到', [
     F.revYm ? `月營收 ${F.revYm.slice(0, 3)}/${F.revYm.slice(3)}：月增 ${sg(F.revMoM)}%、年增 ${sg(F.revYoY)}%、累計年增 ${sg(F.revCum)}%${F.revNote && F.revNote !== '-' ? `；公司說明：${F.revNote}` : ''}` : '月營收：查不到',
     F.eps != null ? `${F.epsQ} EPS ${f2(F.eps)} 元；營業利益 ${f1(F.opInc / 1e5)} 億、業外 ${f1(F.nonOp / 1e5)} 億${F.opInc != null && F.nonOp != null && F.opInc + F.nonOp ? `（業外占稅前約 ${f1(F.nonOp / (F.opInc + F.nonOp) * 100)}%）` : ''}` : 'EPS：查不到',
-    F.gm != null ? `三率（累計）：毛利率 ${f2(F.gm)}%、營業利益率 ${f2(F.opMargin)}%、稅後純益率 ${f2(F.net)}%` : '三率：查不到',
+    F.gm != null ? `三率（累計）：毛利率 ${f2(F.gm)}%、營業利益率 ${f2(F.opMargin)}%、稅後純益率 ${f2(F.net)}%` : F.opMargin != null ? `營業利益率 ${f2(F.opMargin)}%、稅後純益率 ${f2(F.net)}%（累計，用綜合損益表自算；上櫃毛利率櫃買 OpenAPI 沒給 → 查不到）` : '三率：查不到',
     '三率三升、營收連月成長、合約負債、ROE：需要逐期歷史，證交所 OpenAPI 只給最新一期 → 查不到（要從觀測站逐期抓，待接）']);
   // 2 估值
   layer('估值', V ? '已查' : '查不到', [V ? `本益比 ${V.PEratio || '—'}、股價淨值比 ${V.PBratio || '—'}、殖利率 ${V.DividendYield || '—'}%（${rocD(V.Date)}）` : '查不到', '本益比／淨值比位階、河流圖：要每天存歷史才能排百分位 → 查不到（從今天開始存）']);
@@ -284,7 +337,7 @@ for (const code of codes) {
     `近 ${C.inst.length} 日合計（張）：外資 ${C.inst.reduce((s, d) => s + d.f, 0).toLocaleString()}、投信 ${C.inst.reduce((s, d) => s + d.t, 0).toLocaleString()}、自營 ${C.inst.reduce((s, d) => s + d.dl, 0).toLocaleString()}`,
     C.margin ? `融資餘額 ${C.margin.bal?.toLocaleString()} 張、融券 ${C.margin.short?.toLocaleString()} 張、券資比 ${f2(C.shortRatio)}%${C.margin.note ? `；註記「${C.margin.note}」` : ''}` : '融資券：查不到',
     HD ? `集保大戶（${HD.date}）：400 張以上 ${HD.big400}%、1000 張以上 ${HD.big1000}%、50 張以下散戶 ${HD.small50}%、股東 ${HD.holders?.toLocaleString()} 人${HD.prev ? `；400 張以上比上次 ${sg(HD.big400 - HD.prev.big400)} 個百分點` : '；上週資料還沒存，下週起才能比'}` : '集保大戶：查不到',
-    `當沖：${dt ? `可現股當沖${dt.Suspension ? `（${dt.Suspension}）` : ''}` : '不在現股當沖標的清單'}；當沖佔比、外資持股比、借券賣出餘額：證交所頁面擋自動查詢 → 查不到`,
+    `當沖：${MKT === 'otc' ? '上櫃當沖標的清單未接 → 查不到' : dt ? `可現股當沖${dt.Suspension ? `（${dt.Suspension}）` : ''}` : '不在現股當沖標的清單'}；當沖佔比、外資持股比、借券賣出餘額：證交所頁面擋自動查詢 → 查不到`,
     '主力分點、單一分點集中：證交所分點查詢有驗證碼，不能自動抓 → 查不到']);
   else layer('籌碼', '查不到', ['日期資料不足']);
   // 5 波段
@@ -294,7 +347,7 @@ for (const code of codes) {
   layer('波段（關卡）', lvj ? '已查' : '查不到', lvj ? [`關卡圖 ${lvj.date}：` + Object.values(lvj.levels).map(l => `${l.key} ${l.txt}`).join('、'), '每種關卡的歷史回測勝率：回測進行中'] : ['先跑 node tools/finance/levels.mjs ' + code]);
   // 6 交易規則
   layer('交易規則', '已查', [
-    pun.length ? `⚠️ 處置中：${pun.map(p => `${p.DispositionPeriod}（${p.DispositionMeasures}，${p.ReasonsOfDisposition}）`).join('；')}` : '處置股：不在證交所處置清單',
+    pun.length ? `⚠️ 處置中：${pun.map(p => `${p.DispositionPeriod}（${p.DispositionMeasures}，${p.ReasonsOfDisposition}）`).join('；')}` : `處置股：不在${MKT === 'otc' ? '櫃買中心' : '證交所'}處置清單`,
     noti.length ? `⚠️ 注意股：${noti.map(x => x.TradingInfoForAttention).join('；')}` : '注意股：今天不在清單',
     T ? `流動性：近 20 日平均 ${Math.round(T.avgVol20).toLocaleString()} 張、約 ${f1(T.avgVal20 / 1e8)} 億元／天${T.avgVol20 < 500 ? '（偏低）' : ''}` : '流動性：查不到',
     T ? `ATR(14) ${f2(T.atr)} 元（每天平均波動約 ${f1(T.atr / T.close * 100)}%）；漲跌停 ±10%` : '',
