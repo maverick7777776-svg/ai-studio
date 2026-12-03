@@ -89,3 +89,7 @@ Quan 給了 `daman-ovo-0404/tarot-skill`。MIT 授權，已放進 repo；靜態�
 | img2threejs | 參考圖裡的物體用純程式重建成 Three.js 模型：讀圖→規格→產生程式→截圖並排比對自我修正→（需要時）加骨架 | 展圖匠（照核准 2D 原畫重建大樓道具）、彩圖師（2D 原畫附細節清單） |
 
 判斷：直接補 Quan「先 2D 再 3D、3D 要跟 2D 一樣」的流程缺口。只重建工作室自己核准的原創圖。
+
+## 2026-12-03 新增：Claude 外掛大全 42 項
+
+Quan 傳來 42 項外掛清單，逐項查證後收進 6 個（superpowers、impeccable、taste-skill、emil-design-eng、humanizer、caveman），其餘已有、免費加進安裝腳本、要金鑰或暫不裝，完整表格與分配見 [PLUGIN-42.md](PLUGIN-42.md)。

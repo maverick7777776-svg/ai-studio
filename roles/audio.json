@@ -135,7 +135,8 @@
       "響度量測：crew loudness（ffmpeg ebur128，目標 −14 LUFS／−1 dBTP）",
       "音檔規格單與響度紀錄（memory/works/audio/）",
       "參考試聽曲與交付規格表",
-      "auto-skill-finder（缺技能時先找現成的；安裝新技能要 Quan 同意）"
+      "auto-skill-finder（缺技能時先找現成的；安裝新技能要 Quan 同意）",
+      "faster-whisper（Whisper 本機逐字稿，錄音轉文字）"
     ],
     "connectors": [],
     "needsQuan": []

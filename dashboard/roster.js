@@ -108,7 +108,8 @@ window.__ROSTER__ = [
    "響度量測：crew loudness",
    "音檔規格單與響度紀錄",
    "參考試聽曲與交付規格表",
-   "auto-skill-finder"
+   "auto-skill-finder",
+   "faster-whisper"
   ]
  },
  {
@@ -128,7 +129,8 @@ window.__ROSTER__ = [
   "tools": [
    "會議室設備檢查表",
    "簡報與影片播放規格表",
-   "auto-skill-finder"
+   "auto-skill-finder",
+   "faster-whisper"
   ]
  },
  {
@@ -1306,7 +1308,8 @@ window.__ROSTER__ = [
    "tesseract 繁中 OCR",
    "docs",
    "auto-skill-finder",
-   "工具櫃 studio kit ocr \u003cpdf 或圖片> [--out 文字.md]"
+   "工具櫃 studio kit ocr \u003cpdf 或圖片> [--out 文字.md]",
+   "faster-whisper"
   ]
  },
  {
@@ -1554,7 +1557,8 @@ window.__ROSTER__ = [
    "Playwright",
    "工具櫃 studio kit zhtw \u003c文字檔>",
    "Noto CJK 字型",
-   "auto-skill-finder"
+   "auto-skill-finder",
+   "ffmpeg＋faster-whisper"
   ]
  }
 ];

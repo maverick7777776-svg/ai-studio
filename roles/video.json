@@ -121,7 +121,8 @@
       "Playwright（錄製網頁、3D 世界畫面當素材）",
       "工具櫃 studio kit zhtw <文字檔>（字幕轉台灣正體用語）",
       "Noto CJK 字型（字幕中文正確顯示）",
-      "auto-skill-finder（缺技能時先找現成的：已安裝→未啟用→skills.sh；安裝新技能要 Quan 同意）"
+      "auto-skill-finder（缺技能時先找現成的：已安裝→未啟用→skills.sh；安裝新技能要 Quan 同意）",
+      "ffmpeg＋faster-whisper（剪、轉檔、字幕逐字稿）"
     ],
     "connectors": [],
     "needsQuan": [
