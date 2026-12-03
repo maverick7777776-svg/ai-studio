@@ -1,0 +1,8 @@
+Use your image generation tool to create ONE PORTRAIT image, aspect ratio 2:3 (1024x1536 or larger, the largest size the tool allows). Do not write code or edit files; generate the image once and stop.
+
+The attached image is a landscape artwork. Recompose THIS SAME scene as a vertical 2:3 portrait image:
+- Keep the scene, every object, materials, colors, lighting, time of day and the character designs exactly consistent with the attached image. Only the framing changes from horizontal to vertical.
+- Extend the picture upward and downward (more sky or ceiling above, more ground or floor below) so it fills the tall frame naturally. Do NOT simply crop a narrow slice of the original.
+- Keep the main subject in the middle of the frame.
+- Architecture and materials stay photorealistic; only characters (if any) are stylized rounded clay figures with big eyes, as in the attached image. Do not add new characters.
+- No text, letters, logos or watermarks other than what already exists in the attached image. No extra purple glow or new colored lights.
