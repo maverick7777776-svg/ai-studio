@@ -21,7 +21,8 @@
   const MATS = new Map();
   const std = o => { const plain = !o.map && !o.transparent && !o.emissiveMap; const k = plain ? JSON.stringify(o) : null;
     if (k && MATS.has(k)) return MATS.get(k); const m = new T.MeshStandardMaterial(Object.assign({ roughness: 0.6, metalness: 0 }, o)); if (k) MATS.set(k, m); return m; };
-  function box(g, w, h, d, m, x, y, z, cast = true) { const o = new T.Mesh(new T.BoxGeometry(w, h, d), m); o.position.set(x, y, z); o.castShadow = cast; o.receiveShadow = true; g.add(o); return o; }
+  const BG = new Map(), bgeo = (w, h, d) => { const k = w + ',' + h + ',' + d; if (!BG.has(k)) BG.set(k, new T.BoxGeometry(w, h, d)); return BG.get(k); };   // §5：同尺寸方塊共用幾何
+  function box(g, w, h, d, m, x, y, z, cast = true) { const o = new T.Mesh(bgeo(w, h, d), m); o.position.set(x, y, z); o.castShadow = cast; o.receiveShadow = true; g.add(o); return o; }
   function cyl(g, r1, r2, h, m, x, y, z, seg = 16) { const o = new T.Mesh(new T.CylinderGeometry(r1, r2, h, seg), m); o.position.set(x, y, z); o.castShadow = true; o.receiveShadow = true; g.add(o); return o; }
   function plane(g, w, h, m, x, y, z, ry) { const o = new T.Mesh(new T.PlaneGeometry(w, h), m); o.position.set(x, y, z); o.rotation.y = ry; g.add(o); return o; }
   const DYN = { env: null, ci: null, lamp: null, key: '' };
