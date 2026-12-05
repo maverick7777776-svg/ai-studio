@@ -136,7 +136,8 @@
       "裝置相容性測試：crew devices（Playwright，5 種螢幕）",
       "裝置矩陣與截圖比對紀錄（memory/works/devicelab/）",
       "觸控與可讀性檢查規則",
-      "auto-skill-finder（缺技能時先找現成的；安裝新技能要 Quan 同意）"
+      "auto-skill-finder（缺技能時先找現成的；安裝新技能要 Quan 同意）",
+      "gamedev-skills performance-optimization（效能分析與手機分級畫質預算，vendor/gamedev-skills）"
     ],
     "connectors": [],
     "needsQuan": []
