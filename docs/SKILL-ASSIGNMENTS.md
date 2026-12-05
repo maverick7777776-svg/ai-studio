@@ -89,3 +89,14 @@ Quan 給了 `daman-ovo-0404/tarot-skill`。MIT 授權，已放進 repo；靜態�
 | img2threejs | 參考圖裡的物體用純程式重建成 Three.js 模型：讀圖→規格→產生程式→截圖並排比對自我修正→（需要時）加骨架 | 展圖匠（照核准 2D 原畫重建大樓道具）、彩圖師（2D 原畫附細節清單） |
 
 判斷：直接補 Quan「先 2D 再 3D、3D 要跟 2D 一樣」的流程缺口。只重建工作室自己核准的原創圖。
+
+## 2026-12-05 新增：gamedev-skills 精選六技能（vendor/gamedev-skills）
+
+每日外部成果整合帶回：`gamedev-skills/awesome-gamedev-agent-skills`（Apache-2.0）79 個技能挑 6 個，全是 Markdown、無程式。
+
+| 技能 | 分給誰 |
+|---|---|
+| threejs-scene-setup、threejs-materials-lighting、threejs-gltf-loading | 展圖匠（餘裕之境大樓寫實升級） |
+| camera-systems | 展圖匠、映霧師（配 CAMERA-MOVES 運鏡） |
+| ai-behavior-trees-utility-ai | 點墨師、展圖匠（角色依性格權重自己選行動，不寫死） |
+| performance-optimization | 展圖匠、試機匠（手機分級畫質，不降質） |

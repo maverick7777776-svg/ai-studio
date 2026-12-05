@@ -9,3 +9,4 @@
 - 2026-11-03｜作品｜🎖 初作：網頁效能／SEO／無障礙分數：index.html｜[files/2026-11-03-lighthouse-index.html.md](files/2026-11-03-lighthouse-index.html.md)｜工具櫃 studio kit；效能 93、無障礙 100、最佳做法 96、SEO 100
 - 2026-12-01｜新工具｜hallmark 反 AI 感版面技能｜[vendor/hallmark/SOURCE.md](../../../vendor/hallmark/SOURCE.md)｜每日外部成果整合帶回（Nutlope/hallmark，MIT）。版面骨架、主題與 sloplint 交件檢查；生圖要付費金鑰不用，install 腳本不跑。
 - 2026-12-02｜新工具｜img2threejs 參考圖轉 Three.js｜[vendor/img2threejs/SOURCE.md](../../../vendor/img2threejs/SOURCE.md)｜每日外部成果整合帶回（Apache-2.0）。照核准 2D 原畫用程式重建 3D 物件並並排比對；安裝器與影像辨識套件不用。
+- 2026-12-05｜新工具｜gamedev-skills 精選六技能｜[vendor/gamedev-skills/SOURCE.md](../../../vendor/gamedev-skills/SOURCE.md)｜每日外部成果整合帶回（Apache-2.0，純文件）。Three.js 場景、材質燈光、鏡頭、行為樹效用 AI、效能預算。

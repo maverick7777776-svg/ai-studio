@@ -12,3 +12,4 @@
 - 2026-11-25｜作品｜🎖 初作 裝置相容性報告：index.html｜memory/works/devicelab/runs/2026-11-25/report.md｜360×640✗ 390×844✗ 768×1024✗ 1366×768✓ 1920×1080✓
 - 2026-11-25｜方案｜定裝圖（Quan 2026-11-25 12:25 核准：「都合併」）｜reference/art/new-roles/17-lineup.png、17-in-building.png｜GPT 依角色檔外形畫，3D 外形照圖調整。
 - 2026-11-24｜方案｜角色方案「一機百面」｜roles/devicelab.json｜招牌能力、做事方法與作品迴路的設計。外形 2D 圖待 Quan 核准；初作等上工後實際做出第一件再登記。
+- 2026-12-05｜新工具｜gamedev-skills 精選六技能｜[vendor/gamedev-skills/SOURCE.md](../../../vendor/gamedev-skills/SOURCE.md)｜每日外部成果整合帶回（Apache-2.0，純文件）。Three.js 場景、材質燈光、鏡頭、行為樹效用 AI、效能預算。
