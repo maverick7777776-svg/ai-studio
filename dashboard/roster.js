@@ -156,7 +156,8 @@ window.__ROSTER__ = [
    "propose_skills",
    "task-observer",
    "save-token-quota",
-   "auto-skill-finder"
+   "auto-skill-finder",
+   "gamedev-skills ai-behavior-trees-utility-ai"
   ]
  },
  {
@@ -410,7 +411,8 @@ window.__ROSTER__ = [
    "裝置相容性測試：crew devices",
    "裝置矩陣與截圖比對紀錄",
    "觸控與可讀性檢查規則",
-   "auto-skill-finder"
+   "auto-skill-finder",
+   "gamedev-skills performance-optimization"
   ]
  },
  {
@@ -732,7 +734,8 @@ window.__ROSTER__ = [
    "工具櫃 studio kit lighthouse \u003c網址或 html 檔>",
    "工具櫃 studio kit shot \u003c網址或 html 檔> [--width 1280] [--height 800]",
    "hallmark",
-   "img2threejs"
+   "img2threejs",
+   "gamedev-skills 六技能"
   ]
  },
  {
@@ -1558,7 +1561,8 @@ window.__ROSTER__ = [
    "工具櫃 studio kit zhtw \u003c文字檔>",
    "Noto CJK 字型",
    "auto-skill-finder",
-   "ffmpeg＋faster-whisper"
+   "ffmpeg＋faster-whisper",
+   "gamedev-skills camera-systems"
   ]
  }
 ];

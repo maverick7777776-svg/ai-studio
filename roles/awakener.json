@@ -122,7 +122,8 @@
       "propose_skills（提議新技能卡）",
       "task-observer（技能觀察與每週改良，vendor/task-observer）",
       "save-token-quota（角色引擎與模型選型：Haiku／Sonnet／Opus）",
-      "auto-skill-finder（缺技能時先找現成的：已安裝→未啟用→skills.sh；安裝新技能要 Quan 同意）"
+      "auto-skill-finder（缺技能時先找現成的：已安裝→未啟用→skills.sh；安裝新技能要 Quan 同意）",
+      "gamedev-skills ai-behavior-trees-utility-ai（行為樹＋效用評分，讓角色依性格權重自己選行動、不寫死，vendor/gamedev-skills）"
     ],
     "connectors": [],
     "needsQuan": [],

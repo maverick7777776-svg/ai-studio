@@ -5,6 +5,18 @@
 
 <!-- 新紀錄寫在這行下面 -->
 
+## 2026-12-05（補 12/03–12/05 三天，前兩次排程中斷沒跑完）
+
+**看過**
+- gamedev-skills/awesome-gamedev-agent-skills（Apache-2.0，★1.3 萬，79 技能）→ **收 6 個**（Three.js 三個、鏡頭、行為樹效用 AI、效能）
+- tt-a1i/archify（Apache-2.0＋MIT 雙授權，★10 萬）想法或程式碼畫成互動圖 → 不收：repo 135 MB、整套網站與工具鏈，工作室已有 artifact-diagramming；只學它「一頁回答」的版面原理
+- coreyhaines31/marketingskills（MIT）→ 先不收，與已裝 marketing 外掛、searchfit-seo 大幅重疊
+
+**收進來**：gamedev-skills 六技能 → vendor/gamedev-skills
+**只學原理**：archify
+**拒絕**：無
+
+
 ## 2026-12-02
 
 **看過**
