@@ -12,6 +12,16 @@
         "manager": 2,
         "reviewer": 2
       }
+    },
+    "2026-12-06": {
+      "runs": 8,
+      "tokens": 0,
+      "byRole": {
+        "inventory": 2,
+        "verifier": 2,
+        "tester": 2,
+        "secretary": 2
+      }
     }
   }
 }

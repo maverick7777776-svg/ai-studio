@@ -31,6 +31,16 @@
         "creative"
       ],
       "registeredAt": "2026-11-03"
+    },
+    {
+      "id": "quantdesk",
+      "name": "量序 QuantDesk（量化交易核心軟體）",
+      "config": "projects/quantdesk/project.json",
+      "tags": [
+        "finance-office",
+        "quant"
+      ],
+      "registeredAt": "2026-12-06"
     }
   ]
 }

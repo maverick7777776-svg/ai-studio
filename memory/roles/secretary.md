@@ -11,3 +11,5 @@
 - 2026-11-02 萬象股界／專案盤點：同意，已寫入 projects/wanxiang-stock-world/inventory.json 與 INVENTORY.md（含 1 則異議，原文保留）
 - 2026-11-02 萬象股界／專案盤點：同意，已寫入 projects/wanxiang-stock-world/inventory.json 與 INVENTORY.md（含 1 則異議，原文保留）
 - 2026-11-02 萬象股界／專案盤點：同意，已寫入 projects/wanxiang-stock-world/inventory.json 與 INVENTORY.md（含 1 則異議，原文保留）
+- 2026-12-06 量序 QuantDesk（量化交易核心軟體）／專案盤點：同意，已寫入 projects/quantdesk/inventory.json 與 INVENTORY.md
+- 2026-12-06 量序 QuantDesk（量化交易核心軟體）／專案盤點：同意，已寫入 projects/quantdesk/inventory.json 與 INVENTORY.md
