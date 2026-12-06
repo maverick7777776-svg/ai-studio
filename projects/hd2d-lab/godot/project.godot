@@ -1,0 +1,50 @@
+; 鷺汀坡 HD-2D（Godot 4.4，Forward+）
+config_version=5
+
+[application]
+
+config/name="鷺汀坡 HD-2D"
+config/description="原創 HD-2D 場景：像素材質＋真 3D 光影"
+run/main_scene="res://main.tscn"
+config/features=PackedStringArray("4.4", "Forward Plus")
+
+[display]
+
+window/size/viewport_width=1600
+window/size/viewport_height=900
+window/stretch/mode="disabled"
+window/handheld/orientation=6
+
+[importer_defaults]
+
+texture={
+"compress/mode": 0,
+"mipmaps/generate": true,
+"process/fix_alpha_border": true
+}
+
+[rendering]
+
+renderer/rendering_method="forward_plus"
+renderer/rendering_method.mobile="forward_plus"
+renderer/rendering_method.web="gl_compatibility"
+textures/canvas_textures/default_texture_filter=0
+textures/default_filters/anisotropic_filtering_level=0
+anti_aliasing/quality/msaa_3d=2
+lights_and_shadows/directional_shadow/size=8192
+lights_and_shadows/directional_shadow/soft_shadow_filter_quality=4
+lights_and_shadows/positional_shadow/soft_shadow_filter_quality=4
+lights_and_shadows/positional_shadow/atlas_size=8192
+environment/volumetric_fog/volume_size=256
+environment/volumetric_fog/volume_depth=128
+environment/volumetric_fog/use_filter=0
+environment/ssao/quality=3
+environment/ssao/half_size=false
+environment/ssil/quality=3
+environment/ssil/half_size=false
+environment/screen_space_reflection/roughness_quality=3
+environment/glow/upscale_mode=1
+camera/depth_of_field/depth_of_field_bokeh_shape=2
+camera/depth_of_field/depth_of_field_bokeh_quality=3
+anti_aliasing/quality/use_debanding=true
+textures/decals/filter=0

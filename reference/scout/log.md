@@ -1,0 +1,67 @@
+# 巡港日誌（每日外部成果整合）
+
+> 每日排程照 `docs/daily-scout-prompt.md` 執行，最新的寫在最上面。
+> 格式：日期 → 看過（名稱、連結、一句判斷）→ 收進來 → 只學原理 → 拒絕與原因。
+
+<!-- 新紀錄寫在這行下面 -->
+
+## 2026-12-06
+
+**看過**
+- Vincentwei1021/video-shotcraft（Apache-2.0，★2.5 萬）124 張鏡頭卡＋Remotion 宣傳片流程 → **只學原理**：部分卡研究自未授權商業宣傳片，且以 2D 網頁動效為主。抽 6 個節奏與情緒原則，用自己的話寫進 `docs/CAMERA-MOVES.md`
+- kaomei/stickman-video-director（MIT）火柴人影片 → 不符工作室畫風，不收
+- rehan-remade/universal-modder（MIT）改 PC 遊戲 → 用不到
+- alchaincyf/huashu-md-html（MIT）md／html 互轉流水線 → 觀察，掌屜書記整理文件可能用到，要先確認依賴的 Pandoc 等工具
+- microsoft/skills（MIT）各 SDK 技能 → 偏 Azure，用不到
+- md2wechat-skill、raptor（授權不明）→ 拒絕進 repo
+
+**收進來**：無外部原檔
+**只學原理**：video-shotcraft → CAMERA-MOVES.md「進階：節奏與情緒 6 原則」
+**拒絕**：md2wechat-skill、raptor（授權不明）
+
+
+## 2026-12-05（補 12/03–12/05 三天，前兩次排程中斷沒跑完）
+
+**看過**
+- gamedev-skills/awesome-gamedev-agent-skills（Apache-2.0，★1.3 萬，79 技能）→ **收 6 個**（Three.js 三個、鏡頭、行為樹效用 AI、效能）
+- tt-a1i/archify（Apache-2.0＋MIT 雙授權，★10 萬）想法或程式碼畫成互動圖 → 不收：repo 135 MB、整套網站與工具鏈，工作室已有 artifact-diagramming；只學它「一頁回答」的版面原理
+- coreyhaines31/marketingskills（MIT）→ 先不收，與已裝 marketing 外掛、searchfit-seo 大幅重疊
+
+**收進來**：gamedev-skills 六技能 → vendor/gamedev-skills
+**只學原理**：archify
+**拒絕**：無
+
+
+## 2026-12-02
+
+**看過**
+- img2threejs/img2threejs（Apache-2.0，★2.2 萬）參考圖用程式重建 Three.js 模型 → **收**
+- pascalorg/editor（MIT，★2.6 萬）瀏覽器 3D 建築編輯器（BIM、MCP）→ 只學原理：樓層、牆、門窗用參數描述的資料結構，日後大樓改版可借鏡；整套太大不收
+- gamedev-skills/awesome-gamedev-agent-skills（Apache-2.0）79 個遊戲開發技能 → 下次評，挑 Three.js／網頁相關的
+- htdt/godogen（MIT）遊戲引擎類技能 → 觀察
+- lemomo-ai/lemo-opuscar（授權不明）程式做電影風格 → 拒絕進 repo，運鏡原理下次看
+- microsoft/SkillOpt（MIT）自動優化技能文字 → 觀察，點墨師可能用得到
+- Illyism/seo-skills（MIT）30 個 SEO 技能 → 跟已裝 searchfit-seo 重疊，先不收
+- 昨天排隊的 marketingskills、archify：今天 GitHub 權限只開工作室 repo，讀不到細節，改用 clone 下次評
+
+**收進來**：img2threejs → vendor/img2threejs，分給展圖匠、彩圖師
+**只學原理**：pascalorg/editor
+**拒絕**：lemo-opuscar（授權不明）
+
+
+## 2026-12-01（第一次試跑）
+
+**看過**
+- Nutlope/hallmark（MIT，★6.4 萬）反 AI 感網頁設計技能 → **收**
+- coreyhaines31/marketingskills（MIT，★6.4 萬）行銷技能包：CRO、文案、SEO → 下次評，先比對已裝的 marketing 外掛有無重疊
+- tt-a1i/archify（Apache-2.0，★10 萬）把想法或程式碼畫成互動圖 → 下次評，可能給索典人、量步師
+- Graphify-Labs/graphify（Apache-2.0，★15 萬）把 repo 變可查詢知識圖 → 觀察，工作室 repo 還不大
+- affaan-m/ECC（MIT，★31 萬）代理框架效能優化（技能、記憶、安全）→ 只學原理，下次細看記憶與安全那段
+- taux-io/twse-mcp（MIT）證交所開放資料 MCP；jiansoft/stock-mcp-go（MIT）唯讀台股 MCP → 觀察，金融辦公室已有 tw-stock-research；要執行外部程式需先在 Quan 電腦試
+- Imbad0202/academic-research-skills（授權不明）→ 拒絕進 repo
+- hesreallyhim/awesome-claude-code（授權不明）→ 只當索引用
+
+**收進來**：hallmark → vendor/hallmark，分給展圖匠、量步師、彩圖師
+**只學原理**：ECC
+**拒絕**：academic-research-skills（授權不明）
+

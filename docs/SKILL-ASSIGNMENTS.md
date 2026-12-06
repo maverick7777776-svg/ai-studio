@@ -59,3 +59,44 @@ Quan 看到網路上一組海報版型覺得不錯，交代參考（原圖是他
 ## 2026-11-03 新增：工具櫃（studio kit）
 
 已裝的免費開源工具包成 10 個一行指令，分給 18 位角色，見 [TOOLKIT.md](TOOLKIT.md)。
+
+## 2026-11-24 新增：tarot 塔羅（vendor/tarot）
+
+Quan 給了 `daman-ovo-0404/tarot-skill`。MIT 授權，已放進 repo；靜態審查無網路、遙測、子程序（細節與已知落差見 `vendor/tarot/SOURCE.md`）。
+
+| 技能 | 做什麼 | 分給誰 |
+|---|---|---|
+| tarot | 用 `draw.py` 抽牌（附 seed 與時段因子可重現），把牌面當「提問鏡子」做自我觀察與創意啟發；6 種牌陣 | 問霧人（需求訪談、回顧時逼出更好的問題）、彩圖師（靈感、世界觀、角色象徵） |
+
+判斷：不新增專屬角色。塔羅不是工作室的營運職能，是兩個現有職位的思考工具；另開角色會跟問霧人的「三問破霧」重疊。紅線：只做自我觀察與創意，不預測股價、不給買賣建議，漂價廳角色不使用；安全轉介改用台灣專線（1925／1995／1980），原技能的大陸熱線不適用。
+
+## 2026-12-01 新增：hallmark 反 AI 感版面（vendor/hallmark）
+
+每日外部成果整合帶回的第一件：`Nutlope/hallmark`，MIT 授權，GitHub 約 6.4 萬星。靜態審查無遙測；生圖腳本要付費金鑰（不用），安裝腳本會寫 `~/.claude`（不跑），細節見 `vendor/hallmark/SOURCE.md`。
+
+| 技能 | 做什麼 | 分給誰 |
+|---|---|---|
+| hallmark | 21 種版面骨架、30 多套主題，出版前抽籤決定構圖避免每頁長一樣；`sloplint.mjs` 截圖掃出 AI 慣用版面毛病（紫色漸層、萬用三欄卡片、空洞標語） | 展圖匠（網頁、面板交件前檢查）、量步師（版面骨架）、彩圖師（字型配色參考） |
+
+判斷：跟 ui-ux-pro-max 互補。ui-ux-pro-max 管設計系統與技術棧準則，hallmark 管「看起來像不像 AI 做的」與版面多樣性。只用原理，配色仍照 Quan 的審美。
+
+## 2026-12-02 新增：img2threejs 參考圖轉 Three.js（vendor/img2threejs）
+
+每日外部成果整合帶回：`img2threejs/img2threejs`，Apache-2.0，GitHub 約 2.2 萬星。forge 腳本只用 Python 標準庫、無網路；安裝器不跑，影像辨識整合沒收（細節見 `vendor/img2threejs/SOURCE.md`）。
+
+| 技能 | 做什麼 | 分給誰 |
+|---|---|---|
+| img2threejs | 參考圖裡的物體用純程式重建成 Three.js 模型：讀圖→規格→產生程式→截圖並排比對自我修正→（需要時）加骨架 | 展圖匠（照核准 2D 原畫重建大樓道具）、彩圖師（2D 原畫附細節清單） |
+
+判斷：直接補 Quan「先 2D 再 3D、3D 要跟 2D 一樣」的流程缺口。只重建工作室自己核准的原創圖。
+
+## 2026-12-05 新增：gamedev-skills 精選六技能（vendor/gamedev-skills）
+
+每日外部成果整合帶回：`gamedev-skills/awesome-gamedev-agent-skills`（Apache-2.0）79 個技能挑 6 個，全是 Markdown、無程式。
+
+| 技能 | 分給誰 |
+|---|---|
+| threejs-scene-setup、threejs-materials-lighting、threejs-gltf-loading | 展圖匠（餘裕之境大樓寫實升級） |
+| camera-systems | 展圖匠、映霧師（配 CAMERA-MOVES 運鏡） |
+| ai-behavior-trees-utility-ai | 點墨師、展圖匠（角色依性格權重自己選行動，不寫死） |
+| performance-optimization | 展圖匠、試機匠（手機分級畫質，不降質） |

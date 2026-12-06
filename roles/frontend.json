@@ -123,7 +123,10 @@
       "auto-skill-finder（缺技能時先找現成的：已安裝→未啟用→skills.sh；安裝新技能要 Quan 同意）",
       "工具櫃 studio kit a11y <網址或 html 檔>（無障礙檢查（WCAG 2.2 AA）；加 --role 自己的 id 會存報告並登記作品集）",
       "工具櫃 studio kit lighthouse <網址或 html 檔>（網頁效能／SEO／無障礙分數；加 --role 自己的 id 會存報告並登記作品集）",
-      "工具櫃 studio kit shot <網址或 html 檔> [--width 1280] [--height 800]（畫面截圖，順便抓畫到視窗外的元素；改到畫面的任務要有截圖才算完成；加 --role 自己的 id 會存進作品集 evidence/）"
+      "工具櫃 studio kit shot <網址或 html 檔> [--width 1280] [--height 800]（畫面截圖，順便抓畫到視窗外的元素；改到畫面的任務要有截圖才算完成；加 --role 自己的 id 會存進作品集 evidence/）",
+      "hallmark（反 AI 感版面：21 種骨架、主題、sloplint 交件檢查，vendor/hallmark；不跑 install／imagegen）",
+      "img2threejs（照核准 2D 原畫用程式重建 3D 道具，五階段＋並排比對，vendor/img2threejs；不跑安裝器）",
+      "gamedev-skills 六技能（Three.js 場景／材質燈光／模型載入、鏡頭系統、行為樹與效用 AI、效能預算，vendor/gamedev-skills）"
     ],
     "connectors": [
       "Figma"

@@ -31,6 +31,8 @@
   }
   const std = (o) => new T.MeshStandardMaterial(Object.assign({ roughness: 0.8, metalness: 0 }, o));
   const phys = (o) => new T.MeshPhysicalMaterial(Object.assign({ roughness: 0.5, metalness: 0 }, o));
+  // 同一種東西共用一個材質（2026-12-02 優化：車擋反光片、柱腳護角、坡道止滑條原本每個各開一個材質），mergeStatic 才能合成一次繪製
+  const MS1 = {}; const M1 = (k, o) => MS1[k] || (MS1[k] = std(o));
   const withEnv = (m, k = 1) => { if (ENV) { m.envMap = ENV; m.envMapIntensity = k; } return m; };
 
   /* 地下室自己的反射環境：昏暗水泥空間＋一排排白色燈管（環氧地坪與車漆會映出燈） */
@@ -244,7 +246,7 @@
     const nL = H.GFX.lvl === 'high' ? 4 : 2;
     for (let i = 0; i < nL; i++) { const l = new T.PointLight(0xf4f6ff, nL === 4 ? 55 : 90, 16, 1.6); l.position.set(r.x0 + (i + 0.5) * r.w / nL, Y - 0.3, (laneZ + bz0) / 2); g.add(l); lights.push(l); }
     // 車擋（混凝土＋黃色反光片），每個車位一個
-    for (let i = 0; i < 6; i++) { const x = r.x0 + 1 + i * 4.3 + 2.15; box(1.5, 0.13, 0.22, conc, x, 0.18, bz0 + 0.55, g); [-0.45, 0.45].forEach(dx => box(0.22, 0.05, 0.225, std({ color: 0xf0c419, roughness: 0.4 }), x + dx, 0.2, bz0 + 0.55, g, false)); }
+    for (let i = 0; i < 6; i++) { const x = r.x0 + 1 + i * 4.3 + 2.15; box(1.5, 0.13, 0.22, conc, x, 0.18, bz0 + 0.55, g); [-0.45, 0.45].forEach(dx => box(0.22, 0.05, 0.225, M1('stopRefl', { color: 0xf0c419, roughness: 0.4 }), x + dx, 0.2, bz0 + 0.55, g, false)); }
     // 減速丘（車道入口，黃黑橡膠）
     const bump = box(0.38, 0.07, 2.6, std({ map: stripes(2.6, 0.38), roughness: 0.85 }), r.x1 - 3.3, 0.15, laneZ, g);
     bump.material.map.rotation = Math.PI / 2;
@@ -265,7 +267,7 @@
       const tag = new T.Mesh(new T.PlaneGeometry(0.62, 0.42), std({ map: signTex([['B1', 70, 50], [i ? 'C-3' : 'C-1', 64, 118]], '#1f3d6e', '#ffffff', 256, 170), roughness: 0.5 }));
       tag.position.set(x, 2.05, z - 0.37); tag.rotation.y = Math.PI; g.add(tag);
       const t2 = tag.clone(); t2.position.set(x, 2.05, z + 0.37); t2.rotation.y = 0; g.add(t2);
-      [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => box(0.08, 1.0, 0.08, std({ color: 0x1d1d1f, roughness: 0.9 }), x + a * 0.37, 0.6, z + b * 0.37, g, false));
+      [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => box(0.08, 1.0, 0.08, M1('guard', { color: 0x1d1d1f, roughness: 0.9 }), x + a * 0.37, 0.6, z + b * 0.37, g, false));
     });
     // 消防栓箱＋滅火器（左柱）
     const fx = r.cx - 6 + 0.4, fz = r.inZ;
@@ -312,7 +314,7 @@
     arm.userData.keep = true; GATE = { pv, x, up: 0 };
     // 坡道口：地面往上的斜坡（出入口在西端，車從這裡上 1F）
     const ramp = box(1.8, 0.04, 3.2, std({ color: 0x6f7570, roughness: 0.9 }), r.x0 + 0.95, 0.2, laneZ, g, false); ramp.rotation.z = -0.18;
-    for (let i = 0; i < 6; i++) box(0.04, 0.02, 3.0, std({ color: 0x4d524e, roughness: 0.9 }), r.x0 + 0.3 + i * 0.25, 0.14 + i * 0.045, laneZ, g, false);
+    for (let i = 0; i < 6; i++) box(0.04, 0.02, 3.0, M1('groove', { color: 0x4d524e, roughness: 0.9 }), r.x0 + 0.3 + i * 0.25, 0.14 + i * 0.045, laneZ, g, false);
   }
   /* ---------- 開車上下班 ---------- */
   const hash = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0) / 4294967295; };

@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>鷺汀坡 色稿</title>
+<style>html,body{margin:0;background:#15131c}canvas{display:block;image-rendering:pixelated}</style></head>
+<body><canvas id="out"></canvas>
+<script>
+// 鷺汀坡 2D 構圖色稿：480×270 像素畫布手繪，最近鄰放大 3 倍，下方附色盤與分層說明。
+const W=480,H=270,S=3;
+const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+let seed=7;const R=()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const P=(x,y,col)=>{g.fillStyle=col;g.fillRect(x|0,y|0,1,1)};
+const rect=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x|0,y|0,w|0,h|0)};
+const lerp=(a,b,t)=>a+(b-a)*t;
+function mix(c1,c2,t){const a=parseInt(c1.slice(1),16),b=parseInt(c2.slice(1),16);const r=Math.round(lerp(a>>16,b>>16,t)),gg=Math.round(lerp(a>>8&255,b>>8&255,t)),bb=Math.round(lerp(a&255,b&255,t));return`rgb(${r},${gg},${bb})`}
+const bayer=[[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]];
+// 天空：漸層＋抖色
+const sky=['#3a4a7e','#6f6f9e','#c98d95','#efb07e','#f7d39a'];
+for(let y=0;y<120;y++)for(let x=0;x<W;x++){const t=y/120*(sky.length-1);const i=Math.min(sky.length-2,Math.floor(t));let f=t-i;f=f+(bayer[y&3][x&3]/16-.5)*.25;P(x,y,mix(sky[i],sky[i+1],Math.max(0,Math.min(1,f))))}
+// 繪畫感晚霞雲
+function cloud(cx,cy,w,h,lit,dark){for(let k=0;k<26;k++){const x=cx+(R()-.5)*w,y=cy+(R()-.5)*h*.6,r=4+R()*h*.5;for(let yy=-r;yy<r;yy++)for(let xx=-r*1.6;xx<r*1.6;xx++){if(xx*xx/2.56+yy*yy<r*r){const t=(yy+r)/(2*r);P(x+xx,y+yy,t<.45?lit:dark)}}}}
+cloud(330,40,120,26,'#ffd9a8','#d99a9a');cloud(420,22,90,18,'#ffe2b8','#c58d9c');cloud(250,70,80,14,'#ffcf98','#cf8f8c');
+// 遠山兩層
+for(let x=0;x<W;x++){const h1=96+Math.sin(x*.02)*6+Math.sin(x*.055+1)*4;for(let y=h1;y<130;y++)P(x,y,mix('#8a7fa6','#c79a9a',(y-h1)/40));const h2=108+Math.sin(x*.03+2)*5+Math.sin(x*.09)*2;for(let y=h2;y<140;y++)P(x,y,mix('#6e6790','#a98a96',(y-h2)/40))}
+// 坡頂房屋剪影、檳榔樹、電線桿
+for(let i=0;i<14;i++){const x=150+i*24+(R()*8|0),w=16+(R()*10|0),h=10+(R()*10|0),b=128;rect(x,b-h,w,h,'#4f4767');rect(x-1,b-h-2,w+2,3,'#3f3958');if(R()<.6)rect(x+4,b-h+4,3,3,'#f2c27a')}
+rect(140,126,340,8,'#4a4560');
+for(const x of[236,402]){rect(x,70,2,60,'#2e2a3c');rect(x-6,74,14,1,'#2e2a3c')}
+g.strokeStyle='#2e2a3c';g.lineWidth=1;for(let k=0;k<3;k++){g.beginPath();for(let x=180;x<=480;x++){const y=75+k*2+Math.cosh((x-319)/160)*6-6;g.lineTo(x,y|0)}g.stroke()}
+for(const [x,h] of [[300,40],[316,46],[452,38]]){rect(x,128-h,1,h,'#3d3a4a');for(let a=0;a<7;a++){const an=a/7*Math.PI*2;for(let r=0;r<7;r++)P(x+Math.cos(an)*r,128-h+Math.sin(an)*r*.5+r*.25,'#3d5040')}}
+// 街面（濕）
+for(let y=150;y<H;y++)for(let x=0;x<W;x++){const t=(y-150)/120;let col=mix('#5c4f5a','#3a3542',t);if(((x>>3)+(y>>2))%5==0&&(x&7)==0)col='#2b2733';P(x,y,col)}
+// 水窪反射天空
+function puddle(cx,cy,w,h){for(let yy=-h;yy<h;yy++)for(let xx=-w;xx<w;xx++)if(xx*xx/(w*w)+yy*yy/(h*h)<1+(R()-.5)*.15){const t=(yy+h)/(2*h);P(cx+xx,cy+yy,mix('#e9b98a','#7b6f99',t))}}
+puddle(210,212,30,5);puddle(330,236,40,6);puddle(120,250,26,4);
+// 老屋（紅磚兩層）
+const hx=170,hy=74,hw=120,hh=84;
+for(let y=hy;y<hy+hh;y++)for(let x=hx;x<hx+hw;x++){const row=(y-hy)>>2,off=(row&1)*4;const mortar=((y-hy)&3)==3||((x-hx+off)&7)==7;let col=mortar?'#7a5a4c':(R()<.5?'#a14a34':'#b25a3c');P(x,y,col)}
+// 側光：左側亮、右側陰影偏紫
+for(let y=hy;y<hy+hh;y++)for(let x=hx+70;x<hx+hw;x++)if((x+y)%2==0)P(x,y,'#6a3a3e');
+// 黑瓦屋頂
+for(let y=0;y<16;y++){const ix=hx-8+y*0,w=hw+16;for(let x=0;x<w;x++)P(ix+x,hy-16+y,((x>>2)+(y>>1))%2?'#2c2c38':'#3a3b4a')}
+rect(hx-10,hy-2,hw+20,3,'#23222c');
+// 二樓窗暖光
+rect(hx+44,hy+10,26,18,'#4a2e22');rect(hx+46,hy+12,22,14,'#ffcf7a');rect(hx+46,hy+12,10,14,'#ffe2a0');rect(hx+70,hy+10,8,18,'#7a5232');
+rect(hx+12,hy+14,18,14,'#2a2630');rect(hx+14,hy+16,14,10,'#4a5a7a');
+// 一樓門、鐵皮雨棚
+rect(hx+50,hy+52,22,32,'#3a2a22');rect(hx+52,hy+54,18,30,'#5a3a24');
+for(let x=0;x<44;x++)for(let y=0;y<5;y++)P(hx+40+x,hy+44+y,(x&1)?'#8e8f96':'#6c6d78');
+// 騎樓（木造）
+for(let y=hy+6;y<hy+hh;y++)for(let x=hx+hw;x<hx+hw+44;x++)P(x,y,((x-hx)&5)?'#6a4630':'#55382a');
+rect(hx+hw,hy+40,44,44,'#2e2328');for(const px of[hx+hw+2,hx+hw+22,hx+hw+40])rect(px,hy+40,3,44,'#7a5232');
+rect(hx+hw-2,hy+2,48,5,'#8c8c94');rect(hx+hw+10,hy+52,12,7,'#c43a2e');
+// 晾衣
+g.fillStyle='#c9b48a';g.fillRect(hx+hw,hy+30,46,1);for(const[x,cc]of[[hx+hw+6,'#e8e4d0'],[hx+hw+16,'#5a86b8'],[hx+hw+28,'#d8786a']])rect(x,hy+31,8,10,cc);
+// 盆栽、拖鞋、腳踏車
+for(const[x,cc]of[[hx+80,'#4f8a3a'],[hx+88,'#b84a3a'],[hx+96,'#6e9a52']]){rect(x,hy+78,6,6,'#9a5a3a');rect(x-1,hy+72,8,6,cc)}
+rect(hx+56,hy+84,3,1,'#4a7ac8');rect(hx+61,hy+84,3,1,'#4a7ac8');
+g.strokeStyle='#2a2a30';g.beginPath();g.arc(hx+16,hy+80,5,0,7);g.stroke();g.beginPath();g.arc(hx+32,hy+80,5,0,7);g.stroke();
+// 水圳（右側）
+for(let y=150;y<H;y++)for(let x=0;x<W;x++){const cx=392+(y-150)*.45;if(x>cx&&x<cx+46){const t=(y-150)/120;let col=mix('#e8b58a','#2a3550',t*.9+.1);if(((y*3+x)%13)==0)col='#ffe3b0';P(x,y,col)}else if(x>cx-4&&x<=cx||x>=cx+46&&x<cx+50)P(x,y,'#6b6560')}
+// 白鷺
+rect(420,52,4,1,'#f4f0e8');rect(423,51,2,1,'#f4f0e8');rect(416,51,4,1,'#f4f0e8');
+// 榕樹：樹幹、氣根、樹冠
+rect(64,96,18,80,'#4a3a32');rect(70,96,4,80,'#6a5446');for(let i=0;i<22;i++){const x=40+R()*80|0,y0=70+R()*20|0,l=20+R()*60|0;rect(x,y0,1,l,'#5a4a40')}
+for(let k=0;k<1400;k++){const a=R()*Math.PI*2,r=Math.sqrt(R());const x=72+Math.cos(a)*r*90,y=50+Math.sin(a)*r*48;const lit=(x-72)*-.5+(y-50)*-1<10;const col=lit?(R()<.5?'#8aa64a':'#6d9447'):(R()<.5?'#2e5634':'#1f3a2a');rect(x,y,3,2,col)}
+// 石階
+for(let i=0;i<10;i++)rect(96+i*2,176-i*8,26,3,i%2?'#9a948a':'#837d74');
+// 體積光束（樹冠縫隙斜射）
+g.globalCompositeOperation='lighter';
+for(const[x0,w,a]of[[60,10,.18],[96,14,.22],[132,8,.14],[20,12,.12]]){for(let y=40;y<H;y++){const xx=x0+(y-40)*.9;for(let x=0;x<w+(y-40)*.08;x++){g.fillStyle=`rgba(255,200,120,${a*(1-(y-40)/240)})`;g.fillRect(xx+x,y,1,1)}}}
+g.globalCompositeOperation='source-over';
+// 角色（三分點，石階下）：草帽、斜背包、黃雨鞋
+const cx=150,cy=166;
+const spr=[
+"....hhhhh....","..hhhhhhhhh..","...kkkkkkk...","...ksssssk...","...ssessess..","....sssss....","...bbbbbbb...","..sbbgbbbbs..","...bbbggbb...","....bbbbb....","....ll.ll....","....yy.yy...."];
+const pal={h:'#e8c870',k:'#3a2a22',s:'#f0c8a0',e:'#2a2030',b:'#6aa0c8',g:'#8a5a30',l:'#f0e8d8',y:'#f2c43a'};
+spr.forEach((row,y)=>[...row].forEach((ch,x)=>{if(pal[ch])P(cx+x,cy+y,pal[ch])}));
+for(let y=0;y<12;y++)P(cx+2+(y<3?0:1),cy+y,'#ffe0a0');
+rect(cx+1,cy+12,12,1,'#2a2530');
+// 前景失焦：芒草、野薑花、竹籬（模糊）
+const fg=document.createElement('canvas');fg.width=W;fg.height=H;const f=fg.getContext('2d');
+for(let i=0;i<60;i++){const x=R()*120,h=40+R()*60;f.strokeStyle=R()<.5?'#3a4a2a':'#5a6a3a';f.lineWidth=2;f.beginPath();f.moveTo(x,H);f.quadraticCurveTo(x+10,H-h*.6,x+20+R()*10,H-h);f.stroke()}
+for(let i=0;i<14;i++){f.fillStyle='#f2ead8';f.beginPath();f.arc(30+R()*90,H-40-R()*40,3,0,7);f.fill()}
+for(let i=0;i<8;i++){f.fillStyle='#7a6a40';f.fillRect(360+i*16,200+(i%2)*6,5,70)}f.fillRect(350,214,140,4);
+for(let i=0;i<40;i++){f.strokeStyle='#c8b890';f.lineWidth=1;const x=380+R()*100;f.beginPath();f.moveTo(x,H);f.quadraticCurveTo(x-6,H-50,x-14,H-80-R()*20);f.stroke()}
+// 左上前景懸垂葉
+for(let i=0;i<120;i++){f.fillStyle=R()<.5?'#1a2a22':'#22362a';f.fillRect(R()*90,R()*30,6,4)}
+g.filter='blur(3px)';g.drawImage(fg,0,0);g.filter='none';
+// 暗角
+const vg=g.createRadialGradient(W/2,H/2,H*.3,W/2,H/2,H*.9);vg.addColorStop(0,'rgba(20,10,30,0)');vg.addColorStop(1,'rgba(20,10,40,.55)');g.fillStyle=vg;g.fillRect(0,0,W,H);
+// 輸出：放大＋色盤與分層說明
+const o=document.getElementById('out');const OW=W*S,OH=H*S+150;o.width=OW;o.height=OH;const q=o.getContext('2d');q.imageSmoothingEnabled=false;q.fillStyle='#15131c';q.fillRect(0,0,OW,OH);q.drawImage(c,0,0,W*S,H*S);
+const swatch=[['磚紅','#a84a32'],['黑瓦','#3a3b4a'],['木','#7a5232'],['榕綠','#2e5634'],['亮葉','#8aa64a'],['暮紫影','#5c4f6a'],['晚霞','#efb07e'],['窗燈','#ffcf7a'],['水青','#2a3550']];
+q.font='16px sans-serif';swatch.forEach(([n,cc],i)=>{q.fillStyle=cc;q.fillRect(20+i*100,H*S+20,80,40);q.fillStyle='#ddd';q.fillText(n+' '+cc,20+i*100,H*S+80)});
+q.fillStyle='#bbb';q.fillText('分層：①失焦前景（芒草/野薑花/竹籬/懸垂榕葉）②中景角色與石階 ③紅磚老屋＋木騎樓＋水圳 ④坡頂屋列/電線桿/檳榔 ⑤遠山與晚霞。主光：左上斜陽穿過榕樹冠（暖），暗部偏藍紫。焦點：角色（左三分點）。',20,H*S+115);
+q.fillText('鷺汀坡 2D 構圖色稿（Canvas 程式繪製，原創）',20,H*S+140);
+window.DONE=true;
+</script></body></html>

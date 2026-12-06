@@ -83,8 +83,52 @@ window.__ROSTER__ = [
    "higgsfield-video-effects",
    "hyperframes-talking-head-edit",
    "split-paper-poster",
+   "tarot 塔羅",
    "auto-skill-finder",
-   "工具櫃 studio kit vectorize \u003cpng/jpg> [--svg 輸出.svg] [--threshold 50]"
+   "工具櫃 studio kit vectorize \u003cpng/jpg> [--svg 輸出.svg] [--threshold 50]",
+   "hallmark",
+   "img2threejs 第 1 階段細節清單"
+  ]
+ },
+ {
+  "id": "audio",
+  "name": "磨音匠",
+  "post": "錄音與混音工程師",
+  "dept": "design",
+  "lead": 0,
+  "sup": "ux",
+  "skills": [
+   "響度量測與標準化",
+   "EQ 與動態處理",
+   "檔案格式與交付規格",
+   "多喇叭試聽",
+   "音效庫整理"
+  ],
+  "tools": [
+   "響度量測：crew loudness",
+   "音檔規格單與響度紀錄",
+   "參考試聽曲與交付規格表",
+   "auto-skill-finder"
+  ]
+ },
+ {
+  "id": "avtech",
+  "name": "連幕師",
+  "post": "會議室視聽技術員",
+  "dept": "direct",
+  "lead": 0,
+  "sup": "boss",
+  "skills": [
+   "投影與音響設定",
+   "視訊會議連線",
+   "簡報規格檢查",
+   "會議錄影歸檔",
+   "備援準備"
+  ],
+  "tools": [
+   "會議室設備檢查表",
+   "簡報與影片播放規格表",
+   "auto-skill-finder"
   ]
  },
  {
@@ -110,6 +154,28 @@ window.__ROSTER__ = [
    "propose_skills",
    "task-observer",
    "save-token-quota",
+   "auto-skill-finder",
+   "gamedev-skills ai-behavior-trees-utility-ai"
+  ]
+ },
+ {
+  "id": "barista",
+  "name": "萃杯人",
+  "post": "咖啡師",
+  "dept": "direct",
+  "lead": 0,
+  "sup": "boss",
+  "skills": [
+   "手沖與義式萃取",
+   "磨豆刻度校正",
+   "奶泡與拉花",
+   "咖啡因估算",
+   "器具清潔保養"
+  ],
+  "tools": [
+   "沖煮配方：crew brew",
+   "飲品配方簿",
+   "咖啡因攝取提醒表",
    "auto-skill-finder"
   ]
  },
@@ -190,6 +256,66 @@ window.__ROSTER__ = [
   ]
  },
  {
+  "id": "cleaner",
+  "name": "拂塵人",
+  "post": "清潔員",
+  "dept": "direct",
+  "lead": 0,
+  "sup": "boss",
+  "skills": [
+   "分區清潔排程",
+   "色碼抹布管理",
+   "清潔劑稀釋與 SDS",
+   "垃圾分類回收",
+   "設施異常回報"
+  ],
+  "tools": [
+   "分區清潔排程表",
+   "四色抹布分區規則與清潔劑稀釋表",
+   "auto-skill-finder"
+  ]
+ },
+ {
+  "id": "colorist",
+  "name": "染幀師",
+  "post": "剪輯調色師",
+  "dept": "design",
+  "lead": 0,
+  "sup": "ux",
+  "skills": [
+   "剪輯節奏與剪輯點",
+   "一級與二級調色",
+   "示波器判讀",
+   "字幕安全框",
+   "交付規格"
+  ],
+  "tools": [
+   "剪輯與調色規格單",
+   "工作室主色調 LUT 清單",
+   "auto-skill-finder"
+  ]
+ },
+ {
+  "id": "community",
+  "name": "理座人",
+  "post": "共享空間經理",
+  "dept": "direct",
+  "lead": 0,
+  "sup": "boss",
+  "skills": [
+   "座位與空間規劃",
+   "到職導覽",
+   "使用率統計",
+   "意見收集",
+   "社群活動"
+  ],
+  "tools": [
+   "座位圖與空間使用紀錄",
+   "新人到職導覽清單",
+   "auto-skill-finder"
+  ]
+ },
+ {
   "id": "composer",
   "name": "聽霧師",
   "post": "音樂創作師",
@@ -245,6 +371,49 @@ window.__ROSTER__ = [
   ]
  },
  {
+  "id": "curator",
+  "name": "懸卷師",
+  "post": "策展人",
+  "dept": "design",
+  "lead": 0,
+  "sup": "ux",
+  "skills": [
+   "選件與主題策劃",
+   "展籤撰寫",
+   "牆面配置與動線",
+   "檔期管理",
+   "作品紀錄"
+  ],
+  "tools": [
+   "作品展選件：crew exhibit",
+   "展籤格式與檔期表",
+   "1F 作品展示牆配置圖",
+   "auto-skill-finder"
+  ]
+ },
+ {
+  "id": "devicelab",
+  "name": "試機匠",
+  "post": "裝置相容性測試工程師",
+  "dept": "quality",
+  "lead": 0,
+  "sup": "gatekeeper",
+  "skills": [
+   "裝置矩陣規劃",
+   "Playwright 多尺寸截圖",
+   "觸控目標與可讀性",
+   "效能相對比較",
+   "相容性報告"
+  ],
+  "tools": [
+   "裝置相容性測試：crew devices",
+   "裝置矩陣與截圖比對紀錄",
+   "觸控與可讀性檢查規則",
+   "auto-skill-finder",
+   "gamedev-skills performance-optimization"
+  ]
+ },
+ {
   "id": "devops",
   "name": "錨鏈工",
   "post": "維運與部署工程師",
@@ -274,6 +443,47 @@ window.__ROSTER__ = [
    "工具櫃 studio kit secrets \u003c資料夾>",
    "code-review",
    "security-review",
+   "auto-skill-finder"
+  ]
+ },
+ {
+  "id": "dietitian",
+  "name": "衡食師",
+  "post": "營養師",
+  "dept": "direct",
+  "lead": 0,
+  "sup": "boss",
+  "skills": [
+   "菜單營養計算",
+   "每日飲食指南六大類",
+   "國人膳食營養素參考攝取量",
+   "份量標示",
+   "飲食衛教"
+  ],
+  "tools": [
+   "營養標示：crew nutrition",
+   "菜譜營養標示表",
+   "一週菜單六大類平衡表",
+   "auto-skill-finder"
+  ]
+ },
+ {
+  "id": "eventplanner",
+  "name": "張燈客",
+  "post": "活動企劃",
+  "dept": "design",
+  "lead": 0,
+  "sup": "ux",
+  "skills": [
+   "活動企劃書",
+   "流程表 run-of-show",
+   "器材與人力規劃",
+   "風險與雨備預案",
+   "活動檢討"
+  ],
+  "tools": [
+   "活動企劃書與流程表",
+   "活動器材清單與雨備預案範本",
    "auto-skill-finder"
   ]
  },
@@ -520,7 +730,31 @@ window.__ROSTER__ = [
    "auto-skill-finder",
    "工具櫃 studio kit a11y \u003c網址或 html 檔>",
    "工具櫃 studio kit lighthouse \u003c網址或 html 檔>",
-   "工具櫃 studio kit shot \u003c網址或 html 檔> [--width 1280] [--height 800]"
+   "工具櫃 studio kit shot \u003c網址或 html 檔> [--width 1280] [--height 800]",
+   "hallmark",
+   "img2threejs",
+   "gamedev-skills 六技能"
+  ]
+ },
+ {
+  "id": "gardener",
+  "name": "養根人",
+  "post": "園藝師",
+  "dept": "direct",
+  "lead": 0,
+  "sup": "boss",
+  "skills": [
+   "依天氣排澆水",
+   "修剪與施肥",
+   "病蟲害巡查",
+   "防颱措施",
+   "熱帶植物選種"
+  ],
+  "tools": [
+   "澆水判斷：crew water",
+   "屋頂花園養護日誌",
+   "依天氣的澆水與防颱規則表",
+   "auto-skill-finder"
   ]
  },
  {
@@ -581,6 +815,108 @@ window.__ROSTER__ = [
   ]
  },
  {
+  "id": "guard",
+  "name": "留燈人",
+  "post": "大樓管理員（保全）",
+  "dept": "direct",
+  "lead": 0,
+  "sup": "boss",
+  "skills": [
+   "門禁與訪客管理",
+   "巡邏打卡",
+   "緊急通報流程",
+   "交接簿撰寫",
+   "個資最小蒐集"
+  ],
+  "tools": [
+   "訪客登記簿與訪客證號碼牌",
+   "整點巡邏點位表",
+   "auto-skill-finder"
+  ]
+ },
+ {
+  "id": "housekeeper",
+  "name": "理宅人",
+  "post": "居家管家",
+  "dept": "direct",
+  "lead": 0,
+  "sup": "boss",
+  "skills": [
+   "收納分類與定位",
+   "換季整理",
+   "家務週期規劃",
+   "耗材補貨",
+   "餐桌擺設"
+  ],
+  "tools": [
+   "家務週期表與收納規劃",
+   "換季清單",
+   "auto-skill-finder"
+  ]
+ },
+ {
+  "id": "hr",
+  "name": "排班司",
+  "post": "人力資源專員",
+  "dept": "direct",
+  "lead": 0,
+  "sup": "boss",
+  "skills": [
+   "勞基法工時規定",
+   "排班與輪值",
+   "加班與特休計算",
+   "人事檔案",
+   "到職手續"
+  ],
+  "tools": [
+   "班表與工時檢查：crew shifts",
+   "工作室班表與工時統計",
+   "人事檔案",
+   "auto-skill-finder"
+  ]
+ },
+ {
+  "id": "hygiene",
+  "name": "驗溫司",
+  "post": "食品衛生管理員",
+  "dept": "direct",
+  "lead": 0,
+  "sup": "boss",
+  "skills": [
+   "食品良好衛生規範",
+   "HACCP 重要管制點",
+   "溫度監控",
+   "清潔消毒與病媒防治",
+   "衛生教育訓練"
+  ],
+  "tools": [
+   "GHP 每日自主檢查表：crew hygiene",
+   "衛生自主檢查表",
+   "GHP 條文對照與改正追蹤表",
+   "auto-skill-finder"
+  ]
+ },
+ {
+  "id": "instructor",
+  "name": "授槳人",
+  "post": "AI 講師",
+  "dept": "direct",
+  "lead": 0,
+  "sup": "boss",
+  "skills": [
+   "ADDIE 教學設計",
+   "學習目標撰寫",
+   "示範與練習設計",
+   "小測與評量",
+   "常見問題整理"
+  ],
+  "tools": [
+   "小課講義與練習題庫",
+   "常見卡關清單",
+   "auto-skill-finder"
+  ]
+ },
+ {
   "id": "inventory",
   "name": "點屜師",
   "post": "盤點員",
@@ -632,6 +968,69 @@ window.__ROSTER__ = [
   ]
  },
  {
+  "id": "librarian",
+  "name": "索典人",
+  "post": "研究圖書館員",
+  "dept": "intel",
+  "lead": 0,
+  "sup": "analyst",
+  "skills": [
+   "編目與主題詞",
+   "參考諮詢訪談",
+   "文獻檢索",
+   "出處追蹤",
+   "館藏盤點"
+  ],
+  "tools": [
+   "館藏目錄：crew catalog",
+   "研究館藏目錄",
+   "參考諮詢紀錄",
+   "auto-skill-finder"
+  ]
+ },
+ {
+  "id": "linecook",
+  "name": "掌火手",
+  "post": "熱廚廚師（大量烹調）",
+  "dept": "direct",
+  "lead": 0,
+  "sup": "boss",
+  "skills": [
+   "大量烹調換算",
+   "中心溫度與熱藏",
+   "爐台排程",
+   "出餐順序",
+   "團膳衛生"
+  ],
+  "tools": [
+   "大量烹調換算：crew scale",
+   "大量烹調換算表",
+   "出餐順序與熱藏溫度紀錄",
+   "auto-skill-finder"
+  ]
+ },
+ {
+  "id": "mailclerk",
+  "name": "接舷人",
+  "post": "收發員",
+  "dept": "direct",
+  "lead": 0,
+  "sup": "boss",
+  "skills": [
+   "收件登記",
+   "分類與分送",
+   "逾期追蹤",
+   "檔案類型辨識",
+   "收發紀錄"
+  ],
+  "tools": [
+   "收件簿：crew mail",
+   "收件登記簿",
+   "未領件追蹤表",
+   "auto-skill-finder"
+  ]
+ },
+ {
   "id": "manager",
   "name": "引航令",
   "post": "專案經理",
@@ -653,6 +1052,89 @@ window.__ROSTER__ = [
    "xlsx",
    "save-token-quota",
    "task-management",
+   "auto-skill-finder"
+  ]
+ },
+ {
+  "id": "nurse",
+  "name": "守息師",
+  "post": "職場護理師",
+  "dept": "direct",
+  "lead": 0,
+  "sup": "boss",
+  "skills": [
+   "過勞評估",
+   "健康服務紀錄",
+   "急救與 AED 管理",
+   "人因危害預防",
+   "健康促進"
+  ],
+  "tools": [
+   "過勞評估：crew overwork",
+   "班表：memory/works/hr/shifts/",
+   "健康服務紀錄與過勞風險名單",
+   "急救箱與 AED 效期表",
+   "auto-skill-finder"
+  ]
+ },
+ {
+  "id": "parking",
+  "name": "引車人",
+  "post": "停車場管理員",
+  "dept": "direct",
+  "lead": 0,
+  "sup": "boss",
+  "skills": [
+   "車位分配與登記",
+   "車道安全",
+   "充電樁管理",
+   "一氧化碳監測",
+   "進出紀錄"
+  ],
+  "tools": [
+   "車位與充電樁登記簿",
+   "車道巡場點位表",
+   "auto-skill-finder"
+  ]
+ },
+ {
+  "id": "pastry",
+  "name": "揉糖人",
+  "post": "甜點師",
+  "dept": "direct",
+  "lead": 0,
+  "sup": "boss",
+  "skills": [
+   "烘焙百分比",
+   "精準秤量",
+   "烤箱溫度控制",
+   "調溫與保存",
+   "過敏原標示"
+  ],
+  "tools": [
+   "烘焙百分比：crew bake",
+   "甜點配方簿",
+   "過敏原標示表",
+   "auto-skill-finder"
+  ]
+ },
+ {
+  "id": "photographer",
+  "name": "捕光人",
+  "post": "攝影師",
+  "dept": "design",
+  "lead": 0,
+  "sup": "ux",
+  "skills": [
+   "拍攝清單",
+   "三點布光",
+   "曝光與白平衡",
+   "構圖與鏡位",
+   "綠幕打光"
+  ],
+  "tools": [
+   "拍攝清單與布光圖",
+   "各樓層最佳光線時段表",
    "auto-skill-finder"
   ]
  },
@@ -679,6 +1161,7 @@ window.__ROSTER__ = [
    "metrics-review",
    "wanxiang-learning-engine",
    "product-tracking-design-tracking-plan",
+   "tarot 塔羅",
    "auto-skill-finder"
   ]
  },
@@ -705,6 +1188,26 @@ window.__ROSTER__ = [
    "Noto CJK 字型",
    "stop-slop",
    "docs",
+   "auto-skill-finder"
+  ]
+ },
+ {
+  "id": "receptionist",
+  "name": "迎帆人",
+  "post": "櫃台接待",
+  "dept": "direct",
+  "lead": 0,
+  "sup": "boss",
+  "skills": [
+   "總機接聽與轉接",
+   "會議室預約與衝堂排解",
+   "訪客引導",
+   "櫃台交班",
+   "服務禮儀"
+  ],
+  "tools": [
+   "全樓會議室預約表",
+   "來電轉接對照表",
    "auto-skill-finder"
   ]
  },
@@ -763,6 +1266,27 @@ window.__ROSTER__ = [
   ]
  },
  {
+  "id": "safety",
+  "name": "防險人",
+  "post": "職業安全衛生管理員",
+  "dept": "direct",
+  "lead": 0,
+  "sup": "boss",
+  "skills": [
+   "危害辨識與風險評估",
+   "自動檢查",
+   "消防避難演練",
+   "職安教育訓練",
+   "事故調查"
+  ],
+  "tools": [
+   "風險矩陣：crew risk",
+   "職安自動檢查表與風險矩陣",
+   "消防避難演練計畫",
+   "auto-skill-finder"
+  ]
+ },
+ {
   "id": "secretary",
   "name": "掌屜書記",
   "post": "秘書",
@@ -817,6 +1341,66 @@ window.__ROSTER__ = [
   ]
  },
  {
+  "id": "souschef",
+  "name": "點鮮人",
+  "post": "副主廚（驗收與備料）",
+  "dept": "direct",
+  "lead": 0,
+  "sup": "boss",
+  "skills": [
+   "食材驗收與溫度量測",
+   "先進先出／先到期先出",
+   "備料清單",
+   "庫存與叫貨",
+   "標籤與日期管理"
+  ],
+  "tools": [
+   "食材庫存與效期表",
+   "驗收單",
+   "auto-skill-finder"
+  ]
+ },
+ {
+  "id": "steward",
+  "name": "淨盤人",
+  "post": "洗滌與器具管理員",
+  "dept": "direct",
+  "lead": 0,
+  "sup": "boss",
+  "skills": [
+   "三槽式洗滌",
+   "熱水與化學殺菌",
+   "洗碗機溫度管理",
+   "器具盤點",
+   "破損汰換"
+  ],
+  "tools": [
+   "洗滌溫度紀錄與器具盤點表",
+   "器具破損汰換清單",
+   "auto-skill-finder"
+  ]
+ },
+ {
+  "id": "storekeeper",
+  "name": "守倉人",
+  "post": "倉管",
+  "dept": "direct",
+  "lead": 0,
+  "sup": "boss",
+  "skills": [
+   "料號與儲位管理",
+   "安全庫存與再訂購點",
+   "請領流程",
+   "盤點與差異分析",
+   "請購建議"
+  ],
+  "tools": [
+   "備品料號與安全庫存表",
+   "各樓請領紀錄",
+   "auto-skill-finder"
+  ]
+ },
+ {
   "id": "support",
   "name": "關口守",
   "post": "客服",
@@ -838,6 +1422,26 @@ window.__ROSTER__ = [
    "docs",
    "auto-skill-finder",
    "工具櫃 studio kit zhtw \u003c文字檔> [--write]"
+  ]
+ },
+ {
+  "id": "ta",
+  "name": "陪練客",
+  "post": "實作助教",
+  "dept": "direct",
+  "lead": 0,
+  "sup": "boss",
+  "skills": [
+   "實作帶練",
+   "評分規準批改",
+   "學習回饋",
+   "進度追蹤",
+   "常見錯誤整理"
+  ],
+  "tools": [
+   "練習批改紀錄與學習進度表",
+   "評分規準卡",
+   "auto-skill-finder"
   ]
  },
  {
@@ -898,7 +1502,8 @@ window.__ROSTER__ = [
    "auto-skill-finder",
    "工具櫃 studio kit a11y \u003c網址或 html 檔>",
    "工具櫃 studio kit vectorize \u003cpng/jpg> [--svg 輸出.svg] [--threshold 50]",
-   "工具櫃 studio kit shot \u003c網址或 html 檔> [--width 1280] [--height 800]"
+   "工具櫃 studio kit shot \u003c網址或 html 檔> [--width 1280] [--height 800]",
+   "hallmark"
   ]
  },
  {
@@ -952,7 +1557,8 @@ window.__ROSTER__ = [
    "Playwright",
    "工具櫃 studio kit zhtw \u003c文字檔>",
    "Noto CJK 字型",
-   "auto-skill-finder"
+   "auto-skill-finder",
+   "gamedev-skills camera-systems"
   ]
  }
 ];

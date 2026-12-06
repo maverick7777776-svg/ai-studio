@@ -53,6 +53,36 @@ const LOOKS = [
   { id: 'chef', name: '掌杓人', post: '廚師', dept: 'direct', hair: 'short', hc: C.ink, outfit: 'apron', top: C.white, apron: 0xd9622b, hat: 'kerchief', prop: 'ladle', stout: 1, station: 'stove' },
   { id: 'facility', name: '巡脈人', post: '機電值班工程師', dept: 'direct', hair: 'short', hc: C.brown, outfit: 'jacket', top: 0x3a4250, hat: 'hardhat', prop: 'clipboard' },
   { id: 'fin-research', name: '點島客', post: '股票研究員', dept: 'fin', hair: 'spiky', hc: C.lav, outfit: 'hoodie', top: C.purple, prop: 'telescope' },
+  // 2026-11-24 第一批新角色：照 Quan 核准的定裝圖（reference/art/new-roles/12-lineup.png）調外形
+  { id: 'guard', name: '留燈人', post: '大樓管理員（保全）', dept: 'direct', hair: 'short', hc: C.ink, outfit: 'jacket', top: 0x2f3d5c, hat: 'captain', prop: 'lantern' },
+  { id: 'curator', name: '懸卷師', post: '策展人', dept: 'design', hair: 'bun', hc: C.ink, outfit: 'jacket', top: 0x5f5a58, prop: 'scroll' },
+  { id: 'mailclerk', name: '接舷人', post: '收發員', dept: 'direct', hair: 'spiky', hc: C.ink, outfit: 'jacket', top: 0xd9cfb8, prop: 'clipboard', stout: 1 },
+  { id: 'instructor', name: '授槳人', post: 'AI 講師', dept: 'direct', hair: 'spiky', hc: C.ink, outfit: 'jacket', top: C.white, prop: 'pencil' },
+  { id: 'librarian', name: '索典人', post: '研究圖書館員', dept: 'intel', hair: 'bob', hc: C.ink, outfit: 'hoodie', top: 0x6e5a8a, glasses: 1, prop: 'quill' },
+  { id: 'audio', name: '磨音匠', post: '錄音與混音工程師', dept: 'design', hair: 'spiky', hc: C.ink, outfit: 'hoodie', top: C.black, hat: 'headset', prop: 'note' },
+  { id: 'barista', name: '萃杯人', post: '咖啡師', dept: 'direct', hair: 'bun', hc: C.ink, outfit: 'apron', top: 0x4f5a3a, apron: 0x3f6b4b, prop: 'cup' },
+  { id: 'souschef', name: '點鮮人', post: '副主廚（驗收與備料）', dept: 'direct', hair: 'short', hc: C.ink, outfit: 'apron', top: C.white, apron: 0x5a8fa3, hat: 'tall', prop: 'clipboard', station: 'counter' },
+  { id: 'hygiene', name: '驗溫司', post: '食品衛生管理員', dept: 'direct', hair: 'short', hc: C.ink, outfit: 'robe', top: C.white, hat: 'tall', prop: 'clipboard', station: 'counter' },
+  { id: 'dietitian', name: '衡食師', post: '營養師', dept: 'direct', hair: 'bob', hc: C.ink, outfit: 'hoodie', top: 0xf0d98a, prop: 'scale' },
+  { id: 'cleaner', name: '拂塵人', post: '清潔員', dept: 'direct', hair: 'bun', hc: C.ink, outfit: 'jacket', top: 0x8e8a80, hat: 'bandana', prop: 'mug' },
+  { id: 'gardener', name: '養根人', post: '園藝師', dept: 'direct', hair: 'short', hc: C.brown, outfit: 'jacket', top: 0xa58f5f, hat: 'beret', prop: 'flask', stout: 1 },
+  { id: 'receptionist', name: '迎帆人', post: '櫃台接待', dept: 'direct', hair: 'long', hc: C.ink, outfit: 'jacket', top: C.cream, hat: 'headset', prop: 'phone' },
+  { id: 'eventplanner', name: '張燈客', post: '活動企劃', dept: 'design', hair: 'spiky', hc: C.brown, outfit: 'jacket', top: 0xe07a4a, hat: 'headset', prop: 'flag' },
+  { id: 'parking', name: '引車人', post: '停車場管理員', dept: 'direct', hair: 'short', hc: C.ink, outfit: 'jacket', top: 0xf08a2a, hat: 'cap', prop: 'flag', stout: 1 },
+  { id: 'storekeeper', name: '守倉人', post: '倉管', dept: 'direct', hair: 'bun', hc: C.brown, outfit: 'apron', top: C.cream, apron: 0x3a4a6a, prop: 'clipboard' },
+  { id: 'avtech', name: '連幕師', post: '會議室視聽技術員', dept: 'direct', hair: 'spiky', hc: C.ink, outfit: 'jacket', top: 0x2a2a30, prop: 'phone' },
+  { id: 'ta', name: '陪練客', post: '實作助教', dept: 'direct', hair: 'bun', hc: C.brown, outfit: 'hoodie', top: 0x7a6a8a, prop: 'pencil' },
+  { id: 'devicelab', name: '試機匠', post: '裝置相容性測試工程師', dept: 'quality', hair: 'short', hc: C.ink, outfit: 'jacket', top: 0x3a3a38, glasses: 1, prop: 'phone' },
+  { id: 'photographer', name: '捕光人', post: '攝影師', dept: 'design', hair: 'bun', hc: C.ink, outfit: 'jacket', top: 0x8a7a5a, prop: 'telescope' },
+  { id: 'colorist', name: '染幀師', post: '剪輯調色師', dept: 'design', hair: 'bob', hc: C.purple, outfit: 'hoodie', top: 0x4a4a52, glasses: 1, prop: 'chart' },
+  { id: 'community', name: '理座人', post: '共享空間經理', dept: 'direct', hair: 'bun', hc: C.brown, outfit: 'hoodie', top: 0x6e5040, prop: 'bigmug', glasses: 1 },
+  { id: 'nurse', name: '守息師', post: '職場護理師', dept: 'direct', hair: 'bob', hc: C.ink, outfit: 'robe', top: 0xc9dcef, prop: 'flask' },
+  { id: 'hr', name: '排班司', post: '人力資源專員', dept: 'direct', hair: 'short', hc: C.ink, outfit: 'jacket', top: 0x6d5a8a, glasses: 1, prop: 'scroll' },
+  { id: 'safety', name: '防險人', post: '職業安全衛生管理員', dept: 'direct', hair: 'short', hc: C.brown, outfit: 'jacket', top: 0xe8d23a, hat: 'hardhat', prop: 'clipboard', stout: 1 },
+  { id: 'pastry', name: '揉糖人', post: '甜點師', dept: 'direct', hair: 'bun', hc: C.brown, outfit: 'apron', top: C.white, apron: 0xe8a0b0, hat: 'tall', prop: 'scale', station: 'counter' },
+  { id: 'linecook', name: '掌火手', post: '熱廚廚師（大量烹調）', dept: 'direct', hair: 'short', hc: C.ink, outfit: 'apron', top: C.black, apron: 0xb5452e, hat: 'kerchief', prop: 'ladle', stout: 1, station: 'stove' },
+  { id: 'steward', name: '淨盤人', post: '洗滌與器具管理員', dept: 'direct', hair: 'short', hc: C.ink, outfit: 'apron', top: 0xd8dde0, apron: 0x2a2a2a, prop: 'cup', station: 'counter', hat: 'cap' },
+  { id: 'housekeeper', name: '理宅人', post: '居家管家', dept: 'direct', hair: 'bun', hc: C.brown, outfit: 'jacket', top: 0x6e5040, prop: 'lantern' },
 ];
 // 名冊有、外觀表沒有的新角色：依 id 穩定地挑一套外觀，不會因為新增職位就少一個小人
 function autoLook(id) {
@@ -93,12 +123,46 @@ const QUIRKS = {
   gatekeeper: ['sharp-tongued-boss', 'rule-lawyer'], growth: ['hot-blooded', 'gossip-hub'], inventory: ['deadpan'], legal: ['rule-lawyer', 'deadpan'],
   manager: ['meeting-forever', 'caffeine-addict'], product: ['airhead-rookie'], proposal: ['hot-blooded'], researcher: ['slacker-pro'], reviewer: ['rule-lawyer'],
   secretary: ['gossip-hub', 'snack-hoarder'], support: ['overworked'], tester: ['doom-sayer'], ux: ['plant-whisperer', 'perfectionist'], verifier: ['tsundere'], composer: ['snack-hoarder'],
+  guard: ['mysterious-senior'], curator: ['gossip-hub'], mailclerk: ['snack-hoarder'], instructor: ['hot-blooded'], librarian: ['rule-lawyer'], audio: ['slacker-pro'],
+  barista: ['caffeine-addict'], souschef: ['overworked'], hygiene: ['sharp-tongued-boss'], dietitian: ['tsundere'], cleaner: ['chuuni'], gardener: ['plant-whisperer'],
+  receptionist: ['gossip-hub'], eventplanner: ['hot-blooded'], parking: ['airhead-rookie'], storekeeper: ['snack-hoarder'], avtech: ['mysterious-senior'], ta: ['airhead-rookie'],
+  devicelab: ['doom-sayer'], photographer: ['slacker-pro'], colorist: ['chuuni'], community: ['meeting-forever'], nurse: ['smiling-dark-boss'], hr: ['rule-lawyer'],
+  safety: ['sharp-tongued-boss'], pastry: ['tsundere'], linecook: ['hot-blooded'], steward: ['overworked'], housekeeper: ['plant-whisperer'],
 };
 
 /* 各職業招牌動作 */
 const SIG = {
   boss: { n: '一舵定航', say: '全員，轉舵！', m: 'turn', fx: ['focus', 'sparkle'], bubble: 'shout' },
   chef: { n: '一鍋知人', say: '吃了再說。', m: 'raise', fx: ['sparkle'] },
+  guard: { n: '一燈守門', say: '請問您找哪一位？', m: 'raise', fx: ['glint'] },
+  curator: { n: '一牆成章', say: '這件，要掛在眼睛的高度。', m: 'frame', fx: ['sparkle'] },
+  mailclerk: { n: '一件不落', say: '簽收一下喔。', m: 'point', fx: ['num'] },
+  instructor: { n: '一槳一課', say: '你試試看？', m: 'point', fx: ['q', 'sparkle'] },
+  librarian: { n: '一問見典', say: '出處在這裡。', m: 'eye', fx: ['glint'] },
+  audio: { n: '一耳定響', say: '先量一下。', m: 'headset', fx: ['note'] },
+  barista: { n: '一杯醒時', say: '今天想醒，還是想歇？', m: 'raise', fx: ['sparkle', 'heart'] },
+  souschef: { n: '一庫知鮮', say: '標籤貼了嗎？', m: 'point', fx: ['num'] },
+  hygiene: { n: '一表守潔', say: '洗手了嗎？二十秒。', m: 'eye', fx: ['focus', 'ex'] },
+  dietitian: { n: '一盤見衡', say: '這週吃到幾種顏色了？', m: 'raise', fx: ['sparkle'] },
+  cleaner: { n: '一拂四色', say: '小心地滑。', m: 'sweep', fx: ['sparkle'] },
+  gardener: { n: '一土知天', say: '先摸摸土。', m: 'pour', fx: ['splash'] },
+  receptionist: { n: '一句迎港', say: '我幫您帶路。', m: 'bow', fx: ['sparkle'] },
+  eventplanner: { n: '一夜張燈', say: '那雨備呢？', m: 'wave', fx: ['speed'], bubble: 'shout' },
+  parking: { n: '一棒引航', say: '慢慢來，往左打。', m: 'wave', fx: ['speed'] },
+  storekeeper: { n: '一倉不空', say: '單子填了嗎？', m: 'point', fx: ['num'] },
+  avtech: { n: '一幕即連', say: '測過了。', m: 'point', fx: ['glint'] },
+  ta: { n: '一步陪練', say: '你剛剛那步是對的。', m: 'point', fx: ['heart'] },
+  devicelab: { n: '一機百面', say: '換一台看看。', m: 'eye', fx: ['ex'] },
+  photographer: { n: '一光成像', say: '等一下，光還沒到。', m: 'frame', fx: ['glint', 'sparkle'] },
+  colorist: { n: '一格調心', say: '早兩格。', m: 'eye', fx: ['focus'] },
+  community: { n: '一座引緣', say: '來，我介紹一下。', m: 'wave', fx: ['heart'] },
+  nurse: { n: '一息守護', say: '你今天睡幾小時？', m: 'raise', fx: ['heart'] },
+  hr: { n: '一表排班', say: '這樣排會超時。', m: 'point', fx: ['num'] },
+  safety: { n: '一眼見險', say: '這裡有危險，先停一下。', m: 'point', fx: ['ex'], bubble: 'shout' },
+  pastry: { n: '一克成甜', say: '秤一下。', m: 'raise', fx: ['sparkle', 'heart'] },
+  linecook: { n: '一爐百人', say: '火候到了！', m: 'raise', fx: ['impact'], bubble: 'shout' },
+  steward: { n: '一盤無痕', say: '這個缺角，換掉。', m: 'raise', fx: ['splash'] },
+  housekeeper: { n: '一物一家', say: '這個，放回它的家。', m: 'bow', fx: ['sparkle'] },
   secretary: { n: '掌燈照案', say: '這份我替您標好重點了。', m: 'raise', fx: ['sparkle'] },
   awakener: { n: '點靈', say: '醒來吧，新同事。', m: 'raise', fx: ['focus', 'sparkle', 'sparkle2'] },
   manager: { n: '揮旗排舟', say: '第三艘，出發！', m: 'wave', fx: ['speed'], bubble: 'shout' },
@@ -576,67 +640,67 @@ const FLOORS = [
     { id: 'elec', name: '電氣室', row: 'front', x: [-16.5, EXL], roles: [], pin: ['facility'], spot: [8.6, -0.6], deco: 'elec', col: 0xd9d4c4 },
   ] },
   { n: -1, tag: 'B1', name: '停車層', note: '停車場・物流備品', rooms: [
-    { id: 'parking', name: '停車場', row: 'back', x: [-16.5, EXL], deco: 'parking', col: 0xcfcbc2 },
-    { id: 'logistics', name: '物流備品室', row: 'front', x: [-16.5, -1], deco: 'shelves', col: 0xe3d3b4 },
-    { id: 'mailroom', name: '收發室', row: 'front', x: [-1, EXL], deco: 'mailroom', col: 0xe8dcc4 },
+    { id: 'parking', name: '停車場', row: 'back', x: [-16.5, EXL], roles: [], pin: ['parking'], spot: [10, -0.6], deco: 'parking', col: 0xcfcbc2 },
+    { id: 'logistics', name: '物流備品室', row: 'front', x: [-16.5, -1], roles: [], pin: ['cleaner', 'storekeeper'], spots: [[2.4, -0.6], [5.2, -0.6]], deco: 'shelves', col: 0xe3d3b4 },
+    { id: 'mailroom', name: '收發室', row: 'front', x: [-1, EXL], roles: [], pin: ['mailclerk'], spot: [0.6, -0.6], deco: 'mailroom', col: 0xe8dcc4 },
   ] },
   { n: 1, tag: '1F', name: '大廳', note: '大廳接待・訪客洽談（靜音包廂）・活動舞台', rooms: [
-    { id: 'contest', name: '活動舞台', row: 'back', x: [-16.5, -1], deco: 'stage', col: 0xf1c9d8 },
+    { id: 'contest', name: '活動舞台', row: 'back', x: [-16.5, -1], roles: [], pin: ['eventplanner'], spot: [2.0, -0.6], deco: 'stage', col: 0xf1c9d8 },
     { id: 'client', name: '訪客洽談（靜音包廂）', row: 'back', x: [-1, EXL], deco: 'booths', col: 0xbfd9f2 },
-    { id: 'gallery1', name: '作品展示牆', row: 'front', x: [-16.5, -3], deco: 'showcase', col: 0xe8dcc4 },
-    { id: 'lobby', name: '接待大廳', row: 'front', x: [-3, EXL], deco: 'lobby', col: 0xd9c6e8, gate: [-1.25, 1.25] },   // gate：外側矮牆對著南面正門留缺口
+    { id: 'gallery1', name: '作品展示牆', row: 'front', x: [-16.5, -3], roles: [], pin: ['curator'], spot: [1.6, -0.6], deco: 'showcase', col: 0xe8dcc4 },
+    { id: 'lobby', name: '接待大廳', row: 'front', x: [-3, EXL], roles: [], pin: ['guard', 'receptionist'], spots: [[3.2, -0.6], [5.4, -0.6]], deco: 'lobby', col: 0xd9c6e8, gate: [-1.25, 1.25] },   // gate：外側矮牆對著南面正門留缺口
   ] },
   { n: 2, tag: '2F', name: '學習層', note: 'AI 學習教室・會議室', rooms: [
-    { id: 'classroom', name: 'AI 學習教室', row: 'back', x: [-16.5, -1], deco: 'classroom', col: 0xcfe0f5 },
-    { id: 'meet', name: '會議室', row: 'back', x: [-1, EXL], deco: 'meeting', col: 0xbfd9f2 },
-    { id: 'workshop', name: 'AI 實作教室', row: 'front', x: [-16.5, 3], deco: 'classroom', col: 0xd6e8f0 },
+    { id: 'classroom', name: 'AI 學習教室', row: 'back', x: [-16.5, -1], roles: [], pin: ['instructor'], spot: [0, -2.6], deco: 'classroom', col: 0xcfe0f5 },
+    { id: 'meet', name: '會議室', row: 'back', x: [-1, EXL], roles: [], pin: ['avtech'], spot: [4.0, -2.4], deco: 'meeting', col: 0xbfd9f2 },
+    { id: 'workshop', name: 'AI 實作教室', row: 'front', x: [-16.5, 3], roles: [], pin: ['ta'], spot: [0, -2.6], deco: 'classroom', col: 0xd6e8f0 },
     { id: 'meet2', name: '小會議室', row: 'front', x: [3, EXL], deco: 'meeting', col: 0xc9dcef },
   ] },
   { n: 3, tag: '3F', name: '研究層', note: '投資研究圖書館・分析區・金融辦公室', rooms: [
-    { id: 'archive', name: '投資研究圖書館', row: 'back', x: [-16.5, -1], deco: 'archive', col: 0xe8d8c0 },
+    { id: 'archive', name: '投資研究圖書館', row: 'back', x: [-16.5, -1], roles: [], pin: ['librarian'], spot: [2.0, -0.6], deco: 'archive', col: 0xe8d8c0 },
     { id: 'intel', name: '分析區', dept: 'intel', row: 'back', x: [-1, EXL], roles: [], deco: 'datawall' },
     { id: 'fin', name: '金融辦公室', dept: 'fin', row: 'front', x: [-16.5, EXL], roles: [], deco: 'tradewall' },
   ] },
   { n: 4, tag: '4F', name: '開發層', note: 'AI 開發區・測試實驗室・驗證品管區', rooms: [
     { id: 'rnd', name: 'AI 開發區', dept: 'rnd', row: 'back', x: [-16.5, 3], roles: [], deco: 'servers' },
-    { id: 'lab', name: '測試實驗室', row: 'back', x: [3, EXL], deco: 'lab', col: 0xc9e8ee },
+    { id: 'lab', name: '測試實驗室', row: 'back', x: [3, EXL], roles: [], pin: ['devicelab'], spot: [0, -0.6], deco: 'lab', col: 0xc9e8ee },
     { id: 'quality', name: '驗證品管區', dept: 'quality', row: 'front', x: [-16.5, EXL], roles: [], deco: 'seal' },
   ] },
   { n: 5, tag: '5F', name: '創作層', note: '內容創作工作室（綠幕）・後製剪輯・繪畫室・錄音室', rooms: [
-    { id: 'design', name: '內容創作工作室', dept: 'design', row: 'back', x: [-16.5, -1], roles: [], deco: 'greenscreen' },
-    { id: 'edit', name: '後製剪輯室', row: 'back', x: [-1, EXL], deco: 'editing', col: 0xcfd2ee },
+    { id: 'design', name: '內容創作工作室', dept: 'design', row: 'back', x: [-16.5, -1], roles: [], spots: [[-2.4, -1.8], [-0.1, -1.8], [2.2, -1.8], [4.5, -1.8], [6.8, -1.8], [-2.4, 1.2], [-0.1, 1.2], [2.2, 1.2], [4.5, 1.2], [6.8, 1.2]], deco: 'greenscreen' },   // spots：西邊 4.5 m 留給攝影棚角
+    { id: 'edit', name: '後製剪輯室', row: 'back', x: [-1, EXL], roles: [], pin: ['colorist'], spot: [0, -0.6], deco: 'editing', col: 0xcfd2ee },
     { id: 'paint', name: '繪畫室', row: 'front', x: [-16.5, -1], deco: 'easel', col: 0xf6d3e0 },
-    { id: 'record', name: '錄音室', row: 'front', x: [-1, EXL], deco: 'recording', col: 0xd8cbe8 },
+    { id: 'record', name: '錄音室', row: 'front', x: [-1, EXL], roles: [], pin: ['audio'], spot: [1.0, -0.6], deco: 'recording', col: 0xd8cbe8 },
   ] },
   { n: 6, tag: '6F', name: '共享層', note: '共享工作區・開放座位・咖啡吧', rooms: [
     { id: 'project', name: '共享工作區', dept: 'project', row: 'back', x: [-16.5, -1], roles: [], deco: 'kanban' },
-    { id: 'cowork', name: '開放座位', row: 'back', x: [-1, EXL], deco: 'cowork', col: 0xe6d9bf },
-    { id: 'pantry', name: '咖啡吧', row: 'front', x: [-16.5, -3], deco: 'pantry', col: 0xf7d9a8 },
+    { id: 'cowork', name: '開放座位', row: 'back', x: [-1, EXL], roles: [], pin: ['community'], spot: [3, -0.6], deco: 'cowork', col: 0xe6d9bf },
+    { id: 'pantry', name: '咖啡吧', row: 'front', x: [-16.5, -3], roles: [], pin: ['barista'], spot: [2.6, -0.6], deco: 'pantry', col: 0xf7d9a8 },
     { id: 'lounge6', name: '交誼區', row: 'front', x: [-3, EXL], deco: 'lounge', col: 0xd8e6c4 },
   ] },
   { n: 7, tag: '7F', name: '擴充層', note: '彈性擴充辦公・點靈室', rooms: [
     { id: 'spirit', name: '點靈室', dept: 'direct', row: 'back', x: [-16.5, -1], roles: [], pin: ['awakener'], deco: 'spirit' },
-    { id: 'flex', name: '彈性辦公區', row: 'back', x: [-1, EXL], deco: 'flexdesks', col: 0xe2e6d8 },
-    { id: 'flex2', name: '擴充預留區', row: 'front', x: [-16.5, EXL], deco: 'flexdesks', col: 0xebe5d5 },
+    { id: 'flex', name: '彈性辦公區', row: 'back', x: [-1, EXL], roles: [], pin: ['hr'], spot: [0, -0.6], deco: 'flexdesks', col: 0xe2e6d8 },
+    { id: 'flex2', name: '擴充預留區', row: 'front', x: [-16.5, EXL], roles: [], pin: ['safety'], spot: [4, -0.6], deco: 'flexdesks', col: 0xebe5d5 },
   ] },
   { n: 8, tag: '8F', name: '靜修層', note: '老闆辦公室・個人靜修書房・家庭餐飲・休憩區', rooms: [
     { id: 'boss', name: '老闆辦公室', dept: 'direct', row: 'back', x: [-16.5, -1], roles: [], deco: 'bossroom' },
     { id: 'myroom', name: '個人靜修書房', row: 'back', x: [-1, EXL], deco: 'myroom', col: 0xc9b5f3 },
-    { id: 'dining', name: '家庭餐飲', row: 'front', x: [-16.5, 1], deco: 'dining', col: 0xf3dcb8 },
-    { id: 'rest', name: '休憩區', row: 'front', x: [1, EXL], deco: 'lounge', col: 0xdfe8cf },
+    { id: 'dining', name: '家庭餐飲', row: 'front', x: [-16.5, 1], roles: [], pin: ['housekeeper'], spot: [2, -0.6], deco: 'dining', col: 0xf3dcb8 },
+    { id: 'rest', name: '休憩區', row: 'front', x: [1, EXL], roles: [], pin: ['nurse'], spot: [2, -0.6], deco: 'lounge', col: 0xdfe8cf },
   ] },
   { n: 9, tag: '9F', name: '廚房層', note: '熱廚區・冷藏冷凍庫・乾貨庫・備料區・洗滌區・員工餐廳（掌杓人）', rooms: [
-    { id: 'hotline', name: '熱廚區', row: 'back', x: [-16.5, 1], roles: [], pin: ['chef'], spot: [-0.6, -0.55], deco: 'hotline', col: 0xd9dcdc },
+    { id: 'hotline', name: '熱廚區', row: 'back', x: [-16.5, 1], roles: [], pin: ['chef', 'linecook'], spots: [[-0.6, -0.55], [3.4, -0.55]], deco: 'hotline', col: 0xd9dcdc },
     { id: 'walkin', name: '冷藏冷凍庫', row: 'back', x: [1, 7.5], deco: 'walkin', col: 0xd3dade },
     { id: 'dry', name: '乾貨庫', row: 'back', x: [7.5, EXL], deco: 'drystore', col: 0xe3d8c4 },
-    { id: 'prep', name: '備料區', row: 'front', x: [-16.5, -5], deco: 'prep', col: 0xdadedd },
-    { id: 'wash', name: '洗滌區', row: 'front', x: [-5, 2], deco: 'dishwash', col: 0xd5dcdf },
-    { id: 'canteen', name: '員工餐廳', row: 'front', x: [2, EXL], deco: 'canteen', col: 0xf1dfc0 },
+    { id: 'prep', name: '備料區', row: 'front', x: [-16.5, -5], roles: [], pin: ['souschef', 'pastry'], spots: [[1.2, -0.6], [3.6, -0.6]], deco: 'prep', col: 0xdadedd },
+    { id: 'wash', name: '洗滌區', row: 'front', x: [-5, 2], roles: [], pin: ['hygiene', 'steward'], spots: [[-1.4, -0.6], [1.4, -0.6]], deco: 'dishwash', col: 0xd5dcdf },
+    { id: 'canteen', name: '員工餐廳', row: 'front', x: [2, EXL], roles: [], pin: ['dietitian'], spot: [2.4, -0.6], deco: 'canteen', col: 0xf1dfc0 },
   ] },
   { n: 10, tag: 'RF', name: '屋頂層', note: '太陽能板・機電設備・屋頂花園', roof: true, rooms: [
     { id: 'solar', name: '太陽能板', row: 'back', x: [-16.5, -1], deco: 'solar', col: 0xd2dce8 },
     { id: 'mech', name: '機電設備', row: 'back', x: [-1, EXL], deco: 'mech', col: 0xd6d2c8 },
-    { id: 'garden', name: '屋頂花園', row: 'front', x: [-16.5, EXL], deco: 'garden', col: 0xa9cf9f },
+    { id: 'garden', name: '屋頂花園', row: 'front', x: [-16.5, EXL], roles: [], pin: ['gardener'], spot: [-6, -0.6], deco: 'garden', col: 0xa9cf9f },
   ] },
 ];
 const GF = FLOORS.findIndex(f => f.tag === '1F');   // 一樓（地面層）的索引
@@ -803,7 +867,7 @@ function miniChair(g, x, z, ry = 0, col = C.black) {   // 單椅：包布坐墊�
   [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, k]) => { const l = mesh(cyl(0.014, 0.012, 0.42, 6), F.blackSteel, a * 0.2, 0.2, k * 0.19, c); l.rotation.set(k * 0.06, 0, -a * 0.06); l.castShadow = false; });
 }
 function sofa(g, x, z, ry, col = C.purple) {   // 現代沙發：木腳＋底座＋三塊分開的坐墊＋靠墊＋細扶手＋抱枕
-  const F = furnMats(), fb = fabric(new T.Color(col).lerp(new T.Color(0x3b3540), 0.3).getHex()), s = new T.Group(); s.position.set(x, 0.08, z);   // 布色往深灰壓一點，像真的沙發布 s.rotation.y = ry; g.add(s);
+  const F = furnMats(), fb = fabric(new T.Color(col).lerp(new T.Color(0x3b3540), 0.3).getHex()), s = new T.Group(); s.position.set(x, 0.08, z); s.rotation.y = ry; g.add(s);   // 布色往深灰壓一點，像真的沙發布（11/19 註解吃掉了這兩句，沙發一直沒放進場景）
   [-1.08, 1.08].forEach(a => [-0.36, 0.36].forEach(b => mesh(cyl(0.03, 0.022, 0.14, 8), F.walnut, a, 0.07, b, s)));
   mesh(rbox(2.4, 0.22, 0.95, 0.05), fb, 0, 0.25, 0, s);
   [-0.73, 0, 0.73].forEach(o => { mesh(rbox(0.71, 0.17, 0.74, 0.07), fb, o, 0.44, 0.07, s); mesh(rbox(0.71, 0.5, 0.2, 0.09), fb, o, 0.68, -0.34, s); });
@@ -885,7 +949,7 @@ function partitions(g, r, col) {
 
 /* 區域地毯：羊毛平織、米白底＋細邊框＋部門色細線，四角流蘇感（學透天 3D 還原圖客廳的地毯） */
 const RUG_TEX = {};
-const RUG_ROOMS = new Set(['lounge', 'dining', 'myroom', 'bossroom', 'lobby', 'showcase', 'booths', 'meeting', 'archive', 'canteen', 'cowork', 'easel']);   // 廚房、機房、倉庫不鋪
+const RUG_ROOMS = new Set(['lounge', 'dining', 'myroom', 'bossroom', 'lobby', 'showcase', 'booths', 'meeting', 'canteen', 'cowork']);   // 廚房、機房、倉庫不鋪
 function fabricRug(map) { const m = new T.MeshPhysicalMaterial({ map, roughness: 1, sheen: 0.6, sheenRoughness: 0.6, sheenColor: new T.Color(0xffffff), bumpMap: furnMats().weave, bumpScale: 0.8 }); return m; }
 function areaRug(g, r, col) {
   const key = col; if (!RUG_TEX[key]) RUG_TEX[key] = cvs(256, 176, (x, w, h) => {
@@ -1009,7 +1073,9 @@ function buildDownlights(fl, g) {
 function realNight(n) {   // 白天／晚上換環境光、嵌燈亮度
   if (!REAL.envDay) return;
   const want = n > 0.55 ? REAL.envNight : REAL.envDay; if (scene.environment !== want) scene.environment = want;
-  if (REAL.poolMat) REAL.poolMat.opacity = 0.04 + n * 0.26;   // 夜裡也只是柔和的光暈，不蓋過地板材質
+  // 學娃娃屋夜景影片：深夜天花嵌燈調暗到三成，改由桌燈／立燈／吊燈各自在地上投一圈暖光（realism/night-glow.js），亮暗對比才出得來
+  const late = ENV.period === '深夜' ? 0.35 : 1;
+  if (REAL.poolMat) REAL.poolMat.opacity = 0.04 + n * 0.26 * late;   // 夜裡也只是柔和的光暈，不蓋過地板材質
 }
 
 let oldDoor = null;
@@ -1032,7 +1098,7 @@ function buildBuilding() {
       else if (dep) floorPatch(g, r.w - 0.3, r.d - 0.3, r.cx, 0.09, r.cz, TEX.carpet, tint, 1.0);
       else if (FLOOR_BY_DECO[r.deco]) floorPatchKind(g, r.w - 0.3, r.d - 0.3, r.cx, 0.09, r.cz, FLOOR_BY_DECO[r.deco]);
       else floorPatch(g, r.w - 0.3, r.d - 0.3, r.cx, 0.09, r.cz, TEX.wood, new T.Color(col).lerp(new T.Color(0xffffff), 0.9), 4.5);
-      if (!dep && !fl.roof && fl.n > 0 && RUG_ROOMS.has(r.deco)) areaRug(g, r, col);   // 木地板房間鋪一張區域地毯
+      if (!dep && !fl.roof && fl.n > 0 && RUG_ROOMS.has(r.deco) && !(window.OFFICE_REALISM && OFFICE_REALISM.norug && OFFICE_REALISM.norug.has(r.id))) areaRug(g, r, col);   // 寫實模組自己鋪地毯的房間不鋪舊的   // 木地板房間鋪一張區域地毯
       mesh(rbox(r.w - 0.14, 0.03, r.d - 0.14, 0.34), new T.MeshStandardMaterial({ color: col, roughness: 0.9 }), r.cx, 0.075, r.cz, g).castShadow = false;
       partitions(g, r, col); decorate(r, g);
       if (window.OFFICE_REALISM) OFFICE_REALISM.room(r, g, fl, fi, { ...EXT_H, renderer, floorPatch });   // 每日寫實升級：dashboard/realism/
@@ -1621,6 +1687,15 @@ function buildDesk(parent, lead) {   // 2026-11-19 寫實化：橡木桌板＋�
   return { g, screenMat };
 }
 /* 掌杓人的爐台：雙口爐、湯鍋、炒鍋，砧板上的材料照下鍋順序由左到右排一列 */
+function buildCounter(parent) {   // 廚房工作檯：不鏽鋼檯面、下層層架、離地腳座（2026-11-24 廚房新角色；食材與器具不落地）
+  const g = new T.Group(); parent.add(g);
+  const ss = clay(C.silver, { m: 0.55, r: 0.3 });
+  mesh(rbox(1.5, 0.04, 0.7, 0.01), ss, 0, 0.88, 0, g);   // 檯面
+  mesh(rbox(1.4, 0.03, 0.62, 0.01), ss, 0, 0.22, 0, g);   // 下層層架（離地 15 cm 以上）
+  [[-0.7, -0.31], [0.7, -0.31], [-0.7, 0.31], [0.7, 0.31]].forEach(([x, z]) => mesh(cyl(0.022, 0.022, 0.86, 8), ss, x, 0.45, z, g));
+  mesh(rbox(0.42, 0.02, 0.3, 0.01), clay(0xe8e4dc, { r: 0.7 }), 0.3, 0.91, 0, g);   // 砧板
+  return { g, screenMat: new T.MeshStandardMaterial({ color: 0x0b1736 }) };
+}
 function buildStove(parent, d) {
   const g = new T.Group(); parent.add(g);
   mesh(rbox(1.5, 0.6, 0.66, 0.04), clay(C.silver, { m: 0.45, r: 0.35 }), 0, 0.3, 0, g);
@@ -1799,8 +1874,8 @@ function buildDoll(role, deskPos, parent, fi, room) {
   const d = { role, sig: SIG[role.id] || { n: '埋頭苦幹', say: '交給我。', m: 'raise', fx: ['sparkle'] }, quirks: (QUIRKS[role.id] || []).map(q => ({ id: q, ...TROPES[q] })), phase: hashStr(role.id) * 10, meshes: [] };
   const station = new T.Group(); station.position.copy(deskPos); parent.add(station);
   d.station = station;
-  const desk = role.station === 'stove' ? buildStove(station, d) : buildDesk(station, role.lead); desk.g.position.set(0, 0, 0.55); d.screenMat = desk.screenMat;
-  const chair = role.station === 'stove' ? buildStool(station) : buildChair(station); d.chair = chair;
+  const desk = role.station === 'stove' ? buildStove(station, d) : role.station === 'counter' ? buildCounter(station) : buildDesk(station, role.lead); desk.g.position.set(0, 0, 0.55); d.screenMat = desk.screenMat;
+  const chair = role.station === 'stove' || role.station === 'counter' ? buildStool(station) : buildChair(station); d.chair = chair;
   const deskProp = buildProp(role.prop); deskProp.scale.setScalar(0.85); deskProp.position.set(-0.42 - (role.lead ? 0.15 : 0), 0.82, 0.55); station.add(deskProp);
   if (role.prop === 'skylantern' || role.prop === 'orb') deskProp.position.y = 1.05;
   if (role.prop === 'wheel') { deskProp.rotation.x = -0.6; deskProp.position.y = 0.9; }
@@ -1922,6 +1997,7 @@ function layout() {
     const n = list.length, rows = n <= 3 ? 1 : n <= 8 ? 2 : 3, cols = Math.ceil(n / rows);
     const zs = rows === 1 ? [r.cz] : rows === 2 ? [r.cz - 1.5, r.cz + 1.5] : [r.cz - 2.6, r.cz, r.cz + 2.6];
     const gap = Math.min(3.6, (r.w - 1.6) / Math.max(1, cols - 0.4));
+    if (r.spots && list.length <= r.spots.length) { list.forEach((role, i) => buildDoll(role, new T.Vector3(r.cx + r.spots[i][0], 0.08, r.cz + r.spots[i][1]), fl.g, fi, r)); return; }   // 多人房間：每人指定站位（2026-11-24 新角色）
     if (r.spot && list.length === 1) { buildDoll(list[0], new T.Vector3(r.cx + r.spot[0], 0.08, r.cz + r.spot[1]), fl.g, fi, r); return; }
     list.forEach((role, i) => {
       const row = Math.floor(i / cols), col = i % cols, inRow = Math.min(cols, n - row * cols);
@@ -2605,7 +2681,7 @@ const floorBtns = FLOORS.map((f, i) => { const b = document.createElement('butto
 const btnMode = document.createElement('button'); btnMode.className = 'fl all mode'; btnMode.title = '外觀：看整棟大樓；剖面：各層拉開看裡面';
 btnMode.onclick = () => { if (focus != null) setFocus(null); setLayout(LAYOUT.mode === 'ext' ? 'cut' : 'ext'); };
 floorsEl.append(btnMode, ...[...floorBtns].reverse(), btnAll);
-roomLabels.forEach(l => { if (l.room) l.el.onclick = () => setFocus(l.floor, l.room); });
+roomLabels.forEach(l => { if (l.room) l.el.onclick = () => { setFocus(l.floor, l.room); if (window.OFFICE_REALISM && OFFICE_REALISM.pick) OFFICE_REALISM.pick(l.room, l.floor); }; });   // 每日寫實升級：點房間名
 
 /* ===================== 台灣時間與季節：天色、日照、作息、季節景物 ===================== */
 const QS = new URLSearchParams(location.search);
@@ -2971,9 +3047,10 @@ const BOOK_TOPICS = ['週進度對齊', '新案子啟動', '上線前檢查', '�
 const fmtH = h => String(Math.floor(h)).padStart(2, '0') + ':' + String(Math.round(h % 1 * 60)).padStart(2, '0');
 function planBookings() {
   const tp = taipei(), key = tp.m + '/' + tp.d; if (BOOK.day === key) return; BOOK.day = key; BOOK.list = [];
+  const busy = { meet: [], meet2: [] }, desk = deskBooking(tp, busy);   // 投研會議先排（週末只有 ?desk 預覽會開）
   if (tp.wd === 0 || tp.wd === 6) { refreshBookSigns(); return; }   // 週末不排會
-  const hosts = ['boss', 'manager', 'architect', 'gatekeeper', 'ux', 'fin-chief'].map(byId).filter(Boolean);
-  const slots = [9.5, 10.5, 11, 14, 15, 16, 16.5], busy = { meet: [], meet2: [] };
+  const hosts = ['boss', 'manager', 'architect', 'gatekeeper', 'ux', ...(desk ? [] : ['fin-chief'])].map(byId).filter(Boolean);
+  const slots = [9.5, 10.5, 11, 14, 15, 16, 16.5];
   hosts.forEach((host, i) => {
     const mt = TALK.meetings[host.role.id];
     let members = mt ? [...new Set(mt.items.map(([id]) => id))].map(byId).filter(Boolean) : [];
@@ -3005,11 +3082,13 @@ function startBooking(b) {
   const ev = joinEvent([host, ...rest], 'meeting', 1e6); b.ev = ev; b.state = 'in-use'; b.talked = 0;
   setState(host, 'x-meeting', { dest: { fi: f.fi, pt: P(r.cx - L / 2 - 0.9, r.cz), heading: Math.PI / 2 }, say: '', note: `在${r.name}主持「${b.topic}」（預約 ${fmtH(b.start)}–${fmtH(b.end)}）` });
   rest.forEach((d, i) => { const s2 = seats[i]; setState(d, 'x-meeting-listen', { dest: { fi: f.fi, pt: P(s2[0], s2[1]), heading: s2[2] }, say: '', note: `到${r.name}開${host.role.name}的「${b.topic}」` }); });
-  whenAll(ev, () => { b.arrived = true; meetingTalk(b, host, rest); });
+  whenAll(ev, () => { if (b.arrived) return; b.arrived = true; meetingTalk(b, host, rest); });
+  if (b.desk) after(75, () => { if (!b.arrived && !ev.done) { b.arrived = true; meetingTalk(b, host, rest); } });   // 投研會議：有人還在路上也先開，邊走邊講
   refreshBookSigns();
 }
 function meetingTalk(b, host, rest) {
   if (b.ev.done) return;
+  if (b.desk) return deskTalk(b, host, rest);
   const mt = TALK.meetings[host.role.id], mine = mt ? mt.items.filter(([id]) => rest.some(d => d.role.id === id)) : [];
   const first = !b.talked++;
   const talk = first && mine.length ? [[host, mt.open], ...mine.slice(0, 3).map(([id, t]) => [rest.find(d => d.role.id === id), t])]
@@ -3031,6 +3110,69 @@ function bookingTick() {
     else if (b.state === 'in-use' && h >= b.end) endBooking(b);
   });
 }
+/* ===================== 漂價廳投研會議（資料來自 tools/finance/desk.mjs 真的跑出來的報告）=====================
+ * window.DESK_MEETINGS 是每次投研會議的結果：誰出席、誰立論、誰質疑、每個人實際說過的一句話、結論與報告路徑。
+ * 這裡只負責「讓大家走去會議室把那場會重演一次」：發言內容一字不改照實際紀錄，不寫死。
+ * 最近 14 天有開過投研會議，觀漂令當天的例行會就改成這場；?desk 可以立刻開（預覽用）。
+ */
+const DESK = (Array.isArray(window.DESK_MEETINGS) ? window.DESK_MEETINGS : []).filter(m => m && m.date && (Date.now() - Date.parse(m.date + 'T00:00:00+08:00')) < 14 * 864e5);
+function deskBooking(tp, busy) {
+  const m = DESK[(tp.d + tp.m) % Math.max(1, DESK.length)]; if (!m) return null;
+  const host = byId(m.chair || 'fin-chief'); if (!host) return null;
+  const ids = [...new Set((m.lines || []).map(l => l[0]).concat([m.pro, m.con]))].filter(id => id && id !== host.role.id);
+  const members = ids.map(byId).filter(Boolean).slice(0, 8); if (members.length < 2) return null;
+  const qs = QS.has('desk'), now = tp.h;
+  if (!qs && (tp.wd === 0 || tp.wd === 6)) { deskPaper(m); return null; }
+  const st = qs ? now : [10, 14, 15.5].find(x => x + 1 > now) ?? 14;
+  const dur = qs ? 1.5 : 1, past = !qs && st + dur <= now, room = 'meet';
+  busy[room].push([st, st + dur]);
+  const b = { id: 'desk' + m.code + m.date, room, start: st, end: st + dur, host, members, topic: `投研會議：${m.name} ${m.code}`, desk: m, state: past ? 'done' : 'booked' };
+  BOOK.list.push(b);
+  const rn = findRoom(room).room.name;
+  if (!past) feed(`【預約】${fmtH(st)} ${rn}：觀漂令「${b.topic}」（${m.date} 的研究，結論${m.stance}）`, host);
+  [host, ...members].forEach(d => logDiary(d, `${past ? '今天開過' : '今天 ' + fmtH(st) + ' 要開'}${b.topic}；報告在 ${m.report}`));
+  deskPaper(m);
+  return b;
+}
+function deskTalk(b, host, rest) {
+  const m = b.desk, lines = m.lines || [], here = id => [host, ...rest].find(d => d.role.id === id);
+  if (!b.talked++) {
+    let t = 0;
+    lines.forEach(([id, phase, text]) => {
+      const d = here(id) || host, who = here(id) ? '' : `（代${roleName(id)}念）`;
+      after(t, () => { if (!b.ev.done) { speak(d, who + text); logDiary(d, `投研會議【${phase}】${who}${text}`); } }); t += Math.min(9, 3.2 + text.length * 0.08);
+    });
+    after(t + 1, () => { if (!b.ev.done) { speak(host, `結論：${m.stance}。${m.oneLine || ''}`.slice(0, 80)); feed(`【投研會議】${m.name} ${m.code}：${m.stance}｜${m.oneLine || ''}｜報告 ${m.report}`, host); } });
+    after(t + 12, () => meetingTalk(b, host, rest));
+    return;
+  }
+  const f = m.followUps || [];
+  const talk = f.length && Math.random() < 0.6 ? (x => [[here(x.owner) || host, `${x.date} 我會追：${x.what}`.slice(0, 60)], [host, '記下來，到時候再開會']])(pick(f))
+    : [[pick(rest), pick(['這個數字我再對一次出處', '分歧的地方照原文留著', '會後我把逐字稿整理好', '業外跟本業要分開看'])], [host, pick(['好，下一題', '出處呢？', '先這樣定'])]];
+  talk.forEach(([d, t], i) => after(i * 3.6, () => { if (!b.ev.done) speak(d, t); }));
+  after(talk.length * 3.6 + rand(14, 24), () => meetingTalk(b, host, rest));
+}
+const roleName = id => (byId(id) && byId(id).role.name) || id;
+// 會議桌上放一份真的研究報告（封面寫股票、日期與結論）
+let deskPaperMesh = null;
+function deskPaper(m) {
+  const f = findRoom('meet'); if (!f) return; const r = f.room;
+  const cv = document.createElement('canvas'); cv.width = 256; cv.height = 340; const x = cv.getContext('2d');
+  x.fillStyle = '#fbf7ee'; x.fillRect(0, 0, 256, 340); x.fillStyle = '#2b2a33'; x.fillRect(0, 0, 256, 54);
+  x.fillStyle = '#f4ecdc'; x.font = '700 22px sans-serif'; x.fillText('漂價廳研究報告', 16, 36);
+  x.fillStyle = '#2b2a33'; x.font = '800 34px sans-serif'; x.fillText(`${m.name} ${m.code}`, 16, 104);
+  x.font = '500 20px sans-serif'; x.fillText(m.date, 16, 136);
+  x.fillStyle = { 偏正: '#2f8f6a', 偏負: '#c0505c', 分歧: '#b0862e' }[String(m.stance).slice(0, 2)] || '#5d5a6b'; x.font = '800 30px sans-serif'; x.fillText(`結論：${m.stance}`, 16, 184);
+  x.fillStyle = '#4a4855'; x.font = '400 17px sans-serif';
+  const words = String(m.oneLine || ''); for (let i = 0, y = 218; i < words.length && y < 300; i += 13, y += 24) x.fillText(words.slice(i, i + 13), 16, y);
+  x.fillStyle = '#8b8797'; x.font = '400 14px sans-serif'; x.fillText('技術研究，非投資建議', 16, 326);
+  const tex = new T.CanvasTexture(cv); tex.colorSpace = T.SRGBColorSpace;
+  if (deskPaperMesh) { deskPaperMesh.material.map.dispose(); deskPaperMesh.material.map = tex; deskPaperMesh.material.needsUpdate = true; return; }
+  deskPaperMesh = new T.Mesh(new T.PlaneGeometry(0.42, 0.56), new T.MeshStandardMaterial({ map: tex, roughness: 0.85 }));
+  deskPaperMesh.rotation.x = -Math.PI / 2; deskPaperMesh.rotation.z = 0.12; deskPaperMesh.position.set(r.cx - 0.6, 0.931, r.cz + 0.2);
+  floorGroups[f.fi].add(deskPaperMesh);
+}
+
 // 會議室門口的牌子：使用中／下一場幾點／今天沒有預約
 const bookSigns = new Map();
 function bookSign(id) {
@@ -3440,7 +3582,7 @@ async function loadStudio() {
 const studioPoll = setInterval(loadStudio, 15000);
 
 /* ===================== 啟動 ===================== */
-buildTextures(); buildTextures2(); buildTextures3(); if (window.OFFICE_EXT && OFFICE_EXT.textures) OFFICE_EXT.textures(EXT_H); buildBuilding(); layout(); buildNav(); if (window.OFFICE_REALISM) OFFICE_REALISM.ctx = { P, findRoom, FLOORS, navGrids, navFree, nearestFree, navPt, ELEV, now, rand, dolls, STATES, SBY, setState, joinEvent, endEvent, after, feed, logDiary, isFree, onDuty, ENV, WCLK, hm, floorGroups, floorY };
+buildTextures(); buildTextures2(); buildTextures3(); if (window.OFFICE_EXT && OFFICE_EXT.textures) OFFICE_EXT.textures(EXT_H); buildBuilding(); layout(); buildNav(); if (window.OFFICE_REALISM) OFFICE_REALISM.ctx = { camera, controls, LAYOUT, get FACADE() { return FACADE; }, get focus() { return focus; }, P, findRoom, FLOORS, navGrids, navFree, nearestFree, navPt, ELEV, now, rand, dolls, STATES, SBY, setState, joinEvent, endEvent, after, feed, logDiary, isFree, onDuty, ENV, WCLK, hm, floorGroups, floorY };
 buildFacade(); buildOutdoorNav(); refreshVis(); scene.add(fallPts);
 try { buildRealEnv(); const allDolls = new Set(); dolls.forEach(d => { allDolls.add(d.body); if (d.deskProp) allDolls.add(d.deskProp); Object.values(d.extra || {}).forEach(x => allDolls.add(x)); }); FLOORS.forEach(fl => { realify(fl.g, new Set([...allDolls, SAND && SAND.group].filter(Boolean))); buildDownlights(fl, fl.g); }); } catch (e) { console.warn('寫實材質載入失敗', e); }
 FLOORS.forEach((fl, fi) => {    // 合併不會動的東西：小人、會切換顯示的道具、柱子另外處理
@@ -3477,13 +3619,31 @@ function autoTick(dt) {
   if (uiT > 0 && performance.now() - uiAt > uiT * 1000) { uiT = 0; document.body.classList.remove('ui'); }
   if (!AUTO.on || selected || tween && AUTO.step < 0) return;
   AUTO.idle += dt; if (AUTO.idle < (AUTO.step < 0 ? 14 : 0)) return;
-  if (!tween) controls.az += dt * 0.035;                       // 慢慢繞著轉
+  if (AUTO.cue && (AUTO.cue.t -= dt) <= 0) { const c = AUTO.cue; AUTO.cue = c.next || null; c.fn(); }   // 一個鏡頭裡的第二拍、第三拍
+  if (!tween && !AUTO.hold) controls.az += dt * 0.035;         // 慢慢繞著轉
   if ((AUTO.next -= dt) > 0) return;
-  AUTO.step = (AUTO.step + 1) % 4; AUTO.next = AUTO.step === 1 ? 18 : 15;
+  AUTO.step = (AUTO.step + 1) % 6; AUTO.next = AUTO.step === 1 ? 18 : AUTO.step === 2 ? 17 : AUTO.step === 4 ? 20 : 15; AUTO.cue = null; AUTO.hold = 0;
   if (AUTO.step === 0) setFocus(null);
   else if (AUTO.step === 1 && SAND) { setFocus(SAND.fi); const w = SAND.group.getWorldPosition(new T.Vector3()); goTo({ target: new T.Vector3(w.x, floorY(SAND.fi) + 0.95, w.z), zoom: 3.2, pol: 0.86 }, 2.2); }
-  else if (AUTO.step === 2) setFocus(busyFloor());
+  else if (AUTO.step === 2) planReveal(busyFloor());
+  else if (AUTO.step === 4) craneDown();
   else setFocus(null);
+}
+/* 2026-11-24 學參考影片的兩個運鏡（自己的節奏）：
+ *  平面→立體：先從正上方看整層像一張平面圖，停一拍讓人看懂格局，再慢慢倒下成斜俯的立體剖面，順便轉 20°。
+ *  緩降推近：只在外觀、晚上或下雨時。從高處看大樓入口，十幾秒慢慢降低、推近，像空拍機落下，最後停在入口雨遮的暖光前。 */
+function planReveal(fi) {
+  setFocus(fi); const v = viewFor(fi), az = controls.az;
+  goTo({ ...v, pol: 0.05, az }, 1.8); AUTO.hold = 1;
+  AUTO.cue = { t: 3.6, fn: () => goTo({ pol: 0.92, az: az + 0.35, zoom: v.zoom * 1.12 }, 5.5), next: { t: 5.6, fn: () => { AUTO.hold = 0; } } };
+}
+function craneDown() {
+  const wet = window.WEATHER && WEATHER.rain > 0.05;
+  if (LAYOUT.mode !== 'ext' || !(ENV.night > 0.5 || wet)) { setFocus(null); AUTO.next = 15; return; }
+  setFocus(null); const v = viewFor(null), door = typeof SITE !== 'undefined' && SITE && SITE.door ? new T.Vector3(SITE.door.x, floorY(GF) + 2.2, SITE.door.z + 2) : v.target.clone();
+  const az = controls.az + wrapA(0.25 - controls.az);
+  goTo({ target: door.clone().add(new T.Vector3(0, 9, 0)), zoom: v.zoom * 1.5, pol: 0.42, az }, 2.4); AUTO.hold = 1;
+  AUTO.cue = { t: 2.6, fn: () => goTo({ target: door, zoom: v.zoom * 3.1, pol: 1.12, az: az + 0.18 }, 14) };
 }
 const clock = new T.Clock(); let countT = 0, animT = 0;
 const sv = new T.Vector3(), av = new T.Vector3(), UP = new T.Vector3(0, 0.62, 0);
