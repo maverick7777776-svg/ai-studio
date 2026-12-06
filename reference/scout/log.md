@@ -5,6 +5,21 @@
 
 <!-- 新紀錄寫在這行下面 -->
 
+## 2026-12-06
+
+**看過**
+- Vincentwei1021/video-shotcraft（Apache-2.0，★2.5 萬）124 張鏡頭卡＋Remotion 宣傳片流程 → **只學原理**：部分卡研究自未授權商業宣傳片，且以 2D 網頁動效為主。抽 6 個節奏與情緒原則，用自己的話寫進 `docs/CAMERA-MOVES.md`
+- kaomei/stickman-video-director（MIT）火柴人影片 → 不符工作室畫風，不收
+- rehan-remade/universal-modder（MIT）改 PC 遊戲 → 用不到
+- alchaincyf/huashu-md-html（MIT）md／html 互轉流水線 → 觀察，掌屜書記整理文件可能用到，要先確認依賴的 Pandoc 等工具
+- microsoft/skills（MIT）各 SDK 技能 → 偏 Azure，用不到
+- md2wechat-skill、raptor（授權不明）→ 拒絕進 repo
+
+**收進來**：無外部原檔
+**只學原理**：video-shotcraft → CAMERA-MOVES.md「進階：節奏與情緒 6 原則」
+**拒絕**：md2wechat-skill、raptor（授權不明）
+
+
 ## 2026-12-05（補 12/03–12/05 三天，前兩次排程中斷沒跑完）
 
 **看過**
