@@ -22,6 +22,16 @@
         "tester": 2,
         "secretary": 2
       }
+    },
+    "2026-12-07": {
+      "runs": 4,
+      "tokens": 0,
+      "byRole": {
+        "inventory": 1,
+        "verifier": 1,
+        "tester": 1,
+        "secretary": 1
+      }
     }
   }
 }

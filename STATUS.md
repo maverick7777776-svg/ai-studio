@@ -2,9 +2,9 @@
 
 > 由 `npm run verify` 自動產生，請勿手改。
 
-- 更新時間：2026-12-06 21:35（台北）
+- 更新時間：2026-12-07 08:42（台北）
 - 今日用量：4 / 40 次；同時開工上限 3（每專案 2）
-- 最近一次驗證：通過（2026-12-06 21:35（台北））
+- 最近一次驗證：通過（2026-12-07 08:42（台北））
 
 ## 角色
 
@@ -82,4 +82,4 @@
 | [萬象股界](projects/wanxiang-stock-world/INVENTORY.md) | 完成 | 63 | 59 | 10 | 2026-11-02 02:23（台北） |
 | [萬象股界：補齊狀態文件的清單](projects/wanxiang-doc-gap/INVENTORY.md) | 完成 | - | - | - | - |
 | [萬象股界百科第 49 課：均線實戰（匯通寶典）](projects/wanxiang-wiki-l49-ma/INVENTORY.md) | 等待 | - | - | - | - |
-| [量序 QuantDesk（量化交易核心軟體）](projects/quantdesk/INVENTORY.md) | 完成 | 0 | 0 | 0 | 2026-12-06 21:35（台北） |
+| [量序 QuantDesk（量化交易核心軟體）](projects/quantdesk/INVENTORY.md) | 完成 | 0 | 0 | 0 | 2026-12-07 08:42（台北） |

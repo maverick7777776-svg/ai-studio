@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-06T13:35:40.984Z",
+  "generatedAt": "2026-12-07T00:42:16.402Z",
   "projectId": "quantdesk",
   "head": {
     "sha": "a2339a26cb43e430dafd9cc3b3f7692a659ae86a",
@@ -67,7 +67,6 @@
       "seconds": 0
     }
   ],
-  "testsAt": "2026-12-06T13:35:40.979Z",
   "opinions": [
     {
       "role": "inventory",
@@ -95,11 +94,10 @@
       "step": "test",
       "stance": "agree",
       "reasons": [
-        "量序單元測試",
-        "量序驗收",
-        "期交所最後結算價核對"
+        "這次沒有親手跑測試，只沿用上次結果，不代表現在仍通過"
       ],
       "by": "tool"
     }
-  ]
+  ],
+  "testsAt": "2026-12-06T13:35:40.979Z"
 }
