@@ -561,7 +561,8 @@ window.__ROSTER__ = [
    "audit-xls",
    "WebSearch／WebFetch",
    "verification-before-completion",
-   "auto-skill-finder"
+   "auto-skill-finder",
+   "twse-mcp-catalog 授權查證文件"
   ]
  },
  {
@@ -645,7 +646,8 @@ window.__ROSTER__ = [
    "WebSearch／WebFetch",
    "trade-timemachine",
    "auto-skill-finder",
-   "工具櫃 studio kit sql \u003c檔案> \"SELECT ... FROM data\""
+   "工具櫃 studio kit sql \u003c檔案> \"SELECT ... FROM data\"",
+   "twse-mcp-catalog"
   ]
  },
  {
@@ -673,7 +675,8 @@ window.__ROSTER__ = [
    "statistical-analysis",
    "xlsx",
    "duckdb",
-   "auto-skill-finder"
+   "auto-skill-finder",
+   "twse-mcp-catalog"
   ]
  },
  {
@@ -966,7 +969,8 @@ window.__ROSTER__ = [
    "docs",
    "review-contract",
    "auto-skill-finder",
-   "工具櫃 studio kit ocr \u003cpdf 或圖片> [--out 文字.md]"
+   "工具櫃 studio kit ocr \u003cpdf 或圖片> [--out 文字.md]",
+   "twse-mcp-catalog 授權查證"
   ]
  },
  {

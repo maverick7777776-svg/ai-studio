@@ -118,7 +118,8 @@
       "statistical-analysis",
       "xlsx",
       "duckdb",
-      "auto-skill-finder（缺技能時先找現成的：已安裝→未啟用→skills.sh；安裝新技能要 Quan 同意）"
+      "auto-skill-finder（缺技能時先找現成的：已安裝→未啟用→skills.sh；安裝新技能要 Quan 同意）",
+      "twse-mcp-catalog（2026 休市日、盤後資料集清單，vendor/twse-mcp-catalog）"
     ],
     "connectors": [],
     "needsQuan": [],
