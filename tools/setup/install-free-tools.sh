@@ -23,6 +23,7 @@ try "sqlite3（資料）"                        $APT sqlite3
 try "tesseract 繁中 OCR（掃描合約、發票）"    $APT tesseract-ocr tesseract-ocr-chi-tra
 try "sox（音訊處理）"                        $APT sox
 try "inkscape＋potrace（向量圖、點陣轉向量）" $APT inkscape potrace
+try "ffmpeg（剪、裁、合併、轉檔）"            $APT ffmpeg
 try "Noto CJK 字型（圖片、PDF 正確顯示中文）" $APT fonts-noto-cjk
 
 # Python 套件（9 項）
@@ -36,6 +37,8 @@ try "duckdb（大檔資料查詢）"              $PIP duckdb
 try "pymupdf（PDF 解析）"                $PIP pymupdf
 try "opencc 官方版（簡繁轉換、台灣用語 s2twp）" $PIP opencc
 try "semgrep（程式碼資安掃描）"           $PIP semgrep
+# 語音轉文字：faster-whisper（MIT，本機跑，不上傳音檔；模型第一次用時才下載）
+try "faster-whisper（Whisper 逐字稿，固定版本）" $PIP faster-whisper==1.2.1
 try "detect-secrets（找外洩金鑰）"        $PIP detect-secrets
 
 # Node 套件（3 項）

@@ -52,6 +52,8 @@
     "receiving-code-review",
     "verification-before-completion",
     "testing-strategy",
+    "superpowers:systematic-debugging",
+    "superpowers:test-driven-development",
     "auto-skill-finder"
   ],
   "duties": [

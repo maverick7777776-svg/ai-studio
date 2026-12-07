@@ -49,6 +49,7 @@
     "translate-content",
     "documentation",
     "create-content",
+    "humanizer",
     "auto-skill-finder"
   ],
   "duties": [
