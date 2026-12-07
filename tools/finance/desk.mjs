@@ -3,6 +3,7 @@
 //
 // 用法：node tools/finance/desk.mjs 6152 [1326 …] [--model opus] [--rounds 2] [--dry]
 //   --dry   只抓資料包、不開角色工作階段（測資料用）
+//   --no-quantdesk  不抓量序 QuantDesk 資料包（預設會抓；量序沒裝時自動略過）
 //
 // 流程（借鏡 TradingAgents／AlphaAgents／魔鬼代言人辯論的原理，用工作室自己的角色重組）：
 //   0. 資料船：工具從證交所 OpenAPI 抓公開資料（基本資料、月營收、季報、本益比、三大法人、融資券、日成交），
@@ -101,8 +102,21 @@ function gatherData(code) {
   const listed = !!(profile || rev || val);
   const D = { code, name, listed, asOf: TODAY, sources: [] };
   const cite = (what, url, date) => D.sources.push({ what, url, date });
+  // 量序 QuantDesk（核心軟體，tools/finance/quantdesk.mjs）：上市上櫃都抓得到；--no-quantdesk 可關掉
+  if (!has('--no-quantdesk')) {
+    try {
+      const q = JSON.parse(execFileSync(process.execPath, [path.join(ROOT, 'tools', 'finance', 'quantdesk.mjs'), 'pack', code, '--json'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], timeout: 600e3, maxBuffer: 32 << 20 }));
+      q.daily.rows = q.daily.rows.slice(-20);
+      D.quantdesk = q;
+      cite(`量序 QuantDesk 資料包（${q.market}，資料到 ${q.dataThrough}）`, q.daily.source || 'https://github.com/maverick7777776-svg/quantdesk-private', q.dataThrough);
+      D.rulebook = { 版本: 'v7.1（GPT 與 Quan 定稿 2026-12-03，量序 public/rules-v7.1.json）', 重點: ['3.3', '5.3'].flatMap((id) => JSON.parse(execFileSync(process.execPath, [path.join(ROOT, 'tools', 'finance', 'quantdesk.mjs'), 'rules', id, '--json'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }))).map((r) => `${r.id} ${r.text}`) };
+    } catch (e) { log(`量序資料包失敗（不影響會議）：${String(e.message).split('\n')[0]}`); }
+  }
   if (!listed) {
-    D.note = '證交所上市清單查不到這個代號（可能是上櫃或興櫃），資料包只有空殼；請各角色自己上櫃買中心與公開資訊觀測站查。';
+    D.note = D.quantdesk
+      ? `證交所上市清單查不到這個代號；量序判定為${D.quantdesk.market}，基本資料、營收、財報、估值、法人、融資券與日 K 請看 quantdesk 欄位。`
+      : '證交所上市清單查不到這個代號（可能是上櫃或興櫃），資料包只有空殼；請各角色自己上櫃買中心與公開資訊觀測站查。';
+    if (D.quantdesk?.company?.[0]?.fields) D.name = String(D.quantdesk.company[0].fields.find((x) => x[0] === '公司名稱')?.[1] || D.name);
     return D;
   }
   if (profile) { D.profile = { 全名: profile['公司名稱'], 董事長: profile['董事長'], 總經理: profile['總經理'], 成立: profile['成立日期'], 上市: profile['上市日期'], 實收資本額: num(profile['實收資本額']) }; cite('公司基本資料', SRC.profile, roc(profile['出表日期'])); }

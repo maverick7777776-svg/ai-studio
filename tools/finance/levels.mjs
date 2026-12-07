@@ -188,7 +188,7 @@ function candidates(rows, I) {
     if (b.h < a.l) { const m = after.length ? Math.max(...after.map(x => x.h)) : -Infinity; if (m < a.l) { const bot = Math.max(b.h, m); add(a.l, 'gapDn', `${md(b.d)} 向下缺口 ${fmt(bot)}–${fmt(a.l)} 未回補（上緣）`, 2); add(bot, 'gapDn', `${md(b.d)} 向下缺口下緣`, 1); } }
   }
   // 均線
-  for (const n of [20, 60, 120]) add(I.ma(n), 'ma', `${n} 日均線 SMA ${fmt(I.ma(n))}`, 1.5);
+  for (const n of [20, 60, 120]) { const v = I.ma(n); if (v != null) add(v, 'ma', `${n} 日均線 SMA ${fmt(v)}`, 1.5); }   // 資料不足 n 天時略過，不讓整張圖失敗
   add(I.ema20, 'ma', `20 日 EMA ${fmt(I.ema20)}`, 0.5);
   // 布林通道
   add(I.bb.up, 'bb', `布林通道上軌 ${fmt(I.bb.up)}`, 0.75); add(I.bb.dn, 'bb', `布林通道下軌 ${fmt(I.bb.dn)}`, 0.75);
