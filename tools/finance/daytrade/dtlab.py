@@ -238,9 +238,27 @@ def S_random(b, T, c):
     i = r.choice(idx); d = r.choice((1, -1))
     return [(i, d, b[i]['c'] - d * c['f']['atr'] * 0.25, '隨機')]
 
-STRATS = dict(orb=S_orb, vwap=S_vwap, gapgo=S_gapgo, gapfade=S_gapfade, box=S_box, fakeout=S_fakeout,
+def S_learn1(b, T, c):
+    """演練學到的（2026-12-07 第 1、3 局）：跌破／突破開盤區間時量縮（單根 < 1 倍）＝不追；
+    之後 60 分鐘內反向站回 VWAP 且單根量 ≥1.5 倍 → 反向做（假跌破做多、假突破做空）。停損放當日低（高）點外。"""
+    OR = [x for x in b if x['m'] < 15]
+    if len(OR) < 2: return []
+    hi = max(x['h'] for x in OR); lo = min(x['l'] for x in OR); weak_dn = weak_up = None
+    for i, x in enumerate(b):
+        if x['m'] < 15 or x['m'] > 150: continue
+        if weak_dn is None and x['c'] < lo:
+            weak_dn = i if T[i]['bar_rel'] < 1 else -1
+        if weak_up is None and x['c'] > hi:
+            weak_up = i if T[i]['bar_rel'] < 1 else -1
+        if weak_dn not in (None, -1) and b[i]['m'] - b[weak_dn]['m'] <= 60 and x['c'] > T[i]['vwap'] and T[i]['bar_rel'] >= 1.5:
+            return [(i, 1, T[i]['lo'] - tick(T[i]['lo']), '量縮假跌破後帶量站回 VWAP')]
+        if weak_up not in (None, -1) and b[i]['m'] - b[weak_up]['m'] <= 60 and x['c'] < T[i]['vwap'] and T[i]['bar_rel'] >= 1.5:
+            return [(i, -1, T[i]['hi'] + tick(T[i]['hi']), '量縮假突破後帶量跌回 VWAP')]
+    return []
+
+STRATS = dict(learn1=S_learn1, orb=S_orb, vwap=S_vwap, gapgo=S_gapgo, gapfade=S_gapfade, box=S_box, fakeout=S_fakeout,
               pullback=S_pullback, flush=S_flush, late=S_late)
-NAMES = dict(orb='開盤區間突破', vwap='VWAP 回測', gapgo='跳空續攻', gapfade='跳空回補／收復', box='盤中箱型突破',
+NAMES = dict(learn1='演練心得1：量縮假突破反向', orb='開盤區間突破', vwap='VWAP 回測', gapgo='跳空續攻', gapfade='跳空回補／收復', box='盤中箱型突破',
              fakeout='假突破反手', pullback='強勢股第一次拉回', flush='開盤急殺反彈', late='尾盤強勢', random='隨機對照組')
 
 # ============================================================ 執行
@@ -259,8 +277,15 @@ def run_trade(b, T, sig, f, cfg):
     lots = min(lots, int(cfg['equity'] // (entry * 1000)), int(recent * cfg['bar_vol_pct'] // 1000))
     if lots < 1: return {'skip': 1}
     sh = lots * 1000; tg = entry + d * risk * cfg['rr']; flat = mins('2000-01-01T' + cfg['flat'])
+    hit1r = False
     for j in range(i + 1, len(b)):
         x = b[j]
+        if cfg.get('trail') == 'vwap' and j > i + 1:
+            # 先賺到 1R 後，停損跟著 VWAP 走（只往有利方向移），讓趨勢日的單抱久一點
+            if not hit1r and ((b[j - 1]['h'] - entry) * d >= risk if d > 0 else (entry - b[j - 1]['l']) >= risk): hit1r = True
+            if hit1r:
+                v = T[j - 1]['vwap']; ns = rt(v - d * tick(v), d < 0)
+                if (ns - stop) * d > 0: stop = ns
         if x['m'] >= flat or j == len(b) - 1:
             ex, rs = rt(x['c'] - d * sl * tick(x['c']), d < 0), '收盤前平倉'; break
         if (x['l'] <= stop) if d > 0 else (x['h'] >= stop):
