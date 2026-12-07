@@ -1,6 +1,6 @@
 {
-  "version": "v2",
-  "versionNote": "2026-12-07 首版。參數全部沿用既有規則（出處見 sources），沒有出處的才自訂並標『演練自訂』。 選股與每筆交易都過量序（quantdesk-private）函式。 v2（2026-12-07 晚）：加最小停損（0.15 日 ATR 且 4 檔），起因見 memory/finance-office/當沖演練/演練紀錄.md。",
+  "version": "v5",
+  "versionNote": "2026-12-07 首版。參數全部沿用既有規則（出處見 sources），沒有出處的才自訂並標『演練自訂』。 選股與每筆交易都過量序（quantdesk-private）函式。 v2（2026-12-07 晚）：加最小停損（0.15 日 ATR 且 4 檔），起因見 memory/finance-office/當沖演練/演練紀錄.md。 v3（2026-12-07 晚）：Quan 要求只限台股、全市場篩當沖標的 → 恐慌閘只用台股數字（加權 5 日、前一日），股票池擴大到上市櫃前一日成交值 ≥ 5 億的全部普通股（最多 300 檔），合格的全部進觀察名單（最多 30 檔）。 當沖適合標的改用當沖池自己的硬條件（見 selection.conditionsNote），符合幾檔就練幾檔。 v4：大盤由我盯（加權＋櫃買，任一盤中跌超過 1.5% 或從當日高點回落 1% 就不開新倉）；明細判讀（估算外盤、量比、VWAP）當進場濾網；策略庫加跳空續強、假跌破、前日高突破。 v5：對照 Quan 12/07 實單——股價上限拿掉（聯發科 3,000 多元被濾掉）；新增跌深 V 轉；大盤急殺時只准「反轉型」策略在大盤止跌後進場；離跌停 3 檔內不進場、鎖跌停賣不掉照實記。",
   "sources": {
     "五池分開、當沖只做研究回放": "量序 rules-v7.1 第 2.1、2.3 條",
     "當沖研究方法：開盤區間、VWAP 回踩、箱型假突破、跳空、相對強弱": "量序 rules-v7.1 第 7.10 條",
@@ -15,7 +15,8 @@
     "隨機對照組": "影片裡的『隨機對照組』機器人；量序 v7.1 第 8.1 條要有簡單對照",
     "只做先買後賣": "量序 calculateRisk 只算買進方向，空方標「空方成本與可借券條件待核」→ 依平台，演練 v1 不做先賣後買",
     "每筆過量序": "qd_bridge.mjs 呼叫量序 workflow.calculateRisk（當沖池、稅 0.15%）、research-signals.scanResearch、structure-scan.scanStructures",
-    "當沖停損上限 0.25 日 ATR（演練自訂）": "一天的高低差大約 1 個日 ATR，費後 1:3 的目標要放得進一天的波動，停損最多約 0.25 ATR；沿用短期帳戶的 1 ATR 停損會讓 3R 目標要漲 10% 以上，當天到不了"
+    "當沖停損上限 0.25 日 ATR（演練自訂）": "一天的高低差大約 1 個日 ATR，費後 1:3 的目標要放得進一天的波動，停損最多約 0.25 ATR；沿用短期帳戶的 1 ATR 停損會讓 3R 目標要漲 10% 以上，當天到不了",
+    "只限台股": "Quan 2026-12-07：當沖演練與資料爬取只限台股上市櫃"
   },
   "costs": {
     "feeRate": 0.001425,
@@ -28,23 +29,23 @@
   },
   "selection": {
     "minPrice": 20,
-    "maxPrice": 1500,
+    "maxPrice": 10000,
     "minPrevValue": 500000000,
-    "minAvgValue20": 1000000000,
-    "minAvgValue20Note": "沿用短期帳戶『20 日均值 < 10 億不做』",
-    "liquidityTopN": 120,
+    "minAvgValue20": 500000000,
+    "minAvgValue20Note": "當沖池獨立門檻（v7.1：五池門檻不互相借用）：20 日均成交值 ≥ 5 億",
+    "liquidityTopN": 300,
     "minAtrPct": 2.0,
-    "maxAtrPct": 10.0,
+    "maxAtrPct": 99,
     "maxBias20": 20,
-    "pickLong": 6,
+    "pickLong": 200,
     "pickShort": 0,
-    "minCloseInRange": 0.5
+    "minCloseInRange": 0.5,
+    "conditionsNote": "硬條件（不符就不練）：普通股、價 20～1500、前一日成交值 ≥ 5 億、20 日均成交值 ≥ 5 億、日 ATR ≥ 2%、前一日沒收漲停、不在處置／注意累計名單。乖離大、ATR 大、方向不明只標注意，交給盤中訊號決定。"
   },
   "panicGate": {
-    "vix": 30,
-    "vixJumpPct": 30,
-    "sox5dPct": -7,
-    "twii5dPct": -5
+    "twii5dPct": -5,
+    "twii1dPct": -3,
+    "note": "只用台股：加權 5 日 ≤ -5% 或前一日 ≤ -3%。原共通原則 #12 的 VIX、費半不在當沖演練使用（Quan 12/07：只限台股）"
   },
   "risk": {
     "perTradePct": 0.5,
@@ -58,7 +59,8 @@
     "maxTradesPerStockPerBot": 1,
     "maxLossStreak": 3,
     "minStopAtr": 0.15,
-    "minStopTicks": 4
+    "minStopTicks": 4,
+    "avoidLimitDownTicks": 3
   },
   "exits": {
     "targetR": 3,
@@ -74,8 +76,7 @@
       "end": 1100,
       "volMult": 1.0,
       "minRS": 0.5,
-      "stopAtr": 0.25,
-      "allowShort": false
+      "stopAtr": 0.25
     },
     "vwap": {
       "label": "VWAP 回踩順勢",
@@ -85,12 +86,61 @@
       "touchPct": 0.25,
       "stopTicksBelow": 1,
       "maxStopAtr": 0.25,
+      "minRS": 0.5
+    },
+    "gapgo": {
+      "label": "跳空續強",
+      "start": 905,
+      "end": 915,
+      "holdMinutes": 10,
+      "minGapPct": 1.0,
+      "maxGapPct": 6.0,
+      "minHoldFrac": 0.5,
       "minRS": 0.5,
-      "allowShort": false
+      "stopAtr": 0.25
+    },
+    "falsebreak": {
+      "label": "開盤低點假跌破",
+      "start": 920,
+      "end": 1100,
+      "rangeMinutes": 15,
+      "withinMinutes": 20,
+      "minRS": 0.0,
+      "stopAtr": 0.25,
+      "reversal": true
+    },
+    "pdh": {
+      "label": "前日高突破",
+      "start": 915,
+      "end": 1200,
+      "volMult": 2.0,
+      "minRS": 0.5,
+      "stopAtr": 0.25
+    },
+    "reversal": {
+      "label": "跌深 V 轉",
+      "start": 910,
+      "end": 1100,
+      "minFallPct": 3.0,
+      "lowBy": 1000,
+      "minBarsAfterLow": 3,
+      "stopAtr": 0.25,
+      "reversal": true
     },
     "random": {
       "label": "隨機對照組",
       "stopAtr": 0.25
     }
+  },
+  "market": {
+    "maxIndexDropPct": -1.5,
+    "maxFromHighPct": 1.0,
+    "note": "演練自訂；盤中急殺時不開新倉（Quan 12/07：大盤由你盯，配合個股）",
+    "stableBouncePct": 0.3
+  },
+  "tape": {
+    "window": 15,
+    "minOuterPct": 55,
+    "note": "外盤＝tick rule 估算（收盤≥前一分鐘收盤的量算外盤）；五檔歷史沒有"
   }
 }

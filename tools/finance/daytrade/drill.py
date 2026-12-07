@@ -183,21 +183,15 @@ def disposal_names():
     return out
 
 def panic_gate(d, rules):
-    """夜盤恐慌閘（共通原則 #12），只用 d 之前已知的數字。"""
+    """恐慌閘（只用台股數字），只用 d 之前已知的資料。"""
     g = rules['panicGate']
     info, hits = {}, []
-    def series(sym):
-        return [r for r in yahoo(sym, '1d', rng='3mo', ttl=3600) if r['t'].date() < d]
     try:
-        vix = series('^VIX'); sox = series('^SOX'); tw = series('^TWII')
-        info['VIX'] = round(vix[-1]['c'], 2)
-        info['VIX5日變化%'] = round((vix[-1]['c'] / vix[-6]['c'] - 1) * 100, 1)
-        info['費半5日%'] = round((sox[-1]['c'] / sox[-6]['c'] - 1) * 100, 1)
+        tw = [r for r in yahoo('^TWII', '1d', rng='3mo', ttl=3600) if r['t'].date() < d]
         info['加權5日%'] = round((tw[-1]['c'] / tw[-6]['c'] - 1) * 100, 1)
-        if info['VIX'] >= g['vix']: hits.append(f"VIX {info['VIX']} ≥ {g['vix']}")
-        if info['VIX5日變化%'] >= g['vixJumpPct']: hits.append(f"VIX 5 日急升 {info['VIX5日變化%']}%")
-        if info['費半5日%'] <= g['sox5dPct']: hits.append(f"費半 5 日 {info['費半5日%']}%")
+        info['加權前一日%'] = round((tw[-1]['c'] / tw[-2]['c'] - 1) * 100, 1)
         if info['加權5日%'] <= g['twii5dPct']: hits.append(f"加權 5 日 {info['加權5日%']}%")
+        if info['加權前一日%'] <= g['twii1dPct']: hits.append(f"加權前一日 {info['加權前一日%']}%")
     except Exception as e:
         info['錯誤'] = str(e)
     return dict(on=bool(hits), hits=hits, info=info)
@@ -271,9 +265,9 @@ def select(d, rules, log=print):
         reasons, vetoes = [], []
         if avg20 < s['minAvgValue20']: vetoes.append(f"20 日均成交值 {avg20/1e8:.1f} 億 < {s['minAvgValue20']/1e8:.0f} 億")
         if q['atrPct'] < s['minAtrPct']: vetoes.append(f"ATR {q['atrPct']:.1f}% 太小，扣費稅後不划算")
-        if q['atrPct'] > s['maxAtrPct']: vetoes.append(f"ATR {q['atrPct']:.1f}% 太大，停損放不下")
+        if q['atrPct'] > s['maxAtrPct']: reasons.append(f"注意：ATR {q['atrPct']:.1f}% 很大，張數會縮小")
         if q['limitUp']: vetoes.append('前一日收漲停（追不到、隔日開高殺低風險）')
-        if abs(q['bias20']) > s['maxBias20']: vetoes.append(f"20 日乖離 {q['bias20']:.1f}% 過大")
+        if abs(q['bias20']) > s['maxBias20']: reasons.append(f"注意：20 日乖離 {q['bias20']:.1f}% 偏大")
         if q['code'] in blocked: vetoes.append(blocked[q['code']])
         trend = 'up' if c > ma5 > ma20 else 'down' if c < ma5 < ma20 else 'mixed'
         q['trend'] = trend
@@ -282,13 +276,10 @@ def select(d, rules, log=print):
         q['volRatio'] = vol_ratio
         score = q['chgPct'] * 0.6 + (q['closeInRange'] - 0.5) * 4 + (2 if trend == 'up' else -2 if trend == 'down' else 0) + min(vol_ratio, 3)
         q['score'] = score
-        if q['chgPct'] > 0 and q['closeInRange'] >= s['minCloseInRange'] and trend != 'down':
-            q['side'] = 'long'
-        elif q['chgPct'] < 0 and q['closeInRange'] <= 1 - s['minCloseInRange'] and trend != 'up':
-            q['side'] = 'short'
-        else:
-            vetoes.append('前一日方向不明（漲但收在低檔、或跌但收在高檔、或和均線趨勢相反）')
-            q['side'] = 'none'
+        # 只做先買後賣（量序空方待核）；前一日強弱只當標記，盤中由策略看相對強弱、跌深反轉決定
+        q['side'] = 'long'
+        q['prevTone'] = '強' if q['chgPct'] > 0 and q['closeInRange'] >= s['minCloseInRange'] else '弱' if q['chgPct'] < 0 and q['closeInRange'] <= 1 - s['minCloseInRange'] else '不明'
+        reasons.append(f"前一日走勢{q['prevTone']}")
         reasons.append(f"前一日成交值 {q['value']/1e8:.1f} 億（20 日均 {avg20/1e8:.1f} 億，量比 {vol_ratio:.2f}）")
         reasons.append(f"前一日漲跌 {q['chgPct']:+.2f}%，收在當日區間 {q['closeInRange']*100:.0f}% 位置")
         reasons.append(f"均線 {('多頭排列' if trend=='up' else '空頭排列' if trend=='down' else '糾結')}（收 {c:g}／5 日 {ma5:.1f}／20 日 {ma20:.1f}）")
@@ -296,7 +287,7 @@ def select(d, rules, log=print):
         q['reasons'], q['vetoes'] = reasons, vetoes
         out.append(q)
     ok = [q for q in out if not q['vetoes']]
-    longs = sorted([q for q in ok if q['side'] == 'long'], key=lambda q: -q['score'])[:s['pickLong']]
+    longs = sorted([q for q in ok if q['side'] == 'long'], key=lambda q: -q['score'])[:s['pickLong']]  # 符合條件的全部（上限防爆量）
     shorts = sorted([q for q in ok if q['side'] == 'short'], key=lambda q: q['score'])[:s['pickShort']]
     picks = longs + shorts
     # 過量序：技術訊號（scanResearch）、結構（scanStructures），以及量序「當沖」池的關卡清單
@@ -311,7 +302,7 @@ def select(d, rules, log=print):
         q['reasons'].append(f"量序結構掃描：{st}")
         q['gates'] = gate_table(q, blocked, is_latest)
     for q in out: q.pop('_daily', None)
-    return dict(qd=qdinfo, date=str(d), prevDay=str(pday), pick=picks, rejected=[q for q in out if q['vetoes']][:30],
+    return dict(qd=qdinfo, date=str(d), prevDay=str(pday), pick=picks, rejected=[q for q in out if q['vetoes']],
                 blockedCheck='最新名單' if is_latest else '歷史日：處置/注意名單無法回溯，待核')
 
 # ---------------------------------------------------------------- 2. 回放與機器人
@@ -369,55 +360,115 @@ def plan_size(entry, stop, cap, risk_pct, rules, bar_vol):
     note = f"風險預算 {budget:,.0f}（本金 {risk_pct}%）÷ 每張有效風險 {eff*1000:,.0f}（停損距離×{rules['risk']['effectiveRiskMult']}）"
     return lots, note
 
-def bot_signals(bot, bars, vw, idx, info, rules, idx_bars):
+def ctx_at(bars, vw, idx, info, rules):
+    """當下（只看 bars[:idx+1]）的大盤、相對強弱、明細與量能判讀。"""
+    b = bars[idx]; key = f"{b['t']:%H:%M}"
+    stock_chg = (b['c'] / info['prevClose'] - 1) * 100
+    mk = info['mkt']  # {'main': {'name','chg':{hhmm:%},'drop':{hhmm:%}}, 'other': ...}
+    def last(d):
+        return d.get(key)
+    m_chg = last(mk['main']['chg']) or 0.0
+    rs = stock_chg - m_chg
+    # 大盤由我盯：加權＋櫃買（006201 代替）任一個從今天高點回落超過門檻，或跌幅超過門檻 → 不開新倉
+    mf = rules['market']; bad = []
+    for k in ('main', 'other'):
+        x = mk.get(k)
+        if not x: continue
+        c, dd = last(x['chg']), last(x['drop'])
+        if c is not None and c <= mf['maxIndexDropPct']: bad.append(f"{x['name']} {c:+.2f}%")
+        if dd is not None and dd >= mf['maxFromHighPct']: bad.append(f"{x['name']} 從今天高點回落 {dd:.2f}%")
+    # 明細／量／走勢判讀（1 分 K 能做到的部分；五檔沒有）
+    n = rules['tape']['window']
+    seg = bars[max(1, idx - n + 1):idx + 1]
+    up_v = sum(x['v'] for j, x in enumerate(seg) if x['c'] >= bars[max(0, idx - n + j)]['c'])
+    tot = sum(x['v'] for x in seg) or 1
+    outer = up_v / tot * 100
+    base = [x['v'] for x in bars[max(1, idx - 30):idx]]
+    vratio = b['v'] / statistics.mean(base) if base and statistics.mean(base) > 0 else 1
+    hh = bars[idx]['h'] >= max(x['h'] for x in bars[max(0, idx - 10):idx + 1])
+    tape = dict(outer=outer, vratio=vratio, newHigh=hh, aboveVwap=b['c'] > vw[idx])
+    # 大盤止跌：主指數離今天低點已反彈 ≥ 門檻，而且這 10 分鐘沒有再破底
+    x = mk['main']; stable = False
+    if x and x.get('low') and key in x['low']:
+        lo_now, lo_10 = x['low'][key], x['low'].get(f"{(b['t'] - dt.timedelta(minutes=10)):%H:%M}")
+        stable = (x['chg'][key] - x['lowChg'][key]) >= mf['stableBouncePct'] and lo_10 is not None and lo_now >= lo_10
+    return dict(stock_chg=stock_chg, m_chg=m_chg, rs=rs, bad=bad, tape=tape, mname=mk['main']['name'], mktStable=stable)
+
+def tape_ok(c, rules):
+    t = rules['tape']
+    return c['tape']['outer'] >= t['minOuterPct'] and c['tape']['aboveVwap']
+
+def tape_text(c):
+    t = c['tape']
+    return (f"明細：近 15 分鐘估算外盤 {t['outer']:.0f}%、這分鐘量是前 30 分鐘均量 {t['vratio']:.1f} 倍、"
+            f"{'創 10 分鐘新高' if t['newHigh'] else '沒創新高'}、{'在 VWAP 之上' if t['aboveVwap'] else '在 VWAP 之下'}；"
+            f"{c['mname']} {c['m_chg']:+.2f}%，個股 {c['stock_chg']:+.2f}%，相對強弱 {c['rs']:+.2f}%")
+
+def bot_signals(bot, bars, vw, idx, info, rules, idx_bars=None):
     """回傳 (side, reason, stop) 或 None。只能用 bars[:idx+1]。"""
     b = bars[idx]; t = hhmm(b); p = rules['bots'][bot]
-    side_pref = info['side']
-    # 大盤相對強弱：股票當下漲跌 − 加權當下漲跌（原規則：族群 RS ≥ +0.5% 才算強）
-    stock_chg = (b['c'] / info['prevClose'] - 1) * 100
-    ib = [x for x in idx_bars if x['t'] <= b['t']]
-    idx_chg = (ib[-1]['c'] / info['idxPrev'] - 1) * 100 if ib and info.get('idxPrev') else 0
-    rs = stock_chg - idx_chg
+    if bot != 'random' and not (p.get('start', 900) <= t <= p.get('end', 1230)): return None
+    c = ctx_at(bars, vw, idx, info, rules)
+    if c['bad'] and bot not in ('random',) and not (p.get('reversal') and c['mktStable']):
+        return None
+    if b['c'] <= info['dnLim'] + rules['risk']['avoidLimitDownTicks'] * tick(b['c']) and bot != 'random':
+        return None  # 太靠近跌停：鎖死就賣不掉
+    rs = c['rs']; prev = bars[idx - 1] if idx else b
+    pc = info['prevClose']
     if bot == 'orb':
         n = p['rangeMinutes']
-        if idx < n or not (p['start'] <= t <= p['end']): return None
+        if idx < n: return None
         orh = max(x['h'] for x in bars[:n]); orl = min(x['l'] for x in bars[:n])
         avgv = statistics.mean(x['v'] for x in bars[1:n]) if n > 1 else b['v']
-        prev = bars[idx - 1]
-        volok = b['v'] >= p['volMult'] * avgv
-        if side_pref == 'long' and b['c'] > orh and prev['c'] <= orh and b['c'] > vw[idx] and volok and rs >= p['minRS']:
-            stop = max(orl, b['c'] - p['stopAtr'] * info['atr'])
-            return 'long', (f"開盤 {n} 分鐘區間 {orl:g}～{orh:g}，{b['t']:%H:%M} 收 {b['c']:g} 站上區間上緣，"
-                            f"在 VWAP {vw[idx]:.2f} 之上，量 {b['v']/1000:.0f} 張 ≥ {p['volMult']}×區間均量 {avgv/1000:.0f} 張，"
-                            f"相對大盤強 {rs:+.2f}%（個股 {stock_chg:+.2f}%／加權 {idx_chg:+.2f}%）"), stop
-        if side_pref == 'short' and p.get('allowShort') and b['c'] < orl and prev['c'] >= orl and b['c'] < vw[idx] and volok and rs <= -p['minRS']:
-            stop = min(orh, b['c'] + p['stopAtr'] * info['atr'])
-            return 'short', (f"開盤 {n} 分鐘區間 {orl:g}～{orh:g}，{b['t']:%H:%M} 收 {b['c']:g} 跌破區間下緣（先賣後買），"
-                             f"在 VWAP {vw[idx]:.2f} 之下，量 {b['v']/1000:.0f} 張 ≥ {p['volMult']}×區間均量，"
-                             f"相對大盤弱 {rs:+.2f}%"), stop
+        if b['c'] > orh and prev['c'] <= orh and b['c'] > vw[idx] and b['v'] >= p['volMult'] * avgv and rs >= p['minRS'] and tape_ok(c, rules):
+            return 'long', f"【開盤區間突破】開盤 {n} 分鐘區間 {orl:g}～{orh:g}，{b['t']:%H:%M} 收 {b['c']:g} 站上上緣，量 {b['v']/1000:.0f} 張 ≥ {p['volMult']}×區間均量。" + tape_text(c), max(orl, b['c'] - p['stopAtr'] * info['atr'])
         return None
     if bot == 'vwap':
-        if not (p['start'] <= t <= p['end']) or idx < 30: return None
-        look = bars[idx - 30:idx]; lv = vw[idx - 30:idx]
-        above = sum(1 for x, v in zip(look, lv) if x['c'] > v)
+        if idx < 30: return None
+        above = sum(1 for x, v in zip(bars[idx - 30:idx], vw[idx - 30:idx]) if x['c'] > v)
         touch = abs(b['l'] - vw[idx]) / vw[idx] * 100 <= p['touchPct']
-        if side_pref == 'long' and above >= p['trendBars'] and touch and b['c'] > vw[idx] and b['c'] > b['o'] and rs >= p['minRS']:
-            stop = min(b['l'], vw[idx]) - tick(b['c']) * p['stopTicksBelow']
-            stop = max(stop, b['c'] - p['maxStopAtr'] * info['atr'])
-            return 'long', (f"前 30 分鐘有 {above} 分鐘收在 VWAP 之上（趨勢向上），{b['t']:%H:%M} 回踩 VWAP {vw[idx]:.2f}"
-                            f"（最低 {b['l']:g}）後收紅 {b['c']:g} 守住，相對大盤 {rs:+.2f}%"), stop
-        below = 30 - above
-        if side_pref == 'short' and p.get('allowShort') and below >= p['trendBars'] and abs(b['h'] - vw[idx]) / vw[idx] * 100 <= p['touchPct'] and b['c'] < vw[idx] and b['c'] < b['o'] and rs <= -p['minRS']:
-            stop = max(b['h'], vw[idx]) + tick(b['c']) * p['stopTicksBelow']
-            stop = min(stop, b['c'] + p['maxStopAtr'] * info['atr'])
-            return 'short', (f"前 30 分鐘有 {below} 分鐘收在 VWAP 之下，{b['t']:%H:%M} 反彈碰 VWAP {vw[idx]:.2f} 後收黑 {b['c']:g}（先賣後買），"
-                             f"相對大盤 {rs:+.2f}%"), stop
+        if above >= p['trendBars'] and touch and b['c'] > vw[idx] and b['c'] > b['o'] and rs >= p['minRS'] and tape_ok(c, rules):
+            stop = max(min(b['l'], vw[idx]) - tick(b['c']) * p['stopTicksBelow'], b['c'] - p['maxStopAtr'] * info['atr'])
+            return 'long', f"【VWAP 回踩】前 30 分鐘有 {above} 分鐘在 VWAP 之上，{b['t']:%H:%M} 回踩 VWAP {vw[idx]:.2f}（低 {b['l']:g}）後收紅 {b['c']:g}。" + tape_text(c), stop
+        return None
+    if bot == 'gapgo':
+        gap = (bars[0]['o'] / pc - 1) * 100
+        n = p['holdMinutes']
+        if idx != n or not (p['minGapPct'] <= gap <= p['maxGapPct']): return None
+        low = min(x['l'] for x in bars[:n + 1])
+        fill = (low - pc) / (bars[0]['o'] - pc) if bars[0]['o'] != pc else 0
+        if fill >= p['minHoldFrac'] and b['c'] > vw[idx] and b['c'] >= bars[0]['o'] and rs >= p['minRS'] and tape_ok(c, rules):
+            return 'long', f"【跳空續強】開盤跳空 {gap:+.2f}%，前 {n} 分鐘最低 {low:g} 沒回補超過缺口 {int((1-p['minHoldFrac'])*100)}%，收 {b['c']:g} 在開盤價與 VWAP 之上。" + tape_text(c), max(low - tick(low), b['c'] - p['stopAtr'] * info['atr'])
+        return None
+    if bot == 'falsebreak':
+        n = p['rangeMinutes']
+        if idx <= n + 2: return None
+        orl = min(x['l'] for x in bars[:n])
+        broke = [j for j in range(n, idx) if bars[j]['l'] < orl]
+        if not broke or idx - broke[0] > p['withinMinutes']: return None
+        low = min(bars[j]['l'] for j in range(broke[0], idx + 1))
+        if b['c'] > orl and prev['c'] <= orl and rs >= p['minRS'] and c['tape']['outer'] >= rules['tape']['minOuterPct']:
+            return 'long', f"【假跌破】{bars[broke[0]]['t']:%H:%M} 跌破開盤 {n} 分鐘低點 {orl:g}（最低 {low:g}），{b['t']:%H:%M} 收回 {b['c']:g}，空方失敗。" + tape_text(c), max(low - tick(low), b['c'] - p['stopAtr'] * info['atr'])
+        return None
+    if bot == 'pdh':
+        ph = info['prevHigh']
+        if b['c'] > ph and prev['c'] <= ph and c['tape']['vratio'] >= p['volMult'] and rs >= p['minRS'] and tape_ok(c, rules):
+            lows = [x['l'] for x in bars[max(0, idx - 10):idx + 1]]
+            return 'long', f"【前日高突破】{b['t']:%H:%M} 收 {b['c']:g} 突破昨天高點 {ph:g}，量放大 {c['tape']['vratio']:.1f} 倍。" + tape_text(c), max(min(lows) - tick(b['c']), b['c'] - p['stopAtr'] * info['atr'])
+        return None
+    if bot == 'reversal':
+        if idx < 10: return None
+        day_lo = min(x['l'] for x in bars[:idx + 1]); lo_i = min(range(idx + 1), key=lambda j: bars[j]['l'])
+        ref = max(pc, bars[0]['o'])
+        fall = (day_lo / ref - 1) * 100
+        if fall > -p['minFallPct'] or hhmm(bars[lo_i]) > p['lowBy'] or idx - lo_i < p['minBarsAfterLow']: return None
+        if b['c'] > vw[idx] and prev['c'] <= vw[idx] and c['tape']['outer'] >= rules['tape']['minOuterPct'] and (c['mktStable'] or not c['bad']):
+            return 'long', (f"【跌深 V 轉】從 {ref:g} 殺到 {bars[lo_i]['t']:%H:%M} 的 {day_lo:g}（{fall:.1f}%），{b['t']:%H:%M} 收 {b['c']:g} 站回 VWAP {vw[idx]:.2f}，"
+                            f"{'大盤也止跌' if c['mktStable'] else '大盤沒急殺'}。" + tape_text(c)), max(day_lo - tick(day_lo), b['c'] - p['stopAtr'] * info['atr'])
         return None
     if bot == 'random':
         if t == info['randomAt']:
-            side = side_pref
-            stop = b['c'] - p['stopAtr'] * info['atr'] if side == 'long' else b['c'] + p['stopAtr'] * info['atr']
-            return side, f"隨機對照組：亂數選在 {b['t']:%H:%M} 進場（不看任何訊號），用來檢查其他機器人有沒有比亂買好", stop
+            return 'long', f"【隨機對照組】亂數選在 {b['t']:%H:%M} 進場（不看任何訊號、也不看大盤），用來檢查其他策略有沒有比亂買好。" + tape_text(c), b['c'] - p['stopAtr'] * info['atr']
         return None
     return None
 
@@ -441,6 +492,11 @@ def simulate_stock(info, bars, idx_bars, rules, cap, state, bots, journal, d):
                     reason = '碰停損' if not pos['moved'] else '碰保本移動停損'
                 elif hit_tgt:
                     exit_px = pos['target']; reason = "到目標（費後 1:3）"
+                elif t >= rules['exits']['flatAt'] and b['h'] == b['l'] == dn_lim and i < len(bars) - 1:
+                    pos['events'].append(f"{b['t']:%H:%M} 鎖跌停賣不掉，等打開") if not pos['events'] or '鎖跌停' not in pos['events'][-1] else None
+                    continue
+                elif t >= rules['exits']['flatAt'] and b['h'] == b['l'] == dn_lim:
+                    exit_px = dn_lim; reason = '鎖跌停到收盤：模擬用跌停價結算，實際很可能賣不掉、被迫留倉（當沖最大風險）'
                 elif t >= rules['exits']['flatAt']:
                     exit_px = rnd(b['c'] - sgn * tick(b['c']) * costs.slip); reason = f"時間到 {rules['exits']['flatAt']//100}:{rules['exits']['flatAt']%100:02d} 強制平倉（不留倉）"
                 if exit_px is not None:
@@ -524,6 +580,25 @@ def run_day(d, rules, cap, out_dir, log=print):
     idx_bars = [r for r in yahoo('^TWII', '1m', dt.datetime(d.year, d.month, d.day, 8, 59, tzinfo=TZ), dt.datetime(d.year, d.month, d.day, 13, 31, tzinfo=TZ), ttl=None if d < dt.datetime.now(TZ).date() else 60) if r['t'].date() == d]
     idx_daily = [r for r in yahoo('^TWII', '1d', rng='3mo', ttl=3600) if r['t'].date() < d]
     idx_prev = idx_daily[-1]['c'] if idx_daily else None
+    def mseries(sym, name):
+        live = d >= dt.datetime.now(TZ).date()
+        bs = [r for r in yahoo(sym, '1m', dt.datetime(d.year, d.month, d.day, 8, 59, tzinfo=TZ), dt.datetime(d.year, d.month, d.day, 13, 31, tzinfo=TZ), ttl=60 if live else None) if r['t'].date() == d]
+        dl = [r for r in yahoo(sym, '1d', rng='3mo', ttl=3600) if r['t'].date() < d]
+        if not bs or not dl: return None
+        pv = dl[-1]['c']; hi = -1e18; chg = {}; drop = {}
+        for r in bs:
+            hi = max(hi, r['h']); k = f"{r['t']:%H:%M}"
+            chg[k] = (r['c'] / pv - 1) * 100; drop[k] = (hi - r['c']) / hi * 100
+        lowp = {}; lo = 1e18
+        for r in bs:
+            lo = min(lo, r['l']); lowp[f"{r['t']:%H:%M}"] = lo
+        fc, fd, fl, flc, lc, ld, ll = {}, {}, {}, {}, None, None, None   # 每分鐘補齊（沿用上一分鐘），查詢 O(1)
+        for mm in range(9 * 60, 13 * 60 + 31):
+            k = f"{mm//60:02d}:{mm%60:02d}"
+            lc = chg.get(k, lc); ld = drop.get(k, ld); ll = lowp.get(k, ll)
+            if lc is not None: fc[k] = lc; fd[k] = ld; fl[k] = ll; flc[k] = (ll / pv - 1) * 100
+        return dict(name=name, chg=fc, drop=fd, low=fl, lowChg=flc)
+    m_twse = mseries('^TWII', '加權'); m_otc = mseries('006201.TWO', '櫃買（富櫃50 代替）')
     bots = list(rules['bots'].keys())
     state = dict(open={b: [] for b in bots}, dayPnl={b: 0 for b in bots}, lossStreak={b: 0 for b in bots}, panic=gate['on'])
     journal = dict(date=str(d), rulesVersion=rules['version'], capital=cap, panicGate=gate, selection=sel, trades=[], skipped=[], bars={})
@@ -534,7 +609,9 @@ def run_day(d, rules, cap, out_dir, log=print):
         if len(bars) < 60:
             journal['skipped'].append(dict(bot='-', code=q['code'], at='-', why=f'1 分 K 只有 {len(bars)} 根，資料不足')); continue
         mins = [hhmm(b) for b in bars if 915 <= hhmm(b) <= 1230]
-        info = dict(code=q['code'], name=q['name'], side=q['side'], prevClose=q['close'], atr=q['atr'],
+        main, other = (m_twse, m_otc) if q['market'] == '上市' else (m_otc or m_twse, m_twse)
+        info = dict(code=q['code'], name=q['name'], side=q['side'], prevClose=q['close'], atr=q['atr'], prevHigh=q['high'], dnLim=limits(q['close'])[1],
+                    mkt=dict(main=main, other=other),
                     reasons=q['reasons'], idxPrev=idx_prev, randomAt=rng.choice(mins) if mins else -1)
         simulate_stock(info, bars, idx_bars, rules, cap, state, bots, journal, d)
         journal['bars'][q['code']] = [[f"{b['t']:%H:%M}", b['o'], b['h'], b['l'], b['c'], b['v']] for b in bars]
@@ -663,9 +740,14 @@ def main():
     ap.add_argument('--out', default=OUT_DEFAULT)
     ap.add_argument('--private', action='store_true', help='輸出含金額與張數（只能進私人 repo）')
     ap.add_argument('--trainer', help='另存回放訓練網頁資料（JSON）到這個路徑')
+    ap.add_argument('--set', action='append', default=[], help='試算用：覆寫規則，例 exits.targetR=2（不改 rules.json）')
     ap.add_argument('--fee-discount', type=float, help='試算用：手續費折數（例 0.28），不改 rules.json')
     a = ap.parse_args()
     RULES = load_rules()
+    for kv in a.set:
+        k, v = kv.split('='); node = RULES; ks = k.split('.')
+        for kk in ks[:-1]: node = node[kk]
+        node[ks[-1]] = json.loads(v); RULES['version'] += f'-試算{kv}'
     if a.fee_discount is not None:
         RULES['costs']['feeDiscount'] = a.fee_discount
         RULES['costs']['roundTripPct'] = round(0.1425 * 2 * a.fee_discount + 0.15, 3)
@@ -678,6 +760,7 @@ def main():
              f"- 恐慌閘：{'亮燈（' + '、'.join(gate['hits']) + '）→ 單筆風險減半' if gate['on'] else '沒亮'}；{json.dumps(gate['info'], ensure_ascii=False)}",
              f"- 量序：{((sel.get('qd') or {}).get('quantdesk') or {}).get('commit','未連上')}", '', '| 代號 | 名稱 | 選股理由 |', '|---|---|---|']
         L += [f"| {q['code']} | {q['name']} | {'；'.join(q['reasons'])} |" for q in sel['pick']] or ['| - | - | 今天沒有合格標的 |']
+        L += ['', '## 如果今天想當沖', ''] + usable_strategies(a.out)
         os.makedirs(os.path.join(a.out, '盤前名單'), exist_ok=True)
         path = os.path.join(a.out, '盤前名單', f'{d}-盤前名單.md')
         with open(path, 'w', encoding='utf-8') as f: f.write('\n'.join(L) + '\n')
@@ -705,6 +788,26 @@ def main():
                     json.dump(tj, f, ensure_ascii=False, default=str)
     if a.cmd == 'review' or a.cmd == 'history':
         review(a.out, public)
+
+def usable_strategies(out_dir):
+    """用累積的演練結果判斷：哪些策略扣完成本後是正期望、而且贏隨機組。沒有就明講。"""
+    dd = os.path.join(out_dir, '每日演練'); trades = []
+    if os.path.isdir(dd):
+        for fn in sorted(os.listdir(dd)):
+            if fn.endswith('.json'):
+                with open(os.path.join(dd, fn), encoding='utf-8') as f: trades += json.load(f)['trades']
+    rnd_s = stats([t for t in trades if t['bot'] == 'random'])
+    ok, lines = [], []
+    for bot, p in RULES['bots'].items():
+        if bot == 'random': continue
+        st = stats([t for t in trades if t['bot'] == bot])
+        if not st['n']: lines.append(f"- {p.get('label', bot)}：還沒有成交紀錄"); continue
+        good = st['n'] >= 30 and st['avgR'] > 0 and (not rnd_s['n'] or st['avgR'] - rnd_s['avgR'] >= 0.1)
+        lines.append(f"- {p.get('label', bot)}：{st['n']} 筆、費後平均 {st['avgR']:+.2f}R、勝率 {st['winRate']}% → {'可用' if good else ('樣本不到 30 筆' if st['n'] < 30 else '費後負期望或沒贏隨機，不用')}")
+        if good: ok.append(p.get('label', bot))
+    head = (f"**可用策略：{'、'.join(ok)}**。盤中只在這些策略出訊號時進場，照每筆的停損、目標、13:20 平倉執行。" if ok else
+            '**目前沒有任何策略在扣完手續費與當沖稅後是正期望、又贏隨機組，所以今天不建議當沖。** 上面名單只拿來演練，不是買進清單。')
+    return [head, ''] + lines
 
 def review(out_dir, public):
     dd = os.path.join(out_dir, '每日演練')
