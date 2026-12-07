@@ -3,3 +3,4 @@ studio.local.json
 memory/ledger/locks/
 *.tmp
 .cache/
+__pycache__/
