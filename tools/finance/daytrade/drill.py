@@ -657,7 +657,7 @@ RULES = None
 def main():
     global RULES
     ap = argparse.ArgumentParser()
-    ap.add_argument('cmd', choices=['run', 'history', 'review'])
+    ap.add_argument('cmd', choices=['select', 'run', 'history', 'review'])
     ap.add_argument('--date'); ap.add_argument('--days', type=int, default=15)
     ap.add_argument('--capital', type=float, default=10_000_000)
     ap.add_argument('--out', default=OUT_DEFAULT)
@@ -671,6 +671,17 @@ def main():
         RULES['costs']['roundTripPct'] = round(0.1425 * 2 * a.fee_discount + 0.15, 3)
         RULES['version'] += f'-手續費{a.fee_discount}折試算'
     public = not a.private
+    if a.cmd == 'select':
+        d = dt.date.fromisoformat(a.date) if a.date else dt.datetime.now(TZ).date()
+        sel = select(d, RULES); gate = panic_gate(d, RULES)
+        L = [f"# {d} 盤前當沖觀察名單（規則 {RULES['version']}）", '', '> 只用前一交易日收盤資料；研究與模擬，不是下單指示。盤中機器人有訊號才進場，沒訊號空手。', '',
+             f"- 恐慌閘：{'亮燈（' + '、'.join(gate['hits']) + '）→ 單筆風險減半' if gate['on'] else '沒亮'}；{json.dumps(gate['info'], ensure_ascii=False)}",
+             f"- 量序：{((sel.get('qd') or {}).get('quantdesk') or {}).get('commit','未連上')}", '', '| 代號 | 名稱 | 選股理由 |', '|---|---|---|']
+        L += [f"| {q['code']} | {q['name']} | {'；'.join(q['reasons'])} |" for q in sel['pick']] or ['| - | - | 今天沒有合格標的 |']
+        os.makedirs(os.path.join(a.out, '盤前名單'), exist_ok=True)
+        path = os.path.join(a.out, '盤前名單', f'{d}-盤前名單.md')
+        with open(path, 'w', encoding='utf-8') as f: f.write('\n'.join(L) + '\n')
+        print(path); return
     if a.cmd in ('run', 'history'):
         today = dt.datetime.now(TZ).date()
         days = [dt.date.fromisoformat(a.date)] if a.cmd == 'run' else trading_days(a.days, dt.date.fromisoformat(a.date) if a.date else today)
