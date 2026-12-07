@@ -61,6 +61,7 @@ def daily_close(sym, suf):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--out', default='data'); ap.add_argument('--interval', default='1m'); ap.add_argument('--range', default='7d')
+    ap.add_argument('--merge', action='store_true', help='和既有檔案合併累積')
     ap.add_argument('syms', nargs='+'); a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
     for s in a.syms:
@@ -74,6 +75,11 @@ def main():
             if not (dt.time(9, 0) <= ts.time() <= dt.time(13, 30)): continue
             bars.append({'t': ts.strftime('%Y-%m-%dT%H:%M'), 'o': round(o, 2), 'h': round(h, 2), 'l': round(l, 2), 'c': round(c, 2), 'v': int(v or 0)})
         daily = daily_close(s, suf)
+        path = os.path.join(a.out, f"{s.lstrip('^')}_{a.interval}.json")
+        if a.merge and os.path.exists(path):  # 累積：保留舊檔有、新抓沒有的 K 棒（Yahoo 1 分 K 只能回溯 30 天）
+            old = json.load(open(path)); have = {b['t'] for b in bars}
+            bars = sorted([b for b in old['bars'] if b['t'] not in have] + bars, key=lambda b: b['t'])
+            daily = {**old.get('daily', {}), **daily}
         json.dump({'sym': s, 'market': 'INDEX' if not suf else 'TWSE' if suf == '.TW' else 'TPEx', 'interval': a.interval,
                    'fetched': dt.datetime.now(TZ).isoformat(timespec='minutes'), 'bars': bars, 'daily': daily},
                   open(os.path.join(a.out, f"{s.lstrip('^')}_{a.interval}.json"), 'w'), ensure_ascii=False)
