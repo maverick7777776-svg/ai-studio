@@ -55,12 +55,12 @@ h2{font-size:16px;margin:0 0 8px}
 </style>
 </head>
 <body>
-<header><h1>漂價廳・當沖演練台</h1><span class="sub">歷史 1 分 K 回放＋手動下單＋機器人與隨機對照組同場比；成本含手續費與當沖證交稅。只做練習與研究，不下單、不保證獲利。</span></header>
+<header><h1>漂價廳・當沖演練台</h1><span class="sub">每天先用量化篩出符合條件的股票，再回放 1 分 K：看大盤燈、看個股走勢與量，手動下單，跟機器人和隨機對照組同場比；成本含手續費與當沖證交稅。只做練習與研究，不下單、不保證獲利。</span></header>
 <div class="wrap">
  <section class="card" style="grid-column:1/-1">
   <div class="bar">
    <select id="day" aria-label="日期"></select>
-   <select id="sym" aria-label="股票"></select>
+   <select id="sym" aria-label="股票"></select><span class="sub" id="symn"></span>
    <button id="rand">隨機出題</button>
    <label style="display:flex;align-items:center;gap:6px;color:var(--ink);font-size:15px"><input type="checkbox" id="blind"> 盲測（結束才揭曉代號與日期）</label>
    <button id="load" class="on">載入開始</button>
@@ -109,6 +109,12 @@ h2{font-size:16px;margin:0 0 8px}
   <p class="note">規則：單筆風險＞本金 1% 提醒、＞2% 擋單；已實現虧損達本金 2% 當局停手；13:20 強制平倉。市價單用當下價格再滑 1 檔；限價要被「穿過」1 檔才成交；停損碰到就以市價出（跳空用當時價）。快捷鍵 B／S／F／C、空白鍵播放。</p>
  </aside>
  <section class="card">
+  <h2>大盤燈（加權指數＋今天候選股站上 VWAP 的比例）</h2>
+  <div class="bar" style="justify-content:space-between"><b id="light" style="font-size:20px">—</b><span class="kv">加權 <b class="num" id="ix">—</b>　寬度 <b class="num" id="br">—</b></span></div>
+  <div class="fig" style="height:150px"><canvas id="icv" aria-label="加權指數分時，虛線為昨收"></canvas></div>
+  <p class="note">多＝加權在開盤價與昨收之上、15 分均線往上、候選股過半站上 VWAP（≥55%）；空相反；其他是震盪。回放結論：跟大盤燈同方向的單平均比反方向好約 0.3～0.5R，反方向最好別做。</p>
+ </section>
+ <section class="card">
   <h2>機器人同場（同一套成交與成本規則）</h2>
   <div class="bots" id="bots"></div>
   <p class="note" id="randinfo"></p>
@@ -139,9 +145,9 @@ let G=null,timer=null,speed=60,full=true;
 // ---------- 選單 ----------
 const days=[...new Set(Object.values(D.stocks).flatMap(s=>Object.keys(s.days)))].sort();
 $('day').innerHTML=days.map(d=>`<option>${d}</option>`).join('');$('day').value=days.at(-1);
-function fillSym(){const d=$('day').value;$('sym').innerHTML=Object.entries(D.stocks).filter(([k,s])=>s.days[d]&&k!=='0050').map(([k,s])=>`<option value="${k}">${k} ${esc(s.name)}</option>`).join('');if($('sym').querySelector('[value="3035"]'))$('sym').value='3035'}
+function fillSym(){const d=$('day').value;const L=Object.entries(D.stocks).filter(([k,s])=>s.days[d]&&k!=='0050').sort((a,b)=>(b[1].days[d].sc??0)-(a[1].days[d].sc??0));$('sym').innerHTML=L.map(([k,s],i)=>`<option value="${k}">${s.days[d].sc!=null?'#'+(i+1)+' ':''}${k} ${esc(s.name)}${s.days[d].sc!=null?'（分數 '+s.days[d].sc+'）':''}</option>`).join('');$('symn').textContent=`這天量化篩選符合條件 ${L.length} 檔`}
 fillSym();$('day').onchange=fillSym;
-$('loadinfo').textContent=`${Object.keys(D.stocks).length-1} 檔 × ${days.length} 天（${days[0]}～${days.at(-1)}），資料抓取 ${D.fetched.slice(0,16).replace('T',' ')}。${D.note}`;
+$('loadinfo').textContent=`${Object.keys(D.stocks).length} 檔 × ${days.length} 天，每天只放盤前量化篩選符合條件的股票（${days[0]}～${days.at(-1)}），資料抓取 ${D.fetched.slice(0,16).replace('T',' ')}。${D.note}`;
 $('speeds').innerHTML=[1,5,10,30,60,180].map(s=>`<button data-s="${s}" class="${s===speed?'on':''}">${s}x</button>`).join('');
 $('speeds').onclick=e=>{const s=+e.target.dataset.s;if(!s)return;speed=s;[...$('speeds').children].forEach(b=>b.classList.toggle('on',+b.dataset.s===s));if(timer){stop();play()}};
 $('rand').onclick=()=>{$('day').value=days[Math.random()*days.length|0];fillSym();const o=$('sym').options;$('sym').selectedIndex=Math.random()*o.length|0;$('blind').checked=true;load()};
@@ -169,7 +175,9 @@ function load(){stop();const sym=$('sym').value,day=$('day').value;if(!sym)retur
  const rs=[];for(let k=1;k<=200;k++){const t=botTrade(b,sRand(b,mulberry(k*7919+day.length)),eq,disc,dd.pv);if(t&&!t.skip)rs.push(t)}
  bots.push({n:'隨機猴（第 1 隻）',c:'#9aa3a8',t:rs[0]||null});rs.sort((x,y)=>x.net-y.net);
  G={sym,day,name:s.name,b,pc:dd.pc,cl:dd.cl,k:0,s:0,q:0,avg:0,rea:0,cost:0,fills:[],pend:[],bots,rs,eq,blind:$('blind').checked,done:false,hiq:0,riskMax:0};
- G.vw=vwapS(b);$('msg').textContent='';$('fills').innerHTML='';$('stop').value='';$('lmt').value=rt(dd.pc,true);
+ G.vw=vwapS(b);G.ix=(D.index||{})[day]||null;
+ const cnt={},tot={};for(const[k,st]of Object.entries(D.stocks)){const x=st.days[day];if(!x||k==='0050')continue;const v=vwapS(x.b);x.b.forEach((r,i)=>{tot[r[0]]=(tot[r[0]]||0)+1;cnt[r[0]]=(cnt[r[0]]||0)+(r[4]>v[i]?1:0)})}
+ G.br={};for(const m in tot)if(tot[m]>=5)G.br[m]=cnt[m]/tot[m];$('msg').textContent='';$('fills').innerHTML='';$('stop').value='';$('lmt').value=rt(dd.pc,true);
  $('randinfo').textContent=`隨機對照組：同一天同一檔跑 200 隻隨機猴（隨機時間、隨機多空、停損 3 倍 ATR、目標 2R），淨損益中位數 ${money(rs[rs.length>>1]?.net??0)}，5%～95% 區間 ${money(rs[rs.length*.05|0]?.net??0)}～${money(rs[rs.length*.95|0]?.net??0)}。`;
  render()}
 // ---------- 盤面 ----------
@@ -218,7 +226,7 @@ $('mb').onclick=()=>mkt(1);$('ms').onclick=()=>mkt(-1);$('lb').onclick=()=>lmt(1
 $('flat').onclick=()=>{if(G){flatten('手動平倉');render()}};$('cxl').onclick=()=>{if(G){G.pend=[];render();say('掛單已刪除')}};
 document.addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;const k=e.key.toLowerCase();if(k==='b')mkt(1);else if(k==='s')mkt(-1);else if(k==='f')$('flat').click();else if(k==='c')$('cxl').click();else if(k===' '){e.preventDefault();$('play').click()}});
 // ---------- 畫面 ----------
-const cv=$('cv'),probe=document.createElement('i');probe.hidden=true;document.body.append(probe);let ro=new ResizeObserver(()=>G&&render());ro.observe(cv);
+const cv=$('cv'),probe=document.createElement('i');probe.hidden=true;document.body.append(probe);const probeCol=v=>{probe.style.color=`var(${v})`;return getComputedStyle(probe).color};let ro=new ResizeObserver(()=>G&&render());ro.observe(cv);
 function render(){if(!G)return;const p=price(),b=G.b.slice(0,G.k).concat([partial()]),hi=Math.max(...b.map(x=>x[2])),lo=Math.min(...b.map(x=>x[3])),v=b.reduce((s,x)=>s+x[5],0),vw=G.vw[G.k];
  const ch=p-G.pc,cls=ch>0?'up':ch<0?'dn':'';
  $('title').textContent=G.blind&&!G.done?'盲測中：代號與日期結束後揭曉':`${G.sym} ${G.name}・${G.day}`;
@@ -231,9 +239,18 @@ function render(){if(!G)return;const p=price(),b=G.b.slice(0,G.k).concat([partia
  const st=+$('stop').value;$('risk').textContent=G.q&&st?money(Math.abs(G.avg-st)*Math.abs(G.q))+'（'+(Math.abs(G.avg-st)*Math.abs(G.q)/G.eq*100).toFixed(2)+'%）':'—';
  $('bots').innerHTML=G.bots.map(o=>{const t=o.t,seen=t&&!t.skip&&G.b[t.ei][0]<=now(),done=t&&!t.skip&&(G.done||G.b[t.xi][0]<=now());
   return`<div><span><span class="dot" style="background:${o.c}"></span>${esc(o.n)}</span><span class="num">${!t?'今天沒訊號，空手':t.skip?'部位太小／流動性不足':!seen?'還沒動作':done?`${t.d>0?'多':'空'} ${t.lots} 張 ${money(t.net)}（${t.R.toFixed(2)}R，${t.why}）`:`持有${t.d>0?'多':'空'}單 @${fmt(t.en)}`}</span></div>`}).join('');
- draw(b)}
+ draw(b);drawIx()}
+function light(){if(!G.ix)return[0,null,null];const t=now(),bs=G.ix.b.filter(r=>r[0]<=t);if(bs.length<2)return[0,bs.at(-1)?.[1],null];let e=null;const es=bs.map(r=>e=e==null?r[1]:e+(r[1]-e)*2/16);
+ const c=bs.at(-1)[1],o=bs[0][1],pc=G.ix.pc,up=es.length>5&&es.at(-1)>es.at(-6),dn=es.length>5&&es.at(-1)<es.at(-6);let br=null;for(let m=t;m>=0&&br==null;m--)br=G.br[m]??null;
+ return[c>o&&c>pc&&up&&(br==null||br>=.55)?1:c<o&&c<pc&&dn&&(br==null||br<=.45)?-1:0,c,br]}
+function drawIx(){const[s,c,br]=light(),el=$('light');el.textContent=s>0?'多：只做多':s<0?'空：只做空（要先賣資格）':'震盪：不開新倉或減半';el.style.color=s>0?'var(--up)':s<0?'var(--dn)':'var(--mute)';
+ $('ix').textContent=c?fmt(c)+'（'+((c/G.ix.pc-1)*100).toFixed(2)+'%）':'無資料';$('br').textContent=br==null?'—':(br*100).toFixed(0)+'%';
+ const cv2=$('icv'),W=cv2.clientWidth,H=cv2.clientHeight,r=devicePixelRatio||1;cv2.width=W*r;cv2.height=H*r;const x=cv2.getContext('2d');x.scale(r,r);if(!G.ix)return;
+ const bs=G.ix.b.filter(q=>q[0]<=now()),all=G.ix.b.map(q=>q[1]).concat([G.ix.pc]);const hi=Math.max(...all),lo=Math.min(...all),X=m=>4+m/270*(W-8),Y=v=>6+(hi-v)/(hi-lo||1)*(H-12);
+ x.strokeStyle=probeCol('--line');x.setLineDash([4,4]);x.beginPath();x.moveTo(4,Y(G.ix.pc));x.lineTo(W-4,Y(G.ix.pc));x.stroke();x.setLineDash([]);
+ x.strokeStyle=s>0?'#e0342f':s<0?'#14965a':probeCol('--mute');x.lineWidth=1.6;x.beginPath();bs.forEach(q=>x.lineTo(X(q[0]),Y(q[1])));x.stroke()}
 function draw(b){const W=cv.clientWidth,H=cv.clientHeight,r=devicePixelRatio||1;cv.width=W*r;cv.height=H*r;const c=cv.getContext('2d');c.scale(r,r);
- const col=v=>{probe.style.color=`var(${v})`;return getComputedStyle(probe).color},ink=col('--mute'),ln=col('--line'),vwc=col('--vw');
+ const col=probeCol,ink=col('--mute'),ln=col('--line'),vwc=col('--vw');
  const t0=full?0:Math.max(0,now()-60),t1=full?270:Math.max(60,now()+2),vis=b.filter(x=>x[0]>=t0);
  const st=+$('stop').value,lv=vis.flatMap(x=>[x[2],x[3]]).concat(G.q?[G.avg]:[]).concat(G.q&&st?[st]:[]);let hi=Math.max(...lv),lo=Math.min(...lv);const pad=(hi-lo)*.08||tick(hi)*2;hi+=pad;lo-=pad;
  const L=8,R=W-58,T=8,VH=Math.max(40,H*.18),PB=H-VH-24,X=m=>L+(m-t0+.5)/(t1-t0)*(R-L),Y=p=>T+(hi-p)/(hi-lo)*(PB-T),bw=Math.max(1,(R-L)/(t1-t0)*.7);
