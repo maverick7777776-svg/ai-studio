@@ -24,13 +24,13 @@
       }
     },
     "2026-12-07": {
-      "runs": 4,
+      "runs": 8,
       "tokens": 0,
       "byRole": {
-        "inventory": 1,
-        "verifier": 1,
-        "tester": 1,
-        "secretary": 1
+        "inventory": 2,
+        "verifier": 2,
+        "tester": 2,
+        "secretary": 2
       }
     }
   }

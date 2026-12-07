@@ -2,7 +2,7 @@
 
 > 這份文件由 `node tools/studio.mjs inventory` 自動產生，請勿手改；要改規則請改 `project.json`。
 
-- 盤點時間：2026-12-07 08:42（台北）
+- 盤點時間：2026-12-07 08:43（台北）
 - 專案 repo：`maverick7777776-svg/quantdesk-private`（只讀連接，未複製檔案）
 - 基準提交：`a2339a2`（2026-12-06）Import verified QuantDesk workspace for Claude collaboration
 - 分支比對方式：local-git

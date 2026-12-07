@@ -14,3 +14,4 @@
 - 2026-12-06 量序 QuantDesk（量化交易核心軟體）／專案盤點：同意，已寫入 projects/quantdesk/inventory.json 與 INVENTORY.md
 - 2026-12-06 量序 QuantDesk（量化交易核心軟體）／專案盤點：同意，已寫入 projects/quantdesk/inventory.json 與 INVENTORY.md
 - 2026-12-07 量序 QuantDesk（量化交易核心軟體）／專案盤點：同意，已寫入 projects/quantdesk/inventory.json 與 INVENTORY.md
+- 2026-12-07 量序 QuantDesk（量化交易核心軟體）／專案盤點：同意，已寫入 projects/quantdesk/inventory.json 與 INVENTORY.md
