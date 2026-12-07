@@ -53,6 +53,8 @@
     "skill-1",
     "verification-before-completion",
     "debug",
+    "superpowers:systematic-debugging",
+    "superpowers:test-driven-development",
     "auto-skill-finder"
   ],
   "duties": [

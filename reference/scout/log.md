@@ -5,6 +5,18 @@
 
 <!-- 新紀錄寫在這行下面 -->
 
+## 2026-12-07
+
+**看過**
+- taux-io/twse-mcp（MIT）證交所／期交所開放資料 MCP → **收資料與文件**（275 資料集目錄、休市日、授權查證），程式不收。附帶發現：工具抓的 www.twse.com.tw/rwd T86、STOCK_DAY 可能違反網站自動下載條款，記入 SOURCE.md 待評估
+- alchaincyf/huashu-md-html（MIT）→ 仍在觀察
+- microsoft/SkillOpt（MIT）→ 只學原理：技能文字可以用「跑評測→改寫→再評測」迭代優化，點墨師調角色提示詞時可用同樣流程（已有 promptfoo）
+
+**收進來**：twse-mcp-catalog → vendor/twse-mcp-catalog，分給點島客、守漂哨、觀漂令、刻契人
+**只學原理**：SkillOpt
+**拒絕**：無
+
+
 ## 2026-12-06
 
 **看過**

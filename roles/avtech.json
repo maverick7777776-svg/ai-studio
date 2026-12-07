@@ -135,7 +135,8 @@
     "ready": [
       "會議室設備檢查表（memory/works/avtech/）",
       "簡報與影片播放規格表",
-      "auto-skill-finder（缺技能時先找現成的；安裝新技能要 Quan 同意）"
+      "auto-skill-finder（缺技能時先找現成的；安裝新技能要 Quan 同意）",
+      "faster-whisper（會議錄音轉逐字稿）"
     ],
     "connectors": [],
     "needsQuan": []

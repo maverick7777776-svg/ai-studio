@@ -112,7 +112,27 @@ node tools/studio.mjs stock 2330           # 不加 --agents：只確認流程�
 
 裝完在 Claude Code 可用 `/sector`、`/comps`、`/dcf`、`/earnings`、`/thesis`。
 
+### 核心軟體：量序 QuantDesk（2026-12-06 接入）
+
+GPT 設計的台股量化交易平台「量序」是金融辦公室的核心軟體，GPT 與工作室共用同一份（私人 repo `maverick7777776-svg/quantdesk-private`）。工作室**只讀**接入，不推送、不改量序程式；實盤帳務、成交與庫存留在量序正式站，不進工作室 repo。
+
+```bash
+node tools/studio.mjs quant sync                 # 第一次：把量序抓到 ai-studio 旁邊（或用 studio.local.json 的 projects.quantdesk 指路徑）
+node tools/studio.mjs quant open                 # 開電腦後一鍵進入：啟動本機研究站 http://127.0.0.1:3010 並開瀏覽器
+node tools/studio.mjs quant rules 5.3            # 查 v7.1 規則手冊（GPT 與 Quan 定稿）
+node tools/studio.mjs quant pack 4533            # 角色用資料包：日 K、法人、融資券、營收、財報、估值（上市上櫃都行）
+node tools/studio.mjs quant risk --entry 100 --stop 99 --target 105.5 --shares 1000   # 用量序本身的公式算費後 R（3.09R）
+node tools/studio.mjs quant verify               # 跑量序自己的 217 項測試、驗收與期交所結算核對
+```
+
+投研會議（`studio desk`）預設會把量序資料包與 v7.1 第 3.3 節（16 層）、第 5.3 節（費後 R）放進資料船，上櫃股不再只有空殼；`--no-quantdesk` 可關掉。
+
 ## 十、還沒做的事（誠實清單）
 - 沒有用真實台股資料跑過完整一輪卷宗（資料網站被擋），所以卷宗的實際品質還沒驗證；網域開了第一件事就是跑 2330 與一檔櫃買股各一次。
 - 官方 51 個技能是下載原樣，沒有逐一改成台股版（例如單位、會計科目、財報期別）；先用到的幾個（earnings-analysis、dcf-model、comps-analysis）會在首輪跑完後調整。
 - 3D 辦公室與看板還沒加金融辦公室的樓層與座位，需要「公仔」那串配合。
+
+## 2026-12-07 資料來源目錄與授權提醒
+
+- 證交所 143＋期交所 132 個開放資料集的目錄（中文名、欄位、分類）與 2026 休市日：`vendor/twse-mcp-catalog/`（來自 taux-io/twse-mcp，MIT）。
+- **授權提醒（待核對）**：依該專案 2026-10-21 查證，證交所網站條款禁止程式自動下載，豁免只涵蓋 data.gov.tw 授權的資料。`openapi.twse.com.tw`、櫃買 OpenAPI 可用；我們工具裡抓的 `www.twse.com.tw/rwd` 的 `T86`、`STOCK_DAY` 不在豁免內。細節與受影響檔案見 `vendor/twse-mcp-catalog/SOURCE.md`。改不改由 Quan 決定，觀漂令、刻契人先評估。

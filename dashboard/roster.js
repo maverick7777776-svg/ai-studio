@@ -108,7 +108,8 @@ window.__ROSTER__ = [
    "響度量測：crew loudness",
    "音檔規格單與響度紀錄",
    "參考試聽曲與交付規格表",
-   "auto-skill-finder"
+   "auto-skill-finder",
+   "faster-whisper"
   ]
  },
  {
@@ -128,7 +129,8 @@ window.__ROSTER__ = [
   "tools": [
    "會議室設備檢查表",
    "簡報與影片播放規格表",
-   "auto-skill-finder"
+   "auto-skill-finder",
+   "faster-whisper"
   ]
  },
  {
@@ -559,7 +561,8 @@ window.__ROSTER__ = [
    "audit-xls",
    "WebSearch／WebFetch",
    "verification-before-completion",
-   "auto-skill-finder"
+   "auto-skill-finder",
+   "twse-mcp-catalog 授權查證文件"
   ]
  },
  {
@@ -643,7 +646,8 @@ window.__ROSTER__ = [
    "WebSearch／WebFetch",
    "trade-timemachine",
    "auto-skill-finder",
-   "工具櫃 studio kit sql \u003c檔案> \"SELECT ... FROM data\""
+   "工具櫃 studio kit sql \u003c檔案> \"SELECT ... FROM data\"",
+   "twse-mcp-catalog"
   ]
  },
  {
@@ -671,7 +675,8 @@ window.__ROSTER__ = [
    "statistical-analysis",
    "xlsx",
    "duckdb",
-   "auto-skill-finder"
+   "auto-skill-finder",
+   "twse-mcp-catalog"
   ]
  },
  {
@@ -964,7 +969,8 @@ window.__ROSTER__ = [
    "docs",
    "review-contract",
    "auto-skill-finder",
-   "工具櫃 studio kit ocr \u003cpdf 或圖片> [--out 文字.md]"
+   "工具櫃 studio kit ocr \u003cpdf 或圖片> [--out 文字.md]",
+   "twse-mcp-catalog 授權查證"
   ]
  },
  {
@@ -1309,7 +1315,8 @@ window.__ROSTER__ = [
    "tesseract 繁中 OCR",
    "docs",
    "auto-skill-finder",
-   "工具櫃 studio kit ocr \u003cpdf 或圖片> [--out 文字.md]"
+   "工具櫃 studio kit ocr \u003cpdf 或圖片> [--out 文字.md]",
+   "faster-whisper"
   ]
  },
  {
@@ -1558,6 +1565,7 @@ window.__ROSTER__ = [
    "工具櫃 studio kit zhtw \u003c文字檔>",
    "Noto CJK 字型",
    "auto-skill-finder",
+   "ffmpeg＋faster-whisper",
    "gamedev-skills camera-systems"
   ]
  }

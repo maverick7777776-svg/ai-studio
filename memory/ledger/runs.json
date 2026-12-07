@@ -1,6 +1,368 @@
 {
   "runs": [
     {
+      "id": "mxcjqsw6-qa80",
+      "workflow": "inventory",
+      "projectId": "quantdesk",
+      "startedAt": "2026-12-07T00:43:04.518Z",
+      "status": "done",
+      "steps": [
+        {
+          "id": "collect",
+          "role": "inventory",
+          "action": "inventory.collect",
+          "status": "done",
+          "startedAt": "2026-12-07T00:43:04.522Z",
+          "mood": {
+            "kind": "daily",
+            "id": "stretch",
+            "text": "交件後伸了個懶腰，骨頭喀啦作響",
+            "pose": "stretch"
+          },
+          "message": "盤點 0 項：已完成 0、進行中 0、未完成 0",
+          "stance": "agree",
+          "reasons": [
+            "依 0 份狀態來源與分支比對"
+          ],
+          "by": "tool",
+          "endedAt": "2026-12-07T00:43:05.717Z"
+        },
+        {
+          "id": "verify",
+          "role": "verifier",
+          "action": "verifier.check",
+          "status": "done",
+          "startedAt": "2026-12-07T00:43:05.719Z",
+          "mood": {
+            "kind": "daily",
+            "id": "peek-reaction",
+            "text": "交給關印司，偷偷在旁邊觀察表情",
+            "pose": "peek"
+          },
+          "message": "發現 1 個問題（高 0）",
+          "stance": "agree",
+          "reasons": [
+            "文件與實際沒有高風險落差"
+          ],
+          "by": "tool",
+          "endedAt": "2026-12-07T00:43:05.720Z"
+        },
+        {
+          "id": "test",
+          "role": "tester",
+          "action": "tester.run",
+          "status": "done",
+          "startedAt": "2026-12-07T00:43:05.722Z",
+          "mood": {
+            "kind": "daily",
+            "id": "stretch",
+            "text": "交件後伸了個懶腰，骨頭喀啦作響",
+            "pose": "stretch"
+          },
+          "message": "本次略過（未加 --with-tests），沿用上次結果",
+          "stance": "agree",
+          "reasons": [
+            "這次沒有親手跑測試，只沿用上次結果，不代表現在仍通過"
+          ],
+          "by": "tool",
+          "endedAt": "2026-12-07T00:43:05.724Z"
+        },
+        {
+          "id": "record",
+          "role": "secretary",
+          "action": "secretary.record",
+          "status": "done",
+          "startedAt": "2026-12-07T00:43:05.725Z",
+          "mood": {
+            "kind": "daily",
+            "id": "hand-over",
+            "text": "把成果雙手奉上交給大掌錨",
+            "pose": "hand-over"
+          },
+          "message": "已寫入 projects/quantdesk/inventory.json 與 INVENTORY.md",
+          "stance": "agree",
+          "reasons": [],
+          "by": "tool",
+          "endedAt": "2026-12-07T00:43:05.727Z"
+        }
+      ],
+      "dissents": [],
+      "message": "專案盤點完成",
+      "endedAt": "2026-12-07T00:43:05.730Z"
+    },
+    {
+      "id": "mxcjpqpo-skdf",
+      "workflow": "inventory",
+      "projectId": "quantdesk",
+      "startedAt": "2026-12-07T00:42:15.036Z",
+      "status": "done",
+      "steps": [
+        {
+          "id": "collect",
+          "role": "inventory",
+          "action": "inventory.collect",
+          "status": "done",
+          "startedAt": "2026-12-07T00:42:15.042Z",
+          "mood": {
+            "kind": "daily",
+            "id": "hand-over",
+            "text": "把成果雙手奉上交給關印司",
+            "pose": "hand-over"
+          },
+          "message": "盤點 0 項：已完成 0、進行中 0、未完成 0",
+          "stance": "agree",
+          "reasons": [
+            "依 0 份狀態來源與分支比對"
+          ],
+          "by": "tool",
+          "endedAt": "2026-12-07T00:42:16.390Z"
+        },
+        {
+          "id": "verify",
+          "role": "verifier",
+          "action": "verifier.check",
+          "status": "done",
+          "startedAt": "2026-12-07T00:42:16.393Z",
+          "mood": {
+            "kind": "daily",
+            "id": "peek-reaction",
+            "text": "交給關印司，偷偷在旁邊觀察表情",
+            "pose": "peek"
+          },
+          "message": "發現 1 個問題（高 0）",
+          "stance": "agree",
+          "reasons": [
+            "文件與實際沒有高風險落差"
+          ],
+          "by": "tool",
+          "endedAt": "2026-12-07T00:42:16.395Z"
+        },
+        {
+          "id": "test",
+          "role": "tester",
+          "action": "tester.run",
+          "status": "done",
+          "startedAt": "2026-12-07T00:42:16.397Z",
+          "mood": {
+            "kind": "daily",
+            "id": "hand-over",
+            "text": "把成果雙手奉上交給關印司",
+            "pose": "hand-over"
+          },
+          "message": "本次略過（未加 --with-tests），沿用上次結果",
+          "stance": "agree",
+          "reasons": [
+            "這次沒有親手跑測試，只沿用上次結果，不代表現在仍通過"
+          ],
+          "by": "tool",
+          "endedAt": "2026-12-07T00:42:16.399Z"
+        },
+        {
+          "id": "record",
+          "role": "secretary",
+          "action": "secretary.record",
+          "status": "done",
+          "startedAt": "2026-12-07T00:42:16.401Z",
+          "mood": {
+            "kind": "daily",
+            "id": "peek-reaction",
+            "text": "交給大掌錨，偷偷在旁邊觀察表情",
+            "pose": "peek"
+          },
+          "message": "已寫入 projects/quantdesk/inventory.json 與 INVENTORY.md",
+          "stance": "agree",
+          "reasons": [],
+          "by": "tool",
+          "endedAt": "2026-12-07T00:42:16.404Z"
+        }
+      ],
+      "dissents": [],
+      "message": "專案盤點完成",
+      "endedAt": "2026-12-07T00:42:16.409Z"
+    },
+    {
+      "id": "mxbvwfx6-u3bp",
+      "workflow": "inventory",
+      "projectId": "quantdesk",
+      "startedAt": "2026-12-06T13:35:36.858Z",
+      "status": "done",
+      "steps": [
+        {
+          "id": "collect",
+          "role": "inventory",
+          "action": "inventory.collect",
+          "status": "done",
+          "startedAt": "2026-12-06T13:35:36.863Z",
+          "mood": {
+            "kind": "daily",
+            "id": "peek-reaction",
+            "text": "交給關印司，偷偷在旁邊觀察表情",
+            "pose": "peek"
+          },
+          "message": "盤點 0 項：已完成 0、進行中 0、未完成 0",
+          "stance": "agree",
+          "reasons": [
+            "依 0 份狀態來源與分支比對"
+          ],
+          "by": "tool",
+          "endedAt": "2026-12-06T13:35:38.032Z"
+        },
+        {
+          "id": "verify",
+          "role": "verifier",
+          "action": "verifier.check",
+          "status": "done",
+          "startedAt": "2026-12-06T13:35:38.035Z",
+          "mood": {
+            "kind": "daily",
+            "id": "peek-reaction",
+            "text": "交給關印司，偷偷在旁邊觀察表情",
+            "pose": "peek"
+          },
+          "message": "發現 1 個問題（高 0）",
+          "stance": "agree",
+          "reasons": [
+            "文件與實際沒有高風險落差"
+          ],
+          "by": "tool",
+          "endedAt": "2026-12-06T13:35:38.037Z"
+        },
+        {
+          "id": "test",
+          "role": "tester",
+          "action": "tester.run",
+          "status": "done",
+          "startedAt": "2026-12-06T13:35:38.039Z",
+          "mood": {
+            "kind": "daily",
+            "id": "hand-over",
+            "text": "把成果雙手奉上交給關印司",
+            "pose": "hand-over"
+          },
+          "message": "3 項測試全部通過",
+          "stance": "agree",
+          "reasons": [
+            "量序單元測試",
+            "量序驗收",
+            "期交所最後結算價核對"
+          ],
+          "by": "tool",
+          "endedAt": "2026-12-06T13:35:40.980Z"
+        },
+        {
+          "id": "record",
+          "role": "secretary",
+          "action": "secretary.record",
+          "status": "done",
+          "startedAt": "2026-12-06T13:35:40.982Z",
+          "mood": {
+            "kind": "daily",
+            "id": "hand-over",
+            "text": "把成果雙手奉上交給大掌錨",
+            "pose": "hand-over"
+          },
+          "message": "已寫入 projects/quantdesk/inventory.json 與 INVENTORY.md",
+          "stance": "agree",
+          "reasons": [],
+          "by": "tool",
+          "endedAt": "2026-12-06T13:35:40.985Z"
+        }
+      ],
+      "dissents": [],
+      "message": "專案盤點完成",
+      "endedAt": "2026-12-06T13:35:40.989Z"
+    },
+    {
+      "id": "mxbvwc6l-dxyl",
+      "workflow": "inventory",
+      "projectId": "quantdesk",
+      "startedAt": "2026-12-06T13:35:32.013Z",
+      "status": "done",
+      "steps": [
+        {
+          "id": "collect",
+          "role": "inventory",
+          "action": "inventory.collect",
+          "status": "done",
+          "startedAt": "2026-12-06T13:35:32.017Z",
+          "mood": {
+            "kind": "daily",
+            "id": "hand-over",
+            "text": "把成果雙手奉上交給關印司",
+            "pose": "hand-over"
+          },
+          "message": "盤點 0 項：已完成 0、進行中 0、未完成 0",
+          "stance": "agree",
+          "reasons": [
+            "依 0 份狀態來源與分支比對"
+          ],
+          "by": "tool",
+          "endedAt": "2026-12-06T13:35:33.854Z"
+        },
+        {
+          "id": "verify",
+          "role": "verifier",
+          "action": "verifier.check",
+          "status": "done",
+          "startedAt": "2026-12-06T13:35:33.857Z",
+          "mood": {
+            "kind": "daily",
+            "id": "peek-reaction",
+            "text": "交給關印司，偷偷在旁邊觀察表情",
+            "pose": "peek"
+          },
+          "message": "發現 1 個問題（高 0）",
+          "stance": "agree",
+          "reasons": [
+            "文件與實際沒有高風險落差"
+          ],
+          "by": "tool",
+          "endedAt": "2026-12-06T13:35:33.859Z"
+        },
+        {
+          "id": "test",
+          "role": "tester",
+          "action": "tester.run",
+          "status": "done",
+          "startedAt": "2026-12-06T13:35:33.860Z",
+          "mood": {
+            "kind": "daily",
+            "id": "stretch",
+            "text": "交件後伸了個懶腰，骨頭喀啦作響",
+            "pose": "stretch"
+          },
+          "message": "本次略過（未加 --with-tests），沿用上次結果",
+          "stance": "agree",
+          "reasons": [
+            "這次沒有親手跑測試，只沿用上次結果，不代表現在仍通過"
+          ],
+          "by": "tool",
+          "endedAt": "2026-12-06T13:35:33.862Z"
+        },
+        {
+          "id": "record",
+          "role": "secretary",
+          "action": "secretary.record",
+          "status": "done",
+          "startedAt": "2026-12-06T13:35:33.863Z",
+          "mood": {
+            "kind": "daily",
+            "id": "hand-over",
+            "text": "把成果雙手奉上交給大掌錨",
+            "pose": "hand-over"
+          },
+          "message": "已寫入 projects/quantdesk/inventory.json 與 INVENTORY.md",
+          "stance": "agree",
+          "reasons": [],
+          "by": "tool",
+          "endedAt": "2026-12-06T13:35:33.865Z"
+        }
+      ],
+      "dissents": [],
+      "message": "專案盤點完成",
+      "endedAt": "2026-12-06T13:35:33.868Z"
+    },
+    {
       "id": "mvy5rlgd-vrv0",
       "workflow": "inventory",
       "projectId": "wanxiang-stock-world",

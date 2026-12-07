@@ -119,7 +119,13 @@
       "auto-skill-finder（缺技能時先找現成的：已安裝→未啟用→skills.sh；安裝新技能要 Quan 同意）"
     ],
     "connectors": [],
-    "needsQuan": [],
+    "needsQuan": [
+      {
+        "what": "Firecrawl API 金鑰（選配）",
+        "why": "把公開資訊觀測站以外的新聞頁轉成乾淨文字",
+        "kind": "金鑰（付費）"
+      }
+    ],
     "setup": "tools/setup/install-free-tools.sh"
   },
   "method": {

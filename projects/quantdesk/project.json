@@ -1,0 +1,44 @@
+{
+  "id": "quantdesk",
+  "name": "量序 QuantDesk（量化交易核心軟體）",
+  "summary": "GPT 設計的台股量化交易平台（量序），GPT 與金融辦公室共用的核心軟體：行情與公開資料、v7.1 規則手冊、16 層與短線雙關、交易計畫與費後 R、回測、帳務匯入與復盤。工作室用 tools/finance/quantdesk.mjs 只讀接入。",
+  "repo": {
+    "github": "maverick7777776-svg/quantdesk-private",
+    "defaultBranch": "main",
+    "localPathEnv": "STUDIO_PATH_QUANTDESK"
+  },
+  "redLines": [
+    "工作室對量序 repo 只讀：不推送、不開分支，除非 Quan 另行同意",
+    "實盤庫存、成交、成本與交易日誌不進 ai-studio 的 repo 或公開檔",
+    "只研究，不送委託（量序沒有券商下單介面）",
+    "推 main 與部署需 Quan 明確同意"
+  ],
+  "inventory": {
+    "sources": [],
+    "branches": {
+      "enabled": true,
+      "ignore": []
+    },
+    "recentCommits": 10,
+    "freshness": [],
+    "policyChecks": []
+  },
+  "tests": [
+    {
+      "name": "量序單元測試",
+      "command": "npm test"
+    },
+    {
+      "name": "量序驗收",
+      "command": "npm run acceptance"
+    },
+    {
+      "name": "期交所最後結算價核對",
+      "command": "node scripts/verify-taifex-settlements.mjs"
+    }
+  ],
+  "links": {
+    "bridge": "tools/finance/quantdesk.mjs",
+    "handoff": "docs/CLAUDE-HANDOFF.md（在量序 repo）"
+  }
+}
