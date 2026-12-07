@@ -127,6 +127,11 @@
         "what": "Bright Data API 金鑰（選配，付費）",
         "why": "大量爬取網站才需要；一般研究用 WebSearch 就夠",
         "kind": "付費（暫不使用）"
+      },
+      {
+        "what": "Firecrawl／Perplexity API 金鑰（選配）",
+        "why": "網頁轉乾淨文字、附來源查證；現有 Bright Data 搜尋與爬取夠用時可不給",
+        "kind": "金鑰（付費）"
       }
     ],
     "setup": "tools/setup/install-free-tools.sh"
