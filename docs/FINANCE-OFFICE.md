@@ -131,3 +131,8 @@ node tools/studio.mjs quant verify               # 跑量序自己的 217 項測
 - 沒有用真實台股資料跑過完整一輪卷宗（資料網站被擋），所以卷宗的實際品質還沒驗證；網域開了第一件事就是跑 2330 與一檔櫃買股各一次。
 - 官方 51 個技能是下載原樣，沒有逐一改成台股版（例如單位、會計科目、財報期別）；先用到的幾個（earnings-analysis、dcf-model、comps-analysis）會在首輪跑完後調整。
 - 3D 辦公室與看板還沒加金融辦公室的樓層與座位，需要「公仔」那串配合。
+
+## 2026-12-07 資料來源目錄與授權提醒
+
+- 證交所 143＋期交所 132 個開放資料集的目錄（中文名、欄位、分類）與 2026 休市日：`vendor/twse-mcp-catalog/`（來自 taux-io/twse-mcp，MIT）。
+- **授權提醒（待核對）**：依該專案 2026-10-21 查證，證交所網站條款禁止程式自動下載，豁免只涵蓋 data.gov.tw 授權的資料。`openapi.twse.com.tw`、櫃買 OpenAPI 可用；我們工具裡抓的 `www.twse.com.tw/rwd` 的 `T86`、`STOCK_DAY` 不在豁免內。細節與受影響檔案見 `vendor/twse-mcp-catalog/SOURCE.md`。改不改由 Quan 決定，觀漂令、刻契人先評估。

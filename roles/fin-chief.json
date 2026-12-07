@@ -118,7 +118,8 @@
       "audit-xls",
       "WebSearch／WebFetch",
       "verification-before-completion（出稿前實際核對再放行）",
-      "auto-skill-finder（缺技能時先找現成的：已安裝→未啟用→skills.sh；安裝新技能要 Quan 同意）"
+      "auto-skill-finder（缺技能時先找現成的：已安裝→未啟用→skills.sh；安裝新技能要 Quan 同意）",
+      "twse-mcp-catalog 授權查證文件（出稿前確認資料來源可合法自動取得，vendor/twse-mcp-catalog/SOURCE.md）"
     ],
     "connectors": [],
     "needsQuan": [

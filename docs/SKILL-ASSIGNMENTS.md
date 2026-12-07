@@ -104,3 +104,7 @@ Quan 給了 `daman-ovo-0404/tarot-skill`。MIT 授權，已放進 repo；靜態�
 ## 2026-12-03 新增：Claude 外掛大全 42 項
 
 Quan 傳來 42 項外掛清單，逐項查證後收進 6 個（superpowers、impeccable、taste-skill、emil-design-eng、humanizer、caveman），其餘已有、免費加進安裝腳本、要金鑰或暫不裝，完整表格與分配見 [PLUGIN-42.md](PLUGIN-42.md)。
+
+## 2026-12-07 新增：證交所／期交所開放資料目錄（vendor/twse-mcp-catalog）
+
+每日外部成果整合帶回：`taux-io/twse-mcp`（MIT），只收資料目錄、休市日與授權查證文件，不收伺服器程式。分給點島客、守漂哨、觀漂令、刻契人。附帶發現：工具裡部分證交所網站端點可能不在自動下載豁免內，記在 SOURCE.md 待評估。
