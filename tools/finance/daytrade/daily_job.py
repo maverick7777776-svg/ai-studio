@@ -79,6 +79,8 @@ def merge_1m(tmp, dst):
 def premarket(day, store):
     os.makedirs(store, exist_ok=True)
     r = sh(PY + [os.path.join(HERE, 'crawl_tw.py'), '--out', store, '--start', (dt.date.fromisoformat(day) - dt.timedelta(days=10)).isoformat(), '--end', day, '--sleep', '6'])
+    # 處置／注意股（Quan 12/08：樣本都要先過當沖篩選）：dtlab.screen 會讀 <store>/alerts.json 排除
+    sh(PY + [os.path.join(HERE, 'crawl_alerts.py'), '--out', store, '--start', (dt.date.fromisoformat(day) - dt.timedelta(days=21)).isoformat(), '--end', day, '--sleep', '6'], env=dict(os.environ, DT_ALERTS=os.path.join(store, 'alerts.json')))
     uni, msg = build_universe(store, day)
     if not uni:
         return msg
@@ -96,6 +98,8 @@ def premarket(day, store):
 
 def postmarket(day, store):
     r = sh(PY + [os.path.join(HERE, 'crawl_tw.py'), '--out', store, '--start', day, '--end', day, '--sleep', '6'])
+    # 處置／注意股（Quan 12/08：樣本都要先過當沖篩選）：dtlab.screen 會讀 <store>/alerts.json 排除
+    sh(PY + [os.path.join(HERE, 'crawl_alerts.py'), '--out', store, '--start', (dt.date.fromisoformat(day) - dt.timedelta(days=21)).isoformat(), '--end', day, '--sleep', '6'], env=dict(os.environ, DT_ALERTS=os.path.join(store, 'alerts.json')))
     # 歷史補齊：從 2026-08-01 起，已有的日期 crawl_tw 會跳過；證交所舊日期放慢到 8 秒一筆，每次最多跑 8 分鐘，下次接著補
     try:
         if os.environ.get('DT_NO_BACKFILL'): raise subprocess.TimeoutExpired('skip', 0)

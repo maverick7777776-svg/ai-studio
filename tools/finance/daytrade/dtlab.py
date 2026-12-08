@@ -67,6 +67,27 @@ def daily_features(daily, day):
                 limit_up_prev=c[-1] >= rt(c[-2] * 1.1, False) - 1e-9)
 
 # ============================================================ ① 盤前量化篩選
+# 處置股／注意股排除（Quan 12/08：每一筆樣本都要先過當沖篩選名單）。資料由 crawl_alerts.py 產生。
+ALERTS_PATH = os.environ.get('DT_ALERTS', '/mnt/project-files/ai-studio/finance/當沖資料/alerts.json')
+_ALERTS = None
+
+def alerts():
+    global _ALERTS
+    if _ALERTS is None:
+        _ALERTS = {'disposal': [], 'attention': {}}
+        if os.path.exists(ALERTS_PATH):
+            try: _ALERTS = json.load(open(ALERTS_PATH))
+            except Exception: pass
+    return _ALERTS
+
+def alert_reason(sym, day, prev_day):
+    """day 當天在處置期間 → 處置；前一個交易日收盤後被公布注意 → 注意。"""
+    A = alerts()
+    for r in A['disposal']:
+        if r['sym'] == sym and r['start'] <= day <= (r['end'] or r['start']): return '處置'
+    if prev_day and sym in A['attention'].get(prev_day, ()): return '注意'
+    return None
+
 def screen(data, day, cfg=SCREEN):
     """全市場（本機資料夾內所有上市櫃股票）符合條件的全部列出，依分數排序；不設檔數上限。"""
     rows = []
@@ -82,6 +103,9 @@ def screen(data, day, cfg=SCREEN):
         if not cfg['min_atr_pct'] <= f['atr_pct'] <= cfg['max_atr_pct']: why.append('波動')
         if abs(f['bias20']) > cfg['max_bias20']: why.append('乖離')
         if f['limit_up_prev']: why.append('前日漲停')
+        prev_day = max((k for k in d['daily'] if k < day), default=None)
+        ar = alert_reason(sym, day, prev_day)
+        if ar: why.append(ar)
         # 分數：流動性（對數成交值）、波動在 3～6% 最好、近 5 日強弱、量能放大
         score = (math.log10(max(f['avg_value20'], 1)) - 9) * 2 + (2 - abs(f['atr_pct'] - 4.5) / 1.5) \
                 + max(-2, min(2, f['ret5'] / 5)) + max(-1, min(2, f['prev_value'] / f['avg_value20'] - 1))
@@ -238,10 +262,87 @@ def S_random(b, T, c):
     i = r.choice(idx); d = r.choice((1, -1))
     return [(i, d, b[i]['c'] - d * c['f']['atr'] * 0.25, '隨機')]
 
-STRATS = dict(orb=S_orb, vwap=S_vwap, gapgo=S_gapgo, gapfade=S_gapfade, box=S_box, fakeout=S_fakeout,
-              pullback=S_pullback, flush=S_flush, late=S_late)
-NAMES = dict(orb='開盤區間突破', vwap='VWAP 回測', gapgo='跳空續攻', gapfade='跳空回補／收復', box='盤中箱型突破',
-             fakeout='假突破反手', pullback='強勢股第一次拉回', flush='開盤急殺反彈', late='尾盤強勢', random='隨機對照組')
+def S_learn1(b, T, c):
+    """演練學到的（2026-12-07 第 1、3 局）：跌破／突破開盤區間時量縮（單根 < 1 倍）＝不追；
+    之後 60 分鐘內反向站回 VWAP 且單根量 ≥1.5 倍 → 反向做（假跌破做多、假突破做空）。停損放當日低（高）點外。"""
+    OR = [x for x in b if x['m'] < 15]
+    if len(OR) < 2: return []
+    hi = max(x['h'] for x in OR); lo = min(x['l'] for x in OR); weak_dn = weak_up = None
+    for i, x in enumerate(b):
+        if x['m'] < 15 or x['m'] > 150: continue
+        if weak_dn is None and x['c'] < lo:
+            weak_dn = i if T[i]['bar_rel'] < 1 else -1
+        if weak_up is None and x['c'] > hi:
+            weak_up = i if T[i]['bar_rel'] < 1 else -1
+        if weak_dn not in (None, -1) and b[i]['m'] - b[weak_dn]['m'] <= 60 and x['c'] > T[i]['vwap'] and T[i]['bar_rel'] >= 1.5:
+            return [(i, 1, T[i]['lo'] - tick(T[i]['lo']), '量縮假跌破後帶量站回 VWAP')]
+        if weak_up not in (None, -1) and b[i]['m'] - b[weak_up]['m'] <= 60 and x['c'] < T[i]['vwap'] and T[i]['bar_rel'] >= 1.5:
+            return [(i, -1, T[i]['hi'] + tick(T[i]['hi']), '量縮假突破後帶量跌回 VWAP')]
+    return []
+
+def S_note13(b, T, c):
+    """量序「手寫當沖筆記」NOTE-L/S（photo-strategy-catalog.js）：09:00–09:13 決定是否出手。
+    開盤價上下 0.6% 內來回、開平盤整 → 不做；09:13 站上開盤價且曾離開 0.6% 帶 → 多，停損開盤價下 1%；
+    跌破開盤價 → 空，停損開盤價上 1%。筆記沒有可復現績效，這裡只是把它變成可測的假說。"""
+    o = b[0]['o']; pre = [x for x in b if x['m'] < 13]
+    if len(pre) < 3: return []
+    if max(x['h'] for x in pre) <= o * 1.006 and min(x['l'] for x in pre) >= o * 0.994: return []
+    i = len(pre) - 1; cl = pre[-1]['c']
+    if cl > o: return [(i, 1, o * 0.99, '開盤 13 分鐘站上開盤價（量序筆記 NOTE-L）')]
+    if cl < o: return [(i, -1, o * 1.01, '開盤 13 分鐘跌破開盤價（量序筆記 NOTE-S）')]
+    return []
+
+def S_squeeze(b, T, c, min_abs=0):
+    """演練心得 L7（12/08 第 2、4 局）：09:30～12:30，前 15 分鐘窄幅（寬 ≤0.35 日 ATR）且量縮（平均單根量 < 當天到此的平均），
+    然後一根 ≥2 倍量收在箱頂上、且在 VWAP 上 → 多；鏡像（箱底下、VWAP 下）→ 空。停損放箱子另一邊外一檔。
+    min_abs：L11 絕對量門檻（前 30 分鐘成交股數），量太稀的不做。"""
+    atr = c['f']['atr']; n = max(3, 15 // c['iv']); n30 = max(6, 30 // c['iv'])
+    for i in range(n, len(b)):
+        x = b[i]
+        if x['m'] < 30 or x['m'] > 210: continue
+        w = b[i - n:i]; hi = max(y['h'] for y in w); lo = min(y['l'] for y in w)
+        if hi - lo > 0.35 * atr: continue
+        day_avg = sum(y['v'] for y in b[:i]) / i
+        if sum(y['v'] for y in w) / n >= day_avg: continue
+        if min_abs and sum(y['v'] for y in b[max(0, i - n30):i]) < min_abs: continue
+        if T[i]['bar_rel'] < 2: continue
+        if x['c'] > hi and x['c'] > T[i]['vwap']: return [(i, 1, lo - tick(lo), '量縮窄幅後帶量突破')]
+        if x['c'] < lo and x['c'] < T[i]['vwap']: return [(i, -1, hi + tick(hi), '量縮窄幅後帶量跌破')]
+    return []
+
+def S_squeeze_liq(b, T, c):
+    """L7＋L11：同 squeeze，但前 30 分鐘成交要 ≥300 張（量太稀的倍數沒意義）。"""
+    return S_squeeze(b, T, c, min_abs=300_000)
+
+def S_retest(b, T, c):
+    """演練心得 L10（12/08 第 3、5 局，追爆量破底兩次失敗）：跌破當日低（至少 30 分鐘前形成）那根不追，
+    等反彈回到跌破點 ±0.15 ATR 內、又收黑跌回跌破點下且在 VWAP 下 → 空，停損反彈高點外；突破當日高的鏡像 → 多。10:00～12:30。"""
+    atr = c['f']['atr']; n30 = max(6, 30 // c['iv'])
+    lvl_dn = lvl_up = None; brk_dn = brk_up = None; reb_hi = -1e18; reb_lo = 1e18
+    for i in range(n30, len(b)):
+        x = b[i]
+        if x['m'] > 210: break
+        old = b[:i - n30 + 1]; olo = min(y['l'] for y in old); ohi = max(y['h'] for y in old)
+        if brk_dn is None and x['m'] >= 45 and x['c'] < olo and min(y['l'] for y in b[i - n30 + 1:i]) >= olo:
+            brk_dn, lvl_dn, reb_hi = i, olo, x['h']
+        if brk_up is None and x['m'] >= 45 and x['c'] > ohi and max(y['h'] for y in b[i - n30 + 1:i]) <= ohi:
+            brk_up, lvl_up, reb_lo = i, ohi, x['l']
+        if brk_dn is not None and brk_dn >= 0 and i > brk_dn:
+            reb_hi = max(reb_hi, x['h'])
+            if reb_hi > lvl_dn + 0.3 * atr: brk_dn = -1  # 反彈太多＝跌破失敗，取消
+            elif x['m'] >= 60 and reb_hi >= lvl_dn - 0.15 * atr and x['c'] < x['o'] and x['c'] < lvl_dn and x['c'] < T[i]['vwap'] and i - brk_dn >= 2:
+                return [(i, -1, reb_hi + tick(reb_hi), '跌破當日低後回測失敗')]
+        if brk_up is not None and brk_up >= 0 and i > brk_up:
+            reb_lo = min(reb_lo, x['l'])
+            if reb_lo < lvl_up - 0.3 * atr: brk_up = -1
+            elif x['m'] >= 60 and reb_lo <= lvl_up + 0.15 * atr and x['c'] > x['o'] and x['c'] > lvl_up and x['c'] > T[i]['vwap'] and i - brk_up >= 2:
+                return [(i, 1, reb_lo - tick(reb_lo), '突破當日高後回測守住')]
+    return []
+
+STRATS = dict(learn1=S_learn1, note13=S_note13, orb=S_orb, vwap=S_vwap, gapgo=S_gapgo, gapfade=S_gapfade, box=S_box, fakeout=S_fakeout,
+              pullback=S_pullback, flush=S_flush, late=S_late, squeeze=S_squeeze, squeeze_liq=S_squeeze_liq, retest=S_retest)
+NAMES = dict(learn1='演練心得1：量縮假突破反向', note13='量序筆記：開盤 13 分鐘多空', orb='開盤區間突破', vwap='VWAP 回測', gapgo='跳空續攻', gapfade='跳空回補／收復', box='盤中箱型突破',
+             fakeout='假突破反手', pullback='強勢股第一次拉回', flush='開盤急殺反彈', late='尾盤強勢', squeeze='演練心得 L7：量縮窄幅後帶量突破', squeeze_liq='L7＋L11：同上但前 30 分成交 ≥300 張', retest='演練心得 L10：破底／過高後回測再進', random='隨機對照組')
 
 # ============================================================ 執行
 def run_trade(b, T, sig, f, cfg):
@@ -259,8 +360,15 @@ def run_trade(b, T, sig, f, cfg):
     lots = min(lots, int(cfg['equity'] // (entry * 1000)), int(recent * cfg['bar_vol_pct'] // 1000))
     if lots < 1: return {'skip': 1}
     sh = lots * 1000; tg = entry + d * risk * cfg['rr']; flat = mins('2000-01-01T' + cfg['flat'])
+    hit1r = False
     for j in range(i + 1, len(b)):
         x = b[j]
+        if cfg.get('trail') == 'vwap' and j > i + 1:
+            # 先賺到 1R 後，停損跟著 VWAP 走（只往有利方向移），讓趨勢日的單抱久一點
+            if not hit1r and ((b[j - 1]['h'] - entry) * d >= risk if d > 0 else (entry - b[j - 1]['l']) >= risk): hit1r = True
+            if hit1r:
+                v = T[j - 1]['vwap']; ns = rt(v - d * tick(v), d < 0)
+                if (ns - stop) * d > 0: stop = ns
         if x['m'] >= flat or j == len(b) - 1:
             ex, rs = rt(x['c'] - d * sl * tick(x['c']), d < 0), '收盤前平倉'; break
         if (x['l'] <= stop) if d > 0 else (x['h'] >= stop):
@@ -351,7 +459,7 @@ PLAYBOOK = [
 def plan(data, day, names):
     rows = screen(data, day); ok = [r for r in rows if r['ok']]
     L = [f'# {day} 當沖計畫（研究與模擬用，不是下單指示）', '',
-         f'全市場資料 {len(rows)} 檔，符合當沖條件 {len(ok)} 檔（股價 20～1500、前日成交值 ≥5 億、20 日均值 ≥10 億、日波動 2～10%、乖離 ≤20%、前日沒漲停）。', '',
+         f'全市場資料 {len(rows)} 檔，符合當沖條件 {len(ok)} 檔（股價 20～1500、前日成交值 ≥5 億、20 日均值 ≥10 億、日波動 2～10%、乖離 ≤20%、前日沒漲停、非處置股、前一交易日未被公布注意）。', '',
          '## 一、盤前名單（依分數排序，全部列出）', '', '| # | 代號 | 名稱 | 分數 | 日波動% | 20日均值(億) | 近5日% | 乖離% |', '|---|---|---|---|---|---|---|---|']
     for k, r in enumerate(ok, 1):
         L.append(f"| {k} | {r['sym']} | {names.get(r['sym'], '')} | {r['score']} | {r['atr_pct']:.2f} | {r['avg_value20'] / 1e8:.1f} | {r['ret5']:+.1f} | {r['bias20']:+.1f} |")
