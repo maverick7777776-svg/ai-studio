@@ -238,7 +238,7 @@
     box(g, 0.08, 0.07, 0.9, std({ color: 0x2a2c31, roughness: 0.6 }), dx - 0.02, y - 0.58, cz); const cam = cyl(g, 0.022, 0.022, 0.01, std({ color: 0x050507, roughness: 0.1, metalness: 0.5 }), dx - 0.065, y - 0.58, cz, 16); cam.rotation.z = PI / 2;
     const led = cyl(g, 0.006, 0.006, 0.01, new T.MeshBasicMaterial({ color: 0x3ad67a }), dx - 0.065, y - 0.58, cz + 0.06, 6); led.rotation.z = PI / 2; led.userData.keep = true;
     box(g, 0.5, 0.55, 1.9, m.walnut, r.x1 - 0.5, Y0 + 0.3, cz); box(g, 0.52, 0.02, 1.92, m.marble, r.x1 - 0.5, Y0 + 0.585, cz, false);   // 矮櫃
-    [-L * 0.22, L * 0.22].forEach(ox => { box(g, 0.34, 0.008, 0.14, m.alu, r.cx + ox, 0.925, cz, false); box(g, 0.3, 0.002, 0.1, m.black, r.cx + ox, 0.93, cz, false); });
+    [-L * 0.22, L * 0.22].forEach(ox => { box(g, 0.34, 0.008, 0.14, m.alu, r.cx + ox, Y0 + 0.745, cz, false); box(g, 0.3, 0.002, 0.1, m.black, r.cx + ox, Y0 + 0.75, cz, false); });   // 跟 2f-meeting.js 的桌面（74 cm）齊平
     return { t, led, room: r };
   }
   function drawMeet(D) {
