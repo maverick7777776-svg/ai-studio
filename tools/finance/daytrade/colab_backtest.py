@@ -108,7 +108,7 @@ def main():
     for r in rows: by.setdefault((r['手法'], r['停利R'], r['移動停損'], r['方向']), {})[r['期間']] = r
     cands = [v for v in by.values() if all(p in v and v[p]['樣本數'] >= 20 and (v[p]['平均R'] or -9) > 0 and (v[p]['贏過隨機百分比'] or 0) >= 95 for p in ('樣本內', '樣本外'))]
     L = [f'# 當沖大量回測結果（{time.strftime("%Y-%m-%d %H:%M")}）', '',
-         f'- 資料：{len(ds)} 個交易日（{ds[0]}～{ds[-1]}），{len(data)} 檔 1 分 K；每天過當沖篩選平均 {st.mean(D["n_cand"] for D in P.values()):.0f} 檔。',
+         f'- 資料：{len(ds)} 個交易日（{ds[0]}～{ds[-1]}），{len(data)} 檔 {os.path.basename(a.data.rstrip("/"))} K；每天過當沖篩選平均 {st.mean(D["n_cand"] for D in P.values()):.0f} 檔。',
          f'- 篩選：只用通過 dtlab.screen 的樣本（含處置股、注意股排除）。當沖統計獨立，不含短線／長線帳戶與融資融券。',
          f'- 成本：手續費 0.1425%×{a.disc}（最低 20 元）＋當沖稅 0.15%，滑價 1 檔，13:20 強制平倉。',
          f'- 對照：每組參數各跑 {a.seeds} 組隨機進場（同篩選、同風控、同方向限制）。樣本外＝最後 {len(periods["樣本外"])} 天。',
