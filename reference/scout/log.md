@@ -5,6 +5,20 @@
 
 <!-- 新紀錄寫在這行下面 -->
 
+## 2026-12-08
+
+**看過**
+- joonspk-research/generative_agents（Apache-2.0，★2.2 萬，史丹佛論文實作）→ **只學原理**：記憶三分（新近、重要、相關）、累積重要度觸發反思、一天計畫逐層拆細並隨時重排。寫成 `docs/CHARACTER-MIND.md`。程式不收（研究用、要 OpenAI 付費金鑰）
+- Agentshire/Agentshire（MIT）把 AI 代理畫成 3D 小鎮 NPC → 觀察，下次看它的社交行為怎麼排
+- SahilK-027/Elemental-Serenity（MIT）Three.js 四季切換、雨雪 shader → 下次評，對照餘裕之境天氣系統
+- alchaincyf/huashu-md-html（MIT）→ 仍觀察
+- md2wechat-skill、raptor（授權不明）→ 拒絕（同前）
+
+**收進來**：無外部原檔
+**只學原理**：Generative Agents → CHARACTER-MIND.md
+**拒絕**：無新增
+
+
 ## 2026-12-07
 
 **看過**

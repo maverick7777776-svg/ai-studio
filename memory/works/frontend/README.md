@@ -11,3 +11,4 @@
 - 2026-12-02｜新工具｜img2threejs 參考圖轉 Three.js｜[vendor/img2threejs/SOURCE.md](../../../vendor/img2threejs/SOURCE.md)｜每日外部成果整合帶回（Apache-2.0）。照核准 2D 原畫用程式重建 3D 物件並並排比對；安裝器與影像辨識套件不用。
 - 2026-12-05｜新工具｜gamedev-skills 精選六技能｜[vendor/gamedev-skills/SOURCE.md](../../../vendor/gamedev-skills/SOURCE.md)｜每日外部成果整合帶回（Apache-2.0，純文件）。Three.js 場景、材質燈光、鏡頭、行為樹效用 AI、效能預算。
 - 2026-12-06｜學習｜運鏡庫加「節奏與情緒 6 原則」｜[docs/CAMERA-MOVES.md](../../../docs/CAMERA-MOVES.md)｜每日外部成果整合：從 video-shotcraft 抽原理（多層視差、不對稱升降臂、拉遠孤立、子彈時間、定格、一拍三），用自己的 3D 寫法表達。
+- 2026-12-08｜學習｜角色怎麼自己想：記憶、反思、計畫｜[docs/CHARACTER-MIND.md](../../../docs/CHARACTER-MIND.md)｜每日外部成果整合：從 Generative Agents 論文學原理，接上角色標準第 5 項；下一步三項待排。
