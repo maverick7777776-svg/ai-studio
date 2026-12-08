@@ -298,6 +298,24 @@ export { loadConfig };
 // 角色檔的新欄位要進到提示詞，角色自己的工作階段才真的照著想。
 const MARK = ['<!-- 角色標準：由 studio role sync 產生，請改 roles/<id>.json 再重跑 -->', '<!-- 角色標準結束 -->'];
 
+// 量序（QuantDesk，GPT 設計的量化交易核心軟體）：接上的角色要知道自己怎麼用、值哪些班
+function quantdeskLines(r) {
+  const q = r.quantdesk; if (!q) return [];
+  let shifts = [];
+  try {
+    const t = JSON.parse(fs.readFileSync(p('tools', 'finance', 'shifts.json'), 'utf8')).slots || {};
+    shifts = Object.entries(t).filter(([, s]) => s.lead === r.id || (s.team || []).includes(r.id)).map(([, s]) => `${s.time} ${s.title}（${s.lead === r.id ? '主責' : '組員'}）`);
+  } catch { /* 值班表不在就略過 */ }
+  return ['', '## 你怎麼用量序（金融辦公室的核心軟體）', '',
+    `- 你的角度：${q.lens}`,
+    `- 你通常先：${q.firstMove}`,
+    `- 你常用的功能：${(q.reach || []).join('、')}（不是固定順序；用哪些、用幾次、信不信結果，你自己判斷）`,
+    `- 你會懷疑的地方：${q.doubts}`,
+    `- 指令：\`${q.how}\``,
+    '- 引用量序結果時寫清楚：哪個功能、資料日期、量序版本（作業台輸出最後一行有）。量序和工作室工具的數字對不上，兩個都列並寫差異。',
+    ...(shifts.length ? [`- 你的排程值班：${shifts.join('；')}`] : [])];
+}
+
 export function promptSection(r, roles = loadRoles()) {
   const nm = (id) => { const x = roles.find((y) => y.id === id); return x ? `${x.name}（${x.post}）` : id; };
   const L = r.ability?.loop;
@@ -316,6 +334,7 @@ export function promptSection(r, roles = loadRoles()) {
     '', `交出去的東西：${r.method?.deliverable || ''}`,
     `做不到的事：${r.ability?.limits || ''}`,
     ...(L ? ['', `你做出來的東西是真的有人用：${L.cadence}做出${L.makes}，放進 \`${L.landsIn}\`，${L.usedBy.map((u) => (u === 'all' ? '全工作室' : u === 'quan' ? 'Quan' : nm(u))).join('、')}會用到。`] : []),
+    ...quantdeskLines(r),
     '', '## 你的樣子與說話', '',
     `- 口頭禪：「${r.voice?.catchphrase || ''}」`,
     `- ${r.voice?.never || ''}`,

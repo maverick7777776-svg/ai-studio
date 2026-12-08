@@ -58,7 +58,8 @@
     "給股票名稱或代號，產出完整研究卷宗（見 skills/finance-office/stock-brief）",
     "財報、法說、月營收的重點整理（只引用公司或官方資料）",
     "產業概覽、競爭格局、同業比較",
-    "論點追蹤：記下自己的假設，新資料來了標出被證實或被推翻"
+    "論點追蹤：記下自己的假設，新資料來了標出被證實或被推翻",
+    "依自己的專長操作量序（qd-role.mjs），引用量序結果時寫功能名、資料日期與量序版本"
   ],
   "outputs": [
     "研究卷宗 memory/finance-office/stocks/"
@@ -128,7 +129,8 @@
       "trade-timemachine（交易模擬時光機：歷史 5 分 K 模擬一萬種走勢，算先停利／先停損機率；只做內部情境研究，不對外給進出場建議）",
       "auto-skill-finder（缺技能時先找現成的：已安裝→未啟用→skills.sh；安裝新技能要 Quan 同意）",
       "工具櫃 studio kit sql <檔案> \"SELECT ... FROM data\"（用 SQL 查 CSV／Parquet；加 --role 自己的 id 會存報告並登記作品集）",
-      "twse-mcp-catalog（證交所／期交所 275 個開放資料集目錄與欄位，vendor/twse-mcp-catalog）"
+      "twse-mcp-catalog（證交所／期交所 275 個開放資料集目錄與欄位，vendor/twse-mcp-catalog）",
+      "量序作業台 tools/finance/qd-role.mjs（量序 QuantDesk 核心軟體：pack、fund、scan…，每次呼叫留紀錄）"
     ],
     "connectors": [],
     "needsQuan": [
@@ -176,5 +178,18 @@
     "atRest": "在地圖上替研究過的每座島插一根小針"
   },
   "origin": "第一次聽說一家公司，聽了一整晚的故事，卻沒有一個人說得出它靠什麼賺錢。從此給一個名字，天亮前就把它說清楚。",
-  "standard": 2
+  "standard": 2,
+  "quantdesk": {
+    "since": "2026-12-08",
+    "lens": "基本面：用量序資料包看月營收、財報、估值、公告，再用財務體質篩確認公司體質，不夠的才上網補",
+    "reach": [
+      "pack",
+      "fund",
+      "scan"
+    ],
+    "firstMove": "拿到代號先開 pack 看營收和財報是哪一期的",
+    "doubts": "量序資料包某欄「待核」時，不用記憶補，自己去公開資訊觀測站查",
+    "how": "node tools/finance/qd-role.mjs --role fin-research <功能> [代號]（功能清單：menu；每次呼叫自動記錄、先核對量序最新版）",
+    "note": "reach 是常用的功能，不是固定順序；每次用哪些、用幾次、信不信結果，由自己依題目判斷。"
+  }
 }

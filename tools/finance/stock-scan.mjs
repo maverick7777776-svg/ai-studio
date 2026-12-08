@@ -22,20 +22,34 @@ const sleep = ms => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0,
 const tw = () => new Date(Date.now() + 8 * 3600e3); const TODAY = tw().toISOString().slice(0, 10);
 
 let last = 0;
-function fetchText(url, tries = 3) {
+function fetchText(url, tries = 3, maxTime = 60) {
   for (let i = 0; i < tries; i++) {
     if (/twse\.com\.tw/.test(url)) { const w = 3000 - (Date.now() - last); if (w > 0) sleep(w); last = Date.now(); }
-    try { return execFileSync('curl', ['-sS', '--http1.1', '-m', '60', '-A', 'Mozilla/5.0 (ai-studio scan)', url], { encoding: 'utf8', maxBuffer: 256 << 20, stdio: ['ignore', 'pipe', 'pipe'] }); }
+    try { return execFileSync('curl', ['-sS', '--http1.1', '-m', String(maxTime), '-A', 'Mozilla/5.0 (ai-studio scan)', url], { encoding: 'utf8', maxBuffer: 256 << 20, stdio: ['ignore', 'pipe', 'pipe'] }); }
     catch (e) { log(`重試 ${i + 1}/${tries} ${url.slice(0, 70)}`); sleep(3000 * (i + 1)); }
   }
   return null;
 }
 const json = url => { const t = fetchText(url); if (!t) return null; const s = t.trim(); if (!s.startsWith('{') && !s.startsWith('[')) return null; try { return JSON.parse(s); } catch { return null; } };
 // 一天抓一次的全市場清單
+// 失敗也記一筆（同一天 6 小時內不再重抓），避免被擋的來源每跑一次都白等好幾分鐘（12/08 巡檢：FRED 雲端被擋，每次多等 5 分半）
+const FAIL_TTL = 6 * 3600e3;
 function daily(name, url, parse = json) {
-  const f = path.join(CACHE, `${name}-${TODAY}.json`);
+  const f = path.join(CACHE, `${name}-${TODAY}.json`), bad = f.replace(/\.json$/, '.fail');
   if (fs.existsSync(f)) { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch {} }
-  const j = parse(url); if (j) fs.writeFileSync(f, JSON.stringify(j)); return j;
+  if (fs.existsSync(bad) && Date.now() - fs.statSync(bad).mtimeMs < FAIL_TTL) return null;
+  const j = parse(url); if (j) { fs.writeFileSync(f, JSON.stringify(j)); try { fs.rmSync(bad, { force: true }); } catch {} } else fs.writeFileSync(bad, new Date().toISOString());
+  return j;
+}
+// 期交所外幣匯率：原本回 JSON，12/09 起改回 CSV（欄名中文）→ 兩種都吃，統一成 { Date, 'USD/NTD' }
+function fxParse(url) {
+  const t = fetchText(url); if (!t) return null; const s = t.replace(/^\uFEFF/, '').trim();
+  if (s.startsWith('[')) { try { return JSON.parse(s); } catch { return null; } }
+  const rows = s.split(/\r?\n/).map(l => l.split(',')); const h = rows.shift() || [];
+  const iD = h.findIndex(x => /日期|Date/.test(x)), iU = h.findIndex(x => /美元_新台幣|USD\/NTD/.test(x));
+  if (iD < 0 || iU < 0) return null;
+  const out = rows.filter(r => /^\d{8}$/.test(String(r[iD]).trim())).map(r => ({ Date: r[iD].trim(), 'USD/NTD': r[iU].trim() }));
+  return out.length ? out : null;
 }
 const n = s => { const t = String(s ?? '').replace(/[,%]/g, '').trim(); if (!t || t === '-' || t === '--' || t === 'NULL') return null; const v = Number(t); return Number.isFinite(v) ? v : null; };
 const r2 = v => v == null ? null : Math.round(v * 100) / 100;
@@ -227,8 +241,8 @@ const all = {
   notice: daily('notice', `${OA}/announcement/notice`), dt: daily('TWTB4U', `${OA}/exchangeReport/TWTB4U`), exdiv: daily('TWT48U_ALL', `${OA}/exchangeReport/TWT48U_ALL`),
   news: daily('t187ap04_L', `${OA}/opendata/t187ap04_L`), insiders: daily('t187ap11_L', `${OA}/opendata/t187ap11_L`), day: daily('STOCK_DAY_ALL', `${OA}/exchangeReport/STOCK_DAY_ALL`),
   fut: daily('DailyMarketReportFut', 'https://openapi.taifex.com.tw/v1/DailyMarketReportFut'), futInst: daily('futInst', 'https://openapi.taifex.com.tw/v1/MarketDataOfMajorInstitutionalTradersDetailsOfFuturesContractsBytheDate'),
-  pcr: daily('PutCallRatio', 'https://openapi.taifex.com.tw/v1/PutCallRatio'), fx: daily('fx', 'https://openapi.taifex.com.tw/v1/DailyForeignExchangeRates'),
-  us: Object.fromEntries(['SP500', 'NASDAQCOM', 'DJIA'].map(s => [s, daily('fred-' + s, `https://fred.stlouisfed.org/graph/fredgraph.csv?id=${s}`, u => { const t = fetchText(u); if (!t || !t.includes(',')) return null; return t.trim().split('\n').slice(1).map(l => l.split(',')).filter(r => n(r[1]) != null).slice(-30).map(r => ({ d: r[0], v: n(r[1]) })); })])),
+  pcr: daily('PutCallRatio', 'https://openapi.taifex.com.tw/v1/PutCallRatio'), fx: daily('fx', 'https://openapi.taifex.com.tw/v1/DailyForeignExchangeRates', fxParse),
+  us: Object.fromEntries(['SP500', 'NASDAQCOM', 'DJIA'].map(s => [s, daily('fred-' + s, `https://fred.stlouisfed.org/graph/fredgraph.csv?id=${s}`, u => { const t = fetchText(u, 1, 20); if (!t || !t.includes(',')) return null; return t.trim().split('\n').slice(1).map(l => l.split(',')).filter(r => n(r[1]) != null).slice(-30).map(r => ({ d: r[0], v: n(r[1]) })); })])),
 };
 // 上櫃資料集（櫃買 OpenAPI），轉成和上市一樣的欄位名，後面程式共用
 let OTCA = null;
@@ -318,7 +332,10 @@ for (const code of codes) {
   // 3c 法則總庫（App 條件、均線、趨勢、突破、指標、量價、K 線、相對強度、風險公式、時間季節）
   const ctxR = (() => { if (!T) return null; const idx = Object.fromEntries(TAIEX.map(z => [z.d, z.c])); const pair = rows.filter(z => idx[z.d] != null).map(z => ({ d: z.d, s: z.c, m: idx[z.d] }));
     let rs = null, ret6 = null, mkt6 = null, beta = null, mktUp = null;
-    if (pair.length > 120) { const a = pair.at(-1), b = pair.at(-121); ret6 = (a.s / b.s - 1) * 100; mkt6 = (a.m / b.m - 1) * 100; rs = Math.max(0, Math.min(100, 50 + (ret6 - mkt6))); 
+    // 加權指數某個月沒抓到（證交所擋或逾時）時，pair 會有洞，at(-121) 會跑到 6 個月以前 → RS／Beta 算錯卻不報錯（12/08 巡檢：2330 RS 50.5 vs 補齊後 54.0）。有洞就寧可查不到。
+    const gap = pair.length > 120 && rows.filter(z => z.d >= pair.at(-121).d && z.d <= pair.at(-1).d).length !== 121;
+    if (gap) log(`${code} 加權指數日線有缺月，相對強度／Beta 不算（避免算錯）`);
+    if (pair.length > 120 && !gap) { const a = pair.at(-1), b = pair.at(-121); ret6 = (a.s / b.s - 1) * 100; mkt6 = (a.m / b.m - 1) * 100; rs = Math.max(0, Math.min(100, 50 + (ret6 - mkt6))); 
       const rr = pair.slice(-121).map((z, k, A) => k ? [Math.log(z.s / A[k - 1].s), Math.log(z.m / A[k - 1].m)] : null).filter(Boolean); const mx = rr.reduce((s2, r) => s2 + r[1], 0) / rr.length, my = rr.reduce((s2, r) => s2 + r[0], 0) / rr.length; beta = rr.reduce((s2, r) => s2 + (r[1] - mx) * (r[0] - my), 0) / rr.reduce((s2, r) => s2 + (r[1] - mx) ** 2, 0); }
     if (TAIEX.length > 60) { const tc = TAIEX.map(z => z.c); mktUp = tc.at(-1) > tc.slice(-60).reduce((a2, b2) => a2 + b2, 0) / 60; }
     return { atr: T.atr, candles: T.candles, rs, ret6, mkt6, beta, mktUp, capital: F.capital, epsYoY: null, instNet: null, idx }; })();
