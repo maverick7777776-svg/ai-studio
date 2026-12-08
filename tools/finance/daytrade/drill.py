@@ -513,6 +513,8 @@ def simulate_stock(info, bars, idx_bars, rules, cap, state, bots, journal, d):
                 continue
             if state['dayPnl'][bot] <= -cap * rules['risk']['dailyStopPct'] / 100 or state['lossStreak'][bot] >= rules['risk']['maxLossStreak']:
                 continue
+            if t >= rules.get('discipline', {}).get('noNewAfter', 9999):
+                continue  # 時間到就收工：12:00 後不開新倉（共通原則第 27 條；5 分 K 58 天 3,917 筆：12:00 後進場平均 -0.66～-0.80R，最差時段）
             sig = bot_signals(bot, bars, vw, i, info, rules, idx_bars)
             if not sig: continue
             side, why, stop = sig

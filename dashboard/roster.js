@@ -29,7 +29,8 @@ window.__ROSTER__ = [
    "validate-data",
    "auto-skill-finder",
    "工具櫃 studio kit chart \u003ccsv> --x 欄 --y 欄[,欄] [--kind line|bar] [--png 輸出.png]",
-   "工具櫃 studio kit sql \u003c檔案> \"SELECT ... FROM data\""
+   "工具櫃 studio kit sql \u003c檔案> \"SELECT ... FROM data\"",
+   "量序作業台 tools/finance/qd-role.mjs"
   ]
  },
  {
@@ -537,7 +538,8 @@ window.__ROSTER__ = [
    "statistical-analysis",
    "xlsx",
    "工具櫃 studio kit sql \u003c檔案> \"SELECT ... FROM data\"",
-   "auto-skill-finder"
+   "auto-skill-finder",
+   "量序作業台 tools/finance/qd-role.mjs"
   ]
  },
  {
@@ -562,7 +564,8 @@ window.__ROSTER__ = [
    "WebSearch／WebFetch",
    "verification-before-completion",
    "auto-skill-finder",
-   "twse-mcp-catalog 授權查證文件"
+   "twse-mcp-catalog 授權查證文件",
+   "量序作業台 tools/finance/qd-role.mjs"
   ]
  },
  {
@@ -590,7 +593,8 @@ window.__ROSTER__ = [
    "LibreOffice",
    "trade-timemachine",
    "auto-skill-finder",
-   "工具櫃 studio kit chart \u003ccsv> --x 欄 --y 欄[,欄] [--kind line|bar] [--png 輸出.png]"
+   "工具櫃 studio kit chart \u003ccsv> --x 欄 --y 欄[,欄] [--kind line|bar] [--png 輸出.png]",
+   "量序作業台 tools/finance/qd-role.mjs"
   ]
  },
  {
@@ -617,7 +621,8 @@ window.__ROSTER__ = [
    "pdf",
    "docx",
    "pymupdf",
-   "auto-skill-finder"
+   "auto-skill-finder",
+   "量序作業台 tools/finance/qd-role.mjs"
   ]
  },
  {
@@ -647,7 +652,8 @@ window.__ROSTER__ = [
    "trade-timemachine",
    "auto-skill-finder",
    "工具櫃 studio kit sql \u003c檔案> \"SELECT ... FROM data\"",
-   "twse-mcp-catalog"
+   "twse-mcp-catalog",
+   "量序作業台 tools/finance/qd-role.mjs"
   ]
  },
  {
@@ -676,7 +682,8 @@ window.__ROSTER__ = [
    "xlsx",
    "duckdb",
    "auto-skill-finder",
-   "twse-mcp-catalog"
+   "twse-mcp-catalog",
+   "量序作業台 tools/finance/qd-role.mjs"
   ]
  },
  {
@@ -704,7 +711,8 @@ window.__ROSTER__ = [
    "auto-skill-finder",
    "工具櫃 studio kit ocr \u003cpdf 或圖片> [--out 文字.md]",
    "工具櫃 studio kit chart \u003ccsv> --x 欄 --y 欄[,欄] [--kind line|bar] [--png 輸出.png]",
-   "工具櫃 studio kit sql \u003c檔案> \"SELECT ... FROM data\""
+   "工具櫃 studio kit sql \u003c檔案> \"SELECT ... FROM data\"",
+   "量序作業台 tools/finance/qd-role.mjs"
   ]
  },
  {
@@ -970,7 +978,8 @@ window.__ROSTER__ = [
    "review-contract",
    "auto-skill-finder",
    "工具櫃 studio kit ocr \u003cpdf 或圖片> [--out 文字.md]",
-   "twse-mcp-catalog 授權查證"
+   "twse-mcp-catalog 授權查證",
+   "量序作業台 tools/finance/qd-role.mjs"
   ]
  },
  {
@@ -1238,7 +1247,8 @@ window.__ROSTER__ = [
    "competitive-brief",
    "WebSearch／WebFetch",
    "synthesize-research",
-   "auto-skill-finder"
+   "auto-skill-finder",
+   "量序作業台 tools/finance/qd-role.mjs"
   ]
  },
  {
@@ -1535,7 +1545,8 @@ window.__ROSTER__ = [
    "pymupdf",
    "tesseract 繁中 OCR",
    "skill-1",
-   "auto-skill-finder"
+   "auto-skill-finder",
+   "量序作業台 tools/finance/qd-role.mjs"
   ]
  },
  {

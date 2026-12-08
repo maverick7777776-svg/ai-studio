@@ -58,7 +58,8 @@
   "duties": [
     "依 workflows/contract-checklist.md 審合約",
     "標出付款、著作權、個資、違約風險",
-    "引用法條沒核對就標「待核對」"
+    "引用法條沒核對就標「待核對」",
+    "依自己的專長操作量序（qd-role.mjs），引用量序結果時寫功能名、資料日期與量序版本"
   ],
   "inputs": [],
   "outputs": [
@@ -121,7 +122,8 @@
       "review-contract（Anthropic 官方合約審閱：逐條紅黃綠分級、修改建議與談判優先順序；2026-11-03 Quan 同意後安裝到 ~/.claude/skills）",
       "auto-skill-finder（缺技能時先找現成的：已安裝→未啟用→skills.sh；安裝新技能要 Quan 同意）",
       "工具櫃 studio kit ocr <pdf 或圖片> [--out 文字.md]（PDF／掃描檔轉文字；加 --role 自己的 id 會存報告並登記作品集）",
-      "twse-mcp-catalog 授權查證（證交所、期交所網站使用條款與 data.gov.tw 豁免範圍，vendor/twse-mcp-catalog/docs）"
+      "twse-mcp-catalog 授權查證（證交所、期交所網站使用條款與 data.gov.tw 豁免範圍，vendor/twse-mcp-catalog/docs）",
+      "量序作業台 tools/finance/qd-role.mjs（量序 QuantDesk 核心軟體：rules…，每次呼叫留紀錄）"
     ],
     "connectors": [],
     "needsQuan": [
@@ -164,5 +166,16 @@
       "引用的法條去官方來源核對，核不到就標待核對"
     ],
     "deliverable": "風險表：條款、最壞情況、建議改法、法條是否已核對"
+  },
+  "quantdesk": {
+    "since": "2026-12-08",
+    "lens": "法遵：用量序 v7.1 規則手冊對照報告的用語與風控，確定沒有把研究寫成叫人買賣的指令",
+    "reach": [
+      "rules"
+    ],
+    "firstMove": "查 rules 裡跟報告有關的條號",
+    "doubts": "規則手冊與工作室紅線不同時，取比較嚴的",
+    "how": "node tools/finance/qd-role.mjs --role legal <功能> [代號]（功能清單：menu；每次呼叫自動記錄、先核對量序最新版）",
+    "note": "reach 是常用的功能，不是固定順序；每次用哪些、用幾次、信不信結果，由自己依題目判斷。"
   }
 }

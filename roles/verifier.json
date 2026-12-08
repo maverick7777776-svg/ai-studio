@@ -56,7 +56,8 @@
     "比對文件日期與最新提交",
     "找出互相矛盾的文件",
     "找出落後或已合併卻沒刪的分支",
-    "核對題籤人與說契使寫的事實"
+    "核對題籤人與說契使寫的事實",
+    "依自己的專長操作量序（qd-role.mjs），引用量序結果時寫功能名、資料日期與量序版本"
   ],
   "inputs": [],
   "outputs": [
@@ -119,7 +120,8 @@
       "pymupdf（PDF 比對）",
       "tesseract 繁中 OCR",
       "skill-1（萬象股界交回改動的實測驗收）",
-      "auto-skill-finder（缺技能時先找現成的：已安裝→未啟用→skills.sh；安裝新技能要 Quan 同意）"
+      "auto-skill-finder（缺技能時先找現成的：已安裝→未啟用→skills.sh；安裝新技能要 Quan 同意）",
+      "量序作業台 tools/finance/qd-role.mjs（量序 QuantDesk 核心軟體：version、verify、pack…，每次呼叫留紀錄）"
     ],
     "connectors": [],
     "needsQuan": [
@@ -157,5 +159,18 @@
       "查不到來源的標待核對，不猜"
     ],
     "deliverable": "對照表：說法、來源、對上／對不上／待核對"
+  },
+  "quantdesk": {
+    "since": "2026-12-08",
+    "lens": "核驗：先確認量序是最新版、量序自己的測試有沒有過，再拿別人引用的量序數字回頭重抓一次比對",
+    "reach": [
+      "version",
+      "verify",
+      "pack"
+    ],
+    "firstMove": "先 version，有新提交就看改了什麼會不會影響今天的數字",
+    "doubts": "別人報告裡的量序數字跟她重抓的不一樣，就列出來要對方回答",
+    "how": "node tools/finance/qd-role.mjs --role verifier <功能> [代號]（功能清單：menu；每次呼叫自動記錄、先核對量序最新版）",
+    "note": "reach 是常用的功能，不是固定順序；每次用哪些、用幾次、信不信結果，由自己依題目判斷。"
   }
 }

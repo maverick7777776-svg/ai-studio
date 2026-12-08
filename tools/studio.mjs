@@ -286,6 +286,8 @@ const HELP = `AI 虛擬工作室
                                    接下任何項目（不需要 repo），用 run task <id> --agents 執行
   desk <代號> [代號…] [--rounds 2]  漂價廳投研會議：五位分析師各自查 → 開會辯論 → 研究報告（非投資建議）
   quant <where|sync|open|rules|pack|risk|verify> 量序 QuantDesk（GPT 設計的量化交易核心軟體，只讀接入）
+  qd --role <角色> <功能> [代號]    量序作業台：角色自己操作量序（menu、version、pack、levels、scan、structure、patterns、vp、risk、rules、fund、verify；roster 看誰接上了），每次呼叫留紀錄
+  shift <list|plan|brief|run|save|close> [班] [角色]  金融排程值班：06:43～21:37 每個排程由具名角色接手（tools/finance/shifts.json）
   fund [--fetch] [代號…] [--top 15] 財務體質選股篩：Z''、神奇公式、Graham、F-score、月營收驚喜、法人連買（非投資建議）
   propose --role --title --idea    員工私下提案（會參加創意大賽）
   contest [--agents|--votes f] [--force]  舉辦創意大賽並發獎
@@ -332,6 +334,14 @@ switch (cmd) {
   case 'quant': { // 量序 QuantDesk 核心軟體（tools/finance/quantdesk.mjs，只讀 quantdesk-private）
     const r = spawnSync(process.execPath, [p('tools', 'finance', 'quantdesk.mjs'), ...args, ...Object.entries(flags).flatMap(([k, v]) => [`--${k}`, ...(v === true ? [] : [String(v)])])], { stdio: 'inherit' });
     process.exitCode = r.status || 0; break; }
+  case 'qd': { // 量序作業台：角色自己操作量序（tools/finance/qd-role.mjs），每次呼叫留紀錄
+    const r = spawnSync(process.execPath, [p('tools', 'finance', 'qd-role.mjs'), ...process.argv.slice(3)], { stdio: 'inherit' });
+    process.exitCode = r.status ?? 1; break;
+  }
+  case 'shift': { // 金融排程值班：排程觸發時由具名角色接手（tools/finance/role-shift.mjs、shifts.json）
+    const r = spawnSync(process.execPath, [p('tools', 'finance', 'role-shift.mjs'), ...process.argv.slice(3)], { stdio: 'inherit' });
+    process.exitCode = r.status ?? 1; break;
+  }
   case 'fund': { // 財務體質選股篩（tools/finance/fund-screen.py，說明見 memory/finance-office/知識庫/選股法/選股法總庫.md）
     const r = spawnSync('python3', [p('tools', 'finance', 'fund-screen.py'), ...args, ...Object.entries(flags).flatMap(([k, v]) => [`--${k}`, ...(v === true ? [] : [String(v)])])], { stdio: 'inherit' });
     process.exitCode = r.status || 0; break; }

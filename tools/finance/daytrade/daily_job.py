@@ -128,6 +128,9 @@ def postmarket(day, store):
     txt = [f'# {day} 當沖每日回放（dtlab，1 分 K 累積資料）', '',
            f'- 股票池 {len(uni)} 檔；這次新併入 1 分 K {n_new} 根；資料庫裡 1 分 K 涵蓋 {len(days_1m)} 個交易日。',
            '- 只做研究與模擬，不是下單指示。', '', '```', (p.stdout or p.stderr)[-6000:], '```', '']
+    # 數學閘（共通原則第 23 條）：每個手法的期望值、凱利、允許的演練單位
+    eg = sh(PY + [os.path.join(HERE, '..', 'three-pillars', 'edge_check.py'), out_json, '--md'])
+    if eg.returncode == 0 and eg.stdout: txt += [eg.stdout, '']
     md = os.path.join(LOG, '每日dtlab', f'{day}-dtlab-1m.md')
     open(md, 'w', encoding='utf-8').write('\n'.join(txt))
     return f'1 分 K 新增 {n_new} 根、涵蓋 {len(days_1m)} 天；回放結果 {md}'
