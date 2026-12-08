@@ -23,7 +23,7 @@ const C = {
 };
 // hair: spiky/bob/long/bun/short ； outfit: jacket/hoodie/robe ； hat: 頭上配件 ； glasses ； prop: 招牌道具
 const LOOKS = [
-  { id: 'boss', name: '大掌錨', post: '老闆', dept: 'direct', lead: 1, hair: 'spiky', hc: C.ink, outfit: 'jacket', top: C.black, hat: 'captain', prop: 'wheel' },
+  { id: 'boss', name: '大掌錨', post: '老闆', dept: 'direct', lead: 1, hair: 'short', hc: C.ink, outfit: 'jacket', top: 0x1f2f5c, hat: 'chipclip', prop: 'qlaptop' },
   { id: 'secretary', name: '掌屜書記', post: '秘書', dept: 'direct', hair: 'bun', hc: C.ink, outfit: 'hoodie', top: C.cream, glasses: 1, prop: 'lantern' },
   { id: 'awakener', name: '點墨師', post: '工作室管理', dept: 'direct', lead: 1, hair: 'long', hc: C.lav, outfit: 'robe', top: C.purple, prop: 'orb' },
   { id: 'manager', name: '引航令', post: '專案經理', dept: 'project', lead: 1, hair: 'short', hc: C.ink, outfit: 'jacket', top: C.purple, hat: 'cap', prop: 'flag' },
@@ -58,6 +58,7 @@ const LOOKS = [
   { id: 'curator', name: '懸卷師', post: '策展人', dept: 'design', hair: 'bun', hc: C.ink, outfit: 'jacket', top: 0x5f5a58, prop: 'scroll' },
   { id: 'mailclerk', name: '接舷人', post: '收發員', dept: 'direct', hair: 'spiky', hc: C.ink, outfit: 'jacket', top: 0xd9cfb8, prop: 'clipboard', stout: 1 },
   { id: 'instructor', name: '授槳人', post: 'AI 講師', dept: 'direct', hair: 'spiky', hc: C.ink, outfit: 'jacket', top: C.white, prop: 'pencil' },
+  { id: 'coach', name: '領浪師', post: '健身教練', dept: 'direct', hair: 'spiky', hc: C.ink, outfit: 'jacket', top: 0x26c6da, hat: 'bandana', prop: 'clipboard' },
   { id: 'librarian', name: '索典人', post: '研究圖書館員', dept: 'intel', hair: 'bob', hc: C.ink, outfit: 'hoodie', top: 0x6e5a8a, glasses: 1, prop: 'quill' },
   { id: 'audio', name: '磨音匠', post: '錄音與混音工程師', dept: 'design', hair: 'spiky', hc: C.ink, outfit: 'hoodie', top: C.black, hat: 'headset', prop: 'note' },
   { id: 'barista', name: '萃杯人', post: '咖啡師', dept: 'direct', hair: 'bun', hc: C.ink, outfit: 'apron', top: 0x4f5a3a, apron: 0x3f6b4b, prop: 'cup' },
@@ -123,7 +124,7 @@ const QUIRKS = {
   gatekeeper: ['sharp-tongued-boss', 'rule-lawyer'], growth: ['hot-blooded', 'gossip-hub'], inventory: ['deadpan'], legal: ['rule-lawyer', 'deadpan'],
   manager: ['meeting-forever', 'caffeine-addict'], product: ['airhead-rookie'], proposal: ['hot-blooded'], researcher: ['slacker-pro'], reviewer: ['rule-lawyer'],
   secretary: ['gossip-hub', 'snack-hoarder'], support: ['overworked'], tester: ['doom-sayer'], ux: ['plant-whisperer', 'perfectionist'], verifier: ['tsundere'], composer: ['snack-hoarder'],
-  guard: ['mysterious-senior'], curator: ['gossip-hub'], mailclerk: ['snack-hoarder'], instructor: ['hot-blooded'], librarian: ['rule-lawyer'], audio: ['slacker-pro'],
+  guard: ['mysterious-senior'], curator: ['gossip-hub'], mailclerk: ['snack-hoarder'], instructor: ['hot-blooded'], coach: ['hot-blooded'], librarian: ['rule-lawyer'], audio: ['slacker-pro'],
   barista: ['caffeine-addict'], souschef: ['overworked'], hygiene: ['sharp-tongued-boss'], dietitian: ['tsundere'], cleaner: ['chuuni'], gardener: ['plant-whisperer'],
   receptionist: ['gossip-hub'], eventplanner: ['hot-blooded'], parking: ['airhead-rookie'], storekeeper: ['snack-hoarder'], avtech: ['mysterious-senior'], ta: ['airhead-rookie'],
   devicelab: ['doom-sayer'], photographer: ['slacker-pro'], colorist: ['chuuni'], community: ['meeting-forever'], nurse: ['smiling-dark-boss'], hr: ['rule-lawyer'],
@@ -138,6 +139,7 @@ const SIG = {
   curator: { n: '一牆成章', say: '這件，要掛在眼睛的高度。', m: 'frame', fx: ['sparkle'] },
   mailclerk: { n: '一件不落', say: '簽收一下喔。', m: 'point', fx: ['num'] },
   instructor: { n: '一槳一課', say: '你試試看？', m: 'point', fx: ['q', 'sparkle'] },
+  coach: { n: '領浪一課', say: '再一下！', m: 'raise', fx: ['sweat', 'sparkle'] },
   librarian: { n: '一問見典', say: '出處在這裡。', m: 'eye', fx: ['glint'] },
   audio: { n: '一耳定響', say: '先量一下。', m: 'headset', fx: ['note'] },
   barista: { n: '一杯醒時', say: '今天想醒，還是想歇？', m: 'raise', fx: ['sparkle', 'heart'] },
@@ -286,7 +288,25 @@ const STATES = [
   { k: 'x-angry', b: 'error', pose: 'fists', n: '暴怒冒青筋', say: '這是誰寫的！？', seat: 'stand', face: 'angry', fx: ['vein', 'smoke', 'focus'], bubble: 'shout', extra: 1 },
   { k: 'x-shock', b: 'error', pose: 'shock', n: '驚嚇白眼', say: '什麼！？', seat: 'stand', face: 'shock', fx: ['focus', 'exq'], bubble: 'shout', extra: 1 },
   { k: 'x-faint', b: 'error', pose: 'lie', n: '當場暈倒', say: '（眼冒金星）', seat: 'floor', face: 'spiral', fx: ['orbitstars'], extra: 1 },
-  { k: 'x-bsod', b: 'error', pose: 'slump', n: '當機沒存檔', say: '我……沒有存檔……', seat: 'chair', face: 'white', fx: ['soul', 'gloom'], screen: 'blue', extra: 1 },
+  { k: 'x-bsod', b: 'error', pose: 'slump', n: '當機沒存檔', say: '我……沒有存檔……', seat: 'chair', face: 'white', fx: ['soul', 'gloom'], screen: 'blue', extra: 1 },  { k: 'gym-run', b: 'waiting', kind: '運動', pose: 'gymrun', n: '跑步機慢跑', d: '在 7F 健身房的跑步機上慢跑，面向窗外', say: '一二、一二……', seat: 'stand', face: 'focus', fx: ['sweat', 'speed'], gym: 'treadmill' },
+  { k: 'gym-bike', b: 'waiting', kind: '運動', pose: 'gymbike', n: '騎飛輪', d: '在飛輪上踩出一身汗', say: '再踩五分鐘！', seat: 'stand', face: 'fire', fx: ['sweat', 'speed'], gym: 'bike' },
+  { k: 'gym-elliptical', b: 'waiting', kind: '運動', pose: 'gymrun', n: '橢圓機', d: '在橢圓機上平穩擺臂', say: '節奏剛剛好。', seat: 'stand', face: 'focus', fx: ['sweat'], gym: 'elliptical' },
+  { k: 'gym-row', b: 'waiting', kind: '運動', pose: 'gymrow', n: '划船機', d: '划船機一下一下拉', say: '呼——吸——', seat: 'stand', face: 'focus', fx: ['sweat', 'speed'], gym: 'rower' },
+  { k: 'gym-air', b: 'waiting', kind: '運動', pose: 'gymbike', n: '風扇車衝刺', d: '風扇車猛踩三十秒', say: '三十秒！', seat: 'stand', face: 'fire', fx: ['sweat', 'steam'], gym: 'airbike' },
+  { k: 'gym-curl', b: 'waiting', kind: '運動', pose: 'gymcurl', n: '啞鈴彎舉', d: '對著鏡子做啞鈴彎舉', say: '姿勢……姿勢。', seat: 'stand', face: 'focus', fx: ['sweat'], gym: 'curl' },
+  { k: 'gym-bench', b: 'waiting', kind: '運動', pose: 'gymbench', n: '臥推', d: '躺在臥推椅上推槓，旁邊有人保護', say: '再一下！', seat: 'stand', face: 'fire', fx: ['sweat', 'vein'], gym: 'bench' },
+  { k: 'gym-squat', b: 'waiting', kind: '運動', pose: 'gymsquat', n: '深蹲', d: '在深蹲架上蹲，核心繃緊', say: '膝蓋，不要內夾。', seat: 'stand', face: 'fire', fx: ['sweat', 'vein'], gym: 'squat' },
+  { k: 'gym-machine', b: 'waiting', kind: '運動', pose: 'gymcurl', n: '器械訓練', d: '照器材上的說明牌做器械訓練', say: '這台我熟。', seat: 'stand', face: 'focus', fx: ['sweat'], gym: 'machine' },
+  { k: 'gym-rope', b: 'waiting', kind: '運動', pose: 'gymrope', n: '戰繩', d: '雙手甩戰繩，草皮上震得咚咚響', say: '啊啊啊！', seat: 'stand', face: 'fire', fx: ['sweat', 'steam', 'speed'], gym: 'rope' },
+  { k: 'gym-sprint', b: 'waiting', kind: '運動', pose: 'gymrun', n: '草皮衝刺', d: '在草皮道上來回衝刺', say: '最後一趟！', seat: 'stand', face: 'fire', fx: ['sweat', 'speed'], gym: 'sprint' },
+  { k: 'gym-trx', b: 'waiting', kind: '運動', pose: 'gymrow', n: 'TRX 懸吊', d: '拉著懸吊帶做划船', say: '身體保持一直線。', seat: 'stand', face: 'focus', fx: ['sweat'], gym: 'trx' },
+  { k: 'gym-stretch', b: 'waiting', kind: '運動', pose: 'stretch', n: '墊上伸展', d: '在瑜珈墊上慢慢拉筋', say: '啊～筋拉開了。', seat: 'stand', face: 'calm', fx: ['sparkle'], gym: 'mat' },
+  { k: 'gym-water', b: 'waiting', kind: '運動', pose: 'drink', n: '補水', d: '在飲水機喝水', say: '（咕嚕咕嚕）', seat: 'stand', face: 'calm', fx: [], gym: 'water' },
+  { k: 'gym-wipe', b: 'waiting', kind: '運動', pose: 'gymwipe', n: '擦拭器材', d: '用完器材噴消毒液擦乾淨', say: '用完擦乾淨是基本禮貌。', seat: 'stand', face: 'calm', fx: [], gym: 'wipe' },
+  { k: 'gym-snack', b: 'waiting', kind: '運動', pose: 'eat', n: '補給吧台', d: '運動後喝一杯蛋白飲', say: '補充蛋白質。', seat: 'stand', face: 'joy', fx: ['heart'], gym: 'snack' },
+  { k: 'gym-locker', b: 'waiting', kind: '運動', pose: 'idle', n: '更衣', d: '在置物櫃前換衣服收東西', say: '（翻翻翻）', seat: 'stand', face: 'calm', fx: [], gym: 'locker' },
+  { k: 'gym-shower', b: 'waiting', kind: '運動', pose: 'sip', n: '沖澡', d: '運動完去沖個澡', say: '舒服～', seat: 'stand', face: 'joy', fx: ['sparkle'], gym: 'shower' },
+  { k: 'gym-coach', b: 'waiting', kind: '運動', pose: 'gymcoach', n: '示範動作', d: '教練站在場中示範標準動作並巡場', say: '看我的動作。', seat: 'stand', face: 'smug', fx: ['sparkle'], gym: 'coach' },
 ];
 const SBY = Object.fromEntries(STATES.map(s => [s.k, s]));
 
@@ -681,7 +701,7 @@ const FLOORS = [
   { n: 7, tag: '7F', name: '擴充層', note: '彈性擴充辦公・點靈室', rooms: [
     { id: 'spirit', name: '點靈室', dept: 'direct', row: 'back', x: [-16.5, -1], roles: [], pin: ['awakener'], deco: 'spirit' },
     { id: 'flex', name: '彈性辦公區', row: 'back', x: [-1, EXL], roles: [], pin: ['hr'], spot: [0, -0.6], deco: 'flexdesks', col: 0xe2e6d8 },
-    { id: 'flex2', name: '擴充預留區', row: 'front', x: [-16.5, EXL], roles: [], pin: ['safety'], spot: [4, -0.6], deco: 'flexdesks', col: 0xebe5d5 },
+    { id: 'gym', name: '健身房', row: 'front', x: [-16.5, EXL], roles: [], pin: ['coach', 'safety'], spots: [[10.4, -2.4], [12.9, -2.4]], deco: 'gym', col: 0xe8e4dc },   // 2026-12-08 Quan：擴充區改成健身房
   ] },
   { n: 8, tag: '8F', name: '靜修層', note: '老闆辦公室・個人靜修書房・家庭餐飲・休憩區', rooms: [
     { id: 'boss', name: '老闆辦公室', dept: 'direct', row: 'back', x: [-16.5, -1], roles: [], deco: 'bossroom' },
@@ -1397,14 +1417,14 @@ function decorate(r, g) {
       break; }
     case 'prep': {      // 備料區：兩條不鏽鋼備料檯、分色砧板、刀架、秤、洗手台
       const S = clay(C.silver, { m: 0.45, r: 0.35 }), L = r.w - 3;
-      [cz - 1.0, cz + 1.0].forEach((z, k) => { mesh(rbox(L, 0.06, 0.8, 0.02), S, cx, 0.9, z, g); mesh(rbox(L - 0.1, 0.04, 0.7, 0.01), S, cx, 0.35, z, g);
+      [cz - 1.45, cz + 1.45].forEach((z, k) => { mesh(rbox(L, 0.06, 0.8, 0.02), S, cx, 0.9, z, g); mesh(rbox(L - 0.1, 0.04, 0.7, 0.01), S, cx, 0.35, z, g);
         [-1, 1].forEach(a => [-1, 1].forEach(b => mesh(cyl(0.03, 0.03, 0.88, 6), S, cx + a * (L / 2 - 0.1), 0.45, z + b * 0.33, g)));
         const boards = [0xe35d6a, 0x7fb069, 0x9cc7f0, 0xf1c75b, 0xfbf8f2];
         for (let i = 0; i < 4; i++) { const x = cx - L / 2 + 1.0 + i * (L - 2) / 3; mesh(rbox(0.5, 0.03, 0.35, 0.01), clay(boards[(i + k) % 5]), x, 0.95, z, g);
           [0, 1, 2].forEach(j => mesh(sph(0.05, 10, 8), clay([0xf2c14e, 0x7fb069, 0xe35d6a, 0xf6efe2][(i + j + k) % 4]), x - 0.12 + j * 0.12, 1.0, z - 0.08, g));
           mesh(rbox(0.22, 0.012, 0.04, 0.005), clay(C.silver, { m: 0.8, r: 0.2 }), x + 0.05, 0.975, z + 0.1, g); }
       });
-      mesh(rbox(0.32, 0.08, 0.3, 0.02), clay(C.white), cx + L / 2 - 0.4, 0.98, cz + 1.0, g);   // 秤
+      mesh(rbox(0.32, 0.08, 0.3, 0.02), clay(C.white), cx + L / 2 - 0.4, 0.98, cz + 1.45, g);   // 秤
       mesh(rbox(1.2, 0.08, 0.08, 0.02), clay(0x5a5660, { m: 0.6 }), cx, 1.6, outZ - sgn * 0.0, g);   // 磁鐵刀架
       for (let i = 0; i < 6; i++) mesh(rbox(0.04, 0.32, 0.01, 0.005), clay(C.silver, { m: 0.85, r: 0.15 }), cx - 0.5 + i * 0.2, 1.42, outZ - sgn * 0.05, g);
       mesh(rbox(0.7, 0.86, 0.55, 0.04), S, x0 + 0.8, 0.47, outZ, g); mesh(cyl(0.2, 0.15, 0.12, 16), clay(0x3a3640, { m: 0.6 }), x0 + 0.8, 0.86, outZ, g);   // 洗手台
@@ -1760,6 +1780,15 @@ function buildProp(kind) {
     case 'sail': { m(cyl(0.012, 0.012, 0.5, 8), clay(C.wood2), 0, 0.12, 0); const s = new T.Shape(); s.moveTo(0, 0); s.lineTo(0.28, 0); s.quadraticCurveTo(0.22, 0.2, 0, 0.38); s.lineTo(0, 0); const sg = m(new T.ShapeGeometry(s), new T.MeshStandardMaterial({ color: C.white, side: T.DoubleSide, roughness: 0.9 }), 0.01, -0.02, 0); sg.name = 'flagcloth'; break; }
     case 'wrench': { m(rbox(0.06, 0.34, 0.03, 0.012), clay(C.silver, { m: 0.6, r: 0.35 }), 0, 0, 0); const h = m(new T.TorusGeometry(0.06, 0.025, 8, 14, Math.PI * 1.5), clay(C.silver, { m: 0.6, r: 0.35 }), 0, 0.2, 0); h.rotation.z = -Math.PI * 0.25; break; }
     case 'seal': { m(cyl(0.11, 0.12, 0.08, 20), clay(C.red, { r: 0.6 }), 0, -0.08, 0); m(cyl(0.05, 0.07, 0.16, 14), clay(C.black, { r: 0.4 }), 0, 0.04, 0); m(sph(0.07), clay(C.gold, { m: 0.5, r: 0.3 }), 0, 0.16, 0); break; }
+    case 'qlaptop': {   // 筆電＋AI 機器人吊飾＋K 線吊飾＋珍珠奶茶（桌面小物）
+      m(rbox(0.34, 0.02, 0.24, 0.01), clay(C.silver, { m: 0.5, r: 0.35 }), 0, -0.1, 0);
+      const sc = m(rbox(0.34, 0.22, 0.015, 0.01), clay(C.silver, { m: 0.5, r: 0.35 }), 0, 0.01, -0.12); sc.rotation.x = -0.25;
+      const dsp = m(rbox(0.3, 0.18, 0.008, 0.005), clay(0x1d2640, { r: 0.3 }), 0, 0.01, -0.108); dsp.rotation.x = -0.25;
+      const rb = m(rbox(0.07, 0.06, 0.06, 0.02), clay(C.white, { r: 0.4 }), 0.24, -0.06, 0.05); m(sph(0.012), clay(C.teal), 0.225, -0.05, 0.085); m(sph(0.012), clay(C.teal), 0.255, -0.05, 0.085); m(cyl(0.004, 0.004, 0.04, 6), clay(C.silver), 0.24, -0.02, 0.05);
+      [[-0.32, 0.05, C.red], [-0.28, 0.08, 0x3fa56b], [-0.24, 0.04, C.red]].forEach(([x, h, col]) => { m(rbox(0.025, h, 0.025, 0.005), clay(col, { r: 0.4 }), x, -0.09 + h / 2, 0.06); m(cyl(0.003, 0.003, h + 0.04, 4), clay(C.white), x, -0.09 + h / 2, 0.06); });
+      m(cyl(0.05, 0.04, 0.14, 16), clay(0xe9d8bd, { r: 0.5 }), -0.26, -0.03, -0.02); m(cyl(0.052, 0.052, 0.015, 16), clay(C.white, { r: 0.4 }), -0.26, 0.05, -0.02); m(cyl(0.006, 0.006, 0.12, 6), clay(C.pink), -0.25, 0.1, -0.02);
+      for (let i = 0; i < 5; i++) m(sph(0.012), clay(C.ink), -0.26 + (i % 3 - 1) * 0.018, -0.09 + Math.floor(i / 3) * 0.02, -0.02);
+      break; }
     case 'clipboard': { m(rbox(0.24, 0.32, 0.02, 0.015), clay(C.wood), 0, 0, 0); m(rbox(0.2, 0.25, 0.01, 0.005), clay(C.white), 0, -0.02, 0.012); m(rbox(0.1, 0.04, 0.03, 0.01), clay(C.silver, { m: 0.5 }), 0, 0.15, 0.01); break; }
     case 'mirror': { m(cyl(0.13, 0.13, 0.02, 24), clay(C.gold, { m: 0.6, r: 0.3 }), 0, 0.08, 0).rotation.x = Math.PI / 2; m(new T.CircleGeometry(0.11, 24), new T.MeshStandardMaterial({ color: 0xd8ecff, roughness: 0.15, metalness: 0.9 }), 0, 0.08, 0.012); m(cyl(0.02, 0.02, 0.18, 8), clay(C.gold, { m: 0.6 }), 0, -0.12, 0); break; }
     case 'flask': { m(sph(0.1), new T.MeshPhysicalMaterial({ color: 0x9fe8ff, transparent: true, opacity: 0.6, roughness: 0.1 }), 0, 0, 0); m(cyl(0.035, 0.04, 0.12, 12), new T.MeshPhysicalMaterial({ color: 0x9fe8ff, transparent: true, opacity: 0.6 }), 0, 0.12, 0); m(cyl(0.04, 0.04, 0.03, 12), clay(C.wood2), 0, 0.19, 0); m(sph(0.075), clay(0x46c9e8, { e: 0x1a8fb0, ei: 0.4 }), 0, -0.02, 0); break; }
@@ -1801,6 +1830,11 @@ function buildProp(kind) {
 function buildHat(kind, g) {
   const m = (geo, mat, x, y, z) => mesh(geo, mat, x, y, z, g);
   switch (kind) {
+    case 'chipclip': {   // Quan 的 Q 版：右鬢角別一枚 AI 晶片髮夾（深藍底、金色接腳、紫色電路線）＋小愛心
+      const cl = m(rbox(0.16, 0.16, 0.04, 0.02), clay(0x24305a, { r: 0.4 }), 0.33, 0.12, 0.3); cl.rotation.y = 0.9; cl.rotation.z = -0.25;
+      for (let i = -1; i <= 1; i++) { const pin = m(rbox(0.02, 0.04, 0.02, 0.005), clay(C.gold, { m: 0.6, r: 0.3 }), 0.33 + i * 0.045, 0.12, 0.3); pin.rotation.y = 0.9; pin.position.x += 0.065; pin.position.y -= 0.095; pin.position.z -= i * 0.0; }
+      const ic = m(rbox(0.07, 0.07, 0.02, 0.01), clay(C.purple, { r: 0.35 }), 0.345, 0.125, 0.325); ic.rotation.y = 0.9;
+      break; }
     case 'captain': m(cyl(0.34, 0.3, 0.2, 24), clay(C.black), 0, 0.45, -0.02); m(cyl(0.36, 0.36, 0.05, 24), clay(C.gold, { m: 0.4, r: 0.4 }), 0, 0.38, -0.02); const v = m(cyl(0.3, 0.3, 0.03, 24, 1), clay(C.ink, { r: 0.3 }), 0, 0.36, 0.14); v.scale.set(1, 1, 0.6); m(shapeGeo(starShape(0.07), 0.02, 0.01), clay(C.gold, { m: 0.5, r: 0.35 }), 0, 0.46, 0.33); break;
     case 'cap': { const c = m(sph(0.4, 22, 12), clay(C.purple), 0, 0.2, -0.02); c.scale.set(1, 0.55, 1); const b = m(cyl(0.26, 0.26, 0.03, 20), clay(C.purple), 0, 0.23, 0.3); b.scale.set(1, 1, 0.55); break; }
     case 'headset': { const h = m(new T.TorusGeometry(0.44, 0.03, 8, 28, Math.PI), clay(C.black), 0, 0.02, 0); h.rotation.z = 0; [-0.44, 0.44].forEach(x => m(cyl(0.09, 0.09, 0.08, 16), clay(C.purple), x, 0, 0).rotation.z = Math.PI / 2); const mic = m(cyl(0.012, 0.012, 0.3, 6), clay(C.black), 0.36, -0.15, 0.2); mic.rotation.x = 1.1; m(sph(0.035), clay(C.black), 0.36, -0.22, 0.33); break; }
@@ -1879,6 +1913,7 @@ function buildDoll(role, deskPos, parent, fi, room) {
   const deskProp = buildProp(role.prop); deskProp.scale.setScalar(0.85); deskProp.position.set(-0.42 - (role.lead ? 0.15 : 0), 0.82, 0.55); station.add(deskProp);
   if (role.prop === 'skylantern' || role.prop === 'orb') deskProp.position.y = 1.05;
   if (role.prop === 'wheel') { deskProp.rotation.x = -0.6; deskProp.position.y = 0.9; }
+  if (role.prop === 'qlaptop') { deskProp.position.y = 0.93; deskProp.scale.setScalar(1.5); }
   if (role.prop === 'ladle') { deskProp.position.set(-0.62, 0.7, 0.55); deskProp.rotation.set(0, 0, 0.5); }   // 湯杓靠在爐台邊
   d.deskProp = deskProp;
 
@@ -1982,7 +2017,7 @@ function buildDoll(role, deskPos, parent, fi, room) {
   // 標籤
   d.tag = document.createElement('div'); d.tag.className = 'tag'; d.tag.innerHTML = `<i></i><em>${role.post}</em>${role.name}`; labelsEl.appendChild(d.tag);
   d.say = document.createElement('div'); d.say.className = 'say'; labelsEl.appendChild(d.say);
-  d.iris = IRIS[Math.floor(hashStr(role.id + '眼') * IRIS.length)];
+  d.iris = role.id === 'boss' ? IRIS[2] : IRIS[Math.floor(hashStr(role.id + '眼') * IRIS.length)];   // Quan 的 Q 版：棕色大眼
   d.faceKey = ''; d.blinkUntil = 0; d.nextBlink = rand(1, 4);
   dolls.push(d);
   return d;
@@ -2057,6 +2092,7 @@ function setState(d, key, opts = {}) {
   }
   if (opts.instant) instantRun(d);
   d.nextThink = now() + rand(9, 22);
+  if (d.gymDur) { d.nextThink = now() + d.gymDur; d.gymDur = 0; }   // 健身房項目：照那個項目要練多久
   if (d === selected) renderCard();
 }
 
@@ -2127,6 +2163,15 @@ function poseDoll(d, t, dt) {
     case 'shock': { const k = Math.min(1, d.stateT * 3); R.position.y += Math.abs(S(tt * 3)) * 0.25 * k; arm(aL, -1, -0.6, 1.3); arm(aR, 1, -0.6, 1.3); To.rotation.x = -0.2; H.rotation.x = -0.15; lL.rotation.x = 0.3; lR.rotation.x = -0.3; break; }
     case 'lie': R.rotation.set(-Math.PI / 2, 0, 0.3); R.position.y = 0.32; R.position.z += 0.2; arm(aL, -1, 0, 1.2); arm(aR, 1, 0, 1.2); lL.rotation.z = -0.2; lR.rotation.z = 0.2; break;
     case 'walk': { arm(aL, -1, S(tt * 8) * 0.6, 0.1); arm(aR, 1, -S(tt * 8) * 0.6, 0.1); lL.rotation.x = -S(tt * 8) * 0.6; lR.rotation.x = S(tt * 8) * 0.6; H.rotation.x = 0.35; To.rotation.x = 0.15; break; }
+    case 'gymrun': { const ph = tt * 9; R.position.y += 0.1 + Math.abs(S(ph)) * 0.05; lL.rotation.x = -S(ph) * 0.9; lR.rotation.x = S(ph) * 0.9; arm(aL, -1, S(ph) * 1.0, 0.1); arm(aR, 1, -S(ph) * 1.0, 0.1); To.rotation.x = 0.14; H.rotation.x = 0.02; break; }
+    case 'gymbike': { const ph = tt * 8; R.position.y += 0.34; lL.rotation.x = -1.15 + S(ph) * 0.55; lR.rotation.x = -1.15 - S(ph) * 0.55; arm(aL, -1, -1.3, 0.2); arm(aR, 1, -1.3, 0.2); To.rotation.x = 0.4; H.rotation.x = -0.15; R.position.y += Math.abs(S(ph * 0.5)) * 0.015; break; }
+    case 'gymrow': { const k = (S(tt * 2.4) + 1) / 2; R.position.y += 0.2; R.position.z -= 0.1 + k * 0.2; lL.rotation.x = lR.rotation.x = -1.2 + k * 0.7; arm(aL, -1, -1.2 - (1 - k) * 0.5, 0.2); arm(aR, 1, -1.2 - (1 - k) * 0.5, 0.2); To.rotation.x = 0.35 - k * 0.7; break; }
+    case 'gymcurl': { const k = (S(tt * 3) + 1) / 2, k2 = (S(tt * 3 + 3.14) + 1) / 2; arm(aL, -1, -0.3 - k * 1.7, 0.12); arm(aR, 1, -0.3 - k2 * 1.7, 0.12); To.rotation.x = -0.05; H.rotation.x = 0.05; R.position.y += S(tt * 1.4) * 0.01; break; }
+    case 'gymbench': { const k = (S(tt * 2.2) + 1) / 2; R.rotation.set(-Math.PI / 2, 0, 0); R.position.set(d.standPos.x, 0.62, d.standPos.z - 0.1); arm(aL, -1, -1.6 - k * 1.2, 0.05); arm(aR, 1, -1.6 - k * 1.2, 0.05); lL.rotation.x = lR.rotation.x = -0.1; break; }
+    case 'gymsquat': { const k = (S(tt * 1.8) + 1) / 2; R.position.y += -0.2 * k; lL.rotation.x = lR.rotation.x = -0.9 * k; To.rotation.x = 0.35 * k; arm(aL, -1, -1.3, 0.3); arm(aR, 1, -1.3, 0.3); H.rotation.x = -0.1; break; }
+    case 'gymrope': { const ph = tt * 12; R.position.y += -0.08; lL.rotation.x = lR.rotation.x = -0.4; arm(aL, -1, -1.5 - Math.max(0, S(ph)) * 1.2, 0.2); arm(aR, 1, -1.5 - Math.max(0, -S(ph)) * 1.2, 0.2); To.rotation.x = 0.3; To.rotation.z = S(ph * 0.5) * 0.05; break; }
+    case 'gymwipe': { To.rotation.x = 0.3; arm(aR, 1, -1.4 + S(tt * 5) * 0.2, -0.1 + S(tt * 5) * 0.4); arm(aL, -1, -0.9, 0.3); H.rotation.x = 0.25; break; }
+    case 'gymcoach': { const k = (S(tt * 1.6) + 1) / 2; R.position.y += -0.1 * k; lL.rotation.x = lR.rotation.x = -0.5 * k; arm(aR, 1, -2.0 - k * 0.5, -0.2); arm(aL, -1, -1.0, 0.3); To.rotation.x = 0.15 * k; H.rotation.y = S(tt * 0.5) * 0.6; break; }
     case 'sig': sigPose(d, tt); break;
     case 'prayScreen': arm(aL, -1, -1.5, -0.42); arm(aR, 1, -1.5, -0.42); To.rotation.x = 0.2 + S(tt * 3) * 0.05; H.rotation.x = 0.15 + S(tt * 6) * 0.04; break;
     case 'whiteboard': R.rotation.y = 1.9; arm(aR, 1, -2.2 + S(tt * 3) * 0.3, -0.2 + S(tt * 5) * 0.25); arm(aL, -1, 0.2, 0.9); aL.rotation.y = -0.9; H.rotation.x = -0.1; break;
@@ -2239,7 +2284,7 @@ let simOff = 0, simT = performance.now() / 1000; const now = () => simT + simOff
 const WCLK = { ms: Date.now(), speed: 1 };
 const DOLL_RATE = { 0: 0, 1: 1, 10: 2, 60: 3 };
 const ELEV = new T.Vector3(15.2, 0.1, -2.9), DOORPT = new T.Vector3(16.3, 0.1, 0);
-const STATE_PLACE = { 'chairs-bed': 'pantry', 'pineapple-cake': 'pantry', 'boba': 'pantry', 'onigiri': 'pantry', 'instant-noodles': 'pantry', 'oden': 'pantry', 'energy-drink': 'pantry', 'coffee-first': 'pantry', 'pantry-gossip': 'pantry', 'anime-chat': 'pantry', 'x-chicken': 'pantry', 'x-pudding': 'pantry', 'rooftop-cat': 'garden', 'meeting-room': 'meet', 'stand-at-door': 'bossdoor', 'ticket': 'queue' };
+const STATE_PLACE = { ...Object.fromEntries(['gym-run','gym-bike','gym-elliptical','gym-row','gym-air','gym-curl','gym-bench','gym-squat','gym-machine','gym-rope','gym-sprint','gym-trx','gym-stretch','gym-water','gym-wipe','gym-snack','gym-locker','gym-shower','gym-coach'].map(k => [k, 'gym'])), 'chairs-bed': 'pantry', 'pineapple-cake': 'pantry', 'boba': 'pantry', 'onigiri': 'pantry', 'instant-noodles': 'pantry', 'oden': 'pantry', 'energy-drink': 'pantry', 'coffee-first': 'pantry', 'pantry-gossip': 'pantry', 'anime-chat': 'pantry', 'x-chicken': 'pantry', 'x-pudding': 'pantry', 'rooftop-cat': 'garden', 'meeting-room': 'meet', 'stand-at-door': 'bossdoor', 'ticket': 'queue' };
 const RUN_FACES = ['panic', 'shock', 'angry', 'star', 'fire', 'joy'], SLOW_FACES = ['tired', 'dead', 'cry', 'sleep', 'white', 'spiral'];
 function findRoom(id) { for (let fi = 0; fi < FLOORS.length; fi++) for (const r of FLOORS[fi].rooms) if (r.id === id) return { room: r, fi }; return null; }
 function roomAt(fi, x, z) { return FLOORS[fi].rooms.find(r => x >= r.x0 && x <= r.x1 && z >= r.z0 && z <= r.z1) || null; }
@@ -2257,30 +2302,92 @@ function routeRooms(fi, a, b) {   // 備援：格子地圖找不到路時，照�
  * 起點或終點在桌椅裡（坐著、站在桌邊）時，先直線走到最近的空地，再用 A* 找路，最後拉直成少數幾個轉折點。
  */
 // 格子蓋到整個基地（1F 的人會走到戶外）；其他樓層大樓外面全部當牆
-const NAV_C = 0.2, NAV_X0 = -34.6, NAV_Z0 = -20.6, NAV_W = Math.ceil(69.2 / NAV_C), NAV_H = Math.ceil(50.4 / NAV_C), NAV_R = 0.3;
-const navGrids = [];
-function buildNav() {
-  const skip = new Set(dolls.map(d => d.body)), bb = new T.Box3();
-  FLOORS.forEach((fl, fi) => {
-    const grid = new Uint8Array(NAV_W * NAV_H), y0 = fl.g.position.y; fl.g.updateMatrixWorld(true);
-    const visit = o => {
-      if (skip.has(o) || !o.visible || o.userData.outline || o.isSprite) return;
-      if (o.isMesh && o.geometry) {
-        if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+const NAV_C = 0.2, NAV_X0 = -34.6, NAV_Z0 = -20.6, NAV_W = Math.ceil(69.2 / NAV_C), NAV_H = Math.ceil(50.4 / NAV_C), NAV_R = 0.2;
+const navGrids = [], navSolid = [], navTight = [];
+// 2026-12-08 穿模修正：以前用每個網格的外框（AABB），合併過的網格（外框大於 20 m）、實例化網格（InstancedMesh 只算到第一個）都漏掉，小人會走進工作台。
+// 改成逐個三角形投影到地面：凡是有三角形落在小人身體高度（離地 0.3～1.5 m）範圍內的細格就是實心，再往外擴小人半徑成為不可走。
+const SOLID_C = 0.1, SOLID_W = Math.ceil(69.2 / SOLID_C), SOLID_H = Math.ceil(50.4 / SOLID_C), BODY_LO = 0.3, BODY_HI = 1.5;
+function navIgnored(o) {
+  if (o.userData.outline || o.userData.noNav || o.isSprite || o.isPoints || o.isLine) return true;
+  const m = Array.isArray(o.material) ? o.material[0] : o.material;
+  if (!m) return true;
+  if (m.blending === T.AdditiveBlending) return true;            // 光暈、光束
+  if (m.transparent && m.depthWrite === false && (m.opacity ?? 1) < 0.95 && !m.userData?.solid) return true;   // 貼花、陰影、霧
+  return false;
+}
+function rasterSolid(fine, o, y0, wm) {
+  const g = o.geometry, pos = g.attributes.position; if (!pos) return;
+  const idx = g.index, n = idx ? idx.count : pos.count, v = [new T.Vector3(), new T.Vector3(), new T.Vector3()];
+  const gr = g.drawRange, s0 = gr.start || 0, s1 = Math.min(n, s0 + (isFinite(gr.count) ? gr.count : n));
+  const mark = (x, z) => { const i = Math.floor((x - NAV_X0) / SOLID_C), j = Math.floor((z - NAV_Z0) / SOLID_C); if (i >= 0 && j >= 0 && i < SOLID_W && j < SOLID_H) fine[j * SOLID_W + i] = 1; };
+  for (let t = s0; t + 2 < s1; t += 3) {
+    for (let k = 0; k < 3; k++) v[k].fromBufferAttribute(pos, idx ? idx.getX(t + k) : t + k).applyMatrix4(wm);
+    const lo = Math.min(v[0].y, v[1].y, v[2].y) - y0, hi = Math.max(v[0].y, v[1].y, v[2].y) - y0;
+    if (hi < BODY_LO || lo > BODY_HI) continue;
+    // 三條邊取樣＋三角形內部的細格中心
+    for (let k = 0; k < 3; k++) { const a = v[k], b = v[(k + 1) % 3], L = Math.hypot(b.x - a.x, b.z - a.z), m = Math.max(1, Math.ceil(L / (SOLID_C * 0.5))); for (let q = 0; q <= m; q++) mark(a.x + (b.x - a.x) * q / m, a.z + (b.z - a.z) * q / m); }
+    const x0 = Math.min(v[0].x, v[1].x, v[2].x), x1 = Math.max(v[0].x, v[1].x, v[2].x), z0 = Math.min(v[0].z, v[1].z, v[2].z), z1 = Math.max(v[0].z, v[1].z, v[2].z);
+    if (x1 - x0 < SOLID_C && z1 - z0 < SOLID_C) continue;
+    const ax = v[0].x, az = v[0].z, bx = v[1].x, bz = v[1].z, cx = v[2].x, cz = v[2].z, den = (bz - cz) * (ax - cx) + (cx - bx) * (az - cz); if (Math.abs(den) < 1e-9) continue;
+    const i0 = Math.max(0, Math.floor((x0 - NAV_X0) / SOLID_C)), i1 = Math.min(SOLID_W - 1, Math.floor((x1 - NAV_X0) / SOLID_C)), j0 = Math.max(0, Math.floor((z0 - NAV_Z0) / SOLID_C)), j1 = Math.min(SOLID_H - 1, Math.floor((z1 - NAV_Z0) / SOLID_C));
+    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+      const px = NAV_X0 + (i + 0.5) * SOLID_C, pz = NAV_Z0 + (j + 0.5) * SOLID_C;
+      const l1 = ((bz - cz) * (px - cx) + (cx - bx) * (pz - cz)) / den, l2 = ((cz - az) * (px - cx) + (ax - cx) * (pz - cz)) / den;
+      if (l1 >= 0 && l2 >= 0 && l1 + l2 <= 1) fine[j * SOLID_W + i] = 1;
+    }
+  }
+}
+function solidOf(fi, opt = {}) {   // 一層樓的實心細格（驗證腳本也用這個，可排除某些群組，例如小人自己的座位）
+  const fl = FLOORS[fi], fine = new Uint8Array(SOLID_W * SOLID_H), y0 = fl.g.position.y, skip = new Set(dolls.map(d => d.body)), ex = opt.exclude || new Set();
+  fl.g.updateMatrixWorld(true);
+  const bb = new T.Box3(), wm = new T.Matrix4(), im = new T.Matrix4();
+  const visit = o => {
+    if (skip.has(o) || ex.has(o) || !o.visible) return;
+    if (o.isMesh && o.geometry && !navIgnored(o)) {
+      if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+      if (o.isInstancedMesh) {
+        for (let k = 0; k < o.count; k++) { o.getMatrixAt(k, im); wm.multiplyMatrices(o.matrixWorld, im); bb.copy(o.geometry.boundingBox).applyMatrix4(wm); if (bb.max.y - y0 < BODY_LO || bb.min.y - y0 > BODY_HI) continue; rasterSolid(fine, o, y0, wm); }
+      } else {
         bb.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld);
-        const lo = bb.min.y - y0, hi = bb.max.y - y0;
-        if (hi > 0.3 && lo < 1.4 && (bb.max.x - bb.min.x) < 20 && (bb.max.z - bb.min.z) < 20) {
-          const i0 = Math.max(0, Math.floor((bb.min.x - NAV_R - NAV_X0) / NAV_C)), i1 = Math.min(NAV_W - 1, Math.floor((bb.max.x + NAV_R - NAV_X0) / NAV_C));
-          const j0 = Math.max(0, Math.floor((bb.min.z - NAV_R - NAV_Z0) / NAV_C)), j1 = Math.min(NAV_H - 1, Math.floor((bb.max.z + NAV_R - NAV_Z0) / NAV_C));
-          for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) grid[j * NAV_W + i] = 1;
-        }
+        if (!(bb.max.y - y0 < BODY_LO || bb.min.y - y0 > BODY_HI)) rasterSolid(fine, o, y0, o.matrixWorld);
       }
-      o.children.forEach(visit);
-    };
-    visit(fl.g);
+    }
+    o.children.forEach(visit);
+  };
+  visit(fl.g);
+  return fine;
+}
+function buildNav() {
+  FLOORS.forEach((fl, fi) => {
+    const fine = solidOf(fi), grid = new Uint8Array(NAV_W * NAV_H);
+    navSolid[fi] = fine;
+    // 實心細格往外擴小人半徑（圓形），落到哪個走位格就把那格標成不可走
+    for (let j = 0; j < SOLID_H; j++) for (let i = 0; i < SOLID_W; i++) {
+      if (!fine[j * SOLID_W + i]) continue;
+      const fx = NAV_X0 + (i + 0.5) * SOLID_C, fz = NAV_Z0 + (j + 0.5) * SOLID_C;
+      const ci = Math.floor((fx - NAV_X0) / NAV_C), cj = Math.floor((fz - NAV_Z0) / NAV_C), rr = Math.ceil((NAV_R + SOLID_C) / NAV_C);
+      for (let dj = -rr; dj <= rr; dj++) for (let di = -rr; di <= rr; di++) {
+        const a = ci + di, b = cj + dj; if (a < 0 || b < 0 || a >= NAV_W || b >= NAV_H) continue;
+        const nx = NAV_X0 + (a + 0.5) * NAV_C, nz = NAV_Z0 + (b + 0.5) * NAV_C;
+        if ((nx - fx) ** 2 + (nz - fz) ** 2 <= (NAV_R + SOLID_C * 0.71) ** 2) grid[b * NAV_W + a] = 1;
+      }
+    }
     // 外牆：玻璃在 x=±17、z=±11，格子中心超過 ±16.75／±10.75 就當牆（以前邊界在 ±17.2，小人會半個身子穿出玻璃）
     for (let j = 0; j < NAV_H; j++) for (let i = 0; i < NAV_W; i++) { const x = NAV_X0 + (i + 0.5) * NAV_C, z = NAV_Z0 + (j + 0.5) * NAV_C; if (Math.abs(x) > 16.75 || Math.abs(z) > 10.75) grid[j * NAV_W + i] = 1; }
     navGrids[fi] = grid;
+    // 備用窄格（半徑 0.15）：座位被傢俱圍住、正常格子走不出去時才用，讓人側身擠出去而不是穿過傢俱
+    const tight = new Uint8Array(NAV_W * NAV_H), tr = 0.15 + SOLID_C * 0.71;
+    for (let j = 0; j < SOLID_H; j++) for (let i = 0; i < SOLID_W; i++) {
+      if (!fine[j * SOLID_W + i]) continue;
+      const fx = NAV_X0 + (i + 0.5) * SOLID_C, fz = NAV_Z0 + (j + 0.5) * SOLID_C, ci = Math.floor((fx - NAV_X0) / NAV_C), cj = Math.floor((fz - NAV_Z0) / NAV_C), rr = Math.ceil(tr / NAV_C);
+      for (let dj = -rr; dj <= rr; dj++) for (let di = -rr; di <= rr; di++) {
+        const a = ci + di, b = cj + dj; if (a < 0 || b < 0 || a >= NAV_W || b >= NAV_H) continue;
+        const nx = NAV_X0 + (a + 0.5) * NAV_C, nz = NAV_Z0 + (b + 0.5) * NAV_C;
+        if ((nx - fx) ** 2 + (nz - fz) ** 2 <= tr * tr) tight[b * NAV_W + a] = 1;
+      }
+    }
+    for (let j = 0; j < NAV_H; j++) for (let i = 0; i < NAV_W; i++) { const x = NAV_X0 + (i + 0.5) * NAV_C, z = NAV_Z0 + (j + 0.5) * NAV_C; if (Math.abs(x) > 16.75 || Math.abs(z) > 10.75) tight[j * NAV_W + i] = 1; }
+    navTight[fi] = tight;
   });
 }
 /* 戶外：外觀檔給的可走範圍、障礙、長椅、散步點；1F 的格子地圖把基地補上，正門打通 */
@@ -2381,7 +2488,9 @@ function routePts(fi, a, b) {
   const grid = navGrids[fi]; if (!grid) return routeRooms(fi, a, b);
   if (navFree(grid, a) && navFree(grid, b) && navLOS(grid, a, b)) return [b];
   const sa = nearestFree(grid, a), sb = nearestFree(grid, b); if (sa < 0 || sb < 0) return routeRooms(fi, a, b);
-  const cells = astar(grid, sa, sb) || reachNear(grid, sa, b); if (!cells) return routeRooms(fi, a, b);
+  let cells = astar(grid, sa, sb), tightUsed = false;
+  if (!cells) { const tg = navTight[fi]; if (tg) { const ta = nearestFree(tg, a), tb = nearestFree(tg, b); const tc = ta >= 0 && tb >= 0 ? astar(tg, ta, tb) : null; if (tc) { const tl = [P(a.x, a.z), ...tc.map(navPt), P(b.x, b.z)].filter((q, k, arr) => k === 0 || Math.hypot(q.x - arr[k - 1].x, q.z - arr[k - 1].z) > 0.05); tl.shift(); tl.tight = true; return tl; } } }
+  if (!cells) cells = reachNear(grid, sa, b); if (!cells) return routeRooms(fi, a, b);
   // 拉直：a → 第一個空地 → …（看得到就跳過）… → 最後一個空地 → b
   const list = [P(a.x, a.z), ...cells.map(navPt), P(b.x, b.z)], last = list.length - 1, out = [];
   let i = 0;
@@ -2428,11 +2537,12 @@ function makePlan(d, dest) {
   if (cm && cm.dir === 'out') dest = Object.assign({}, dest, { fi: cm.fi, pt: P(cm.door.x, cm.door.z) });
   if (d.hidden && cm && cm.dir === 'in') steps.push({ t: 'show' });
   else if (d.hidden) { steps.push({ t: 'show' }); if (SITE && !dest.hide) { const s = pickSpawn(); placeOnFloor(d, GF, s); fi = GF; cur = s.clone(); } }   // 上班從人行道或斑馬線走進來
-  const walk = (f, a, b) => { if (a.distanceTo(b) < 0.15) return; steps.push({ t: 'walk', pts: routePts(f, a, b), fi: f }); };
+  const walk = (f, a, b) => { if (a.distanceTo(b) < 0.15) return; { const pts = routePts(f, a, b); steps.push({ t: 'walk', pts, fi: f, tight: !!pts.tight }); } };
   // 目的地落在桌子、沙發、圓桌裡（坐自己椅子除外）：改站到旁邊最近的空地，不要站進傢俱
   if (dest.pt && !dest.sit && !dest.hide && !dest.exact && navGrids[dest.fi] && !navFree(navGrids[dest.fi], dest.pt)) { const c = nearestFree(navGrids[dest.fi], dest.pt); if (c >= 0) { const q = navPt(c); dest.pt = P(q.x, q.z); } }
   if (fi !== dest.fi) { walk(fi, cur, ELEV); steps.push({ t: 'ride', fi: dest.fi }); fi = dest.fi; cur = ELEV.clone(); }
   walk(fi, cur, dest.pt);
+  if (dest.exact && steps.length && steps[steps.length - 1].t === 'walk') steps[steps.length - 1].exact = true;
   if (dest.hide) steps.push({ t: 'hide' });
   if (cm && cm.dir === 'out') steps.push({ t: 'hook', fn: cm.drive, instant: cm.done });
   steps.push({ t: 'arrive', dest });
@@ -2443,7 +2553,7 @@ function speedFor(st) { return RUN_FACES.includes(st.face) ? 5.4 : SLOW_FACES.in
 function sayDur(s) { return T.MathUtils.clamp(2.3 + (s ? s.length : 0) * 0.14, 2.5, 5.5); }
 function finishArrive(d, s) {
   d.arrived = true; d.moving = false;
-  const dest = s.dest || {}; if (dest.heading != null) { d.heading = dest.heading; d.body.rotation.y = d.heading; }
+  const dest = s.dest || {}; d.exactSpot = dest.exact && dest.pt ? { x: dest.pt.x, z: dest.pt.z } : null; if (!dest.sit && !dest.exact) settleSpot(d, true); if (dest.heading != null) { d.heading = dest.heading; d.body.rotation.y = d.heading; }
   if (dest.sit) { d.body.position.set(d.home.station.position.x, 0.08, d.home.station.position.z); }
   if (SITE && d.fi === GF && !d.hidden && isOutside(d.body.position)) d.nextThink = Math.max(d.nextThink, now() + rand(30, 60));   // 走那麼遠出來，多待一下再回去
   d.sayUntil = d.say.dataset.empty ? 0 : now() + sayDur(d.say.textContent);
@@ -2488,6 +2598,27 @@ function liftFeed() {   // 排隊太久就在動態報一下
   const byF = {}; w.forEach(q => (byF[q.from] = (byF[q.from] || 0) + 1)); const [fi, n] = Object.entries(byF).sort((a, b) => b[1] - a[1])[0];
   feed(`【電梯】${FLOORS[+fi].tag} 有 ${n} 人在排隊，最久等了 ${Math.round(LIFT.maxWait)} 秒`, w.find(q => q.from === +fi).d);
 }
+/* ---------- 2026-12-08 防穿模：走位保險（格子地圖規劃之外的第二道防線）----------
+ * 1) 走路時下一步若踩進不可走格（不是自己座位附近）：先試著貼牆滑動，不行就從最近的空地重新找路
+ * 2) 走到了、或原地換狀態後：腳下是傢俱就挪到最近空地；跟別人疊在一起（< 0.5 m）就錯開到旁邊的空地
+ */
+const BODY_GAP = 0.6;
+const nearOwnSeat = (d, p) => d.home.fi === d.fi && Math.hypot(p.x - d.home.station.position.x, p.z - d.home.station.position.z) < 2.2;
+function crowdedAt(d, x, z, gap = BODY_GAP) { return dolls.some(o => o !== d && o.fi === d.fi && !o.hidden && !o.riding && Math.hypot(o.body.position.x - x, o.body.position.z - z) < gap); }
+function settleSpot(d, mayOverlapSeat) {   // 站定後：不站在傢俱裡、不疊在別人身上
+  const g = navGrids[d.fi]; if (!g) return;
+  const p = d.body.position;
+  if (SITE && d.fi === GF && isOutside(p)) return;   // 戶外由外觀檔的可走範圍管
+  const bad = (x, z) => (!navFree(g, { x, z }) && !(mayOverlapSeat && nearOwnSeat(d, { x, z }))) || crowdedAt(d, x, z);
+  if (!bad(p.x, p.z)) return;
+  let best = null, bd = 1e9;
+  for (let r = 0.2; r <= 2.6 && !best; r += 0.2) for (let k = 0; k < 24; k++) {
+    const a = k / 24 * TAU, x = p.x + Math.cos(a) * r, z = p.z + Math.sin(a) * r;
+    if (bad(x, z)) continue;
+    const dd = r + Math.abs(Math.sin(a * 2)) * 0.01; if (dd < bd) { bd = dd; best = { x, z }; }
+  }
+  if (best) { p.x = best.x; p.z = best.z; }
+}
 function stepNav(d, dt) {
   const s = d.plan[0]; if (!s) { d.moving = false; return; }
   switch (s.t) {
@@ -2502,9 +2633,33 @@ function stepNav(d, dt) {
       else if (q.state === 'out') { d.lift = null; d.riding = false; placeOnFloor(d, s.fi, ELEV); d.heading = 0; d.body.rotation.y = 0; d.root.visible = true; d.plan.shift(); }
       break; }
     case 'walk': {
-      const p = d.body.position, tg = s.pts[0], dx = tg.x - p.x, dz = tg.z - p.z, dist = Math.hypot(dx, dz), step = d.speed * dt;
+      const p = d.body.position, tg = s.pts[0], dx = tg.x - p.x, dz = tg.z - p.z, dist = Math.hypot(dx, dz);
+      let yieldK = 1;   // 前面有人擋路（走道只容一人）：跟在後面慢走，不貼上去；迎面的由 phase 較大的先讓；等太久就不讓了
+      if (dist > 1e-4 && (d.yieldT || 0) < 3) for (const o of dolls) { if (o === d || o.fi !== d.fi || o.hidden || o.riding) continue; const ex = o.body.position.x - p.x, ez = o.body.position.z - p.z, ah = (ex * dx + ez * dz) / dist; if (ah <= 0 || ah > 0.62 || Math.abs(ex * dz - ez * dx) / dist > 0.32) continue; if (o.moving ? true : d.phase > o.phase) { yieldK = Math.min(yieldK, Math.max(0.15, (ah - 0.38) / 0.24)); } }
+      d.yieldT = yieldK < 1 ? (d.yieldT || 0) + dt : Math.max(0, (d.yieldT || 0) - dt * 0.5);
+      const step = d.speed * dt * yieldK;
       if (dist <= step) { p.x = tg.x; p.z = tg.z; s.pts.shift(); if (!s.pts.length) d.plan.shift(); }
-      else { p.x += dx / dist * step; p.z += dz / dist * step; const want = Math.atan2(dx, dz); let df = want - d.heading; df = Math.atan2(Math.sin(df), Math.cos(df)); d.heading += df * Math.min(1, dt * 10); d.body.rotation.y = d.heading; }
+      else {
+        const g = s.tight && navTight[d.fi] ? navTight[d.fi] : navGrids[d.fi], ox = p.x, oz = p.z; p.x += dx / dist * step; p.z += dz / dist * step;
+        if (g && !navFree(g, p) && navFree(g, { x: ox, z: oz }) && !nearOwnSeat(d, p) && !(s.exact && Math.hypot(s.pts[s.pts.length - 1].x - p.x, s.pts[s.pts.length - 1].z - p.z) < 1.4) && !(SITE && d.fi === GF && isOutside(p))) {
+          // 踩進傢俱：先試貼牆滑動，再不行退回原地、從這裡重新找路
+          p.x = ox + dx / dist * step; p.z = oz;
+          if (!navFree(g, p)) { p.x = ox; p.z = oz + dz / dist * step; }
+          if (!navFree(g, p)) { p.x = ox; p.z = oz; s.retry = (s.retry || 0) + 1; const goal = s.pts[s.pts.length - 1]; if (s.retry > 4) { p.x = goal.x; p.z = goal.z; s.pts = []; d.plan.shift(); } else { s.pts = routePts(d.fi, P(ox, oz), goal); s.tight = !!s.pts.tight; } }
+        }
+        { // 迎面走來的人互相錯開（真人會側身讓路）：靠得太近就往側邊閃，閃到傢俱裡就不閃
+          const g2 = navGrids[d.fi], lx = -dz / dist, lz = dx / dist;
+          for (const o of dolls) { if (o === d || o.fi !== d.fi || o.hidden || o.riding) continue; const ex = p.x - o.body.position.x, ez = p.z - o.body.position.z, dd = Math.hypot(ex, ez);
+            if (dd >= BODY_GAP) continue;
+            const side = Math.sign(ex * lx + ez * lz) || (d.phase > o.phase ? 1 : -1), amt = (BODY_GAP - dd) * 0.9;
+            const cand = [[lx * side, lz * side], [-lx * side, -lz * side], [dd > 1e-4 ? ex / dd : 0, dd > 1e-4 ? ez / dd : 0]];
+            for (const [ux, uz] of cand) { const nx = p.x + ux * amt, nz = p.z + uz * amt; if (!g2 || navFree(g2, { x: nx, z: nz }) || (SITE && d.fi === GF && isOutside({ x: nx, z: nz }))) { p.x = nx; p.z = nz; break; } } }
+        }
+        { // 最後一道保險：走著走著被擠進傢俱（讓路、擁擠、座位出口）就立刻推回最近的空地，不會停在模型裡
+          const gz = navGrids[d.fi]; if (gz && !s.tight && !navFree(gz, p) && !nearOwnSeat(d, p) && !(s.exact && Math.hypot(s.pts[s.pts.length - 1].x - p.x, s.pts[s.pts.length - 1].z - p.z) < 1.4) && !(SITE && d.fi === GF && isOutside(p)) && Math.abs(p.x) < 16.9 && Math.abs(p.z) < 10.9) settleSpot(d, false);
+        }
+        const want = Math.atan2(dx, dz); let df = want - d.heading; df = Math.atan2(Math.sin(df), Math.cos(df)); d.heading += df * Math.min(1, dt * 10); d.body.rotation.y = d.heading;
+      }
       d.moving = true; d.arrived = false; break; }
     case 'arrive': finishArrive(d, s); d.plan.shift(); break;
     case 'hook': d.moving = false; if (s.fn(d, dt)) { d.plan.shift(); stepNav(d, 0); } break;   // 外掛步驟（例如等車開進車位），做完回傳 true
@@ -2524,7 +2679,13 @@ function instantRun(d) {
   d.moving = false;
 }
 let autonomy = true;
+function idleSeparate(d) {   // 站著不動的人如果被別人疊到：沒坐自己位子的那位側身讓開
+  if (d.hidden || d.riding || d.plan.length || d.moving || d.fi == null) return;
+  if (d.state && d.state.seat === 'chair' && nearOwnSeat(d, d.body.position)) return;
+  if (crowdedAt(d, d.body.position.x, d.body.position.z, 0.45)) settleSpot(d, true);
+}
 function think(d, tn) {
+  idleSeparate(d);
   if (!autonomy || d.event) return;
   if (d.hidden) { if (!d.liveAbsent && !d.plan.some(s => s.t === 'hook') && tn - d.homeAt > 24 && (live || onDuty(d))) setState(d, (live && randomStateFor(d, d.liveBase)) || (ENV.period === '清晨' ? 'coffee-first' : 'focus')); return; }  // 隔天（或上班時間到了）再來
   if (d.plan.length || tn < d.nextThink) return;
@@ -3541,7 +3702,8 @@ btnSide.onclick = () => { btnSide.classList.toggle('on'); side.classList.toggle(
 
 function randomStateFor(d, base) {
   let pool = [];
-  STATES.forEach(s => { if (['walk', 'away', 'ghost'].includes(s.seat) || s.k === 'idle' || s.k === 'absent' || s.kind === '互動') return; pool.push(s.k); });
+  STATES.forEach(s => { if (['walk', 'away', 'ghost'].includes(s.seat) || s.k === 'idle' || s.k === 'absent' || s.kind === '互動' || s.kind === '運動') return; pool.push(s.k); });
+  if (!base && window.OFFICE_REALISM && OFFICE_REALISM.gym && OFFICE_REALISM.gym.choose) { const gk = OFFICE_REALISM.gym.choose(d, ENV, now()); if (gk) return gk; }   // 要不要去健身房、練什麼：每個人依自己的作息、疲勞、喜好決定
   d.quirks.forEach(q => q.fav.forEach(k => { if (SBY[k]) pool.push(k, k, k); }));
   ['focus', 'focus', 'focus', 'headphones', 'sig'].forEach(k => pool.push(k));
   const add = (ks, n) => ks.forEach(k => { if (SBY[k]) for (let i = 0; i < n; i++) pool.push(k); });   // 依台灣的時段與季節
@@ -3738,5 +3900,5 @@ requestAnimationFrame(frame);
 window.__navBlocked = (fi, p) => !navFree(navGrids[fi], p);
 window.__wxHost = { get focus() { return focus; }, floorY, floorGroups, WALL_MAT, key, hemi, renderer, scene, ENV, dolls, speak, isFree, applyEnv, setFall, fallGeo, fallVel, fallMat, FALL_N, get fallKind() { return fallKind; },
   thunder() { if (!AC || AC.state !== 'running') return; const t = AC.currentTime; tone(t + 0.6, 46, 2.8, { type: 'sawtooth', vol: 0.07, lp: 160, slide: 0.6, wet: 0.7 }); tone(t + 0.5, 90, 0.9, { type: 'triangle', vol: 0.05, lp: 300, slide: 0.4, wet: 0.5 }); } };
-window.__office = { get SAND() { return SAND; }, openSand: () => openSand(), LIFT, BOOK, WCLK, setSpeed, setLayout, get siteG() { return siteG; }, get SITE() { return SITE; }, navGrids, routePts, whereOf, NAV: { C: NAV_C, X0: NAV_X0, Z0: NAV_Z0, W: NAV_W, H: NAV_H }, LAYOUT, get occ() { return occ; },GFX, get dpr() { return renderer.getPixelRatio(); }, renderer, scene, sim(sec) { for (let k = 0; k < sec / 0.05; k++) { simOff += 0.05; const tn = now(); eventTick(tn); liftStep(0.05); dolls.forEach(d => { think(d, tn); if (d.plan.length) stepNav(d, 0.05); }); } }, dolls, setState, STATES, select, controls, resetView, setFocus, rotateBy, goTo, FLOORS, get focus() { return focus; }, get audio() { return AC; }, music: () => DECKS.map(a => ({ n: a.f, paused: a.paused, t: +a.currentTime.toFixed(1), v: +a.v.toFixed(2), err: a.error && a.error.code, unlocked: a.unlocked })) };
+window.__office = { solidOf, navSolid, SOLID: { C: SOLID_C, W: SOLID_W, H: SOLID_H }, get SAND() { return SAND; }, openSand: () => openSand(), LIFT, BOOK, WCLK, setSpeed, setLayout, get siteG() { return siteG; }, get SITE() { return SITE; }, navGrids, routePts, whereOf, NAV: { C: NAV_C, X0: NAV_X0, Z0: NAV_Z0, W: NAV_W, H: NAV_H }, LAYOUT, get occ() { return occ; },GFX, get dpr() { return renderer.getPixelRatio(); }, renderer, scene, sim(sec) { for (let k = 0; k < sec / 0.05; k++) { simOff += 0.05; const tn = now(); eventTick(tn); liftStep(0.05); dolls.forEach(d => { think(d, tn); if (d.plan.length) stepNav(d, 0.05); }); } }, dolls, setState, STATES, select, controls, resetView, setFocus, rotateBy, goTo, FLOORS, get focus() { return focus; }, get audio() { return AC; }, music: () => DECKS.map(a => ({ n: a.f, paused: a.paused, t: +a.currentTime.toFixed(1), v: +a.v.toFixed(2), err: a.error && a.error.code, unlocked: a.unlocked })) };
 })();
