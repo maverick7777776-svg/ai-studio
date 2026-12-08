@@ -32,6 +32,8 @@ const ROUNDS = Number(opt('--rounds', 2));
 const DRY = has('--dry');
 const TIMEOUT = Number(opt('--timeout', 1200)) * 1000;
 const CACHE = path.join(ROOT, '.cache', 'desk');
+const QD_OK = !has('--no-quantdesk');
+let SESSION_ID = '';
 fs.mkdirSync(CACHE, { recursive: true });
 
 const log = (...a) => console.error('[投研會議]', ...a);
@@ -248,16 +250,19 @@ function ask(id, task, context, { web = false, format } = {}) {
     ...RED.map((r) => `- 紅線：${r}`), '',
     `## 你的任務\n${task}`, '',
     context ? `## 你拿到的資料\n${context}` : '', '',
+    QD_OK && rolesById[id]?.quantdesk ? `## 量序（核心軟體）你自己開\n資料包裡的 quantdesk 欄位只是預先抓的摘要。要查什麼、用量序哪個功能，由你依自己的專長決定，用這個指令（會自動核對量序最新版並記錄你的呼叫）：\n\`node tools/finance/qd-role.mjs --role ${id} <功能> [代號]\`（先跑 menu 看功能清單）。至少真的開一次，引用時寫功能名、資料日期、量序版本。` : '',
     web ? '你可以用 WebSearch／WebFetch 上網查（優先：公開資訊觀測站、證交所、櫃買中心、公司官網與法說簡報；新聞次之）。查過的網址寫進出處。' : '這一步不用上網，只根據你拿到的資料發言。',
     '', '## 回覆格式', '先寫正文（Markdown），最後一段一定要輸出一個 ```json 區塊：', '```json', JSON.stringify(format, null, 1), '```',
     '`say` 是你在 3D 會議室裡實際講出口的一句話（40 字內，用你自己的口吻，不能是買賣建議）。',
   ].join('\n');
   const args = ['-p', '--model', MODEL, '--output-format', 'text'];
-  if (web) args.push('--allowedTools', 'WebSearch,WebFetch');
+  // 2026-12-08：角色自己開量序（量序作業台 qd-role.mjs），每次呼叫記進量序作業紀錄（session＝這場會議）
+  const tools = [...(QD_OK && rolesById[id]?.quantdesk ? ['Bash(node tools/finance/qd-role.mjs:*)'] : []), ...(web ? ['WebSearch', 'WebFetch'] : [])];
+  if (tools.length) args.push('--allowedTools', tools.join(','));
   return new Promise((resolve, reject) => {
     const t0 = Date.now();
     log(`${nameOf(id)} 開工${web ? '（上網查）' : ''}`);
-    const ch = spawn('claude', args, { stdio: ['pipe', 'pipe', 'pipe'] });
+    const ch = spawn('claude', args, { cwd: ROOT, env: { ...process.env, QD_ROLE: id, QD_SESSION: SESSION_ID }, stdio: ['pipe', 'pipe', 'pipe'] });
     let out = '', err = '';
     ch.stdout.on('data', (d) => { out += d; }); ch.stderr.on('data', (d) => { err += d; });
     const kill = setTimeout(() => ch.kill('SIGTERM'), TIMEOUT);
@@ -289,6 +294,7 @@ const VIEW = { view: '偏正｜中性｜偏負（研究觀點，不是買賣建�
 
 async function meeting(code) {
   log(`=== ${code} 開始 ===`);
+  SESSION_ID = `${TODAY}-desk-${code}`;
   const D = gatherData(code);
   const dir = path.join(ROOT, 'memory', 'finance-office', '投研會議', `${TODAY}-${code}-${D.name}`);
   fs.mkdirSync(dir, { recursive: true });
@@ -390,6 +396,14 @@ async function meeting(code) {
     seconds: [...reports, open, ...debate, devil, risk, concl, legal].reduce((s, r) => s + r.sec, 0),
     failed: [...reports, open, ...debate, devil, risk, concl, legal].filter((r) => !r.ok).map((r) => r.name),
   };
+  // 量序呼叫紀錄：誰在會議裡真的開了量序、開了什麼（量序作業台自動記的，不是角色自己說的）
+  const qdLog = path.join(ROOT, 'memory', 'finance-office', '量序作業紀錄', `${TODAY}.jsonl`);
+  const calls = fs.existsSync(qdLog) ? fs.readFileSync(qdLog, 'utf8').trim().split('\n').filter(Boolean).map((l) => JSON.parse(l)).filter((c) => c.session === SESSION_ID) : [];
+  meta.quantdeskCalls = Object.fromEntries([...new Set(transcript.map((t) => t.id))].map((rid) => [rid, calls.filter((c) => c.role === rid && !c.auto).map((c) => `${c.cmd} ${(c.args || []).join(' ')}`.trim())]));
+  fs.writeFileSync(path.join(dir, '量序呼叫紀錄.md'), [`# ${D.name}（${code}）投研會議・量序呼叫紀錄　${TODAY}`, '', `> 由量序作業台（tools/finance/qd-role.mjs）在角色呼叫當下自動寫入，工作階段 ${SESSION_ID}。`, '',
+    ...Object.entries(meta.quantdeskCalls).map(([rid, list]) => `- ${nameOf(rid)}：${list.length ? `${list.length} 次（${list.join('、')}）` : '沒有開量序'}`), '',
+    '| 時間 | 角色 | 功能 | 對象 | 量序版本 | 結果 |', '|---|---|---|---|---|---|',
+    ...calls.map((c) => `| ${c.tw} | ${c.name} | ${c.cmd}${c.auto ? '（自動核對版本）' : ''} | ${(c.args || []).join(' ')} | ${c.qd || '—'} | ${c.exit === 0 ? '成功' : '失敗'}${c.cache ? '（同日重用）' : ''} |`)].join('\n') + '\n');
   fs.writeFileSync(path.join(dir, 'meeting.json'), JSON.stringify(meta, null, 1));
   recordWorks(meta, transcript, dir);
   publish3D(meta);

@@ -1,0 +1,77 @@
+{
+  "說明": "金融辦公室排程值班表（2026-12-08，Quan：「排程的動作他們也都要進行」）。每個排程觸發時，由這裡指定的角色接手：先由 team 各自用量序作業（互相看不到），再由 lead 讀完組員的值班筆記、自己再查、做出判斷。誰用量序的哪個功能、用幾次，由角色自己決定，不寫死。排程本身負責拉最新版、上傳、通報；分析判斷以角色的值班筆記為準。",
+  "slots": {
+    "0643-version": {
+      "time": "06:43", "days": "交易日", "trigger": "trig_017CUixh45hCyYNo2bDD3jmK", "title": "量序盤前版本核對＋輕巡檢",
+      "lead": "verifier", "team": ["analyst"],
+      "task": "確認量序（GPT 會同時更新）今天是不是最新版、GPT 新加或改了什麼、量序自己的測試有沒有過、今天各排程會不會因此受影響。資料源是否健康也要看。",
+      "private": false
+    },
+    "0705-us-check": {
+      "time": "07:05", "days": "交易日", "trigger": "trig_015zJ23sH58S6CuK42JoaEiV", "title": "美股收盤後檢查並調整計劃（含夜盤恐慌閘）",
+      "lead": "fin-chief", "team": ["fin-news", "finance"],
+      "task": "昨夜美股、費半、VIX、台指夜盤與重大新聞，對今天兩個帳戶的條件單與水位有什麼影響；夜盤恐慌閘四個數字是否觸發；持股與條件單標的在量序裡的最新資料有沒有讓昨晚的計劃該改。",
+      "private": true
+    },
+    "0753-premarket": {
+      "time": "07:53", "days": "交易日", "trigger": "trig_01H8PdBJsjSpqJSiGJ7BSkTq", "title": "持倉盤前報告",
+      "lead": "fin-chief", "team": ["fin-watch", "fin-chart", "fin-news"],
+      "task": "每一檔持股今天開盤前要注意的條件價：昨天法人與融資券、關卡與型態、今天的事件；哪些數字還沒核對。",
+      "private": true
+    },
+    "0831-dt-plan": {
+      "time": "08:31", "days": "交易日", "trigger": "trig_014BANmucu8KAznyyKbzAU1N", "title": "盤前當沖計畫（當沖獨立分支，只演練）",
+      "lead": "fin-watch", "team": ["fin-chart"],
+      "task": "今天當沖篩選名單裡的個股：哪些量能、量價、型態值得演練觀察，哪些是處置／注意股要排除；量序有沒有新的當沖相關功能或筆記可以用。當沖和長短帳戶完全分開。",
+      "private": false
+    },
+    "0852-dt-paper": {
+      "time": "08:52", "days": "交易日", "trigger": "trig_01L5iTHLutKxvFd5fR5u6qGT", "title": "盤中即時紙上當沖（開盤前劇本＋收盤後檢討由角色寫）",
+      "lead": "fin-watch", "team": ["fin-chart"],
+      "task": "開盤前：為今天篩選股各寫劇本（關鍵價、要等的個股型態、不做的條件），用量序看型態與量價。盤中每 3～5 分鐘的看盤由排程代守漂哨執行並記錄。收盤後：檢討每筆判斷。",
+      "private": false
+    },
+    "0855-watch": {
+      "time": "08:55", "days": "交易日", "trigger": "trig_01FRjgqsYPKdqP5aegktdCTk", "title": "持倉盤中監看（開盤前門檻＋收盤確認由角色定）",
+      "lead": "fin-watch", "team": ["finance"],
+      "task": "開盤前：每檔持股與條件單今天什麼算「異動」（門檻、基準）、碰到停損／加碼時費後虧損多少（用量序 risk）。盤中監看程式由排程執行；13:31 收盤確認後守漂哨寫當天異動紀錄。",
+      "private": true
+    },
+    "1343-dt-replay": {
+      "time": "13:43", "days": "交易日", "trigger": "trig_01BdBZ4rzNHkwSZ9EWhHpR27", "title": "當沖收盤資料累積＋回放",
+      "lead": "analyst", "team": ["finance"],
+      "task": "今天的當沖回放結果在統計上站不站得住（樣本數、費後、是否贏隨機組）；用全額手續費算成本後還剩什麼。",
+      "private": false
+    },
+    "1613-dt-blind": {
+      "time": "16:13", "days": "交易日", "trigger": "trig_01L7jMEgkZRTbYJ8fztqGaBk", "title": "當沖盲測演練＋檢討＋驗證",
+      "lead": "fin-chart", "team": ["analyst"],
+      "task": "盲測局裡讀盤的判斷對不對（個股自己的價、量、VWAP、型態）；新假設能不能寫成規則、樣本內外四格是否都過門檻。",
+      "private": false
+    },
+    "1817-review": {
+      "time": "18:17", "days": "交易日", "trigger": "trig_018L3QVqdVFS2RNpKDMUV1Do", "title": "收盤全面復盤＋修訂交易企劃（18:00～21:00）",
+      "lead": "fin-chief", "team": ["fin-research", "fin-news", "fin-chart", "fin-watch", "fin-model", "finance"],
+      "task": "今天收盤後的全面復盤：條件單成立了哪些、持股對照關卡與停損、熱點與資金、長期標的基本面與估值；交易企劃要不要改、改哪一條、證據是什麼。",
+      "private": true
+    },
+    "1907-six-price": {
+      "time": "19:07", "days": "交易日", "trigger": "trig_01S3oYq9JNjYEMn2G9ZfcNpi", "title": "收盤後全面量化＋兩帳戶六價表",
+      "lead": "fin-chart", "team": ["fin-model", "finance", "fin-research"],
+      "task": "兩個帳戶每一檔的壓力、停利、均價、停損、加碼、減碼六個價位：每個價位的依據（16 層、法則總庫、財務體質、關卡、量序結構與風控），和昨天比變了什麼。",
+      "private": true
+    },
+    "2137-inspect": {
+      "time": "21:37", "days": "交易日", "trigger": "trig_01LQBKL5jdGZCLTfofgcLghQ", "title": "量化平台每日巡檢精進優化",
+      "lead": "verifier", "team": ["analyst"],
+      "task": "今天量序與工作室量化工具哪裡壞了、資料對不對得上官方、回測結論有沒有翻轉、工作室工具和量序同一個數字是否一致；挑 1～2 件最值得改的。",
+      "private": false
+    },
+    "sat-weekly": {
+      "time": "週六 10:23", "days": "週六", "trigger": "trig_018Vp6qajhBQpRwauVPVc4Mb", "title": "量化平台每週深度巡檢＋Colab 回測準備",
+      "lead": "analyst", "team": ["verifier"],
+      "task": "本週 GPT 在量序改了什麼、工作室有沒有跟上；所有「驗證中」的假設用本週新資料重跑；Colab 完整回測要準備哪些資料。",
+      "private": false
+    }
+  }
+}
