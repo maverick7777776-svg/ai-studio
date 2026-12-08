@@ -17,7 +17,7 @@ Quan 2026-11-17 定案：「之後創作的角色都有自己的獨立思考、�
 | 2 | 判斷準則：固定會問的問題，要看到什麼證據才點頭 | `mind.asks`、`mind.evidence` | 建立時 |
 | 3 | 底線：什麼時候說不，什麼理由能說服他 | `mind.saysNoWhen`、`mind.persuadedBy` | 建立時 |
 | 4 | 盲點：容易看錯的地方，指定一位同事來補 | `mind.blindSpot`、`mind.coveredBy` | 建立時 |
-| 5 | 自己的記憶：做過的事、教訓、改變過的看法（3 筆以上） | `memory/roles/<id>.md` | 上工後 |
+| 5 | 自己的記憶：做過的事、教訓、改變過的看法（3 筆以上；怎麼記、怎麼想起、何時反思見 [CHARACTER-MIND.md](CHARACTER-MIND.md)） | `memory/roles/<id>.md` | 上工後 |
 | 6 | 品味與好奇心：喜歡什麼樣的成品，沒人派工時主動做什麼 | `mind.taste`、`mind.curiosity` | 建立時 |
 | 7 | 人際關係：常和誰爭、信任誰 | `mind.arguesWith`、`mind.trusts` | 建立時 |
 

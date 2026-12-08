@@ -1,1 +1,2 @@
 - 2026-12-05｜新工具｜gamedev-skills 精選六技能｜[vendor/gamedev-skills/SOURCE.md](../../../vendor/gamedev-skills/SOURCE.md)｜每日外部成果整合帶回（Apache-2.0，純文件）。Three.js 場景、材質燈光、鏡頭、行為樹效用 AI、效能預算。
+- 2026-12-08｜學習｜角色怎麼自己想：記憶、反思、計畫｜[docs/CHARACTER-MIND.md](../../../docs/CHARACTER-MIND.md)｜每日外部成果整合：從 Generative Agents 論文學原理，接上角色標準第 5 項；下一步三項待排。
