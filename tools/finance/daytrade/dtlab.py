@@ -292,10 +292,57 @@ def S_note13(b, T, c):
     if cl < o: return [(i, -1, o * 1.01, '開盤 13 分鐘跌破開盤價（量序筆記 NOTE-S）')]
     return []
 
+def S_squeeze(b, T, c, min_abs=0):
+    """演練心得 L7（12/08 第 2、4 局）：09:30～12:30，前 15 分鐘窄幅（寬 ≤0.35 日 ATR）且量縮（平均單根量 < 當天到此的平均），
+    然後一根 ≥2 倍量收在箱頂上、且在 VWAP 上 → 多；鏡像（箱底下、VWAP 下）→ 空。停損放箱子另一邊外一檔。
+    min_abs：L11 絕對量門檻（前 30 分鐘成交股數），量太稀的不做。"""
+    atr = c['f']['atr']; n = max(3, 15 // c['iv']); n30 = max(6, 30 // c['iv'])
+    for i in range(n, len(b)):
+        x = b[i]
+        if x['m'] < 30 or x['m'] > 210: continue
+        w = b[i - n:i]; hi = max(y['h'] for y in w); lo = min(y['l'] for y in w)
+        if hi - lo > 0.35 * atr: continue
+        day_avg = sum(y['v'] for y in b[:i]) / i
+        if sum(y['v'] for y in w) / n >= day_avg: continue
+        if min_abs and sum(y['v'] for y in b[max(0, i - n30):i]) < min_abs: continue
+        if T[i]['bar_rel'] < 2: continue
+        if x['c'] > hi and x['c'] > T[i]['vwap']: return [(i, 1, lo - tick(lo), '量縮窄幅後帶量突破')]
+        if x['c'] < lo and x['c'] < T[i]['vwap']: return [(i, -1, hi + tick(hi), '量縮窄幅後帶量跌破')]
+    return []
+
+def S_squeeze_liq(b, T, c):
+    """L7＋L11：同 squeeze，但前 30 分鐘成交要 ≥300 張（量太稀的倍數沒意義）。"""
+    return S_squeeze(b, T, c, min_abs=300_000)
+
+def S_retest(b, T, c):
+    """演練心得 L10（12/08 第 3、5 局，追爆量破底兩次失敗）：跌破當日低（至少 30 分鐘前形成）那根不追，
+    等反彈回到跌破點 ±0.15 ATR 內、又收黑跌回跌破點下且在 VWAP 下 → 空，停損反彈高點外；突破當日高的鏡像 → 多。10:00～12:30。"""
+    atr = c['f']['atr']; n30 = max(6, 30 // c['iv'])
+    lvl_dn = lvl_up = None; brk_dn = brk_up = None; reb_hi = -1e18; reb_lo = 1e18
+    for i in range(n30, len(b)):
+        x = b[i]
+        if x['m'] > 210: break
+        old = b[:i - n30 + 1]; olo = min(y['l'] for y in old); ohi = max(y['h'] for y in old)
+        if brk_dn is None and x['m'] >= 45 and x['c'] < olo and min(y['l'] for y in b[i - n30 + 1:i]) >= olo:
+            brk_dn, lvl_dn, reb_hi = i, olo, x['h']
+        if brk_up is None and x['m'] >= 45 and x['c'] > ohi and max(y['h'] for y in b[i - n30 + 1:i]) <= ohi:
+            brk_up, lvl_up, reb_lo = i, ohi, x['l']
+        if brk_dn is not None and brk_dn >= 0 and i > brk_dn:
+            reb_hi = max(reb_hi, x['h'])
+            if reb_hi > lvl_dn + 0.3 * atr: brk_dn = -1  # 反彈太多＝跌破失敗，取消
+            elif x['m'] >= 60 and reb_hi >= lvl_dn - 0.15 * atr and x['c'] < x['o'] and x['c'] < lvl_dn and x['c'] < T[i]['vwap'] and i - brk_dn >= 2:
+                return [(i, -1, reb_hi + tick(reb_hi), '跌破當日低後回測失敗')]
+        if brk_up is not None and brk_up >= 0 and i > brk_up:
+            reb_lo = min(reb_lo, x['l'])
+            if reb_lo < lvl_up - 0.3 * atr: brk_up = -1
+            elif x['m'] >= 60 and reb_lo <= lvl_up + 0.15 * atr and x['c'] > x['o'] and x['c'] > lvl_up and x['c'] > T[i]['vwap'] and i - brk_up >= 2:
+                return [(i, 1, reb_lo - tick(reb_lo), '突破當日高後回測守住')]
+    return []
+
 STRATS = dict(learn1=S_learn1, note13=S_note13, orb=S_orb, vwap=S_vwap, gapgo=S_gapgo, gapfade=S_gapfade, box=S_box, fakeout=S_fakeout,
-              pullback=S_pullback, flush=S_flush, late=S_late)
+              pullback=S_pullback, flush=S_flush, late=S_late, squeeze=S_squeeze, squeeze_liq=S_squeeze_liq, retest=S_retest)
 NAMES = dict(learn1='演練心得1：量縮假突破反向', note13='量序筆記：開盤 13 分鐘多空', orb='開盤區間突破', vwap='VWAP 回測', gapgo='跳空續攻', gapfade='跳空回補／收復', box='盤中箱型突破',
-             fakeout='假突破反手', pullback='強勢股第一次拉回', flush='開盤急殺反彈', late='尾盤強勢', random='隨機對照組')
+             fakeout='假突破反手', pullback='強勢股第一次拉回', flush='開盤急殺反彈', late='尾盤強勢', squeeze='演練心得 L7：量縮窄幅後帶量突破', squeeze_liq='L7＋L11：同上但前 30 分成交 ≥300 張', retest='演練心得 L10：破底／過高後回測再進', random='隨機對照組')
 
 # ============================================================ 執行
 def run_trade(b, T, sig, f, cfg):
