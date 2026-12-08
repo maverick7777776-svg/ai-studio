@@ -67,6 +67,27 @@ def daily_features(daily, day):
                 limit_up_prev=c[-1] >= rt(c[-2] * 1.1, False) - 1e-9)
 
 # ============================================================ ① 盤前量化篩選
+# 處置股／注意股排除（Quan 12/08：每一筆樣本都要先過當沖篩選名單）。資料由 crawl_alerts.py 產生。
+ALERTS_PATH = os.environ.get('DT_ALERTS', '/mnt/project-files/ai-studio/finance/當沖資料/alerts.json')
+_ALERTS = None
+
+def alerts():
+    global _ALERTS
+    if _ALERTS is None:
+        _ALERTS = {'disposal': [], 'attention': {}}
+        if os.path.exists(ALERTS_PATH):
+            try: _ALERTS = json.load(open(ALERTS_PATH))
+            except Exception: pass
+    return _ALERTS
+
+def alert_reason(sym, day, prev_day):
+    """day 當天在處置期間 → 處置；前一個交易日收盤後被公布注意 → 注意。"""
+    A = alerts()
+    for r in A['disposal']:
+        if r['sym'] == sym and r['start'] <= day <= (r['end'] or r['start']): return '處置'
+    if prev_day and sym in A['attention'].get(prev_day, ()): return '注意'
+    return None
+
 def screen(data, day, cfg=SCREEN):
     """全市場（本機資料夾內所有上市櫃股票）符合條件的全部列出，依分數排序；不設檔數上限。"""
     rows = []
@@ -82,6 +103,9 @@ def screen(data, day, cfg=SCREEN):
         if not cfg['min_atr_pct'] <= f['atr_pct'] <= cfg['max_atr_pct']: why.append('波動')
         if abs(f['bias20']) > cfg['max_bias20']: why.append('乖離')
         if f['limit_up_prev']: why.append('前日漲停')
+        prev_day = max((k for k in d['daily'] if k < day), default=None)
+        ar = alert_reason(sym, day, prev_day)
+        if ar: why.append(ar)
         # 分數：流動性（對數成交值）、波動在 3～6% 最好、近 5 日強弱、量能放大
         score = (math.log10(max(f['avg_value20'], 1)) - 9) * 2 + (2 - abs(f['atr_pct'] - 4.5) / 1.5) \
                 + max(-2, min(2, f['ret5'] / 5)) + max(-1, min(2, f['prev_value'] / f['avg_value20'] - 1))
@@ -256,9 +280,21 @@ def S_learn1(b, T, c):
             return [(i, -1, T[i]['hi'] + tick(T[i]['hi']), '量縮假突破後帶量跌回 VWAP')]
     return []
 
-STRATS = dict(learn1=S_learn1, orb=S_orb, vwap=S_vwap, gapgo=S_gapgo, gapfade=S_gapfade, box=S_box, fakeout=S_fakeout,
+def S_note13(b, T, c):
+    """量序「手寫當沖筆記」NOTE-L/S（photo-strategy-catalog.js）：09:00–09:13 決定是否出手。
+    開盤價上下 0.6% 內來回、開平盤整 → 不做；09:13 站上開盤價且曾離開 0.6% 帶 → 多，停損開盤價下 1%；
+    跌破開盤價 → 空，停損開盤價上 1%。筆記沒有可復現績效，這裡只是把它變成可測的假說。"""
+    o = b[0]['o']; pre = [x for x in b if x['m'] < 13]
+    if len(pre) < 3: return []
+    if max(x['h'] for x in pre) <= o * 1.006 and min(x['l'] for x in pre) >= o * 0.994: return []
+    i = len(pre) - 1; cl = pre[-1]['c']
+    if cl > o: return [(i, 1, o * 0.99, '開盤 13 分鐘站上開盤價（量序筆記 NOTE-L）')]
+    if cl < o: return [(i, -1, o * 1.01, '開盤 13 分鐘跌破開盤價（量序筆記 NOTE-S）')]
+    return []
+
+STRATS = dict(learn1=S_learn1, note13=S_note13, orb=S_orb, vwap=S_vwap, gapgo=S_gapgo, gapfade=S_gapfade, box=S_box, fakeout=S_fakeout,
               pullback=S_pullback, flush=S_flush, late=S_late)
-NAMES = dict(learn1='演練心得1：量縮假突破反向', orb='開盤區間突破', vwap='VWAP 回測', gapgo='跳空續攻', gapfade='跳空回補／收復', box='盤中箱型突破',
+NAMES = dict(learn1='演練心得1：量縮假突破反向', note13='量序筆記：開盤 13 分鐘多空', orb='開盤區間突破', vwap='VWAP 回測', gapgo='跳空續攻', gapfade='跳空回補／收復', box='盤中箱型突破',
              fakeout='假突破反手', pullback='強勢股第一次拉回', flush='開盤急殺反彈', late='尾盤強勢', random='隨機對照組')
 
 # ============================================================ 執行
@@ -376,7 +412,7 @@ PLAYBOOK = [
 def plan(data, day, names):
     rows = screen(data, day); ok = [r for r in rows if r['ok']]
     L = [f'# {day} 當沖計畫（研究與模擬用，不是下單指示）', '',
-         f'全市場資料 {len(rows)} 檔，符合當沖條件 {len(ok)} 檔（股價 20～1500、前日成交值 ≥5 億、20 日均值 ≥10 億、日波動 2～10%、乖離 ≤20%、前日沒漲停）。', '',
+         f'全市場資料 {len(rows)} 檔，符合當沖條件 {len(ok)} 檔（股價 20～1500、前日成交值 ≥5 億、20 日均值 ≥10 億、日波動 2～10%、乖離 ≤20%、前日沒漲停、非處置股、前一交易日未被公布注意）。', '',
          '## 一、盤前名單（依分數排序，全部列出）', '', '| # | 代號 | 名稱 | 分數 | 日波動% | 20日均值(億) | 近5日% | 乖離% |', '|---|---|---|---|---|---|---|---|']
     for k, r in enumerate(ok, 1):
         L.append(f"| {k} | {r['sym']} | {names.get(r['sym'], '')} | {r['score']} | {r['atr_pct']:.2f} | {r['avg_value20'] / 1e8:.1f} | {r['ret5']:+.1f} | {r['bias20']:+.1f} |")
