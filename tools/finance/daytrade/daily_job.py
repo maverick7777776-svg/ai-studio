@@ -19,6 +19,8 @@ import argparse, datetime as dt, glob, json, os, subprocess, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
 TZ = dt.timezone(dt.timedelta(hours=8))
+# 手續費折數：Quan 12/07 實單截圖為不打折（1.0）；券商若有退佣，設環境變數 DT_DISC（例 0.3）
+DISC = os.environ.get('DT_DISC', '1.0')
 PY = [sys.executable, '-I']
 LOG = os.path.join(ROOT, 'memory', 'finance-office', '當沖演練')
 
@@ -82,7 +84,7 @@ def premarket(day, store):
         return msg
     syms = ['^TWII'] + [u['sym'] for u in uni]
     sh(PY + [os.path.join(HERE, 'fetch_intraday.py'), '--out', os.path.join(store, '5m'), '--interval', '5m', '--range', '60d'] + syms)
-    p = sh(PY + [os.path.join(HERE, 'dtlab.py'), '--data', os.path.join(store, '5m'), '--plan', day, '--names', os.path.join(store, 'universe.json')])
+    p = sh(PY + [os.path.join(HERE, 'dtlab.py'), '--data', os.path.join(store, '5m'), '--plan', day, '--names', os.path.join(store, 'universe.json'), '--disc', DISC])
     if p.returncode or not p.stdout.strip():
         return 'dtlab --plan 失敗：' + p.stderr[-500:]
     plan = p.stdout + f"\n\n---\n股票池：{msg}。資料庫：{store}。產生時間 {dt.datetime.now(TZ):%Y-%m-%d %H:%M}（台灣）。\n"
@@ -118,7 +120,7 @@ def postmarket(day, store):
             days_1m.add(b['t'][:10])
     out_json = os.path.join(LOG, '每日dtlab', f'{day}-dtlab-1m.json')
     os.makedirs(os.path.dirname(out_json), exist_ok=True)
-    p = sh(PY + [os.path.join(HERE, 'dtlab.py'), '--data', os.path.join(store, '1m'), '--seeds', '50', '--out', out_json])
+    p = sh(PY + [os.path.join(HERE, 'dtlab.py'), '--data', os.path.join(store, '1m'), '--seeds', '50', '--out', out_json, '--disc', DISC])
     txt = [f'# {day} 當沖每日回放（dtlab，1 分 K 累積資料）', '',
            f'- 股票池 {len(uni)} 檔；這次新併入 1 分 K {n_new} 根；資料庫裡 1 分 K 涵蓋 {len(days_1m)} 個交易日。',
            '- 只做研究與模擬，不是下單指示。', '', '```', (p.stdout or p.stderr)[-6000:], '```', '']
