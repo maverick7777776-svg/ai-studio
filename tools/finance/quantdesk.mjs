@@ -47,7 +47,7 @@ function need() {
   if (major < 24 && !need.warned) { need.warned = true; log(`提醒：量序官方要求 Node 24，目前 ${process.versions.node} 可跑但 SQLite 屬實驗功能。`); }
 }
 const run = (bin, args, o = {}) => spawnSync(bin, args, { stdio: 'inherit', cwd: QD, shell: isWin, ...o });
-function deps() { if (!fs.existsSync(path.join(QD, 'node_modules'))) run('npm', ['ci']); }
+function deps() { if (!fs.existsSync(path.join(QD, 'node_modules'))) run('npm', ['ci'], { stdio: [0, 2, 2] }); } // npm 訊息走 stderr，避免第一次啟動時污染 --json 輸出
 
 function portOpen() {
   return new Promise((ok) => { const s = net.connect(PORT, '127.0.0.1'); s.once('connect', () => { s.end(); ok(true); }); s.once('error', () => ok(false)); });
