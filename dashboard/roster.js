@@ -278,6 +278,25 @@ window.__ROSTER__ = [
   ]
  },
  {
+  "id": "coach",
+  "name": "領浪師",
+  "post": "健身教練",
+  "dept": "direct",
+  "lead": 0,
+  "sup": "boss",
+  "skills": [
+   "運動訓練原理",
+   "動作分析與矯正",
+   "運動傷害預防",
+   "心肺與肌力課表設計",
+   "急救與 AED 操作"
+  ],
+  "tools": [
+   "當日課表與器材巡檢表",
+   "auto-skill-finder"
+  ]
+ },
+ {
   "id": "colorist",
   "name": "染幀師",
   "post": "剪輯調色師",
