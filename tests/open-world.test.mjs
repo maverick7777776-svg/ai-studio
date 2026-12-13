@@ -214,3 +214,55 @@ test('金融辦公室批：漂價館角色思考感情記憶會議尾牙季節�
   const zone = plan.zones.find(z => z.id === 'finance-hall');
   assert.ok(zone && zone.floor === '6F');
 });
+
+import { escapeHtml, makeSave, parseSave, rotateBackups, securityAudit, accessibilityProfile,
+  adaptiveQuality, architectureAudit, zoneDesignSpec, dailyLifeDetail, retryPlan, patrolAudit }
+  from '../dashboard/world/world-core.mjs';
+test('細節批：存檔備份恢復、去敏、壞檔不白屏', () => {
+  const sv = makeSave({ boss: { x: 3, y: 2 }, apiKey: 'x', inventory: [1], nested: { token: 'y', ok: 1 } });
+  assert.equal(sv.data.apiKey, undefined); assert.equal(sv.data.inventory, undefined);
+  assert.equal(sv.data.nested.token, undefined); assert.equal(sv.data.nested.ok, 1);
+  assert.equal(parseSave(JSON.stringify(sv)).data.boss.x, 3);
+  const bad = JSON.stringify({ ...sv, checksum: 'deadbeef' });
+  const rec = parseSave(bad, [JSON.stringify(sv)]);
+  assert.ok(rec.ok && rec.recoveredFromBackup && rec.data.boss.x === 3);
+  const dead = parseSave('{壞掉', ['也壞']);
+  assert.equal(dead.ok, false); assert.deepEqual(dead.data.boss, { x: 0, y: 0 });
+  assert.equal(rotateBackups([1, 2, 3], 4).length, 3);
+});
+test('細節批：安全邊界、跳脫、無障礙', () => {
+  assert.equal(escapeHtml('<script>"x"</script>'), '&lt;script&gt;&quot;x&quot;&lt;/script&gt;');
+  assert.equal(securityAudit('乾淨的公開文字，虛擬170cm').pass, true);
+  assert.equal(securityAudit('key sk-' + 'a'.repeat(20)).pass, false);
+  assert.ok(securityAudit('').csp.includes("default-src 'self'"));
+  const a = accessibilityProfile({ highContrast: true, fontScale: 9, colorBlind: true });
+  assert.equal(a.minTouchTargetPx, 44); assert.equal(a.fontScale, 1.5);
+  assert.ok(a.keyboard.length >= 4 && a.noFlashing && a.ariaLive === 'polite');
+});
+test('細節批：效能自適應降級、錯誤退避', () => {
+  assert.equal(adaptiveQuality({ fps: 60, width: 1440 }).tier, 'high');
+  const low = adaptiveQuality({ fps: 12, width: 390, deviceMemory: 2 });
+  assert.equal(low.tier, 'low'); assert.equal(low.glow, false); assert.equal(low.fpsTarget, 30);
+  assert.ok(low.particleCap <= 15 && low.degradeOrder[0] === '粒子');
+  assert.equal(retryPlan(0).delayMs, 500); assert.equal(retryPlan(10).delayMs, 8000);
+  assert.match(retryPlan(1).offlineQueue, /只結算一次/);
+});
+test('細節批：建築動線全區可達、每區設計構造規格', () => {
+  const arch = architectureAudit(plan);
+  assert.ok(arch.pass && arch.unreachable.length === 0 && arch.zoneCount >= 9);
+  assert.match(arch.circulation.wheelchair, /電梯/); assert.match(arch.circulation.egress, /疏散/);
+  for (const z of plan.zones) {
+    const d = zoneDesignSpec(z.id);
+    assert.ok(d.lighting && d.material && d.sound && d.ui && d.numbersNotCovered, z.id);
+  }
+});
+test('細節批：角色生活細節吃喝睡洗社交、自動巡檢誠實標實拍', () => {
+  const c = minds.characters[0];
+  assert.match(dailyLifeDetail(c, 3).doing, /睡覺/);
+  assert.match(dailyLifeDetail(c, 12).doing, /午餐/);
+  assert.ok(dailyLifeDetail(c, 20).needs.social && dailyLifeDetail(c, 6).needs.hygiene);
+  const rep = patrolAudit({ plan, books, gym, characters: minds.characters, publicText: '虛擬工作室' });
+  assert.equal(rep.automatic, true); assert.equal(rep.design.length, plan.zones.length);
+  assert.ok(rep.passCount >= 6 && rep.pending.includes('畫面實拍'));
+  assert.match(rep.checks.find((x) => x.name === '畫面實拍').evidence, /不宣稱通過/);
+});

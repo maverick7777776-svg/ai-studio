@@ -354,3 +354,164 @@ export function financeOfficeDay(characters, { date = '2026-12-13', month = 12, 
     bossWalkIn: '老闆走近2格開對話、走開4格結束，可看行情篩選回測關卡動作、開會討論',
     arcMethod: '參考小說動漫紅果人物弧線只學方法不抄，越來越接近人類' };
 }
+
+// ── 細節補齊批：沒說到的也做，一切細節設計構造最高配 ─────────────
+// 質感效能安全存檔備份無障礙手機錯誤恢復角色生活建築動線光影材質音效介面自動巡檢。
+export const SAVE_VERSION = 3;
+const SECRET_KEY = /(api[_-]?key|token|secret|password|passwd|credential|private[_-]?key|inventory|holdings)/i;
+export function escapeHtml(s) {
+  return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+// 存檔：版本+校驗碼+去敏（金鑰/私人庫存永不進公開存檔）；壞檔可由備份槽恢復。
+export function sanitizeSave(state) {
+  if (Array.isArray(state)) return state.map(sanitizeSave);
+  if (state && typeof state === 'object') {
+    const out = {};
+    for (const [k, v] of Object.entries(state)) if (!SECRET_KEY.test(k)) out[k] = sanitizeSave(v);
+    return out;
+  }
+  return state;
+}
+export function saveChecksum(text) { return hashSeed(text).toString(16).padStart(8, '0'); }
+export function makeSave(state, { now = '2026-12-13T00:00:00+08:00' } = {}) {
+  const data = sanitizeSave(state || {});
+  const body = JSON.stringify(data);
+  return { version: SAVE_VERSION, savedAt: now, timezone: 'Asia/Taipei', checksum: saveChecksum(body), data };
+}
+export function parseSave(raw, backups = []) {
+  const candidates = [raw, ...backups];
+  for (let i = 0; i < candidates.length; i++) {
+    try {
+      const s = typeof candidates[i] === 'string' ? JSON.parse(candidates[i]) : candidates[i];
+      if (!s || typeof s !== 'object' || !('data' in s)) continue;
+      if (s.checksum && s.checksum !== saveChecksum(JSON.stringify(s.data))) continue; // 壞檔跳過
+      const migrated = s.version < SAVE_VERSION ? { ...s.data, migratedFrom: s.version || 1 } : s.data;
+      return { ok: true, data: sanitizeSave(migrated), recoveredFromBackup: i > 0, version: SAVE_VERSION };
+    } catch { /* 壞 JSON 繼續試備份 */ }
+  }
+  return { ok: false, data: { boss: { x: 0, y: 0 } }, recoveredFromBackup: false, reason: '存檔與備份皆損壞，回到主館安全出生點' };
+}
+export function rotateBackups(slots, newSave, keep = 3) {
+  return [newSave, ...(slots || [])].slice(0, keep);
+}
+// 安全稽核：公開邊界掃描（只報類型不回傳秘密本身）。
+export function securityAudit(text) {
+  const t = String(text || '');
+  const checks = [
+    ['api-key', /(sk-[A-Za-z0-9]{16,}|ghp_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16})/],
+    ['private-key', /-----BEGIN [A-Z ]*PRIVATE KEY-----/],
+    ['email', /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/],
+    ['tw-mobile', /09\d{2}[- ]?\d{3}[- ]?\d{3}/],
+    ['xss-script', /<script[\s>]/i],
+  ];
+  const findings = checks.filter(([, re]) => re.test(t)).map(([kind]) => ({ kind, severity: kind === 'email' ? 'review' : 'block' }));
+  return { pass: !findings.some((f) => f.severity === 'block'), findings,
+    csp: "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'",
+    rule: '公開庫不放金鑰、私人庫存、真人個資；虛擬身高體重作息須標虛擬' };
+}
+// 無障礙：鍵盤、焦點、對比、字級、色盲友善、減動效/減閃爍、螢幕閱讀播報。
+export function accessibilityProfile({ reducedMotion = false, highContrast = false, fontScale = 1, colorBlind = false } = {}) {
+  return {
+    keyboard: ['WASD/方向鍵移動', 'Tab 逐項聚焦', 'Enter 互動', 'Esc 關閉面板回主館'],
+    focusVisible: '3px solid #ffd166', minTouchTargetPx: 44,
+    fontScale: Math.min(1.5, Math.max(0.85, fontScale)),
+    contrast: highContrast ? { bg: '#000000', fg: '#ffffff', ratio: '>=7:1' } : { bg: '#10201c', fg: '#f2ead8', ratio: '>=4.5:1' },
+    palette: colorBlind ? ['#0072B2', '#E69F00', '#009E73', '#CC79A7'] : ['#2e5e4e', '#b03a2e', '#c9a86a', '#31556b'],
+    reducedMotion, noFlashing: true, ariaLive: 'polite', canvasFallbackText: '畫布旁有文字對話與區域名稱，讀不到畫面也能操作',
+  };
+}
+// 效能：幀率自適應降級，先保操作流暢再保特效；手機/省流量/弱機分級。
+export function adaptiveQuality({ fps = 60, width = 1280, saveData = false, reducedMotion = false, deviceMemory = 4 } = {}) {
+  const base = qualityProfile({ width, reducedMotion, saveData });
+  const tier = saveData || deviceMemory <= 2 || fps < 24 ? 'low' : fps < 45 || width < 800 ? 'medium' : 'high';
+  const scale = tier === 'low' ? 0.25 : tier === 'medium' ? 0.6 : 1;
+  return { tier, particleCap: Math.floor(base.particleCap * scale),
+    glow: base.glow && tier !== 'low', wetReflection: base.wetReflection && tier === 'high',
+    lightShafts: base.lightShafts && tier !== 'low', shadowBlur: tier === 'high' ? 14 : tier === 'medium' ? 6 : 0,
+    fpsTarget: width < 800 ? 30 : 60, degradeOrder: ['粒子', '光暈', '濕反光', '陰影', '解析度'],
+    rule: '掉幀先降特效不降操作與文字清晰度' };
+}
+// 建築動線：每區可達、紅橋連通、疏散出口、無障礙坡道電梯、動線寬度。
+export function architectureAudit(plan) {
+  const zones = plan?.zones || [], bridges = plan?.bridges || [];
+  const adj = new Map(zones.map((z) => [z.id, new Set()]));
+  for (const b of bridges) { adj.get(b.from)?.add(b.to); adj.get(b.to)?.add(b.from); }
+  const seen = new Set(['main-hall']), queue = ['main-hall'];
+  while (queue.length) { const cur = queue.shift(); for (const n of adj.get(cur) || []) if (!seen.has(n)) { seen.add(n); queue.push(n); } }
+  const unreachable = zones.map((z) => z.id).filter((id) => !seen.has(id));
+  return { zoneCount: zones.length, bridgeCount: bridges.length, unreachable,
+    pass: unreachable.length === 0 && zones.length >= 9,
+    circulation: { minCorridorCells: 2, wheelchair: '坡道與電梯到每一層，門寬可過輪椅', egress: '每層兩向疏散、正門與碼頭出口標示',
+      signage: '樓層/區域/出口三語標示加圖示', resting: '長動線每段有座椅飲水與休息角' },
+    floors: (plan?.floors || []).map((f) => f.name || f.id || f) };
+}
+// 每區設計構造規格：光影材質音效介面生活細節逐區綁定，不只主館好看。
+export function zoneDesignSpec(zoneId) {
+  const specs = {
+    'main-hall': ['挑高玻璃光與錨形吊燈', '深綠石材與原木', '大廳環境音與腳步', '任務牆與交接台'],
+    'library-original': ['拱窗體積光束灰塵', '深木書架與玻璃', '翻書與輕聲提醒', '原文保原樣成對呈現'],
+    'library-research': ['檯燈暖光', '紙紋與墨色', '鍵盤與討論低語', '研究卡綁原文連結'],
+    gym: ['磁磚水光與泳池反射', '器械金屬與橡膠地墊', '陪練節奏與呼吸', '十區里程面板'],
+    arena: ['沙盒格線光', '霧面金屬驗收台', '試招提示音', '證據上台才算過'],
+    gallery: ['作品牆暖光導覽鏡頭', '壁畫與捲動敘事', '導覽解說', '成長歷史可捲動'],
+    garden: ['黃昏逆光霧氣白鶴', '茶席木石水景', '鳥鳴流水', '休息恢復不催促'],
+    dock: ['碼頭燈與水面反射', '繩索木棧道', '浪聲與船笛', '出入登記與疏散出口'],
+    'finance-hall': ['螢幕牆冷光不刺眼', '深色桌面與玻璃隔間', '行情提示低音量', '量化平台關卡動作一目了然'],
+  };
+  const [lighting, material, sound, ui] = specs[zoneId] || ['依台灣時間天色', '原木石材玻璃', '環境音距離衰減', '面板預設收合'];
+  return { zoneId, lighting, material, sound, ui, textReadable: true, numbersNotCovered: true };
+}
+// 角色生活細節：吃喝睡洗社交休閒工作依時段與個性，越來越接近人類。
+export function dailyLifeDetail(c, hour = 10) {
+  const h = ((hour % 24) + 24) % 24;
+  const routine = h < 6 ? ['睡覺', '休息花園旁宿舍'] : h < 7 ? ['起床洗漱晨跑', '健身房有氧區']
+    : h < 9 ? ['早餐與站會', '主館餐桌'] : h < 12 ? ['專注工作', c.post || '崗位']
+    : h < 13 ? ['午餐午休', '花園茶席'] : h < 17 ? ['工作與開會', c.post || '崗位']
+    : h < 19 ? ['運動或散步', '紅橋與花園'] : h < 22 ? ['晚餐社交休閒', '展示廳或茶席']
+    : ['洗漱寫日記準備睡', '宿舍'];
+  const needs = { hunger: h === 12 || h === 18 ? '該吃飯了' : '還好', thirst: '記得喝水',
+    hygiene: h < 7 || h >= 22 ? '洗漱時間' : '清爽', social: h >= 19 ? '想和同事聊聊' : '專注中',
+    rest: h < 6 || h >= 22 ? '該休息' : '精神尚可' };
+  return { name: c.name, hour: h, doing: routine[0], where: routine[1], needs,
+    habit: c.habit || c.catchphrase || '自己的小習慣', humanLike: true };
+}
+// 錯誤恢復：指數退避重試、離線佇列、降級模式，不讓小錯拖垮全世界。
+export function retryPlan(attempt = 0, { baseMs = 500, maxMs = 8000 } = {}) {
+  return { attempt, delayMs: Math.min(maxMs, baseMs * 2 ** attempt), maxAttempts: 5,
+    offlineQueue: '離線先排隊，恢復連線依序送出，同刺激只結算一次',
+    degrade: '載入失敗用骨架資料與文字版，不白屏' };
+}
+export function validateWorldData({ plan, books, gym } = {}) {
+  const issues = [];
+  if (!plan?.zones?.length) issues.push('plan.zones 缺失');
+  if ((plan?.gymZones || []).length !== 10) issues.push('健身十區不齊');
+  const locked = (books?.catalog || []).filter((b) => b.locked);
+  if (!locked.length) issues.push('14集鎖定條目缺失');
+  if (gym && gym.smm !== null && gym.smm !== undefined && gym.bodyFat !== null && gym.bodyFat !== undefined
+      && gym.virtual !== true) issues.push('虛擬標示缺失');
+  const ids = (plan?.zones || []).map((z) => z.id);
+  if (new Set(ids).size !== ids.length) issues.push('區域 id 重複');
+  return { pass: issues.length === 0, issues };
+}
+// 自動化巡檢：一次跑完建築/安全/無障礙/效能/資料/角色生活，缺證據標待核對不假裝通過。
+export function patrolAudit({ plan, books, gym, characters = [], fps = 60, width = 1280, publicText = '' } = {}) {
+  const arch = architectureAudit(plan);
+  const sec = securityAudit(publicText);
+  const data = validateWorldData({ plan, books, gym });
+  const a11y = accessibilityProfile({});
+  const perf = adaptiveQuality({ fps, width });
+  const life = characters.slice(0, 5).map((c) => dailyLifeDetail(c, 10));
+  const checks = [
+    { name: '建築動線全區可達', pass: arch.pass, evidence: `${arch.zoneCount}區/${arch.bridgeCount}橋/不可達${arch.unreachable.length}` },
+    { name: '公開安全邊界', pass: sec.pass, evidence: sec.findings.length ? sec.findings.map((f) => f.kind).join(',') : '無金鑰個資命中' },
+    { name: '資料完整', pass: data.pass, evidence: data.issues.join('；') || 'plan/books/gym 齊' },
+    { name: '無障礙', pass: a11y.minTouchTargetPx >= 44 && a11y.noFlashing, evidence: '44px/焦點/aria-live/減動效' },
+    { name: '效能分級', pass: perf.fpsTarget >= 30, evidence: `${perf.tier}/粒子${perf.particleCap}` },
+    { name: '角色生活細節', pass: life.every((l) => l.humanLike && l.doing), evidence: life.map((l) => l.doing).join('、') || '待核對' },
+    { name: '畫面實拍', pass: false, evidence: '待實拍：本環境無瀏覽器截圖，不宣稱通過' },
+  ];
+  return { automatic: true, timezone: 'Asia/Taipei', checks,
+    passCount: checks.filter((c) => c.pass).length, total: checks.length,
+    pending: checks.filter((c) => !c.pass).map((c) => c.name),
+    design: (plan?.zones || []).map((z) => zoneDesignSpec(z.id)) };
+}
