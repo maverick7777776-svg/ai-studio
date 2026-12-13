@@ -6,6 +6,11 @@
   "smm": null,
   "weightKg": 65
  },
+ "building": {
+  "floor": "7F",
+  "note": "接進現有3D餘裕之境7F健身房，不另做一套",
+  "roomId": "gym"
+ },
  "formulas": {
   "deficit800": {
    "note": "改累積型壓力，待定案",
@@ -28,6 +33,23 @@
    "value": null
   }
  },
+ "mileage": {
+  "activityMinCap": 20,
+  "dayCap": 25,
+  "habitKindCap": 3,
+  "habitPoints": 2,
+  "note": "暫行值可調；漏日不沒收累計；重送不重複計分",
+  "status": "provisional",
+  "views": [
+   "today",
+   "week",
+   "total"
+  ],
+  "virtualKmOnly": [
+   "cardio",
+   "measured-route"
+  ]
+ },
  "positioning": "虛擬角色、虛擬里程；不接真實手錶、不套真實 InBody",
  "schedule": {
   "offlineGrowth": true,
@@ -37,6 +59,7 @@
   "trainingWindow": "上午／下午／晚上，教練依當天安排"
  },
  "version": 2,
+ "virtual": true,
  "zones": [
   "自由重量",
   "機械訓練",
@@ -48,27 +71,5 @@
   "補充品",
   "更衣淋浴休息",
   "教練區"
- ],
- "mileage": {
-  "status": "provisional",
-  "activityMinCap": 20,
-  "habitKindCap": 3,
-  "habitPoints": 2,
-  "dayCap": 25,
-  "views": [
-   "today",
-   "week",
-   "total"
-  ],
-  "virtualKmOnly": [
-   "cardio",
-   "measured-route"
-  ],
-  "note": "暫行值可調；漏日不沒收累計；重送不重複計分"
- },
- "building": {
-  "floor": "7F",
-  "roomId": "gym",
-  "note": "接進現有3D餘裕之境7F健身房，不另做一套"
- }
+ ]
 }
