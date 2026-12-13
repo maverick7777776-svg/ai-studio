@@ -487,7 +487,7 @@
   .lib-search .it b{font-family:${FONT};font-size:15px}.lib-search .it .m{font-size:12px;color:#6b5c44}.lib-search .it button{margin-left:auto;flex:0 0 auto;border:0;border-radius:14px;padding:6px 12px;background:#3b5b7a;color:#fff;cursor:pointer;min-height:32px}
   .lib-search .it button.go{background:#8a6d2a}
   .lib-zoom{position:fixed;inset:0;z-index:9100;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center;cursor:zoom-out}.lib-zoom img{max-width:94vw;max-height:92vh}
-  .ly{display:inline-block;font-family:${SANS};font-size:11px;letter-spacing:.1em;padding:1px 7px;margin-right:6px;border-radius:999px;font-weight:700;vertical-align:1px}.ly.original{background:#7a2b22;color:#fff3df}.ly.research{background:#2f5a4a;color:#eaf6ee}
+  .ly{display:inline-block;font-family:${SANS};font-size:11px;letter-spacing:.1em;padding:1px 7px;margin-right:6px;border-radius:999px;font-weight:700;vertical-align:1px}.ly.original{background:#7a2b22;color:#fff3df}.ly.research{background:#2f5a4a;color:#eaf6ee}.ly.sk{background:#2d4a8a;color:#eef3ff}
   @media (max-width:820px){.lib-book{padding:6px;height:92vh}.lib-page.r{display:none}.lib-page.l{border-radius:6px}.lib-page{padding:22px 20px 46px}.lib-flow{font-size:15px;column-gap:40px}}
   `;
   function ensureUI() {
@@ -572,10 +572,10 @@
       el.onmouseenter = info; el.onfocus = info; el.onclick = () => LIB.openBook(key); el.onkeydown = e => { if (e.key === 'Enter') LIB.openBook(key); }; row.appendChild(el); });
   };
   LIB.search = function (q0) {
-    const ov = overlay(`<div class="lib-search"><div style="font-weight:800;font-size:18px;margin-bottom:8px">館藏查詢（OPAC）</div><input placeholder="書名、作者、主題、索書號、ISBN…" value="${esc(q0 || '')}"><div class="m" style="font-size:12px;color:#6b5c44;margin-top:6px">${CAT().books.length} 種・${(LIB.state.vols || []).length} 冊・${esc(CAT().generated || '')} 編目</div><div class="res"></div></div>`);
+    const ov = overlay(`<div class="lib-search"><div style="font-weight:800;font-size:18px;margin-bottom:8px">館藏查詢（OPAC）</div><input placeholder="書名、作者、主題、索書號、ISBN、Skill 名…" value="${esc(q0 || '')}"><div class="m" style="font-size:12px;color:#6b5c44;margin-top:6px">${CAT().books.length} 種・${(LIB.state.vols || []).length} 冊・${esc(CAT().generated || '')} 編目</div><div class="res"></div></div>`);
     const inp = ov.querySelector('input'), res = ov.querySelector('.res');
     const run = () => { const q = inp.value.trim().toLowerCase(); const list = CAT().books.filter(b => !q || [b.title, b.subtitle, b.call, b.cls, b.clsName, b.publisher, b.isbn.v, b.abstract, ...(b.resp || []).map(r => r.n), ...(b.toc || [])].join(' ').toLowerCase().includes(q)).slice(0, 80);
-      res.innerHTML = list.map(b => `<div class="it"><div><b>${esc(b.title)}</b>${b.subtitle ? '：' + esc(b.subtitle.slice(0, 40)) : ''}<div class="m"><b class="ly ${esc(b.layer || 'research')}">${esc(LAYER_NAME[b.layer] || '研究')}</b>${esc(b.call)}・${esc((CAT().zones.find(z => z.id === b.zone) || {}).name || '')}・${esc((b.resp[0] || {}).n || '')}・${esc(b.year)}</div></div>${LIB.onGoto ? `<button class="go" data-id="${b.id}">帶我去</button>` : ''}<button data-open="${b.id}">翻閱</button></div>`).join('') || '<div class="it">館裡沒有。（索典人：寧可說沒有，也不拿二手轉述充數。）</div>';
+      res.innerHTML = list.map(b => `<div class="it"><div><b>${esc(b.title)}</b>${b.subtitle ? '：' + esc(b.subtitle.slice(0, 40)) : ''}<div class="m"><b class="ly ${esc(b.layer || 'research')}">${esc(LAYER_NAME[b.layer] || '研究')}</b>${b.skillStatus ? `<b class="ly sk">Skill・${esc(b.skillStatus)}</b>` : ''}${esc(b.call)}・${esc((CAT().zones.find(z => z.id === b.zone) || {}).name || '')}・${esc((b.resp[0] || {}).n || '')}・${esc(b.year)}</div></div>${LIB.onGoto ? `<button class="go" data-id="${b.id}">帶我去</button>` : ''}<button data-open="${b.id}">翻閱</button></div>`).join('') || '<div class="it">館裡沒有。（索典人：寧可說沒有，也不拿二手轉述充數。）</div>';
       res.querySelectorAll('[data-open]').forEach(bt => bt.onclick = () => LIB.openBook(bt.dataset.open)); res.querySelectorAll('[data-id]').forEach(bt => bt.onclick = () => { LIB.closeBook(); LIB.onGoto(bt.dataset.id); }); };
     inp.oninput = run; run(); setTimeout(() => inp.focus(), 30);
   };

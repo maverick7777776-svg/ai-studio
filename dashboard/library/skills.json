@@ -1,0 +1,1726 @@
+{
+ "note": "Claude 帳號儲存的 Skill 登記卡（2026-12-13 盤點，共 191 個：自有 18、內建 13、外掛 160）。每張寫用途、這次翻新用在哪或不適用理由。Skill 原文留在 Claude 帳號，不進 repo；只裝在本機、沒有授權條款的技能不列入。",
+ "source": "docs/renovation/2026-12-13-翻新架構方案與PR114審閱.md 第 8 節",
+ "counted": "2026-12-13",
+ "skills": [
+  {
+   "id": "own-floorplan-walkthrough-video",
+   "name": "floorplan-walkthrough-video",
+   "group": "自有",
+   "source": "自有",
+   "use": "平面圖→白模→運鏡→看房影片",
+   "apply": "P6：每個新區（健身房三設施、藏經閣、園區）出 12 秒導覽給你看",
+   "status": "用到"
+  },
+  {
+   "id": "own-hd2d-pixel-scene",
+   "name": "hd2d-pixel-scene",
+   "group": "自有",
+   "source": "自有",
+   "use": "HD-2D 像素場景＋14 條畫面審查",
+   "apply": "P2／P5：藏經閣閱讀角、屋頂花園評估 HD-2D；14 條清單當畫面審查表",
+   "status": "用到"
+  },
+  {
+   "id": "own-design-revision",
+   "name": "design-revision",
+   "group": "自有",
+   "source": "自有",
+   "use": "修改既有設計，先定範圍再逐頁檢查",
+   "apply": "P4：照原畫精修時，先列「保留什麼、改什麼」，改完 5 項逐頁對照",
+   "status": "用到"
+  },
+  {
+   "id": "own-benming-world-forge",
+   "name": "benming-world-forge",
+   "group": "自有",
+   "source": "自有",
+   "use": "本命世界／職業設定",
+   "apply": "健身房、藏經閣新設施的氛圍與角色（領浪師、索典人）專屬能力補完",
+   "status": "用到"
+  },
+  {
+   "id": "own-higgsfield-video-effects",
+   "name": "higgsfield-video-effects",
+   "group": "自有",
+   "source": "自有",
+   "use": "口說影片加特效",
+   "apply": "P6：導覽影片加字幕、前後對比（翻新前後）",
+   "status": "用到"
+  },
+  {
+   "id": "own-auto-skill-finder",
+   "name": "auto-skill-finder",
+   "group": "自有",
+   "source": "自有",
+   "use": "找有沒有現成技能",
+   "apply": "每批開工前查一次，有現成的就不自己寫（例如 Three.js 角色控制）",
+   "status": "用到"
+  },
+  {
+   "id": "own-video-vfx",
+   "name": "video-vfx",
+   "group": "自有",
+   "source": "自有",
+   "use": "影片做成 9:16 特效",
+   "apply": "P6：翻新成果做直式短片版（你要分享時用）",
+   "status": "用到"
+  },
+  {
+   "id": "own-save-token-quota",
+   "name": "save-token-quota",
+   "group": "自有",
+   "source": "自有",
+   "use": "省額度、選模型",
+   "apply": "全程：架構與 3D 用 Opus、資料整理用 Sonnet、大量巡檢用 Haiku",
+   "status": "用到"
+  },
+  {
+   "id": "own-trade-timemachine",
+   "name": "trade-timemachine",
+   "group": "自有",
+   "source": "自有",
+   "use": "交易模擬時光機",
+   "apply": "不用在翻新本身；放進藏經閣研究區當館藏，漂價廳角色在 3D 裡「工作中」時呼叫它（保留量化用途）",
+   "status": "保留"
+  },
+  {
+   "id": "own-hyperframes-talking-head-edit",
+   "name": "hyperframes-talking-head-edit",
+   "group": "自有",
+   "source": "自有",
+   "use": "剪口播影片",
+   "apply": "若你錄口頭講解翻新需求，用它剪成短片收進原文區；本次無口播素材，保留",
+   "status": "用到"
+  },
+  {
+   "id": "own-short-video-hyperframes",
+   "name": "short-video-hyperframes",
+   "group": "自有",
+   "source": "自有",
+   "use": "逐字稿＋截圖做直式短影音",
+   "apply": "P6：用實拍截圖＋驗收報告做「本週翻新進度」短片",
+   "status": "用到"
+  },
+  {
+   "id": "own-receiving-code-review",
+   "name": "receiving-code-review",
+   "group": "自有",
+   "source": "自有",
+   "use": "收到審查意見先驗證再改",
+   "apply": "Muse 回應這份審閱、Claude 回應 Muse 審閱時都照它做",
+   "status": "用到"
+  },
+  {
+   "id": "own-verification-before-completion",
+   "name": "verification-before-completion",
+   "group": "自有",
+   "source": "自有",
+   "use": "證據先於宣稱完成",
+   "apply": "每批合併前：npm test、collision、office-check、實拍，都要附輸出",
+   "status": "用到"
+  },
+  {
+   "id": "own-tw-stock-research",
+   "name": "tw-stock-research",
+   "group": "自有",
+   "source": "自有",
+   "use": "臺股公司研究",
+   "apply": "不用在翻新本身；漂價廳樓層的牆面資訊板內容來源（保留量化用途）",
+   "status": "保留"
+  },
+  {
+   "id": "own-wanxiang-scene-pwa",
+   "name": "wanxiang-scene-pwa",
+   "group": "自有",
+   "source": "自有",
+   "use": "2.5D 場景、PWA 存檔、部署",
+   "apply": "老闆位置／健身帳本的本機存檔與匯出匯入；手機加到主畫面",
+   "status": "用到"
+  },
+  {
+   "id": "own-wanxiang-learning-engine",
+   "name": "wanxiang-learning-engine",
+   "group": "自有",
+   "source": "自有",
+   "use": "學習系統、XP 防重複、間隔複習",
+   "apply": "健身「同刺激只結算一次」直接沿用它的 XP 防重複；藏經閣閱讀紀錄用間隔複習",
+   "status": "用到"
+  },
+  {
+   "id": "own-wanxiang-industry-data",
+   "name": "wanxiang-industry-data",
+   "group": "自有",
+   "source": "自有",
+   "use": "臺股產業資料管線",
+   "apply": "不用在翻新本身；它的「資料帶來源、期別、核驗時間」格式套用到 catalog.json 每本書",
+   "status": "保留"
+  },
+  {
+   "id": "own-skill-1",
+   "name": "skill-1",
+   "group": "自有",
+   "source": "自有",
+   "use": "遊戲修改需求寫成可驗收指令、審 AI 改動",
+   "apply": "這份方案的驗收條件就照它的格式；審 #114 與之後 Muse 的 PR 用它",
+   "status": "用到"
+  },
+  {
+   "id": "builtin-artifact-emulator",
+   "name": "artifact-emulator",
+   "group": "內建",
+   "source": "內建",
+   "use": "看自己做的頁面實際長相",
+   "apply": "實拍截圖前先在模擬器確認排版",
+   "status": "用到"
+  },
+  {
+   "id": "builtin-docs",
+   "name": "docs",
+   "group": "內建",
+   "source": "內建",
+   "use": "可協作文件",
+   "apply": "本方案若要給 GPT／Muse 留言討論，可轉成協作文件",
+   "status": "用到"
+  },
+  {
+   "id": "builtin-computer-use",
+   "name": "computer-use",
+   "group": "內建",
+   "source": "內建",
+   "use": "操作你電腦上的 App",
+   "apply": "在你電腦開 Chrome 實拍手機寬度、測真機 fps",
+   "status": "用到"
+  },
+  {
+   "id": "builtin-chrome-browser",
+   "name": "chrome-browser",
+   "group": "內建",
+   "source": "內建",
+   "use": "用你的 Chrome",
+   "apply": "需要你登入的網站（ChatGPT 取 GPT 原畫）時用",
+   "status": "用到"
+  },
+  {
+   "id": "builtin-built-in-browser",
+   "name": "built-in-browser",
+   "group": "內建",
+   "source": "內建",
+   "use": "Claude 內建瀏覽器",
+   "apply": "查健身房配置、圖書館分類法等現實依據",
+   "status": "用到"
+  },
+  {
+   "id": "builtin-deep-research",
+   "name": "deep-research",
+   "group": "內建",
+   "source": "內建",
+   "use": "多來源研究",
+   "apply": "健身公式（蛋白質、熬夜、赤字、RIR）定案前的文獻研究",
+   "status": "用到"
+  },
+  {
+   "id": "builtin-import-memory",
+   "name": "import-memory",
+   "group": "內建",
+   "source": "內建",
+   "use": "匯入其他 AI 的記憶",
+   "apply": "匯入 GPT／Muse 對這次翻新的記憶，三方對齊",
+   "status": "用到"
+  },
+  {
+   "id": "builtin-morning",
+   "name": "morning",
+   "group": "內建",
+   "source": "內建",
+   "use": "早晨簡報",
+   "apply": "不常用；翻新期間可每天早上列「昨天合併了什麼、今天哪一批」，你要再開",
+   "status": "用到"
+  },
+  {
+   "id": "builtin-skill-creator",
+   "name": "skill-creator",
+   "group": "內建",
+   "source": "內建",
+   "use": "做新 Skill",
+   "apply": "把「大樓開放世界施工＋驗收流程」做成新 Skill，之後新區照用",
+   "status": "用到"
+  },
+  {
+   "id": "builtin-xlsx",
+   "name": "xlsx",
+   "group": "內建",
+   "source": "內建",
+   "use": "試算表",
+   "apply": "健身 57 筆文獻矩陣、器材清單與間距表",
+   "status": "用到"
+  },
+  {
+   "id": "builtin-pptx",
+   "name": "pptx",
+   "group": "內建",
+   "source": "內建",
+   "use": "簡報",
+   "apply": "翻新成果簡報（你要對外展示時）",
+   "status": "用到"
+  },
+  {
+   "id": "builtin-pdf",
+   "name": "pdf",
+   "group": "內建",
+   "source": "內建",
+   "use": "PDF",
+   "apply": "讀健身論文原文、14 集若是 PDF 只讀不改",
+   "status": "用到"
+  },
+  {
+   "id": "builtin-docx",
+   "name": "docx",
+   "group": "內建",
+   "source": "內建",
+   "use": "Word",
+   "apply": "不適用：這次沒有 Word 檔；保留給對外正式文件",
+   "status": "不適用"
+  },
+  {
+   "id": "plug-engineering-architecture",
+   "name": "architecture",
+   "group": "engineering",
+   "source": "外掛",
+   "use": "寫架構決策紀錄、比較技術取捨",
+   "apply": "本方案的架構決策紀錄（三層：共用邏輯／設定／畫面）",
+   "status": "用到"
+  },
+  {
+   "id": "plug-engineering-code-review",
+   "name": "code-review",
+   "group": "engineering",
+   "source": "外掛",
+   "use": "審查程式改動的正確性與安全",
+   "apply": "審 Muse 的 PR #114",
+   "status": "用到"
+  },
+  {
+   "id": "plug-engineering-debug",
+   "name": "debug",
+   "group": "engineering",
+   "source": "外掛",
+   "use": "重現、隔離、找根因再修",
+   "apply": "修 main 既有 6 個失敗測試（教練角色）",
+   "status": "用到"
+  },
+  {
+   "id": "plug-engineering-deploy-checklist",
+   "name": "deploy-checklist",
+   "group": "engineering",
+   "source": "外掛",
+   "use": "部署前檢查清單",
+   "apply": "未來更新預覽頁前逐項確認",
+   "status": "用到"
+  },
+  {
+   "id": "plug-engineering-documentation",
+   "name": "documentation",
+   "group": "engineering",
+   "source": "外掛",
+   "use": "寫技術文件與說明",
+   "apply": "README、框架文件、PR 說明",
+   "status": "用到"
+  },
+  {
+   "id": "plug-engineering-incident-response",
+   "name": "incident-response",
+   "group": "engineering",
+   "source": "外掛",
+   "use": "事故分級、溝通、事後檢討",
+   "apply": "穿模或當機時寫事故紀錄",
+   "status": "用到"
+  },
+  {
+   "id": "plug-engineering-standup",
+   "name": "standup",
+   "group": "engineering",
+   "source": "外掛",
+   "use": "整理每日進度",
+   "apply": "每日翻新進度摘要",
+   "status": "用到"
+  },
+  {
+   "id": "plug-engineering-system-design",
+   "name": "system-design",
+   "group": "engineering",
+   "source": "外掛",
+   "use": "設計系統與資料模型",
+   "apply": "開放世界接大樓的三層架構",
+   "status": "用到"
+  },
+  {
+   "id": "plug-engineering-tech-debt",
+   "name": "tech-debt",
+   "group": "engineering",
+   "source": "外掛",
+   "use": "找出並排序技術債",
+   "apply": "office3d.js 太大，列入拆檔待辦",
+   "status": "用到"
+  },
+  {
+   "id": "plug-engineering-testing-strategy",
+   "name": "testing-strategy",
+   "group": "engineering",
+   "source": "外掛",
+   "use": "設計測試策略與驗收計畫",
+   "apply": "開放世界、健身、藏經閣的測試與實拍驗收",
+   "status": "用到"
+  },
+  {
+   "id": "plug-design-accessibility-review",
+   "name": "accessibility-review",
+   "group": "design",
+   "source": "外掛",
+   "use": "WCAG 無障礙檢查",
+   "apply": "觸控目標 ≥44px、鍵盤操作、減少動態、螢幕閱讀器標記",
+   "status": "用到"
+  },
+  {
+   "id": "plug-design-design-critique",
+   "name": "design-critique",
+   "group": "design",
+   "source": "外掛",
+   "use": "結構化評畫面",
+   "apply": "實拍截圖逐張評畫面（擋畫面、鏡頭穿牆）",
+   "status": "用到"
+  },
+  {
+   "id": "plug-design-design-handoff",
+   "name": "design-handoff",
+   "group": "design",
+   "source": "外掛",
+   "use": "設計交接規格",
+   "apply": "GPT 原畫轉 3D 規格（P4）",
+   "status": "用到"
+  },
+  {
+   "id": "plug-design-design-system",
+   "name": "design-system",
+   "group": "design",
+   "source": "外掛",
+   "use": "設計系統稽核與擴充",
+   "apply": "各樓層材質色票統一",
+   "status": "用到"
+  },
+  {
+   "id": "plug-design-research-synthesis",
+   "name": "research-synthesis",
+   "group": "design",
+   "source": "外掛",
+   "use": "整理研究成主題與洞見",
+   "apply": "整理你過去對大樓的回饋",
+   "status": "用到"
+  },
+  {
+   "id": "plug-design-user-research",
+   "name": "user-research",
+   "group": "design",
+   "source": "外掛",
+   "use": "規劃使用者研究",
+   "apply": "你試玩後的回饋表",
+   "status": "用到"
+  },
+  {
+   "id": "plug-design-ux-copy",
+   "name": "ux-copy",
+   "group": "design",
+   "source": "外掛",
+   "use": "介面文字",
+   "apply": "對話框、提示鍵、健身面板文字",
+   "status": "用到"
+  },
+  {
+   "id": "plug-data-analyze",
+   "name": "analyze",
+   "group": "data",
+   "source": "外掛",
+   "use": "回答資料問題",
+   "apply": "藏經閣書目統計（原文 58／研究 224）",
+   "status": "用到"
+  },
+  {
+   "id": "plug-data-explore-data",
+   "name": "explore-data",
+   "group": "data",
+   "source": "外掛",
+   "use": "資料剖析與品質",
+   "apply": "catalog.json 欄位與缺漏檢查",
+   "status": "用到"
+  },
+  {
+   "id": "plug-data-validate-data",
+   "name": "validate-data",
+   "group": "data",
+   "source": "外掛",
+   "use": "分析前品質檢查",
+   "apply": "catalog.json 編目品質（每本都有層別）",
+   "status": "用到"
+  },
+  {
+   "id": "plug-data-statistical-analysis",
+   "name": "statistical-analysis",
+   "group": "data",
+   "source": "外掛",
+   "use": "統計方法",
+   "apply": "健身週統計、效能 fps 分布",
+   "status": "用到"
+  },
+  {
+   "id": "plug-data-create-viz",
+   "name": "create-viz",
+   "group": "data",
+   "source": "外掛",
+   "use": "用 Python 畫圖",
+   "apply": "效能與驗收趨勢圖",
+   "status": "用到"
+  },
+  {
+   "id": "plug-data-data-visualization",
+   "name": "data-visualization",
+   "group": "data",
+   "source": "外掛",
+   "use": "圖表設計原則",
+   "apply": "健身週報、效能圖表配色",
+   "status": "用到"
+  },
+  {
+   "id": "plug-data-build-dashboard",
+   "name": "build-dashboard",
+   "group": "data",
+   "source": "外掛",
+   "use": "做互動儀表板",
+   "apply": "效能與驗收儀表板（draw calls、fps 趨勢）",
+   "status": "用到"
+  },
+  {
+   "id": "plug-data-data-context-extractor",
+   "name": "data-context-extractor",
+   "group": "data",
+   "source": "外掛",
+   "use": "把資料知識做成技能",
+   "apply": "把驗收資料流程做成可重用技能",
+   "status": "用到"
+  },
+  {
+   "id": "plug-data-sql-queries",
+   "name": "sql-queries",
+   "group": "data",
+   "source": "外掛",
+   "use": "寫 SQL",
+   "apply": "這次沒有資料庫；保留給量化平台",
+   "status": "不適用"
+  },
+  {
+   "id": "plug-data-write-query",
+   "name": "write-query",
+   "group": "data",
+   "source": "外掛",
+   "use": "把需求轉成 SQL",
+   "apply": "這次沒有資料庫；保留給量化平台",
+   "status": "不適用"
+  },
+  {
+   "id": "plug-product-management-write-spec",
+   "name": "write-spec",
+   "group": "product-management",
+   "source": "外掛",
+   "use": "寫功能規格",
+   "apply": "每批 PR 的規格與驗收條件",
+   "status": "用到"
+  },
+  {
+   "id": "plug-product-management-sprint-planning",
+   "name": "sprint-planning",
+   "group": "product-management",
+   "source": "外掛",
+   "use": "排衝刺範圍",
+   "apply": "P0–P6 分批",
+   "status": "用到"
+  },
+  {
+   "id": "plug-product-management-roadmap-update",
+   "name": "roadmap-update",
+   "group": "product-management",
+   "source": "外掛",
+   "use": "更新路線圖",
+   "apply": "翻新路線圖（現在／下一步／之後）",
+   "status": "用到"
+  },
+  {
+   "id": "plug-product-management-stakeholder-update",
+   "name": "stakeholder-update",
+   "group": "product-management",
+   "source": "外掛",
+   "use": "進度更新",
+   "apply": "給你的進度摘要",
+   "status": "用到"
+  },
+  {
+   "id": "plug-product-management-synthesize-research",
+   "name": "synthesize-research",
+   "group": "product-management",
+   "source": "外掛",
+   "use": "彙整研究與回饋",
+   "apply": "Claude／Muse／GPT 三方意見彙整",
+   "status": "用到"
+  },
+  {
+   "id": "plug-product-management-brainstorm",
+   "name": "brainstorm",
+   "group": "product-management",
+   "source": "外掛",
+   "use": "產品發想夥伴",
+   "apply": "新區玩法發想",
+   "status": "用到"
+  },
+  {
+   "id": "plug-product-management-product-brainstorming",
+   "name": "product-brainstorming",
+   "group": "product-management",
+   "source": "外掛",
+   "use": "產品發想與挑戰假設",
+   "apply": "新區玩法發想（同上，較完整流程）",
+   "status": "用到"
+  },
+  {
+   "id": "plug-product-management-metrics-review",
+   "name": "metrics-review",
+   "group": "product-management",
+   "source": "外掛",
+   "use": "指標回顧",
+   "apply": "效能指標回顧",
+   "status": "用到"
+  },
+  {
+   "id": "plug-product-management-competitive-brief",
+   "name": "competitive-brief",
+   "group": "product-management",
+   "source": "外掛",
+   "use": "競品簡報",
+   "apply": "看別人的 AI 辦公室作品，只學原理不模仿",
+   "status": "用到"
+  },
+  {
+   "id": "plug-figma-figma-generate-diagram",
+   "name": "figma-generate-diagram",
+   "group": "figma",
+   "source": "外掛",
+   "use": "畫流程圖、架構圖",
+   "apply": "架構圖、分批圖",
+   "status": "用到"
+  },
+  {
+   "id": "plug-figma-figma-generate-design",
+   "name": "figma-generate-design",
+   "group": "figma",
+   "source": "外掛",
+   "use": "把頁面做進 Figma",
+   "apply": "介面草圖：對話框、小地圖",
+   "status": "用到"
+  },
+  {
+   "id": "plug-figma-figma-use",
+   "name": "figma-use",
+   "group": "figma",
+   "source": "外掛",
+   "use": "操作 Figma 檔（前置必讀）",
+   "apply": "介面草圖：對話框、小地圖",
+   "status": "用到"
+  },
+  {
+   "id": "plug-figma-figma-3d-transforms",
+   "name": "figma-3d-transforms",
+   "group": "figma",
+   "source": "外掛",
+   "use": "加 3D 透視、景深",
+   "apply": "介面立體預覽",
+   "status": "用到"
+  },
+  {
+   "id": "plug-figma-figma-implement-motion",
+   "name": "figma-implement-motion",
+   "group": "figma",
+   "source": "外掛",
+   "use": "把 Figma 動畫轉成程式",
+   "apply": "對話框出現收起動畫",
+   "status": "用到"
+  },
+  {
+   "id": "plug-figma-figma-use-motion",
+   "name": "figma-use-motion",
+   "group": "figma",
+   "source": "外掛",
+   "use": "在 Figma 做關鍵影格動畫",
+   "apply": "對話框出現收起動畫",
+   "status": "用到"
+  },
+  {
+   "id": "plug-figma-figma-design-to-code",
+   "name": "figma-design-to-code",
+   "group": "figma",
+   "source": "外掛",
+   "use": "Figma 稿轉程式（前置必讀）",
+   "apply": "若 GPT 給 Figma 稿時使用",
+   "status": "用到"
+  },
+  {
+   "id": "plug-figma-figma-create-new-file",
+   "name": "figma-create-new-file",
+   "group": "figma",
+   "source": "外掛",
+   "use": "開新 Figma 檔",
+   "apply": "需要新草圖檔時",
+   "status": "用到"
+  },
+  {
+   "id": "plug-figma-figma-use-figjam",
+   "name": "figma-use-figjam",
+   "group": "figma",
+   "source": "外掛",
+   "use": "FigJam 白板",
+   "apply": "三方共用白板",
+   "status": "用到"
+  },
+  {
+   "id": "plug-figma-figma-spec",
+   "name": "figma-spec",
+   "group": "figma",
+   "source": "外掛",
+   "use": "Figma 規格文件",
+   "apply": "規格頁",
+   "status": "用到"
+  },
+  {
+   "id": "plug-figma-figma-generate-library",
+   "name": "figma-generate-library",
+   "group": "figma",
+   "source": "外掛",
+   "use": "從程式碼建設計系統",
+   "apply": "材質色票庫",
+   "status": "用到"
+  },
+  {
+   "id": "plug-figma-figma-shaders",
+   "name": "figma-shaders",
+   "group": "figma",
+   "source": "外掛",
+   "use": "自訂著色器效果",
+   "apply": "玻璃、水面材質試做",
+   "status": "用到"
+  },
+  {
+   "id": "plug-figma-figma-code-workflows",
+   "name": "figma-code-workflows",
+   "group": "figma",
+   "source": "外掛",
+   "use": "把頁面匯進 Figma",
+   "apply": "把頁面匯進 Figma 標註問題",
+   "status": "用到"
+  },
+  {
+   "id": "plug-figma-figma-code-connect",
+   "name": "figma-code-connect",
+   "group": "figma",
+   "source": "外掛",
+   "use": "元件對應程式碼",
+   "apply": "沒有元件庫可對應；保留給日後做 App",
+   "status": "不適用"
+  },
+  {
+   "id": "plug-figma-figma-generative-plugins",
+   "name": "figma-generative-plugins",
+   "group": "figma",
+   "source": "外掛",
+   "use": "可重用的生成外掛",
+   "apply": "這次不需要；保留給日後做 App",
+   "status": "不適用"
+  },
+  {
+   "id": "plug-figma-figma-use-slides",
+   "name": "figma-use-slides",
+   "group": "figma",
+   "source": "外掛",
+   "use": "Figma 簡報",
+   "apply": "簡報改用 pptx；保留",
+   "status": "不適用"
+  },
+  {
+   "id": "plug-figma-figma-swiftui",
+   "name": "figma-swiftui",
+   "group": "figma",
+   "source": "外掛",
+   "use": "SwiftUI 與 Figma 互轉",
+   "apply": "沒有 iOS 原生版；保留給日後做 App",
+   "status": "不適用"
+  },
+  {
+   "id": "plug-product-tracking-skills-model-product",
+   "name": "model-product",
+   "group": "product-tracking-skills",
+   "source": "外掛",
+   "use": "建立產品模型",
+   "apply": "做本機互動紀錄（老闆去過哪、和誰說過話、哪區最常去），只存 localStorage，不送外部服務",
+   "status": "用到"
+  },
+  {
+   "id": "plug-product-tracking-skills-audit-current-tracking",
+   "name": "audit-current-tracking",
+   "group": "product-tracking-skills",
+   "source": "外掛",
+   "use": "盤點現有追蹤",
+   "apply": "做本機互動紀錄（老闆去過哪、和誰說過話、哪區最常去），只存 localStorage，不送外部服務",
+   "status": "用到"
+  },
+  {
+   "id": "plug-product-tracking-skills-design-tracking-plan",
+   "name": "design-tracking-plan",
+   "group": "product-tracking-skills",
+   "source": "外掛",
+   "use": "設計追蹤計畫",
+   "apply": "做本機互動紀錄（老闆去過哪、和誰說過話、哪區最常去），只存 localStorage，不送外部服務",
+   "status": "用到"
+  },
+  {
+   "id": "plug-product-tracking-skills-generate-implementation-guide",
+   "name": "generate-implementation-guide",
+   "group": "product-tracking-skills",
+   "source": "外掛",
+   "use": "產生埋點指南",
+   "apply": "做本機互動紀錄（老闆去過哪、和誰說過話、哪區最常去），只存 localStorage，不送外部服務",
+   "status": "用到"
+  },
+  {
+   "id": "plug-product-tracking-skills-implement-tracking",
+   "name": "implement-tracking",
+   "group": "product-tracking-skills",
+   "source": "外掛",
+   "use": "產生追蹤程式",
+   "apply": "做本機互動紀錄（老闆去過哪、和誰說過話、哪區最常去），只存 localStorage，不送外部服務",
+   "status": "用到"
+  },
+  {
+   "id": "plug-product-tracking-skills-instrument-new-feature",
+   "name": "instrument-new-feature",
+   "group": "product-tracking-skills",
+   "source": "外掛",
+   "use": "新功能更新追蹤計畫",
+   "apply": "做本機互動紀錄（老闆去過哪、和誰說過話、哪區最常去），只存 localStorage，不送外部服務",
+   "status": "用到"
+  },
+  {
+   "id": "plug-product-tracking-skills-business-case",
+   "name": "business-case",
+   "group": "product-tracking-skills",
+   "source": "外掛",
+   "use": "寫追蹤的商業理由",
+   "apply": "做本機互動紀錄（老闆去過哪、和誰說過話、哪區最常去），只存 localStorage，不送外部服務",
+   "status": "用到"
+  },
+  {
+   "id": "plug-brightdata-plugin-live-research",
+   "name": "live-research",
+   "group": "brightdata-plugin",
+   "source": "外掛",
+   "use": "即時多來源研究",
+   "apply": "查現實健身房／圖書館配置與規範",
+   "status": "用到"
+  },
+  {
+   "id": "plug-brightdata-plugin-discover-api",
+   "name": "discover-api",
+   "group": "brightdata-plugin",
+   "source": "外掛",
+   "use": "依意圖排序的網頁搜尋",
+   "apply": "查現實健身房／圖書館配置與規範",
+   "status": "用到"
+  },
+  {
+   "id": "plug-brightdata-plugin-search",
+   "name": "search",
+   "group": "brightdata-plugin",
+   "source": "外掛",
+   "use": "搜尋引擎結果",
+   "apply": "查現實健身房／圖書館配置與規範",
+   "status": "用到"
+  },
+  {
+   "id": "plug-brightdata-plugin-scrape",
+   "name": "scrape",
+   "group": "brightdata-plugin",
+   "source": "外掛",
+   "use": "抓網頁內容",
+   "apply": "查現實健身房／圖書館配置與規範",
+   "status": "用到"
+  },
+  {
+   "id": "plug-brightdata-plugin-agent-onboarding",
+   "name": "agent-onboarding",
+   "group": "brightdata-plugin",
+   "source": "外掛",
+   "use": "Bright Data 入門設定",
+   "apply": "這次不適用：翻新不需要大量爬網或付費代理",
+   "status": "不適用"
+  },
+  {
+   "id": "plug-brightdata-plugin-brand-listening",
+   "name": "brand-listening",
+   "group": "brightdata-plugin",
+   "source": "外掛",
+   "use": "社群口碑監測",
+   "apply": "這次不適用：翻新不需要大量爬網或付費代理",
+   "status": "不適用"
+  },
+  {
+   "id": "plug-brightdata-plugin-brd-browser-debug",
+   "name": "brd-browser-debug",
+   "group": "brightdata-plugin",
+   "source": "外掛",
+   "use": "除錯抓取瀏覽器",
+   "apply": "這次不適用：翻新不需要大量爬網或付費代理",
+   "status": "不適用"
+  },
+  {
+   "id": "plug-brightdata-plugin-bright-data-best-practices",
+   "name": "bright-data-best-practices",
+   "group": "brightdata-plugin",
+   "source": "外掛",
+   "use": "整合最佳做法",
+   "apply": "這次不適用：翻新不需要大量爬網或付費代理",
+   "status": "不適用"
+  },
+  {
+   "id": "plug-brightdata-plugin-bright-data-mcp",
+   "name": "bright-data-mcp",
+   "group": "brightdata-plugin",
+   "source": "外掛",
+   "use": "Bright Data MCP 網頁操作",
+   "apply": "這次不適用：翻新不需要大量爬網或付費代理",
+   "status": "不適用"
+  },
+  {
+   "id": "plug-brightdata-plugin-brightdata-cli",
+   "name": "brightdata-cli",
+   "group": "brightdata-plugin",
+   "source": "外掛",
+   "use": "Bright Data 命令列",
+   "apply": "這次不適用：翻新不需要大量爬網或付費代理",
+   "status": "不適用"
+  },
+  {
+   "id": "plug-brightdata-plugin-competitive-intel",
+   "name": "competitive-intel",
+   "group": "brightdata-plugin",
+   "source": "外掛",
+   "use": "競品情報",
+   "apply": "這次不適用：翻新不需要大量爬網或付費代理",
+   "status": "不適用"
+  },
+  {
+   "id": "plug-brightdata-plugin-data-feeds",
+   "name": "data-feeds",
+   "group": "brightdata-plugin",
+   "source": "外掛",
+   "use": "現成結構化資料",
+   "apply": "這次不適用：翻新不需要大量爬網或付費代理",
+   "status": "不適用"
+  },
+  {
+   "id": "plug-brightdata-plugin-design-mirror",
+   "name": "design-mirror",
+   "group": "brightdata-plugin",
+   "source": "外掛",
+   "use": "複製網站視覺風格",
+   "apply": "不用：會變成模仿，違反只學原理的規則",
+   "status": "不適用"
+  },
+  {
+   "id": "plug-brightdata-plugin-js-sdk-best-practices",
+   "name": "js-sdk-best-practices",
+   "group": "brightdata-plugin",
+   "source": "外掛",
+   "use": "JS SDK 用法",
+   "apply": "這次不適用：翻新不需要大量爬網或付費代理",
+   "status": "不適用"
+  },
+  {
+   "id": "plug-brightdata-plugin-price-comparison",
+   "name": "price-comparison",
+   "group": "brightdata-plugin",
+   "source": "外掛",
+   "use": "比價",
+   "apply": "這次不適用：翻新不需要大量爬網或付費代理",
+   "status": "不適用"
+  },
+  {
+   "id": "plug-brightdata-plugin-proxy",
+   "name": "proxy",
+   "group": "brightdata-plugin",
+   "source": "外掛",
+   "use": "代理網路",
+   "apply": "這次不適用：翻新不需要大量爬網或付費代理",
+   "status": "不適用"
+  },
+  {
+   "id": "plug-brightdata-plugin-python-sdk-best-practices",
+   "name": "python-sdk-best-practices",
+   "group": "brightdata-plugin",
+   "source": "外掛",
+   "use": "Python SDK 用法",
+   "apply": "這次不適用：翻新不需要大量爬網或付費代理",
+   "status": "不適用"
+  },
+  {
+   "id": "plug-brightdata-plugin-rag-pipeline",
+   "name": "rag-pipeline",
+   "group": "brightdata-plugin",
+   "source": "外掛",
+   "use": "檢索增強生成管線",
+   "apply": "這次不用；保留給「藏經閣全文搜尋」第二版",
+   "status": "保留"
+  },
+  {
+   "id": "plug-brightdata-plugin-scraper-builder",
+   "name": "scraper-builder",
+   "group": "brightdata-plugin",
+   "source": "外掛",
+   "use": "打造爬蟲",
+   "apply": "這次不適用：翻新不需要大量爬網或付費代理",
+   "status": "不適用"
+  },
+  {
+   "id": "plug-brightdata-plugin-scraper-studio",
+   "name": "scraper-studio",
+   "group": "brightdata-plugin",
+   "source": "外掛",
+   "use": "AI 生成爬蟲",
+   "apply": "這次不適用：翻新不需要大量爬網或付費代理",
+   "status": "不適用"
+  },
+  {
+   "id": "plug-brightdata-plugin-seo-audit",
+   "name": "seo-audit",
+   "group": "brightdata-plugin",
+   "source": "外掛",
+   "use": "用即時資料做 SEO 稽核",
+   "apply": "這次不適用：翻新不需要大量爬網或付費代理",
+   "status": "不適用"
+  },
+  {
+   "id": "plug-searchfit-seo-technical-seo",
+   "name": "technical-seo",
+   "group": "searchfit-seo",
+   "source": "外掛",
+   "use": "技術 SEO、速度、可爬性",
+   "apply": "預覽頁效能檢查",
+   "status": "用到"
+  },
+  {
+   "id": "plug-searchfit-seo-seo-check",
+   "name": "seo-check",
+   "group": "searchfit-seo",
+   "source": "外掛",
+   "use": "單頁 SEO 快檢",
+   "apply": "預覽頁快速檢查",
+   "status": "用到"
+  },
+  {
+   "id": "plug-searchfit-seo-broken-links",
+   "name": "broken-links",
+   "group": "searchfit-seo",
+   "source": "外掛",
+   "use": "找壞連結",
+   "apply": "預覽頁與藏經閣成對翻看連結檢查",
+   "status": "用到"
+  },
+  {
+   "id": "plug-searchfit-seo-schema-markup",
+   "name": "schema-markup",
+   "group": "searchfit-seo",
+   "source": "外掛",
+   "use": "JSON-LD 結構化資料",
+   "apply": "圖書館每本書加結構化資料（公開後可被搜尋）",
+   "status": "用到"
+  },
+  {
+   "id": "plug-searchfit-seo-generate-schema",
+   "name": "generate-schema",
+   "group": "searchfit-seo",
+   "source": "外掛",
+   "use": "產生結構化資料",
+   "apply": "同上",
+   "status": "用到"
+  },
+  {
+   "id": "plug-searchfit-seo-internal-linking",
+   "name": "internal-linking",
+   "group": "searchfit-seo",
+   "source": "外掛",
+   "use": "內部連結策略",
+   "apply": "研究區→原文區連結（linksTo 成對翻看）",
+   "status": "用到"
+  },
+  {
+   "id": "plug-searchfit-seo-ai-visibility",
+   "name": "ai-visibility",
+   "group": "searchfit-seo",
+   "source": "外掛",
+   "use": "AI 回答中的品牌能見度",
+   "apply": "這次不適用：工作室不做行銷流量；保留給萬象股界上線",
+   "status": "不適用"
+  },
+  {
+   "id": "plug-searchfit-seo-content-brief",
+   "name": "content-brief",
+   "group": "searchfit-seo",
+   "source": "外掛",
+   "use": "內容簡報",
+   "apply": "這次不適用：工作室不做行銷流量；保留給萬象股界上線",
+   "status": "不適用"
+  },
+  {
+   "id": "plug-searchfit-seo-content-strategy",
+   "name": "content-strategy",
+   "group": "searchfit-seo",
+   "source": "外掛",
+   "use": "內容策略",
+   "apply": "這次不適用：工作室不做行銷流量；保留給萬象股界上線",
+   "status": "不適用"
+  },
+  {
+   "id": "plug-searchfit-seo-content-translation",
+   "name": "content-translation",
+   "group": "searchfit-seo",
+   "source": "外掛",
+   "use": "內容在地化",
+   "apply": "這次不適用：工作室不做行銷流量；保留給萬象股界上線",
+   "status": "不適用"
+  },
+  {
+   "id": "plug-searchfit-seo-create-content",
+   "name": "create-content",
+   "group": "searchfit-seo",
+   "source": "外掛",
+   "use": "產生 SEO 文章",
+   "apply": "這次不適用：工作室不做行銷流量；保留給萬象股界上線",
+   "status": "不適用"
+  },
+  {
+   "id": "plug-searchfit-seo-create-topic",
+   "name": "create-topic",
+   "group": "searchfit-seo",
+   "source": "外掛",
+   "use": "主題規劃",
+   "apply": "這次不適用：工作室不做行銷流量；保留給萬象股界上線",
+   "status": "不適用"
+  },
+  {
+   "id": "plug-searchfit-seo-keyword-cluster",
+   "name": "keyword-cluster",
+   "group": "searchfit-seo",
+   "source": "外掛",
+   "use": "關鍵字分群",
+   "apply": "這次不適用：工作室不做行銷流量；保留給萬象股界上線",
+   "status": "不適用"
+  },
+  {
+   "id": "plug-searchfit-seo-keyword-clustering",
+   "name": "keyword-clustering",
+   "group": "searchfit-seo",
+   "source": "外掛",
+   "use": "關鍵字分群（完整）",
+   "apply": "這次不適用：工作室不做行銷流量；保留給萬象股界上線",
+   "status": "不適用"
+  },
+  {
+   "id": "plug-searchfit-seo-on-page-seo",
+   "name": "on-page-seo",
+   "group": "searchfit-seo",
+   "source": "外掛",
+   "use": "單頁優化",
+   "apply": "這次不適用：工作室不做行銷流量；保留給萬象股界上線",
+   "status": "不適用"
+  },
+  {
+   "id": "plug-searchfit-seo-seo-audit",
+   "name": "seo-audit",
+   "group": "searchfit-seo",
+   "source": "外掛",
+   "use": "完整 SEO 稽核",
+   "apply": "這次不適用：工作室不做行銷流量；保留給萬象股界上線",
+   "status": "不適用"
+  },
+  {
+   "id": "plug-searchfit-seo-translate-content",
+   "name": "translate-content",
+   "group": "searchfit-seo",
+   "source": "外掛",
+   "use": "翻譯與在地化",
+   "apply": "這次不適用：工作室不做行銷流量；保留給萬象股界上線",
+   "status": "不適用"
+  },
+  {
+   "id": "plug-marketing-brand-review",
+   "name": "brand-review",
+   "group": "marketing",
+   "source": "外掛",
+   "use": "品牌語氣檢查",
+   "apply": "各樓層用語、招牌一致",
+   "status": "用到"
+  },
+  {
+   "id": "plug-marketing-content-creation",
+   "name": "content-creation",
+   "group": "marketing",
+   "source": "外掛",
+   "use": "行銷內容撰寫",
+   "apply": "翻新成果介紹文",
+   "status": "用到"
+  },
+  {
+   "id": "plug-marketing-draft-content",
+   "name": "draft-content",
+   "group": "marketing",
+   "source": "外掛",
+   "use": "草擬內容",
+   "apply": "翻新成果介紹文",
+   "status": "用到"
+  },
+  {
+   "id": "plug-marketing-campaign-plan",
+   "name": "campaign-plan",
+   "group": "marketing",
+   "source": "外掛",
+   "use": "活動企劃",
+   "apply": "不適用：沒有對外行銷；保留",
+   "status": "不適用"
+  },
+  {
+   "id": "plug-marketing-competitive-brief",
+   "name": "competitive-brief",
+   "group": "marketing",
+   "source": "外掛",
+   "use": "競品定位",
+   "apply": "不適用：沒有對外行銷；保留",
+   "status": "不適用"
+  },
+  {
+   "id": "plug-marketing-email-sequence",
+   "name": "email-sequence",
+   "group": "marketing",
+   "source": "外掛",
+   "use": "電子報序列",
+   "apply": "不適用：沒有對外行銷；保留",
+   "status": "不適用"
+  },
+  {
+   "id": "plug-marketing-performance-report",
+   "name": "performance-report",
+   "group": "marketing",
+   "source": "外掛",
+   "use": "行銷成效報告",
+   "apply": "不適用：沒有對外行銷；保留",
+   "status": "不適用"
+  },
+  {
+   "id": "plug-marketing-seo-audit",
+   "name": "seo-audit",
+   "group": "marketing",
+   "source": "外掛",
+   "use": "SEO 稽核",
+   "apply": "不適用：沒有對外行銷；保留",
+   "status": "不適用"
+  },
+  {
+   "id": "plug-finance-audit-support",
+   "name": "audit-support",
+   "group": "finance",
+   "source": "外掛",
+   "use": "稽核支援",
+   "apply": "這次不適用（翻新不碰帳務）；保留給工作室會計角色與漂價廳",
+   "status": "保留"
+  },
+  {
+   "id": "plug-finance-close-management",
+   "name": "close-management",
+   "group": "finance",
+   "source": "外掛",
+   "use": "月結管理",
+   "apply": "這次不適用（翻新不碰帳務）；保留給工作室會計角色與漂價廳",
+   "status": "保留"
+  },
+  {
+   "id": "plug-finance-financial-statements",
+   "name": "financial-statements",
+   "group": "finance",
+   "source": "外掛",
+   "use": "財務報表",
+   "apply": "這次不適用（翻新不碰帳務）；保留給工作室會計角色與漂價廳",
+   "status": "保留"
+  },
+  {
+   "id": "plug-finance-journal-entry",
+   "name": "journal-entry",
+   "group": "finance",
+   "source": "外掛",
+   "use": "分錄",
+   "apply": "這次不適用（翻新不碰帳務）；保留給工作室會計角色與漂價廳",
+   "status": "保留"
+  },
+  {
+   "id": "plug-finance-journal-entry-prep",
+   "name": "journal-entry-prep",
+   "group": "finance",
+   "source": "外掛",
+   "use": "月結分錄準備",
+   "apply": "這次不適用（翻新不碰帳務）；保留給工作室會計角色與漂價廳",
+   "status": "保留"
+  },
+  {
+   "id": "plug-finance-reconciliation",
+   "name": "reconciliation",
+   "group": "finance",
+   "source": "外掛",
+   "use": "對帳",
+   "apply": "這次不適用（翻新不碰帳務）；保留給工作室會計角色與漂價廳",
+   "status": "保留"
+  },
+  {
+   "id": "plug-finance-sox-testing",
+   "name": "sox-testing",
+   "group": "finance",
+   "source": "外掛",
+   "use": "SOX 控制測試",
+   "apply": "這次不適用（翻新不碰帳務）；保留給工作室會計角色與漂價廳",
+   "status": "保留"
+  },
+  {
+   "id": "plug-finance-variance-analysis",
+   "name": "variance-analysis",
+   "group": "finance",
+   "source": "外掛",
+   "use": "差異分析",
+   "apply": "這次不適用（翻新不碰帳務）；保留給工作室會計角色與漂價廳",
+   "status": "保留"
+  },
+  {
+   "id": "plug-productivity-memory-management",
+   "name": "memory-management",
+   "group": "productivity",
+   "source": "外掛",
+   "use": "兩層記憶系統",
+   "apply": "翻新決定寫進專案記憶",
+   "status": "用到"
+  },
+  {
+   "id": "plug-productivity-task-management",
+   "name": "task-management",
+   "group": "productivity",
+   "source": "外掛",
+   "use": "共用待辦清單",
+   "apply": "分批待辦",
+   "status": "用到"
+  },
+  {
+   "id": "plug-productivity-update",
+   "name": "update",
+   "group": "productivity",
+   "source": "外掛",
+   "use": "同步待辦與記憶",
+   "apply": "每批結束同步",
+   "status": "用到"
+  },
+  {
+   "id": "plug-productivity-start",
+   "name": "start",
+   "group": "productivity",
+   "source": "外掛",
+   "use": "初始化生產力系統",
+   "apply": "翻新開工時建立",
+   "status": "用到"
+  },
+  {
+   "id": "plug-desktop-commander-terminal",
+   "name": "terminal",
+   "group": "desktop-commander",
+   "source": "外掛",
+   "use": "持續的終端與長時間程序",
+   "apply": "在你電腦跑本機伺服器實拍",
+   "status": "用到"
+  },
+  {
+   "id": "plug-desktop-commander-desktop-commander-overview",
+   "name": "desktop-commander-overview",
+   "group": "desktop-commander",
+   "source": "外掛",
+   "use": "Desktop Commander 能力總覽",
+   "apply": "在你電腦跑本機伺服器實拍",
+   "status": "用到"
+  },
+  {
+   "id": "plug-desktop-commander-knowledge-base",
+   "name": "knowledge-base",
+   "group": "desktop-commander",
+   "source": "外掛",
+   "use": "Markdown 知識庫",
+   "apply": "藏經閣研究區 Markdown 知識庫格式",
+   "status": "用到"
+  },
+  {
+   "id": "plug-desktop-commander-computer-health-check",
+   "name": "computer-health-check",
+   "group": "desktop-commander",
+   "source": "外掛",
+   "use": "電腦健康檢查",
+   "apply": "真機測試前確認電腦狀態",
+   "status": "用到"
+  },
+  {
+   "id": "plug-desktop-commander-ai-tools-setup",
+   "name": "ai-tools-setup",
+   "group": "desktop-commander",
+   "source": "外掛",
+   "use": "設定 Claude Desktop 與 MCP",
+   "apply": "不適用：工具已設好；保留",
+   "status": "不適用"
+  },
+  {
+   "id": "plug-desktop-commander-obsidian-vault",
+   "name": "obsidian-vault",
+   "group": "desktop-commander",
+   "source": "外掛",
+   "use": "整理 Obsidian 筆記庫",
+   "apply": "不適用：你沒用 Obsidian；保留",
+   "status": "不適用"
+  },
+  {
+   "id": "plug-handoff-save",
+   "name": "save",
+   "group": "handoff",
+   "source": "外掛",
+   "use": "存交接",
+   "apply": "每批告一段落存交接，下一個 thread 接手",
+   "status": "用到"
+  },
+  {
+   "id": "plug-handoff-pickup",
+   "name": "pickup",
+   "group": "handoff",
+   "source": "外掛",
+   "use": "接手交接",
+   "apply": "每批告一段落存交接，下一個 thread 接手",
+   "status": "用到"
+  },
+  {
+   "id": "plug-handoff-check",
+   "name": "check",
+   "group": "handoff",
+   "source": "外掛",
+   "use": "檢查交接狀態",
+   "apply": "每批告一段落存交接，下一個 thread 接手",
+   "status": "用到"
+  },
+  {
+   "id": "plug-cowork-plugin-management-create-cowork-plugin",
+   "name": "create-cowork-plugin",
+   "group": "cowork-plugin-management",
+   "source": "外掛",
+   "use": "從零做外掛",
+   "apply": "可行但這次不做：先跑完兩批確認三方分工流程穩定再包",
+   "status": "保留"
+  },
+  {
+   "id": "plug-cowork-plugin-management-cowork-plugin-customizer",
+   "name": "cowork-plugin-customizer",
+   "group": "cowork-plugin-management",
+   "source": "外掛",
+   "use": "客製外掛",
+   "apply": "同上，流程穩定後再包",
+   "status": "保留"
+  },
+  {
+   "id": "plug-zoom-plugin-build-zoom-bot",
+   "name": "build-zoom-bot",
+   "group": "zoom-plugin",
+   "source": "外掛",
+   "use": "會議機器人",
+   "apply": "這次不適用：翻新不涉及視訊會議。日後 2F 會議室若要接真的 Zoom 會議，從 zoom-plugin:start 開始評估",
+   "status": "保留"
+  },
+  {
+   "id": "plug-zoom-plugin-build-zoom-meeting-app",
+   "name": "build-zoom-meeting-app",
+   "group": "zoom-plugin",
+   "source": "外掛",
+   "use": "嵌入會議",
+   "apply": "這次不適用：翻新不涉及視訊會議。日後 2F 會議室若要接真的 Zoom 會議，從 zoom-plugin:start 開始評估",
+   "status": "保留"
+  },
+  {
+   "id": "plug-zoom-plugin-choose-zoom-approach",
+   "name": "choose-zoom-approach",
+   "group": "zoom-plugin",
+   "source": "外掛",
+   "use": "選 Zoom 架構",
+   "apply": "這次不適用：翻新不涉及視訊會議。日後 2F 會議室若要接真的 Zoom 會議，從 zoom-plugin:start 開始評估",
+   "status": "保留"
+  },
+  {
+   "id": "plug-zoom-plugin-cobrowse-sdk",
+   "name": "cobrowse-sdk",
+   "group": "zoom-plugin",
+   "source": "外掛",
+   "use": "共同瀏覽",
+   "apply": "這次不適用：翻新不涉及視訊會議。日後 2F 會議室若要接真的 Zoom 會議，從 zoom-plugin:start 開始評估",
+   "status": "保留"
+  },
+  {
+   "id": "plug-zoom-plugin-contact-center",
+   "name": "contact-center",
+   "group": "zoom-plugin",
+   "source": "外掛",
+   "use": "客服中心",
+   "apply": "這次不適用：翻新不涉及視訊會議。日後 2F 會議室若要接真的 Zoom 會議，從 zoom-plugin:start 開始評估",
+   "status": "保留"
+  },
+  {
+   "id": "plug-zoom-plugin-debug-zoom",
+   "name": "debug-zoom",
+   "group": "zoom-plugin",
+   "source": "外掛",
+   "use": "Zoom 除錯",
+   "apply": "這次不適用：翻新不涉及視訊會議。日後 2F 會議室若要接真的 Zoom 會議，從 zoom-plugin:start 開始評估",
+   "status": "保留"
+  },
+  {
+   "id": "plug-zoom-plugin-debug-zoom-integration",
+   "name": "debug-zoom-integration",
+   "group": "zoom-plugin",
+   "source": "外掛",
+   "use": "Zoom 整合除錯",
+   "apply": "這次不適用：翻新不涉及視訊會議。日後 2F 會議室若要接真的 Zoom 會議，從 zoom-plugin:start 開始評估",
+   "status": "保留"
+  },
+  {
+   "id": "plug-zoom-plugin-design-mcp-workflow",
+   "name": "design-mcp-workflow",
+   "group": "zoom-plugin",
+   "source": "外掛",
+   "use": "Zoom MCP 流程",
+   "apply": "這次不適用：翻新不涉及視訊會議。日後 2F 會議室若要接真的 Zoom 會議，從 zoom-plugin:start 開始評估",
+   "status": "保留"
+  },
+  {
+   "id": "plug-zoom-plugin-general",
+   "name": "general",
+   "group": "zoom-plugin",
+   "source": "外掛",
+   "use": "Zoom 共通參考",
+   "apply": "這次不適用：翻新不涉及視訊會議。日後 2F 會議室若要接真的 Zoom 會議，從 zoom-plugin:start 開始評估",
+   "status": "保留"
+  },
+  {
+   "id": "plug-zoom-plugin-meeting-sdk",
+   "name": "meeting-sdk",
+   "group": "zoom-plugin",
+   "source": "外掛",
+   "use": "Meeting SDK",
+   "apply": "這次不適用：翻新不涉及視訊會議。日後 2F 會議室若要接真的 Zoom 會議，從 zoom-plugin:start 開始評估",
+   "status": "保留"
+  },
+  {
+   "id": "plug-zoom-plugin-oauth",
+   "name": "oauth",
+   "group": "zoom-plugin",
+   "source": "外掛",
+   "use": "Zoom 驗證",
+   "apply": "這次不適用：翻新不涉及視訊會議。日後 2F 會議室若要接真的 Zoom 會議，從 zoom-plugin:start 開始評估",
+   "status": "保留"
+  },
+  {
+   "id": "plug-zoom-plugin-phone",
+   "name": "phone",
+   "group": "zoom-plugin",
+   "source": "外掛",
+   "use": "Zoom Phone",
+   "apply": "這次不適用：翻新不涉及視訊會議。日後 2F 會議室若要接真的 Zoom 會議，從 zoom-plugin:start 開始評估",
+   "status": "保留"
+  },
+  {
+   "id": "plug-zoom-plugin-plan-zoom-integration",
+   "name": "plan-zoom-integration",
+   "group": "zoom-plugin",
+   "source": "外掛",
+   "use": "Zoom 整合計畫",
+   "apply": "這次不適用：翻新不涉及視訊會議。日後 2F 會議室若要接真的 Zoom 會議，從 zoom-plugin:start 開始評估",
+   "status": "保留"
+  },
+  {
+   "id": "plug-zoom-plugin-plan-zoom-product",
+   "name": "plan-zoom-product",
+   "group": "zoom-plugin",
+   "source": "外掛",
+   "use": "選 Zoom 產品面",
+   "apply": "這次不適用：翻新不涉及視訊會議。日後 2F 會議室若要接真的 Zoom 會議，從 zoom-plugin:start 開始評估",
+   "status": "保留"
+  },
+  {
+   "id": "plug-zoom-plugin-probe-sdk",
+   "name": "probe-sdk",
+   "group": "zoom-plugin",
+   "source": "外掛",
+   "use": "會前環境檢測",
+   "apply": "這次不適用：翻新不涉及視訊會議。日後 2F 會議室若要接真的 Zoom 會議，從 zoom-plugin:start 開始評估",
+   "status": "保留"
+  },
+  {
+   "id": "plug-zoom-plugin-rest-api",
+   "name": "rest-api",
+   "group": "zoom-plugin",
+   "source": "外掛",
+   "use": "Zoom REST API",
+   "apply": "這次不適用：翻新不涉及視訊會議。日後 2F 會議室若要接真的 Zoom 會議，從 zoom-plugin:start 開始評估",
+   "status": "保留"
+  },
+  {
+   "id": "plug-zoom-plugin-rivet-sdk",
+   "name": "rivet-sdk",
+   "group": "zoom-plugin",
+   "source": "外掛",
+   "use": "Rivet SDK",
+   "apply": "這次不適用：翻新不涉及視訊會議。日後 2F 會議室若要接真的 Zoom 會議，從 zoom-plugin:start 開始評估",
+   "status": "保留"
+  },
+  {
+   "id": "plug-zoom-plugin-rtms",
+   "name": "rtms",
+   "group": "zoom-plugin",
+   "source": "外掛",
+   "use": "即時媒體串流",
+   "apply": "這次不適用：翻新不涉及視訊會議。日後 2F 會議室若要接真的 Zoom 會議，從 zoom-plugin:start 開始評估",
+   "status": "保留"
+  },
+  {
+   "id": "plug-zoom-plugin-scribe",
+   "name": "scribe",
+   "group": "zoom-plugin",
+   "source": "外掛",
+   "use": "轉錄服務",
+   "apply": "這次不適用：翻新不涉及視訊會議。日後 2F 會議室若要接真的 Zoom 會議，從 zoom-plugin:start 開始評估",
+   "status": "保留"
+  },
+  {
+   "id": "plug-zoom-plugin-setup-zoom-mcp",
+   "name": "setup-zoom-mcp",
+   "group": "zoom-plugin",
+   "source": "外掛",
+   "use": "設定 Zoom MCP",
+   "apply": "這次不適用：翻新不涉及視訊會議。日後 2F 會議室若要接真的 Zoom 會議，從 zoom-plugin:start 開始評估",
+   "status": "保留"
+  },
+  {
+   "id": "plug-zoom-plugin-setup-zoom-oauth",
+   "name": "setup-zoom-oauth",
+   "group": "zoom-plugin",
+   "source": "外掛",
+   "use": "設定 Zoom OAuth",
+   "apply": "這次不適用：翻新不涉及視訊會議。日後 2F 會議室若要接真的 Zoom 會議，從 zoom-plugin:start 開始評估",
+   "status": "保留"
+  },
+  {
+   "id": "plug-zoom-plugin-start",
+   "name": "start",
+   "group": "zoom-plugin",
+   "source": "外掛",
+   "use": "Zoom 入口",
+   "apply": "這次不適用：翻新不涉及視訊會議。日後 2F 會議室若要接真的 Zoom 會議，從 zoom-plugin:start 開始評估",
+   "status": "保留"
+  },
+  {
+   "id": "plug-zoom-plugin-team-chat",
+   "name": "team-chat",
+   "group": "zoom-plugin",
+   "source": "外掛",
+   "use": "Team Chat",
+   "apply": "這次不適用：翻新不涉及視訊會議。日後 2F 會議室若要接真的 Zoom 會議，從 zoom-plugin:start 開始評估",
+   "status": "保留"
+  },
+  {
+   "id": "plug-zoom-plugin-ui-toolkit",
+   "name": "ui-toolkit",
+   "group": "zoom-plugin",
+   "source": "外掛",
+   "use": "視訊 UI 套件",
+   "apply": "這次不適用：翻新不涉及視訊會議。日後 2F 會議室若要接真的 Zoom 會議，從 zoom-plugin:start 開始評估",
+   "status": "保留"
+  },
+  {
+   "id": "plug-zoom-plugin-video-sdk",
+   "name": "video-sdk",
+   "group": "zoom-plugin",
+   "source": "外掛",
+   "use": "Video SDK",
+   "apply": "這次不適用：翻新不涉及視訊會議。日後 2F 會議室若要接真的 Zoom 會議，從 zoom-plugin:start 開始評估",
+   "status": "保留"
+  },
+  {
+   "id": "plug-zoom-plugin-virtual-agent",
+   "name": "virtual-agent",
+   "group": "zoom-plugin",
+   "source": "外掛",
+   "use": "虛擬客服",
+   "apply": "這次不適用：翻新不涉及視訊會議。日後 2F 會議室若要接真的 Zoom 會議，從 zoom-plugin:start 開始評估",
+   "status": "保留"
+  },
+  {
+   "id": "plug-zoom-plugin-webhooks",
+   "name": "webhooks",
+   "group": "zoom-plugin",
+   "source": "外掛",
+   "use": "Zoom Webhooks",
+   "apply": "這次不適用：翻新不涉及視訊會議。日後 2F 會議室若要接真的 Zoom 會議，從 zoom-plugin:start 開始評估",
+   "status": "保留"
+  },
+  {
+   "id": "plug-zoom-plugin-websockets",
+   "name": "websockets",
+   "group": "zoom-plugin",
+   "source": "外掛",
+   "use": "Zoom WebSockets",
+   "apply": "這次不適用：翻新不涉及視訊會議。日後 2F 會議室若要接真的 Zoom 會議，從 zoom-plugin:start 開始評估",
+   "status": "保留"
+  },
+  {
+   "id": "plug-zoom-plugin-zoom-apps-sdk",
+   "name": "zoom-apps-sdk",
+   "group": "zoom-plugin",
+   "source": "外掛",
+   "use": "Zoom Apps SDK",
+   "apply": "這次不適用：翻新不涉及視訊會議。日後 2F 會議室若要接真的 Zoom 會議，從 zoom-plugin:start 開始評估",
+   "status": "保留"
+  },
+  {
+   "id": "plug-zoom-plugin-zoom-mcp",
+   "name": "zoom-mcp",
+   "group": "zoom-plugin",
+   "source": "外掛",
+   "use": "Zoom MCP 連接器",
+   "apply": "這次不適用：翻新不涉及視訊會議。日後 2F 會議室若要接真的 Zoom 會議，從 zoom-plugin:start 開始評估",
+   "status": "保留"
+  },
+  {
+   "id": "plug-postiz-postiz",
+   "name": "postiz",
+   "group": "postiz",
+   "source": "外掛",
+   "use": "排程發社群貼文",
+   "apply": "不適用（不發社群貼文）；保留給成果對外分享",
+   "status": "保留"
+  }
+ ]
+}
