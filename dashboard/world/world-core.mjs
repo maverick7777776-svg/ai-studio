@@ -311,3 +311,46 @@ export function autoLifeDay(characters, { date = '2026-12-13', month = 12, weekd
     lifeChecks: people.slice(0, 5).map((c) => lifeProfile(c)),
     settleOnceKey: `life-${date}`, automatic: true };
 }
+
+// ── 金融辦公室批：漂價館用的就是量化平台 ─────────────────────────
+// 介面骨架全自動；不接真實下單、不公開私人庫存。老闆只給庫存與批准合併。
+export function priceLevelAction(level, price, shares = 0) {
+  const table = {
+    '支撐': ['續抱持有', 0], '壓力': ['減碼', 0.25], '加碼': ['分批加碼', 0.25],
+    '減碼': ['減碼', 0.25], '停利': ['停利賣出', 0.25], '停損': ['停損全出', 1],
+  };
+  const [action, ratio] = table[level] || ['續抱持有', 0];
+  return { level, price, action, shares: Math.round(shares * ratio),
+    lots: Math.round(shares * ratio) / 1000, provisional: true,
+    note: '數量比例暫行保守預設，未定案不寫死正式規則；不接真實下單' };
+}
+export function quantDeskPipeline(inventory = [], market = {}) {
+  const holdings = (inventory || []).map((h) => ({
+    code: h.code, buyPrice: h.buyPrice, shares: h.shares,
+    levels: ['支撐','壓力','加碼','減碼','停利','停損'].map((l, i) =>
+      priceLevelAction(l, Math.round(h.buyPrice * [0.92,1.12,0.96,1.08,1.2,0.88][i] * 100) / 100, h.shares)),
+    public: false,
+  }));
+  return { automatic: true, realOrder: false, publicInventory: false,
+    bossInputs: ['庫存代號','買價','股數或張數','批准合併部署'],
+    schedule: ['收盤後篩選','美股與台指夜盤重篩','每日自動更新關卡與動作'],
+    strategies: ['短線','中線','長期','當沖','融資','融券放空'].map((name) =>
+      ({ name, ownScreen: true, note: '每策略專屬篩選，不是同一套換數字' })),
+    backtest: { automatic: true, newStockAutoCollect: true },
+    marketMood: market.mood || '中性', holdings,
+    conclusion: holdings.length ? '關卡與動作已自動算好，老闆走過去看問即可' : '等老闆給庫存，其餘自動' };
+}
+export function financeOfficeDay(characters, { date = '2026-12-13', month = 12, weekday = 1, inventory = [] } = {}) {
+  const ids = ['fin-chief','fin-research','fin-model','price-hall-clerk'];
+  const people = (characters || []).filter((c) => ids.includes(c.id));
+  const life = autoLifeDay(people.length ? people : characters, { date, month, weekday });
+  const meeting = runMeeting(people, '量化平台新方案與行情討論', { date });
+  return { date, timezone: 'Asia/Taipei', hall: '漂價館・金融辦公室', platform: '量化平台',
+    people: people.map((c) => ({ id: c.id, name: c.name, post: c.post, skills: c.skills,
+      feeling: emotionState(c, { kind: month === 12 ? '尾牙' : '日常' }).feeling,
+      life: lifeProfile(c), line: characterLine(c, { what: '量化平台巡檢', hour: 9 }) })),
+    meeting, season: life.season, party: month === 12 ? yearEndParty(people) : null,
+    pipeline: quantDeskPipeline(inventory), automatic: true, realOrder: false, publicInventory: false,
+    bossWalkIn: '老闆走近2格開對話、走開4格結束，可看行情篩選回測關卡動作、開會討論',
+    arcMethod: '參考小說動漫紅果人物弧線只學方法不抄，越來越接近人類' };
+}

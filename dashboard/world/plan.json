@@ -65,6 +65,12 @@
       "to": "gallery",
       "color": "#b03a2e",
       "kind": "red-bridge"
+    },
+    {
+      "from": "main-hall",
+      "to": "finance-hall",
+      "color": "#b03a2e",
+      "kind": "red-bridge"
     }
   ],
   "gymZones": [
@@ -744,6 +750,18 @@
       "y": 12,
       "w": 16,
       "h": 8
+    },
+    {
+      "id": "finance-hall",
+      "kind": "finance-office",
+      "name": "漂價館・金融辦公室",
+      "floor": "6F",
+      "style": "量化平台大屏・行情篩選回測・價格關卡動作・會議桌",
+      "color": "#00695c",
+      "x": 28,
+      "y": -24,
+      "w": 18,
+      "h": 8
     }
   ],
   "building": {
@@ -815,6 +833,21 @@
         "茶席",
         "恢復休息",
         "離線結算前放鬆"
+      ]
+    },
+    {
+      "id": "floor-finance",
+      "name": "金融辦公室樓層",
+      "level": "6F",
+      "zoneId": "finance-hall",
+      "host": "fin-chief",
+      "features": [
+        "量化平台骨架",
+        "行情篩選回測",
+        "價格關卡動作",
+        "開會討論",
+        "不接真實下單",
+        "不公開私人庫存"
       ]
     }
   ],

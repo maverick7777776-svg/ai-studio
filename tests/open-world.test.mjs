@@ -70,8 +70,8 @@ test('3D橋接：對話鎖定2m進4m出、pointercancel清按鍵、虛擬標示'
 });
 import audit from '../dashboard/world/skills-audit.json' with { type: 'json' };
 test('擴建：新增樓層浮島紅橋連接、14集不單開樓層', () => {
-  assert.equal(plan.floors.length, 5);
-  assert.deepEqual(plan.floors.map(f=>f.name), ['健身專屬樓層','藏經閣樓層','技能演練場','作品展示廳','休息花園']);
+  assert.equal(plan.floors.length, 6);
+  assert.deepEqual(plan.floors.map(f=>f.name), ['健身專屬樓層','藏經閣樓層','技能演練場','作品展示廳','休息花園','金融辦公室樓層']);
   assert.ok(plan.zones.some(z=>z.id==='arena') && plan.zones.some(z=>z.id==='gallery'));
   assert.ok(plan.bridges.filter(b=>b.kind==='red-bridge').length >= 6);
   assert.ok(!plan.floors.some(f=>/14|AI伺服器/.test(f.name)));
@@ -190,4 +190,27 @@ test('生命批：生老病死溫和、退休紀念新人接替、全自動一�
   assert.equal(day.timezone, 'Asia/Taipei'); assert.equal(day.season.season, '冬');
   assert.ok(day.meeting && day.party && day.feelings.length === 5 && day.automatic);
   assert.equal(day.settleOnceKey, 'life-2026-12-13');
+});
+
+import financeOffice from '../dashboard/finance/finance-office.json' with { type: 'json' };
+import { priceLevelAction, quantDeskPipeline, financeOfficeDay } from '../dashboard/world/world-core.mjs';
+test('金融辦公室批：量化平台骨架全自動、不下單、不公開庫存', () => {
+  assert.equal(financeOffice.realOrder, false); assert.equal(financeOffice.publicInventory, false);
+  assert.equal(financeOffice.strategies.length, 6);
+  const p = quantDeskPipeline([{ code: 'DEMO', buyPrice: 100, shares: 2000 }]);
+  assert.equal(p.automatic, true); assert.equal(p.realOrder, false);
+  assert.equal(p.holdings[0].levels.length, 6); assert.equal(p.holdings[0].public, false);
+  assert.ok(p.strategies.every(s => s.ownScreen));
+  const stop = priceLevelAction('停損', 88, 2000);
+  assert.equal(stop.action, '停損全出'); assert.equal(stop.shares, 2000); assert.equal(stop.provisional, true);
+});
+test('金融辦公室批：漂價館角色思考感情記憶會議尾牙季節生老病死', () => {
+  const day = financeOfficeDay(minds.characters, { date: '2026-12-13', month: 12, weekday: 1 });
+  assert.equal(day.people.length, 4); assert.equal(day.platform, '量化平台');
+  assert.ok(day.meeting.proposals.length === 4 && day.meeting.minutes.includes('會議紀錄'));
+  assert.ok(day.party && day.season.season === '冬');
+  for (const p of day.people) assert.ok(p.feeling && p.life.stage && p.line && p.skills.length);
+  assert.match(day.bossWalkIn, /走近2格/); assert.match(day.arcMethod, /不抄/);
+  const zone = plan.zones.find(z => z.id === 'finance-hall');
+  assert.ok(zone && zone.floor === '6F');
 });
