@@ -68,7 +68,7 @@ body.ow.owTalking #owPrompt{display:none}
 body.ow #sandCard{bottom:calc(86px + env(safe-area-inset-bottom))}
 body:not(.ow) #owMap,body:not(.ow) #owPrompt,body:not(.ow) #owTalk{display:none}
 #owPlay{color:#3ff0d0}
-@media (max-width:720px){#owMap{top:auto;bottom:calc(88px + env(safe-area-inset-bottom));right:10px}}
+@media (max-width:720px){#owHint{bottom:calc(196px + env(safe-area-inset-bottom))}#owToast{top:52px;white-space:normal;width:calc(100vw - 32px);letter-spacing:.1em}#owMap{top:auto;bottom:calc(88px + env(safe-area-inset-bottom));right:10px}}
 `;
   document.head.appendChild(css);
   const mk = (tag, id, html = '') => { const e = document.createElement(tag); e.id = id; e.innerHTML = html; document.body.appendChild(e); return e; };
@@ -242,11 +242,11 @@ body:not(.ow) #owMap,body:not(.ow) #owPrompt,body:not(.ow) #owTalk{display:none}
     const l = T0.lines[T0.i++], el = document.createElement('p'); el.className = l.who === 'boss' ? 'b' : ''; el.textContent = l.text;
     talkEl.querySelector('.l').appendChild(el);
     O.speak(l.who === 'boss' ? boss : T0.d, l.text);
-    T0.t = 0; T0.next = Math.min(3.4, 1.1 + l.text.length * 0.07);
+    T0.at = performance.now(); T0.next = Math.min(3.4, 1.1 + l.text.length * 0.07);
   }
   function talkTick(dt) {
     const T0 = S.talk; if (!T0) return;
-    if (T0.i < T0.lines.length && (T0.t += dt) >= T0.next) showLine();
+    if (T0.i < T0.lines.length && (performance.now() - T0.at) / 1000 >= T0.next) showLine();   // 牆上時間：畫面卡頓也照正常速度一句句出來
     // 走遠（超過 4 公尺）、換樓層、對方離開：對話結束
     const p = boss.body.position, q = T0.d.body.position;
     if (T0.d.fi !== boss.fi || T0.d.hidden || Math.hypot(p.x - q.x, p.z - q.z) > WC.TALK.exit) endTalk();
@@ -280,10 +280,28 @@ body:not(.ow) #owMap,body:not(.ow) #owPrompt,body:not(.ow) #owTalk{display:none}
     const p = boss.body.position;
     S.gym = { sp, name: t.name, type: sp.type, from: { x: p.x, z: p.z }, t: 0, t0: performance.now(), done: !t.cat };
     sp.occ = boss;
-    p.x = sp.x; p.z = sp.z; boss.heading = sp.h || 0; boss.body.rotation.y = boss.heading; S.yaw = boss.heading;
+    p.x = sp.x; p.z = sp.z; boss.heading = sp.h || 0; boss.body.rotation.y = boss.heading;
+    { const rm = O.roomAt(boss.fi, p.x, p.z); S.yaw = openYaw(rm && rm.cx != null ? Math.atan2(p.x - rm.cx, p.z - rm.cz) : boss.heading + 0.6); }   // 鏡頭擺在房間中央那一側
     O.setState(boss, t.state, { dest: { stay: true }, quiet: true }); boss.plan = [];
     const hold = (GCFG && GCFG.session && GCFG.session.holdSec) || 6;
     toast(t.name, t.cat ? `停留 ${hold} 秒完成一組・移動就離開` : '移動就離開');
+  }
+  /** 找一個鏡頭看得清楚的方向：從老闆頭部往 16 個方向各打一條射線（真的模型，含牆、隔間、器材），離障礙最遠的方向優先，差不多時選接近 prefer 的 */
+  const RC = new T.Raycaster(), V0 = new T.Vector3(), V1 = new T.Vector3();
+  function openYaw(prefer) {
+    const grp = O.floorGroups[boss.fi]; if (!grp) return prefer;
+    const p = boss.body.position, gy = O.floorY(boss.fi); V0.set(p.x, gy + 1.3, p.z);
+    const pitch = 0.36, cp = Math.cos(pitch), spp = Math.sin(pitch);
+    let best = prefer, bs = -1;
+    for (let i = 0; i < 16; i++) {
+      const y = prefer + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * (Math.PI / 8);
+      V1.set(-Math.sin(y) * cp, spp, -Math.cos(y) * cp).normalize(); RC.set(V0, V1); RC.far = 5.6; RC.near = 0.25; RC.camera = O.camera;
+      let hit = null; try { hit = RC.intersectObject(grp, true).find(h => h.object.isMesh && h.object.visible !== false && !boss.root.getObjectById(h.object.id)); } catch (e) { return prefer; }
+      const free = hit ? hit.distance : 5.6;
+      if (free > bs + 0.6) { bs = free; best = y; }   // 差不多時保留比較接近 prefer 的
+    }
+    S.distGoal = T.MathUtils.clamp(bs - 0.3, 2.2, 5.6);
+    return best;
   }
   function leaveGym() {
     const G = S.gym; if (!G) return; S.gym = null;
@@ -378,7 +396,8 @@ body:not(.ow) #owMap,body:not(.ow) #owPrompt,body:not(.ow) #owTalk{display:none}
     mapBox.style.setProperty('--owMapTop', top + 'px');
   }
   function drawMap() {
-    mapBox.style.display = S.mapOn && mapImg ? '' : 'none'; if (!mapImg || !S.mapOn) return;
+    const cardOpen = (!!O.selected && innerWidth >= 720) || (innerWidth < 720 && (S.talk || S.sheet));   // 人物卡（電腦）或對話框、面板（手機）打開時先收起小地圖，不疊在一起
+    mapBox.style.display = S.mapOn && mapImg && !cardOpen ? '' : 'none'; if (!mapImg || !S.mapOn || cardOpen) return;
     const small = innerWidth < 720, W = S.mapBig ? Math.min(innerWidth - 40, 420) : small ? 132 : 176, H = Math.round(W * mapImg.height / mapImg.width), dpr = Math.min(2, devicePixelRatio || 1);
     if (mapCv.width !== Math.round(W * dpr) || mapCv.height !== Math.round(H * dpr)) { mapCv.width = Math.round(W * dpr); mapCv.height = Math.round(H * dpr); mapCv.style.width = W + 'px'; mapCv.style.height = H + 'px'; }
     const x = mapCv.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.imageSmoothingEnabled = true; x.clearRect(0, 0, W, H); x.drawImage(mapImg, 0, 0, W, H);
@@ -452,7 +471,9 @@ body:not(.ow) #owMap,body:not(.ow) #owPrompt,body:not(.ow) #owTalk{display:none}
       if (stick) { ix += stick.x; iz -= stick.y; if (Math.hypot(stick.x, stick.y) > 0.92) run = true; }
     }
     // 位移＝速度（公尺／秒）× dt：60Hz、120Hz、144Hz 走一樣快（PR #114 審閱必修：之前的 2D 版每格固定步長，120Hz 變兩倍）
-    const mv = S.fade === 0 ? WC.moveDelta({ ix, iz }, S.yaw, run, dt) : null;
+    // 鏡頭剛切到另一邊（走出正門時）：手還沒放開前照切之前的方向走，不會一切鏡頭就倒退回去
+    if (S.holdYaw != null && Math.hypot(ix, iz) < 0.12) S.holdYaw = null;
+    const mv = S.fade === 0 ? WC.moveDelta({ ix, iz }, S.holdYaw != null ? S.holdYaw : S.yaw, run, dt) : null;
     const moving = !!mv;
     if (moving) {
       if (S.gym) leaveGym();   // 在器材上一動就下來
@@ -460,7 +481,7 @@ body:not(.ow) #owMap,body:not(.ow) #owPrompt,body:not(.ow) #owTalk{display:none}
       d.heading = WC.dampAngle(d.heading, mv.heading, 14, dt); d.body.rotation.y = d.heading;
       d.speed = mv.speed;
       // 走路時鏡頭慢慢回到人背後（像動作遊戲），自己轉過視角就先不搶
-      if (!look && !stick && Math.abs(WC.wrapAngle(d.heading - S.yaw)) < 2.4) S.yaw = WC.dampAngle(S.yaw, d.heading, 1.3, dt);
+      if (!look && !stick && S.holdYaw == null && Math.abs(WC.wrapAngle(d.heading - S.yaw)) < 2.4) S.yaw = WC.dampAngle(S.yaw, d.heading, 1.3, dt);
     }
     d.moving = moving; d.arrived = !moving;
     // 進出大樓：換可見範圍
@@ -480,6 +501,8 @@ body:not(.ow) #owMap,body:not(.ow) #owPrompt,body:not(.ow) #owTalk{display:none}
       if (O.now() - last > 45 && WC.approached({ x: p.x, z: p.z }, d.heading, { x: o.body.position.x, z: o.body.position.z }, S.wasMoving, moving)) talkTo(o, 'walk');
     }
     S.wasMoving = moving;
+    // 對話中：鏡頭慢慢轉到老闆肩後、看得到對方的臉（自己轉視角或在走路就不搶）
+    if (S.talk && !moving && !look && !stick) { const q = S.talk.d.body.position, p = d.body.position; S.yaw = WC.dampAngle(S.yaw, Math.atan2(q.x - p.x, q.z - p.z) + 0.55, 2.5, dt); }
     talkTick(dt); gymTick(dt);
     if ((noticeT += dt) > 0.5) { noticeT = 0; noticeTick(); }
     if (toastT > 0 && (toastT -= dt) <= 0) toastEl.classList.remove('on');
@@ -503,9 +526,21 @@ body:not(.ow) #owMap,body:not(.ow) #owPrompt,body:not(.ow) #owTalk{display:none}
       const inB = Math.abs(x) < 16.7 && Math.abs(z) < 10.7;
       if (out ? (Math.abs(x) < 17.6 && Math.abs(z) < 11.6 && y < 60) : !inB) { k = (s - 1) / 24; break; }
     }
+    // 戶外：鏡頭在老闆背後會鑽進大樓（例如剛走出正門）→ 直接切到老闆前方、看著他走出來（電影式切鏡），不在牆裡黑一片
+    if (out && k < 0.35 && tn - (S.flipAt || 0) > 1200) {
+      const fy = WC.wrapAngle(S.yaw + Math.PI), fx = tgt.x - Math.sin(fy) * cp * S.dist, fz = tgt.z - Math.cos(fy) * cp * S.dist;
+      if (!(Math.abs(fx) < 17.6 && Math.abs(fz) < 11.6)) {   // 切過去那一邊是空的才切（牆角就維持原本拉近）
+        if (S.holdYaw == null) S.holdYaw = S.yaw;
+        S.yaw = fy; S.flipAt = tn; want.set(fx, tgt.y + sp * S.dist, fz); k = 1;
+      }
+    }
     k = Math.max(k, 0.12);
+    if (!out && k < 1) {   // 室內貼著外牆：鏡頭沿牆滑（夾在大樓內），不要整個縮到老闆後腦勺
+      want.x = T.MathUtils.clamp(want.x, -16.55, 16.55); want.z = T.MathUtils.clamp(want.z, -10.55, 10.55); k = 1;
+      if (Math.hypot(want.x - tgt.x, want.z - tgt.z) < 1.4) want.y = Math.max(want.y, tgt.y + 1.6);   // 還是太近：拉高往下看
+    }
     camera.position.lerpVectors(tgt, want, k);
-    if (!out) camera.position.y = Math.min(camera.position.y, gy + 3.6);   // 不高過天花（上一層不畫，太高會像拆了屋頂）
+    if (!out) camera.position.y = Math.min(camera.position.y, gy + 3.1);   // 低於天花的風管、燈具（約 3.6 m 起）   // 不高過天花（上一層不畫，太高會像拆了屋頂）
     camera.position.y = Math.max(camera.position.y, gy + 0.35);
     camera.lookAt(tgt);
     camera.aspect = innerWidth / innerHeight; camera.near = 0.1; camera.far = 700; camera.updateProjectionMatrix();
