@@ -14,7 +14,8 @@
  * 只讀 office3d.js 公開的 window.__office，不改其他角色的行為。
  */
 (() => {
-  const O = window.__office, T = window.THREE, WC = window.WORLD_CORE, GC = window.GYM_CORE, GCFG = window.__GYM_CONFIG__;
+  const O = window.__office, T = window.THREE, WC = window.WORLD_CORE, GC = window.GYM_CORE, GCFG = window.__GYM_CONFIG__, EC = window.EXPERIENCE_CORE, LC = window.LIFE_CORE;
+  const expCfg = EC ? EC.resolveExperienceConfig() : null;   // #114 參數化體驗引擎接線：手感只調 experience-config 一處
   if (!O || !T || !WC) return;
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const QS = new URLSearchParams(location.search);
@@ -22,9 +23,9 @@
   const GF = O.GF, FL = O.FLOORS, TAU = Math.PI * 2;
   const touchDev = matchMedia('(pointer:coarse)').matches;
   const S = { yaw: Math.PI, pitch: 0.36, dist: 5.6, distGoal: 5.6, out: null, room: '', near: null, sheet: false, fade: 0, fadeFn: null, last: performance.now(), intro: 0, greeted: new Map(), firstEnter: true, mapBig: false, mapOn: true, moving: false,
-    talk: null, talkTimes: new Map(), talkCool: new Map(), gym: null, wasMoving: false };
+    talk: null, talkTimes: new Map(), talkCool: new Map(), gym: null, wasMoving: false, vel: { x: 0, y: 0, vx: 0, vy: 0, heading: 0 } };
   const keys = new Set();
-  const OW = window.OPENWORLD = { active: false, cam, vis, onFocus, enter, exit, state: S, boss, talkTo: d => talkTo(d, 'api'), endTalk: () => endTalk(), useGym: sp => useGym(sp), leaveGym: () => leaveGym(), gymPanel: sp => gymPanel(sp), ledger: () => ledger(), travel: (fi, how) => travel(fi, how), interact: () => interact() };
+  const OW = window.OPENWORLD = { active: false, cam, vis, onFocus, enter, exit, state: S, boss, talkTo: d => talkTo(d, 'api'), endTalk: () => endTalk(), useGym: sp => useGym(sp), leaveGym: () => leaveGym(), gymPanel: sp => gymPanel(sp), ledger: () => ledger(), experience: EC || null, life: LC || null, expCfg, travel: (fi, how) => travel(fi, how), interact: () => interact() };
   let internalFocus = false;
 
   /* ---------- 介面（全部浮在場景上，平常只有小地圖） ---------- */
@@ -256,12 +257,18 @@ body:not(.ow) #owMap,body:not(.ow) #owPrompt,body:not(.ow) #owTalk{display:none}
     if (T0.i < T0.lines.length && (performance.now() - T0.at) / 1000 >= T0.next) showLine();   // 牆上時間：畫面卡頓也照正常速度一句句出來
     // 走遠（超過 4 公尺）、換樓層、對方離開：對話結束
     const p = boss.body.position, q = T0.d.body.position;
-    if (T0.d.fi !== boss.fi || T0.d.hidden || Math.hypot(p.x - q.x, p.z - q.z) > WC.TALK.exit) endTalk();
+    const dd = Math.hypot(p.x - q.x, p.z - q.z);
+    if (EC && expCfg && !reduceMotion.matches) {   // 對話面板隨距離連續淡入淡出（2/4 公尺遲滯），不硬彈出
+      const pres = EC.dialoguePresentation(dd, true, expCfg);
+      talkEl.style.opacity = pres.opacity.toFixed(3);
+      talkEl.style.transform = `translate(-50%, ${pres.risePx.toFixed(1)}px) scale(${pres.scale.toFixed(3)})`;
+    }
+    if (T0.d.fi !== boss.fi || T0.d.hidden || dd > WC.TALK.exit) endTalk();
   }
   function endTalk() {
     const T0 = S.talk; if (!T0) return; S.talk = null;
     if (T0.ev) O.endEvent(T0.ev);
-    talkEl.classList.remove('on'); document.body.classList.remove('owTalking');
+    talkEl.classList.remove('on'); talkEl.style.opacity = ''; talkEl.style.transform = ''; document.body.classList.remove('owTalking');
   }
 
   /* ---------- 7F 健身房：老闆自己用器材（GYM_CORE），體組成量測站、教練評估區看面板 ---------- */
@@ -480,6 +487,14 @@ body:not(.ow) #owMap,body:not(.ow) #owPrompt,body:not(.ow) #owTalk{display:none}
     // 位移＝速度（公尺／秒）× dt：60Hz、120Hz、144Hz 走一樣快（PR #114 審閱必修：之前的 2D 版每格固定步長，120Hz 變兩倍）
     // 鏡頭剛切到另一邊（走出正門時）：手還沒放開前照切之前的方向走，不會一切鏡頭就倒退回去
     if (S.holdYaw != null && Math.hypot(ix, iz) < 0.12) S.holdYaw = null;
+    // 體驗引擎手感：起步加速、放開滑行減速（velocityStep 慣性＋摩擦＋dt 封頂，60/120Hz 一致）；
+    // 減動效或開面板/轉場時不滑行，直接歸零，避免面板開著還漂移。
+    if (EC && expCfg && !reduceMotion.matches && !S.sheet && !reading && S.fade === 0) {
+      const scale = run ? 1 : 0.55;
+      S.vel = EC.velocityStep(S.vel, { x: ix * scale, y: iz * scale }, dt, expCfg);
+      ix = S.vel.vx / expCfg.motion.maxSpeedCellsPerSec; iz = S.vel.vy / expCfg.motion.maxSpeedCellsPerSec;
+      if (Math.hypot(ix, iz) >= 0.12) run = Math.hypot(S.vel.vx, S.vel.vy) > expCfg.motion.maxSpeedCellsPerSec * 0.72;
+    } else S.vel = { x: 0, y: 0, vx: 0, vy: 0, heading: S.vel.heading };
     const mv = S.fade === 0 ? WC.moveDelta({ ix, iz }, S.holdYaw != null ? S.holdYaw : S.yaw, run, dt) : null;
     const moving = !!mv;
     if (moving) {

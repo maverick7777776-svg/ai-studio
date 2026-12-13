@@ -140,7 +140,8 @@
       "AED 與急救設備效期表（和守息師共用）",
       "訓練量與自覺強度（RPE）紀錄表（memory/works/coach/）",
       "7F 健身房器材安全檢查清單（每日開館前）",
-      "auto-skill-finder（缺技能時先找現成的；安裝新技能要 Quan 同意）"
+      "auto-skill-finder（缺技能時先找現成的；安裝新技能要 Quan 同意）",
+      "虛擬健身房十區與里程面板（dashboard/data/gym-config.js＋dashboard/openworld.js；虛擬老闆角色數據、暫行計分可調）"
     ],
     "connectors": [],
     "needsQuan": []
