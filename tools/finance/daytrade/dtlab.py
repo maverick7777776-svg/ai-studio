@@ -339,10 +339,37 @@ def S_retest(b, T, c):
                 return [(i, 1, reb_lo - tick(reb_lo), '突破當日高後回測守住')]
     return []
 
+def S_confirm2(b, T, c, gap_only=False):
+    """演練心得 L14（12/10 第 4、6 局）：跌破（突破）至少 20 分鐘前形成的當日低（高），破點那根 ≥1.5 倍量，
+    但不追第一根；接著兩根都收在破點外、且在 VWAP 同側才進。停損 VWAP 外一檔（run_trade 會補到 ≥0.45 ATR）。09:30～12:30。
+    gap_only：L15 只做開高 ≥3% 後走弱的空單（第 3、6 局）。"""
+    pc = c['f']['prev_close']; n20 = max(4, 20 // c['iv'])
+    if gap_only and (b[0]['o'] / pc - 1) * 100 < 3: return []
+    pend = None
+    for i in range(n20, len(b)):
+        x = b[i]
+        if x['m'] > 210: break
+        if pend is not None:
+            k, d, lvl = pend
+            if (x['c'] - lvl) * d <= 0 or (x['c'] - T[i]['vwap']) * d <= 0: pend = None
+            elif i - k == 2:
+                v = T[i]['vwap']; return [(i, d, v - d * tick(v), '破點後連兩根收在外側')]
+            continue
+        if x['m'] < 30: continue
+        old = b[:i - n20 + 1]; olo = min(y['l'] for y in old); ohi = max(y['h'] for y in old)
+        if T[i]['bar_rel'] >= 1.5 and x['c'] < olo and x['c'] < T[i]['vwap']: pend = (i, -1, olo)
+        elif not gap_only and T[i]['bar_rel'] >= 1.5 and x['c'] > ohi and x['c'] > T[i]['vwap']: pend = (i, 1, ohi)
+    return []
+
+def S_gapfade2(b, T, c):
+    """L15：開高 ≥3% 後在 VWAP 下二次破低（確認兩根）→ 空。"""
+    return S_confirm2(b, T, c, gap_only=True)
+
 STRATS = dict(learn1=S_learn1, note13=S_note13, orb=S_orb, vwap=S_vwap, gapgo=S_gapgo, gapfade=S_gapfade, box=S_box, fakeout=S_fakeout,
-              pullback=S_pullback, flush=S_flush, late=S_late, squeeze=S_squeeze, squeeze_liq=S_squeeze_liq, retest=S_retest)
+              pullback=S_pullback, flush=S_flush, late=S_late, squeeze=S_squeeze, squeeze_liq=S_squeeze_liq, retest=S_retest,
+              confirm2=S_confirm2, gapfade2=S_gapfade2)
 NAMES = dict(learn1='演練心得1：量縮假突破反向', note13='量序筆記：開盤 13 分鐘多空', orb='開盤區間突破', vwap='VWAP 回測', gapgo='跳空續攻', gapfade='跳空回補／收復', box='盤中箱型突破',
-             fakeout='假突破反手', pullback='強勢股第一次拉回', flush='開盤急殺反彈', late='尾盤強勢', squeeze='演練心得 L7：量縮窄幅後帶量突破', squeeze_liq='L7＋L11：同上但前 30 分成交 ≥300 張', retest='演練心得 L10：破底／過高後回測再進', random='隨機對照組')
+             fakeout='假突破反手', pullback='強勢股第一次拉回', flush='開盤急殺反彈', late='尾盤強勢', squeeze='演練心得 L7：量縮窄幅後帶量突破', squeeze_liq='L7＋L11：同上但前 30 分成交 ≥300 張', retest='演練心得 L10：破底／過高後回測再進', confirm2='演練心得 L14：破點後連兩根確認才進', gapfade2='演練心得 L15：開高走低二次破低空', random='隨機對照組')
 
 # ============================================================ 執行
 def run_trade(b, T, sig, f, cfg):
