@@ -150,3 +150,44 @@ test('角色思考批：忙累拒絕、主管派工、員工提方案不同意�
   const lines = minds.characters.map(x=>characterLine(x,{what:x.duties[0],hour:10}));
   assert.ok(repetitionRate(lines).dupRate < 0.05);
 });
+
+import life from '../dashboard/world/life.json' with { type: 'json' };
+import { emotionState, relationshipBond, runMeeting, seasonPreset, activityCalendar, yearEndParty, lifeStage, lifeProfile, lifecycleTick, autoLifeDay } from '../dashboard/world/world-core.mjs';
+test('生命批：感情關係心情', () => {
+  const a = minds.characters[0], b = minds.characters[1];
+  assert.equal(emotionState(a, { kind: '被肯定' }).feeling, '開心');
+  assert.match(emotionState(a, { kind: '離世消息', with: b.name }).line, /哀傷|懷念|心裡有感覺/);
+  assert.ok(emotionState(a, { kind: '尾牙' }).joy > emotionState(a, { kind: '吵架' }).joy);
+  const bond = relationshipBond(a, b, { kind: '幫忙' });
+  assert.ok(bond.score >= 0 && bond.label);
+  assert.deepEqual(life.emotions.includes('想念'), true);
+});
+test('生命批：自動會議腦力激盪新方案紀錄決策派工', () => {
+  const m = runMeeting(minds.characters.slice(0, 8), '健身房新方案', { date: '2026-12-14' });
+  assert.equal(m.proposals.length, 8); assert.match(m.minutes, /會議紀錄/);
+  assert.ok(m.decision && m.actionItems.length === 3 && m.dispatch.assignee);
+  for (const p of m.proposals) assert.ok(p.by && p.skill && p.proposal);
+});
+test('生命批：尾牙抽獎表演頒獎回顧、季節自動切', () => {
+  const party = yearEndParty(minds.characters, { year: 2026 });
+  assert.equal(party.lotteryWinners.length, 5); assert.equal(party.performers.length, 6);
+  assert.equal(party.awards.length, 4); assert.match(party.review, /回顧/);
+  assert.match(party.bossSpeechSlot, /老闆/);
+  assert.equal(seasonPreset(4).season, '春'); assert.equal(seasonPreset(7).season, '夏');
+  assert.equal(seasonPreset(10).season, '秋'); assert.equal(seasonPreset(12).season, '冬');
+  assert.ok(activityCalendar(12).events.includes('尾牙'));
+  assert.ok(seasonPreset(7).scene.includes('泳池') && seasonPreset(12).music);
+});
+test('生命批：生老病死溫和、退休紀念新人接替、全自動一天', () => {
+  assert.equal(lifeStage(10).stage, '出生與成長'); assert.equal(lifeStage(25).stage, '入職新人');
+  assert.equal(lifeStage(70).stage, '退休休養'); assert.equal(lifeStage(85).stage, '離世紀念');
+  const c = minds.characters[0]; const p = lifeProfile(c);
+  assert.ok(p.virtualAge >= 22 && p.virtualAge <= 68 && p.successorPlan);
+  const ill = lifecycleTick(c, { event: '生病' }); assert.match(ill.status, /休養|探望/); assert.equal(ill.graphic, false);
+  const old = lifecycleTick({ ...c, id: 'elder-test' }, { years: 60 });
+  assert.ok(old.gentle && (old.memorial || old.successor || old.stage));
+  const day = autoLifeDay(minds.characters, { date: '2026-12-13', month: 12, weekday: 1 });
+  assert.equal(day.timezone, 'Asia/Taipei'); assert.equal(day.season.season, '冬');
+  assert.ok(day.meeting && day.party && day.feelings.length === 5 && day.automatic);
+  assert.equal(day.settleOnceKey, 'life-2026-12-13');
+});

@@ -205,3 +205,109 @@ export function managerDispatch(manager, staff, task) {
     stuckPlan: '卡住先查圖書館原文/研究，再找信任的人，最後回報主管，不硬撐',
   };
 }
+
+// ── 生命批：感情、會議活動、尾牙、季節、生老病死 ───────────────
+// 全自動、溫和不血腥；台灣時間；角色是虛擬人物，生命週期以紀念與接替呈現。
+const clamp100 = (n) => Math.max(0, Math.min(100, Math.round(n)));
+export function emotionState(c, event = {}, memory = { diary: [] }) {
+  const kind = event.kind || '日常';
+  const table = {
+    '被肯定': ['開心', 82, 18], '完成作品': ['有成就感', 85, 15], '同事幫忙': ['感動', 78, 20],
+    '吵架': ['生氣又難過', 35, -16], '被誤會': ['委屈', 32, -10], '想念': ['想念', 45, 8],
+    '擔心同事': ['擔心', 42, 12], '吃醋': ['有點吃醋', 48, -4], '生病': ['虛弱但被照顧', 38, 10],
+    '離世消息': ['哀傷與懷念', 20, 14], '尾牙': ['熱鬧開心', 90, 22], '日常': ['平常', 60, 2],
+  };
+  const [feeling, joy, bondDelta] = table[kind] || table['日常'];
+  const mood = moodState(c, event);
+  const line = `${c.name}現在${feeling}。${event.with ? `想到${event.with}，` : ''}${kind === '日常' ? '把手邊的事慢慢做好。' : `因為${kind}，心裡有感覺，不是沒事。`}`;
+  return { feeling, joy: clamp100(joy - (mood.tired ? 12 : 0)), bondDelta, line,
+    diaryEntry: `${c.name}的心情：${feeling}（${kind}）` };
+}
+export function relationshipBond(a, b, interaction = {}) {
+  const trusts = (a.trusts || []).includes(b.id) || (a.trusts || []).includes(b.name);
+  const argues = (a.arguesWith || []).includes(b.id) || (a.arguesWith || []).includes(b.name);
+  const delta = (interaction.kind === '幫忙' ? 8 : interaction.kind === '吵架' ? -10 : interaction.kind === '一起辦活動' ? 6 : 2)
+    + (trusts ? 4 : 0) - (argues ? 3 : 0);
+  const score = clamp100(50 + delta + (trusts ? 18 : 0) - (argues ? 12 : 0));
+  return { from: a.name, to: b.name, score, delta,
+    label: score >= 75 ? '交情很好' : score >= 55 ? '合得來' : score >= 40 ? '普通同事' : '有摩擦，要慢慢修' };
+}
+// 自動會議：腦力激盪→每人依個性技能提方案→不同意說理由→決策→紀錄→派工。
+export function runMeeting(participants, topic = '新方案', { date = '2026-12-13', chair = null } = {}) {
+  const people = (participants || []).slice(0, 12);
+  const proposals = people.map((c) => {
+    const t = thinkLoop(c, { what: topic, proposal: topic });
+    return { by: c.name, skill: (c.skills || ['本職'])[0], proposal: t.chosen?.how || '先休息再想', dissent: t.dissent };
+  });
+  const decision = proposals[0] ? `先採「${proposals[0].proposal}」小步試跑，一週後回顧` : '先查圖書館再開會';
+  const mgr = chair || people.find((c) => c.level === 'manager') || people[0];
+  const actionItems = proposals.slice(0, 3).map((p, i) => ({
+    owner: p.by, task: `${topic}：${p.proposal}`, due: `第${i + 1}階段`, acceptance: '產出上驗收台，缺證據標待核對',
+  }));
+  return { date, topic, chair: mgr?.name || null, attendees: people.map((c) => c.name),
+    proposals, decision, minutes: `【會議紀錄 ${date}】主題：${topic}。決策：${decision}。不同意見保留在紀錄裡，不刪。`,
+    actionItems, dispatch: mgr ? managerDispatch(mgr, people, topic) : null };
+}
+export function seasonPreset(month) {
+  const m = ((Number(month) - 1) % 12 + 12) % 12 + 1;
+  if (m >= 3 && m <= 5) return { season: '春', sky: ['#bfe3ea', '#f6d9e2'], scene: '櫻花與新芽、紅橋花瓣', music: '清晨輕快弦樂', activity: '春賞花與新人迎新', outfit: '薄外套' };
+  if (m >= 6 && m <= 8) return { season: '夏', sky: ['#8fd0e8', '#fff3c4'], scene: '泳池波光、樹蔭蟬聲、黃昏長影', music: '午後清涼鋼琴', activity: '夏泳池與冰茶會', outfit: '短袖' };
+  if (m >= 9 && m <= 11) return { season: '秋', sky: ['#c9d6e8', '#e8a15c'], scene: '紅葉、桂花、黃金時刻逆光', music: '傍晚溫暖吉他', activity: '秋紅葉與作品展', outfit: '針織外套' };
+  return { season: '冬', sky: ['#274156', '#d9e6f2'], scene: '暖燈、熱茶、歲末燈飾', music: '夜間溫暖鋼琴', activity: '冬尾牙、聖誕與跨年', outfit: '厚外套圍巾' };
+}
+export function activityCalendar(month) {
+  const s = seasonPreset(month);
+  const fixed = { 1: ['跨年回顧', '新年新方案會'], 2: ['春節聚餐'], 4: ['春賞花'], 7: ['夏泳池日'],
+    9: ['作品展'], 10: ['秋紅葉導覽'], 12: ['尾牙', '聖誕茶會', '跨年倒數'] };
+  return { month, season: s.season, scene: s.scene, music: s.music,
+    events: fixed[month] || [s.activity, '每月腦力激盪會'] };
+}
+// 尾牙：抽獎、表演、頒獎、回顧、老闆講話位；種子固定可重跑驗證。
+export function yearEndParty(characters, { year = 2026, seed = 'weiya' } = {}) {
+  const people = characters || [];
+  const pick = (salt, n) => [...people].sort((a, b) => hashSeed(seed + salt + a.id) - hashSeed(seed + salt + b.id)).slice(0, n).map((c) => c.name);
+  return { year, title: `${year} 虛擬工作室尾牙`, venue: '9F 作品展示廳＋RF 休息花園',
+    program: ['老闆上台講話', '年度回顧影片', '各館表演', '頒獎', '抽獎', '全員合照'],
+    lotteryWinners: pick('lottery', 5), performers: pick('show', 6),
+    awards: [{ award: '最佳交接', winner: pick('handover', 1)[0] }, { award: '最佳陪練', winner: pick('coach', 1)[0] },
+      { award: '最佳守卷', winner: pick('library', 1)[0] }, { award: '最佳新人', winner: pick('rookie', 1)[0] }],
+    review: '回顧一整年：開放世界、健身房、藏經閣、100 位角色與質感光影，謝謝每位。',
+    bossSpeechSlot: '老闆講話與發虛擬紅包', gentle: true };
+}
+// 生命週期：出生/入職→成長→成熟→衰老→生病休養→退休→離世紀念→新人接替。溫和呈現。
+export function lifeStage(age) {
+  if (age < 18) return { stage: '出生與成長', note: '在花園和藏經閣慢慢長大學習' };
+  if (age < 30) return { stage: '入職新人', note: '由帶新人陪跑，學技能交第一件作品' };
+  if (age < 50) return { stage: '成熟主力', note: '扛崗位、帶專案、開會提新方案' };
+  if (age < 65) return { stage: '資深傳承', note: '把經驗寫進圖書館，教新人' };
+  if (age < 80) return { stage: '退休休養', note: '在休息花園喝茶，偶爾回來指導' };
+  return { stage: '離世紀念', note: '名字留在紀念牆與作品裡，同事懷念，新人接替崗位' };
+}
+export function lifeProfile(c) {
+  const age = 22 + (hashSeed(c.id + 'age') % 47); // 虛擬年齡 22–68，固定可驗證
+  return { id: c.id, name: c.name, virtualAge: age, ...lifeStage(age),
+    health: age >= 60 ? '需要多休息，定期休養' : '健康', successorPlan: '崗位有接替人選與交接文件' };
+}
+export function lifecycleTick(c, { years = 1, event = '' } = {}) {
+  const before = lifeProfile(c);
+  const age = before.virtualAge + years;
+  const stage = lifeStage(age);
+  const ill = event === '生病';
+  return { name: c.name, fromAge: before.virtualAge, toAge: age, ...stage,
+    status: ill ? '生病休養中，同事探望送熱茶，工作由接替人先扛' : stage.stage === '離世紀念'
+      ? '溫和告別，紀念牆留名，作品與日記進藏經閣，新人接替' : '照常生活工作',
+    memorial: stage.stage === '離世紀念' ? `${c.name}紀念：謝謝你陪工作室走過的日子。` : null,
+    successor: stage.stage === '退休休養' || stage.stage === '離世紀念' ? '新人接替崗位，交接文件與記憶保留' : null,
+    gentle: true, graphic: false };
+}
+// 全自動一天：季節場景音樂、感情、會議/活動、生命檢查，一次結算不重複。
+export function autoLifeDay(characters, { date = '2026-12-13', month = 12, weekday = 0 } = {}) {
+  const people = characters || [];
+  const cal = activityCalendar(month);
+  const meeting = weekday >= 1 && weekday <= 5 ? runMeeting(people.slice(0, 8), '本週新方案', { date }) : null;
+  const party = month === 12 ? yearEndParty(people, { year: Number(String(date).slice(0, 4)) || 2026 }) : null;
+  return { date, timezone: 'Asia/Taipei', season: cal, meeting, party,
+    feelings: people.slice(0, 5).map((c) => emotionState(c, { kind: month === 12 ? '尾牙' : '日常' })),
+    lifeChecks: people.slice(0, 5).map((c) => lifeProfile(c)),
+    settleOnceKey: `life-${date}`, automatic: true };
+}
