@@ -7,7 +7,7 @@ export const MAX_DT_SEC = 0.05; // 卡頓時封頂，避免瞬移穿牆
 export function distance(a, b) { return Math.hypot(a.x - b.x, a.y - b.y); }
 
 // dt 秒數驅動：60Hz 與 120Hz 同一秒走同樣距離。
-export function moveBoss(pos, dx, dy, dtSec = 1 / 60, bounds = { minX: -24, maxX: 30, minY: -16, maxY: 18 }) {
+export function moveBoss(pos, dx, dy, dtSec = 1 / 60, bounds = { minX: -32, maxX: 48, minY: -26, maxY: 22 }) {
   const len = Math.hypot(dx, dy);
   if (!len) return { x: pos.x, y: pos.y };
   const step = BOSS_SPEED_CELLS_PER_SEC * Math.min(Math.max(dtSec, 0), MAX_DT_SEC);
@@ -98,6 +98,8 @@ export function mohistTaskFor(zoneId) {
     arena: { skill: '沙盒試招與驗收台', output: '演練結果', acceptance: '證據上驗收台' },
     gallery: { skill: '捲動敘事與作品導覽', output: '成長歷史頁', acceptance: '減動效可關' },
     'library-original': { skill: '原文研究成對呈現', output: '對照書目', acceptance: '原文不混寫' },
+    'ai-server-hall': { skill: '14站互動拆解與供應商地圖講解', output: '拆解導覽與量化證據卡', acceptance: '14/14依原順序、原集鎖定、證據不單獨買賣訊號' },
+    'finance-hall': { skill: '量化平台篩選回測關卡動作', output: '證據排序與動作結論', acceptance: '不下單、不公開庫存' },
   };
   return tasks[zoneId] || { skill: '走近互動與任務回饋', output: '任務紀錄', acceptance: '完成有回饋' };
 }
@@ -457,6 +459,7 @@ export function zoneDesignSpec(zoneId) {
     garden: ['黃昏逆光霧氣白鶴', '茶席木石水景', '鳥鳴流水', '休息恢復不催促'],
     dock: ['碼頭燈與水面反射', '繩索木棧道', '浪聲與船笛', '出入登記與疏散出口'],
     'finance-hall': ['螢幕牆冷光不刺眼', '深色桌面與玻璃隔間', '行情提示低音量', '量化平台關卡動作一目了然'],
+    'ai-server-hall': ['玻璃光線與資料電熱流線發光', '矽銅玻璃金屬冷卻液分材質', '機櫃風扇與冷卻水流空間音效', '14站爆炸拆解滑桿與供應商地圖牆'],
   };
   const [lighting, material, sound, ui] = specs[zoneId] || ['依台灣時間天色', '原木石材玻璃', '環境音距離衰減', '面板預設收合'];
   return { zoneId, lighting, material, sound, ui, textReadable: true, numbersNotCovered: true };
@@ -514,4 +517,62 @@ export function patrolAudit({ plan, books, gym, characters = [], fps = 60, width
     passCount: checks.filter((c) => c.pass).length, total: checks.length,
     pending: checks.filter((c) => !c.pass).map((c) => c.name),
     design: (plan?.zones || []).map((z) => zoneDesignSpec(z.id)) };
+}
+
+
+// ── AI 伺服器 1–14 集拆解館 ─────────────────────────────────────
+// 使用者改變範圍完整做出來；原集鎖定不改內容順序，原文研究成對一起呈現。
+export function aiServerTour(data, { ep = 1, explode = 0.5 } = {}) {
+  const episodes = data?.episodes || [];
+  const idx = Math.min(Math.max(Number(ep) - 1, 0), Math.max(episodes.length - 1, 0));
+  const cur = episodes[idx];
+  if (!cur) return { total: 0, current: null, stations: [] };
+  const level = Math.min(1, Math.max(0, explode));
+  return {
+    total: episodes.length, currentEp: cur.ep,
+    stations: episodes.map((e) => ({ ep: e.ep, title: e.title, station: e.interactive.station,
+      guide: e.guide.name, skill: e.guide.skill, lockedOriginal: e.original.locked === true })),
+    current: {
+      ep: cur.ep, title: cur.title,
+      original: { catalogId: cur.original.catalogId, locked: true, order: cur.original.order, note: cur.original.note },
+      research: cur.research, guide: cur.guide, quality: cur.quality,
+      explode: { level, layers: cur.interactive.explodeLayers.map((name, i) => ({ name, offset: Math.round(level * (i + 1) * 10) / 10 })) },
+      controls: cur.interactive.controls, acceptance: cur.interactive.acceptance,
+    },
+    prevEp: cur.ep > 1 ? cur.ep - 1 : null, nextEp: cur.ep < episodes.length ? cur.ep + 1 : null,
+    rule: '原集鎖定不改內容順序；研究另寫成對呈現；只學方法不抄',
+  };
+}
+export function supplierMapSummary(data, segmentId = null) {
+  const map = data?.supplierMap || { total: 0, segments: [] };
+  const segments = segmentId ? map.segments.filter((s) => s.id === segmentId) : map.segments;
+  return { total: map.total, counted: map.segments.reduce((a, s) => a + s.count, 0),
+    segments, fields: map.fields || [], asOf: map.asOf, notInvestmentAdvice: true,
+    namedInSource: map.namedInSource || [], rule: map.rule };
+}
+export function quantEvidenceFromTeardown(data, ep = 1) {
+  const tour = aiServerTour(data, { ep });
+  const cur = tour.current;
+  return { ep: cur?.ep, title: cur?.title, bottleneck: cur?.research.bottleneck,
+    moneyFlow: cur?.research.moneyFlow, use: cur?.research.quantEvidence.use,
+    signal: false, standaloneBuySellSignal: false,
+    rule: '只作量化證據層與研究排序，不單獨當買賣訊號；仍看策略篩選、費後 R、價格關卡與風控；不接真實下單' };
+}
+export function teardownAcceptance(data, books, plan) {
+  const eps = data?.episodes || [];
+  const issues = [];
+  if (eps.length !== 14) issues.push(`集數 ${eps.length} 不是 14`);
+  if (!eps.every((e, i) => e.ep === i + 1 && e.original.order === i + 1 && e.original.locked)) issues.push('原順序或鎖定不齊');
+  if (JSON.stringify(eps.map((e) => e.title)) !== JSON.stringify(data?.original?.order || [])) issues.push('標題順序與原集索引不一致');
+  if (!eps.every((e) => e.guide?.name && e.guide?.skill && e.research?.linksTo === 'orig-ai-server-14')) issues.push('導覽技能或研究連結缺失');
+  const map = supplierMapSummary(data);
+  if (map.total !== 106 || map.counted !== 106) issues.push('106 家供應商計數不齊');
+  const pair = catalogPairs(books).find((p) => p.original?.id === 'orig-ai-server-14');
+  if (!pair?.original?.locked || pair?.research?.id !== 'res-ai-server-14') issues.push('原文研究成對缺失');
+  const zone = (plan?.zones || []).find((z) => z.id === 'ai-server-hall');
+  if (!zone || zone.floor !== '10F') issues.push('10F 拆解館缺失');
+  if (!(plan?.bridges || []).some((b) => b.to === 'ai-server-hall')) issues.push('拆解館紅橋缺失');
+  if (eps.some((e) => e.research.quantEvidence.signal !== false)) issues.push('量化證據被誤標買賣訊號');
+  return { pass: issues.length === 0, issues, episodes: eps.length, supplierTotal: map.counted,
+    screenshot: '待實拍：本環境無瀏覽器截圖，不宣稱畫面驗收通過' };
 }

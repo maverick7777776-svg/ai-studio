@@ -1,7 +1,7 @@
 {
-  "version": 2,
+  "version": 3,
   "date": "2026-12-13",
-  "rule": "每個技能技巧都要有應用位置、產出、驗收；沒用到的補上或寫不適用理由；14集鎖定不動",
+  "rule": "每個技能技巧都要有應用位置、產出、驗收；沒用到的補上或寫不適用理由；AI伺服器14集原集鎖定、拆解館已完成",
   "items": [
     {
       "category": "圖書館影片",
@@ -69,11 +69,11 @@
     {
       "category": "圖書館原文",
       "name": "AI伺服器14集",
-      "applyAt": "只放藏經閣原文區鎖定",
-      "output": "books.json locked",
-      "acceptance": "14集不動不單開樓層",
-      "status": "locked",
-      "reason": "使用者交代先放圖書館不要動"
+      "applyAt": "10F AI伺服器拆解館14站＋106家供應商地圖＋金融辦公室量化證據桌",
+      "output": "dashboard/ai-server/teardown-1-14.json、plan.json ai-server-hall、books.json 原文研究成對",
+      "acceptance": "14/14依原順序、原集鎖定不改、供應商34+44+28=106、量化不單獨買賣訊號",
+      "status": "used",
+      "reason": "使用者2026-12-13改變範圍要完整做出來；原集仍鎖定不改內容順序"
     },
     {
       "category": "Claude儲存Skill",

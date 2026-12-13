@@ -71,6 +71,30 @@
       "to": "finance-hall",
       "color": "#b03a2e",
       "kind": "red-bridge"
+    },
+    {
+      "from": "main-hall",
+      "to": "ai-server-hall",
+      "color": "#b03a2e",
+      "kind": "red-bridge"
+    },
+    {
+      "from": "finance-hall",
+      "to": "ai-server-hall",
+      "color": "#b03a2e",
+      "kind": "red-bridge"
+    },
+    {
+      "from": "library-research",
+      "to": "ai-server-hall",
+      "color": "#b03a2e",
+      "kind": "red-bridge"
+    },
+    {
+      "from": "gallery",
+      "to": "ai-server-hall",
+      "color": "#b03a2e",
+      "kind": "red-bridge"
     }
   ],
   "gymZones": [
@@ -94,12 +118,12 @@
     "平面圖變3D：同一份 plan 同時長出平面、場景、小地圖，只學方法不抄內容",
     "仙俠影片：浮空分區、紅橋連接、走近進等角室內藏經閣，只學方法",
     "水晶宮：每區不同風格、玻璃光線、細節到全景導覽鏡頭，只學方法",
-    "AI伺服器14集：本批不動、不做拆解塔，僅在圖書館登記",
     "擴建：新增樓層浮島紅橋連接，新角色不限數量、每位有崗位作息對話任務",
     "技能技巧全運用稽核見 dashboard/world/skills-audit.json",
     "GPT6.3駕駛影片：黃昏光線濕路反射第一人稱導覽，只學方法",
     "廢棄泳池影片：光束灰塵積水反射材質明暗手電筒，只學方法",
-    "原文研究成對一起呈現：點原文看研究、點研究回原文，不混寫"
+    "原文研究成對一起呈現：點原文看研究、點研究回原文，不混寫",
+    "AI伺服器1-14集：使用者改變範圍完整做出拆解館；原集鎖定不改內容順序，原文研究成對一起呈現，只學方法不抄"
   ],
   "name": "萬錨島開放式世界擴建版（新增樓層浮島＋新角色，單一真版本）",
   "npcs": [
@@ -653,9 +677,65 @@
       "skill": "跨館交接跑腿",
       "group": "夜班新人組",
       "floor": "中央主館・跑腿站"
+    },
+    {
+      "id": "tour-guide",
+      "name": "引覽客",
+      "role": "導覽鏡頭員",
+      "skill": "第一人稱導覽鏡頭",
+      "floor": "10F",
+      "zoneId": "ai-server-hall",
+      "x": -26,
+      "y": -21,
+      "disturbance": "green",
+      "line": "14 站我帶你一站一站拆，先看全景再看瓶頸。",
+      "schedule": "09:00 開館導覽、下午供應商地圖核對、17:00 驗收交接",
+      "task": "完成 14 站導覽並回原文對照"
+    },
+    {
+      "id": "fin-research",
+      "name": "點島客",
+      "role": "股票研究員",
+      "skill": "tw-stock-research 供應鏈研究",
+      "floor": "10F",
+      "zoneId": "ai-server-hall",
+      "x": -21,
+      "y": -21,
+      "disturbance": "green",
+      "line": "供應商地圖只作證據，不單獨喊買賣。",
+      "schedule": "09:00 開館導覽、下午供應商地圖核對、17:00 驗收交接",
+      "task": "核對 106 家上中下游分類與證據標示"
+    },
+    {
+      "id": "facility",
+      "name": "巡脈人",
+      "role": "機電值班工程師",
+      "skill": "機電巡檢與壓力讀數",
+      "floor": "10F",
+      "zoneId": "ai-server-hall",
+      "x": -16,
+      "y": -21,
+      "disturbance": "green",
+      "line": "水冷和供電我盯讀數，偏了先複查。",
+      "schedule": "09:00 開館導覽、下午供應商地圖核對、17:00 驗收交接",
+      "task": "巡檢水冷供電電網三站並寫交接"
+    },
+    {
+      "id": "acceptance-clerk",
+      "name": "驗收員",
+      "role": "交付驗收員",
+      "skill": "交付驗收與證據核對",
+      "floor": "10F",
+      "zoneId": "ai-server-hall",
+      "x": -12,
+      "y": -21,
+      "disturbance": "green",
+      "line": "14 站順序、原文鎖定、證據齊全才簽收。",
+      "schedule": "09:00 開館導覽、下午供應商地圖核對、17:00 驗收交接",
+      "task": "逐站驗收 14/14 並列缺口"
     }
   ],
-  "version": 3,
+  "version": 4,
   "zones": [
     {
       "color": "#2e5e4e",
@@ -762,6 +842,18 @@
       "y": -24,
       "w": 18,
       "h": 8
+    },
+    {
+      "id": "ai-server-hall",
+      "kind": "ai-server-teardown",
+      "name": "AI 伺服器拆解館",
+      "floor": "10F",
+      "style": "14站爆炸拆解・玻璃光線・資料電熱流線・供應商地圖牆",
+      "color": "#37474f",
+      "x": -30,
+      "y": -24,
+      "w": 20,
+      "h": 8
     }
   ],
   "building": {
@@ -849,6 +941,20 @@
         "不接真實下單",
         "不公開私人庫存"
       ]
+    },
+    {
+      "id": "floor-ai-server",
+      "name": "AI 伺服器拆解館",
+      "level": "10F",
+      "zoneId": "ai-server-hall",
+      "host": "tour-guide",
+      "features": [
+        "14站依原順序",
+        "互動爆炸拆解",
+        "106家供應商地圖",
+        "原文研究成對",
+        "量化證據桌"
+      ]
     }
   ],
   "quality": {
@@ -867,7 +973,8 @@
       "library": "深木藏經閣玻璃光",
       "gym": "磁磚水光與器械金屬",
       "gallery": "壁畫作品牆暖光",
-      "garden": "茶席白鶴霧氣"
+      "garden": "茶席白鶴霧氣",
+      "aiServer": "矽、銅、玻璃、金屬與冷卻液分材質，流線發光不遮數字"
     },
     "performance": {
       "particleCapMobile": 60,
@@ -880,6 +987,8 @@
       "stops": [
         "main-hall",
         "library-original",
+        "ai-server-hall",
+        "finance-hall",
         "gym",
         "arena",
         "gallery",

@@ -7,7 +7,7 @@ import books from '../dashboard/library/books.json' with { type: 'json' };
 
 test('老闆可移動且不超出世界邊界', () => {
   assert.ok(moveBoss({x:0,y:0},1,0).x > 0);
-  assert.equal(moveBoss({x:30,y:0},1,0).x, 30);
+  assert.equal(moveBoss({x:48,y:0},1,0).x, 48); assert.equal(moveBoss({x:-32,y:0},-1,0).x, -32);
 });
 test('120Hz 與 60Hz 同一秒同距離（dt 驅動）', () => {
   const run = (hz) => { let p = {x:0,y:0}; for (let i=0;i<hz;i++) p = moveBoss(p,1,0,1/hz); return p.x; };
@@ -39,11 +39,11 @@ test('同一刺激只結算一次', () => {
   const b = settleStimulus(a.ledger, {id:'s1',amount:10});
   assert.equal(a.applied, true); assert.equal(b.applied, false); assert.equal(b.ledger.totalStimulus, 10);
 });
-test('藏經閣一套書目標原文/研究、14集鎖定不動', () => {
+test('藏經閣一套書目標原文/研究、14集原集鎖定不改內容順序', () => {
   const k = catalogByKind(books);
   assert.ok(k.original.length >= 3 && k.research.length >= 3);
   assert.equal(books.original, undefined); assert.equal(books.research, undefined); // 不做兩套目錄
-  assert.match(k.locked.find(b=>b.id==='orig-ai-server-14').note, /不要動/);
+  assert.match(k.locked.find(b=>b.id==='orig-ai-server-14').note, /鎖定不改內容順序/);
 });
 test('小地圖座標等比映射（四角與中心）', () => {
   const world = {minX:-24,maxX:30,minY:-16,maxY:18}, map = {w:260,h:160};
@@ -69,12 +69,12 @@ test('3D橋接：對話鎖定2m進4m出、pointercancel清按鍵、虛擬標示'
   assert.match(gym.positioning, /虛擬/); assert.match(gym.boss.note, /虛擬老闆角色/);
 });
 import audit from '../dashboard/world/skills-audit.json' with { type: 'json' };
-test('擴建：新增樓層浮島紅橋連接、14集不單開樓層', () => {
-  assert.equal(plan.floors.length, 6);
-  assert.deepEqual(plan.floors.map(f=>f.name), ['健身專屬樓層','藏經閣樓層','技能演練場','作品展示廳','休息花園','金融辦公室樓層']);
+test('擴建：新增樓層浮島紅橋連接、AI伺服器拆解館10F', () => {
+  assert.equal(plan.floors.length, 7);
+  assert.deepEqual(plan.floors.map(f=>f.name), ['健身專屬樓層','藏經閣樓層','技能演練場','作品展示廳','休息花園','金融辦公室樓層','AI 伺服器拆解館']);
   assert.ok(plan.zones.some(z=>z.id==='arena') && plan.zones.some(z=>z.id==='gallery'));
   assert.ok(plan.bridges.filter(b=>b.kind==='red-bridge').length >= 6);
-  assert.ok(!plan.floors.some(f=>/14|AI伺服器/.test(f.name)));
+  assert.ok(plan.floors.some(f=>f.name==='AI 伺服器拆解館' && f.level==='10F'));
 });
 test('擴建：新增角色有崗位作息對話任務', () => {
   const ids=['sparring-coach','stacks-keeper','acceptance-clerk','arena-master','gallery-host','rest-garden-host','onboarding-buddy','skills-auditor'];
@@ -84,7 +84,7 @@ test('技能技巧全運用稽核：每項有位置產出驗收，沒用到有�
   assert.ok(audit.items.length >= 30);
   for (const i of audit.items) { assert.ok(i.applyAt && i.output && i.acceptance, i.name); if (i.status!=='used') assert.ok(i.reason, i.name); }
   assert.ok(audit.items.some(i=>i.name.includes('191')||i.name.includes('外掛160')));
-  assert.equal(audit.items.find(i=>i.name.includes('14集')).status, 'locked');
+  assert.equal(audit.items.find(i=>i.name.includes('14集')).status, 'used');
 });
 import { scrollProgress, spatialAudio, roomSync, minimapLayers, isometricProject, mohistTaskFor, qualityProfile, lightingPreset, catalogPairs } from '../dashboard/world/world-core.mjs';
 test('質感批 planned7 落地：捲動空間音效房間同步小地圖等角鉅墨任務', () => {
@@ -265,4 +265,44 @@ test('細節批：角色生活細節吃喝睡洗社交、自動巡檢誠實標�
   assert.equal(rep.automatic, true); assert.equal(rep.design.length, plan.zones.length);
   assert.ok(rep.passCount >= 6 && rep.pending.includes('畫面實拍'));
   assert.match(rep.checks.find((x) => x.name === '畫面實拍').evidence, /不宣稱通過/);
+});
+
+
+import teardown from '../dashboard/ai-server/teardown-1-14.json' with { type: 'json' };
+import { aiServerTour, supplierMapSummary, quantEvidenceFromTeardown, teardownAcceptance } from '../dashboard/world/world-core.mjs';
+test('AI伺服器1-14集：14站依原順序、原集鎖定、原文研究成對', () => {
+  assert.equal(teardown.episodes.length, 14);
+  assert.deepEqual(teardown.episodes.map(e=>e.title),
+    ['整座機櫃','晶片製造','HBM 鑽孔','HBM 堆疊','封裝','載板','網路','自研晶片','水冷','散熱','供電','電網','工廠到開機','周邊晶片']);
+  assert.ok(teardown.episodes.every((e,i)=>e.ep===i+1 && e.original.locked && e.original.order===i+1));
+  const pair = catalogPairs(books).find(p=>p.original?.id==='orig-ai-server-14');
+  assert.equal(pair.original.locked, true); assert.equal(pair.research.id, 'res-ai-server-14');
+  const tour = aiServerTour(teardown, { ep: 12, explode: 1 });
+  assert.equal(tour.current.title, '電網'); assert.equal(tour.nextEp, 13);
+  assert.ok(tour.current.explode.layers.length >= 4 && tour.current.guide.skill);
+  assert.match(tour.rule, /鎖定不改內容順序/);
+});
+test('AI伺服器1-14集：106家供應商地圖34+44+28、不編造名單', () => {
+  const m = supplierMapSummary(teardown);
+  assert.equal(m.total, 106); assert.equal(m.counted, 106);
+  assert.deepEqual(m.segments.map(s=>s.count), [34,44,28]);
+  assert.equal(m.notInvestmentAdvice, true);
+  assert.deepEqual(m.namedInSource, ['台積電','鴻海','緯創','川湖']);
+  assert.ok(m.fields.includes('毛利率') && m.rule.includes('不編造'));
+});
+test('AI伺服器1-14集：拆解館樓層紅橋角色技能、量化證據不單獨訊號、驗收', () => {
+  const zone = plan.zones.find(z=>z.id==='ai-server-hall');
+  assert.ok(zone && zone.floor==='10F' && zone.style.includes('14站'));
+  assert.ok(plan.bridges.filter(b=>b.to==='ai-server-hall').length >= 4);
+  const guides = plan.npcs.filter(n=>n.zoneId==='ai-server-hall');
+  assert.ok(guides.length >= 4 && guides.every(n=>n.skill && n.schedule && n.line && n.task));
+  assert.ok(teardown.episodes.every(e=>e.guide.name && e.guide.skill && e.quality.visual));
+  const q = quantEvidenceFromTeardown(teardown, 5);
+  assert.equal(q.signal, false); assert.equal(q.standaloneBuySellSignal, false);
+  assert.match(q.rule, /不單獨當買賣訊號/);
+  assert.equal(financeOffice.evidenceSources[0].signal, false);
+  const acc = teardownAcceptance(teardown, books, plan);
+  assert.equal(acc.pass, true, acc.issues.join('；')); assert.match(acc.screenshot, /不宣稱/);
+  const html = fs.readFileSync(new URL('../dashboard/open-world.html', import.meta.url), 'utf8');
+  assert.match(html, /AI 伺服器拆解館/); assert.match(html, /爆炸拆解/); assert.match(html, /106 家台灣供應商地圖/);
 });
