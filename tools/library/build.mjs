@@ -366,21 +366,11 @@ for (const c of REG.cards) {
     chapters: [{ title: '登記卡', md, images: [] }] });
 }
 
-// 6j2. Claude 帳號 Skill 登記卡（dashboard/library/skills.json，191 張：自有／內建／外掛）。Skill 原文留在帳號，不進 repo；卡上只寫用途與這次用在哪
-const SKL = (() => { try { return JSON.parse(fs.readFileSync(path.join(OUT, 'skills.json'), 'utf8')); } catch { return { skills: [] }; } })();
-const SKL_STATUS = { '用到': '這次用到', '保留': '這次不用，保留給日後', '不適用': '這次不適用' };
-for (const k of SKL.skills) {
-  const full = k.source === '外掛' ? `${k.group}:${k.name}` : k.name;
-  const md = [`# ${full}`, '', '| 欄位 | 內容 |', '| --- | --- |', `| 來源 | ${k.source}${k.source === '外掛' ? `（${k.group}）` : ''} |`,
-    `| 用途 | ${(k.use || '—').replace(/\|/g, '／')} |`, `| 這次翻新 | ${SKL_STATUS[k.status] || k.status} |`, `| 用在哪／理由 | ${(k.apply || '—').replace(/\|/g, '／')} |`,
-    '', `> ${SKL.note}`].join('\n');
-  addBook({ kind: 'skillcard', key: `skillcard:${k.id}`, cls: '312.8', sources: ['dashboard/library/skills.json'], title: full, subtitle: `${k.source}・${k.status}・${k.use || ''}`,
-    resp: [{ r: '登記', n: '索典人（研究圖書館員）' }, { r: '應用', n: 'Claude 工匠' }], publisher: '餘裕之境工作室', abstract: `${k.use}。這次：${k.apply}`,
-    layer: 'research', skillStatus: k.status, skillSource: k.source, chapters: [{ title: 'Skill 登記卡', md, images: [] }] });
-}
+// 6j2. 分類分離（PR #118）：技能放 8F 技能演練場與角色 toolkit，不進圖書館書目。技能原文仍由上面 6a／6b 認領（不會被當成別的書），只是不上架
+for (let i = books.length - 1; i >= 0; i--) if (books[i].kind === 'skill') books.splice(i, 1);
 
 // 6k. 每一本標「原文」或「研究」：原樣收錄的技能原文、日誌、圖冊＝原文；工作室寫的書、傳記、文獻查核卡＝研究
-const LAYER_OF_KIND = { skill: 'original', periodical: 'original', album: 'original', book: 'research', bio: 'research', article: 'research', reference: 'research' };
+const LAYER_OF_KIND = { periodical: 'original', album: 'original', book: 'research', bio: 'research', article: 'research', reference: 'research' };
 for (const b of books) if (!b.layer) b.layer = LAYER_OF_KIND[b.kind] || 'research';
 
 // ───────── 7. 書目欄位：版次、館藏號、裝幀規格、索書號 ─────────
@@ -409,11 +399,11 @@ for (const b of books) {
   const regCore = regBase.get(b.id).slice(0, 15); b.reg = `${regCore}-${luhn(regCore.replace(/\D/g, ''))}`;
   b.isbn = b.realIsbn && isbnOk(b.realIsbn) ? { kind: 'ISBN', v: b.realIsbn.replace(/^(\d{3})(\d)(\d{3})(\d{5})(\d)$/, '$1-$2-$3-$4-$5') } : { kind: '館內登錄號（非 ISBN）', v: b.reg };
   b.zone = ZONE_OF_CLASS(b.cls, b.kind); b.clsName = CLASS_NAME[b.cls] || CLASS_NAME[b.cls.slice(0, 3)] || '';
-  b.call = `${b.cls} ${cutter(b.kind === 'skillcard' ? b.title : (b.resp[0] || {}).n || b.title)} ${b.year}`;
+  b.call = `${b.cls} ${cutter((b.resp[0] || {}).n || b.title)} ${b.year}`;
   b.toc = b.chapters.length > 1 ? b.chapters.map(c => c.title).slice(0, 60) : headings(b.chapters[0]?.md || '').map(x => (x.lv === 3 ? '　' : '') + x.t);
   const pages = Math.max(b.kind === 'album' ? 8 : 4, Math.ceil(words / 620) + Math.ceil(imgN / (b.kind === 'album' ? 1 : 2)));
-  const size = b.kind === 'record' || b.kind === 'skillcard' ? '登記卡盒（卡片 12.5×7.5 cm）' : b.kind === 'album' ? '8 開（27×39 cm）' : b.kind === 'periodical' ? '菊 8 開（21×28.5 cm）' : b.kind === 'article' ? 'A4（21×29.7 cm）' : pages > 200 ? '16 開（19×26 cm）' : '25 開（15×21 cm）';
-  const bind = b.kind === 'record' || b.kind === 'skillcard' ? '索引登記卡' : b.kind === 'article' ? '期刊抽印本' : b.kind === 'periodical' ? (pages > 64 ? '膠裝' : '騎馬釘') : pages >= 240 || b.kind === 'album' || b.kind === 'bio' ? '精裝' : '平裝';
+  const size = b.kind === 'record' ? '登記卡盒（卡片 12.5×7.5 cm）' : b.kind === 'album' ? '8 開（27×39 cm）' : b.kind === 'periodical' ? '菊 8 開（21×28.5 cm）' : b.kind === 'article' ? 'A4（21×29.7 cm）' : pages > 200 ? '16 開（19×26 cm）' : '25 開（15×21 cm）';
+  const bind = b.kind === 'record' ? '索引登記卡' : b.kind === 'article' ? '期刊抽印本' : b.kind === 'periodical' ? (pages > 64 ? '膠裝' : '騎馬釘') : pages >= 240 || b.kind === 'album' || b.kind === 'bio' ? '精裝' : '平裝';
   b.binding = { type: bind, pages, size, price: b.kind === 'article' || b.kind === 'reference' ? '原版定價見出版者；館內僅收查核卡' : '非賣品（館內閱覽）',
     ebook: `${b.kind === 'album' ? '圖檔 ' + imgN + ' 幅' : 'Markdown 電子版'}，約 ${words.toLocaleString('en-US')} 字${imgN && b.kind !== 'album' ? `、圖 ${imgN} 幅` : ''}` };
   b.words = words; b.imgs = imgN;
@@ -428,7 +418,7 @@ for (const b of books) {
 const byReg = new Map(books.filter(b => b.regId).map(b => [b.regId, b]));
 for (const b of books) if (b.linksToReg && byReg.has(b.linksToReg)) { const o = byReg.get(b.linksToReg); b.linksTo = o.id; (o.pairs ||= []).push(b.id); }
 // 新書展示：最近上架或改版的 30 冊
-[...books].filter(b => b.kind !== 'skillcard' && b.kind !== 'record').sort((a, b) => b.lastDate.localeCompare(a.lastDate)).forEach((b, i) => { b.isNew = i < 30; });   // 登記卡不進新書展示
+[...books].filter(b => b.kind !== 'record').sort((a, b) => b.lastDate.localeCompare(a.lastDate)).forEach((b, i) => { b.isNew = i < 30; });   // 登記卡不進新書展示
 books.sort((a, b) => a.cls.localeCompare(b.cls, 'en', { numeric: true }) || a.call.localeCompare(b.call) || a.title.localeCompare(b.title));
 
 // ───────── 8. 寫檔 ─────────
@@ -442,7 +432,7 @@ for (const b of books) {
   if (!fs.existsSync(f) || fs.readFileSync(f, 'utf8') !== s) fs.writeFileSync(f, s);
 }
 for (const f of fs.readdirSync(path.join(OUT, 'books'))) if (!keep.has(f)) fs.unlinkSync(path.join(OUT, 'books', f));
-const META = ['id', 'kind', 'cls', 'clsName', 'call', 'zone', 'title', 'subtitle', 'resp', 'publisher', 'place', 'year', 'edition', 'editionNote', 'isbn', 'reg', 'abstract', 'toc', 'binding', 'spine', 'isNew', 'url', 'refNo', 'serial', 'issue', 'firstDate', 'lastDate', 'sources', 'words', 'imgs', 'redacted', 'lang', 'vols', 'layer', 'locked', 'media', 'linksTo', 'pairs', 'skillStatus', 'skillSource'];
+const META = ['id', 'kind', 'cls', 'clsName', 'call', 'zone', 'title', 'subtitle', 'resp', 'publisher', 'place', 'year', 'edition', 'editionNote', 'isbn', 'reg', 'abstract', 'toc', 'binding', 'spine', 'isNew', 'url', 'refNo', 'serial', 'issue', 'firstDate', 'lastDate', 'sources', 'words', 'imgs', 'redacted', 'lang', 'vols', 'layer', 'locked', 'media', 'linksTo', 'pairs'];
 const catalog = {
   name: '餘裕之境圖書館', generated: today, note: '館藏＝工作室資料庫。由 tools/library/build.mjs 自動編目；ISBN 欄只有真實出版品才填真 ISBN，其餘為館內登錄號（非 ISBN）。',
   zones: ZONES.map(z => ({ ...z, count: z.id === 'Z0' ? books.filter(b => b.isNew).length : books.filter(b => b.zone === z.id).length })),

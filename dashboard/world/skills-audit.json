@@ -82,7 +82,13 @@
    "output": "8F演練場技能稽核桌+角色toolkit（不進圖書館）",
    "acceptance": "名稱用途位置驗收齊全",
    "status": "used",
-   "reason": ""
+   "reason": "",
+   "detail": "dashboard/world/claude-skills.json",
+   "cards": {
+    "source": "自有",
+    "total": 18,
+    "used": 15
+   }
   },
   {
    "category": "Claude儲存Skill",
@@ -91,7 +97,13 @@
    "output": "各館崗位工具箱",
    "acceptance": "產出可驗收",
    "status": "used",
-   "reason": ""
+   "reason": "",
+   "detail": "dashboard/world/claude-skills.json",
+   "cards": {
+    "source": "內建",
+    "total": 13,
+    "used": 12
+   }
   },
   {
    "category": "Claude儲存Skill",
@@ -100,7 +112,15 @@
    "output": "roles toolkit.ready",
    "acceptance": "缺技能先找現成",
    "status": "used",
-   "reason": ""
+   "reason": "",
+   "detail": "dashboard/world/claude-skills.json",
+   "cards": {
+    "source": "外掛",
+    "total": 160,
+    "used": 78,
+    "reserved": 42,
+    "na": 40
+   }
   },
   {
    "category": "Claude儲存Skill",
@@ -109,7 +129,8 @@
    "output": "稽核表保留理由",
    "acceptance": "寫明不適用",
    "status": "not-applicable",
-   "reason": "與開放世界健身圖書館無直接場景，保留原用途"
+   "reason": "與開放世界健身圖書館無直接場景，保留原用途",
+   "detail": "dashboard/world/claude-skills.json"
   },
   {
    "category": "Muse Skill",
