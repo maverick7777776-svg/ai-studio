@@ -35,6 +35,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { gist as qdGist } from './qd-gist.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const argv = process.argv.slice(2);
@@ -127,7 +128,7 @@ function ensureFresh() {
   if (s && Date.now() - Date.parse(s.checkedAt) < 60 * 60e3 && fs.existsSync(path.join(QD, '.git'))) return null;
   const t0 = Date.now();
   const v = versionCheck();
-  record({ at: new Date().toISOString(), tw: tw().toISOString().slice(11, 16), role: ROLE, name: roles[ROLE]?.name || ROLE, session: SESSION, cmd: 'version', args: [], auto: true, qd: v.state?.local || null, exit: v.ok ? 0 : 1, ms: Date.now() - t0, summary: short(v.text, 300) });
+  record({ at: new Date().toISOString(), tw: tw().toISOString().slice(11, 16), role: ROLE, name: roles[ROLE]?.name || ROLE, session: SESSION, cmd: 'version', args: [], auto: true, qd: v.state?.local || null, exit: v.ok ? 0 : 1, ms: Date.now() - t0, summary: short(v.text, 300), gist: qdGist('version', v.text) });
   return v;
 }
 
@@ -300,6 +301,7 @@ record({
   at: new Date().toISOString(), tw: tw().toISOString().slice(11, 16), role: ROLE, name: roles[ROLE].name, session: SESSION,
   cmd, args: publicArgs, qd: head?.sha || null, exit: res.status ?? 0, cache: !!res.cache, ms: Date.now() - t0,
   bytes: Buffer.byteLength(text), sha: crypto.createHash('sha1').update(text).digest('hex').slice(0, 10), summary,
+  gist: PRIVATE ? '' : qdGist(cmd, text),
 });
 const MAX = Number(process.env.QD_MAX_CHARS || 14000);
 console.log(text.length > MAX ? `${text.slice(0, MAX)}\n…（輸出過長已截斷，全文在 ${path.relative(ROOT, outFile)}）` : text);
