@@ -165,11 +165,11 @@
     // 地：橡膠地墊（有氧、器械、自由重量）＋更衣淋浴防滑磚
     m.rubber.map.repeat.set(W / 2.2, D / 2.2);
     const floor = Bx(g, W, 0.012, D, m.rubber, cx, 0.116, cz, false); floor.userData.keep = true; floor.receiveShadow = true;
-    const lockW = 5.3; const lx1 = x0 + lockW;   // 更衣室東牆
+    const lockW = 4.6;   // 2026-12-13 視覺大改：更衣室收窄 0.7 m，健身區更寬不擠 const lx1 = x0 + lockW;   // 更衣室東牆
     m.tile.map.repeat.set(lockW / 1.2, D / 1.2);
     Bx(g, lockW, 0.014, D, m.tile, x0 + lockW / 2, 0.119, cz, false).userData.keep = true;
     // 草皮道、舉重台地板
-    m.turf.map.repeat.set(2, 1.4); Bx(g, 5.0, 0.016, 2.6, m.turf, 10.7, 0.122, 5.9, false).userData.keep = true;
+    m.turf.map.repeat.set(2.4, 1.8); Bx(g, 5.6, 0.016, 3.4, m.turf, 10.6, 0.122, 5.7, false).userData.keep = true;
     // 地面標線：走道（黃）、器材安全區（白）
     const tape = (w, d, c, x, z) => Bx(g, w, 0.003, d, std({ color: c, roughness: 0.6 }), x, 0.1295, z, false).userData.keep = true;
     tape(0.06, 6.5, 0xf2c21a, -11.0, 7.0); tape(23, 0.05, 0xf2c21a, 1.2, 8.12); tape(0.05, 4.8, 0xf2c21a, 8.0, 5.0);
@@ -217,32 +217,32 @@
     lockerRoom(1.8, 6.1, false); lockerRoom(6.1, 10.4, true);
 
     /* ----- 有氧區（靠窗，使用者面向 +z 看窗外）----- */
-    [-9.5, -8.2, -6.9, -5.6].forEach((x, i) => { treadmill(g, m, x, 9.2); GYM.spots.push({ id: 'tm' + i, type: 'treadmill', x, z: 8.65, h: 0, dur: [60, 160], exact: true }); });
-    [-3.7, -2.45].forEach((x, i) => { elliptical(g, m, x, 9.3); GYM.spots.push({ id: 'ell' + i, type: 'elliptical', x, z: 8.9, h: 0, dur: [60, 150], exact: true }); });
-    [-0.7, 0.35, 1.4].forEach((x, i) => { spinBike(g, m, x, 9.35); GYM.spots.push({ id: 'bike' + i, type: 'bike', x, z: 9.2, h: 0, dur: [60, 150], exact: true }); });
-    [3.0, 4.15].forEach((x, i) => { rower(g, m, x, 9.1); GYM.spots.push({ id: 'row' + i, type: 'rower', x, z: 8.7, h: Math.PI, dur: [45, 110], exact: true }); });
-    airBike(g, m, 5.7, 9.4); GYM.spots.push({ id: 'air0', type: 'airbike', x: 5.7, z: 9.15, h: 0, dur: [30, 80], exact: true });
+    [-9.6, -7.9, -6.2].forEach((x, i) => { treadmill(g, m, x, 9.2); GYM.spots.push({ id: 'tm' + i, type: 'treadmill', x, z: 8.65, h: 0, dur: [60, 160], exact: true }); });
+    [-4.2, -2.6].forEach((x, i) => { elliptical(g, m, x, 9.3); GYM.spots.push({ id: 'ell' + i, type: 'elliptical', x, z: 8.9, h: 0, dur: [60, 150], exact: true }); });
+    [-0.9, 0.5, 1.9].forEach((x, i) => { spinBike(g, m, x, 9.35); GYM.spots.push({ id: 'bike' + i, type: 'bike', x, z: 9.2, h: 0, dur: [60, 150], exact: true }); });
+    [3.6, 5.0].forEach((x, i) => { rower(g, m, x, 9.1); GYM.spots.push({ id: 'row' + i, type: 'rower', x, z: 8.7, h: Math.PI, dur: [45, 110], exact: true }); });
+    airBike(g, m, 6.7, 9.4); GYM.spots.push({ id: 'air0', type: 'airbike', x: 6.7, z: 9.15, h: 0, dur: [30, 80], exact: true });
 
     /* ----- 自由重量區（鏡牆前）----- */
     dumbbellRack(g, m, -8.6, 2.55); dumbbellRack(g, m, -5.6, 2.55, 1.8); kettlebellRack(g, m, 3.4, 2.5); plateTree(g, m, 0.9, 2.5); plateTree(g, m, 1.7, 2.5);   // 入口走道 x −2.8…−0.2 留空
-    [-9.3, -7.9, -6.5].forEach((x, i) => { bench(g, m, x, 4.6, 0); GYM.spots.push({ id: 'bench' + i, type: 'bench', x, z: 4.6, h: 0, dur: [40, 100], exact: true }); });
+    [-9.4, -7.6].forEach((x, i) => { bench(g, m, x, 4.6, 0); GYM.spots.push({ id: 'bench' + i, type: 'bench', x, z: 4.6, h: 0, dur: [40, 100], exact: true }); });
     // 啞鈴取放點、彎舉站（面向鏡子：面向 −z）
-    [-9.3, -7.0, -4.6].forEach((x, i) => GYM.spots.push({ id: 'curl' + i, type: 'curl', x, z: 3.6, h: Math.PI, dur: [30, 90] }));
+    [-9.4, -7.2, -5.0].forEach((x, i) => GYM.spots.push({ id: 'curl' + i, type: 'curl', x, z: 3.6, h: Math.PI, dur: [30, 90] }));
     // 舉重區：兩組深蹲架
-    squatRack(g, m, -8.4, 7.0); squatRack(g, m, -5.2, 7.0);
-    GYM.spots.push({ id: 'sq0', type: 'squat', x: -8.4, z: 6.5, h: Math.PI, dur: [40, 100], exact: true }, { id: 'sq1', type: 'squat', x: -5.2, z: 6.5, h: Math.PI, dur: [40, 100], exact: true });
+    squatRack(g, m, -8.6, 7.0); squatRack(g, m, -5.0, 7.0);
+    GYM.spots.push({ id: 'sq0', type: 'squat', x: -8.6, z: 6.5, h: Math.PI, dur: [40, 100], exact: true }, { id: 'sq1', type: 'squat', x: -5.0, z: 6.5, h: Math.PI, dur: [40, 100], exact: true });
     // 粉筆盆
     Cy(g, 0.15, 0.13, 0.22, m.black, -6.8, 0.13 + 0.11, 5.7, 14); Cy(g, 0.13, 0.13, 0.02, m.chalk, -6.8, 0.36, 5.7, 14); item('chalk', 'chalk', -6.8, 5.7, 0.32, 0.32);
 
     /* ----- 器械區 ----- */
     const row1 = 4.2, row2 = 6.7;
-    machine(g, m, -0.6, row1 + 0.2, 'cable'); GYM.spots.push({ id: 'cable0', type: 'cable', x: -0.6, z: row1 + 0.95, h: Math.PI, dur: [40, 100] });
-    machine(g, m, 2.1, row1, 'legpress'); GYM.spots.push({ id: 'lp0', type: 'legpress', x: 2.1, z: row1 + 0.15, h: Math.PI, dur: [40, 100], exact: true });
+    machine(g, m, -1.2, row1 + 0.2, 'cable'); GYM.spots.push({ id: 'cable0', type: 'cable', x: -1.2, z: row1 + 0.95, h: Math.PI, dur: [40, 100] });
+    machine(g, m, 1.6, row1, 'legpress'); GYM.spots.push({ id: 'lp0', type: 'legpress', x: 1.6, z: row1 + 0.15, h: Math.PI, dur: [40, 100], exact: true });
     machine(g, m, 4.2, row1, 'row'); GYM.spots.push({ id: 'srow0', type: 'seatedrow', x: 4.2, z: row1 + 0.1, h: Math.PI, dur: [40, 100], exact: true });
-    machine(g, m, 6.3, row1, 'chest'); GYM.spots.push({ id: 'cp0', type: 'chestpress', x: 6.3, z: row1 + 0.1, h: Math.PI, dur: [40, 100], exact: true });
-    machine(g, m, -0.6, row2, 'legext', Math.PI); GYM.spots.push({ id: 'le0', type: 'legext', x: -0.6, z: row2 + 0.15, h: 0, dur: [40, 100], exact: true });
-    machine(g, m, 1.5, row2, 'lat', Math.PI); GYM.spots.push({ id: 'lat0', type: 'lat', x: 1.5, z: row2 + 0.45, h: 0, dur: [40, 100], exact: true });
-    machine(g, m, 3.6, row2, 'assist', Math.PI); GYM.spots.push({ id: 'ap0', type: 'assist', x: 3.6, z: row2 - 0.1, h: 0, dur: [30, 80], exact: true });
+    machine(g, m, 6.8, row1, 'chest'); GYM.spots.push({ id: 'cp0', type: 'chestpress', x: 6.8, z: row1 + 0.1, h: Math.PI, dur: [40, 100], exact: true });
+    machine(g, m, -1.2, row2, 'legext', Math.PI); GYM.spots.push({ id: 'le0', type: 'legext', x: -1.2, z: row2 + 0.15, h: 0, dur: [40, 100], exact: true });
+    machine(g, m, 1.4, row2, 'lat', Math.PI); GYM.spots.push({ id: 'lat0', type: 'lat', x: 1.4, z: row2 + 0.45, h: 0, dur: [40, 100], exact: true });
+    machine(g, m, 4.0, row2, 'assist', Math.PI); GYM.spots.push({ id: 'ap0', type: 'assist', x: 4.0, z: row2 - 0.1, h: 0, dur: [30, 80], exact: true });
     GYM.items.forEach(it => rotated(it));
 
     /* ----- 功能訓練區（草皮道：衝刺、雪橇、戰繩、跳箱、TRX）與伸展區 ----- */
@@ -260,7 +260,7 @@
     const mb = new T.Group(); mb.position.set(12.5, 0, 7.4); g.add(mb); Bx(mb, 0.9, 0.04, 0.4, m.steel, 0, 0.3, 0); Bx(mb, 0.9, 0.04, 0.4, m.steel, 0, 0.62, 0); [-0.42, 0.42].forEach(px => Bx(mb, 0.04, 0.7, 0.4, m.steel, px, 0.13, 0));
     [0.3, 0.62].forEach((y, r) => [-0.27, 0, 0.27].forEach((px, i) => { const b = new T.Mesh(new T.SphereGeometry(0.11, 14, 10), r ? m.plateRed : m.blueMat); b.position.set(px, 0.125 + y + 0.14, 0); b.castShadow = true; mb.add(b); })); item('mball', 'medballs', 12.5, 7.4, 0.95, 0.45);
     // 伸展：墊子、滾筒、肋木
-    [[9.2, 9.7, 0], [10.3, 9.7, 0], [11.4, 9.7, 0], [12.5, 9.7, 0]].forEach(([x, z], i) => { const mt = Bx(g, 0.62, 0.02, 1.7, [m.purpleMat, m.green, m.blueMat, m.red][i % 4], x, 0.128, z, false); mt.userData.keep = true; GYM.spots.push({ id: 'mat' + i, type: 'mat', x, z, h: Math.PI / 2, dur: [60, 180], exact: true }); });
+    [[8.9, 9.7, 0], [10.15, 9.7, 0], [11.4, 9.7, 0], [12.65, 9.7, 0]].forEach(([x, z], i) => { const mt = Bx(g, 0.62, 0.02, 1.7, [m.purpleMat, m.green, m.blueMat, m.red][i % 4], x, 0.128, z, false); mt.userData.keep = true; GYM.spots.push({ id: 'mat' + i, type: 'mat', x, z, h: Math.PI / 2, dur: [60, 180], exact: true }); });
     [0, 1].forEach(i => Cy(g, 0.07, 0.07, 0.9, m.padBlue, 13.0, 0.2, 8.6 + i * 0.3, 14, 0, Math.PI / 2)); item('rollers', 'rollers', 13.0, 8.75, 0.9, 0.7);
     for (let i = 0; i < 12; i++) Cy(g, 0.014, 0.014, 0.95, m.wood, 13.35, 0.4 + i * 0.19, 6.9, 8, 0, Math.PI / 2); [-0.47, 0.47].forEach(dz => Bx(g, 0.07, 2.5, 0.06, m.wood, 13.4, 0.13, 6.9 + dz)); item('ladder', 'wallbars', 13.4, 6.9, 0.2, 1.0, { thin: 1 });
 
@@ -339,6 +339,59 @@
         x.fillStyle = '#f3dfb4'; font(x, 26, 700); x.fillText('9F 員工餐廳今天的高蛋白餐：', 400, 124); x.fillStyle = '#ffffff'; font(x, 26, 600); (picks.length ? picks : ['（看 9F 菜單）']).forEach((t, i) => x.fillText('・' + t, 410, 166 + i * 40));
         x.fillStyle = '#8a9a90'; font(x, 20, 500); x.fillText('餐點由 9F 掌杓人準備，健身房不開伙；過敏或飲食限制請告訴營養師', 34, hh - 30); });
       const mp = new T.Mesh(new T.PlaneGeometry(1.6, 0.7), std({ map: menu, roughness: 0.45 })); mp.position.set(7.4, 1.98, 1.935); g.add(mp);
+    }
+
+
+    /* ----- 2026-12-13 視覺大改（老闆：一眼看出不同、健身房太擠）-----
+     * 學影片方法不抄場景：仙俠浮島紅橋白鶴、駕駛黃昏光柱霧層濕路反射、廢棄泳池光柱塵埃水窪反射、
+     * 水晶宮玻璃採光。十區各自地板色塊＋吊牌，一眼分區；器材間距拉開（有氧 1.4–1.7 m、器械 2.6 m）。
+     * 全部是裝飾層：不進 GYM.items、不擋 nav、不遮文字數字；減動效時塵埃不動（tick 端檢查）。 */
+    {
+      const ZONES = [
+        ['有氧區', -4.5, 9.3, 15.5, 1.9, 0x2f7d9a], ['自由重量', -7.2, 3.9, 7.6, 3.4, 0xb3342e],
+        ['器械區', 2.8, 5.45, 10.6, 4.3, 0x2c4d86], ['功能訓練', 10.6, 5.7, 5.6, 3.4, 0x2f9a58],
+        ['伸展恢復', 10.8, 9.55, 5.2, 1.7, 0x7b62b8], ['教練評估', 6.3, 6.9, 2.8, 1.8, 0xe4b92c],
+        ['補給吧台', 7.4, 2.5, 3.4, 1.3, 0xd97b2b], ['更衣淋浴', -14.2, 6.1, 4.6, 8.6, 0x4b7a8c],
+        ['體組成', 12.6, 3.6, 2.2, 2.2, 0x28c76f], ['休息櫃台', 11.4, 2.5, 4.2, 1.3, 0xc9a86a],
+      ];
+      GYM.zones = ZONES.map(([name, x, z, w, d, c]) => ({ name, x, z, w, d }));
+      const inlay = (w, d, c, x, z, op) => { const o = Bx(g, w, 0.004, d, new T.MeshStandardMaterial({ color: c, transparent: true, opacity: op, roughness: 0.35, metalness: 0.1, depthWrite: false }), x, 0.131, z, false); o.userData.keep = true; o.raycast = () => {}; return o; };
+      ZONES.forEach(([name, x, z, w, d, c]) => {
+        inlay(w, d, c, x, z, 0.16);
+        inlay(w, 0.05, 0xffffff, x, z - d / 2, 0.5); inlay(w, 0.05, 0xffffff, x, z + d / 2, 0.5);
+        const tex = canvasTex(512, 128, (cx2, w2, h2) => { cx2.fillStyle = '#14201c'; cx2.fillRect(0, 0, w2, h2); cx2.strokeStyle = '#c9a86a'; cx2.lineWidth = 6; cx2.strokeRect(6, 6, w2 - 12, h2 - 12); cx2.fillStyle = '#f3dfb4'; font(cx2, 58); cx2.textAlign = 'center'; cx2.fillText(name, w2 / 2, 84); });
+        const sign = new T.Mesh(new T.PlaneGeometry(1.5, 0.375), std({ map: tex, roughness: 0.45, side: T.DoubleSide }));
+        sign.position.set(x, 3.15, z); sign.raycast = () => {}; g.add(sign);
+        [-0.65, 0.65].forEach(dx => Cy(g, 0.004, 0.004, 0.55, m.steel, x + dx, 3.6, z, 6));
+        const ring = new T.Mesh(new T.TorusGeometry(0.85, 0.035, 10, 40), std({ color: 0xfff3dd, emissive: c, emissiveIntensity: 0.85, roughness: 0.4 }));
+        ring.rotation.x = Math.PI / 2; ring.position.set(x, 3.55, z); ring.raycast = () => {}; g.add(ring);
+      });
+      // 松綠木格柵背牆＋朱紅藏書印式主招牌（深夜書房手帳風，健身房版）
+      for (let i = 0; i < 26; i++) Bx(g, 0.09, 3.1, 0.05, std({ color: i % 2 ? 0x1e3a32 : 0x8a6844, roughness: 0.7 }), -10.4 + i * 0.92, 0.13, 1.84, false).userData.keep = true;
+      const main = canvasTex(1024, 256, (cx2, w2, h2) => { cx2.fillStyle = '#14201c'; cx2.fillRect(0, 0, w2, h2); cx2.fillStyle = '#f3dfb4'; font(cx2, 104); cx2.textAlign = 'center'; cx2.fillText('餘裕健身・十區', w2 / 2 - 60, 158); cx2.fillStyle = '#c0392b'; cx2.fillRect(w2 - 190, 48, 130, 130); cx2.fillStyle = '#fff'; font(cx2, 62); cx2.fillText('健', w2 - 125, 140); });
+      const mp2 = new T.Mesh(new T.PlaneGeometry(4.6, 1.15), std({ map: main, roughness: 0.45 })); mp2.position.set(0.8, 2.75, 1.9); mp2.raycast = () => {}; g.add(mp2);
+      // 入口紅橋拱門（仙俠紅橋意象，學方法不抄）
+      const redWood = std({ color: 0xa93226, roughness: 0.55 });
+      [-2.75, -0.25].forEach(x => Bx(g, 0.18, 3.0, 0.18, redWood, x, 0.13, 2.15));
+      Bx(g, 3.1, 0.22, 0.24, redWood, -1.5, 3.05, 2.15); Bx(g, 2.7, 0.14, 0.18, redWood, -1.5, 2.62, 2.15);
+      // 落地窗光柱＋塵埃＋濕亮反射帶（黃昏/泳池光柱方法）
+      const shaftM = new T.MeshBasicMaterial({ color: 0xffe0b0, transparent: true, opacity: 0.10, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide });
+      for (let i = 0; i < 6; i++) { const sh = new T.Mesh(new T.PlaneGeometry(1.7, 5.2), shaftM); sh.position.set(-9 + i * 3.6, 1.9, 8.6); sh.rotation.set(0.62, 0, 0.12); sh.raycast = () => {}; g.add(sh); }
+      inlay(24, 1.1, 0x9fd4e8, 1.0, 9.85, 0.20);   // 窗前濕亮反射帶
+      const dn = 260, dpos = new Float32Array(dn * 3);
+      for (let i = 0; i < dn; i++) { dpos[i * 3] = -11 + Math.random() * 24; dpos[i * 3 + 1] = 0.4 + Math.random() * 3; dpos[i * 3 + 2] = 6.5 + Math.random() * 3.6; }
+      const dgeo = new T.BufferGeometry(); dgeo.setAttribute('position', new T.BufferAttribute(dpos, 3));
+      const dust = new T.Points(dgeo, new T.PointsMaterial({ color: 0xffe8c0, size: 0.035, transparent: true, opacity: 0.55, depthWrite: false }));
+      dust.raycast = () => {}; g.add(dust); GYM.dust = dust;
+      // 窗邊綠植列＋浮島露台（窗外：岩座、紅橋、白鶴剪影、松樹）——一眼不同
+      for (let i = 0; i < 7; i++) { const x = -10 + i * 3.4; Cy(g, 0.22, 0.17, 0.4, m.terracotta || m.counterWood, x, 0.33, 10.05, 12); const leaf = new T.Mesh(new T.SphereGeometry(0.42, 12, 9), std({ color: 0x2e6b46, roughness: 0.9 })); leaf.position.set(x, 0.95, 10.05); leaf.scale.y = 1.25; leaf.castShadow = true; g.add(leaf); }
+      const deck = Bx(g, 16, 0.25, 3.2, m.wood, 0, -0.12, 12.3, false); deck.userData.keep = true;
+      const rock = new T.Mesh(new T.ConeGeometry(6.5, 4.5, 7), std({ color: 0x6b6259, roughness: 0.95, flatShading: true }));
+      rock.rotation.x = Math.PI; rock.position.set(0, -2.6, 12.3); rock.raycast = () => {}; g.add(rock);
+      for (let i = 0; i < 9; i++) Bx(g, 0.5, 0.06, 0.9, redWood, -6 + i * 1.5, 0.16 + Math.sin(i / 8 * Math.PI) * 0.35, 13.6, false);
+      [[-5.5, 2.6, 14.5], [4.8, 3.1, 15.0]].forEach(([x, y, z]) => { const crane = new T.Group(); crane.position.set(x, y, z); const wm = std({ color: 0xf7f4ec, roughness: 0.8 }); const body = new T.Mesh(new T.SphereGeometry(0.32, 12, 9), wm); body.scale.set(1.5, 0.8, 0.8); crane.add(body); [-1, 1].forEach(s2 => { const wing = Bx(crane, 1.15, 0.03, 0.42, wm, s2 * 0.75, 0.18, 0, false); wing.rotation.z = s2 * 0.5; }); Cy(crane, 0.035, 0.05, 0.55, wm, 0.55, 0.22, 0, 8, 0, -0.7); crane.raycast = () => {}; g.add(crane); });
+      // 天花木格柵＋金色線燈（取代平板白燈感）
+      for (let i = 0; i < 12; i++) Bx(g, 27, 0.05, 0.14, std({ color: 0x8a6844, roughness: 0.65 }), 0.5, 3.86, 2.4 + i * 0.68, false).userData.keep = true;
     }
 
     /* ----- 空調、新風、吊扇、燈 ----- */
