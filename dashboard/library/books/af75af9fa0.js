@@ -1,0 +1,1 @@
+window.__LIBBOOK__&&window.__LIBBOOK__({"id":"af75af9fa0","title":"城舵公的學習筆記","chapters":[{"title":"城舵公的學習筆記","path":"memory/boss/learning/README.md","md":"# 城舵公的學習筆記\n\n每週用 5% 日額度學習自評弱項前 5 名，筆記寫在這裡，檔名 `YYYY-Www-<能力>.md`。要寫來源與不確定處。自評表在 `memory/boss/skills.md`。\n","images":[]}]});

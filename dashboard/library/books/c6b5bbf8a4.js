@@ -1,0 +1,1 @@
+window.__LIBBOOK__&&window.__LIBBOOK__({"id":"c6b5bbf8a4","title":"sandtable 圖冊","chapters":[{"title":"圖版","path":null,"md":"","images":[{"src":"reference/sandtable/sandtable-lobby.png","cap":"sandtable-lobby"},{"src":"reference/sandtable/sandtable-plan.png","cap":"sandtable-plan"}]}]});

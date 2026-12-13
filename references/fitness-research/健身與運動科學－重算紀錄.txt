@@ -1,0 +1,85 @@
+公開數據重算紀錄
+日期 2026-12-09
+運算使用研究已公布的摘要數據。
+
+V01 蛋白補充對去脂體重的合併差｜通過
+來源 N02 https://pmc.ncbi.nlm.nih.gov/articles/PMC5867436/
+定位 摘要 Results／Results Figure 3
+輸入或算式 0.3（0.09 至 0.52 kg）
+結果 正向，95% 信賴區間未跨零
+平均差 0.30 kg。結局為去脂體重
+
+V02 蛋白質斷點估計的區間寬度｜通過
+來源 N02 https://pmc.ncbi.nlm.nih.gov/articles/PMC5867436/
+定位 Results Figure 5 與分段迴歸
+輸入或算式 2.2 − (1.03)
+結果 1.17 g／kg／日
+估計值 1.62，界限 1.03 至 2.20。模型比較 p＝0.079
+
+V03 坐姿與俯臥腿後勾的整體腿後肌體積差｜通過
+來源 A04 https://pmc.ncbi.nlm.nih.gov/articles/PMC7969179/
+定位 Results Figure 3 與 Discussion
+輸入或算式 14.1 − (9.3)
+結果 4.8 百分點
+12 週、同人兩腿的調整後變化差
+
+V04 急性睡眠剝奪後的肌蛋白合成率絕對變化｜通過
+來源 R03 https://physoc.onlinelibrary.wiley.com/doi/full/10.14814/phy2.14660
+定位 摘要與 Results §3.2
+輸入或算式 0.059 − (0.072)
+結果 -0.013 百分點／小時
+由正常睡眠到完全剝奪的組別摘要差
+
+V05 同一比較的相對變化｜通過
+來源 R03 https://physoc.onlinelibrary.wiley.com/doi/full/10.14814/phy2.14660
+定位 摘要與 Results §3.2
+輸入或算式 (0.059 − 0.072) ÷ 0.072 × 100%
+結果 -18.1 %
+由四捨五入後的公開均值計算，原文約為下降 18%
+
+V06 並行有氧與阻力訓練對爆發力的合併差｜通過
+來源 T10 https://link.springer.com/article/10.1007/s40279-021-01587-7
+定位 摘要 Results：爆發力
+輸入或算式 -0.28（-0.48 至 -0.08 SMD）
+結果 負向，95% 信賴區間未跨零
+這是有氧加阻力訓練相對於單做阻力訓練
+
+V07 並行訓練對最大肌力的合併差｜通過
+來源 T10 https://link.springer.com/article/10.1007/s40279-021-01587-7
+定位 摘要 Results：最大肌力
+輸入或算式 -0.06（-0.2 至 0.09 SMD）
+結果 負向，95% 信賴區間包含零
+平均估計接近零，尚容許小差異
+
+V08 並行訓練對肌肥大的合併差｜通過
+來源 T10 https://link.springer.com/article/10.1007/s40279-021-01587-7
+定位 摘要 Results：肌肥大
+輸入或算式 -0.01（-0.16 至 0.18 SMD）
+結果 負向，95% 信賴區間包含零
+與最大肌力、爆發力分開判讀
+
+V09 運動後冷水浸泡的肌肥大合併差｜通過
+來源 R08 https://onlinelibrary.wiley.com/doi/full/10.1002/ejsc.12074
+定位 摘要及 Results Figure 2
+輸入或算式 -0.22（-0.47 至 0.04 SMD）
+結果 負向，95% 可信區間包含零
+負向點估計代表單做重訓較有利，區間仍容許接近零的差異
+
+V10 Hall 交叉試驗兩套菜單的平均體重變化差｜通過
+來源 N09 https://pubmed.ncbi.nlm.nih.gov/31105044/
+定位 摘要與 NIH Clinical Center 試驗說明
+輸入或算式 0.9 − (-0.9)
+結果 1.8 kg
+超加工時段增重 0.9 kg，未加工時段減重 0.9 kg。用公開四捨五入的均數相減，未估計配對差的區間
+NIH Clinical Center https://clinical.nih.gov/news/2019/summer/story-01
+
+V11 公共衛生指南所列有氧分鐘的等效關係｜通過
+來源 T09 https://www.ncbi.nlm.nih.gov/sites/books/NBK566046/
+定位 Adults aged 18–64 years 段落
+輸入或算式 75 × 2
+結果 150 等效中強度分鐘
+指南中的換算約定，非個人耗能測量
+
+共 11／11 項通過。另通過 3 個邊界案例。
+
+若要自行重算，可在同一資料夾執行 node 健身與運動科學－重算.mjs。需已安裝 Node.js，毋須連線或加裝套件。完整的擴查式收在研究報告的附錄。

@@ -1,0 +1,1 @@
+window.__LIBBOOK__&&window.__LIBBOOK__({"id":"375ca1ded5","title":"examples 圖冊","chapters":[{"title":"圖版","path":null,"md":"","images":[{"src":"tools/poster/examples/office-demo.jpg","cap":"office-demo"}]}]});

@@ -1,0 +1,1 @@
+window.__LIBBOOK__&&window.__LIBBOOK__({"id":"f6cfa72d24","title":"財務","chapters":[{"title":"財務","path":"memory/finance/README.md","md":"# 財務\n\n秤銀師的週報三表（用量、成本、現金池）與預算紀錄。目前工作室沒有外部收入，先記用量與公司池；公司池保留全工作室日上限 10%，不拿來發獎金。\n","images":[]}]});

@@ -339,10 +339,32 @@ def S_retest(b, T, c):
                 return [(i, 1, reb_lo - tick(reb_lo), '突破當日高後回測守住')]
     return []
 
+def S_lhbreak(b, T, c):
+    """演練心得 L15（12/11 第 5 局）：下降結構才空——最近 15 分鐘高點 < 再前 15 分鐘高點（高點遞降），
+    且一根 ≥2 倍量收破當日低、在 VWAP 下 → 空，停損最近 15 分鐘高點外；鏡像（低點墊高＋帶量過當日高＋VWAP 上）→ 多。
+    09:20～12:30。L4：離漲跌停不到 1R（停損距離至少 0.45 日 ATR）不做。"""
+    atr = c['f']['atr']; pc = c['f']['prev_close']; n = max(3, 15 // c['iv'])
+    dn_lim = pc * 0.9; up_lim = pc * 1.1
+    for i in range(2 * n, len(b)):
+        x = b[i]
+        if x['m'] < 20 or x['m'] > 210: continue
+        if T[i]['bar_rel'] < 2: continue
+        w1 = b[i - n:i]; w0 = b[i - 2 * n:i - n]
+        dlo = min(y['l'] for y in b[:i]); dhi = max(y['h'] for y in b[:i])
+        h1 = max(y['h'] for y in w1); h0 = max(y['h'] for y in w0)
+        l1 = min(y['l'] for y in w1); l0 = min(y['l'] for y in w0)
+        if x['c'] < dlo and x['c'] < T[i]['vwap'] and h1 < h0:
+            stop = h1 + tick(h1); risk = max(stop - x['c'], 0.45 * atr)
+            if x['c'] - dn_lim >= risk: return [(i, -1, stop, '高點遞降＋帶量破底')]
+        if x['c'] > dhi and x['c'] > T[i]['vwap'] and l1 > l0:
+            stop = l1 - tick(l1); risk = max(x['c'] - stop, 0.45 * atr)
+            if up_lim - x['c'] >= risk: return [(i, 1, stop, '低點墊高＋帶量過高')]
+    return []
+
 def S_confirm2(b, T, c, gap_only=False):
-    """演練心得 L14（12/10 第 4、6 局）：跌破（突破）至少 20 分鐘前形成的當日低（高），破點那根 ≥1.5 倍量，
+    """演練心得 L21（12/10 第 4、6 局；PR #111）：跌破（突破）至少 20 分鐘前形成的當日低（高），破點那根 ≥1.5 倍量，
     但不追第一根；接著兩根都收在破點外、且在 VWAP 同側才進。停損 VWAP 外一檔（run_trade 會補到 ≥0.45 ATR）。09:30～12:30。
-    gap_only：L15 只做開高 ≥3% 後走弱的空單（第 3、6 局）。"""
+    gap_only：L22 只做開高 ≥3% 後走弱的空單（第 3、6 局）。"""
     pc = c['f']['prev_close']; n20 = max(4, 20 // c['iv'])
     if gap_only and (b[0]['o'] / pc - 1) * 100 < 3: return []
     pend = None
@@ -362,14 +384,14 @@ def S_confirm2(b, T, c, gap_only=False):
     return []
 
 def S_gapfade2(b, T, c):
-    """L15：開高 ≥3% 後在 VWAP 下二次破低（確認兩根）→ 空。"""
+    """L22：開高 ≥3% 後在 VWAP 下二次破低（確認兩根）→ 空。"""
     return S_confirm2(b, T, c, gap_only=True)
 
 STRATS = dict(learn1=S_learn1, note13=S_note13, orb=S_orb, vwap=S_vwap, gapgo=S_gapgo, gapfade=S_gapfade, box=S_box, fakeout=S_fakeout,
-              pullback=S_pullback, flush=S_flush, late=S_late, squeeze=S_squeeze, squeeze_liq=S_squeeze_liq, retest=S_retest,
+              pullback=S_pullback, flush=S_flush, late=S_late, squeeze=S_squeeze, squeeze_liq=S_squeeze_liq, retest=S_retest, lhbreak=S_lhbreak,
               confirm2=S_confirm2, gapfade2=S_gapfade2)
 NAMES = dict(learn1='演練心得1：量縮假突破反向', note13='量序筆記：開盤 13 分鐘多空', orb='開盤區間突破', vwap='VWAP 回測', gapgo='跳空續攻', gapfade='跳空回補／收復', box='盤中箱型突破',
-             fakeout='假突破反手', pullback='強勢股第一次拉回', flush='開盤急殺反彈', late='尾盤強勢', squeeze='演練心得 L7：量縮窄幅後帶量突破', squeeze_liq='L7＋L11：同上但前 30 分成交 ≥300 張', retest='演練心得 L10：破底／過高後回測再進', confirm2='演練心得 L14：破點後連兩根確認才進', gapfade2='演練心得 L15：開高走低二次破低空', random='隨機對照組')
+             fakeout='假突破反手', pullback='強勢股第一次拉回', flush='開盤急殺反彈', late='尾盤強勢', squeeze='演練心得 L7：量縮窄幅後帶量突破', squeeze_liq='L7＋L11：同上但前 30 分成交 ≥300 張', retest='演練心得 L10：破底／過高後回測再進', lhbreak='演練心得 L15：高點遞降＋帶量破底（鏡像）', confirm2='演練心得 L21：破點後連兩根確認才進', gapfade2='演練心得 L22：開高走低二次破低空', random='隨機對照組')
 
 # ============================================================ 執行
 def run_trade(b, T, sig, f, cfg):
@@ -387,9 +409,24 @@ def run_trade(b, T, sig, f, cfg):
     lots = min(lots, int(cfg['equity'] // (entry * 1000)), int(recent * cfg['bar_vol_pct'] // 1000))
     if lots < 1: return {'skip': 1}
     sh = lots * 1000; tg = entry + d * risk * cfg['rr']; flat = mins('2000-01-01T' + cfg['flat'])
-    hit1r = False
+    hit1r = False; stalled_ok = False
+    # L12／L17 出場選項（12/13 加）：fail_back＝收盤回到訊號價另一邊（突破點被收回）就出；
+    # stall＝進場後 N 分鐘內最大有利 <0.5R 就出（同 stall_min，算法用前一根為止）；be＝(觸發R, 'tight'|'cost')：賺到觸發 R 後停損移到進場價（tight）或進場價扣來回成本外（cost）
+    lvl = b[i]['c']; mfe = 0.0
+    cost_px = entry * (2 * FEE * cfg['disc'] + TAX)
     for j in range(i + 1, len(b)):
         x = b[j]
+        if j > i + 1:
+            px = b[j - 1]
+            mfe = max(mfe, ((px['h'] - entry) if d > 0 else (entry - px['l'])) / risk)
+            be = cfg.get('be')
+            if be and mfe >= be[0]:
+                ns = rt(entry + d * (tick(entry) if be[1] == 'tight' else cost_px + tick(entry)), d < 0)
+                if (ns - stop) * d > 0: stop = ns
+            if cfg.get('fail_back') and (px['c'] - lvl) * d < 0 and j - 1 > i + 1:
+                ex, rs = rt(x['o'] - d * sl * tick(x['o']), d < 0), '突破點被收回'; break
+            if cfg.get('stall') and (b[j - 1]['m'] - b[i + 1]['m']) >= cfg['stall'] and mfe < 0.5:
+                ex, rs = rt(x['o'] - d * sl * tick(x['o']), d < 0), '沒延伸'; break
         if cfg.get('trail') == 'vwap' and j > i + 1:
             # 先賺到 1R 後，停損跟著 VWAP 走（只往有利方向移），讓趨勢日的單抱久一點
             if not hit1r and ((b[j - 1]['h'] - entry) * d >= risk if d > 0 else (entry - b[j - 1]['l']) >= risk): hit1r = True
@@ -398,6 +435,11 @@ def run_trade(b, T, sig, f, cfg):
                 if (ns - stop) * d > 0: stop = ns
         if x['m'] >= flat or j == len(b) - 1:
             ex, rs = rt(x['c'] - d * sl * tick(x['c']), d < 0), '收盤前平倉'; break
+        if cfg.get('stall_min') and x['m'] - eb['m'] >= cfg['stall_min'] and not stalled_ok:
+            # L12：進場後 stall_min 分鐘內最大有利幅度沒到 0.5R＝沒延伸，這根開盤出場
+            if max(((y['h'] - entry) if d > 0 else (entry - y['l'])) for y in b[i + 1:j]) < 0.5 * risk:
+                ex, rs = rt(x['o'] - d * sl * tick(x['o']), d < 0), '沒延伸出場'; break
+            stalled_ok = True
         if (x['l'] <= stop) if d > 0 else (x['h'] >= stop):
             p = min(stop, x['o']) if d > 0 else max(stop, x['o']); ex, rs = rt(p - d * sl * tick(p), d < 0), '停損'; break
         if (x['h'] >= tg + tick(tg)) if d > 0 else (x['l'] <= tg - tick(tg)):

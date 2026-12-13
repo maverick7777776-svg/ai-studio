@@ -10,6 +10,7 @@ Colab 用來跑吃算力的量化回測。流程：這裡寫好 `.ipynb` → 放
 ## 01 當沖大量回測（已完成，2026-12-08）
 - 筆記本：`當沖大量回測.ipynb`（產生器在本機，內容同此檔）；回測程式 `../colab_backtest.py`（呼叫 `../dtlab.py`）。
 - 雲端硬碟：`量化平台Colab/01-當沖大量回測/`，內含 `當沖大量回測.ipynb`、`程式.tgz`（dtlab.py＋colab_backtest.py）、`當沖資料.tgz.part00～04`（1m/5m K、alerts.json、universe.json，分包是因為上傳單檔有大小上限）、`結果/`。
+- **每週更新資料包（2026-12-13 起）**：`python3 tools/finance/daytrade/colab/pack.py --out /home/user/colab01` 先檢查完整度（壞檔、落後個股、斷天），有壞檔就不打包；通過後產生 `當沖資料.tgz.part00…`（4MB 一包，包數依資料量變動，筆記本用萬用字元接回）、`程式.tgz`、`manifest.json`（sha256）。上傳前先把雲端硬碟裡舊的分包丟垃圾桶，避免新舊混在一起。只檢查：`--check`。
 - 本機試跑：`python3 tools/finance/daytrade/colab_backtest.py --data <當沖資料>/intraday/1m --alerts <當沖資料>/alerts.json --out /tmp/out --seeds 20`
 
 ## 之後依序要做的筆記本
