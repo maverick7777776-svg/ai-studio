@@ -135,6 +135,8 @@
     ],
     "ready": [
       "當日課表與器材巡檢表（memory/works/coach/）",
+      "訓練量與自覺強度（RPE）紀錄表（memory/works/coach/）",
+      "7F 健身房器材安全檢查清單（每日開館前）",
       "auto-skill-finder（缺技能時先找現成的）"
     ],
     "connectors": [],
