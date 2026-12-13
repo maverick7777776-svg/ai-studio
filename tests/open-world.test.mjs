@@ -69,12 +69,12 @@ test('3D橋接：對話鎖定2m進4m出、pointercancel清按鍵、虛擬標示'
   assert.match(gym.positioning, /虛擬/); assert.match(gym.boss.note, /虛擬老闆角色/);
 });
 import audit from '../dashboard/world/skills-audit.json' with { type: 'json' };
-test('擴建：新增樓層浮島紅橋連接、AI伺服器拆解館10F', () => {
-  assert.equal(plan.floors.length, 7);
-  assert.deepEqual(plan.floors.map(f=>f.name), ['健身專屬樓層','藏經閣樓層','技能演練場','作品展示廳','休息花園','金融辦公室樓層','AI 伺服器助理工作區']);
+test('擴建：新增樓層浮島紅橋連接、AI伺服器不是新增樓層', () => {
+  assert.equal(plan.floors.length, 6);
+  assert.deepEqual(plan.floors.map(f=>f.name), ['健身專屬樓層','藏經閣樓層','技能演練場','作品展示廳','休息花園','金融辦公室樓層']);
   assert.ok(plan.zones.some(z=>z.id==='arena') && plan.zones.some(z=>z.id==='gallery'));
   assert.ok(plan.bridges.filter(b=>b.kind==='red-bridge').length >= 6);
-  assert.ok(plan.floors.some(f=>f.name==='AI 伺服器助理工作區' && f.level==='10F'));
+  assert.ok(!plan.floors.some(f=>f.level==='10F' || f.zoneId==='ai-server-hall'), 'AI伺服器不得新增樓層');
 });
 test('擴建：新增角色有崗位作息對話任務', () => {
   const ids=['sparring-coach','stacks-keeper','acceptance-clerk','arena-master','gallery-host','rest-garden-host','onboarding-buddy','skills-auditor'];
@@ -290,10 +290,13 @@ test('AI伺服器1-14集：106家供應商地圖34+44+28、不編造名單', () 
   assert.deepEqual(m.namedInSource, ['台積電','鴻海','緯創','川湖']);
   assert.ok(m.fields.includes('毛利率') && m.rule.includes('不編造'));
 });
-test('AI伺服器1-14集：助理工作區樓層紅橋角色技能、量化證據不單獨訊號、驗收', () => {
+test('AI伺服器1-14集：現有辦公室助理工作區連圖書館金融、量化證據不單獨訊號、驗收', () => {
   const zone = plan.zones.find(z=>z.id==='ai-server-hall');
-  assert.ok(zone && zone.floor==='10F' && zone.style.includes('助理工作區') || zone.style.includes('量化證據'));
-  assert.ok(plan.bridges.filter(b=>b.to==='ai-server-hall').length >= 4);
+  assert.ok(zone && zone.floor==='現有辦公室' && zone.isNewFloor===false && zone.style.includes('不新增樓層'));
+  assert.deepEqual(zone.connectsTo, ['library-original','library-research','finance-hall','main-hall']);
+  for (const from of ['main-hall','library-original','library-research','finance-hall']) assert.ok(plan.bridges.some(b=>b.from===from && b.to==='ai-server-hall'), from);
+  assert.equal(teardown.workspace.isNewFloor, false); assert.equal(teardown.episodes.length, 14);
+  assert.ok(teardown.episodes.every(e=>e.interactive.station.includes('現有辦公室助理工作台')));
   const guides = plan.npcs.filter(n=>n.zoneId==='ai-server-hall');
   assert.ok(guides.length >= 4 && guides.every(n=>n.skill && n.schedule && n.line && n.task));
   assert.ok(teardown.episodes.every(e=>e.guide.name && e.guide.skill && e.quality.visual));
@@ -304,7 +307,7 @@ test('AI伺服器1-14集：助理工作區樓層紅橋角色技能、量化證�
   const acc = teardownAcceptance(teardown, books, plan);
   assert.equal(acc.pass, true, acc.issues.join('；')); assert.match(acc.screenshot, /不宣稱/);
   const html = fs.readFileSync(new URL('../dashboard/open-world.html', import.meta.url), 'utf8');
-  assert.match(html, /AI 伺服器助理工作區/); assert.doesNotMatch(html, /拆解館/); assert.match(html, /爆炸拆解/); assert.match(html, /106 家台灣供應商地圖/);
+  assert.match(html, /AI 伺服器助理工作區（現有辦公室/); assert.doesNotMatch(html, /拆解館|10F/); assert.match(html, /爆炸拆解/); assert.match(html, /106 家台灣供應商地圖/);
 });
 
 import skillsAudit from '../dashboard/world/skills-audit.json' with { type: 'json' };
@@ -329,7 +332,7 @@ test('AI伺服器助理工作區：查分析開會派工量化證據，不是展
   const zone = plan.zones.find(z => z.id === 'ai-server-hall');
   assert.match(zone.name, /助理工作區/); assert.doesNotMatch(zone.name + zone.style, /拆解館/);
   const task = aiServerAssistantTask(teardown, { ep: 9 });
-  assert.equal(task.notExhibition, true);
+  assert.equal(task.notExhibition, true); assert.equal(task.isNewFloor, false);
   assert.deepEqual(task.steps.map(x => x.step), ['查資料','分析','開會','派工','量化證據']);
   assert.equal(task.steps.at(-1).signal, false);
   assert.equal(teardown.role.includes('不是展覽展示'), true);

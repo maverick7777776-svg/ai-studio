@@ -573,7 +573,9 @@ export function teardownAcceptance(data, books, plan) {
   const pair = catalogPairs(books).find((p) => p.original?.id === 'orig-ai-server-14');
   if (!pair?.original?.locked || pair?.research?.id !== 'res-ai-server-14') issues.push('原文研究成對缺失');
   const zone = (plan?.zones || []).find((z) => z.id === 'ai-server-hall');
-  if (!zone || zone.floor !== '10F') issues.push('10F AI伺服器助理工作區缺失');
+  if (!zone || zone.floor !== '現有辦公室' || zone.isNewFloor !== false) issues.push('現有辦公室AI伺服器助理工作區缺失或誤作新增樓層');
+  if ((plan?.floors || []).some((f) => f.level === '10F' || f.zoneId === 'ai-server-hall')) issues.push('AI伺服器不得新增樓層');
+  for (const to of ['library-research','finance-hall']) if (!(plan?.bridges || []).some((b) => b.from === to && b.to === 'ai-server-hall')) issues.push(`助理工作區未連${to}`);
   if (!(plan?.bridges || []).some((b) => b.to === 'ai-server-hall')) issues.push('助理工作區紅橋缺失');
   if (eps.some((e) => e.research.quantEvidence.signal !== false)) issues.push('量化證據被誤標買賣訊號');
   return { pass: issues.length === 0, issues, episodes: eps.length, supplierTotal: map.counted,
@@ -618,11 +620,11 @@ export function classificationAudit({ plan, books, skillsAudit = null } = {}) {
 export function aiServerAssistantTask(data, { ep = 1, question = '' } = {}) {
   const tour = aiServerTour(data, { ep }); const c = tour.current;
   const q = quantEvidenceFromTeardown(data, ep);
-  return { workspace: 'AI 伺服器助理工作區', notExhibition: true, ep: c?.ep, title: c?.title,
+  return { workspace: 'AI 伺服器助理工作區（現有辦公室）', isNewFloor: false, notExhibition: true, ep: c?.ep, title: c?.title,
     question: question || `第${c?.ep}集${c?.title}卡在哪、錢流向誰？`,
     steps: [
       { step: '查資料', where: '藏經閣原文/研究成對翻看', output: c?.original.note },
-      { step: '分析', where: '10F助理工作台', output: `瓶頸：${c?.research.bottleneck}；錢流：${c?.research.moneyFlow}` },
+      { step: '分析', where: '現有辦公室助理工作台', output: `瓶頸：${c?.research.bottleneck}；錢流：${c?.research.moneyFlow}` },
       { step: '開會', where: '助理工作區會議桌', output: `${c?.guide.name}（${c?.guide.skill}）主持討論` },
       { step: '派工', where: '主管派工', output: '任務、主責、期限、驗收證據' },
       { step: '量化證據', where: '金融辦公室證據桌', output: q.use, signal: false },

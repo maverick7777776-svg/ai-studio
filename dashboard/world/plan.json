@@ -31,76 +31,214 @@
    "to": "dock"
   },
   {
-   "from": "main-hall",
-   "to": "arena",
    "color": "#b03a2e",
-   "kind": "red-bridge"
+   "from": "main-hall",
+   "kind": "red-bridge",
+   "to": "arena"
   },
   {
+   "color": "#b03a2e",
    "from": "arena",
-   "to": "gallery",
-   "color": "#b03a2e",
-   "kind": "red-bridge"
+   "kind": "red-bridge",
+   "to": "gallery"
   },
   {
+   "color": "#b03a2e",
    "from": "gym",
-   "to": "arena",
-   "color": "#b03a2e",
-   "kind": "red-bridge"
+   "kind": "red-bridge",
+   "to": "arena"
   },
   {
+   "color": "#b03a2e",
    "from": "library-research",
-   "to": "arena",
-   "color": "#b03a2e",
-   "kind": "red-bridge"
+   "kind": "red-bridge",
+   "to": "arena"
   },
   {
+   "color": "#b03a2e",
    "from": "gallery",
-   "to": "garden",
-   "color": "#b03a2e",
-   "kind": "red-bridge"
+   "kind": "red-bridge",
+   "to": "garden"
   },
   {
+   "color": "#b03a2e",
    "from": "gym",
-   "to": "gallery",
-   "color": "#b03a2e",
-   "kind": "red-bridge"
+   "kind": "red-bridge",
+   "to": "gallery"
   },
   {
+   "color": "#b03a2e",
    "from": "main-hall",
-   "to": "finance-hall",
-   "color": "#b03a2e",
-   "kind": "red-bridge"
+   "kind": "red-bridge",
+   "to": "finance-hall"
   },
   {
+   "color": "#b03a2e",
    "from": "main-hall",
-   "to": "ai-server-hall",
-   "color": "#b03a2e",
-   "kind": "red-bridge"
+   "kind": "office-link",
+   "to": "ai-server-hall"
   },
   {
+   "color": "#b03a2e",
    "from": "finance-hall",
-   "to": "ai-server-hall",
-   "color": "#b03a2e",
-   "kind": "red-bridge"
+   "kind": "office-link",
+   "to": "ai-server-hall"
   },
   {
+   "color": "#b03a2e",
    "from": "library-research",
-   "to": "ai-server-hall",
-   "color": "#b03a2e",
-   "kind": "red-bridge"
+   "kind": "office-link",
+   "to": "ai-server-hall"
   },
   {
-   "from": "gallery",
-   "to": "ai-server-hall",
-   "color": "#b03a2e",
-   "kind": "red-bridge"
-  },
-  {
-   "from": "main-hall",
-   "to": "private-vault",
    "color": "#263238",
-   "kind": "authorized-only"
+   "from": "main-hall",
+   "kind": "authorized-only",
+   "to": "private-vault"
+  },
+  {
+   "color": "#b03a2e",
+   "from": "library-original",
+   "kind": "office-link",
+   "to": "ai-server-hall"
+  }
+ ],
+ "building": {
+  "gymFloor": "7F",
+  "gymRoomId": "gym",
+  "libraryRoomId": "archive",
+  "note": "開放世界邏輯接進現有3D，不做三套世界；2D頁僅作平面/小地圖同一份plan的檢視",
+  "scene": "dashboard/office3d.html 餘裕之境3D大樓（萬錨島）"
+ },
+ "classification": {
+  "aiServer": {
+   "connectsTo": [
+    "library-original",
+    "library-research",
+    "finance-hall"
+   ],
+   "contains": [
+    "查資料",
+    "分析",
+    "開會",
+    "派工",
+    "量化證據"
+   ],
+   "not": "不是新增樓層、不是展覽展示",
+   "not_": "不是新增樓層、不是展覽展示",
+   "role": "現有辦公室助理助力工作區（不新增樓層）",
+   "zoneId": "ai-server-hall"
+  },
+  "library": {
+   "contains": [
+    "原文",
+    "影片",
+    "連結",
+    "研究"
+   ],
+   "purpose": "整理歸類好，隨時觀看翻看搜尋，成對對照",
+   "zoneIds": [
+    "library-original",
+    "library-research"
+   ]
+  },
+  "secret": {
+   "contains": [
+    "絕密資料",
+    "私人庫存",
+    "金鑰憑證"
+   ],
+   "rule": "私人保險區、授權角色才進、永不進公開庫/圖書館/存檔",
+   "zoneId": "private-vault"
+  },
+  "skills": {
+   "contains": [
+    "Skill",
+    "技巧演練"
+   ],
+   "rule": "技能在8F演練場與角色toolkit身上，不進圖書館書目",
+   "zoneId": "arena"
+  }
+ },
+ "floors": [
+  {
+   "features": [
+    "十區",
+    "陪練區",
+    "里程面板",
+    "虛擬InBody"
+   ],
+   "host": "coach",
+   "id": "floor-gym",
+   "level": "7F",
+   "name": "健身專屬樓層",
+   "zoneId": "gym"
+  },
+  {
+   "features": [
+    "原文區",
+    "研究區",
+    "整理歸類",
+    "隨時觀看翻看搜尋",
+    "14集鎖定"
+   ],
+   "host": "stacks-keeper",
+   "id": "floor-library",
+   "level": "3F",
+   "name": "藏經閣樓層",
+   "zoneId": "library-original"
+  },
+  {
+   "features": [
+    "沙盒試跑",
+    "驗收台",
+    "技能稽核桌"
+   ],
+   "host": "arena-master",
+   "id": "floor-arena",
+   "level": "8F",
+   "name": "技能演練場",
+   "zoneId": "arena"
+  },
+  {
+   "features": [
+    "作品牆",
+    "成長歷史",
+    "導覽鏡頭"
+   ],
+   "host": "gallery-host",
+   "id": "floor-gallery",
+   "level": "9F",
+   "name": "作品展示廳",
+   "zoneId": "gallery"
+  },
+  {
+   "features": [
+    "白鶴",
+    "茶席",
+    "恢復休息",
+    "離線結算前放鬆"
+   ],
+   "host": "rest-garden-host",
+   "id": "floor-garden",
+   "level": "RF",
+   "name": "休息花園",
+   "zoneId": "garden"
+  },
+  {
+   "features": [
+    "量化平台骨架",
+    "行情篩選回測",
+    "價格關卡動作",
+    "開會討論",
+    "不接真實下單",
+    "不公開私人庫存"
+   ],
+   "host": "fin-chief",
+   "id": "floor-finance",
+   "level": "6F",
+   "name": "金融辦公室樓層",
+   "zoneId": "finance-hall"
   }
  ],
  "gymZones": [
@@ -129,7 +267,7 @@
   "GPT6.3駕駛影片：黃昏光線濕路反射第一人稱導覽，只學方法",
   "廢棄泳池影片：光束灰塵積水反射材質明暗手電筒，只學方法",
   "原文研究成對一起呈現：點原文看研究、點研究回原文，不混寫",
-  "AI伺服器1-14集：使用者改變範圍完整做出助理工作區；原集鎖定不改內容順序，原文研究成對一起呈現，只學方法不抄",
+  "AI伺服器1-14集：使用者改變範圍完整做出助理工作區（現有辦公室、不新增樓層）；原集鎖定不改內容順序，原文研究成對一起呈現，只學方法不抄",
   "分類分離：絕密進保險區、技能進演練場與角色、圖書館只整理歸類原文影片連結研究隨時翻看；自己會分、巡檢分類"
  ],
  "name": "萬錨島開放式世界擴建版（新增樓層浮島＋新角色，單一真版本）",
@@ -185,563 +323,602 @@
    "zoneId": "gym"
   },
   {
+   "disturbance": "green",
    "id": "sparring-coach",
+   "line": "今天我陪你數，姿勢先對。",
    "name": "陪練浪",
    "role": "健身陪練員",
-   "zoneId": "gym",
+   "schedule": "06:30 陪跑暖身、上午巡場、下午小組陪練、21:00 收操",
+   "task": "完成一組陪練並回報姿勢與疲勞",
    "x": 16,
    "y": -8,
-   "disturbance": "green",
-   "line": "今天我陪你數，姿勢先對。",
-   "schedule": "06:30 陪跑暖身、上午巡場、下午小組陪練、21:00 收操",
-   "task": "完成一組陪練並回報姿勢與疲勞"
+   "zoneId": "gym"
   },
   {
+   "disturbance": "green",
    "id": "stacks-keeper",
+   "line": "要看原文還是研究？我分開拿。",
    "name": "守卷人",
    "role": "藏經閣管理員",
-   "zoneId": "library-original",
+   "schedule": "08:00 開閣盤點、午間歸架、傍晚鎖定區巡查",
+   "task": "歸架並核對原文研究標示",
    "x": -15,
    "y": -10,
-   "disturbance": "green",
-   "line": "要看原文還是研究？我分開拿。",
-   "schedule": "08:00 開閣盤點、午間歸架、傍晚鎖定區巡查",
-   "task": "歸架並核對原文研究標示"
+   "zoneId": "library-original"
   },
   {
+   "disturbance": "green",
    "id": "acceptance-clerk",
+   "line": "把證據放上驗收台，我逐項看。",
    "name": "驗收員",
    "role": "交付驗收員",
-   "zoneId": "arena",
+   "schedule": "09:00 收件、下午實測、17:00 簽收回報",
+   "task": "完成一項交付驗收並列缺口",
    "x": 2,
    "y": -20,
-   "disturbance": "green",
-   "line": "把證據放上驗收台，我逐項看。",
-   "schedule": "09:00 收件、下午實測、17:00 簽收回報",
-   "task": "完成一項交付驗收並列缺口"
+   "zoneId": "arena"
   },
   {
+   "disturbance": "green",
    "id": "arena-master",
+   "line": "新招先來演練場試，壞了不傷正式站。",
    "name": "演練場主",
    "role": "技能演練場主",
-   "zoneId": "arena",
+   "schedule": "上午排演練、下午沙盒實跑、傍晚回報結果",
+   "task": "完成一次技能沙盒演練",
    "x": -2,
    "y": -20,
-   "disturbance": "green",
-   "line": "新招先來演練場試，壞了不傷正式站。",
-   "schedule": "上午排演練、下午沙盒實跑、傍晚回報結果",
-   "task": "完成一次技能沙盒演練"
+   "zoneId": "arena"
   },
   {
+   "disturbance": "green",
    "id": "gallery-host",
+   "line": "這面牆是這週的成果，慢慢看。",
    "name": "展廳主人",
    "role": "作品展示廳館主",
-   "zoneId": "gallery",
+   "schedule": "10:00 換展、下午導覽、黃昏燈光檢查",
+   "task": "上架一件驗收通過作品並寫說明",
    "x": 16,
    "y": 14,
-   "disturbance": "green",
-   "line": "這面牆是這週的成果，慢慢看。",
-   "schedule": "10:00 換展、下午導覽、黃昏燈光檢查",
-   "task": "上架一件驗收通過作品並寫說明"
+   "zoneId": "gallery"
   },
   {
+   "disturbance": "green",
    "id": "rest-garden-host",
+   "line": "練完來花園坐一下，恢復也是訓練。",
    "name": "歇園主人",
    "role": "休息花園主人",
-   "zoneId": "garden",
+   "schedule": "清晨澆花、午間茶席、傍晚白鶴巡園、22:30 提醒休息",
+   "task": "安排一次恢復休息並記錄狀態",
    "x": -2,
    "y": 11,
-   "disturbance": "green",
-   "line": "練完來花園坐一下，恢復也是訓練。",
-   "schedule": "清晨澆花、午間茶席、傍晚白鶴巡園、22:30 提醒休息",
-   "task": "安排一次恢復休息並記錄狀態"
+   "zoneId": "garden"
   },
   {
+   "disturbance": "green",
    "id": "onboarding-buddy",
+   "line": "我帶你走一圈主館、藏經閣和健身房。",
    "name": "引路新人",
    "role": "新員工引路人",
-   "zoneId": "main-hall",
+   "schedule": "09:00 新人報到、上午帶路、下午陪第一個任務",
+   "task": "帶一位新員工完成入職巡覽",
    "x": 5,
    "y": 0,
-   "disturbance": "green",
-   "line": "我帶你走一圈主館、藏經閣和健身房。",
-   "schedule": "09:00 新人報到、上午帶路、下午陪第一個任務",
-   "task": "帶一位新員工完成入職巡覽"
+   "zoneId": "main-hall"
   },
   {
+   "disturbance": "green",
    "id": "skills-auditor",
+   "line": "每個技能都要有位置、產出和驗收。",
    "name": "稽核技能員",
    "role": "技能稽核員",
-   "zoneId": "arena",
+   "schedule": "週一盤點、每日抽查、週五出稽核表",
+   "task": "完成一輪技能稽核並補缺口",
    "x": 6,
    "y": -20,
-   "disturbance": "green",
-   "line": "每個技能都要有位置、產出和驗收。",
-   "schedule": "週一盤點、每日抽查、週五出稽核表",
-   "task": "完成一輪技能稽核並補缺口"
+   "zoneId": "arena"
   },
   {
+   "disturbance": "green",
+   "floor": "7F 健身專屬樓層・自由重量區",
+   "group": "健身教練組",
    "id": "strength-coach",
+   "line": "今天舉多少，先看你昨天的紀錄。",
    "name": "舉岳人",
    "role": "肌力教練",
-   "zoneId": "gym",
+   "schedule": "06:30 晨練、上午肌力課、下午巡自由重量區、20:30 收槓",
+   "skill": "free-exercise-db 動作結構",
+   "task": "完成一堂肌力課並記錄負荷與姿勢",
    "x": 20,
    "y": -8,
-   "disturbance": "green",
-   "line": "今天舉多少，先看你昨天的紀錄。",
-   "schedule": "06:30 晨練、上午肌力課、下午巡自由重量區、20:30 收槓",
-   "task": "完成一堂肌力課並記錄負荷與姿勢",
-   "skill": "free-exercise-db 動作結構",
-   "group": "健身教練組",
-   "floor": "7F 健身專屬樓層・自由重量區"
+   "zoneId": "gym"
   },
   {
+   "disturbance": "green",
+   "floor": "7F 健身專屬樓層・有氧區",
+   "group": "健身教練組",
    "id": "cardio-coach",
+   "line": "先暖身三分鐘，我們慢慢加速。",
    "name": "逐風客",
    "role": "有氧教練",
-   "zoneId": "gym",
+   "schedule": "06:30 陪跑、上午有氧課、傍晚配速巡場",
+   "skill": "有氧配速與心率區間",
+   "task": "完成一次有氧配速課並記錄虛擬里程",
    "x": 22,
    "y": -5,
-   "disturbance": "green",
-   "line": "先暖身三分鐘，我們慢慢加速。",
-   "schedule": "06:30 陪跑、上午有氧課、傍晚配速巡場",
-   "task": "完成一次有氧配速課並記錄虛擬里程",
-   "skill": "有氧配速與心率區間",
-   "group": "健身教練組",
-   "floor": "7F 健身專屬樓層・有氧區"
+   "zoneId": "gym"
   },
   {
+   "disturbance": "green",
+   "floor": "7F 健身專屬樓層・收操恢復區",
+   "group": "健身教練組",
    "id": "mobility-coach",
+   "line": "哪裡最緊？我們先鬆那裡。",
    "name": "舒筋師",
    "role": "活動度與伸展教練",
-   "zoneId": "gym",
+   "schedule": "上午活動度課、訓練後收操、21:00 晚間伸展",
+   "skill": "健身論文恢復原則",
+   "task": "完成一次收操伸展並記錄活動度",
    "x": 20,
    "y": -2,
-   "disturbance": "green",
-   "line": "哪裡最緊？我們先鬆那裡。",
-   "schedule": "上午活動度課、訓練後收操、21:00 晚間伸展",
-   "task": "完成一次收操伸展並記錄活動度",
-   "skill": "健身論文恢復原則",
-   "group": "健身教練組",
-   "floor": "7F 健身專屬樓層・收操恢復區"
+   "zoneId": "gym"
   },
   {
+   "disturbance": "green",
+   "floor": "7F 健身專屬樓層・泳池恢復區",
+   "group": "健身教練組",
    "id": "pool-keeper",
+   "line": "池邊光線剛好，下水前先熱身。",
    "name": "映池人",
    "role": "泳池恢復區管理員",
-   "zoneId": "gym",
+   "schedule": "07:00 開池檢查、午間水質巡查、傍晚光影巡池",
+   "skill": "廢棄泳池影片光束反射方法",
+   "task": "巡池並完成一次恢復區光影檢查",
    "x": 23,
    "y": -2,
-   "disturbance": "green",
-   "line": "池邊光線剛好，下水前先熱身。",
-   "schedule": "07:00 開池檢查、午間水質巡查、傍晚光影巡池",
-   "task": "巡池並完成一次恢復區光影檢查",
-   "skill": "廢棄泳池影片光束反射方法",
-   "group": "健身教練組",
-   "floor": "7F 健身專屬樓層・泳池恢復區"
+   "zoneId": "gym"
   },
   {
+   "disturbance": "green",
+   "floor": "7F 健身專屬樓層・體組成站",
+   "group": "健身教練組",
    "id": "bodycomp-tech",
+   "line": "站上來，虛擬數據只記有量的。",
    "name": "量衡客",
    "role": "虛擬體組成測量員",
-   "zoneId": "gym",
+   "schedule": "08:00 開站、上午量測、下午核對紀錄",
+   "skill": "虛擬 InBody 量測流程",
+   "task": "完成一次虛擬體組成量測並標缺口",
    "x": 18,
    "y": -2,
-   "disturbance": "green",
-   "line": "站上來，虛擬數據只記有量的。",
-   "schedule": "08:00 開站、上午量測、下午核對紀錄",
-   "task": "完成一次虛擬體組成量測並標缺口",
-   "skill": "虛擬 InBody 量測流程",
-   "group": "健身教練組",
-   "floor": "7F 健身專屬樓層・體組成站"
+   "zoneId": "gym"
   },
   {
+   "disturbance": "green",
+   "floor": "3F 藏經閣樓層・原文區",
+   "group": "藏經閣組",
    "id": "originals-curator",
+   "line": "要看原文？我拿原檔給你。",
    "name": "守原人",
    "role": "原文區典藏員",
-   "zoneId": "library-original",
+   "schedule": "08:00 開閣、上午盤點原文、傍晚鎖定區巡查",
+   "skill": "圖書館原文研究分區",
+   "task": "核對一批原文與索引一致性",
    "x": -17,
    "y": -8,
-   "disturbance": "green",
-   "line": "要看原文？我拿原檔給你。",
-   "schedule": "08:00 開閣、上午盤點原文、傍晚鎖定區巡查",
-   "task": "核對一批原文與索引一致性",
-   "skill": "圖書館原文研究分區",
-   "group": "藏經閣組",
-   "floor": "3F 藏經閣樓層・原文區"
+   "zoneId": "library-original"
   },
   {
+   "disturbance": "green",
+   "floor": "3F 藏經閣樓層・研究區",
+   "group": "藏經閣組",
    "id": "research-curator",
+   "line": "這份研究對應哪支影片，我帶你看。",
    "name": "研卷客",
    "role": "研究區典藏員",
-   "zoneId": "library-research",
+   "schedule": "08:30 整理研究卡、午間引用核對、傍晚成對巡架",
+   "skill": "研究卡與引用追蹤",
+   "task": "完成一張研究卡與原文成對上架",
    "x": -10,
    "y": -12,
-   "disturbance": "green",
-   "line": "這份研究對應哪支影片，我帶你看。",
-   "schedule": "08:30 整理研究卡、午間引用核對、傍晚成對巡架",
-   "task": "完成一張研究卡與原文成對上架",
-   "skill": "研究卡與引用追蹤",
-   "group": "藏經閣組",
-   "floor": "3F 藏經閣樓層・研究區"
+   "zoneId": "library-research"
   },
   {
+   "disturbance": "green",
+   "floor": "3F 藏經閣樓層・影片連結牆",
+   "group": "藏經閣組",
    "id": "video-archivist",
+   "line": "新影片給我，我拆技巧給各館。",
    "name": "留影師",
    "role": "影片連結典藏員",
-   "zoneId": "library-original",
+   "schedule": "上午收影片、下午拆時間碼、傍晚交各館應用",
+   "skill": "影片時間碼拆解",
+   "task": "拆解一支影片並綁應用樓層角色",
    "x": -16,
    "y": -12,
-   "disturbance": "green",
-   "line": "新影片給我，我拆技巧給各館。",
-   "schedule": "上午收影片、下午拆時間碼、傍晚交各館應用",
-   "task": "拆解一支影片並綁應用樓層角色",
-   "skill": "影片時間碼拆解",
-   "group": "藏經閣組",
-   "floor": "3F 藏經閣樓層・影片連結牆"
+   "zoneId": "library-original"
   },
   {
+   "disturbance": "green",
+   "floor": "3F 藏經閣樓層・技能書架",
+   "group": "藏經閣組",
    "id": "skill-librarian",
+   "line": "找哪個技能？我查書目給你。",
    "name": "藏技人",
    "role": "技能書目管理員",
-   "zoneId": "library-research",
+   "schedule": "08:00 技能盤點、午間上架、傍晚稽核對照",
+   "skill": "anthropics/skills 目錄格式",
+   "task": "上架一批技能並標應用位置",
    "x": -9,
    "y": -9,
-   "disturbance": "green",
-   "line": "找哪個技能？我查書目給你。",
-   "schedule": "08:00 技能盤點、午間上架、傍晚稽核對照",
-   "task": "上架一批技能並標應用位置",
-   "skill": "anthropics/skills 目錄格式",
-   "group": "藏經閣組",
-   "floor": "3F 藏經閣樓層・技能書架"
+   "zoneId": "library-research"
   },
   {
+   "disturbance": "green",
+   "floor": "3F 藏經閣樓層・夜讀區",
+   "group": "藏經閣組",
    "id": "night-librarian",
+   "line": "夜讀區開著，原文研究分開拿。",
    "name": "守夜卷",
    "role": "藏經閣夜班管理員",
-   "zoneId": "library-research",
+   "schedule": "22:00 接班、午夜巡架、05:30 交接日班",
+   "skill": "夜間巡架與交接",
+   "task": "完成夜間歸架與交接紀錄",
    "x": -12,
    "y": -13,
-   "disturbance": "green",
-   "line": "夜讀區開著，原文研究分開拿。",
-   "schedule": "22:00 接班、午夜巡架、05:30 交接日班",
-   "task": "完成夜間歸架與交接紀錄",
-   "skill": "夜間巡架與交接",
-   "group": "藏經閣組",
-   "floor": "3F 藏經閣樓層・夜讀區"
+   "zoneId": "library-research"
   },
   {
+   "disturbance": "green",
+   "floor": "8F 技能演練場・沙盒區",
+   "group": "演練驗收組",
    "id": "sandbox-tester",
+   "line": "新招拿來，我先試給你看。",
    "name": "試招客",
    "role": "技能沙盒測試員",
-   "zoneId": "arena",
+   "schedule": "09:00 收招、上午沙盒、下午回報",
+   "skill": "沙盒隔離測試",
+   "task": "完成一次技能沙盒試跑並留證據",
    "x": -4,
    "y": -22,
-   "disturbance": "green",
-   "line": "新招拿來，我先試給你看。",
-   "schedule": "09:00 收招、上午沙盒、下午回報",
-   "task": "完成一次技能沙盒試跑並留證據",
-   "skill": "沙盒隔離測試",
-   "group": "演練驗收組",
-   "floor": "8F 技能演練場・沙盒區"
+   "zoneId": "arena"
   },
   {
+   "disturbance": "green",
+   "floor": "8F 技能演練場・驗收台",
+   "group": "演練驗收組",
    "id": "screenshot-verifier",
+   "line": "把畫面打開，我實拍逐項看。",
    "name": "實拍員",
    "role": "畫面實拍驗收員",
-   "zoneId": "arena",
+   "schedule": "09:30 實拍、下午手機寬度、17:00 簽收",
+   "skill": "畫面實拍與視口驗收",
+   "task": "完成一輪桌面手機畫面實拍驗收",
    "x": 4,
    "y": -22,
-   "disturbance": "green",
-   "line": "把畫面打開，我實拍逐項看。",
-   "schedule": "09:30 實拍、下午手機寬度、17:00 簽收",
-   "task": "完成一輪桌面手機畫面實拍驗收",
-   "skill": "畫面實拍與視口驗收",
-   "group": "演練驗收組",
-   "floor": "8F 技能演練場・驗收台"
+   "zoneId": "arena"
   },
   {
+   "disturbance": "green",
+   "floor": "8F 技能演練場・效能跑道",
+   "group": "演練驗收組",
    "id": "perf-tester",
+   "line": "跑一圈給我看，幀率我盯著。",
    "name": "疾風測",
    "role": "效能與幀率測試員",
-   "zoneId": "arena",
+   "schedule": "上午效能跑測、下午手機真機、傍晚回報",
+   "skill": "three.js 效能預算",
+   "task": "完成一次效能與減動效測試",
    "x": 0,
    "y": -24,
-   "disturbance": "green",
-   "line": "跑一圈給我看，幀率我盯著。",
-   "schedule": "上午效能跑測、下午手機真機、傍晚回報",
-   "task": "完成一次效能與減動效測試",
-   "skill": "three.js 效能預算",
-   "group": "演練驗收組",
-   "floor": "8F 技能演練場・效能跑道"
+   "zoneId": "arena"
   },
   {
+   "disturbance": "green",
+   "floor": "8F 技能演練場・動線區",
+   "group": "演練驗收組",
    "id": "collision-checker",
+   "line": "跟我走一圈，哪裡卡我記哪裡。",
    "name": "碰壁人",
    "role": "碰撞與動線檢查員",
-   "zoneId": "arena",
+   "schedule": "08:30 動線巡走、午間紅橋檢查、傍晚回報",
+   "skill": "開放世界碰撞檢查",
+   "task": "完成一輪碰撞動線檢查零違規",
    "x": -6,
    "y": -20,
-   "disturbance": "green",
-   "line": "跟我走一圈，哪裡卡我記哪裡。",
-   "schedule": "08:30 動線巡走、午間紅橋檢查、傍晚回報",
-   "task": "完成一輪碰撞動線檢查零違規",
-   "skill": "開放世界碰撞檢查",
-   "group": "演練驗收組",
-   "floor": "8F 技能演練場・動線區"
+   "zoneId": "arena"
   },
   {
+   "disturbance": "green",
+   "floor": "8F 技能演練場・稽核桌",
+   "group": "演練驗收組",
    "id": "audit-clerk",
+   "line": "把證據放桌上，我逐項核。",
    "name": "核帳書記",
    "role": "稽核紀錄員",
-   "zoneId": "arena",
+   "schedule": "09:00 核帳、下午追缺證、17:30 交接",
+   "skill": "技能稽核表維護",
+   "task": "更新一輪技能稽核並列缺證",
    "x": 6,
    "y": -20,
-   "disturbance": "green",
-   "line": "把證據放桌上，我逐項核。",
-   "schedule": "09:00 核帳、下午追缺證、17:30 交接",
-   "task": "更新一輪技能稽核並列缺證",
-   "skill": "技能稽核表維護",
-   "group": "演練驗收組",
-   "floor": "8F 技能演練場・稽核桌"
+   "zoneId": "arena"
   },
   {
+   "disturbance": "green",
+   "floor": "9F 作品展示廳・燈光區",
+   "group": "展示花園組",
    "id": "lighting-artist",
+   "line": "黃昏快到了，我調光給你看。",
    "name": "掌光人",
    "role": "燈光質感師",
-   "zoneId": "gallery",
+   "schedule": "上午布光、傍晚黃金時刻巡場、夜間手電筒區檢查",
+   "skill": "GPT6.3 駕駛影片光影方法",
+   "task": "完成一次展示廳黃昏燈光檢查",
    "x": 18,
    "y": 12,
-   "disturbance": "green",
-   "line": "黃昏快到了，我調光給你看。",
-   "schedule": "上午布光、傍晚黃金時刻巡場、夜間手電筒區檢查",
-   "task": "完成一次展示廳黃昏燈光檢查",
-   "skill": "GPT6.3 駕駛影片光影方法",
-   "group": "展示花園組",
-   "floor": "9F 作品展示廳・燈光區"
+   "zoneId": "gallery"
   },
   {
+   "disturbance": "green",
+   "floor": "9F 作品展示廳・導覽起點",
+   "group": "展示花園組",
    "id": "tour-guide",
+   "line": "從主館開始，我帶你逛一圈。",
    "name": "引覽客",
    "role": "導覽鏡頭員",
-   "zoneId": "gallery",
+   "schedule": "10:00 導覽、下午捲動敘事頁、黃昏導覽",
+   "skill": "Scrollytelling 捲動敘事",
+   "task": "完成一次全島導覽並記錄斷點",
    "x": 14,
    "y": 16,
-   "disturbance": "green",
-   "line": "從主館開始，我帶你逛一圈。",
-   "schedule": "10:00 導覽、下午捲動敘事頁、黃昏導覽",
-   "task": "完成一次全島導覽並記錄斷點",
-   "skill": "Scrollytelling 捲動敘事",
-   "group": "展示花園組",
-   "floor": "9F 作品展示廳・導覽起點"
+   "zoneId": "gallery"
   },
   {
+   "disturbance": "green",
+   "floor": "RF 休息花園・茶席",
+   "group": "展示花園組",
    "id": "tea-host",
+   "line": "坐下喝茶，剛才練的慢慢結算。",
    "name": "煮茶人",
    "role": "茶席主人",
-   "zoneId": "garden",
+   "schedule": "清晨備茶、午間茶席、22:30 提醒休息",
+   "skill": "恢復與睡眠結算原則",
+   "task": "安排一次茶席恢復並記錄狀態",
    "x": 0,
    "y": 13,
-   "disturbance": "green",
-   "line": "坐下喝茶，剛才練的慢慢結算。",
-   "schedule": "清晨備茶、午間茶席、22:30 提醒休息",
-   "task": "安排一次茶席恢復並記錄狀態",
-   "skill": "恢復與睡眠結算原則",
-   "group": "展示花園組",
-   "floor": "RF 休息花園・茶席"
+   "zoneId": "garden"
   },
   {
+   "disturbance": "green",
+   "floor": "RF 休息花園・鶴池",
+   "group": "展示花園組",
    "id": "crane-keeper",
+   "line": "白鶴剛巡完一圈，池水很清。",
    "name": "鶴守人",
    "role": "白鶴與花園生態員",
-   "zoneId": "garden",
+   "schedule": "清晨餵鶴、午間鶴池巡查、傍晚白鶴巡園",
+   "skill": "仙俠影片浮島白鶴方法",
+   "task": "完成一次白鶴巡園與花園檢查",
    "x": -4,
    "y": 13,
-   "disturbance": "green",
-   "line": "白鶴剛巡完一圈，池水很清。",
-   "schedule": "清晨餵鶴、午間鶴池巡查、傍晚白鶴巡園",
-   "task": "完成一次白鶴巡園與花園檢查",
-   "skill": "仙俠影片浮島白鶴方法",
-   "group": "展示花園組",
-   "floor": "RF 休息花園・鶴池"
+   "zoneId": "garden"
   },
   {
+   "disturbance": "green",
+   "floor": "中央主館・七館路標",
+   "group": "各館組",
    "id": "hall-guide",
+   "line": "要去哪一館？我帶路。",
    "name": "引館人",
    "role": "七館引路員",
-   "zoneId": "main-hall",
+   "schedule": "08:00 主館值班、午間巡紅橋、傍晚路標檢查",
+   "skill": "開放世界動線引導",
+   "task": "完成一次七館引路並更新路標",
    "x": -6,
    "y": 6,
-   "disturbance": "green",
-   "line": "要去哪一館？我帶路。",
-   "schedule": "08:00 主館值班、午間巡紅橋、傍晚路標檢查",
-   "task": "完成一次七館引路並更新路標",
-   "skill": "開放世界動線引導",
-   "group": "各館組",
-   "floor": "中央主館・七館路標"
+   "zoneId": "main-hall"
   },
   {
+   "disturbance": "green",
+   "floor": "墨工房",
+   "group": "各館組",
    "id": "ink-hall-keeper",
+   "line": "工匠在忙，我守著進度牌。",
    "name": "墨館守",
    "role": "墨工房館守",
-   "zoneId": "main-hall",
+   "schedule": "09:00 排程、下午分支巡查、17:00 回報",
+   "skill": "分支 PR 建造流程",
+   "task": "彙整一次墨工房建造進度",
    "x": 7,
    "y": 4,
-   "disturbance": "green",
-   "line": "工匠在忙，我守著進度牌。",
-   "schedule": "09:00 排程、下午分支巡查、17:00 回報",
-   "task": "彙整一次墨工房建造進度",
-   "skill": "分支 PR 建造流程",
-   "group": "各館組",
-   "floor": "墨工房"
+   "zoneId": "main-hall"
   },
   {
+   "disturbance": "green",
+   "floor": "驗圖檯",
+   "group": "各館組",
    "id": "chart-hall-keeper",
+   "line": "圖拿來，我對平面和立體。",
    "name": "驗圖守",
    "role": "驗圖檯館守",
-   "zoneId": "arena",
+   "schedule": "09:00 驗圖、午間小地圖核對、傍晚回報",
+   "skill": "平面變3D plan.json 方法",
+   "task": "核對一次 plan 與小地圖一致性",
    "x": 8,
    "y": -18,
-   "disturbance": "green",
-   "line": "圖拿來，我對平面和立體。",
-   "schedule": "09:00 驗圖、午間小地圖核對、傍晚回報",
-   "task": "核對一次 plan 與小地圖一致性",
-   "skill": "平面變3D plan.json 方法",
-   "group": "各館組",
-   "floor": "驗圖檯"
+   "zoneId": "arena"
   },
   {
+   "disturbance": "green",
+   "floor": "漂價廳",
+   "group": "各館組",
    "id": "price-hall-clerk",
+   "line": "漂價廳紀錄在這，來源都標了。",
    "name": "漂價書記",
    "role": "漂價廳書記",
-   "zoneId": "main-hall",
+   "schedule": "08:30 開廳紀錄、午間交接、收盤後整理",
+   "skill": "漂價廳紀錄交接",
+   "task": "完成一次漂價廳紀錄交接",
    "x": -7,
    "y": 3,
-   "disturbance": "green",
-   "line": "漂價廳紀錄在這，來源都標了。",
-   "schedule": "08:30 開廳紀錄、午間交接、收盤後整理",
-   "task": "完成一次漂價廳紀錄交接",
-   "skill": "漂價廳紀錄交接",
-   "group": "各館組",
-   "floor": "漂價廳"
+   "zoneId": "main-hall"
   },
   {
+   "disturbance": "green",
+   "floor": "中央主館・夜巡站",
+   "group": "夜班新人組",
    "id": "night-guard",
+   "line": "夜班接上了，各館我巡一圈。",
    "name": "夜巡人",
    "role": "夜班巡邏員",
-   "zoneId": "main-hall",
+   "schedule": "22:00 接班、午夜巡館、05:30 交接",
+   "skill": "離線結算防重複",
+   "task": "完成夜間巡邏與離線結算檢查",
    "x": 6,
    "y": 7,
-   "disturbance": "green",
-   "line": "夜班接上了，各館我巡一圈。",
-   "schedule": "22:00 接班、午夜巡館、05:30 交接",
-   "task": "完成夜間巡邏與離線結算檢查",
-   "skill": "離線結算防重複",
-   "group": "夜班新人組",
-   "floor": "中央主館・夜巡站"
+   "zoneId": "main-hall"
   },
   {
+   "disturbance": "green",
+   "floor": "中央主館・晨光門",
+   "group": "夜班新人組",
    "id": "dawn-opener",
+   "line": "早安，跑步集合點在主館門口。",
    "name": "開晨人",
    "role": "清晨開館員",
-   "zoneId": "main-hall",
+   "schedule": "05:30 準備、06:00 開館、06:30 陪跑集合",
+   "skill": "台灣時間天色季節",
+   "task": "完成清晨開館與陪跑集合",
    "x": 0,
    "y": 9,
-   "disturbance": "green",
-   "line": "早安，跑步集合點在主館門口。",
-   "schedule": "05:30 準備、06:00 開館、06:30 陪跑集合",
-   "task": "完成清晨開館與陪跑集合",
-   "skill": "台灣時間天色季節",
-   "group": "夜班新人組",
-   "floor": "中央主館・晨光門"
+   "zoneId": "main-hall"
   },
   {
+   "disturbance": "green",
+   "floor": "中央主館・新人站",
+   "group": "夜班新人組",
    "id": "rookie-mentor",
+   "line": "新來的跟我，先認你的崗位。",
    "name": "帶新人",
    "role": "新人導師",
-   "zoneId": "main-hall",
+   "schedule": "09:00 新人課、下午崗位實習、傍晚考核",
+   "skill": "新人考核與帶教",
+   "task": "帶教一位新人並完成考核紀錄",
    "x": -5,
    "y": 8,
-   "disturbance": "green",
-   "line": "新來的跟我，先認你的崗位。",
-   "schedule": "09:00 新人課、下午崗位實習、傍晚考核",
-   "task": "帶教一位新人並完成考核紀錄",
-   "skill": "新人考核與帶教",
-   "group": "夜班新人組",
-   "floor": "中央主館・新人站"
+   "zoneId": "main-hall"
   },
   {
+   "disturbance": "green",
+   "floor": "中央主館・跑腿站",
+   "group": "夜班新人組",
    "id": "rookie-runner",
+   "line": "要送哪一館？我跑一趟。",
    "name": "跑腿新",
    "role": "新人跑腿員",
-   "zoneId": "main-hall",
+   "schedule": "08:30 待命、上午送件、下午學習動線",
+   "skill": "跨館交接跑腿",
+   "task": "完成一次跨館送件並回報",
    "x": 5,
    "y": 9,
-   "disturbance": "green",
-   "line": "要送哪一館？我跑一趟。",
-   "schedule": "08:30 待命、上午送件、下午學習動線",
-   "task": "完成一次跨館送件並回報",
-   "skill": "跨館交接跑腿",
-   "group": "夜班新人組",
-   "floor": "中央主館・跑腿站"
+   "zoneId": "main-hall"
   },
   {
+   "disturbance": "green",
+   "floor": "現有辦公室",
    "id": "tour-guide",
+   "line": "14 工作台我陪你一台一台查，先看全景再看瓶頸。",
    "name": "引覽客",
    "role": "導覽鏡頭員",
+   "schedule": "09:00 助理工作台值班、下午供應商地圖核對、17:00 驗收交接",
    "skill": "第一人稱導覽鏡頭",
-   "floor": "10F",
-   "zoneId": "ai-server-hall",
+   "task": "完成 14 工作台助理任務並回原文對照",
    "x": -26,
    "y": -21,
-   "disturbance": "green",
-   "line": "14 站我帶你一站一站拆，先看全景再看瓶頸。",
-   "schedule": "09:00 開館導覽、下午供應商地圖核對、17:00 驗收交接",
-   "task": "完成 14 站導覽並回原文對照"
+   "zoneId": "ai-server-hall"
   },
   {
+   "disturbance": "green",
+   "floor": "現有辦公室",
    "id": "fin-research",
+   "line": "供應商地圖只作證據，不單獨喊買賣。",
    "name": "點島客",
    "role": "股票研究員",
+   "schedule": "09:00 助理工作台值班、下午供應商地圖核對、17:00 驗收交接",
    "skill": "tw-stock-research 供應鏈研究",
-   "floor": "10F",
-   "zoneId": "ai-server-hall",
+   "task": "核對 106 家上中下游分類與證據標示",
    "x": -21,
    "y": -21,
-   "disturbance": "green",
-   "line": "供應商地圖只作證據，不單獨喊買賣。",
-   "schedule": "09:00 開館導覽、下午供應商地圖核對、17:00 驗收交接",
-   "task": "核對 106 家上中下游分類與證據標示"
+   "zoneId": "ai-server-hall"
   },
   {
+   "disturbance": "green",
+   "floor": "現有辦公室",
    "id": "facility",
+   "line": "水冷和供電我盯讀數，偏了先複查。",
    "name": "巡脈人",
    "role": "機電值班工程師",
+   "schedule": "09:00 助理工作台值班、下午供應商地圖核對、17:00 驗收交接",
    "skill": "機電巡檢與壓力讀數",
-   "floor": "10F",
-   "zoneId": "ai-server-hall",
+   "task": "巡檢水冷供電電網三站並寫交接",
    "x": -16,
    "y": -21,
-   "disturbance": "green",
-   "line": "水冷和供電我盯讀數，偏了先複查。",
-   "schedule": "09:00 開館導覽、下午供應商地圖核對、17:00 驗收交接",
-   "task": "巡檢水冷供電電網三站並寫交接"
+   "zoneId": "ai-server-hall"
   },
   {
+   "disturbance": "green",
+   "floor": "現有辦公室",
    "id": "acceptance-clerk",
+   "line": "14 站順序、原文鎖定、證據齊全才簽收。",
    "name": "驗收員",
    "role": "交付驗收員",
+   "schedule": "09:00 助理工作台值班、下午供應商地圖核對、17:00 驗收交接",
    "skill": "交付驗收與證據核對",
-   "floor": "10F",
-   "zoneId": "ai-server-hall",
+   "task": "逐台驗收 14/14 並列缺口",
    "x": -12,
    "y": -21,
-   "disturbance": "green",
-   "line": "14 站順序、原文鎖定、證據齊全才簽收。",
-   "schedule": "09:00 開館導覽、下午供應商地圖核對、17:00 驗收交接",
-   "task": "逐站驗收 14/14 並列缺口"
+   "zoneId": "ai-server-hall"
   }
  ],
+ "quality": {
+  "lighting": {
+   "contrast": "明暗對比不遮文字數字",
+   "flashlight": "暗區手電筒光圈",
+   "fog": "遠景霧氣層次",
+   "goldenHour": "17-19 黃金時刻逆光長影光暈",
+   "lightShafts": "藏經閣拱窗體積光束灰塵",
+   "puddleReflection": "健身恢復區積水反射",
+   "wetReflection": "紅橋與路面濕反光鏡面"
+  },
+  "materials": {
+   "aiServer": "矽、銅、玻璃、金屬與冷卻液分材質，流線發光不遮數字",
+   "bridge": "紅漆木橋濕反光",
+   "gallery": "壁畫作品牆暖光",
+   "garden": "茶席白鶴霧氣",
+   "gym": "磁磚水光與器械金屬",
+   "library": "深木藏經閣玻璃光"
+  },
+  "performance": {
+   "fpsTargetMobile": 30,
+   "particleCapDesktop": 160,
+   "particleCapMobile": 60,
+   "reducedMotion": "關粒子光暈捲動動畫"
+  },
+  "rule": "質感最高配：光影材質動畫音效介面一起優化；手機流暢、粒子封頂、減動效可關；只學影片方法不抄畫面",
+  "tour": {
+   "mode": "第一人稱導覽",
+   "stops": [
+    "main-hall",
+    "library-original",
+    "ai-server-hall",
+    "finance-hall",
+    "gym",
+    "arena",
+    "gallery",
+    "garden"
+   ]
+  }
+ },
  "version": 4,
  "zones": [
   {
@@ -757,6 +934,7 @@
   },
   {
    "color": "#6b4a2f",
+   "floor": "3F 藏經閣",
    "h": 8,
    "id": "library-original",
    "kind": "library-original",
@@ -764,11 +942,11 @@
    "style": "木造等角・燭光大窗",
    "w": 10,
    "x": -18,
-   "y": -12,
-   "floor": "3F 藏經閣"
+   "y": -12
   },
   {
    "color": "#31556b",
+   "floor": "3F 藏經閣",
    "h": 8,
    "id": "library-research",
    "kind": "library-research",
@@ -776,11 +954,11 @@
    "style": "玻璃光線・研究牆",
    "w": 10,
    "x": -18,
-   "y": -2,
-   "floor": "3F 藏經閣"
+   "y": -2
   },
   {
    "color": "#5b4a7a",
+   "floor": "7F",
    "h": 14,
    "id": "gym",
    "kind": "gym",
@@ -788,11 +966,11 @@
    "style": "一層十區・面板收合",
    "w": 16,
    "x": 10,
-   "y": -12,
-   "floor": "7F"
+   "y": -12
   },
   {
    "color": "#3f7a52",
+   "floor": "RF",
    "h": 7,
    "id": "garden",
    "kind": "garden",
@@ -800,8 +978,7 @@
    "style": "粉花綠藤・白鶴",
    "w": 12,
    "x": -6,
-   "y": 8,
-   "floor": "RF"
+   "y": 8
   },
   {
    "color": "#7a5a35",
@@ -815,257 +992,79 @@
    "y": 6
   },
   {
+   "color": "#3949ab",
+   "floor": "8F",
+   "h": 8,
    "id": "arena",
    "kind": "skills-arena",
    "name": "技能演練場",
-   "floor": "8F",
    "style": "沙盒演練・驗收台・玻璃光線",
-   "color": "#3949ab",
-   "x": -8,
-   "y": -24,
    "w": 18,
-   "h": 8
+   "x": -8,
+   "y": -24
   },
   {
+   "color": "#ad1457",
+   "floor": "9F",
+   "h": 8,
    "id": "gallery",
    "kind": "gallery",
    "name": "作品展示廳",
-   "floor": "9F",
    "style": "作品牆・捲動敘事・黃昏燈光",
-   "color": "#ad1457",
-   "x": 10,
-   "y": 12,
    "w": 16,
-   "h": 8
+   "x": 10,
+   "y": 12
   },
   {
+   "color": "#00695c",
+   "floor": "6F",
+   "h": 8,
    "id": "finance-hall",
    "kind": "finance-office",
    "name": "漂價館・金融辦公室",
-   "floor": "6F",
    "style": "量化平台大屏・行情篩選回測・價格關卡動作・會議桌",
-   "color": "#00695c",
-   "x": 28,
-   "y": -24,
    "w": 18,
-   "h": 8
+   "x": 28,
+   "y": -24
   },
   {
-   "id": "ai-server-hall",
-   "kind": "ai-server-assistant-workspace",
-   "name": "AI 伺服器助理工作區",
-   "floor": "10F",
-   "style": "查資料・分析・開會・派工・量化證據桌（不是展覽展示）",
    "color": "#37474f",
-   "x": -30,
-   "y": -24,
+   "connectsTo": [
+    "library-original",
+    "library-research",
+    "finance-hall",
+    "main-hall"
+   ],
+   "embeddedIn": "main-hall",
+   "floor": "現有辦公室",
+   "h": 8,
+   "id": "ai-server-hall",
+   "isNewFloor": false,
+   "kind": "ai-server-assistant-workspace",
+   "name": "AI 伺服器助理工作區（現有辦公室）",
+   "style": "現有辦公室助理工作區・14工作台・查資料分析開會派工量化證據（不新增樓層、不是展覽展示）",
    "w": 20,
-   "h": 8
+   "x": -30,
+   "y": -14
   },
   {
-   "id": "private-vault",
-   "kind": "secret-vault",
-   "name": "絕密保險區",
-   "floor": "B1",
-   "style": "私人保險・授權角色才進・公開庫不放絕密",
-   "color": "#263238",
-   "x": -30,
-   "y": 8,
-   "w": 12,
-   "h": 7,
    "authorizedRoles": [
     "boss",
     "secretary",
     "security",
     "fin-chief"
    ],
-   "publicData": false
+   "color": "#263238",
+   "floor": "B1",
+   "h": 7,
+   "id": "private-vault",
+   "kind": "secret-vault",
+   "name": "絕密保險區",
+   "publicData": false,
+   "style": "私人保險・授權角色才進・公開庫不放絕密",
+   "w": 12,
+   "x": -30,
+   "y": 8
   }
- ],
- "building": {
-  "scene": "dashboard/office3d.html 餘裕之境3D大樓（萬錨島）",
-  "libraryRoomId": "archive",
-  "gymRoomId": "gym",
-  "gymFloor": "7F",
-  "note": "開放世界邏輯接進現有3D，不做三套世界；2D頁僅作平面/小地圖同一份plan的檢視"
- },
- "floors": [
-  {
-   "id": "floor-gym",
-   "name": "健身專屬樓層",
-   "level": "7F",
-   "zoneId": "gym",
-   "host": "coach",
-   "features": [
-    "十區",
-    "陪練區",
-    "里程面板",
-    "虛擬InBody"
-   ]
-  },
-  {
-   "id": "floor-library",
-   "name": "藏經閣樓層",
-   "level": "3F",
-   "zoneId": "library-original",
-   "host": "stacks-keeper",
-   "features": [
-    "原文區",
-    "研究區",
-    "整理歸類",
-    "隨時觀看翻看搜尋",
-    "14集鎖定"
-   ]
-  },
-  {
-   "id": "floor-arena",
-   "name": "技能演練場",
-   "level": "8F",
-   "zoneId": "arena",
-   "host": "arena-master",
-   "features": [
-    "沙盒試跑",
-    "驗收台",
-    "技能稽核桌"
-   ]
-  },
-  {
-   "id": "floor-gallery",
-   "name": "作品展示廳",
-   "level": "9F",
-   "zoneId": "gallery",
-   "host": "gallery-host",
-   "features": [
-    "作品牆",
-    "成長歷史",
-    "導覽鏡頭"
-   ]
-  },
-  {
-   "id": "floor-garden",
-   "name": "休息花園",
-   "level": "RF",
-   "zoneId": "garden",
-   "host": "rest-garden-host",
-   "features": [
-    "白鶴",
-    "茶席",
-    "恢復休息",
-    "離線結算前放鬆"
-   ]
-  },
-  {
-   "id": "floor-finance",
-   "name": "金融辦公室樓層",
-   "level": "6F",
-   "zoneId": "finance-hall",
-   "host": "fin-chief",
-   "features": [
-    "量化平台骨架",
-    "行情篩選回測",
-    "價格關卡動作",
-    "開會討論",
-    "不接真實下單",
-    "不公開私人庫存"
-   ]
-  },
-  {
-   "id": "floor-ai-server",
-   "name": "AI 伺服器助理工作區",
-   "level": "10F",
-   "zoneId": "ai-server-hall",
-   "host": "tour-guide",
-   "features": [
-    "查資料",
-    "分析拆解",
-    "開會討論",
-    "派工驗收",
-    "量化證據桌",
-    "原文研究成對翻看"
-   ]
-  }
- ],
- "quality": {
-  "rule": "質感最高配：光影材質動畫音效介面一起優化；手機流暢、粒子封頂、減動效可關；只學影片方法不抄畫面",
-  "lighting": {
-   "goldenHour": "17-19 黃金時刻逆光長影光暈",
-   "fog": "遠景霧氣層次",
-   "wetReflection": "紅橋與路面濕反光鏡面",
-   "lightShafts": "藏經閣拱窗體積光束灰塵",
-   "puddleReflection": "健身恢復區積水反射",
-   "flashlight": "暗區手電筒光圈",
-   "contrast": "明暗對比不遮文字數字"
-  },
-  "materials": {
-   "bridge": "紅漆木橋濕反光",
-   "library": "深木藏經閣玻璃光",
-   "gym": "磁磚水光與器械金屬",
-   "gallery": "壁畫作品牆暖光",
-   "garden": "茶席白鶴霧氣",
-   "aiServer": "矽、銅、玻璃、金屬與冷卻液分材質，流線發光不遮數字"
-  },
-  "performance": {
-   "particleCapMobile": 60,
-   "particleCapDesktop": 160,
-   "reducedMotion": "關粒子光暈捲動動畫",
-   "fpsTargetMobile": 30
-  },
-  "tour": {
-   "mode": "第一人稱導覽",
-   "stops": [
-    "main-hall",
-    "library-original",
-    "ai-server-hall",
-    "finance-hall",
-    "gym",
-    "arena",
-    "gallery",
-    "garden"
-   ]
-  }
- },
- "classification": {
-  "library": {
-   "zoneIds": [
-    "library-original",
-    "library-research"
-   ],
-   "contains": [
-    "原文",
-    "影片",
-    "連結",
-    "研究"
-   ],
-   "purpose": "整理歸類好，隨時觀看翻看搜尋，成對對照"
-  },
-  "secret": {
-   "zoneId": "private-vault",
-   "contains": [
-    "絕密資料",
-    "私人庫存",
-    "金鑰憑證"
-   ],
-   "rule": "私人保險區、授權角色才進、永不進公開庫/圖書館/存檔"
-  },
-  "skills": {
-   "zoneId": "arena",
-   "contains": [
-    "Skill",
-    "技巧演練"
-   ],
-   "rule": "技能在8F演練場與角色toolkit身上，不進圖書館書目"
-  },
-  "aiServer": {
-   "zoneId": "ai-server-hall",
-   "role": "虛擬辦公室助理助力工作區",
-   "contains": [
-    "查資料",
-    "分析",
-    "開會",
-    "派工",
-    "量化證據"
-   ],
-   "not": "不是展覽展示"
-  }
- }
+ ]
 }
