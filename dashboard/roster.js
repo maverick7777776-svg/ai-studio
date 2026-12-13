@@ -418,6 +418,8 @@ window.__ROSTER__ = [
    "健身結算帳本：dashboard/yuyu-office/core/gym-core.js",
    "健身與運動科學研究報告＋文獻矩陣",
    "AED 與急救設備效期表",
+   "訓練量與自覺強度",
+   "7F 健身房器材安全檢查清單",
    "auto-skill-finder"
   ],
   "mind": {
