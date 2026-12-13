@@ -383,8 +383,23 @@ def run_trade(b, T, sig, f, cfg):
     if lots < 1: return {'skip': 1}
     sh = lots * 1000; tg = entry + d * risk * cfg['rr']; flat = mins('2000-01-01T' + cfg['flat'])
     hit1r = False; stalled_ok = False
+    # L12／L17 出場選項（12/13 加）：fail_back＝收盤回到訊號價另一邊（突破點被收回）就出；
+    # stall＝進場後 N 分鐘內最大有利 <0.5R 就出（同 stall_min，算法用前一根為止）；be＝(觸發R, 'tight'|'cost')：賺到觸發 R 後停損移到進場價（tight）或進場價扣來回成本外（cost）
+    lvl = b[i]['c']; mfe = 0.0
+    cost_px = entry * (2 * FEE * cfg['disc'] + TAX)
     for j in range(i + 1, len(b)):
         x = b[j]
+        if j > i + 1:
+            px = b[j - 1]
+            mfe = max(mfe, ((px['h'] - entry) if d > 0 else (entry - px['l'])) / risk)
+            be = cfg.get('be')
+            if be and mfe >= be[0]:
+                ns = rt(entry + d * (tick(entry) if be[1] == 'tight' else cost_px + tick(entry)), d < 0)
+                if (ns - stop) * d > 0: stop = ns
+            if cfg.get('fail_back') and (px['c'] - lvl) * d < 0 and j - 1 > i + 1:
+                ex, rs = rt(x['o'] - d * sl * tick(x['o']), d < 0), '突破點被收回'; break
+            if cfg.get('stall') and (b[j - 1]['m'] - b[i + 1]['m']) >= cfg['stall'] and mfe < 0.5:
+                ex, rs = rt(x['o'] - d * sl * tick(x['o']), d < 0), '沒延伸'; break
         if cfg.get('trail') == 'vwap' and j > i + 1:
             # 先賺到 1R 後，停損跟著 VWAP 走（只往有利方向移），讓趨勢日的單抱久一點
             if not hit1r and ((b[j - 1]['h'] - entry) * d >= risk if d > 0 else (entry - b[j - 1]['l']) >= risk): hit1r = True
