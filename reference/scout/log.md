@@ -5,6 +5,18 @@
 
 <!-- 新紀錄寫在這行下面 -->
 
+## 2026-12-13
+
+**看過**
+- itsthecsguy/ratchet（MIT）把 CLAUDE.md、AGENTS.md、SKILL.md 裡的規則變成可自動檢查的測試 → 下次細看：工作室 AGENTS.md 的紅線（不自動下單、進 main 要同意）可以照這個思路寫成檢查
+- kwakseongjae/oh-my-design（MIT）500 多套設計系統 → 跟 hallmark、ui-ux-pro-max 重疊，先不收
+- srizzon/git-city（AGPL-3.0）GitHub 資料變 3D 像素城市 → AGPL 不收，只當靈感
+- nexu-io/opengame（Apache-2.0）Unity／Unreal 遊戲代理 → 用不到
+
+**收進來**：無
+**不合併**：main 目前 6 項測試失敗（PR #103 後名冊人數未同步），依規則測試沒過不合併
+
+
 ## 2026-12-12（12/09–12/11 因用量上限沒跑，今天補一次）
 
 **看過**
