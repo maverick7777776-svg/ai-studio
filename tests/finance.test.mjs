@@ -150,3 +150,29 @@ test('Colab 打包：壞檔擋下、好資料能打包並接回同一份', async
   const man = JSON.parse(readFileSync(join(out, 'manifest.json'), 'utf8'));
   assert.ok(man.parts.length >= 1 && readdirSync(out).includes('程式.tgz'));
 });
+
+// 3F 金融辦公室量序看板（2026-12-14）：一句話重點、匯出只用真實紀錄、私人班不帶細節、大樓有接上
+test('量序看板：gist 抽重點、匯出不漏私人資料、大樓掛上看板與對話', async () => {
+  const { gist } = await import('../tools/finance/qd-gist.mjs');
+  assert.equal(gist('version', '- origin/main：002197f｜本機：002197f｜已是最新'), '量序 002197f，已是最新');
+  assert.match(gist('vp', JSON.stringify({ ready: true, date: '2026-12-11', volumeRatio: 0.4, position: 0.68, hits: [], verdict: '沒有符合的量價口訣' })), /12\/11 量比 0\.4.*沒有符合/);
+  assert.match(gist('structure', JSON.stringify({ '命中': [{ label: 'W 底・雙底', date: '2026-12-03', state: 'confirmed' }] })), /12\/03 W 底・雙底（已確認）/);
+  assert.equal(gist('risk', '"result": { "status": "待核", "r": null }'), '風險試算：待核');
+  assert.equal(gist('pack', 'not json'), '');
+  const { mkdtempSync, mkdirSync, writeFileSync, readFileSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os'); const { join } = await import('node:path'); const { spawnSync } = await import('node:child_process');
+  const qd = mkdtempSync(join(tmpdir(), 'qdp-')); mkdirSync(join(qd, 'finance-office-private', '量序作業紀錄'), { recursive: true });
+  const day = new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);
+  writeFileSync(join(qd, 'finance-office-private', '量序作業紀錄', `${day}.jsonl`), JSON.stringify({ tw: '19:10', role: 'fin-chart', name: '刻線師', session: `${day}-1907-six-price`, cmd: 'levels', args: ['2603', '--pos', '256'], qd: 'abc1234', exit: 0, summary: '成本 256 停損 231.5', gist: '成本 256' }) + '\n');
+  const r = spawnSync(process.execPath, ['tools/finance/qd-office-export.mjs', '--days', '3'], { encoding: 'utf8', env: { ...process.env, QUANTDESK_DIR: qd } });
+  assert.equal(r.status, 0, r.stderr);
+  const js = readFileSync('dashboard/data/quant-ops.js', 'utf8');
+  assert.ok(!/成本 256|--pos/.test(js), '私人班的價位、成本不能進公開看板');
+  const Q = JSON.parse(js.slice(js.indexOf('=') + 1).trim().replace(/;$/, ''));
+  const p = Q.calls.find((c) => c.session === `${day}-1907-six-price`); assert.equal(p.args, '私人班');
+  assert.ok(Q.roster.length >= 11 && Q.schedule.length >= 12);
+  spawnSync(process.execPath, ['tools/finance/qd-office-export.mjs'], { encoding: 'utf8' });   // 還原成只含 repo 內紀錄的版本
+  const html = readFileSync('dashboard/office3d.html', 'utf8');
+  assert.ok(html.indexOf('realism/3f-quantdesk.js') > 0 && html.indexOf('data/quant-ops.js') < html.indexOf('office3d.js"'));
+  assert.match(readFileSync('dashboard/openworld.js', 'utf8'), /QUANT_DESK_3F\.talk\(d\.role\.id\)/);
+});

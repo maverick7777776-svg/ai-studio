@@ -407,6 +407,7 @@ async function meeting(code) {
   fs.writeFileSync(path.join(dir, 'meeting.json'), JSON.stringify(meta, null, 1));
   recordWorks(meta, transcript, dir);
   publish3D(meta);
+  try { execFileSync(process.execPath, [path.join(ROOT, 'tools', 'finance', 'qd-office-export.mjs')], { stdio: 'inherit' }); } catch (e) { log(`大樓匯出失敗：${e.message}`); }   // 3F 量序看板
   log(`=== ${code} 完成：${meta.stance}｜法遵${pass ? '通過' : '未通過'}｜${dir} ===`);
   return { D, dir, meta };
 }

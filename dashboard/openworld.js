@@ -231,6 +231,7 @@ body:not(.ow) #owMap,body:not(.ow) #owPrompt,body:not(.ow) #owTalk{display:none}
     const st = d.state.k === 'sig' ? { k: 'sig', n: d.sig.n, say: d.sig.say } : d.state;
     let extra = '';
     if (d.role.id === 'coach' && GC && GCFG) extra = GC.coachAdvice(GC.weekSummary(ledger(), Date.now(), GCFG), O.ENV.h + O.ENV.m / 60, GCFG);
+    else if (window.QUANT_DESK_3F) extra = window.QUANT_DESK_3F.talk(d.role.id) || '';   // 金融角色：講自己最近一次真實的量序呼叫（3f-quantdesk.js）
     const R = WC.composeReply({ role: d.role, state: st, period: O.ENV.period, inEvent: !!(d.event && !(S.talk && S.talk.d === d)), timesToday: times, talks: (O.TALK && O.TALK.talks) || [], extra, seed: d.role.id + day + times });
     S.talkTimes.set(tk, times + 1); S.talkCool.set(d, O.now());
     if (!d.moving && !seated) { d.heading = Math.atan2(p.x - q.x, p.z - q.z); d.body.rotation.y = d.heading; }
