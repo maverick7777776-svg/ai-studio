@@ -352,6 +352,24 @@ for (const p of files.md.filter(p => !claimed.has(p))) {
   }
 }
 
+// 6j. 原文／研究登記卡（dashboard/library/registry.json，PR #114 的 books.json 併進來；原檔不在 repo 的只登記索引）
+const REG = (() => { try { return JSON.parse(fs.readFileSync(path.join(OUT, 'registry.json'), 'utf8')); } catch { return { cards: [] }; } })();
+const MEDIA = { text: '文字', video: '影片', image: '圖', link: '連結' };
+for (const c of REG.cards) {
+  const md = [`# ${c.title}${c.subtitle ? '：' + c.subtitle : ''}`, '', '| 欄位 | 內容 |', '| --- | --- |',
+    `| 層 | ${c.layer === 'original' ? '原文（原樣保存，只看不改）' : '研究（工作室整理的筆記與結論）'} |`, `| 形式 | ${MEDIA[c.media] || c.media} |`,
+    c.locked ? '| 鎖定 | 是：內容與順序不改、不拆解 |' : '', c.linksTo ? `| 對照原文 | ${(REG.cards.find(x => x.id === c.linksTo) || {}).title || c.linksTo} |` : '',
+    `| 說明 | ${(c.note || '—').replace(/\|/g, '／')} |`, '', `> ${REG.rule}`].filter(Boolean).join('\n');
+  addBook({ kind: 'record', key: `registry:${c.id}`, regId: c.id, cls: c.cls || '029', sources: ['dashboard/library/registry.json'], title: c.title, subtitle: c.subtitle || '',
+    resp: [{ r: c.layer === 'original' ? '原作提供' : '整理', n: c.layer === 'original' ? 'Quan（原檔）' : 'GPT／Muse／Claude（三方研究）' }, { r: '登記', n: '索典人（研究圖書館員）' }],
+    publisher: '餘裕之境工作室', abstract: c.note || '', layer: c.layer, locked: !!c.locked, media: c.media, linksToReg: c.linksTo || null,
+    chapters: [{ title: '登記卡', md, images: [] }] });
+}
+
+// 6k. 每一本標「原文」或「研究」：原樣收錄的技能原文、日誌、圖冊＝原文；工作室寫的書、傳記、文獻查核卡＝研究
+const LAYER_OF_KIND = { skill: 'original', periodical: 'original', album: 'original', book: 'research', bio: 'research', article: 'research', reference: 'research' };
+for (const b of books) if (!b.layer) b.layer = LAYER_OF_KIND[b.kind] || 'research';
+
 // ───────── 7. 書目欄位：版次、館藏號、裝幀規格、索書號 ─────────
 const prev = (() => { try { return JSON.parse(fs.readFileSync(path.join(OUT, 'catalog.json'), 'utf8')); } catch { return null; } })();
 const prevById = new Map((prev?.books || []).map(b => [b.id, b]));
@@ -382,7 +400,7 @@ for (const b of books) {
   b.toc = b.chapters.length > 1 ? b.chapters.map(c => c.title).slice(0, 60) : headings(b.chapters[0]?.md || '').map(x => (x.lv === 3 ? '　' : '') + x.t);
   const pages = Math.max(b.kind === 'album' ? 8 : 4, Math.ceil(words / 620) + Math.ceil(imgN / (b.kind === 'album' ? 1 : 2)));
   const size = b.kind === 'album' ? '8 開（27×39 cm）' : b.kind === 'periodical' ? '菊 8 開（21×28.5 cm）' : b.kind === 'article' ? 'A4（21×29.7 cm）' : pages > 200 ? '16 開（19×26 cm）' : '25 開（15×21 cm）';
-  const bind = b.kind === 'article' ? '期刊抽印本' : b.kind === 'periodical' ? (pages > 64 ? '膠裝' : '騎馬釘') : pages >= 240 || b.kind === 'album' || b.kind === 'bio' ? '精裝' : '平裝';
+  const bind = b.kind === 'record' ? '索引登記卡' : b.kind === 'article' ? '期刊抽印本' : b.kind === 'periodical' ? (pages > 64 ? '膠裝' : '騎馬釘') : pages >= 240 || b.kind === 'album' || b.kind === 'bio' ? '精裝' : '平裝';
   b.binding = { type: bind, pages, size, price: b.kind === 'article' || b.kind === 'reference' ? '原版定價見出版者；館內僅收查核卡' : '非賣品（館內閱覽）',
     ebook: `${b.kind === 'album' ? '圖檔 ' + imgN + ' 幅' : 'Markdown 電子版'}，約 ${words.toLocaleString('en-US')} 字${imgN && b.kind !== 'album' ? `、圖 ${imgN} 幅` : ''}` };
   b.words = words; b.imgs = imgN;
@@ -393,6 +411,9 @@ for (const b of books) {
   const real = b.chapters.map((c, i) => ({ i, t: c.title, w: wordsOf(c.md), im: (c.images || []).length })).filter(c => c.w >= 400 || c.im > 3);
   b.vols = b.chapters.length >= 3 && real.length >= 2 ? real.map(c => ({ c: c.i, t: String(c.t).slice(0, 40), p: Math.max(4, Math.ceil(c.w / 620) + Math.ceil(c.im / 2)) })) : [{ c: 0, t: '', p: pages }];
 }
+// 研究 → 原文配對（成對翻看）
+const byReg = new Map(books.filter(b => b.regId).map(b => [b.regId, b]));
+for (const b of books) if (b.linksToReg && byReg.has(b.linksToReg)) { const o = byReg.get(b.linksToReg); b.linksTo = o.id; (o.pairs ||= []).push(b.id); }
 // 新書展示：最近上架或改版的 30 冊
 [...books].sort((a, b) => b.lastDate.localeCompare(a.lastDate)).forEach((b, i) => { b.isNew = i < 30; });
 books.sort((a, b) => a.cls.localeCompare(b.cls, 'en', { numeric: true }) || a.call.localeCompare(b.call) || a.title.localeCompare(b.title));
@@ -408,13 +429,14 @@ for (const b of books) {
   if (!fs.existsSync(f) || fs.readFileSync(f, 'utf8') !== s) fs.writeFileSync(f, s);
 }
 for (const f of fs.readdirSync(path.join(OUT, 'books'))) if (!keep.has(f)) fs.unlinkSync(path.join(OUT, 'books', f));
-const META = ['id', 'kind', 'cls', 'clsName', 'call', 'zone', 'title', 'subtitle', 'resp', 'publisher', 'place', 'year', 'edition', 'editionNote', 'isbn', 'reg', 'abstract', 'toc', 'binding', 'spine', 'isNew', 'url', 'refNo', 'serial', 'issue', 'firstDate', 'lastDate', 'sources', 'words', 'imgs', 'redacted', 'lang', 'vols'];
+const META = ['id', 'kind', 'cls', 'clsName', 'call', 'zone', 'title', 'subtitle', 'resp', 'publisher', 'place', 'year', 'edition', 'editionNote', 'isbn', 'reg', 'abstract', 'toc', 'binding', 'spine', 'isNew', 'url', 'refNo', 'serial', 'issue', 'firstDate', 'lastDate', 'sources', 'words', 'imgs', 'redacted', 'lang', 'vols', 'layer', 'locked', 'media', 'linksTo', 'pairs'];
 const catalog = {
   name: '餘裕之境圖書館', generated: today, note: '館藏＝工作室資料庫。由 tools/library/build.mjs 自動編目；ISBN 欄只有真實出版品才填真 ISBN，其餘為館內登錄號（非 ISBN）。',
   zones: ZONES.map(z => ({ ...z, count: z.id === 'Z0' ? books.filter(b => b.isNew).length : books.filter(b => b.zone === z.id).length })),
   classes: CLASS_NAME,
   stats: { books: books.length, words: books.reduce((a, b) => a + b.words, 0), images: books.reduce((a, b) => a + b.imgs, 0), redactedLines: books.reduce((a, b) => a + b.redacted, 0),
-    byKind: books.reduce((a, b) => (a[b.kind] = (a[b.kind] || 0) + 1, a), {}) },
+    byKind: books.reduce((a, b) => (a[b.kind] = (a[b.kind] || 0) + 1, a), {}), byLayer: books.reduce((a, b) => (a[b.layer] = (a[b.layer] || 0) + 1, a), {}) },
+  layers: { original: '原文：原樣保存，只看不改（技能原文、日誌、圖冊、原檔登記）', research: '研究：工作室整理的書、傳記、筆記、文獻查核卡；有 linksTo 的成對翻看' },
   books: books.map(b => Object.fromEntries(META.filter(k => b[k] !== undefined && b[k] !== null).map(k => [k, b[k]]))),
 };
 const catS = JSON.stringify(catalog);
@@ -442,7 +464,7 @@ const st = catalog.stats;
 console.log(`餘裕之境圖書館：${st.books} 冊（${Object.entries(st.byKind).map(([k, v]) => `${k} ${v}`).join('、')}），約 ${st.words.toLocaleString()} 字、圖 ${st.images} 幅；私人行遮蔽 ${st.redactedLines} 行。`);
 for (const z of catalog.zones) console.log(`  ${z.id} ${z.name}：${z.count}`);
 if (args.has('--check')) {
-  const bad = books.filter(b => !b.title || !b.resp?.length || !b.publisher || !b.year || !b.edition || !b.isbn || !b.binding);
+  const bad = books.filter(b => !b.title || !b.resp?.length || !b.publisher || !b.year || !b.edition || !b.isbn || !b.binding || !['original', 'research'].includes(b.layer));
   if (bad.length) { console.error('書目欄位缺漏：', bad.map(b => b.key)); process.exit(1); }
   const leak = books.filter(b => b.chapters.some(c => PRIVATE_LINE.test(c.md.replace(/^> （此行含個人持倉.*$/gm, ''))));
   if (leak.length) { console.error('私人資料外洩：', leak.map(b => b.key)); process.exit(1); }

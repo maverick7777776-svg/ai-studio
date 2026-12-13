@@ -52,7 +52,7 @@
     const pg = x.createLinearGradient(16, 0, 48, 0); pg.addColorStop(0, '#efe7d2'); pg.addColorStop(1, '#e4dabf'); x.fillStyle = pg; x.fillRect(16, 0, 32, 16);
     x.strokeStyle = 'rgba(120,100,70,.25)'; for (let i = 0; i < 16; i += 2) { x.beginPath(); x.moveTo(16, i + 0.5); x.lineTo(48, i + 0.5); x.stroke(); }   // 書口紙紋
     return { c, x, cx: 48, cy: 0, rowH: 16 }; }
-  function alloc(A, w, h) { if (A.cx + w > ATL) { A.cx = 0; A.cy += A.rowH; A.rowH = 0; } if (A.cy + h > ATL) return null; const r = { x: A.cx, y: A.cy, w, h }; A.cx += w; A.rowH = Math.max(A.rowH, h); return r; }
+  function allocRect(A, w, h) { if (A.cx + w > ATL) { A.cx = 0; A.cy += A.rowH; A.rowH = 0; } if (A.cy + h > ATL) return null; const r = { x: A.cx, y: A.cy, w, h }; A.cx += w; A.rowH = Math.max(A.rowH, h); return r; }
   function shade(hex, f) { const n = parseInt(hex.slice(1), 16); let r = n >> 16, g = n >> 8 & 255, b = n & 255; r = Math.min(255, r * f) | 0; g = Math.min(255, g * f) | 0; b = Math.min(255, b * f) | 0; return `rgb(${r},${g},${b})`; }
   function hsl2hex(s) { const m = s.match(/hsl\((-?[\d.]+),\s*([\d.]+)%,\s*([\d.]+)%\)/); if (!m) return s; let h = (+m[1] % 360 + 360) % 360 / 360, sa = m[2] / 100, l = m[3] / 100;
     const q = l < 0.5 ? l * (1 + sa) : l + sa - l * sa, p = 2 * l - q, f = t => { t = (t + 1) % 1; return t < 1 / 6 ? p + (q - p) * 6 * t : t < 0.5 ? q : t < 2 / 3 ? p + (q - p) * (2 / 3 - t) * 6 : p; };
@@ -233,7 +233,7 @@
       if (sr) drawSpine(cur.A, sr, v); if (cr) drawCover(cur.A, cr, v);
       pushBook(cur, v, m4, sr, cr);
     };
-    function alloc2(A, w, h) { return alloc(A, w, h); }
+    function alloc2(A, w, h) { return allocRect(A, w, h); }   // 名稱避開上面的 alloc（各區分到幾面書架）
     const m4 = new T.Matrix4(), q4 = new T.Quaternion(), e3 = new T.Euler(), s1 = new T.Vector3(1, 1, 1), p3 = new T.Vector3();
     const UP = new T.Vector3(0, 1, 0);
     for (const z of zlist) {
@@ -487,6 +487,7 @@
   .lib-search .it b{font-family:${FONT};font-size:15px}.lib-search .it .m{font-size:12px;color:#6b5c44}.lib-search .it button{margin-left:auto;flex:0 0 auto;border:0;border-radius:14px;padding:6px 12px;background:#3b5b7a;color:#fff;cursor:pointer;min-height:32px}
   .lib-search .it button.go{background:#8a6d2a}
   .lib-zoom{position:fixed;inset:0;z-index:9100;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center;cursor:zoom-out}.lib-zoom img{max-width:94vw;max-height:92vh}
+  .ly{display:inline-block;font-family:${SANS};font-size:11px;letter-spacing:.1em;padding:1px 7px;margin-right:6px;border-radius:999px;font-weight:700;vertical-align:1px}.ly.original{background:#7a2b22;color:#fff3df}.ly.research{background:#2f5a4a;color:#eaf6ee}
   @media (max-width:820px){.lib-book{padding:6px;height:92vh}.lib-page.r{display:none}.lib-page.l{border-radius:6px}.lib-page{padding:22px 20px 46px}.lib-flow{font-size:15px;column-gap:40px}}
   `;
   function ensureUI() {
@@ -508,13 +509,20 @@
     bookCache.set(id, p); return p;
   }
   const findBook = id => CAT().books.find(b => b.id === id);
+  // 原文／研究：一套書目，每本都標層；研究用 linksTo 指回原文（PR #115）
+  const LAYER_NAME = { original: '原文', research: '研究' };
+  const LAYER_TXT = b => (LAYER_NAME[b.layer] || '研究') + (b.layer === 'original' ? '（原樣保存，只看不改）' : '（工作室整理）') + (b.locked ? '・🔒 原集鎖定，內容與順序不改' : '');
+  LIB.layerOf = b => LAYER_NAME[b.layer] || '研究';
   function copyright(b) {
     const rows = [['書名', b.title + (b.subtitle ? '：' + b.subtitle : '')], ['責任者', b.resp.map(r => `${r.n}（${r.r}）`).join('；')], ['出版者', b.publisher], ['出版地', b.place], ['出版年', b.year], ['版次', `${b.edition}${b.editionNote ? '（' + b.editionNote + '）' : ''}`],
       [b.isbn.kind === 'ISBN' ? 'ISBN' : '館內登錄號', b.isbn.v + (b.isbn.kind === 'ISBN' ? '' : '（館內自編，非 ISBN）')], ['索書號', b.call], ['分類', `${b.cls} ${b.clsName || ''}`], ['館藏位置', (CAT().zones.find(z => z.id === b.zone) || {}).name || ''],
       ['裝幀', b.binding.type], ['頁數', b.binding.pages + ' 頁'], ['開本', b.binding.size], ['定價', b.binding.price], ['電子版', b.binding.ebook]];
+    rows.unshift(['層', LAYER_TXT(b)]);
+    const pair = [].concat(b.linksTo || [], b.pairs || []).map(findBook).filter(Boolean);
+    if (pair.length) rows.push(['成對翻看', pair.map(o => `<a href="#" data-open="${esc(o.id)}">${LAYER_NAME[o.layer] || ''}《${esc(o.title)}》</a>`).join('<br>')]);
     if (b.url) rows.push(['原文連結', `<a href="${esc(b.url)}" target="_blank" rel="noopener">${esc(b.url.replace(/^https?:\/\//, '').slice(0, 48))}…</a>`]);
     if (b.sources && b.sources.length) rows.push(['來源檔案', b.sources.slice(0, 6).map(esc).join('<br>') + (b.sources.length > 6 ? `<br>…等 ${b.sources.length} 個檔案` : '')]);
-    return `<div class="cp"><h3>版權頁</h3><table>${rows.map(([k, v]) => `<tr><td>${k}</td><td>${k === '原文連結' || k === '來源檔案' ? v : esc(v)}</td></tr>`).join('')}</table>
+    return `<div class="cp"><h3>版權頁</h3><table>${rows.map(([k, v]) => `<tr><td>${k}</td><td>${k === '原文連結' || k === '來源檔案' || k === '成對翻看' ? v : esc(v)}</td></tr>`).join('')}</table>
       <p style="margin-top:1em;font-size:12px;color:#6b5c44">本館館藏＝餘裕之境工作室資料庫，由索典人自動編目。ISBN 欄只有真實出版品才填真 ISBN；工作室自製資料使用館內登錄號。</p></div>`;
   }
   LIB.openBook = async function (key, opts = {}) {
@@ -525,9 +533,10 @@
     const vol = vk != null && b.vols ? b.vols[+vk] : null;
     const ov = overlay(`<div class="lib-book"><div class="lib-page l"><div class="lib-flow"></div></div><div class="lib-page r"></div><div class="lib-fold l" title="上一頁"></div><div class="lib-fold r" title="下一頁"></div><div class="lib-nav"><button class="pv">‹ 上一頁</button><span class="pg">…</span><button class="nx">下一頁 ›</button></div></div>`);
     const flow = ov.querySelector('.lib-flow'), pageL = ov.querySelector('.lib-page.l'), pageR = ov.querySelector('.lib-page.r');
-    const head = `<div class="tp"><div class="k">${esc((CAT().zones.find(z => z.id === b.zone) || {}).name || '')}・${esc(b.call)}</div><h1>${esc(b.title)}</h1><div class="s">${esc(b.subtitle || '')}${vol && b.vols.length > 1 ? `<br>${esc(b.kind === 'periodical' ? vol.t : `第 ${+vk + 1} 冊（共 ${b.vols.length} 冊）`)}` : ''}</div><div class="a">${b.resp.map(r => `${esc(r.n)}　${esc(r.r)}`).join('<br>')}</div><div class="p">${esc(b.publisher)}　${esc(b.year)}</div></div>`;
+    const head = `<div class="tp"><div class="k"><b class="ly ${esc(b.layer || 'research')}">${esc(LAYER_NAME[b.layer] || '研究')}${b.locked ? '・鎖定' : ''}</b>${esc((CAT().zones.find(z => z.id === b.zone) || {}).name || '')}・${esc(b.call)}</div><h1>${esc(b.title)}</h1><div class="s">${esc(b.subtitle || '')}${vol && b.vols.length > 1 ? `<br>${esc(b.kind === 'periodical' ? vol.t : `第 ${+vk + 1} 冊（共 ${b.vols.length} 冊）`)}` : ''}</div><div class="a">${b.resp.map(r => `${esc(r.n)}　${esc(r.r)}`).join('<br>')}</div><div class="p">${esc(b.publisher)}　${esc(b.year)}</div></div>`;
     const intro = `<div>${copyright(b)}</div><div class="cp"><h3>內容簡介</h3><p>${esc(b.abstract || '（無）')}</p><h3>目錄</h3><ol class="toc">${(b.toc || []).map((t, i) => `<li data-ch="${i}">${esc(t)}</li>`).join('') || '<li>（單篇）</li>'}</ol></div>`;
     flow.innerHTML = head + intro + '<div class="ch"><p>翻開中……</p></div>';
+    ov.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[data-open]'); if (a) { e.preventDefault(); LIB.closeBook && LIB.closeBook(); LIB.openBook(a.dataset.open); } });
     let page = 0, colW = 0, spread = 2;
     const layout = () => { const r = pageL.getBoundingClientRect(), cs = getComputedStyle(pageL); spread = getComputedStyle(pageR).display === 'none' ? 1 : 2;
       const innerW = r.width - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight); const gap = parseFloat(getComputedStyle(flow).columnGap) || 76;
@@ -566,7 +575,7 @@
     const ov = overlay(`<div class="lib-search"><div style="font-weight:800;font-size:18px;margin-bottom:8px">館藏查詢（OPAC）</div><input placeholder="書名、作者、主題、索書號、ISBN…" value="${esc(q0 || '')}"><div class="m" style="font-size:12px;color:#6b5c44;margin-top:6px">${CAT().books.length} 種・${(LIB.state.vols || []).length} 冊・${esc(CAT().generated || '')} 編目</div><div class="res"></div></div>`);
     const inp = ov.querySelector('input'), res = ov.querySelector('.res');
     const run = () => { const q = inp.value.trim().toLowerCase(); const list = CAT().books.filter(b => !q || [b.title, b.subtitle, b.call, b.cls, b.clsName, b.publisher, b.isbn.v, b.abstract, ...(b.resp || []).map(r => r.n), ...(b.toc || [])].join(' ').toLowerCase().includes(q)).slice(0, 80);
-      res.innerHTML = list.map(b => `<div class="it"><div><b>${esc(b.title)}</b>${b.subtitle ? '：' + esc(b.subtitle.slice(0, 40)) : ''}<div class="m">${esc(b.call)}・${esc((CAT().zones.find(z => z.id === b.zone) || {}).name || '')}・${esc((b.resp[0] || {}).n || '')}・${esc(b.year)}</div></div>${LIB.onGoto ? `<button class="go" data-id="${b.id}">帶我去</button>` : ''}<button data-open="${b.id}">翻閱</button></div>`).join('') || '<div class="it">館裡沒有。（索典人：寧可說沒有，也不拿二手轉述充數。）</div>';
+      res.innerHTML = list.map(b => `<div class="it"><div><b>${esc(b.title)}</b>${b.subtitle ? '：' + esc(b.subtitle.slice(0, 40)) : ''}<div class="m"><b class="ly ${esc(b.layer || 'research')}">${esc(LAYER_NAME[b.layer] || '研究')}</b>${esc(b.call)}・${esc((CAT().zones.find(z => z.id === b.zone) || {}).name || '')}・${esc((b.resp[0] || {}).n || '')}・${esc(b.year)}</div></div>${LIB.onGoto ? `<button class="go" data-id="${b.id}">帶我去</button>` : ''}<button data-open="${b.id}">翻閱</button></div>`).join('') || '<div class="it">館裡沒有。（索典人：寧可說沒有，也不拿二手轉述充數。）</div>';
       res.querySelectorAll('[data-open]').forEach(bt => bt.onclick = () => LIB.openBook(bt.dataset.open)); res.querySelectorAll('[data-id]').forEach(bt => bt.onclick = () => { LIB.closeBook(); LIB.onGoto(bt.dataset.id); }); };
     inp.oninput = run; run(); setTimeout(() => inp.focus(), 30);
   };

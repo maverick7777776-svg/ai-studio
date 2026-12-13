@@ -259,6 +259,7 @@ body:not(.ow) #owMap,body:not(.ow) #owPrompt,body:not(.ow) #owTalk{display:none}
 
   /* ---------- 7F 健身房：老闆自己用器材（GYM_CORE），體組成量測站、教練評估區看面板 ---------- */
   const GYM_FI = FL.findIndex(f => f.tag === '7F');
+  { const L = window.YUYU_LIBRARY; if (L && L.state && L.state.built && L.state.fi == null) L.state.fi = FL.findIndex(f => f.rooms.some(r => r.id === 'archive')); }   // 圖書館只在 3F 有書架
   const RG = () => window.OFFICE_REALISM && window.OFFICE_REALISM.gym;
   const LEDGER_KEY = 'yuyuGymLedger';
   function ledger() { try { return JSON.parse(localStorage.getItem(LEDGER_KEY)) || { days: {} }; } catch (e) { return { days: {} }; } }
