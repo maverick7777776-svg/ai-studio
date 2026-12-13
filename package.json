@@ -10,7 +10,7 @@
     "inventory": "node tools/studio.mjs run inventory",
     "dashboard": "node tools/studio.mjs dashboard",
     "serve": "node tools/studio.mjs serve",
-    "test": "node --test tests/format.test.mjs tests/runtime.test.mjs tests/company.test.mjs tests/kit.test.mjs tests/guard.test.mjs tests/atelier.test.mjs tests/standard.test.mjs tests/kitchen.test.mjs tests/crew.test.mjs tests/roster.test.mjs tests/talk.test.mjs tests/finance.test.mjs",
+    "test": "node --test tests/format.test.mjs tests/runtime.test.mjs tests/company.test.mjs tests/kit.test.mjs tests/guard.test.mjs tests/atelier.test.mjs tests/standard.test.mjs tests/kitchen.test.mjs tests/crew.test.mjs tests/roster.test.mjs tests/talk.test.mjs tests/finance.test.mjs tests/openworld.test.mjs",
     "verify": "node tools/studio.mjs verify",
     "trading-room": "node tools/finance/trading-room.mjs",
     "levels": "node tools/finance/levels.mjs",

@@ -300,6 +300,47 @@
     Bx(g, 0.9, 0.3, 0.05, m.black, -9.3, 2.0, 1.93, false); const tm = canvasTex(256, 64, (x, w, hh) => { x.fillStyle = '#000'; x.fillRect(0, 0, w, hh); x.fillStyle = '#ff3b30'; font(x, 52, 700); x.fillText('00:45', 70, 50); }); const tmp = new T.Mesh(new T.PlaneGeometry(0.8, 0.2), new T.MeshStandardMaterial({ map: tm, emissive: 0xff3b30, emissiveMap: tm, emissiveIntensity: 0.5 })); tmp.position.set(-9.3, 2.0, 1.96); g.add(tmp);
     Bx(g, 0.5, 0.3, 0.4, m.counterWood, 10.2, 0.13, 2.3); Bx(g, 0.44, 0.02, 0.34, m.black, 10.2, 0.43, 2.3, false); item('lost', 'lostfound', 10.2, 2.3, 0.55, 0.45);
 
+    /* ----- 教練評估區（2026-12-13 翻新新增）：照企業健身房「先評估再開處方」——站立評估桌、受評者凳、體態格線板、FMS 評估組 -----
+     * 位置：器械區與功能訓練區之間的空地（x 4.9…7.7、z 6.0…7.8），南邊離胸推機 1.4 m、北邊離有氧區器材 1.0 m，走道都 ≥ 0.9 m。 */
+    {
+      const ax = 6.3, az = 6.9;
+      tape(2.8, 0.04, 0xf5f5f2, ax, 6.0); tape(2.8, 0.04, 0xf5f5f2, ax, 7.8); tape(0.04, 1.8, 0xf5f5f2, ax - 1.4, 6.9); tape(0.04, 1.8, 0xf5f5f2, ax + 1.4, 6.9);
+      Bx(g, 1.1, 0.77, 0.5, m.counterWood, ax - 0.4, 0.13, az); Bx(g, 1.2, 0.05, 0.6, m.counter, ax - 0.4, 0.9, az);   // 站立評估桌（桌面 0.95 m）
+      const tab = canvasTex(256, 180, (x, w, hh) => { x.fillStyle = '#0b1736'; x.fillRect(0, 0, w, hh); x.fillStyle = '#6ee7a8'; font(x, 22, 700); x.fillText('動作評估 FMS', 14, 34); x.fillStyle = '#cfe0ea'; font(x, 17, 500); ['深蹲　□', '跨欄步　□', '直線弓步　□', '肩部活動度　□', '主動直膝抬腿　□'].forEach((t, i) => x.fillText(t, 18, 66 + i * 23)); });
+      Bx(g, 0.3, 0.015, 0.22, m.black, ax - 0.7, 0.95, az); const tp2 = new T.Mesh(new T.PlaneGeometry(0.27, 0.19), new T.MeshStandardMaterial({ map: tab, emissive: 0xffffff, emissiveMap: tab, emissiveIntensity: 0.55, roughness: 0.3 })); tp2.rotation.x = -Math.PI / 2; tp2.position.set(ax - 0.7, 0.967, az); g.add(tp2);
+      Bx(g, 0.22, 0.03, 0.3, m.white, ax - 0.15, 0.95, az, false);   // 評估表夾板
+      item('assessdesk', 'assessdesk', ax - 0.4, az, 1.2, 0.6);
+      Cy(g, 0.18, 0.16, 0.05, m.padBlue, ax - 0.4, 0.62, az - 0.62, 18); Cy(g, 0.025, 0.025, 0.5, m.chrome, ax - 0.4, 0.37, az - 0.62, 8); Cy(g, 0.17, 0.17, 0.02, m.steel, ax - 0.4, 0.135, az - 0.62, 16);   // 受評者凳
+      item('assessstool', 'stool', ax - 0.4, az - 0.62, 0.36, 0.36);
+      // 體態格線板：立式，面向評估區（−x），5 cm 格線＋中央鉛垂線
+      const grid = canvasTex(256, 512, (x, w, hh) => { x.fillStyle = '#f7f8f6'; x.fillRect(0, 0, w, hh); x.strokeStyle = 'rgba(40,70,110,.45)'; x.lineWidth = 1.5; for (let i = 0; i <= w; i += 16) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i, hh); x.stroke(); } for (let j = 0; j <= hh; j += 16) { x.beginPath(); x.moveTo(0, j); x.lineTo(w, j); x.stroke(); } x.strokeStyle = '#d1342b'; x.lineWidth = 3; x.beginPath(); x.moveTo(w / 2, 0); x.lineTo(w / 2, hh); x.stroke(); x.fillStyle = '#2b4a6a'; font(x, 22, 800); x.fillText('體態評估', 10, 28); });
+      Bx(g, 0.05, 2.0, 1.0, m.steel, ax + 1.25, 0.13, az); const gp = new T.Mesh(new T.PlaneGeometry(0.94, 1.9), std({ map: grid, roughness: 0.5 })); gp.position.set(ax + 1.22, 1.13, az); gp.rotation.y = -Math.PI / 2; g.add(gp);
+      [-0.45, 0.45].forEach(dz => Bx(g, 0.4, 0.04, 0.06, m.steel, ax + 1.25, 0.13, az + dz));   // 底座
+      item('posture', 'posturegrid', ax + 1.25, az, 0.12, 1.0, { thin: 1 });
+      // FMS 評估組（地上：長盒當踏板、兩根欄架、一根木棍），低矮不擋路
+      Bx(g, 0.6, 0.05, 0.15, m.wood, ax + 0.5, 0.13, az + 0.55); [-0.25, 0.25].forEach(dx => Cy(g, 0.012, 0.012, 0.45, m.wood, ax + 0.5 + dx, 0.36, az + 0.55, 8)); Cy(g, 0.012, 0.012, 1.2, m.wood, ax + 0.5, 0.17, az + 0.72, 8, 0, Math.PI / 2);
+      // 吊牌
+      const sg = canvasTex(512, 128, (x, w, hh) => { x.fillStyle = '#2b4a6a'; x.fillRect(0, 0, w, hh); x.fillStyle = '#fff'; font(x, 50); x.textAlign = 'center'; x.fillText('教練評估區', w / 2, 62); font(x, 26, 600); x.fillText('先評估・再開處方', w / 2, 106); });
+      const sgm = new T.Mesh(new T.PlaneGeometry(1.1, 0.28), std({ map: sg, roughness: 0.5, side: T.DoubleSide })); sgm.position.set(ax, 2.75, az); g.add(sgm); [-0.5, 0.5].forEach(dx => Cy(g, 0.004, 0.004, 0.8, m.steel, ax + dx, 3.3, az, 6));
+      GYM.spots.push({ id: 'assess0', type: 'assess', x: ax - 0.4, z: az + 0.62, h: Math.PI, dur: [40, 90] });
+      GYM.assess = { x: ax - 0.4, z: az - 0.62 };   // 受評者（老闆）站的位置
+    }
+    /* ----- 補給吧台升級：檯面冷藏飲品櫃＋今日補給板（菜色來自 9F 掌杓人的真實菜譜；健身房不開伙） ----- */
+    {
+      Bx(g, 0.46, 0.5, 0.4, m.white, 8.1, 1.18, 2.12); const gl = new T.Mesh(new T.PlaneGeometry(0.38, 0.42), m.glass); gl.position.set(8.1, 1.43, 2.33); g.add(gl);
+      [0, 1].forEach(r => [-0.12, 0, 0.12].forEach((dx, i) => Cy(g, 0.03, 0.03, 0.16, [m.green, m.blueMat, m.white][i], 8.1 + dx, 1.3 + r * 0.2, 2.18, 10)));
+      const K = window.KITCHEN_DATA && Array.isArray(window.KITCHEN_DATA.recipes) ? window.KITCHEN_DATA.recipes : [];
+      const protein = /雞|蛋|豆腐|排骨|蛤蜊|魚|牛|豬/;
+      const picks = K.filter(r => r.kind === 'main' && r.ingredients.some(i => protein.test(i.name))).slice(0, 3).map(r => r.name);
+      const menu = canvasTex(768, 336, (x, w, hh) => {
+        x.fillStyle = '#1f2a24'; x.fillRect(0, 0, w, hh); x.strokeStyle = '#c9a86a'; x.lineWidth = 6; x.strokeRect(8, 8, w - 16, hh - 16);
+        x.fillStyle = '#f3dfb4'; font(x, 44); x.fillText('今日補給', 34, 66); x.fillStyle = '#9fb8a8'; font(x, 24, 600); x.fillText('運動後 1 小時內補充蛋白質與水分', 230, 62);
+        x.fillStyle = '#ffffff'; font(x, 30, 700); ['溫豆漿・無糖', '電解質水', '香蕉・當季水果'].forEach((t, i) => x.fillText('・' + t, 40, 124 + i * 44));
+        x.fillStyle = '#f3dfb4'; font(x, 26, 700); x.fillText('9F 員工餐廳今天的高蛋白餐：', 400, 124); x.fillStyle = '#ffffff'; font(x, 26, 600); (picks.length ? picks : ['（看 9F 菜單）']).forEach((t, i) => x.fillText('・' + t, 410, 166 + i * 40));
+        x.fillStyle = '#8a9a90'; font(x, 20, 500); x.fillText('餐點由 9F 掌杓人準備，健身房不開伙；過敏或飲食限制請告訴營養師', 34, hh - 30); });
+      const mp = new T.Mesh(new T.PlaneGeometry(1.6, 0.7), std({ map: menu, roughness: 0.45 })); mp.position.set(7.4, 1.98, 1.935); g.add(mp);
+    }
+
     /* ----- 空調、新風、吊扇、燈 ----- */
     const ceilY = 3.9;
     for (let i = 0; i < 5; i++) { const ax = -8 + i * 5.2; Bx(g, 0.9, 0.2, 0.9, m.white, ax, ceilY - 0.2, 4.0, false).userData.keep = true; Bx(g, 0.7, 0.02, 0.7, m.dark, ax, ceilY - 0.2, 4.0, false); Bx(g, 0.9, 0.2, 0.9, m.white, ax, ceilY - 0.2, 8.0, false).userData.keep = true; Bx(g, 0.7, 0.02, 0.7, m.dark, ax, ceilY - 0.2, 8.0, false); }
@@ -324,7 +365,7 @@
    * 練完會自己擦器材、喝水，晚上才沖澡。教練不運動，是巡場、示範、擦器材、補水。
    */
   const hash = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } h ^= h >>> 15; h = Math.imul(h, 0x2c1b3c6d); h ^= h >>> 12; return (h >>> 0) / 4294967295; };
-  const KIND_TYPES = { treadmill: ['treadmill'], bike: ['bike'], elliptical: ['elliptical'], rower: ['rower'], airbike: ['airbike'], curl: ['curl'], bench: ['bench'], squat: ['squat'], machine: ['cable', 'legpress', 'seatedrow', 'chestpress', 'legext', 'lat', 'assist'], rope: ['rope'], sprint: ['sprint'], trx: ['trx'], mat: ['mat'], water: ['water'], snack: ['snack'], locker: ['locker'], shower: ['shower'], coach: ['bench', 'curl', 'squat', 'cable', 'trx', 'mat'] };
+  const KIND_TYPES = { treadmill: ['treadmill'], bike: ['bike'], elliptical: ['elliptical'], rower: ['rower'], airbike: ['airbike'], curl: ['curl'], bench: ['bench'], squat: ['squat'], machine: ['cable', 'legpress', 'seatedrow', 'chestpress', 'legext', 'lat', 'assist'], rope: ['rope'], sprint: ['sprint'], trx: ['trx'], mat: ['mat'], water: ['water'], snack: ['snack'], locker: ['locker'], shower: ['shower'], coach: ['bench', 'curl', 'squat', 'cable', 'trx', 'mat'], assess: ['assess'] };
   const MAIN = ['gym-run', 'gym-bike', 'gym-elliptical', 'gym-row', 'gym-air', 'gym-curl', 'gym-bench', 'gym-squat', 'gym-machine', 'gym-rope', 'gym-sprint', 'gym-trx'];
   const KIND_OF = k => { const st = window.__office && window.__office.STATES ? window.__office.STATES.find(x => x.k === k) : null; return st && st.gym; };
   const free = (sp, d) => !sp.occ || sp.occ === d || sp.occ.hidden || !sp.occ.state || !sp.occ.state.gym;
@@ -342,7 +383,7 @@
     // 離開前先把自己佔的位子讓出來
     GYM.spots.forEach(sp => { if (sp.occ === d && !(d.state && d.state.gym)) sp.occ = null; });
     const cur = d.state && d.state.gym;
-    if (id === 'coach') { if (Math.random() > 0.8) return null; const pool = ['gym-coach', 'gym-coach', 'gym-wipe', 'gym-water', 'gym-stretch']; return pool[Math.floor(Math.random() * pool.length)]; }
+    if (id === 'coach') { if (Math.random() > 0.8) return null; const pool = ['gym-coach', 'gym-coach', 'gym-assess', 'gym-assess', 'gym-wipe', 'gym-water', 'gym-stretch']; return pool[Math.floor(Math.random() * pool.length)]; }
     if (d.hidden) return null;
     // 練完的收尾：擦器材 → 喝水 → （傍晚以後）補給或沖澡 → 回去工作
     if (cur && d.gymChain && d.gymChain.length) { const nx = d.gymChain.shift(); if (freeSpots(KIND_OF(nx), d).length || nx === 'gym-wipe') return nx; }

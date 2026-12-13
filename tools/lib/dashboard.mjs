@@ -91,6 +91,8 @@ export function rosterData(roles = loadRoles()) {
     id: r.id, name: r.name, post: r.post, dept: r.department, lead: ['boss', 'manager'].includes(r.level) ? 1 : 0, sup: r.reportsTo || null,
     // 筆記本裡顯示的專業與工具（技能包）
     skills: (r.toolkit?.competencies || []).map(short), tools: (r.toolkit?.ready || []).map(short),
+    // 開放世界和老闆說話時用：他自己在意什麼、一定會問的話、口頭禪（各人不同，不是寫死的台詞）
+    mind: { asks: r.mind?.asks || '', priorities: (r.mind?.priorities || []).slice(0, 3) }, voice: { catchphrase: r.voice?.catchphrase || '' },
   }));
 }
 export function buildRoster() {

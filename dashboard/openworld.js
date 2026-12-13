@@ -7,29 +7,36 @@
  * - 靠近同事、電梯、樓梯、夜航沙盤，畫面下方才浮出一個互動提示；同事會自己決定要不要跟你打招呼。
  * - 右上角小地圖（平面圖＋你的位置與朝向＋同事），輕點縮放；M 鍵開關。
  * - 樓層鈕＝搭電梯直達那層，「全棟」或 V 鍵回到鳥瞰；網址 ?view 直接看鳥瞰，?still／?shot（驗證、截圖）不啟動。
+ * - 2026-12-13 翻新（PR #115）：走路、轉向、鏡頭改用 WORLD_CORE 的指數平滑（60／120／144Hz 一樣快）；
+ *   走近同事自動說話（2 公尺內開始、4 公尺外才結束），回話照他自己的思維（在意什麼、口頭禪、最近真實的工作）；
+ *   7F 健身房器材可以實際使用（停留一組就記進健身帳本，同一天同一項只記一次）、體組成量測站與教練評估區有面板；
+ *   小地圖避開右上天氣徽章、座標夾在圖內；互動提示是按鈕、面板可用鍵盤、轉場尊重「減少動態效果」。
  * 只讀 office3d.js 公開的 window.__office，不改其他角色的行為。
  */
 (() => {
-  const O = window.__office, T = window.THREE;
-  if (!O || !T) return;
+  const O = window.__office, T = window.THREE, WC = window.WORLD_CORE, GC = window.GYM_CORE, GCFG = window.__GYM_CONFIG__;
+  if (!O || !T || !WC) return;
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const QS = new URLSearchParams(location.search);
   const boss = O.dolls.find(d => d.role.id === 'boss'); if (!boss) return;
   const GF = O.GF, FL = O.FLOORS, TAU = Math.PI * 2;
   const touchDev = matchMedia('(pointer:coarse)').matches;
-  const S = { yaw: Math.PI, pitch: 0.36, dist: 5.6, distGoal: 5.6, out: null, room: '', near: null, sheet: false, fade: 0, fadeFn: null, last: performance.now(), intro: 0, greeted: new Map(), firstEnter: true, mapBig: false, mapOn: true, moving: false };
+  const S = { yaw: Math.PI, pitch: 0.36, dist: 5.6, distGoal: 5.6, out: null, room: '', near: null, sheet: false, fade: 0, fadeFn: null, last: performance.now(), intro: 0, greeted: new Map(), firstEnter: true, mapBig: false, mapOn: true, moving: false,
+    talk: null, talkTimes: new Map(), talkCool: new Map(), gym: null, wasMoving: false };
   const keys = new Set();
-  const OW = window.OPENWORLD = { active: false, cam, vis, onFocus, enter, exit, state: S, boss };
+  const OW = window.OPENWORLD = { active: false, cam, vis, onFocus, enter, exit, state: S, boss, talkTo: d => talkTo(d, 'api'), endTalk: () => endTalk(), useGym: sp => useGym(sp), leaveGym: () => leaveGym(), gymPanel: sp => gymPanel(sp), ledger: () => ledger(), travel: (fi, how) => travel(fi, how), interact: () => interact() };
   let internalFocus = false;
 
   /* ---------- 介面（全部浮在場景上，平常只有小地圖） ---------- */
   const css = document.createElement('style');
   css.textContent = `
-#owMap{position:fixed;right:12px;top:12px;z-index:4;border-radius:12px;background:rgba(12,18,34,.55);border:1px solid rgba(255,240,215,.18);backdrop-filter:blur(6px);padding:4px;cursor:pointer;transition:opacity .4s}
+#owMap{position:fixed;right:12px;top:var(--owMapTop,12px);z-index:4;border-radius:12px;background:rgba(12,18,34,.55);border:1px solid rgba(255,240,215,.18);backdrop-filter:blur(6px);padding:4px;cursor:pointer;transition:opacity .4s}
 #owMap canvas{display:block;border-radius:8px}
 #owMap b{position:absolute;left:10px;top:6px;font:800 11px/1 "Noto Sans TC",system-ui,sans-serif;color:#e8cf95;letter-spacing:.1em;text-shadow:0 1px 2px #000}
 #owPrompt{position:fixed;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));transform:translate(-50%,10px);z-index:6;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;
   display:flex;align-items:center;gap:8px;padding:9px 16px 9px 10px;border-radius:999px;background:rgba(20,16,24,.74);border:1px solid rgba(255,240,215,.22);color:#f6efe2;font:600 14px/1.2 "Noto Sans TC",system-ui,sans-serif;backdrop-filter:blur(8px);cursor:pointer;min-height:44px;box-sizing:border-box}
 #owPrompt.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#owPrompt:focus-visible,#owSheet button:focus-visible,#owTalk button:focus-visible{outline:3px solid #ffd27a;outline-offset:2px}
 #owPrompt kbd{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;border-radius:7px;background:#f3dfb4;color:#2a1d10;font:800 12px/1 system-ui;padding:0 6px}
 #owSheet{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,16px);z-index:7;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;
   width:min(460px,calc(100vw - 24px));box-sizing:border-box;padding:12px 14px;border-radius:16px;background:rgba(20,16,24,.82);border:1px solid rgba(255,240,215,.22);color:#f6efe2;backdrop-filter:blur(10px);font:14px/1.5 "Noto Sans TC",system-ui,sans-serif}
@@ -39,6 +46,16 @@
 #owSheet button{font:600 13px/1.25 "Noto Sans TC",system-ui,sans-serif;color:#2a1d10;background:#f3dfb4;border:0;border-radius:10px;padding:8px 6px;min-height:44px;cursor:pointer;backdrop-filter:none}
 #owSheet button small{display:block;font-weight:500;font-size:10.5px;color:#6b5434}
 #owSheet button.cur{background:#5a4a3a;color:#f3dfb4}#owSheet button.cur small{color:#d8c49a}
+#owSheet table{width:100%;border-collapse:collapse;font-size:13.5px}#owSheet td{padding:5px 4px;border-bottom:1px solid rgba(255,240,215,.12)}#owSheet td:last-child{text-align:right;font-weight:700;color:#ffe6b0}
+#owSheet p{margin:8px 0 0;font-size:12px;color:#d8c49a}
+#owTalk{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translate(-50%,12px);z-index:6;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;
+  width:min(480px,calc(100vw - 24px));box-sizing:border-box;padding:10px 14px 8px;border-radius:16px;background:rgba(20,16,24,.8);border:1px solid rgba(255,240,215,.2);color:#f6efe2;backdrop-filter:blur(10px);font:14px/1.55 "Noto Sans TC",system-ui,sans-serif}
+#owTalk.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#owTalk h4{margin:0 0 4px;font-size:12.5px;color:#e8cf95;letter-spacing:.12em;font-weight:700}
+#owTalk p{margin:2px 0}#owTalk p.b{color:#a9d4ff}#owTalk p.b::before{content:'老闆：';opacity:.8}
+#owTalk button{display:block;margin:4px 0 0 auto;font:600 12.5px/1 "Noto Sans TC",system-ui,sans-serif;background:transparent;color:#d8c49a;border:1px solid rgba(255,240,215,.25);border-radius:999px;padding:8px 14px;min-height:36px;cursor:pointer}
+body.ow.owTalking #owPrompt{display:none}
+@media (prefers-reduced-motion:reduce){#owPrompt,#owSheet,#owTalk,#owToast,#owHint,#owMap{transition:none}}
 #owSheet .x{display:block;margin:8px 0 0 auto;background:transparent;color:#d8c49a;min-height:36px;padding:4px 12px}
 #owToast{position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:5;pointer-events:none;opacity:0;transition:opacity .5s;color:#fff8ea;font:700 15px/1.3 "Noto Sans TC",system-ui,sans-serif;letter-spacing:.18em;text-shadow:0 1px 3px rgba(0,0,0,.7),0 0 14px rgba(0,0,0,.35);text-align:center;white-space:nowrap}
 #owToast small{display:block;font-size:11px;letter-spacing:.08em;font-weight:500;opacity:.85;margin-top:3px}
@@ -49,14 +66,19 @@
 #owHint{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:5;pointer-events:none;opacity:0;transition:opacity .6s;color:#fff8ea;font:600 12.5px/1.6 "Noto Sans TC",system-ui,sans-serif;text-align:center;text-shadow:0 1px 3px rgba(0,0,0,.8);width:min(520px,calc(100vw - 32px))}
 #owHint.on{opacity:1}
 body.ow #sandCard{bottom:calc(86px + env(safe-area-inset-bottom))}
-body:not(.ow) #owMap,body:not(.ow) #owPrompt{display:none}
+body:not(.ow) #owMap,body:not(.ow) #owPrompt,body:not(.ow) #owTalk{display:none}
 #owPlay{color:#3ff0d0}
 @media (max-width:720px){#owMap{top:auto;bottom:calc(88px + env(safe-area-inset-bottom));right:10px}}
 `;
   document.head.appendChild(css);
   const mk = (tag, id, html = '') => { const e = document.createElement(tag); e.id = id; e.innerHTML = html; document.body.appendChild(e); return e; };
   const mapBox = mk('div', 'owMap', '<b></b>'), mapCv = document.createElement('canvas'); mapBox.appendChild(mapCv);
-  const prompt = mk('div', 'owPrompt'), sheet = mk('div', 'owSheet'), toastEl = mk('div', 'owToast'), fadeEl = mk('div', 'owFade'), stickEl = mk('div', 'owStick', '<i></i>'), hintEl = mk('div', 'owHint');
+  const prompt = mk('button', 'owPrompt'), sheet = mk('div', 'owSheet'), talkEl = mk('div', 'owTalk'), toastEl = mk('div', 'owToast'), fadeEl = mk('div', 'owFade'), stickEl = mk('div', 'owStick', '<i></i>'), hintEl = mk('div', 'owHint');
+  prompt.type = 'button';
+  sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-modal', 'false');
+  talkEl.setAttribute('role', 'log'); talkEl.setAttribute('aria-live', 'polite');
+  toastEl.setAttribute('role', 'status'); toastEl.setAttribute('aria-live', 'polite');
+  mapBox.setAttribute('role', 'button'); mapBox.setAttribute('tabindex', '0'); mapBox.setAttribute('aria-label', '小地圖（按一下放大縮小，M 鍵開關）');
   const hud = document.querySelector('.hud');
   const playBtn = document.createElement('button'); playBtn.id = 'owPlay'; if (hud) hud.appendChild(playBtn);
   playBtn.onclick = () => (OW.active ? exit() : enter());
@@ -81,7 +103,8 @@ body:not(.ow) #owMap,body:not(.ow) #owPrompt{display:none}
     if (firstOut) {   // 第一次進來：站在正門外的前庭，面向大樓
       const door = O.SITE && O.SITE.door; const p = door ? { x: door.x, z: door.z + 4.2 } : { x: 0, z: 14 };
       O.placeOnFloor(d, GF, freeNear(GF, p));
-      d.heading = Math.PI; S.yaw = Math.PI; S.dist = 13; S.pitch = 0.55; S.intro = 2.8;
+      d.heading = Math.PI; d.body.rotation.y = d.heading;   // 面向大樓（之前只設 heading 沒轉身體，老闆背對大樓、臉朝鏡頭）
+      S.yaw = Math.PI; S.dist = 13; S.pitch = 0.55; S.intro = reduceMotion.matches ? 0 : 2.8; if (!S.intro) S.dist = S.distGoal;
     } else { S.yaw = d.heading; }
     S.firstEnter = false;
     O.camera.fov = 52; O.camera.near = 0.1;
@@ -94,7 +117,7 @@ body:not(.ow) #owMap,body:not(.ow) #owPrompt{display:none}
   function exit() {
     if (!OW.active) return;
     OW.active = false; setBtn();
-    closeSheet(); prompt.classList.remove('on'); stickEl.style.display = 'none';
+    closeSheet(); endTalk(); leaveGym(); prompt.classList.remove('on'); stickEl.style.display = 'none';
     boss.event = null; boss.moving = false; boss.nextThink = O.now() + 8;
     O.camera.fov = 30;
     O.setFocus(null);
@@ -143,7 +166,7 @@ body:not(.ow) #owMap,body:not(.ow) #owPrompt{display:none}
   const STAIR = { x: 15.6, z: -5.85 };
   function travel(fi, how) {
     if (fi < 0 || fi >= FL.length || fi === boss.fi) return;
-    closeSheet();
+    closeSheet(); endTalk(); leaveGym();
     fadeTo(() => {
       const from = boss.fi, pt = how === 'stairs' && !FL[fi].roof ? STAIR : { x: O.ELEV.x, z: O.ELEV.z + 0.6 };
       O.placeOnFloor(boss, fi, freeNear(fi, pt));
@@ -154,16 +177,20 @@ body:not(.ow) #owMap,body:not(.ow) #owPrompt{display:none}
       O.feed(`${boss.role.name}${how === 'stairs' ? '走樓梯' : '搭電梯'}到 ${f.tag}`, boss);
     });
   }
-  function fadeTo(fn) { S.fade = 0.0001; S.fadeFn = fn; }
+  function fadeTo(fn) { if (reduceMotion.matches) { fn(); return; } S.fade = 0.0001; S.fadeFn = fn; }
 
   /* ---------- 互動 ---------- */
+  const npcsHere = () => O.dolls.filter(o => o !== boss && o.fi === boss.fi && !o.hidden && !o.riding).map(o => ({ id: o.role.id, x: o.body.position.x, z: o.body.position.z, d: o }));
   function nearest() {
-    const p = boss.body.position, fi = boss.fi; let best = null, bd = 1.9;
-    for (const o of O.dolls) {
-      if (o === boss || o.fi !== fi || o.hidden || o.riding) continue;
-      const dd = Math.hypot(o.body.position.x - p.x, o.body.position.z - p.z); if (dd < bd) { bd = dd; best = { k: 'doll', d: o, label: `和${o.role.name}（${o.role.post}）說話` }; }
-    }
-    if (best) return best;
+    const p = boss.body.position, fi = boss.fi;
+    if (S.gym) return { k: 'gymleave', label: `離開${S.gym.name}（移動也會離開）` };
+    // 同事：2 公尺內出現、4 公尺外才消失（WORLD_CORE.talkNext，邊界不會一直閃）
+    const list = npcsHere(), id = WC.talkNext(S.nearId || null, { x: p.x, z: p.z }, list);
+    S.nearId = id;
+    // 健身房人多：站在器材旁（比同事更近）時優先給器材，不然永遠只能跟旁邊的人說話
+    const g = gymSpotNear();
+    if (id) { const o = list.find(n => n.id === id).d; if (!g || (S.talk && S.talk.d === o) || Math.hypot(o.body.position.x - p.x, o.body.position.z - p.z) < g.dist) return { k: 'doll', d: o, label: `和${o.role.name}（${o.role.post}）說話` }; }
+    if (g) return g;
     const LIB = window.YUYU_LIBRARY;   // 圖書館（另一條線做的 dashboard/library/）：靠近書架就能翻書
     if (LIB && LIB.nearBook) { try { const bk = LIB.nearBook(fi, p.x, p.z); if (bk) return { k: 'book', id: bk.id, label: `翻閱《${bk.title}》` }; } catch (e) { /* 圖書館出錯不影響走路 */ } }
     if (!S.out) {
@@ -175,41 +202,139 @@ body:not(.ow) #owMap,body:not(.ow) #owPrompt{display:none}
   }
   function interact() {
     const n = S.near; if (!n || S.sheet) return;
-    if (n.k === 'doll') talkTo(n.d);
+    if (n.k === 'doll') { if (S.talk && S.talk.d === n.d) endTalk(); else talkTo(n.d, 'key'); }
+    else if (n.k === 'gym') useGym(n.sp);
+    else if (n.k === 'gymleave') leaveGym();
+    else if (n.k === 'gympanel') gymPanel(n.sp);
     else if (n.k === 'lift') openSheet('搭電梯到', FL.map((f, i) => ({ label: f.tag, sub: f.name, cur: i === boss.fi, fn: () => travel(i, 'lift') })).reverse());
     else if (n.k === 'stairs') { const opt = []; if (boss.fi + 1 < FL.length) opt.push({ label: `上樓・${FL[boss.fi + 1].tag}`, sub: FL[boss.fi + 1].name, fn: () => travel(boss.fi + 1, 'stairs') }); if (boss.fi > 0) opt.push({ label: `下樓・${FL[boss.fi - 1].tag}`, sub: FL[boss.fi - 1].name, fn: () => travel(boss.fi - 1, 'stairs') }); openSheet('樓梯', opt); }
     else if (n.k === 'sand') O.openSand();
     else if (n.k === 'book') window.YUYU_LIBRARY.openBook(n.id);
   }
-  const PERIOD_HI = { 凌晨: '這麼晚還在？', 清晨: '早安！', 上午: '早安！', 中午: '午安～吃了嗎？', 下午: '午安！', 晚上: '晚安，辛苦了！' };
-  function talkTo(d) {
+  /* ---------- 說話：回什麼由角色自己的思維決定（WORLD_CORE.composeReply），不是寫死的台詞 ---------- */
+  const PERIOD_HI = WC.PERIOD_HI;
+  const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  function talkTo(d, how) {
+    if (S.talk) endTalk();
     const p = boss.body.position, q = d.body.position;
     boss.heading = Math.atan2(q.x - p.x, q.z - p.z); boss.body.rotation.y = boss.heading;
-    if (!d.moving && !(d.state.seat === 'chair' && d.arrived)) { d.heading = Math.atan2(p.x - q.x, p.z - q.z); d.body.rotation.y = d.heading; }
-    // 回話照他自己現在在做的事、自己的口頭禪；說什麼由角色資料決定，不是寫死的台詞
-    const st = d.state, quirk = d.quirks && d.quirks[0], hi = PERIOD_HI[O.ENV.period] || '老闆好！';
-    const lines = [`${hi}我在${st.k === 'sig' ? d.sig.n : st.n}。`];
-    if (st.say) lines.push(st.say);
-    if (quirk && quirk.say) lines.push(quirk.say);
-    O.speak(d, lines[Math.floor(Math.random() * lines.length)]);
-    O.select(d);   // 右側打開他的資料卡＋今天的日記
-    O.feed(`${boss.role.name}找${d.role.name}聊了一下`, d);
+    const seated = d.state.seat === 'chair' && d.arrived;
+    const day = WC.dayKey(Date.now()), tk = d.role.id + day, times = S.talkTimes.get(tk) || 0;
+    const st = d.state.k === 'sig' ? { k: 'sig', n: d.sig.n, say: d.sig.say } : d.state;
+    let extra = '';
+    if (d.role.id === 'coach' && GC && GCFG) extra = GC.coachAdvice(GC.weekSummary(ledger(), Date.now(), GCFG), O.ENV.h + O.ENV.m / 60, GCFG);
+    const R = WC.composeReply({ role: d.role, state: st, period: O.ENV.period, inEvent: !!(d.event && !(S.talk && S.talk.d === d)), timesToday: times, talks: (O.TALK && O.TALK.talks) || [], extra, seed: d.role.id + day + times });
+    S.talkTimes.set(tk, times + 1); S.talkCool.set(d, O.now());
+    if (!d.moving && !seated) { d.heading = Math.atan2(p.x - q.x, p.z - q.z); d.body.rotation.y = d.heading; }
+    const ev = R.accept ? O.joinEvent([d], 'ow-talk', 150) : null;   // 聊天中他不會自己走開；走遠或聊完才放他回去
+    S.talk = { d, ev, lines: R.lines, i: 0, t: 0, how };
+    document.body.classList.add('owTalking');
+    talkEl.innerHTML = `<h4>${esc(d.role.name)}・${esc(d.role.post)}</h4><div class="l"></div><button type="button">${R.accept ? '結束對話' : '好，晚點再來'}<span style="opacity:.6">（走遠也會結束）</span></button>`;
+    talkEl.querySelector('button').onclick = () => endTalk();
+    talkEl.classList.add('on');
+    if (reduceMotion.matches) { while (S.talk.i < S.talk.lines.length) showLine(); }
+    else showLine();
+    if (innerWidth >= 900) O.select(d);   // 大螢幕右側打開他的資料卡＋今天的日記（手機不開，免得擋住對話）
+    O.feed(R.accept ? `${boss.role.name}找${d.role.name}聊了一下` : `${d.role.name}請${boss.role.name}晚點再來`, d);
   }
-  function openSheet(title, opts) {
-    S.sheet = true; keys.clear();
-    sheet.innerHTML = `<h4>${title}</h4><div class="g">${opts.map((o, i) => `<button data-i="${i}" class="${o.cur ? 'cur' : ''}">${o.label}${o.sub ? `<small>${o.sub}</small>` : ''}</button>`).join('')}</div><button class="x">取消</button>`;
+  function showLine() {
+    const T0 = S.talk; if (!T0 || T0.i >= T0.lines.length) return;
+    const l = T0.lines[T0.i++], el = document.createElement('p'); el.className = l.who === 'boss' ? 'b' : ''; el.textContent = l.text;
+    talkEl.querySelector('.l').appendChild(el);
+    O.speak(l.who === 'boss' ? boss : T0.d, l.text);
+    T0.t = 0; T0.next = Math.min(3.4, 1.1 + l.text.length * 0.07);
+  }
+  function talkTick(dt) {
+    const T0 = S.talk; if (!T0) return;
+    if (T0.i < T0.lines.length && (T0.t += dt) >= T0.next) showLine();
+    // 走遠（超過 4 公尺）、換樓層、對方離開：對話結束
+    const p = boss.body.position, q = T0.d.body.position;
+    if (T0.d.fi !== boss.fi || T0.d.hidden || Math.hypot(p.x - q.x, p.z - q.z) > WC.TALK.exit) endTalk();
+  }
+  function endTalk() {
+    const T0 = S.talk; if (!T0) return; S.talk = null;
+    if (T0.ev) O.endEvent(T0.ev);
+    talkEl.classList.remove('on'); document.body.classList.remove('owTalking');
+  }
+
+  /* ---------- 7F 健身房：老闆自己用器材（GYM_CORE），體組成量測站、教練評估區看面板 ---------- */
+  const GYM_FI = FL.findIndex(f => f.tag === '7F');
+  const RG = () => window.OFFICE_REALISM && window.OFFICE_REALISM.gym;
+  const LEDGER_KEY = 'yuyuGymLedger';
+  function ledger() { try { return JSON.parse(localStorage.getItem(LEDGER_KEY)) || { days: {} }; } catch (e) { return { days: {} }; } }
+  function saveLedger(L) { try { localStorage.setItem(LEDGER_KEY, JSON.stringify(L)); } catch (e) { /* 無痕模式存不了就只記在這次 */ } }
+  function gymSpotNear() {
+    if (!GC || boss.fi !== GYM_FI) return null; const G = RG(); if (!G || !G.built) return null;
+    const p = boss.body.position; let best = null, bd = 1.15;
+    for (const sp of G.spots) {
+      const t = GC.TYPES[sp.type]; if (!t) continue;
+      const dd = Math.hypot(sp.x - p.x, sp.z - p.z); if (dd >= bd) continue;
+      const taken = sp.occ && sp.occ !== boss && !sp.occ.hidden && sp.occ.state && (sp.occ.state.gym || sp.occ.state.k === 'gym-assess');
+      bd = dd; best = t.panel ? { k: 'gympanel', sp, dist: dd, label: `看${t.name}` } : taken ? { k: 'gymbusy', sp, dist: dd, label: `${t.name}有人在用` } : { k: 'gym', sp, dist: dd, label: `使用${t.name}` };
+    }
+    return best;
+  }
+  function useGym(sp) {
+    const t = GC.TYPES[sp.type]; if (!t || !t.state) return;
+    const p = boss.body.position;
+    S.gym = { sp, name: t.name, type: sp.type, from: { x: p.x, z: p.z }, t: 0, t0: performance.now(), done: !t.cat };
+    sp.occ = boss;
+    p.x = sp.x; p.z = sp.z; boss.heading = sp.h || 0; boss.body.rotation.y = boss.heading; S.yaw = boss.heading;
+    O.setState(boss, t.state, { dest: { stay: true }, quiet: true }); boss.plan = [];
+    const hold = (GCFG && GCFG.session && GCFG.session.holdSec) || 6;
+    toast(t.name, t.cat ? `停留 ${hold} 秒完成一組・移動就離開` : '移動就離開');
+  }
+  function leaveGym() {
+    const G = S.gym; if (!G) return; S.gym = null;
+    if (G.sp.occ === boss) G.sp.occ = null;
+    const q = freeNear(boss.fi, G.from); boss.body.position.x = q.x; boss.body.position.z = q.z;
+    O.setState(boss, 'ow-free', { dest: { stay: true }, quiet: true }); boss.plan = [];
+  }
+  function gymTick(dt) {
+    const G = S.gym; if (!G || G.done) return;
+    const hold = (GCFG && GCFG.session && GCFG.session.holdSec) || 6;
+    G.t += dt; if ((performance.now() - G.t0) / 1000 < hold) return;   // 一組＝真的停留幾秒（牆上時間，畫面卡頓也不會拖長）
+    G.done = true;
+    const r = GC.settle(ledger(), G.type, Date.now(), GCFG); if (!r.s) return;
+    if (r.applied) saveLedger(r.ledger);
+    const sum = GC.weekSummary(r.ledger, Date.now(), GCFG);
+    toast(r.applied ? `完成一組${GC.CAT_NAME[r.s.cat]}・+${r.s.eq} 分` : '今天這項已經記過了', `本週有氧 ${sum.aerobic}/${sum.aerobicTarget} 分・肌力 ${sum.strengthDays}/${sum.strengthTarget} 天`);
+    O.feed(`${boss.role.name}在健身房${G.name}練了一組`, boss);
+  }
+  function gymPanel(sp) {
+    const t = GC.TYPES[sp.type], sum = GC.weekSummary(ledger(), Date.now(), GCFG);
+    if (t.panel === 'body') {
+      const P = GC.bodyPanel(GCFG, sum);
+      openSheet(t.name, [], `<table>${P.rows.map(r => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join('')}</table><p>${esc(P.note)}</p>`);
+    } else {
+      const adv = GC.coachAdvice(sum, O.ENV.h + O.ENV.m / 60, GCFG);
+      const coach = O.dolls.find(o => o.role.id === 'coach' && o.fi === boss.fi && !o.hidden);
+      if (coach) O.speak(coach, adv);
+      openSheet(t.name, [], `<table><tr><td>本週有氧</td><td>${sum.aerobic} / ${sum.aerobicTarget} 分</td></tr><tr><td>本週肌力</td><td>${sum.strengthDays} / ${sum.strengthTarget} 天</td></tr><tr><td>本週伸展</td><td>${sum.mobility} 分</td></tr></table><p>${coach ? esc(coach.role.name) + '：' : '教練不在，留言板寫著：'}${esc(adv)}</p><p>${esc((GCFG.guideline && GCFG.guideline.source) || '')}</p>`);
+    }
+  }
+  let sheetReturn = null;
+  function openSheet(title, opts, html = '') {
+    S.sheet = true; keys.clear(); sheetReturn = document.activeElement;
+    sheet.setAttribute('aria-label', title);
+    sheet.innerHTML = `<h4>${esc(title)}</h4>${html}${opts.length ? `<div class="g">${opts.map((o, i) => `<button type="button" data-i="${i}" class="${o.cur ? 'cur' : ''}" ${o.cur ? 'aria-current="true"' : ''}>${esc(o.label)}${o.sub ? `<small>${esc(o.sub)}</small>` : ''}</button>`).join('')}</div>` : ''}<button type="button" class="x">${opts.length ? '取消' : '關閉'}</button>`;
     sheet.querySelectorAll('.g button').forEach(b => (b.onclick = () => { const o = opts[+b.dataset.i]; if (o.cur) { closeSheet(); return; } o.fn(); }));
     sheet.querySelector('.x').onclick = closeSheet;
     sheet.classList.add('on'); prompt.classList.remove('on');
+    (sheet.querySelector('.g button:not(.cur)') || sheet.querySelector('.x')).focus({ preventScroll: true });
   }
-  function closeSheet() { S.sheet = false; sheet.classList.remove('on'); }
+  function closeSheet() {
+    if (!S.sheet) return; S.sheet = false; sheet.classList.remove('on');
+    if (sheetReturn && sheetReturn.focus && document.contains(sheetReturn) && sheetReturn !== document.body) sheetReturn.focus({ preventScroll: true }); else O.renderer.domElement.focus && O.renderer.domElement.focus({ preventScroll: true });
+    sheetReturn = null;
+  }
   prompt.onclick = () => interact();
 
   /* 同事看到老闆走近：自己決定要不要打招呼（看他在忙什麼、跟老闆熟不熟、上次招呼多久前） */
   function noticeTick() {
     const p = boss.body.position, tn = O.now();
     for (const o of O.dolls) {
-      if (o === boss || o.fi !== boss.fi || o.hidden || o.riding || o.moving || o.event) continue;
+      if (o === boss || o.fi !== boss.fi || o.hidden || o.riding || o.moving || o.event || (S.talk && S.talk.d === o)) continue;
       const dd = Math.hypot(o.body.position.x - p.x, o.body.position.z - p.z); if (dd > 2.4) continue;
       const last = S.greeted.get(o) || -1e9; if (tn - last < 120) continue;
       S.greeted.set(o, tn);
@@ -242,17 +367,26 @@ body:not(.ow) #owMap,body:not(.ow) #owPrompt{display:none}
     mapBox.querySelector('b').textContent = `${FL[fi].tag} ${FL[fi].name}`;
   }
   mapBox.onclick = () => { S.mapBig = !S.mapBig; };
+  mapBox.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); S.mapBig = !S.mapBig; } };
+  // 右上角已經有天氣徽章（weather.js 的 #wxBadge）：小地圖排在它下面，不疊在一起
+  let mapTopT = 0;
+  function placeMap(dt) {
+    if ((mapTopT -= dt) > 0) return; mapTopT = 0.5;
+    const wb = document.getElementById('wxBadge'); let top = 12;
+    if (wb && innerWidth >= 720) { const r = wb.getBoundingClientRect(); if (r.height && getComputedStyle(wb).display !== 'none' && r.right > innerWidth - 220) top = Math.round(r.bottom + 8); }
+    mapBox.style.setProperty('--owMapTop', top + 'px');
+  }
   function drawMap() {
     mapBox.style.display = S.mapOn && mapImg ? '' : 'none'; if (!mapImg || !S.mapOn) return;
     const small = innerWidth < 720, W = S.mapBig ? Math.min(innerWidth - 40, 420) : small ? 132 : 176, H = Math.round(W * mapImg.height / mapImg.width), dpr = Math.min(2, devicePixelRatio || 1);
     if (mapCv.width !== Math.round(W * dpr) || mapCv.height !== Math.round(H * dpr)) { mapCv.width = Math.round(W * dpr); mapCv.height = Math.round(H * dpr); mapCv.style.width = W + 'px'; mapCv.style.height = H + 'px'; }
     const x = mapCv.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.imageSmoothingEnabled = true; x.clearRect(0, 0, W, H); x.drawImage(mapImg, 0, 0, W, H);
-    const sx = W / (mapRect.x1 - mapRect.x0), sz = H / (mapRect.z1 - mapRect.z0), to = (px, pz) => [(px - mapRect.x0) * sx, (pz - mapRect.z0) * sz];
+    const MT = WC.mapTransform(mapRect, W, H), to = (px, pz) => MT.to(px, pz);   // 超出平面圖的點夾在邊上（戶外走遠不會畫到圖外）
     // 房間名（大地圖才標）
     if (S.mapBig) { x.font = '600 10px "Noto Sans TC",system-ui'; x.fillStyle = 'rgba(60,46,30,.85)'; x.textAlign = 'center'; FL[mapFi].rooms.forEach(r => { if (r.cx == null) return; const [a, b] = to(r.cx, r.cz); x.fillText(r.name, a, b); }); }
     // 電梯、樓梯
     const [ex, ez] = to(O.ELEV.x, O.ELEV.z); x.fillStyle = '#3a7bd5'; x.fillRect(ex - 3, ez - 3, 6, 6);
-    O.dolls.forEach(o => { if (o === boss || o.fi !== mapFi || o.hidden || o.riding) return; const [a, b] = to(o.body.position.x, o.body.position.z); x.fillStyle = 'rgba(70,120,90,.95)'; x.beginPath(); x.arc(a, b, 2.2, 0, TAU); x.fill(); });
+    O.dolls.forEach(o => { if (o === boss || o.fi !== mapFi || o.hidden || o.riding || !MT.inside(o.body.position.x, o.body.position.z)) return; const [a, b] = to(o.body.position.x, o.body.position.z); x.fillStyle = 'rgba(70,120,90,.95)'; x.beginPath(); x.arc(a, b, 2.2, 0, TAU); x.fill(); });
     const p = boss.body.position, [a, b] = to(p.x, p.z), h = boss.heading;
     // 視野扇形（朝鏡頭看的方向）
     x.fillStyle = 'rgba(232,195,106,.32)'; x.beginPath(); x.moveTo(a, b); const r = 22; const fa = Math.atan2(Math.cos(S.yaw), Math.sin(S.yaw)); x.arc(a, b, r, fa - 0.5, fa + 0.5); x.closePath(); x.fill();
@@ -264,11 +398,12 @@ body:not(.ow) #owMap,body:not(.ow) #owPrompt{display:none}
   addEventListener('keydown', e => {
     if (!OW.active || e.target.tagName === 'INPUT') return;
     const k = e.key.toLowerCase();
-    if (S.sheet) { if (k === 'escape') closeSheet(); return; }
+    if (S.sheet) { if (k === 'escape') { e.preventDefault(); closeSheet(); } return; }
+    if (e.target.closest && e.target.closest('button,a,[role=button]') && (k === 'enter' || k === ' ')) return;   // 鍵盤在按鈕上：交給按鈕自己
     if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'shift'].includes(k)) { keys.add(k); e.preventDefault(); }
     if (k === 'e' || k === 'enter' || k === ' ') { e.preventDefault(); interact(); }
     if (k === 'm') S.mapOn = !S.mapOn;
-    if (k === 'escape') O.select(null);
+    if (k === 'escape') { if (S.talk) endTalk(); else O.select(null); }
   });
   addEventListener('keyup', e => keys.delete(e.key.toLowerCase()));
   addEventListener('blur', () => keys.clear());
@@ -315,17 +450,16 @@ body:not(.ow) #owMap,body:not(.ow) #owPrompt{display:none}
       if (keys.has('d') || keys.has('arrowright')) ix += 1; if (keys.has('a') || keys.has('arrowleft')) ix -= 1;
       if (stick) { ix += stick.x; iz -= stick.y; if (Math.hypot(stick.x, stick.y) > 0.92) run = true; }
     }
-    const L = Math.hypot(ix, iz); if (L > 1) { ix /= L; iz /= L; }
-    const moving = L > 0.12 && S.fade === 0;
+    // 位移＝速度（公尺／秒）× dt：60Hz、120Hz、144Hz 走一樣快（PR #114 審閱必修：之前的 2D 版每格固定步長，120Hz 變兩倍）
+    const mv = S.fade === 0 ? WC.moveDelta({ ix, iz }, S.yaw, run, dt) : null;
+    const moving = !!mv;
     if (moving) {
-      const fx = Math.sin(S.yaw), fz = Math.cos(S.yaw), rx = -Math.cos(S.yaw), rz = Math.sin(S.yaw);
-      const mx = fx * iz + rx * ix, mz = fz * iz + rz * ix, ml = Math.hypot(mx, mz) || 1;
-      const sp = (run ? 4.6 : 2.3) * Math.min(1, L);
-      moveBy(mx / ml * sp * dt, mz / ml * sp * dt);
-      const want = Math.atan2(mx, mz); let df = want - d.heading; df = Math.atan2(Math.sin(df), Math.cos(df)); d.heading += df * Math.min(1, dt * 12); d.body.rotation.y = d.heading;
-      d.speed = run ? 4.6 : 2.3;
+      if (S.gym) leaveGym();   // 在器材上一動就下來
+      moveBy(mv.dx, mv.dz);
+      d.heading = WC.dampAngle(d.heading, mv.heading, 14, dt); d.body.rotation.y = d.heading;
+      d.speed = mv.speed;
       // 走路時鏡頭慢慢回到人背後（像動作遊戲），自己轉過視角就先不搶
-      if (!look && !stick) { let dy = d.heading - S.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); if (Math.abs(dy) < 2.4) S.yaw += dy * Math.min(1, dt * 1.2); }
+      if (!look && !stick && Math.abs(WC.wrapAngle(d.heading - S.yaw)) < 2.4) S.yaw = WC.dampAngle(S.yaw, d.heading, 1.3, dt);
     }
     d.moving = moving; d.arrived = !moving;
     // 進出大樓：換可見範圍
@@ -334,19 +468,28 @@ body:not(.ow) #owMap,body:not(.ow) #owPrompt{display:none}
     // 走進新房間：上方淡淡浮出房名
     const r = out ? (O.SITE ? '戶外・' + O.SITE.nameAt(d.body.position.x, d.body.position.z) : '戶外') : ((O.roomAt(d.fi, d.body.position.x, d.body.position.z) || {}).name || '');
     if (r !== S.room) { if (r && S.room !== null && !out) toast(r, FL[d.fi].tag); S.room = r; }
-    // 互動提示
+    // 互動提示（一顆按鈕：滑鼠點、手指點、鍵盤 E／Enter 都可以）
     S.near = S.sheet || S.fade ? null : nearest();
-    if (S.near) { const lab = `<kbd>${touchDev ? '點' : 'E'}</kbd>${S.near.label}`; if (prompt.innerHTML !== lab) prompt.innerHTML = lab; prompt.classList.add('on'); } else prompt.classList.remove('on');
+    if (S.near && S.near.k !== 'gymbusy') { const lab = `<kbd aria-hidden="true">${touchDev ? '點' : 'E'}</kbd>${esc(S.near.label)}`; if (prompt.innerHTML !== lab) { prompt.innerHTML = lab; prompt.setAttribute('aria-label', S.near.label); } prompt.classList.add('on'); }
+    else if (S.near) { const lab = esc(S.near.label); if (prompt.innerHTML !== lab) prompt.innerHTML = lab; prompt.classList.add('on'); }
+    else prompt.classList.remove('on');
+    // 走近說話：走過去、停下來、面向他（不是擦身而過），就自動開口；同一個人 45 秒內不重複
+    if (S.near && S.near.k === 'doll' && !S.talk && !S.sheet) {
+      const o = S.near.d, p = d.body.position, last = S.talkCool.get(o) || -1e9;
+      if (O.now() - last > 45 && WC.approached({ x: p.x, z: p.z }, d.heading, { x: o.body.position.x, z: o.body.position.z }, S.wasMoving, moving)) talkTo(o, 'walk');
+    }
+    S.wasMoving = moving;
+    talkTick(dt); gymTick(dt);
     if ((noticeT += dt) > 0.5) { noticeT = 0; noticeTick(); }
     if (toastT > 0 && (toastT -= dt) <= 0) toastEl.classList.remove('on');
     if (hintT > 0 && (hintT -= dt) <= 0) hintEl.classList.remove('on');
-    drawMap();
+    placeMap(dt); drawMap();
   }
   function cam(camera) {
-    const tn = performance.now(), dt = Math.min(0.1, (tn - S.last) / 1000); S.last = tn;
+    const tn = performance.now(), dt = WC.clampDt((tn - S.last) / 1000); S.last = tn;
     if (dt > 0) step(dt);
-    if (S.intro > 0) { S.intro -= dt; S.distGoal = 5.6; S.pitch += (0.36 - S.pitch) * Math.min(1, dt * 1.4); }
-    S.dist += (S.distGoal - S.dist) * Math.min(1, dt * (S.intro > 0 ? 1.1 : 6));
+    if (S.intro > 0) { S.intro -= dt; S.distGoal = 5.6; S.pitch = WC.damp(S.pitch, 0.36, 1.4, dt); }
+    S.dist = WC.damp(S.dist, S.distGoal, S.intro > 0 ? 1.1 : 6, dt);
     const d = boss, gy = O.floorY(d.fi);
     tgt.set(d.body.position.x, gy + d.body.position.y + 0.95, d.body.position.z);
     const cp = Math.cos(S.pitch), sp = Math.sin(S.pitch);
