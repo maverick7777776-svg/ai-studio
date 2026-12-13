@@ -1,115 +1,215 @@
 {
-  "version": 4,
-  "rule": "一套書目、每本標原文或研究；原文保原樣、研究放結論、成對一起呈現對照不混寫；私人原檔不進公開 repo，只登記索引；AI伺服器14集原集 locked 不改內容順序，拆解館展區與研究另建",
-  "catalog": [
-    {
-      "id": "orig-fitness-spec",
-      "kind": "original",
-      "isbn": "無",
-      "title": "虛擬健身規格原文 483 行",
-      "note": "保原樣，不縮水"
-    },
-    {
-      "id": "orig-xianxia-videos",
-      "kind": "original",
-      "isbn": "無",
-      "title": "仙俠三支影片原檔",
-      "note": "60.6／37.7／45.9 秒，原檔不公開上傳"
-    },
-    {
-      "id": "orig-ai-server-14",
-      "kind": "original",
-      "isbn": "無",
-      "title": "AI 伺服器 1-14 集",
-      "locked": true,
-      "note": "原集鎖定不改內容順序；10F 拆解館 14 站與研究成對呈現"
-    },
-    {
-      "id": "res-fitness-papers",
-      "kind": "research",
-      "isbn": "無",
-      "title": "健身研究四檔與 57 筆文獻矩陣",
-      "linksTo": "orig-fitness-spec"
-    },
-    {
-      "id": "res-xianxia-notes",
-      "kind": "research",
-      "isbn": "無",
-      "title": "仙俠三支影片學習筆記",
-      "linksTo": "orig-xianxia-videos",
-      "note": "浮島紅橋藏經閣、夜景倒影，只學方法"
-    },
-    {
-      "id": "res-plan-to-3d",
-      "kind": "research",
-      "isbn": "無",
-      "title": "平面圖變 3D 導覽方法",
-      "note": "plan.json 單一真版本"
-    },
-    {
-      "id": "res-mohist",
-      "kind": "research",
-      "isbn": "無",
-      "title": "鉅墨 AI 遊戲開發技巧 78 條"
-    },
-    {
-      "id": "res-crystal-palace",
-      "kind": "research",
-      "isbn": "無",
-      "title": "水晶宮重建方法",
-      "note": "玻璃光線、每區不同風格"
-    },
-    {
-      "id": "res-github-skills",
-      "kind": "research",
-      "isbn": "無",
-      "title": "GitHub 技能清單 12 專案",
-      "note": "WorkAdventure/AI Town/three.js/Tiled/wger/free-exercise-db/anthropics-skills/GSAP/PixiJS，只學方法"
-    },
-    {
-      "id": "res-claude-skills-191",
-      "kind": "research",
-      "isbn": "無",
-      "title": "Claude 儲存 Skill 191 個對照",
-      "note": "自存18+內建13+外掛160，逐一應用位置見 PR #115 第8節"
-    },
-    {
-      "id": "orig-gpt63-driving",
-      "kind": "original",
-      "isbn": "無",
-      "title": "GPT 6.3 駕駛渲染影片原檔",
-      "note": "使用者原話「Gpt6.3渲染真的太牛逼了」；原檔不公開上傳，索引登記"
-    },
-    {
-      "id": "res-gpt63-driving",
-      "kind": "research",
-      "isbn": "無",
-      "title": "駕駛渲染質感學習：黃昏光線濕路反射第一人稱導覽",
-      "linksTo": "orig-gpt63-driving",
-      "note": "黃金時刻逆光、霧、濕路鏡面、光暈、長影；應用導覽/花園/紅橋/展示廳，只學方法"
-    },
-    {
-      "id": "orig-abandoned-pool",
-      "kind": "original",
-      "isbn": "無",
-      "title": "廢棄泳池第一人稱渲染影片原檔",
-      "note": "原檔不公開上傳，索引登記"
-    },
-    {
-      "id": "res-abandoned-pool",
-      "kind": "research",
-      "isbn": "無",
-      "title": "泳池渲染質感學習：光束灰塵積水反射材質明暗手電筒",
-      "linksTo": "orig-abandoned-pool",
-      "note": "體積光、積水反射、風化材質、明暗、手電筒；應用健身恢復/藏經閣/展示廳，只學方法"
-    },
-    {
-      "id": "res-ai-server-14",
-      "kind": "research",
-      "isbn": "無",
-      "title": "AI 伺服器 1-14 集研究與拆解館：整櫃到電網、106 家供應商地圖",
-      "linksTo": "orig-ai-server-14",
-      "note": "研究另寫不混原文；量化只作證據不單獨買賣訊號"
-    }
-  ]
+ "version": 5,
+ "rule": "圖書館只整理歸類原文/影片/連結/研究，隨時觀看翻看搜尋；一套書目每本標原文或研究、成對一起呈現不混寫；絕密資料不進圖書館（私人保險區授權角色）；技能不進圖書館（8F演練場與角色身上）；私人原檔不進公開repo只登記索引；AI伺服器14集原集locked不改內容順序",
+ "catalog": [
+  {
+   "id": "orig-fitness-spec",
+   "kind": "original",
+   "isbn": "無",
+   "title": "虛擬健身規格原文 483 行",
+   "note": "保原樣，不縮水",
+   "shelf": "原文區",
+   "browse": [
+    "翻看",
+    "搜尋",
+    "成對對照"
+   ],
+   "media": "text"
+  },
+  {
+   "id": "orig-xianxia-videos",
+   "kind": "original",
+   "isbn": "無",
+   "title": "仙俠三支影片原檔",
+   "note": "60.6／37.7／45.9 秒，原檔不公開上傳",
+   "shelf": "原文區",
+   "browse": [
+    "翻看",
+    "搜尋",
+    "成對對照"
+   ],
+   "media": "video"
+  },
+  {
+   "id": "orig-ai-server-14",
+   "kind": "original",
+   "isbn": "無",
+   "title": "AI 伺服器 1-14 集",
+   "locked": true,
+   "note": "原集鎖定不改內容順序；10F AI伺服器助理工作區查資料分析開會派工，原文研究成對翻看",
+   "shelf": "原文區",
+   "browse": [
+    "翻看",
+    "搜尋",
+    "成對對照"
+   ],
+   "media": "text"
+  },
+  {
+   "id": "res-fitness-papers",
+   "kind": "research",
+   "isbn": "無",
+   "title": "健身研究四檔與 57 筆文獻矩陣",
+   "linksTo": "orig-fitness-spec",
+   "shelf": "研究區",
+   "browse": [
+    "翻看",
+    "搜尋",
+    "成對對照"
+   ],
+   "media": "text"
+  },
+  {
+   "id": "res-xianxia-notes",
+   "kind": "research",
+   "isbn": "無",
+   "title": "仙俠三支影片學習筆記",
+   "linksTo": "orig-xianxia-videos",
+   "note": "浮島紅橋藏經閣、夜景倒影，只學方法",
+   "shelf": "研究區",
+   "browse": [
+    "翻看",
+    "搜尋",
+    "成對對照"
+   ],
+   "media": "video"
+  },
+  {
+   "id": "res-plan-to-3d",
+   "kind": "research",
+   "isbn": "無",
+   "title": "平面圖變 3D 導覽方法",
+   "note": "plan.json 單一真版本",
+   "shelf": "研究區",
+   "browse": [
+    "翻看",
+    "搜尋",
+    "成對對照"
+   ],
+   "media": "text"
+  },
+  {
+   "id": "res-mohist",
+   "kind": "research",
+   "isbn": "無",
+   "title": "鉅墨 AI 遊戲開發技巧 78 條",
+   "shelf": "研究區",
+   "browse": [
+    "翻看",
+    "搜尋",
+    "成對對照"
+   ],
+   "media": "text"
+  },
+  {
+   "id": "res-crystal-palace",
+   "kind": "research",
+   "isbn": "無",
+   "title": "水晶宮重建方法",
+   "note": "玻璃光線、每區不同風格",
+   "shelf": "研究區",
+   "browse": [
+    "翻看",
+    "搜尋",
+    "成對對照"
+   ],
+   "media": "text"
+  },
+  {
+   "id": "orig-gpt63-driving",
+   "kind": "original",
+   "isbn": "無",
+   "title": "GPT 6.3 駕駛渲染影片原檔",
+   "note": "使用者原話「Gpt6.3渲染真的太牛逼了」；原檔不公開上傳，索引登記",
+   "shelf": "原文區",
+   "browse": [
+    "翻看",
+    "搜尋",
+    "成對對照"
+   ],
+   "media": "video"
+  },
+  {
+   "id": "res-gpt63-driving",
+   "kind": "research",
+   "isbn": "無",
+   "title": "駕駛渲染質感學習：黃昏光線濕路反射第一人稱導覽",
+   "linksTo": "orig-gpt63-driving",
+   "note": "黃金時刻逆光、霧、濕路鏡面、光暈、長影；應用導覽/花園/紅橋/展示廳，只學方法",
+   "shelf": "研究區",
+   "browse": [
+    "翻看",
+    "搜尋",
+    "成對對照"
+   ],
+   "media": "text"
+  },
+  {
+   "id": "orig-abandoned-pool",
+   "kind": "original",
+   "isbn": "無",
+   "title": "廢棄泳池第一人稱渲染影片原檔",
+   "note": "原檔不公開上傳，索引登記",
+   "shelf": "原文區",
+   "browse": [
+    "翻看",
+    "搜尋",
+    "成對對照"
+   ],
+   "media": "video"
+  },
+  {
+   "id": "res-abandoned-pool",
+   "kind": "research",
+   "isbn": "無",
+   "title": "泳池渲染質感學習：光束灰塵積水反射材質明暗手電筒",
+   "linksTo": "orig-abandoned-pool",
+   "note": "體積光、積水反射、風化材質、明暗、手電筒；應用健身恢復/藏經閣/展示廳，只學方法",
+   "shelf": "研究區",
+   "browse": [
+    "翻看",
+    "搜尋",
+    "成對對照"
+   ],
+   "media": "text"
+  },
+  {
+   "id": "res-ai-server-14",
+   "kind": "research",
+   "isbn": "無",
+   "title": "AI 伺服器 1-14 集研究：整櫃到電網、106 家供應商（助理工作區用）",
+   "linksTo": "orig-ai-server-14",
+   "note": "研究另寫不混原文；量化只作證據不單獨買賣訊號",
+   "shelf": "研究區",
+   "browse": [
+    "翻看",
+    "搜尋",
+    "成對對照"
+   ],
+   "media": "text"
+  }
+ ],
+ "classification": {
+  "library": [
+   "original",
+   "research"
+  ],
+  "notLibrary": {
+   "secret": "private-vault",
+   "skill": "arena+roles",
+   "quant-private": "finance-private"
+  }
+ },
+ "movedOut": [
+  {
+   "id": "res-github-skills",
+   "to": "dashboard/world/skills-audit.json + 8F技能演練場/角色toolkit",
+   "reason": "技能與圖書館分開"
+  },
+  {
+   "id": "res-claude-skills-191",
+   "to": "dashboard/world/skills-audit.json + 8F技能演練場/角色toolkit",
+   "reason": "技能與圖書館分開"
+  }
+ ]
 }

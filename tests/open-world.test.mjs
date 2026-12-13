@@ -71,10 +71,10 @@ test('3D橋接：對話鎖定2m進4m出、pointercancel清按鍵、虛擬標示'
 import audit from '../dashboard/world/skills-audit.json' with { type: 'json' };
 test('擴建：新增樓層浮島紅橋連接、AI伺服器拆解館10F', () => {
   assert.equal(plan.floors.length, 7);
-  assert.deepEqual(plan.floors.map(f=>f.name), ['健身專屬樓層','藏經閣樓層','技能演練場','作品展示廳','休息花園','金融辦公室樓層','AI 伺服器拆解館']);
+  assert.deepEqual(plan.floors.map(f=>f.name), ['健身專屬樓層','藏經閣樓層','技能演練場','作品展示廳','休息花園','金融辦公室樓層','AI 伺服器助理工作區']);
   assert.ok(plan.zones.some(z=>z.id==='arena') && plan.zones.some(z=>z.id==='gallery'));
   assert.ok(plan.bridges.filter(b=>b.kind==='red-bridge').length >= 6);
-  assert.ok(plan.floors.some(f=>f.name==='AI 伺服器拆解館' && f.level==='10F'));
+  assert.ok(plan.floors.some(f=>f.name==='AI 伺服器助理工作區' && f.level==='10F'));
 });
 test('擴建：新增角色有崗位作息對話任務', () => {
   const ids=['sparring-coach','stacks-keeper','acceptance-clerk','arena-master','gallery-host','rest-garden-host','onboarding-buddy','skills-auditor'];
@@ -290,9 +290,9 @@ test('AI伺服器1-14集：106家供應商地圖34+44+28、不編造名單', () 
   assert.deepEqual(m.namedInSource, ['台積電','鴻海','緯創','川湖']);
   assert.ok(m.fields.includes('毛利率') && m.rule.includes('不編造'));
 });
-test('AI伺服器1-14集：拆解館樓層紅橋角色技能、量化證據不單獨訊號、驗收', () => {
+test('AI伺服器1-14集：助理工作區樓層紅橋角色技能、量化證據不單獨訊號、驗收', () => {
   const zone = plan.zones.find(z=>z.id==='ai-server-hall');
-  assert.ok(zone && zone.floor==='10F' && zone.style.includes('14站'));
+  assert.ok(zone && zone.floor==='10F' && zone.style.includes('助理工作區') || zone.style.includes('量化證據'));
   assert.ok(plan.bridges.filter(b=>b.to==='ai-server-hall').length >= 4);
   const guides = plan.npcs.filter(n=>n.zoneId==='ai-server-hall');
   assert.ok(guides.length >= 4 && guides.every(n=>n.skill && n.schedule && n.line && n.task));
@@ -304,5 +304,33 @@ test('AI伺服器1-14集：拆解館樓層紅橋角色技能、量化證據不�
   const acc = teardownAcceptance(teardown, books, plan);
   assert.equal(acc.pass, true, acc.issues.join('；')); assert.match(acc.screenshot, /不宣稱/);
   const html = fs.readFileSync(new URL('../dashboard/open-world.html', import.meta.url), 'utf8');
-  assert.match(html, /AI 伺服器拆解館/); assert.match(html, /爆炸拆解/); assert.match(html, /106 家台灣供應商地圖/);
+  assert.match(html, /AI 伺服器助理工作區/); assert.doesNotMatch(html, /拆解館/); assert.match(html, /爆炸拆解/); assert.match(html, /106 家台灣供應商地圖/);
+});
+
+import skillsAudit from '../dashboard/world/skills-audit.json' with { type: 'json' };
+import { classifyItem, classificationAudit, aiServerAssistantTask } from '../dashboard/world/world-core.mjs';
+test('分類分離：自己會分，圖書館只原文研究翻看', () => {
+  assert.equal(classifyItem({ title: '絕密庫存' }).zoneId, 'private-vault');
+  assert.equal(classifyItem({ kind: 'skill', title: 'Claude Skill' }).zoneId, 'arena');
+  assert.equal(classifyItem({ kind: 'original', title: '影片原檔' }).shelf, '藏經閣原文區');
+  assert.equal(classifyItem({ kind: 'research', title: '學習筆記' }).shelf, '藏經閣研究區');
+  assert.ok(!books.catalog.some(b => /Skill|技能清單/.test(b.title)), '技能不進圖書館');
+  assert.ok(books.catalog.every(b => ['original','research'].includes(b.kind) && b.shelf && b.browse.includes('翻看')));
+  const audit = classificationAudit({ plan, books, skillsAudit });
+  assert.equal(audit.pass, true, audit.issues.join('；'));
+  const vault = plan.zones.find(z => z.id === 'private-vault');
+  assert.equal(vault.publicData, false); assert.ok(vault.authorizedRoles.length >= 3);
+  const rep = patrolAudit({ plan, books, gym, characters: minds.characters, skillsAudit, publicText: '虛擬工作室' });
+  assert.ok(rep.checks.find(c => c.name === '分類分離').pass);
+  const html = fs.readFileSync(new URL('../dashboard/open-world.html', import.meta.url), 'utf8');
+  assert.match(html, /搜尋翻看/); assert.match(html, /絕密保險區/); assert.match(html, /技能演練場/);
+});
+test('AI伺服器助理工作區：查分析開會派工量化證據，不是展覽', () => {
+  const zone = plan.zones.find(z => z.id === 'ai-server-hall');
+  assert.match(zone.name, /助理工作區/); assert.doesNotMatch(zone.name + zone.style, /拆解館/);
+  const task = aiServerAssistantTask(teardown, { ep: 9 });
+  assert.equal(task.notExhibition, true);
+  assert.deepEqual(task.steps.map(x => x.step), ['查資料','分析','開會','派工','量化證據']);
+  assert.equal(task.steps.at(-1).signal, false);
+  assert.equal(teardown.role.includes('不是展覽展示'), true);
 });

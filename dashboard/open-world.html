@@ -9,13 +9,15 @@ canvas{width:100%;height:62vh;background:linear-gradient(#2b4a67,#e8a15c);border
 .pad{display:grid;grid-template-columns:repeat(3,52px);gap:6px;justify-content:center;margin-top:8px}
 .skip{position:absolute;left:-9999px}.skip:focus{left:8px;top:8px;background:#ffd166;color:#10201c;padding:10px;z-index:9}body.hc{background:#000;color:#fff}body.hc .panel{background:#111;border-color:#fff}body.big{font-size:118%}</style></head><body><a class="skip" href="#dialogue">跳到對話</a>
 <header><strong>萬錨島開放式世界（平面檢視・3D 見 office3d 老闆操控）</strong><span id="zone">中央主館</span>
-<button id="btnLibrary">藏經閣</button><button id="btnAiServer">AI伺服器拆解館</button><button id="btnFinance">金融辦公室</button><button id="btnGym">健身房</button><button id="btnHome">回主館</button><button id="btnTour">第一人稱導覽</button><button id="btnIso">等角檢視</button><button id="btnSound">空間音效</button><button id="btnTorch">手電筒</button>
+<button id="btnLibrary">藏經閣</button><button id="btnAiServer">AI伺服器助理工作區</button><button id="btnFinance">金融辦公室</button><button id="btnGym">健身房</button><button id="btnHome">回主館</button><button id="btnTour">第一人稱導覽</button><button id="btnIso">等角檢視</button><button id="btnSound">空間音效</button><button id="btnTorch">手電筒</button>
 <span class="muted">WASD／方向鍵／手機按鍵移動，走近角色說話，走開結束</span></header>
 <div id="wrap"><div><canvas id="cv" width="960" height="600" aria-label="開放式世界畫布"></canvas>
 <div class="pad"><span></span><button data-k="up">↑</button><span></span><button data-k="left">←</button><button data-k="down">↓</button><button data-k="right">→</button></div></div>
 <aside><section class="panel"><h3>對話</h3><div id="dialogue" role="status" aria-live="polite" tabindex="-1">走近 GPT 大腦、工匠、秘書、索典人或教練。</div></section>
-<section class="panel" id="libraryPanel"><h3>藏經閣（一套書目・標原文／研究）</h3><div id="books" class="muted">載入書目…</div></section>
-<section class="panel" id="aiServerPanel"><h3>AI 伺服器拆解館（10F・1–14 集）</h3>
+<section class="panel" id="libraryPanel"><h3>藏經閣（整理歸類・隨時觀看翻看）</h3><p class="muted">只放原文／影片／連結／研究；絕密在保險區、技能在演練場，不混圖書館。</p><label>搜尋翻看 <input id="bookSearch" type="search" aria-label="搜尋書目"></label> <button id="btnFlip">翻下一對</button><div id="books" class="muted">載入書目…</div></section>
+<section class="panel" id="vaultPanel"><h3>絕密保險區（B1）</h3><p class="muted">授權角色才進；公開庫、圖書館、存檔都不放絕密與私人庫存。</p></section>
+<section class="panel" id="skillsPanel"><h3>技能演練場（8F）</h3><p class="muted">技能在演練場與角色身上演練驗收，不進圖書館書目。</p></section>
+<section class="panel" id="aiServerPanel"><h3>AI 伺服器助理工作區（10F・1–14 集・查資料分析開會派工，不是展覽）</h3>
 <div id="aiServer" class="muted">載入 14 站…</div>
 <p><button id="btnEpPrev">上一站</button> <button id="btnEpNext">下一站</button></p>
 <label>爆炸拆解 <input id="explode" type="range" min="0" max="100" value="50" aria-label="爆炸拆解程度"></label>
@@ -71,7 +73,7 @@ btnTour.onclick=()=>tour=tour?null:{i:0};btnIso.onclick=()=>iso=!iso;btnTorch.on
 let audio=null;btnSound.onclick=()=>{if(audio){audio.ctx.close();audio=null;btnSound.textContent='空間音效';return}const ctx=new AudioContext(),osc=ctx.createOscillator(),gain=ctx.createGain(),pan=ctx.createStereoPanner();osc.type='sine';osc.frequency.value=196;gain.gain.value=.04;osc.connect(gain).connect(pan).connect(ctx.destination);osc.start();audio={ctx,gain,pan};btnSound.textContent='關閉音效'};
 setInterval(()=>{if(audio){const a=spatialAudio(boss,{x:0,y:0});audio.gain.gain.value=.015+a.gain*.06;audio.pan.pan.value=a.pan}},250);
 addEventListener('scroll',()=>document.documentElement.style.setProperty('--story',scrollProgress(scrollY,document.documentElement.scrollHeight,innerHeight)),{passive:true});
-try{const b=await (await fetch('./library/books.json')).json();books.innerHTML=catalogPairs(b).map(p=>`<div class="pair"><div><b>原文</b><br>${p.original?escapeHtml(p.original.title)+(p.original.locked?'（鎖定不動）':''):'—'}</div><div><b>研究</b><br>${p.research?escapeHtml(p.research.title):'待研究'}</div></div>`).join('')}catch{books.textContent='原文區／研究區骨架已建，書目載入需用伺服器開啟。'}
+try{const b=await (await fetch('./library/books.json')).json();const pairs=catalogPairs(b);let flip=0;const renderBooks=()=>{const q=(bookSearch.value||'').trim();const list=pairs.filter(p=>!q||JSON.stringify(p).includes(q));books.innerHTML=list.map((p,i)=>`<div class="pair" ${i===flip%Math.max(list.length,1)?'style="outline:2px solid #ffd166"':''}><div><b>原文</b><br>${p.original?escapeHtml(p.original.title)+(p.original.locked?'（鎖定不動）':''):'—'}</div><div><b>研究</b><br>${p.research?escapeHtml(p.research.title):'待研究'}</div></div>`).join('')||'查無此書，換關鍵字翻看。'};bookSearch.oninput=renderBooks;btnFlip.onclick=()=>{flip++;renderBooks()};renderBooks()}catch{books.textContent='原文區／研究區骨架已建，書目載入需用伺服器開啟。'}
 gym.textContent=(plan.gymZones||fallback.gymZones).join('、');
 
 // 細節補齊：存檔備份恢復、巡檢、無障礙切換、錯誤不白屏。
@@ -114,6 +116,6 @@ btnEpPrev.onclick=()=>{ep=Math.max(1,ep-1);renderAi()};
 btnEpNext.onclick=()=>{ep=Math.min(14,ep+1);renderAi()};
 explode.oninput=renderAi;
 try{data=await (await fetch('./ai-server/teardown-1-14.json')).json();renderAi()}
-catch{aiServer.textContent='拆解館資料載入需用伺服器開啟；14 站資料檔已建。'}
+catch{aiServer.textContent='助理工作區資料載入需用伺服器開啟；14 個工作台資料檔已建。'}
 </script></body></html>
 

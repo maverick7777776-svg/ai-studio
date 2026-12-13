@@ -459,7 +459,8 @@ export function zoneDesignSpec(zoneId) {
     garden: ['黃昏逆光霧氣白鶴', '茶席木石水景', '鳥鳴流水', '休息恢復不催促'],
     dock: ['碼頭燈與水面反射', '繩索木棧道', '浪聲與船笛', '出入登記與疏散出口'],
     'finance-hall': ['螢幕牆冷光不刺眼', '深色桌面與玻璃隔間', '行情提示低音量', '量化平台關卡動作一目了然'],
-    'ai-server-hall': ['玻璃光線與資料電熱流線發光', '矽銅玻璃金屬冷卻液分材質', '機櫃風扇與冷卻水流空間音效', '14站爆炸拆解滑桿與供應商地圖牆'],
+    'ai-server-hall': ['工作台冷光與資料電熱流線', '矽銅玻璃金屬冷卻液分材質', '機櫃風扇與冷卻水流空間音效', '助理工作區：查資料分析開會派工量化證據，不是展覽'],
+    'private-vault': ['低照度保險燈', '鋼門與霧面玻璃', '授權提示音', '絕密保險區：授權角色才進，公開庫不放'],
   };
   const [lighting, material, sound, ui] = specs[zoneId] || ['依台灣時間天色', '原木石材玻璃', '環境音距離衰減', '面板預設收合'];
   return { zoneId, lighting, material, sound, ui, textReadable: true, numbersNotCovered: true };
@@ -497,7 +498,8 @@ export function validateWorldData({ plan, books, gym } = {}) {
   return { pass: issues.length === 0, issues };
 }
 // 自動化巡檢：一次跑完建築/安全/無障礙/效能/資料/角色生活，缺證據標待核對不假裝通過。
-export function patrolAudit({ plan, books, gym, characters = [], fps = 60, width = 1280, publicText = '' } = {}) {
+export function patrolAudit({ plan, books, gym, characters = [], fps = 60, width = 1280, publicText = '', skillsAudit = null } = {}) {
+  const cls = classificationAudit({ plan, books, skillsAudit });
   const arch = architectureAudit(plan);
   const sec = securityAudit(publicText);
   const data = validateWorldData({ plan, books, gym });
@@ -511,6 +513,7 @@ export function patrolAudit({ plan, books, gym, characters = [], fps = 60, width
     { name: '無障礙', pass: a11y.minTouchTargetPx >= 44 && a11y.noFlashing, evidence: '44px/焦點/aria-live/減動效' },
     { name: '效能分級', pass: perf.fpsTarget >= 30, evidence: `${perf.tier}/粒子${perf.particleCap}` },
     { name: '角色生活細節', pass: life.every((l) => l.humanLike && l.doing), evidence: life.map((l) => l.doing).join('、') || '待核對' },
+    { name: '分類分離', pass: cls.pass, evidence: cls.issues.join('；') || '圖書館原文研究/絕密保險區/技能演練場/AI助理工作區分開' },
     { name: '畫面實拍', pass: false, evidence: '待實拍：本環境無瀏覽器截圖，不宣稱通過' },
   ];
   return { automatic: true, timezone: 'Asia/Taipei', checks,
@@ -520,7 +523,7 @@ export function patrolAudit({ plan, books, gym, characters = [], fps = 60, width
 }
 
 
-// ── AI 伺服器 1–14 集拆解館 ─────────────────────────────────────
+// ── AI 伺服器 1–14 集助理工作區（不是展覽展示） ─────────────────────────────────────
 // 使用者改變範圍完整做出來；原集鎖定不改內容順序，原文研究成對一起呈現。
 export function aiServerTour(data, { ep = 1, explode = 0.5 } = {}) {
   const episodes = data?.episodes || [];
@@ -570,9 +573,58 @@ export function teardownAcceptance(data, books, plan) {
   const pair = catalogPairs(books).find((p) => p.original?.id === 'orig-ai-server-14');
   if (!pair?.original?.locked || pair?.research?.id !== 'res-ai-server-14') issues.push('原文研究成對缺失');
   const zone = (plan?.zones || []).find((z) => z.id === 'ai-server-hall');
-  if (!zone || zone.floor !== '10F') issues.push('10F 拆解館缺失');
-  if (!(plan?.bridges || []).some((b) => b.to === 'ai-server-hall')) issues.push('拆解館紅橋缺失');
+  if (!zone || zone.floor !== '10F') issues.push('10F AI伺服器助理工作區缺失');
+  if (!(plan?.bridges || []).some((b) => b.to === 'ai-server-hall')) issues.push('助理工作區紅橋缺失');
   if (eps.some((e) => e.research.quantEvidence.signal !== false)) issues.push('量化證據被誤標買賣訊號');
   return { pass: issues.length === 0, issues, episodes: eps.length, supplierTotal: map.counted,
     screenshot: '待實拍：本環境無瀏覽器截圖，不宣稱畫面驗收通過' };
+}
+
+// ── 分類分離：自己會分 ─────────────────────────────────────────
+// 圖書館只整理歸類原文/影片/連結/研究隨時翻看；絕密進私人保險區授權角色；
+// 技能進8F演練場與角色toolkit；量化私人庫存進金融私人區；公開庫不放絕密。
+export function classifyItem(item = {}) {
+  const t = `${item.kind || ''} ${item.type || ''} ${item.title || ''} ${item.name || ''} ${item.note || ''}`;
+  if (item.secret || /絕密|金鑰|憑證|密碼|私人庫存|api.?key|token/i.test(t))
+    return { bucket: 'secret', zoneId: 'private-vault', shelf: '絕密保險區', rule: '授權角色才進，永不進圖書館/公開庫/存檔' };
+  if (item.skill || item.kind === 'skill' || /\bSkill\b|技能演練|toolkit/i.test(t))
+    return { bucket: 'skill', zoneId: 'arena', shelf: '8F技能演練場＋角色身上', rule: '技能與圖書館分開，演練驗收在演練場' };
+  if (item.kind === 'original' || /原文|影片原檔|連結原文/.test(t))
+    return { bucket: 'library-original', zoneId: 'library-original', shelf: '藏經閣原文區', rule: '整理歸類保原樣，隨時觀看翻看' };
+  if (item.kind === 'research' || /研究|學習筆記|文獻/.test(t))
+    return { bucket: 'library-research', zoneId: 'library-research', shelf: '藏經閣研究區', rule: '研究成對綁原文，一起呈現不混寫' };
+  return { bucket: 'library-research', zoneId: 'library-research', shelf: '藏經閣研究區', rule: '未明先進研究區待歸類，巡檢再分' };
+}
+export function classificationAudit({ plan, books, skillsAudit = null } = {}) {
+  const issues = [];
+  const cat = books?.catalog || [];
+  if (cat.some((b) => classifyItem(b).bucket === 'skill' || classifyItem(b).bucket === 'secret'))
+    issues.push('圖書館混入技能或絕密條目');
+  if (!cat.every((b) => ['original', 'research'].includes(b.kind))) issues.push('圖書館書目不是原文/研究');
+  const zones = plan?.zones || [];
+  const vault = zones.find((z) => z.id === 'private-vault');
+  if (!vault || vault.publicData !== false || !(vault.authorizedRoles || []).length) issues.push('絕密保險區或授權角色缺失');
+  if (!zones.some((z) => z.id === 'arena' && z.kind === 'skills-arena')) issues.push('技能演練場缺失');
+  const ai = zones.find((z) => z.id === 'ai-server-hall');
+  if (!ai || !/助理工作區/.test(ai.name) || /拆解館|展覽|展示/.test(ai.name)) issues.push('AI伺服器不是助理工作區命名');
+  if (skillsAudit && !(skillsAudit.items || []).length) issues.push('技能稽核在演練場缺失');
+  return { pass: issues.length === 0, issues,
+    library: { original: cat.filter((b) => b.kind === 'original').length, research: cat.filter((b) => b.kind === 'research').length,
+      purpose: '整理歸類好，隨時觀看翻看搜尋' },
+    secret: 'private-vault 授權角色', skills: 'arena＋角色toolkit',
+    aiServer: '助理助力工作區：查資料分析開會派工量化證據，不是展覽展示' };
+}
+// AI伺服器助理工作：查資料→分析→開會→派工→量化證據，不是展覽導覽。
+export function aiServerAssistantTask(data, { ep = 1, question = '' } = {}) {
+  const tour = aiServerTour(data, { ep }); const c = tour.current;
+  const q = quantEvidenceFromTeardown(data, ep);
+  return { workspace: 'AI 伺服器助理工作區', notExhibition: true, ep: c?.ep, title: c?.title,
+    question: question || `第${c?.ep}集${c?.title}卡在哪、錢流向誰？`,
+    steps: [
+      { step: '查資料', where: '藏經閣原文/研究成對翻看', output: c?.original.note },
+      { step: '分析', where: '10F助理工作台', output: `瓶頸：${c?.research.bottleneck}；錢流：${c?.research.moneyFlow}` },
+      { step: '開會', where: '助理工作區會議桌', output: `${c?.guide.name}（${c?.guide.skill}）主持討論` },
+      { step: '派工', where: '主管派工', output: '任務、主責、期限、驗收證據' },
+      { step: '量化證據', where: '金融辦公室證據桌', output: q.use, signal: false },
+    ], rule: q.rule };
 }
