@@ -1,413 +1,452 @@
 {
- "bossSpawn": {
-  "x": 0,
-  "y": 0,
-  "zoneId": "main-hall"
- },
- "bridges": [
-  {
-   "color": "#b03a2e",
-   "from": "main-hall",
-   "to": "library-original"
+  "bossSpawn": {
+    "x": 0,
+    "y": 0,
+    "zoneId": "main-hall"
   },
-  {
-   "color": "#b03a2e",
-   "from": "main-hall",
-   "to": "library-research"
+  "bridges": [
+    {
+      "color": "#b03a2e",
+      "from": "main-hall",
+      "to": "library-original"
+    },
+    {
+      "color": "#b03a2e",
+      "from": "main-hall",
+      "to": "library-research"
+    },
+    {
+      "color": "#b03a2e",
+      "from": "main-hall",
+      "to": "gym"
+    },
+    {
+      "color": "#b03a2e",
+      "from": "main-hall",
+      "to": "garden"
+    },
+    {
+      "color": "#b03a2e",
+      "from": "main-hall",
+      "to": "dock"
+    },
+    {
+      "from": "main-hall",
+      "to": "arena",
+      "color": "#b03a2e",
+      "kind": "red-bridge"
+    },
+    {
+      "from": "arena",
+      "to": "gallery",
+      "color": "#b03a2e",
+      "kind": "red-bridge"
+    },
+    {
+      "from": "gym",
+      "to": "arena",
+      "color": "#b03a2e",
+      "kind": "red-bridge"
+    },
+    {
+      "from": "library-research",
+      "to": "arena",
+      "color": "#b03a2e",
+      "kind": "red-bridge"
+    },
+    {
+      "from": "gallery",
+      "to": "garden",
+      "color": "#b03a2e",
+      "kind": "red-bridge"
+    },
+    {
+      "from": "gym",
+      "to": "gallery",
+      "color": "#b03a2e",
+      "kind": "red-bridge"
+    }
+  ],
+  "gymZones": [
+    "自由重量",
+    "機械訓練",
+    "心肺",
+    "功能性",
+    "虛擬 InBody",
+    "伸展恢復",
+    "營養廚師",
+    "補充品",
+    "更衣淋浴休息",
+    "教練區"
+  ],
+  "interaction": {
+    "talkEnterCells": 2,
+    "talkExitCells": 4,
+    "touchTargetPx": 44
   },
-  {
-   "color": "#b03a2e",
-   "from": "main-hall",
-   "to": "gym"
+  "methodNotes": [
+    "平面圖變3D：同一份 plan 同時長出平面、場景、小地圖，只學方法不抄內容",
+    "仙俠影片：浮空分區、紅橋連接、走近進等角室內藏經閣，只學方法",
+    "水晶宮：每區不同風格、玻璃光線、細節到全景導覽鏡頭，只學方法",
+    "AI伺服器14集：本批不動、不做拆解塔，僅在圖書館登記",
+    "擴建：新增樓層浮島紅橋連接，新角色不限數量、每位有崗位作息對話任務",
+    "技能技巧全運用稽核見 dashboard/world/skills-audit.json",
+    "GPT6.3駕駛影片：黃昏光線濕路反射第一人稱導覽，只學方法",
+    "廢棄泳池影片：光束灰塵積水反射材質明暗手電筒，只學方法",
+    "原文研究成對一起呈現：點原文看研究、點研究回原文，不混寫"
+  ],
+  "name": "萬錨島開放式世界擴建版（新增樓層浮島＋新角色，單一真版本）",
+  "npcs": [
+    {
+      "disturbance": "green",
+      "id": "brain",
+      "line": "先定規則，再做場景。",
+      "name": "GPT 大腦",
+      "role": "推理分析",
+      "x": -3,
+      "y": -1,
+      "zoneId": "main-hall"
+    },
+    {
+      "disturbance": "yellow",
+      "id": "craftsman",
+      "line": "只推分支、開 PR，不直接改 main。",
+      "name": "Claude／Codex 工匠",
+      "role": "建造除錯",
+      "x": 3,
+      "y": -1,
+      "zoneId": "main-hall"
+    },
+    {
+      "disturbance": "green",
+      "id": "secretary",
+      "line": "先驗證據，再談完成。",
+      "name": "Duet 秘書",
+      "role": "驗收追蹤",
+      "x": 0,
+      "y": 2,
+      "zoneId": "main-hall"
+    },
+    {
+      "disturbance": "green",
+      "id": "librarian",
+      "line": "原文保原樣，研究另外放。",
+      "name": "索典人",
+      "role": "圖書館",
+      "x": -13,
+      "y": -8,
+      "zoneId": "library-original"
+    },
+    {
+      "disturbance": "green",
+      "id": "coach",
+      "line": "今天練哪一區，我依當天安排。",
+      "name": "健身教練",
+      "role": "健身房",
+      "x": 18,
+      "y": -5,
+      "zoneId": "gym"
+    },
+    {
+      "id": "sparring-coach",
+      "name": "陪練浪",
+      "role": "健身陪練員",
+      "zoneId": "gym",
+      "x": 16,
+      "y": -8,
+      "disturbance": "green",
+      "line": "今天我陪你數，姿勢先對。",
+      "schedule": "06:30 陪跑暖身、上午巡場、下午小組陪練、21:00 收操",
+      "task": "完成一組陪練並回報姿勢與疲勞"
+    },
+    {
+      "id": "stacks-keeper",
+      "name": "守卷人",
+      "role": "藏經閣管理員",
+      "zoneId": "library-original",
+      "x": -15,
+      "y": -10,
+      "disturbance": "green",
+      "line": "要看原文還是研究？我分開拿。",
+      "schedule": "08:00 開閣盤點、午間歸架、傍晚鎖定區巡查",
+      "task": "歸架並核對原文研究標示"
+    },
+    {
+      "id": "acceptance-clerk",
+      "name": "驗收員",
+      "role": "交付驗收員",
+      "zoneId": "arena",
+      "x": 2,
+      "y": -20,
+      "disturbance": "green",
+      "line": "把證據放上驗收台，我逐項看。",
+      "schedule": "09:00 收件、下午實測、17:00 簽收回報",
+      "task": "完成一項交付驗收並列缺口"
+    },
+    {
+      "id": "arena-master",
+      "name": "演練場主",
+      "role": "技能演練場主",
+      "zoneId": "arena",
+      "x": -2,
+      "y": -20,
+      "disturbance": "green",
+      "line": "新招先來演練場試，壞了不傷正式站。",
+      "schedule": "上午排演練、下午沙盒實跑、傍晚回報結果",
+      "task": "完成一次技能沙盒演練"
+    },
+    {
+      "id": "gallery-host",
+      "name": "展廳主人",
+      "role": "作品展示廳館主",
+      "zoneId": "gallery",
+      "x": 16,
+      "y": 14,
+      "disturbance": "green",
+      "line": "這面牆是這週的成果，慢慢看。",
+      "schedule": "10:00 換展、下午導覽、黃昏燈光檢查",
+      "task": "上架一件驗收通過作品並寫說明"
+    },
+    {
+      "id": "rest-garden-host",
+      "name": "歇園主人",
+      "role": "休息花園主人",
+      "zoneId": "garden",
+      "x": -2,
+      "y": 11,
+      "disturbance": "green",
+      "line": "練完來花園坐一下，恢復也是訓練。",
+      "schedule": "清晨澆花、午間茶席、傍晚白鶴巡園、22:30 提醒休息",
+      "task": "安排一次恢復休息並記錄狀態"
+    },
+    {
+      "id": "onboarding-buddy",
+      "name": "引路新人",
+      "role": "新員工引路人",
+      "zoneId": "main-hall",
+      "x": 5,
+      "y": 0,
+      "disturbance": "green",
+      "line": "我帶你走一圈主館、藏經閣和健身房。",
+      "schedule": "09:00 新人報到、上午帶路、下午陪第一個任務",
+      "task": "帶一位新員工完成入職巡覽"
+    },
+    {
+      "id": "skills-auditor",
+      "name": "稽核技能員",
+      "role": "技能稽核員",
+      "zoneId": "arena",
+      "x": 6,
+      "y": -20,
+      "disturbance": "green",
+      "line": "每個技能都要有位置、產出和驗收。",
+      "schedule": "週一盤點、每日抽查、週五出稽核表",
+      "task": "完成一輪技能稽核並補缺口"
+    }
+  ],
+  "version": 3,
+  "zones": [
+    {
+      "color": "#2e5e4e",
+      "h": 8,
+      "id": "main-hall",
+      "kind": "office",
+      "name": "中央主館",
+      "style": "松綠墨色・朱紅印",
+      "w": 12,
+      "x": -6,
+      "y": -4
+    },
+    {
+      "color": "#6b4a2f",
+      "h": 8,
+      "id": "library-original",
+      "kind": "library-original",
+      "name": "藏經閣・原文區",
+      "style": "木造等角・燭光大窗",
+      "w": 10,
+      "x": -18,
+      "y": -12,
+      "floor": "3F 藏經閣"
+    },
+    {
+      "color": "#31556b",
+      "h": 8,
+      "id": "library-research",
+      "kind": "library-research",
+      "name": "藏經閣・研究區",
+      "style": "玻璃光線・研究牆",
+      "w": 10,
+      "x": -18,
+      "y": -2,
+      "floor": "3F 藏經閣"
+    },
+    {
+      "color": "#5b4a7a",
+      "h": 14,
+      "id": "gym",
+      "kind": "gym",
+      "name": "健身專屬樓層・浮島",
+      "style": "一層十區・面板收合",
+      "w": 16,
+      "x": 10,
+      "y": -12,
+      "floor": "7F"
+    },
+    {
+      "color": "#3f7a52",
+      "h": 7,
+      "id": "garden",
+      "kind": "garden",
+      "name": "休息花園",
+      "style": "粉花綠藤・白鶴",
+      "w": 12,
+      "x": -6,
+      "y": 8,
+      "floor": "RF"
+    },
+    {
+      "color": "#7a5a35",
+      "h": 7,
+      "id": "dock",
+      "kind": "dock",
+      "name": "錨契碼頭",
+      "style": "紅橋・出霧關",
+      "w": 12,
+      "x": 10,
+      "y": 6
+    },
+    {
+      "id": "arena",
+      "kind": "skills-arena",
+      "name": "技能演練場",
+      "floor": "8F",
+      "style": "沙盒演練・驗收台・玻璃光線",
+      "color": "#3949ab",
+      "x": -8,
+      "y": -24,
+      "w": 18,
+      "h": 8
+    },
+    {
+      "id": "gallery",
+      "kind": "gallery",
+      "name": "作品展示廳",
+      "floor": "9F",
+      "style": "作品牆・捲動敘事・黃昏燈光",
+      "color": "#ad1457",
+      "x": 10,
+      "y": 12,
+      "w": 16,
+      "h": 8
+    }
+  ],
+  "building": {
+    "scene": "dashboard/office3d.html 餘裕之境3D大樓（萬錨島）",
+    "libraryRoomId": "archive",
+    "gymRoomId": "gym",
+    "gymFloor": "7F",
+    "note": "開放世界邏輯接進現有3D，不做三套世界；2D頁僅作平面/小地圖同一份plan的檢視"
   },
-  {
-   "color": "#b03a2e",
-   "from": "main-hall",
-   "to": "garden"
-  },
-  {
-   "color": "#b03a2e",
-   "from": "main-hall",
-   "to": "dock"
-  },
-  {
-   "from": "main-hall",
-   "to": "arena",
-   "color": "#b03a2e",
-   "kind": "red-bridge"
-  },
-  {
-   "from": "arena",
-   "to": "gallery",
-   "color": "#b03a2e",
-   "kind": "red-bridge"
-  },
-  {
-   "from": "gym",
-   "to": "arena",
-   "color": "#b03a2e",
-   "kind": "red-bridge"
-  },
-  {
-   "from": "library-research",
-   "to": "arena",
-   "color": "#b03a2e",
-   "kind": "red-bridge"
-  },
-  {
-   "from": "gallery",
-   "to": "garden",
-   "color": "#b03a2e",
-   "kind": "red-bridge"
-  },
-  {
-   "from": "gym",
-   "to": "gallery",
-   "color": "#b03a2e",
-   "kind": "red-bridge"
+  "floors": [
+    {
+      "id": "floor-gym",
+      "name": "健身專屬樓層",
+      "level": "7F",
+      "zoneId": "gym",
+      "host": "coach",
+      "features": [
+        "十區",
+        "陪練區",
+        "里程面板",
+        "虛擬InBody"
+      ]
+    },
+    {
+      "id": "floor-library",
+      "name": "藏經閣樓層",
+      "level": "3F",
+      "zoneId": "library-original",
+      "host": "stacks-keeper",
+      "features": [
+        "原文區",
+        "研究區",
+        "一套書目",
+        "14集鎖定不動"
+      ]
+    },
+    {
+      "id": "floor-arena",
+      "name": "技能演練場",
+      "level": "8F",
+      "zoneId": "arena",
+      "host": "arena-master",
+      "features": [
+        "沙盒試跑",
+        "驗收台",
+        "技能稽核桌"
+      ]
+    },
+    {
+      "id": "floor-gallery",
+      "name": "作品展示廳",
+      "level": "9F",
+      "zoneId": "gallery",
+      "host": "gallery-host",
+      "features": [
+        "作品牆",
+        "成長歷史",
+        "導覽鏡頭"
+      ]
+    },
+    {
+      "id": "floor-garden",
+      "name": "休息花園",
+      "level": "RF",
+      "zoneId": "garden",
+      "host": "rest-garden-host",
+      "features": [
+        "白鶴",
+        "茶席",
+        "恢復休息",
+        "離線結算前放鬆"
+      ]
+    }
+  ],
+  "quality": {
+    "rule": "質感最高配：光影材質動畫音效介面一起優化；手機流暢、粒子封頂、減動效可關；只學影片方法不抄畫面",
+    "lighting": {
+      "goldenHour": "17-19 黃金時刻逆光長影光暈",
+      "fog": "遠景霧氣層次",
+      "wetReflection": "紅橋與路面濕反光鏡面",
+      "lightShafts": "藏經閣拱窗體積光束灰塵",
+      "puddleReflection": "健身恢復區積水反射",
+      "flashlight": "暗區手電筒光圈",
+      "contrast": "明暗對比不遮文字數字"
+    },
+    "materials": {
+      "bridge": "紅漆木橋濕反光",
+      "library": "深木藏經閣玻璃光",
+      "gym": "磁磚水光與器械金屬",
+      "gallery": "壁畫作品牆暖光",
+      "garden": "茶席白鶴霧氣"
+    },
+    "performance": {
+      "particleCapMobile": 60,
+      "particleCapDesktop": 160,
+      "reducedMotion": "關粒子光暈捲動動畫",
+      "fpsTargetMobile": 30
+    },
+    "tour": {
+      "mode": "第一人稱導覽",
+      "stops": [
+        "main-hall",
+        "library-original",
+        "gym",
+        "arena",
+        "gallery",
+        "garden"
+      ]
+    }
   }
- ],
- "gymZones": [
-  "自由重量",
-  "機械訓練",
-  "心肺",
-  "功能性",
-  "虛擬 InBody",
-  "伸展恢復",
-  "營養廚師",
-  "補充品",
-  "更衣淋浴休息",
-  "教練區"
- ],
- "interaction": {
-  "talkEnterCells": 2,
-  "talkExitCells": 4,
-  "touchTargetPx": 44
- },
- "methodNotes": [
-  "平面圖變3D：同一份 plan 同時長出平面、場景、小地圖，只學方法不抄內容",
-  "仙俠影片：浮空分區、紅橋連接、走近進等角室內藏經閣，只學方法",
-  "水晶宮：每區不同風格、玻璃光線、細節到全景導覽鏡頭，只學方法",
-  "AI伺服器14集：本批不動、不做拆解塔，僅在圖書館登記",
-  "擴建：新增樓層浮島紅橋連接，新角色不限數量、每位有崗位作息對話任務",
-  "技能技巧全運用稽核見 dashboard/world/skills-audit.json"
- ],
- "name": "萬錨島開放式世界擴建版（新增樓層浮島＋新角色，單一真版本）",
- "npcs": [
-  {
-   "disturbance": "green",
-   "id": "brain",
-   "line": "先定規則，再做場景。",
-   "name": "GPT 大腦",
-   "role": "推理分析",
-   "x": -3,
-   "y": -1,
-   "zoneId": "main-hall"
-  },
-  {
-   "disturbance": "yellow",
-   "id": "craftsman",
-   "line": "只推分支、開 PR，不直接改 main。",
-   "name": "Claude／Codex 工匠",
-   "role": "建造除錯",
-   "x": 3,
-   "y": -1,
-   "zoneId": "main-hall"
-  },
-  {
-   "disturbance": "green",
-   "id": "secretary",
-   "line": "先驗證據，再談完成。",
-   "name": "Duet 秘書",
-   "role": "驗收追蹤",
-   "x": 0,
-   "y": 2,
-   "zoneId": "main-hall"
-  },
-  {
-   "disturbance": "green",
-   "id": "librarian",
-   "line": "原文保原樣，研究另外放。",
-   "name": "索典人",
-   "role": "圖書館",
-   "x": -13,
-   "y": -8,
-   "zoneId": "library-original"
-  },
-  {
-   "disturbance": "green",
-   "id": "coach",
-   "line": "今天練哪一區，我依當天安排。",
-   "name": "健身教練",
-   "role": "健身房",
-   "x": 18,
-   "y": -5,
-   "zoneId": "gym"
-  },
-  {
-   "id": "sparring-coach",
-   "name": "陪練浪",
-   "role": "健身陪練員",
-   "zoneId": "gym",
-   "x": 16,
-   "y": -8,
-   "disturbance": "green",
-   "line": "今天我陪你數，姿勢先對。",
-   "schedule": "06:30 陪跑暖身、上午巡場、下午小組陪練、21:00 收操",
-   "task": "完成一組陪練並回報姿勢與疲勞"
-  },
-  {
-   "id": "stacks-keeper",
-   "name": "守卷人",
-   "role": "藏經閣管理員",
-   "zoneId": "library-original",
-   "x": -15,
-   "y": -10,
-   "disturbance": "green",
-   "line": "要看原文還是研究？我分開拿。",
-   "schedule": "08:00 開閣盤點、午間歸架、傍晚鎖定區巡查",
-   "task": "歸架並核對原文研究標示"
-  },
-  {
-   "id": "acceptance-clerk",
-   "name": "驗收員",
-   "role": "交付驗收員",
-   "zoneId": "arena",
-   "x": 2,
-   "y": -20,
-   "disturbance": "green",
-   "line": "把證據放上驗收台，我逐項看。",
-   "schedule": "09:00 收件、下午實測、17:00 簽收回報",
-   "task": "完成一項交付驗收並列缺口"
-  },
-  {
-   "id": "arena-master",
-   "name": "演練場主",
-   "role": "技能演練場主",
-   "zoneId": "arena",
-   "x": -2,
-   "y": -20,
-   "disturbance": "green",
-   "line": "新招先來演練場試，壞了不傷正式站。",
-   "schedule": "上午排演練、下午沙盒實跑、傍晚回報結果",
-   "task": "完成一次技能沙盒演練"
-  },
-  {
-   "id": "gallery-host",
-   "name": "展廳主人",
-   "role": "作品展示廳館主",
-   "zoneId": "gallery",
-   "x": 16,
-   "y": 14,
-   "disturbance": "green",
-   "line": "這面牆是這週的成果，慢慢看。",
-   "schedule": "10:00 換展、下午導覽、黃昏燈光檢查",
-   "task": "上架一件驗收通過作品並寫說明"
-  },
-  {
-   "id": "rest-garden-host",
-   "name": "歇園主人",
-   "role": "休息花園主人",
-   "zoneId": "garden",
-   "x": -2,
-   "y": 11,
-   "disturbance": "green",
-   "line": "練完來花園坐一下，恢復也是訓練。",
-   "schedule": "清晨澆花、午間茶席、傍晚白鶴巡園、22:30 提醒休息",
-   "task": "安排一次恢復休息並記錄狀態"
-  },
-  {
-   "id": "onboarding-buddy",
-   "name": "引路新人",
-   "role": "新員工引路人",
-   "zoneId": "main-hall",
-   "x": 5,
-   "y": 0,
-   "disturbance": "green",
-   "line": "我帶你走一圈主館、藏經閣和健身房。",
-   "schedule": "09:00 新人報到、上午帶路、下午陪第一個任務",
-   "task": "帶一位新員工完成入職巡覽"
-  },
-  {
-   "id": "skills-auditor",
-   "name": "稽核技能員",
-   "role": "技能稽核員",
-   "zoneId": "arena",
-   "x": 6,
-   "y": -20,
-   "disturbance": "green",
-   "line": "每個技能都要有位置、產出和驗收。",
-   "schedule": "週一盤點、每日抽查、週五出稽核表",
-   "task": "完成一輪技能稽核並補缺口"
-  }
- ],
- "version": 3,
- "zones": [
-  {
-   "color": "#2e5e4e",
-   "h": 8,
-   "id": "main-hall",
-   "kind": "office",
-   "name": "中央主館",
-   "style": "松綠墨色・朱紅印",
-   "w": 12,
-   "x": -6,
-   "y": -4
-  },
-  {
-   "color": "#6b4a2f",
-   "h": 8,
-   "id": "library-original",
-   "kind": "library-original",
-   "name": "藏經閣・原文區",
-   "style": "木造等角・燭光大窗",
-   "w": 10,
-   "x": -18,
-   "y": -12,
-   "floor": "3F 藏經閣"
-  },
-  {
-   "color": "#31556b",
-   "h": 8,
-   "id": "library-research",
-   "kind": "library-research",
-   "name": "藏經閣・研究區",
-   "style": "玻璃光線・研究牆",
-   "w": 10,
-   "x": -18,
-   "y": -2,
-   "floor": "3F 藏經閣"
-  },
-  {
-   "color": "#5b4a7a",
-   "h": 14,
-   "id": "gym",
-   "kind": "gym",
-   "name": "健身專屬樓層・浮島",
-   "style": "一層十區・面板收合",
-   "w": 16,
-   "x": 10,
-   "y": -12,
-   "floor": "7F"
-  },
-  {
-   "color": "#3f7a52",
-   "h": 7,
-   "id": "garden",
-   "kind": "garden",
-   "name": "休息花園",
-   "style": "粉花綠藤・白鶴",
-   "w": 12,
-   "x": -6,
-   "y": 8,
-   "floor": "RF"
-  },
-  {
-   "color": "#7a5a35",
-   "h": 7,
-   "id": "dock",
-   "kind": "dock",
-   "name": "錨契碼頭",
-   "style": "紅橋・出霧關",
-   "w": 12,
-   "x": 10,
-   "y": 6
-  },
-  {
-   "id": "arena",
-   "kind": "skills-arena",
-   "name": "技能演練場",
-   "floor": "8F",
-   "style": "沙盒演練・驗收台・玻璃光線",
-   "color": "#3949ab",
-   "x": -8,
-   "y": -24,
-   "w": 18,
-   "h": 8
-  },
-  {
-   "id": "gallery",
-   "kind": "gallery",
-   "name": "作品展示廳",
-   "floor": "9F",
-   "style": "作品牆・捲動敘事・黃昏燈光",
-   "color": "#ad1457",
-   "x": 10,
-   "y": 12,
-   "w": 16,
-   "h": 8
-  }
- ],
- "building": {
-  "scene": "dashboard/office3d.html 餘裕之境3D大樓（萬錨島）",
-  "libraryRoomId": "archive",
-  "gymRoomId": "gym",
-  "gymFloor": "7F",
-  "note": "開放世界邏輯接進現有3D，不做三套世界；2D頁僅作平面/小地圖同一份plan的檢視"
- },
- "floors": [
-  {
-   "id": "floor-gym",
-   "name": "健身專屬樓層",
-   "level": "7F",
-   "zoneId": "gym",
-   "host": "coach",
-   "features": [
-    "十區",
-    "陪練區",
-    "里程面板",
-    "虛擬InBody"
-   ]
-  },
-  {
-   "id": "floor-library",
-   "name": "藏經閣樓層",
-   "level": "3F",
-   "zoneId": "library-original",
-   "host": "stacks-keeper",
-   "features": [
-    "原文區",
-    "研究區",
-    "一套書目",
-    "14集鎖定不動"
-   ]
-  },
-  {
-   "id": "floor-arena",
-   "name": "技能演練場",
-   "level": "8F",
-   "zoneId": "arena",
-   "host": "arena-master",
-   "features": [
-    "沙盒試跑",
-    "驗收台",
-    "技能稽核桌"
-   ]
-  },
-  {
-   "id": "floor-gallery",
-   "name": "作品展示廳",
-   "level": "9F",
-   "zoneId": "gallery",
-   "host": "gallery-host",
-   "features": [
-    "作品牆",
-    "成長歷史",
-    "導覽鏡頭"
-   ]
-  },
-  {
-   "id": "floor-garden",
-   "name": "休息花園",
-   "level": "RF",
-   "zoneId": "garden",
-   "host": "rest-garden-host",
-   "features": [
-    "白鶴",
-    "茶席",
-    "恢復休息",
-    "離線結算前放鬆"
-   ]
-  }
- ]
 }

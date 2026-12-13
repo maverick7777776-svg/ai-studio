@@ -1,77 +1,107 @@
 {
- "version": 2,
- "rule": "一套書目、每本標原文或研究；原文保原樣、研究放結論、互相連結不混；私人原檔不進公開 repo，只登記索引；AI伺服器14集 locked 先放圖書館不要動",
- "catalog": [
-  {
-   "id": "orig-fitness-spec",
-   "kind": "original",
-   "isbn": "無",
-   "title": "虛擬健身規格原文 483 行",
-   "note": "保原樣，不縮水"
-  },
-  {
-   "id": "orig-xianxia-videos",
-   "kind": "original",
-   "isbn": "無",
-   "title": "仙俠三支影片原檔",
-   "note": "60.6／37.7／45.9 秒，原檔不公開上傳"
-  },
-  {
-   "id": "orig-ai-server-14",
-   "kind": "original",
-   "isbn": "無",
-   "title": "AI 伺服器 1-14 集",
-   "locked": true,
-   "note": "先放圖書館、不要動、不做拆解塔；錄影待老闆傳"
-  },
-  {
-   "id": "res-fitness-papers",
-   "kind": "research",
-   "isbn": "無",
-   "title": "健身研究四檔與 57 筆文獻矩陣",
-   "linksTo": "orig-fitness-spec"
-  },
-  {
-   "id": "res-xianxia-notes",
-   "kind": "research",
-   "isbn": "無",
-   "title": "仙俠三支影片學習筆記",
-   "linksTo": "orig-xianxia-videos",
-   "note": "浮島紅橋藏經閣、夜景倒影，只學方法"
-  },
-  {
-   "id": "res-plan-to-3d",
-   "kind": "research",
-   "isbn": "無",
-   "title": "平面圖變 3D 導覽方法",
-   "note": "plan.json 單一真版本"
-  },
-  {
-   "id": "res-mohist",
-   "kind": "research",
-   "isbn": "無",
-   "title": "鉅墨 AI 遊戲開發技巧 78 條"
-  },
-  {
-   "id": "res-crystal-palace",
-   "kind": "research",
-   "isbn": "無",
-   "title": "水晶宮重建方法",
-   "note": "玻璃光線、每區不同風格"
-  },
-  {
-   "id": "res-github-skills",
-   "kind": "research",
-   "isbn": "無",
-   "title": "GitHub 技能清單 12 專案",
-   "note": "WorkAdventure/AI Town/three.js/Tiled/wger/free-exercise-db/anthropics-skills/GSAP/PixiJS，只學方法"
-  },
-  {
-   "id": "res-claude-skills-191",
-   "kind": "research",
-   "isbn": "無",
-   "title": "Claude 儲存 Skill 191 個對照",
-   "note": "自存18+內建13+外掛160，逐一應用位置見 PR #115 第8節"
-  }
- ]
+  "version": 3,
+  "rule": "一套書目、每本標原文或研究；原文保原樣、研究放結論、成對一起呈現對照不混寫；私人原檔不進公開 repo，只登記索引；AI伺服器14集 locked 先放圖書館不要動",
+  "catalog": [
+    {
+      "id": "orig-fitness-spec",
+      "kind": "original",
+      "isbn": "無",
+      "title": "虛擬健身規格原文 483 行",
+      "note": "保原樣，不縮水"
+    },
+    {
+      "id": "orig-xianxia-videos",
+      "kind": "original",
+      "isbn": "無",
+      "title": "仙俠三支影片原檔",
+      "note": "60.6／37.7／45.9 秒，原檔不公開上傳"
+    },
+    {
+      "id": "orig-ai-server-14",
+      "kind": "original",
+      "isbn": "無",
+      "title": "AI 伺服器 1-14 集",
+      "locked": true,
+      "note": "先放圖書館、不要動、不做拆解塔；錄影待老闆傳"
+    },
+    {
+      "id": "res-fitness-papers",
+      "kind": "research",
+      "isbn": "無",
+      "title": "健身研究四檔與 57 筆文獻矩陣",
+      "linksTo": "orig-fitness-spec"
+    },
+    {
+      "id": "res-xianxia-notes",
+      "kind": "research",
+      "isbn": "無",
+      "title": "仙俠三支影片學習筆記",
+      "linksTo": "orig-xianxia-videos",
+      "note": "浮島紅橋藏經閣、夜景倒影，只學方法"
+    },
+    {
+      "id": "res-plan-to-3d",
+      "kind": "research",
+      "isbn": "無",
+      "title": "平面圖變 3D 導覽方法",
+      "note": "plan.json 單一真版本"
+    },
+    {
+      "id": "res-mohist",
+      "kind": "research",
+      "isbn": "無",
+      "title": "鉅墨 AI 遊戲開發技巧 78 條"
+    },
+    {
+      "id": "res-crystal-palace",
+      "kind": "research",
+      "isbn": "無",
+      "title": "水晶宮重建方法",
+      "note": "玻璃光線、每區不同風格"
+    },
+    {
+      "id": "res-github-skills",
+      "kind": "research",
+      "isbn": "無",
+      "title": "GitHub 技能清單 12 專案",
+      "note": "WorkAdventure/AI Town/three.js/Tiled/wger/free-exercise-db/anthropics-skills/GSAP/PixiJS，只學方法"
+    },
+    {
+      "id": "res-claude-skills-191",
+      "kind": "research",
+      "isbn": "無",
+      "title": "Claude 儲存 Skill 191 個對照",
+      "note": "自存18+內建13+外掛160，逐一應用位置見 PR #115 第8節"
+    },
+    {
+      "id": "orig-gpt63-driving",
+      "kind": "original",
+      "isbn": "無",
+      "title": "GPT 6.3 駕駛渲染影片原檔",
+      "note": "使用者原話「Gpt6.3渲染真的太牛逼了」；原檔不公開上傳，索引登記"
+    },
+    {
+      "id": "res-gpt63-driving",
+      "kind": "research",
+      "isbn": "無",
+      "title": "駕駛渲染質感學習：黃昏光線濕路反射第一人稱導覽",
+      "linksTo": "orig-gpt63-driving",
+      "note": "黃金時刻逆光、霧、濕路鏡面、光暈、長影；應用導覽/花園/紅橋/展示廳，只學方法"
+    },
+    {
+      "id": "orig-abandoned-pool",
+      "kind": "original",
+      "isbn": "無",
+      "title": "廢棄泳池第一人稱渲染影片原檔",
+      "note": "原檔不公開上傳，索引登記"
+    },
+    {
+      "id": "res-abandoned-pool",
+      "kind": "research",
+      "isbn": "無",
+      "title": "泳池渲染質感學習：光束灰塵積水反射材質明暗手電筒",
+      "linksTo": "orig-abandoned-pool",
+      "note": "體積光、積水反射、風化材質、明暗、手電筒；應用健身恢復/藏經閣/展示廳，只學方法"
+    }
+  ]
 }

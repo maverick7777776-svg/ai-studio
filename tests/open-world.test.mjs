@@ -86,3 +86,29 @@ test('技能技巧全運用稽核：每項有位置產出驗收，沒用到有�
   assert.ok(audit.items.some(i=>i.name.includes('191')||i.name.includes('外掛160')));
   assert.equal(audit.items.find(i=>i.name.includes('14集')).status, 'locked');
 });
+import { scrollProgress, spatialAudio, roomSync, minimapLayers, isometricProject, mohistTaskFor, qualityProfile, lightingPreset, catalogPairs } from '../dashboard/world/world-core.mjs';
+test('質感批 planned7 落地：捲動空間音效房間同步小地圖等角鉅墨任務', () => {
+  assert.equal(scrollProgress(0, 1000, 200), 0); assert.equal(scrollProgress(800, 1000, 200), 1); assert.equal(scrollProgress(50, 100, 200), 0);
+  const near = spatialAudio({x:0,y:0},{x:0,y:0}), far = spatialAudio({x:0,y:0},{x:12,y:0});
+  assert.equal(near.gain, 1); assert.equal(far.gain, 0); assert.ok(spatialAudio({x:0,y:0},{x:6,y:0}).pan > 0);
+  let s = roomSync({}, {type:'join',id:'boss',zoneId:'gym',x:1,y:2});
+  s = roomSync(s, {type:'move',id:'boss',zoneId:'arena',x:3,y:4}); assert.equal(s.boss.zoneId, 'arena');
+  s = roomSync(s, {type:'leave',id:'boss'}); assert.equal(s.boss, undefined);
+  assert.deepEqual(minimapLayers(), ['zones','bridges','npcs','boss','labels']);
+  assert.ok(isometricProject({x:2,y:0}).x > 0 && isometricProject({x:0,y:2}).x < 0);
+  for (const z of ['gym','arena','gallery','library-original']) { const t = mohistTaskFor(z); assert.ok(t.skill && t.output && t.acceptance); }
+});
+test('質感批：兩支影片光影、手機粒子封頂、減動效、原文研究成對', () => {
+  assert.equal(lightingPreset(18).name, 'golden-hour'); assert.ok(lightingPreset(18).wet > lightingPreset(12).wet);
+  assert.equal(lightingPreset(22).flashlight, true);
+  assert.equal(qualityProfile({width:390}).particleCap, 60);
+  assert.equal(qualityProfile({width:390,reducedMotion:true}).particleCap, 0);
+  assert.equal(qualityProfile({width:1440}).fpsTarget, 60);
+  const pairs = catalogPairs(books);
+  const driving = pairs.find(p=>p.original?.id==='orig-gpt63-driving');
+  assert.equal(driving.research.id, 'res-gpt63-driving');
+  const pool = pairs.find(p=>p.original?.id==='orig-abandoned-pool');
+  assert.match(pool.research.title, /光束灰塵積水反射/);
+  assert.equal(plan.quality.performance.particleCapMobile, 60);
+  assert.ok(audit.items.filter(i=>i.status==='planned').length === 0);
+});

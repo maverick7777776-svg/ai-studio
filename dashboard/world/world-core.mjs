@@ -72,3 +72,59 @@ export function worldToMap(p, world, map) {
 export function mapScale(world, map) {
   return { sx: map.w / (world.maxX - world.minX), sy: map.h / (world.maxY - world.minY) };
 }
+
+// 質感批：planned 7 項只學方法自寫，不導入外部程式。
+export function scrollProgress(scrollTop, scrollHeight, clientHeight) {
+  const max = Math.max(scrollHeight - clientHeight, 0);
+  return max ? Math.min(1, Math.max(0, scrollTop / max)) : 0;
+}
+export function spatialAudio(listener, source, maxDist = 12) {
+  const d = distance(listener, source);
+  const gain = Math.max(0, 1 - d / maxDist);
+  const pan = Math.max(-1, Math.min(1, (source.x - listener.x) / maxDist));
+  return { gain: gain * gain, pan, distance: d };
+}
+export function roomSync(state = {}, event) {
+  const next = { ...state };
+  if (event.type === 'join' || event.type === 'move') next[event.id] = { zoneId: event.zoneId, x: event.x, y: event.y };
+  if (event.type === 'leave') delete next[event.id];
+  return next;
+}
+export function minimapLayers() { return ['zones', 'bridges', 'npcs', 'boss', 'labels']; }
+export function isometricProject(p) { return { x: (p.x - p.y) * 0.866, y: (p.x + p.y) * 0.5 }; }
+export function mohistTaskFor(zoneId) {
+  const tasks = {
+    gym: { skill: '陪練節奏與疲勞回報', output: '一組陪練紀錄', acceptance: '姿勢與疲勞有回報' },
+    arena: { skill: '沙盒試招與驗收台', output: '演練結果', acceptance: '證據上驗收台' },
+    gallery: { skill: '捲動敘事與作品導覽', output: '成長歷史頁', acceptance: '減動效可關' },
+    'library-original': { skill: '原文研究成對呈現', output: '對照書目', acceptance: '原文不混寫' },
+  };
+  return tasks[zoneId] || { skill: '走近互動與任務回饋', output: '任務紀錄', acceptance: '完成有回饋' };
+}
+export function qualityProfile({ width = 1280, reducedMotion = false, saveData = false } = {}) {
+  const mobile = width < 800;
+  return {
+    particleCap: reducedMotion || saveData ? 0 : mobile ? 60 : 160,
+    glow: !reducedMotion && !saveData,
+    wetReflection: !saveData,
+    lightShafts: !reducedMotion,
+    fpsTarget: mobile ? 30 : 60,
+  };
+}
+export function lightingPreset(hour) {
+  if (hour >= 17 && hour < 19) return { name: 'golden-hour', sky: ['#2b4a67', '#e8a15c'], sun: '#ffd9a0', fog: 0.35, wet: 0.8 };
+  if (hour >= 19 || hour < 5) return { name: 'night', sky: ['#0d1b2a', '#274156'], sun: '#cfe6ff', fog: 0.25, wet: 0.5, flashlight: true };
+  if (hour < 7) return { name: 'dawn', sky: ['#7fb2c9', '#f2d8a7'], sun: '#fff0c9', fog: 0.45, wet: 0.6 };
+  return { name: 'day', sky: ['#bfe3ea', '#e8f3e2'], sun: '#ffffff', fog: 0.15, wet: 0.35 };
+}
+// 原文與研究成對一起呈現：研究 linksTo 原文，呈現時並排對照、不混寫。
+export function catalogPairs(books) {
+  const catalog = books?.catalog || [];
+  const byId = new Map(catalog.map((b) => [b.id, b]));
+  const pairs = [], used = new Set();
+  for (const r of catalog.filter((b) => b.kind === 'research' && b.linksTo && byId.has(b.linksTo))) {
+    pairs.push({ original: byId.get(r.linksTo), research: r }); used.add(r.id); used.add(r.linksTo);
+  }
+  for (const b of catalog) if (!used.has(b.id)) pairs.push(b.kind === 'original' ? { original: b, research: null } : { original: null, research: b });
+  return pairs;
+}
