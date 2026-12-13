@@ -1,5 +1,7 @@
 // 執行器：上限、守門、端到端盤點。全部在暫存的工作室副本與假專案 repo 裡跑。
 import test from 'node:test';
+import { Worker } from 'node:worker_threads';
+import { once } from 'node:events';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -35,6 +37,7 @@ process.env.STUDIO_ROOT = STUDIO;
 const core = await import('../tools/lib/core.mjs');
 const runner = await import('../tools/lib/runner.mjs');
 const dash = await import('../tools/lib/dashboard.mjs');
+const life = await import('../tools/lib/life.mjs');
 
 const setLimits = (patch) => {
   const f = path.join(STUDIO, 'studio.config.json');
@@ -219,7 +222,6 @@ test('--agents：每個角色開自己的工作階段判斷，可以和工具結
 });
 
 // ---------- 第二輪：公司生活 ----------
-const life = await import('../tools/lib/life.mjs');
 const resetLife = () => { clearLedger(); fs.rmSync(path.join(STUDIO, 'memory', 'journals'), { recursive: true, force: true }); fs.rmSync(path.join(STUDIO, 'memory', 'proposals'), { recursive: true, force: true }); };
 const month = () => core.today('Asia/Taipei').slice(0, 7);
 const journal = (who) => fs.readFileSync(path.join(STUDIO, 'memory', 'journals', who, `${month()}.md`), 'utf8');
@@ -411,12 +413,13 @@ test('畫面改動要截圖才算完成：沒截圖停在等待，有截圖才�
   assert.ok(!plain.steps.some((s) => s.id === 'evidence'));
 });
 
-test('screens 會自動截圖並抓出畫到視窗外的選單', { skip: !fs.existsSync('/opt/pw-browsers') && '這台機器沒有 Playwright 瀏覽器' }, async () => {
+test('screens 會自動截圖並抓出畫到視窗外的選單', { skip: !fs.existsSync(process.env.CHROME_PATH || '/opt/pw-browsers') && '這台機器沒有 Playwright 瀏覽器' }, async (t) => {
   const { checkKit } = await import('../tools/lib/kit.mjs');
-  if (checkKit('shot').length) return;
+  if (checkKit('shot').length) return t.skip('缺少工作室截圖工具 Playwright');
   resetLife();
-  const page = path.join(TMP, 'menu.html');
-  fs.writeFileSync(page, '<html><body><h1>看板</h1><nav id="menu" style="position:absolute;left:1500px;width:200px">選單</nav></body></html>');
+  const fixture = new Worker(new URL('./fixtures/menu.mjs', import.meta.url));
+  t.after(() => fixture.terminate());
+  const [page] = await once(fixture, 'message');
   take('menu', '--name', '加選單', '--brief', '加一個選單', '--kind', 'task', '--assignee', 'frontend', '--screen', page);
   const run = withFakeAgent(() => runner.runWorkflow('task', 'menu', { agents: true }));
   const ev = run.steps.find((s) => s.id === 'evidence');

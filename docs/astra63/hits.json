@@ -1,0 +1,616 @@
+[
+  {
+    "path": "dashboard/library/books/aee6595efa.js",
+    "gitBlob": "2fabbca857191df464a17da9aa8556f5d4082922",
+    "bytes": 583,
+    "terms": [
+      "虛擬健身規格",
+      "483 行",
+      "虛擬健身規格"
+    ],
+    "sha256": "7e0dd2e877d5d67fc8d2b4c61479c8f21b93df7bf6eb1e4c571f56bd6b12f8f3"
+  },
+  {
+    "path": "dashboard/library/books/b54c3043f8.js",
+    "gitBlob": "699b41a81402e84296884b49eeac9c83db6cd458",
+    "bytes": 40532,
+    "terms": [
+      "78，一條"
+    ],
+    "sha256": "71502a0408dfed22d207c1f52f20a92bb89b1e7725d6d203216e0169573cb499"
+  },
+  {
+    "path": "dashboard/library/books/c1188bb408.js",
+    "gitBlob": "82bd280ddc7cb8d1603f78c92909c32237e499c4",
+    "bytes": 500,
+    "terms": [
+      "鉅墨",
+      "78 條",
+      "鉅墨"
+    ],
+    "sha256": "31af3893e48067ca7cf8140b9efeb69ac147af54a604a9cf7c0d5a31b13cb17e"
+  },
+  {
+    "path": "dashboard/library/books/e4ef125108.js",
+    "gitBlob": "c3a2a9f03ec993524c034abab9a1d1f58f93ff4e",
+    "bytes": 7831,
+    "terms": [
+      "鉅墨"
+    ],
+    "sha256": "8a3c75d4a621a7cd6147fbc6c1d1ee5f99524e5f594224fddcd1c2d1ce8ab1b9"
+  },
+  {
+    "path": "dashboard/library/books/e9ddd8b902.js",
+    "gitBlob": "c6ad979b8ffc9dbb5240329a4f583451e8f2a083",
+    "bytes": 666,
+    "terms": [
+      "虛擬健身規格",
+      "483 行"
+    ],
+    "sha256": "093a360478c34e3d40f00befcc290f87ab9e1f80321929fba88bf8cb21c0cdf4"
+  },
+  {
+    "path": "dashboard/library/catalog.js",
+    "gitBlob": "e060523a092d4ce7851e159618760c966d16feec",
+    "bytes": 512274,
+    "terms": [
+      "虛擬健身規格",
+      "483 行",
+      "鉅墨"
+    ],
+    "sha256": "bdb8bb6d856a9604aadbde0448241f941da0f7455107ceaebace0df085495e9a"
+  },
+  {
+    "path": "dashboard/library/catalog.json",
+    "gitBlob": "7097aa34eaeaa7e84754083bdb4cbb8545ac3509",
+    "bytes": 512253,
+    "terms": [
+      "虛擬健身規格",
+      "483 行",
+      "鉅墨"
+    ],
+    "sha256": "ea43d3679f5ce3eef925a2d8aebc480cf77f2af0f38ccee6e64fd46b857de1ba"
+  },
+  {
+    "path": "dashboard/library/registry.json",
+    "gitBlob": "54be86034834d897d8e5f75e603045befe5cc67a",
+    "bytes": 3697,
+    "terms": [
+      "虛擬健身規格",
+      "483 行",
+      "mohist"
+    ],
+    "sha256": "cd0855be8823835cdd9ba7546e4765dfa739b2c81832bc30490a7de458bd9ec2"
+  },
+  {
+    "path": "dashboard/world/character-minds.json",
+    "gitBlob": "30d9f2ebc79906077f614258dbbeac06d02cafa4",
+    "bytes": 207858,
+    "terms": [
+      "鉅墨"
+    ],
+    "sha256": "6ea07873972e799d01e91463bfedb390155a84ba7120849ae5467e64041da304"
+  },
+  {
+    "path": "dashboard/world/skills-audit.json",
+    "gitBlob": "1ef6dfee3293712301d3cb48a46ccafcd9ab8904",
+    "bytes": 9311,
+    "terms": [
+      "鉅墨",
+      "78條",
+      "AI做遊戲"
+    ],
+    "sha256": "e0f32de49d947bbe8c3c7f6f02454164da1bb358fedf61504202d748ff556017"
+  },
+  {
+    "path": "dashboard/yuyu-office/core/life-core.js",
+    "gitBlob": "02ab1531111661788707646526e60817c252ac0a",
+    "bytes": 54299,
+    "terms": [
+      "mohist",
+      "mohist"
+    ],
+    "sha256": "cbbfe374f47d8d755f7e1ec0042fe616e6523c29494c510f730e2f3a6ad4cfed"
+  },
+  {
+    "path": "reference/journey/plans/README.md",
+    "gitBlob": "0d414bd93528bc7cf7d4417dc38367eed2051d31",
+    "bytes": 40016,
+    "terms": [
+      "78，一條"
+    ],
+    "sha256": "be67ac7b72be6c5f1752111e4fbc88168e65e7d10fb2353638eec0f100ef75c0"
+  },
+  {
+    "path": "roles/arena-master.json",
+    "gitBlob": "5f07a33725fee3308d2e094c3f4d53ea09aa1db9",
+    "bytes": 5153,
+    "terms": [
+      "鉅墨"
+    ],
+    "sha256": "926eae983b5c377d818f179500de11ff5189b7b165b3f415ca3ef44590b15ee7"
+  },
+  {
+    "path": "dashboard/library/catalog.js",
+    "gitBlob": "f1b0a83c404f0dd894e6f6bf658e2c376b50c3dd",
+    "bytes": 460332,
+    "terms": [
+      "虛擬健身規格",
+      "483 行",
+      "鉅墨"
+    ],
+    "sha256": "2b0e942639ced670965b88471818e41ae2a1f6b3731479ca766a5c043ae54700"
+  },
+  {
+    "path": "dashboard/library/catalog.json",
+    "gitBlob": "2b0a55f3b74a081c34fc3613b0ffe6c8695c8f10",
+    "bytes": 460311,
+    "terms": [
+      "虛擬健身規格",
+      "483 行",
+      "鉅墨"
+    ],
+    "sha256": "19b7e6c7319871f162948de953e5ec939b25a8131bea828b109a83e7e4ad5e7f"
+  },
+  {
+    "path": "dashboard/library/catalog.js",
+    "gitBlob": "eb44ea91caf2dd5aefa3fcde26111e83dae3532a",
+    "bytes": 460332,
+    "terms": [
+      "虛擬健身規格",
+      "483 行",
+      "鉅墨"
+    ],
+    "sha256": "71c6679a248c21ac2b2967e9019114fb3168ad84d4434c27747396728a53ea6b"
+  },
+  {
+    "path": "dashboard/library/catalog.json",
+    "gitBlob": "cef08c25f8021251a9d6fd6712800b9edbabae4a",
+    "bytes": 460311,
+    "terms": [
+      "虛擬健身規格",
+      "483 行",
+      "鉅墨"
+    ],
+    "sha256": "8d9310a77b21f04d650ad4f9c33f9f3020eb02485b7b80124b9b3cc5dedaa7d1"
+  },
+  {
+    "path": "dashboard/library/books.json",
+    "gitBlob": "59fa4ec02af81e8413ace42649078b1617e418d6",
+    "bytes": 5287,
+    "terms": [
+      "虛擬健身規格",
+      "483 行",
+      "mohist"
+    ],
+    "sha256": "b3c169d68acf859e37c51619b9e7e080e281ecd137504dfdb510195d05af1a6f"
+  },
+  {
+    "path": "dashboard/open-world.html",
+    "gitBlob": "4ec50dec07121de5a3962dfed2b35fbf860d2736",
+    "bytes": 20621,
+    "terms": [
+      "mohist",
+      "mohist"
+    ],
+    "sha256": "694b7d81f1aaa55a7365139f58a9e6c2d0d72bc3871bb4e1f8b732200ea96e6d"
+  },
+  {
+    "path": "dashboard/world/world-core.mjs",
+    "gitBlob": "aaa4274fade888c7fe65d0ad0d9ec0f05afe6c92",
+    "bytes": 64478,
+    "terms": [
+      "mohist"
+    ],
+    "sha256": "6bd2cd8395c263bebdc47cc48640289673139330fc7b5187079a68c1db351ba1"
+  },
+  {
+    "path": "docs/open-world-gym-p0.md",
+    "gitBlob": "17ba10e212b5f1a1bc94aa195b1a660d5a6b8a3d",
+    "bytes": 2399,
+    "terms": [
+      "鉅墨"
+    ],
+    "sha256": "43c19fc710df27a0ca49660971abfbfdcd1644218f7e1aaff538e0893fed1986"
+  },
+  {
+    "path": "docs/open-world-quality-20261213.md",
+    "gitBlob": "c87951dee27572046813618dd4e875019c938fb3",
+    "bytes": 1565,
+    "terms": [
+      "鉅墨",
+      "mohist"
+    ],
+    "sha256": "b07a7d783adde651abdbf4e901dd4c20dfed454e73752fed9c7660687d82deac"
+  },
+  {
+    "path": "docs/skills-audit-20261213.md",
+    "gitBlob": "81b47605b051459e522450e8924008999f24fc3b",
+    "bytes": 6020,
+    "terms": [
+      "鉅墨",
+      "78條",
+      "AI做遊戲"
+    ],
+    "sha256": "e25e44df19aba5db2efea00d2c8bf479fa66a8f42a1fac8e77cf27ff2bb22b13"
+  },
+  {
+    "path": "tests/open-world.test.mjs",
+    "gitBlob": "4c8fd550103c5702357ebcd872d43909a421d018",
+    "bytes": 33171,
+    "terms": [
+      "mohist",
+      "鉅墨",
+      "mohist"
+    ],
+    "sha256": "4f88588e9ccaa08b4f32b5c2eb2d2c9137de48c86830121f77ef3bee0460698b"
+  },
+  {
+    "path": "tests/open-world.test.mjs",
+    "gitBlob": "8a2832e295c347ae3f7a569bd32aca7072c71950",
+    "bytes": 28290,
+    "terms": [
+      "mohist",
+      "鉅墨",
+      "mohist"
+    ],
+    "sha256": "9e725e15a4801157ed831843ac213afba5e640bbea2f241d70627645f47117c6"
+  },
+  {
+    "path": "dashboard/open-world.html",
+    "gitBlob": "563af4fea7838bb49f98780bfb94fb9a6502c72a",
+    "bytes": 19376,
+    "terms": [
+      "mohist",
+      "mohist"
+    ],
+    "sha256": "4974ceee30f5768ac2791745135aa9122db5052118de346f31ce01b0fe9445b7"
+  },
+  {
+    "path": "dashboard/world/world-core.mjs",
+    "gitBlob": "300240bb262c21d054dfb59f4ef05c5f8e5949ab",
+    "bytes": 55275,
+    "terms": [
+      "mohist"
+    ],
+    "sha256": "f6bc21e8f690fc2b7545f31ba35ff5dc47c36fa8afdc9c421c850562749c7d2f"
+  },
+  {
+    "path": "dashboard/open-world.html",
+    "gitBlob": "f6ecbc124fc5a46e3db849d948327d49c4e28248",
+    "bytes": 18976,
+    "terms": [
+      "mohist",
+      "mohist"
+    ],
+    "sha256": "3c13bdbdc1edbc2ecb281b315971d2e7f666ffe57c05c3c8c31bf1d9e0dd19f5"
+  },
+  {
+    "path": "dashboard/world/world-core.mjs",
+    "gitBlob": "d1cafbfcd243cc7aedfddb7a81e51da3dae6347f",
+    "bytes": 44400,
+    "terms": [
+      "mohist"
+    ],
+    "sha256": "9ccac0086430c68c838d926dc8cc484f1f57b71034f3d2dc874c390957ff7277"
+  },
+  {
+    "path": "tests/open-world.test.mjs",
+    "gitBlob": "1ca48f2339a467da1e0c6c2f451fa3b074675535",
+    "bytes": 24358,
+    "terms": [
+      "mohist",
+      "鉅墨",
+      "mohist"
+    ],
+    "sha256": "3c34cbcc6936e29d37b65598e5a56b4edc90e193a7ee4317211d28422788ccad"
+  },
+  {
+    "path": "dashboard/library/books.json",
+    "gitBlob": "4ce12417cabe184e621246de222a06882347db65",
+    "bytes": 5254,
+    "terms": [
+      "虛擬健身規格",
+      "483 行",
+      "mohist"
+    ],
+    "sha256": "d5969abc0e0720ad0a0d0d60517ac1772ab6166562a51679d1357dfdc37c7631"
+  },
+  {
+    "path": "dashboard/open-world.html",
+    "gitBlob": "713c88f1bddaa45eca34d215d060e01375367534",
+    "bytes": 18945,
+    "terms": [
+      "mohist",
+      "mohist"
+    ],
+    "sha256": "5d8478427572ff3cfb831d8e2b74e4e9e30d56309a41a8d276dd04e7ed0c1bb4"
+  },
+  {
+    "path": "dashboard/world/world-core.mjs",
+    "gitBlob": "41e4bdfa2ace01d9ead4f63008c13e6847137122",
+    "bytes": 43954,
+    "terms": [
+      "mohist"
+    ],
+    "sha256": "844b2d121799db3f99b8908a261e162ac4a9061b667aadd60963b3019f30a071"
+  },
+  {
+    "path": "tests/open-world.test.mjs",
+    "gitBlob": "d423306e2bc7ff3a7c697342c7b3422df76d6b2b",
+    "bytes": 23884,
+    "terms": [
+      "mohist",
+      "鉅墨",
+      "mohist"
+    ],
+    "sha256": "6f923df14e8030716df3ececc8b44f135ed4230a3f49616100584454115e965d"
+  },
+  {
+    "path": "dashboard/library/books.json",
+    "gitBlob": "095ad5e4c06f8d089416550780e59c252b6ed7ed",
+    "bytes": 3843,
+    "terms": [
+      "虛擬健身規格",
+      "483 行",
+      "mohist"
+    ],
+    "sha256": "530c1467955038eb21ad4c8c209e58899a85c843165c8d71f2573d1c5ea4b62c"
+  },
+  {
+    "path": "dashboard/open-world.html",
+    "gitBlob": "083cd209bbee81a715c94622f7ef3187c1f471b2",
+    "bytes": 17894,
+    "terms": [
+      "mohist",
+      "mohist"
+    ],
+    "sha256": "40c610e12e8eaedeb589de6e87b0e9b1c925f690108e3d181e10fbfa3596f8d0"
+  },
+  {
+    "path": "dashboard/world/skills-audit.json",
+    "gitBlob": "f9430e27b8a649259794c0ed08a09523c5599125",
+    "bytes": 10107,
+    "terms": [
+      "鉅墨",
+      "78條",
+      "AI做遊戲"
+    ],
+    "sha256": "4af0b528f983ec32824dcd223aa57317a4fe15a3917fcb02b63a865f13309cb3"
+  },
+  {
+    "path": "dashboard/world/world-core.mjs",
+    "gitBlob": "2366f670f50ff7ba119a95a61eea219518d84809",
+    "bytes": 39293,
+    "terms": [
+      "mohist"
+    ],
+    "sha256": "5919963992a66ca21be08a46446f5a3f5d47597550b324230a741c37e843f084"
+  },
+  {
+    "path": "tests/open-world.test.mjs",
+    "gitBlob": "a24834cb715714263ec2fda356f095275549b0b3",
+    "bytes": 21623,
+    "terms": [
+      "mohist",
+      "鉅墨",
+      "mohist"
+    ],
+    "sha256": "282ee429b5e3d3f3810cf1e6490dc600faa7dc5e8a996543659844f2f9ab5954"
+  },
+  {
+    "path": "dashboard/library/books.json",
+    "gitBlob": "7e6df42e6568ba55e035125a4801c40591aa3daa",
+    "bytes": 3487,
+    "terms": [
+      "虛擬健身規格",
+      "483 行",
+      "mohist"
+    ],
+    "sha256": "fc7d1827280a35067e39bf92b15148197106efebf9d5b788f92212e0b92fb821"
+  },
+  {
+    "path": "dashboard/open-world.html",
+    "gitBlob": "ffe4d6d481ef291fcf917669d45ed2242e0d5c8d",
+    "bytes": 15483,
+    "terms": [
+      "mohist",
+      "mohist"
+    ],
+    "sha256": "b45a90c09f064f5820aa49a276499f590a29d39d956ae60184128770e79644d4"
+  },
+  {
+    "path": "dashboard/world/skills-audit.json",
+    "gitBlob": "7c26393e85a969ef1e0e9a7b42fc612113520632",
+    "bytes": 9828,
+    "terms": [
+      "鉅墨",
+      "78條",
+      "AI做遊戲"
+    ],
+    "sha256": "e13dc37111e0fca219b3317f20a3c0efc46b85f8533484503821119bab6642b9"
+  },
+  {
+    "path": "dashboard/world/world-core.mjs",
+    "gitBlob": "caad8a37007a0bb806ec625c5d96246e1893694a",
+    "bytes": 34751,
+    "terms": [
+      "mohist"
+    ],
+    "sha256": "7c22ff81285d1e2642afbd95c4a0235bbdc0a8c69d70ecbc34a2585c8a02925a"
+  },
+  {
+    "path": "tests/open-world.test.mjs",
+    "gitBlob": "5f63323a7cdad87a1e4b53b074a1bd01a7bbf7d2",
+    "bytes": 18678,
+    "terms": [
+      "mohist",
+      "鉅墨",
+      "mohist"
+    ],
+    "sha256": "6ac8fe6bbdc01e2a345cd1b3e41fd864b85483285dc6e6a73453a858b2196abe"
+  },
+  {
+    "path": "dashboard/open-world.html",
+    "gitBlob": "fc97b8c77b081da8d1ea4103a8f9d57bbc0947e2",
+    "bytes": 12346,
+    "terms": [
+      "mohist",
+      "mohist"
+    ],
+    "sha256": "ca0ebdb6961ab284c754785fb60296aec0167a9fcb6c1c4067fb1f45f0e332e7"
+  },
+  {
+    "path": "dashboard/world/world-core.mjs",
+    "gitBlob": "716e2ca4f9ae2c3ca4234b5e307a969f0e3a3ce6",
+    "bytes": 23175,
+    "terms": [
+      "mohist"
+    ],
+    "sha256": "a18b1479ea4d3337a60d00fc62e4826b162df69fe7a2acb7975a1f8b0a792546"
+  },
+  {
+    "path": "tests/open-world.test.mjs",
+    "gitBlob": "d9f32690895b81ea7249d8bf8fd2e53efbdaa4ca",
+    "bytes": 15324,
+    "terms": [
+      "mohist",
+      "鉅墨",
+      "mohist"
+    ],
+    "sha256": "96a8ad715b2ac804fde609e6b8a70d98cc1ddfd025b30806b7cacc70cad5f5d7"
+  },
+  {
+    "path": "dashboard/world/world-core.mjs",
+    "gitBlob": "7d2e07277da2a1eafd74bdbdb00b1a46fd5c7ab1",
+    "bytes": 20037,
+    "terms": [
+      "mohist"
+    ],
+    "sha256": "b6f6ba029d03643e43dddaa76f51e85c26c79ae50bcaae28ab956d5fbb452a6b"
+  },
+  {
+    "path": "tests/open-world.test.mjs",
+    "gitBlob": "ad607e58142fef087f0ec80b696201999d2dbf62",
+    "bytes": 13667,
+    "terms": [
+      "mohist",
+      "鉅墨",
+      "mohist"
+    ],
+    "sha256": "f888bdac14105fd88340a6efaa26184bd9e4b47040a6f6687608a9be7cb322cb"
+  },
+  {
+    "path": "dashboard/world/world-core.mjs",
+    "gitBlob": "d8b24c47db82182157a085b11a5f1bde097f8717",
+    "bytes": 11594,
+    "terms": [
+      "mohist"
+    ],
+    "sha256": "b26018e6007ef42d863f2f9909951bd3c54e9e926b56fc5304d5d182fe99122b"
+  },
+  {
+    "path": "tests/open-world.test.mjs",
+    "gitBlob": "7114c4ef017f8fa1342f91a038ec12878c70c6f6",
+    "bytes": 10713,
+    "terms": [
+      "mohist",
+      "鉅墨",
+      "mohist"
+    ],
+    "sha256": "bcfc3ae622991aeb238453ed4ed238422ec169390536688a8a3d3a85bb29d01d"
+  },
+  {
+    "path": "dashboard/world/world-core.mjs",
+    "gitBlob": "1d79e4192480f42aebe00a6a00a08213d259ebe6",
+    "bytes": 6607,
+    "terms": [
+      "mohist"
+    ],
+    "sha256": "46f79579aaf6f27a5252b4b4ffb1667c391d602ca3c2d84ec8ef54125c9dcdf5"
+  },
+  {
+    "path": "roles/arena-master.json",
+    "gitBlob": "3ce96e37484d4480e52b4a43411dcaeae812f592",
+    "bytes": 4676,
+    "terms": [
+      "鉅墨"
+    ],
+    "sha256": "49bf6dcdf983e3b72efb267a7e9a942bab080e958dad20962d3b04b0c2b25a3f"
+  },
+  {
+    "path": "tests/open-world.test.mjs",
+    "gitBlob": "6e217cbd8f9b3a836a25ab0f31e08a994803d064",
+    "bytes": 8551,
+    "terms": [
+      "mohist",
+      "鉅墨",
+      "mohist"
+    ],
+    "sha256": "e5ccb91d84565d8c690d7b9896d5ab8ceb413f9bcf783053313c89a792ae4201"
+  },
+  {
+    "path": "tests/open-world.test.mjs",
+    "gitBlob": "2d7766ea4be8040692b09e91ac236f57d0829844",
+    "bytes": 7815,
+    "terms": [
+      "mohist",
+      "鉅墨",
+      "mohist"
+    ],
+    "sha256": "495a798029bccc985fa91371b616b83870a19482af6c522ba531570119b14938"
+  },
+  {
+    "path": "dashboard/library/books.json",
+    "gitBlob": "b09b82b7f7ef9fba85a6fef9821e8b3965d0bd3c",
+    "bytes": 2108,
+    "terms": [
+      "虛擬健身規格",
+      "483 行",
+      "mohist"
+    ],
+    "sha256": "d9ce5469300ceb7072dc679bd42ba8b492aa047d7a809a705d9c19f080ee4498"
+  },
+  {
+    "path": "dashboard/world/skills-audit.json",
+    "gitBlob": "c49c9a3a8100349a3d47f58db0dbec22616d4a13",
+    "bytes": 8638,
+    "terms": [
+      "鉅墨",
+      "78條",
+      "AI做遊戲"
+    ],
+    "sha256": "54f0309f32c680b74c327f3fbbec056d29118cbe6b600467c3201c4d32097ed7"
+  },
+  {
+    "path": "docs/skills-audit-20261213.md",
+    "gitBlob": "e203589f7d683ddff6f9ba5551b8f80651660f0e",
+    "bytes": 5741,
+    "terms": [
+      "鉅墨",
+      "78條",
+      "AI做遊戲"
+    ],
+    "sha256": "ab69dfdadbff1a837dfb4218341e234fee4cafe11d29f7714efb62bf79008f3a"
+  },
+  {
+    "path": "dashboard/library/books.json",
+    "gitBlob": "269206ba4da6d537f50f20c68d64124cc5d1dec8",
+    "bytes": 1177,
+    "terms": [
+      "虛擬健身規格",
+      "483 行",
+      "mohist"
+    ],
+    "sha256": "d61630b4f8c9ea0af1f3046a312cf8efd318e0f35bd35d7b9cf82a781808e09f"
+  },
+  {
+    "path": "reference/journey/plans/README.md",
+    "gitBlob": "3b72a789c91557895366a30a1041a192bf460e27",
+    "bytes": 39781,
+    "terms": [
+      "78，一條"
+    ],
+    "sha256": "44872e15755ba6fe2ba6367a48eb298a0b5b338886d63291d2523f8974f226cb"
+  }
+]

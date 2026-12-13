@@ -18,7 +18,7 @@ try { ({ chromium } = createRequire(import.meta.url)('playwright')); } catch {
   ({ chromium } = createRequire(path.join(globalRoot, 'noop.js'))('playwright'));
 }
 const errors = [];
-const browser = await chromium.launch();
+const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined });
 try {
   const page = await browser.newPage({ viewport: { width: opt('width', 1280), height: opt('height', 800) } });
   page.on('pageerror', (e) => errors.push(String(e.message || e).slice(0, 200)));

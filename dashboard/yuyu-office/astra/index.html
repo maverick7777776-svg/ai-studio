@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>餘裕之境 · AI 虛擬工作室</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="office.css" />
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="/office3d.html" title="返回工作室"
+        ><svg width="32" height="32" viewBox="0 0 32 32">
+          <rect width="32" height="32" fill="#55dbba" rx="9" />
+          <path stroke="#0b2834" d="M6 23l7-9 5 4 8-10m-7 0h7v7" fill="none" stroke-width="3" /></svg
+        >餘裕之境</a
+      >
+      <span class="separator"></span><strong>八層辦公大樓</strong><span id="clock"></span>
+      <nav>
+        <button id="map">電梯與地圖</button><button id="roster">名冊 · 100</button
+        ><button id="hud" title="建築師控制台 F2">⌘</button><button id="options" aria-label="設定">⚙</button>
+      </nav>
+    </header>
+    <main>
+      <canvas id="world" tabindex="0" aria-label="辦公室，點地面移動，點人物或設施互動"></canvas
+      ><canvas id="crowd" aria-hidden="true"></canvas> <canvas id="sky" aria-hidden="true"></canvas>
+      <div class="location">
+        <b id="number"></b>
+        <div>
+          <small id="en"></small>
+          <h1 id="title"></h1>
+        </div>
+      </div>
+      <div class="controls">
+        <button id="view">近景</button><button id="light">時段</button><button id="left" aria-label="向左轉">↶</button
+        ><button id="right" aria-label="向右轉">↷</button>
+      </div>
+      <div id="hint" role="status">正在準備辦公室…</div>
+      <div id="pointer">你</div>
+      <button id="near"></button>
+      <button id="radar" aria-label="目前位置小地圖"><canvas width="300" height="194"></canvas></button>
+      <div class="pad">
+        <button data-dir="ArrowUp">↑</button><button data-dir="ArrowLeft">←</button
+        ><button data-dir="ArrowDown">↓</button><button data-dir="ArrowRight">→</button>
+      </div>
+    </main>
+    <footer>
+      <div id="shortcuts"></div>
+      <span id="guide">點擊移動或互動　WASD 移動　E 互動　M 地圖</span>
+    </footer>
+    <dialog id="panel">
+      <div class="bar">
+        <h2 id="heading"></h2>
+        <button aria-label="關閉" id="close">×</button>
+      </div>
+      <div id="body"></div>
+    </dialog>
+    <div id="notice" role="status"></div>
+    <aside id="architect" hidden></aside>
+    <script type="module" src="main.js"></script>
+  </body>
+</html>

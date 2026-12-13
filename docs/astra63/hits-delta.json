@@ -1,0 +1,57 @@
+[
+  {
+    "path": "dashboard/library/books/42f86bbe7d.js",
+    "gitBlob": "5c7607120230a7114189f22b640d6c8787a8be6c",
+    "sha256": "2d39b610e2a1998928831251bc6428bfe70e9c4bf3d10c5ec5c7b8195f2b9d7c"
+  },
+  {
+    "path": "dashboard/library/catalog.js",
+    "gitBlob": "fd433eaa37cb06b6a8f2a00db98d531744f49942",
+    "sha256": "638feadbd884b686e7f8be4250b6d41dc7dcbc21c4a5f519181552203e3b4b49"
+  },
+  {
+    "path": "dashboard/library/catalog.json",
+    "gitBlob": "64da42879f10fa3be6079b22e30b3915e1eda10c",
+    "sha256": "0d40c0ae5af0eb3b81585972cb5b88c576afbbec603525043ba25a26dd3f2d07"
+  },
+  {
+    "path": "dashboard/world/skills-audit.json",
+    "gitBlob": "ff63682b6f4afa12505ad128fe9d75b46c083963",
+    "sha256": "5815ff3845d56dab9bd7ec76da0a3a1f8dec3f72e4a200a7bd0c2b1ac51505ac"
+  },
+  {
+    "path": "docs/renovation/2026-12-14-健身四條暫定公式的文獻研究.md",
+    "gitBlob": "b45eb5fb6faa3de463b50bc0f6a418856fc33f13",
+    "sha256": "c3abd48a2f63627ed0925bd91e34a451722596763fc14ebe195e116676c4937d"
+  },
+  {
+    "path": "dashboard/library/catalog.js",
+    "gitBlob": "46d245a5f112e2dbd8b47f0fc8c432c33473f09d",
+    "sha256": "69b4ca351a2fef95975b6558edd4e98d2b7b772f30e05538a18eafe3c92f91b6"
+  },
+  {
+    "path": "dashboard/library/catalog.json",
+    "gitBlob": "a79264a40921739ed0fd895ff6974acb9b65d6e4",
+    "sha256": "9db6dc845b13c298ce590bcd3b6fe475b806827b804fe08978a1d7924dbadf87"
+  },
+  {
+    "path": "dashboard/library/catalog.js",
+    "gitBlob": "5078fcaad4e5645a2fede923b5f500f8b754a895",
+    "sha256": "af66713b5f50d94bc42e8f9ae30829cb84126dd4c55d18e0a1015386afcae225"
+  },
+  {
+    "path": "dashboard/library/catalog.json",
+    "gitBlob": "7f5d71a7aa9e6cf109a9cbb0b2f370cf405b6ffe",
+    "sha256": "7b655ec44836e5742dcc736cc5167eaf660fa7af1642fa536c10bc784e8d559b"
+  },
+  {
+    "path": "dashboard/library/catalog.js",
+    "gitBlob": "9cb977503b59dc04a78c4b630db74d1cade93d14",
+    "sha256": "b21017a2de1aacd3e38f529dd7e5850679add443c54fcbe7730623e9e60ca4d7"
+  },
+  {
+    "path": "dashboard/library/catalog.json",
+    "gitBlob": "d19a0fa15b9d9cc9258faf2e217b650d592a628e",
+    "sha256": "9ef0a9cd4dc18bfbc3972d20835e3bdb5cebb8ee9e7609a120446a8b22877e28"
+  }
+]
