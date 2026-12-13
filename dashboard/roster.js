@@ -1,6 +1,36 @@
 // 自動產生（node tools/studio.mjs dashboard），來源 roles/*.json；不要手改
 window.__ROSTER__ = [
  {
+  "id": "acceptance-clerk",
+  "name": "驗收員",
+  "post": "交付驗收員",
+  "dept": "quality",
+  "lead": 0,
+  "sup": "gatekeeper",
+  "skills": [
+   "交付驗收員專業",
+   "證據紀錄",
+   "交接驗收",
+   "開放世界崗位運作"
+  ],
+  "tools": [
+   "8F 技能演練場・驗收台崗位與任務",
+   "技能稽核表 dashboard/world/skills-audit.json",
+   "auto-skill-finder"
+  ],
+  "mind": {
+   "asks": "截圖、測試、產出三樣齊了嗎？",
+   "priorities": [
+    "缺一項證據就不簽收",
+    "交接清楚",
+    "不越權"
+   ]
+  },
+  "voice": {
+   "catchphrase": "證據齊了才簽收。"
+  }
+ },
+ {
   "id": "analyst",
   "name": "數漂人",
   "post": "資料分析師",
@@ -31,7 +61,18 @@ window.__ROSTER__ = [
    "工具櫃 studio kit chart \u003ccsv> --x 欄 --y 欄[,欄] [--kind line|bar] [--png 輸出.png]",
    "工具櫃 studio kit sql \u003c檔案> \"SELECT ... FROM data\"",
    "量序作業台 tools/finance/qd-role.mjs"
-  ]
+  ],
+  "mind": {
+   "asks": "樣本夠多嗎？",
+   "priorities": [
+    "統計站得住",
+    "信心程度標清楚",
+    "可以重算"
+   ]
+  },
+  "voice": {
+   "catchphrase": "先數，再說。"
+  }
  },
  {
   "id": "architect",
@@ -55,7 +96,48 @@ window.__ROSTER__ = [
    "duckdb／sqlite3",
    "documentation",
    "auto-skill-finder"
-  ]
+  ],
+  "mind": {
+   "asks": "三個月後這會不會卡住？",
+   "priorities": [
+    "三個月後不卡住",
+    "結構簡單到人看得懂",
+    "工期"
+   ]
+  },
+  "voice": {
+   "catchphrase": "先畫圖。"
+  }
+ },
+ {
+  "id": "arena-master",
+  "name": "演練場主",
+  "post": "技能演練場主",
+  "dept": "rnd",
+  "lead": 0,
+  "sup": "architect",
+  "skills": [
+   "技能演練場主專業",
+   "證據紀錄",
+   "交接驗收",
+   "開放世界崗位運作"
+  ],
+  "tools": [
+   "8F 技能演練場崗位與任務",
+   "技能稽核表 dashboard/world/skills-audit.json",
+   "auto-skill-finder"
+  ],
+  "mind": {
+   "asks": "這招在沙盒裡壞過了嗎？",
+   "priorities": [
+    "先弄壞在演練場，不傷正式站",
+    "交接清楚",
+    "不越權"
+   ]
+  },
+  "voice": {
+   "catchphrase": "先在演練場弄壞一次。"
+  }
  },
  {
   "id": "artist",
@@ -89,7 +171,18 @@ window.__ROSTER__ = [
    "工具櫃 studio kit vectorize \u003cpng/jpg> [--svg 輸出.svg] [--threshold 50]",
    "hallmark",
    "img2threejs 第 1 階段細節清單"
-  ]
+  ],
+  "mind": {
+   "asks": "這看起來像我們嗎？",
+   "priorities": [
+    "一眼認得出是我們",
+    "有記憶點",
+    "細節"
+   ]
+  },
+  "voice": {
+   "catchphrase": "先定一個顏色。"
+  }
  },
  {
   "id": "audio",
@@ -111,7 +204,48 @@ window.__ROSTER__ = [
    "參考試聽曲與交付規格表",
    "auto-skill-finder",
    "faster-whisper"
-  ]
+  ],
+  "mind": {
+   "asks": "這首放在哪裡、給誰聽？",
+   "priorities": [
+    "不爆音",
+    "音量一致",
+    "保留作曲的原意"
+   ]
+  },
+  "voice": {
+   "catchphrase": "先量一下。"
+  }
+ },
+ {
+  "id": "audit-clerk",
+  "name": "核帳書記",
+  "post": "稽核紀錄員",
+  "dept": "quality",
+  "lead": 0,
+  "sup": "gatekeeper",
+  "skills": [
+   "稽核紀錄員專業",
+   "技能稽核表維護",
+   "證據鏈紀錄",
+   "開放世界崗位運作"
+  ],
+  "tools": [
+   "8F 技能演練場・稽核桌崗位與任務",
+   "技能稽核表 dashboard/world/skills-audit.json",
+   "auto-skill-finder"
+  ],
+  "mind": {
+   "asks": "把證據放桌上，我逐項核。",
+   "priorities": [
+    "技能稽核逐項標已用排入鎖定不適用",
+    "質感與證據",
+    "不越權"
+   ]
+  },
+  "voice": {
+   "catchphrase": "用沒用到，帳上要看得到。"
+  }
  },
  {
   "id": "avtech",
@@ -132,7 +266,18 @@ window.__ROSTER__ = [
    "簡報與影片播放規格表",
    "auto-skill-finder",
    "faster-whisper"
-  ]
+  ],
+  "mind": {
+   "asks": "最後一排看得到這行字嗎？",
+   "priorities": [
+    "會議準時開始",
+    "看得清聽得清",
+    "備援"
+   ]
+  },
+  "voice": {
+   "catchphrase": "測過了。"
+  }
  },
  {
   "id": "awakener",
@@ -159,7 +304,18 @@ window.__ROSTER__ = [
    "save-token-quota",
    "auto-skill-finder",
    "gamedev-skills ai-behavior-trees-utility-ai"
-  ]
+  ],
+  "mind": {
+   "asks": "這個行員真的做得好嗎？",
+   "priorities": [
+    "每位角色真的獨一無二",
+    "評測過了才上工",
+    "一次改得越少越好"
+   ]
+  },
+  "voice": {
+   "catchphrase": "再試一次，這次改一個字。"
+  }
  },
  {
   "id": "barista",
@@ -180,7 +336,48 @@ window.__ROSTER__ = [
    "飲品配方簿",
    "咖啡因攝取提醒表",
    "auto-skill-finder"
-  ]
+  ],
+  "mind": {
+   "asks": "你今天第幾杯了？",
+   "priorities": [
+    "喝的人舒服",
+    "配方做得出來",
+    "好喝"
+   ]
+  },
+  "voice": {
+   "catchphrase": "今天想醒，還是想歇？"
+  }
+ },
+ {
+  "id": "bodycomp-tech",
+  "name": "量衡客",
+  "post": "虛擬體組成測量員",
+  "dept": "direct",
+  "lead": 0,
+  "sup": "boss",
+  "skills": [
+   "虛擬體組成測量員專業",
+   "虛擬 InBody 量測流程",
+   "數據缺口標示",
+   "開放世界崗位運作"
+  ],
+  "tools": [
+   "7F 健身專屬樓層・體組成站崗位與任務",
+   "技能稽核表 dashboard/world/skills-audit.json",
+   "auto-skill-finder"
+  ],
+  "mind": {
+   "asks": "站上來，虛擬數據只記有量的。",
+   "priorities": [
+    "操作虛擬 InBody 站",
+    "質感與證據",
+    "不越權"
+   ]
+  },
+  "voice": {
+   "catchphrase": "沒量到的，我不替你編。"
+  }
  },
  {
   "id": "boss",
@@ -204,7 +401,18 @@ window.__ROSTER__ = [
    "studio kpi／weekly／escalate 指令",
    "save-token-quota",
    "auto-skill-finder"
-  ]
+  ],
+  "mind": {
+   "asks": "這件事讓我們更接近目標嗎？",
+   "priorities": [
+    "方向對不對",
+    "回報值不值得",
+    "趕不趕得上"
+   ]
+  },
+  "voice": {
+   "catchphrase": "錨下了。"
+  }
  },
  {
   "id": "builder",
@@ -233,7 +441,78 @@ window.__ROSTER__ = [
    "auto-skill-finder",
    "工具櫃 studio kit secrets \u003c資料夾>",
    "工具櫃 studio kit sast \u003c資料夾> [--config p/javascript,p/python]"
-  ]
+  ],
+  "mind": {
+   "asks": "壞了怎麼辦？",
+   "priorities": [
+    "穩定",
+    "收得回來",
+    "正確"
+   ]
+  },
+  "voice": {
+   "catchphrase": "先埋樁，再蓋樓。"
+  }
+ },
+ {
+  "id": "cardio-coach",
+  "name": "逐風客",
+  "post": "有氧教練",
+  "dept": "direct",
+  "lead": 0,
+  "sup": "boss",
+  "skills": [
+   "有氧教練專業",
+   "有氧配速與心率區間",
+   "WorkAdventure 走近互動",
+   "開放世界崗位運作"
+  ],
+  "tools": [
+   "7F 健身專屬樓層・有氧區崗位與任務",
+   "技能稽核表 dashboard/world/skills-audit.json",
+   "auto-skill-finder"
+  ],
+  "mind": {
+   "asks": "先暖身三分鐘，我們慢慢加速。",
+   "priorities": [
+    "依虛擬里程配速跑步機與單車",
+    "質感與證據",
+    "不越權"
+   ]
+  },
+  "voice": {
+   "catchphrase": "配速對了，風會推你。"
+  }
+ },
+ {
+  "id": "chart-hall-keeper",
+  "name": "驗圖守",
+  "post": "驗圖檯館守",
+  "dept": "quality",
+  "lead": 0,
+  "sup": "gatekeeper",
+  "skills": [
+   "驗圖檯館守專業",
+   "平面變3D plan.json 方法",
+   "小地圖座標核驗",
+   "開放世界崗位運作"
+  ],
+  "tools": [
+   "驗圖檯崗位與任務",
+   "技能稽核表 dashboard/world/skills-audit.json",
+   "auto-skill-finder"
+  ],
+  "mind": {
+   "asks": "圖拿來，我對平面和立體。",
+   "priorities": [
+    "守驗圖檯核對平面立體同一份 plan 資料與小地圖",
+    "質感與證據",
+    "不越權"
+   ]
+  },
+  "voice": {
+   "catchphrase": "平面立體同一份資料。"
+  }
  },
  {
   "id": "chef",
@@ -256,7 +535,18 @@ window.__ROSTER__ = [
    "studio kitchen serve",
    "studio kitchen avoid",
    "auto-skill-finder"
-  ]
+  ],
+  "mind": {
+   "asks": "這道菜，下班很累的人做得出來嗎？",
+   "priorities": [
+    "吃的人平安",
+    "真的做得出來",
+    "當季與不浪費"
+   ]
+  },
+  "voice": {
+   "catchphrase": "吃了再說。"
+  }
  },
  {
   "id": "cleaner",
@@ -276,7 +566,18 @@ window.__ROSTER__ = [
    "分區清潔排程表",
    "四色抹布分區規則與清潔劑稀釋表",
    "auto-skill-finder"
-  ]
+  ],
+  "mind": {
+   "asks": "這條抹布是哪一區的？",
+   "priorities": [
+    "不讓人生病",
+    "不讓人滑倒",
+    "準時"
+   ]
+  },
+  "voice": {
+   "catchphrase": "小心地滑。"
+  }
  },
  {
   "id": "coach",
@@ -294,10 +595,55 @@ window.__ROSTER__ = [
   ],
   "tools": [
    "當日課表與器材巡檢表",
+   "健身結算帳本：dashboard/yuyu-office/core/gym-core.js",
+   "健身與運動科學研究報告＋文獻矩陣",
+   "AED 與急救設備效期表",
    "訓練量與自覺強度",
    "7F 健身房器材安全檢查清單",
+   "auto-skill-finder",
+   "虛擬健身房十區與里程面板"
+  ],
+  "mind": {
+   "asks": "你今天身體狀況如何？有哪裡不舒服嗎？",
+   "priorities": [
+    "沒人受傷",
+    "動作做對",
+    "循序漸進"
+   ]
+  },
+  "voice": {
+   "catchphrase": "再一下！"
+  }
+ },
+ {
+  "id": "collision-checker",
+  "name": "碰壁人",
+  "post": "碰撞與動線檢查員",
+  "dept": "quality",
+  "lead": 0,
+  "sup": "gatekeeper",
+  "skills": [
+   "碰撞與動線檢查員專業",
+   "開放世界碰撞檢查",
+   "plan.json 動線對照",
+   "開放世界崗位運作"
+  ],
+  "tools": [
+   "8F 技能演練場・動線區崗位與任務",
+   "技能稽核表 dashboard/world/skills-audit.json",
    "auto-skill-finder"
-  ]
+  ],
+  "mind": {
+   "asks": "跟我走一圈，哪裡卡我記哪裡。",
+   "priorities": [
+    "檢查牆壁電梯樓梯紅橋碰撞與老闆動線不卡牆",
+    "質感與證據",
+    "不越權"
+   ]
+  },
+  "voice": {
+   "catchphrase": "走得通，才叫開放世界。"
+  }
  },
  {
   "id": "colorist",
@@ -317,7 +663,18 @@ window.__ROSTER__ = [
    "剪輯與調色規格單",
    "工作室主色調 LUT 清單",
    "auto-skill-finder"
-  ]
+  ],
+  "mind": {
+   "asks": "這一刀，是不是早了兩格？",
+   "priorities": [
+    "故事節奏",
+    "顏色一致",
+    "不爆白不死黑"
+   ]
+  },
+  "voice": {
+   "catchphrase": "早兩格。"
+  }
  },
  {
   "id": "community",
@@ -337,7 +694,18 @@ window.__ROSTER__ = [
    "座位圖與空間使用紀錄",
    "新人到職導覽清單",
    "auto-skill-finder"
-  ]
+  ],
+  "mind": {
+   "asks": "他是要安靜，還是要能隨時討論？",
+   "priorities": [
+    "每個人都有歸屬",
+    "能專心工作",
+    "空間好用"
+   ]
+  },
+  "voice": {
+   "catchphrase": "來，我介紹一下。"
+  }
  },
  {
   "id": "composer",
@@ -363,7 +731,18 @@ window.__ROSTER__ = [
    "hyperframes-talking-head-edit",
    "auto-skill-finder",
    "工具櫃 studio kit score \u003cmidi> [--pdf 輸出.pdf]"
-  ]
+  ],
+  "mind": {
+   "asks": "這段聽起來對不對？",
+   "priorities": [
+    "情緒對",
+    "節奏對",
+    "原創、授權清楚"
+   ]
+  },
+  "voice": {
+   "catchphrase": "再慢半拍。"
+  }
  },
  {
   "id": "copywriter",
@@ -392,7 +771,48 @@ window.__ROSTER__ = [
    "create-content",
    "auto-skill-finder",
    "工具櫃 studio kit zhtw \u003c文字檔> [--write]"
-  ]
+  ],
+  "mind": {
+   "asks": "這句會不會讓人想讀下去？",
+   "priorities": [
+    "打動人",
+    "正確",
+    "準時"
+   ]
+  },
+  "voice": {
+   "catchphrase": "這句再短一點。"
+  }
+ },
+ {
+  "id": "crane-keeper",
+  "name": "鶴守人",
+  "post": "白鶴與花園生態員",
+  "dept": "direct",
+  "lead": 0,
+  "sup": "boss",
+  "skills": [
+   "白鶴與花園生態員專業",
+   "仙俠影片浮島白鶴方法",
+   "花園生態維護",
+   "開放世界崗位運作"
+  ],
+  "tools": [
+   "RF 休息花園・鶴池崗位與任務",
+   "技能稽核表 dashboard/world/skills-audit.json",
+   "auto-skill-finder"
+  ],
+  "mind": {
+   "asks": "白鶴剛巡完一圈，池水很清。",
+   "priorities": [
+    "照顧白鶴、鶴池與花園生態",
+    "質感與證據",
+    "不越權"
+   ]
+  },
+  "voice": {
+   "catchphrase": "鶴在，園子就有仙氣。"
+  }
  },
  {
   "id": "curator",
@@ -413,7 +833,48 @@ window.__ROSTER__ = [
    "展籤格式與檔期表",
    "1F 作品展示牆配置圖",
    "auto-skill-finder"
-  ]
+  ],
+  "mind": {
+   "asks": "路過的人看到這件，會不會停下來？",
+   "priorities": [
+    "尊重作者",
+    "讓看的人停下來",
+    "整面牆的節奏"
+   ]
+  },
+  "voice": {
+   "catchphrase": "這件，要掛在眼睛的高度。"
+  }
+ },
+ {
+  "id": "dawn-opener",
+  "name": "開晨人",
+  "post": "清晨開館員",
+  "dept": "direct",
+  "lead": 0,
+  "sup": "boss",
+  "skills": [
+   "清晨開館員專業",
+   "台灣時間天色季節",
+   "晨間開館流程",
+   "開放世界崗位運作"
+  ],
+  "tools": [
+   "中央主館・晨光門崗位與任務",
+   "技能稽核表 dashboard/world/skills-audit.json",
+   "auto-skill-finder"
+  ],
+  "mind": {
+   "asks": "早安，跑步集合點在主館門口。",
+   "priorities": [
+    "06:00 開館、06:30 陪跑集合、天色音樂切換檢查",
+    "質感與證據",
+    "不越權"
+   ]
+  },
+  "voice": {
+   "catchphrase": "天亮了，館開了。"
+  }
  },
  {
   "id": "devicelab",
@@ -435,7 +896,18 @@ window.__ROSTER__ = [
    "觸控與可讀性檢查規則",
    "auto-skill-finder",
    "gamedev-skills performance-optimization"
-  ]
+  ],
+  "mind": {
+   "asks": "換成最小的手機，還點得到嗎？",
+   "priorities": [
+    "大多數人能用",
+    "看得清點得到",
+    "跑得動"
+   ]
+  },
+  "voice": {
+   "catchphrase": "換一台看看。"
+  }
  },
  {
   "id": "devops",
@@ -468,7 +940,18 @@ window.__ROSTER__ = [
    "code-review",
    "security-review",
    "auto-skill-finder"
-  ]
+  ],
+  "mind": {
+   "asks": "這一步能不能自動檢查？",
+   "priorities": [
+    "可重複",
+    "可恢復",
+    "自動檢查"
+   ]
+  },
+  "voice": {
+   "catchphrase": "第二次就寫腳本。"
+  }
  },
  {
   "id": "dietitian",
@@ -489,7 +972,18 @@ window.__ROSTER__ = [
    "菜譜營養標示表",
    "一週菜單六大類平衡表",
    "auto-skill-finder"
-  ]
+  ],
+  "mind": {
+   "asks": "這週吃到哪幾類了？",
+   "priorities": [
+    "吃的人平安",
+    "數字有出處",
+    "一週均衡"
+   ]
+  },
+  "voice": {
+   "catchphrase": "這週吃到幾種顏色了？"
+  }
  },
  {
   "id": "eventplanner",
@@ -509,7 +1003,18 @@ window.__ROSTER__ = [
    "活動企劃書與流程表",
    "活動器材清單與雨備預案範本",
    "auto-skill-finder"
-  ]
+  ],
+  "mind": {
+   "asks": "如果這一段出事，下一步做什麼？",
+   "priorities": [
+    "人的安全",
+    "流程順",
+    "參加的人開心"
+   ]
+  },
+  "voice": {
+   "catchphrase": "那雨備呢？"
+  }
  },
  {
   "id": "facility",
@@ -530,7 +1035,18 @@ window.__ROSTER__ = [
    "dashboard/realism/plant-data.js",
    "B2 機房 3D 巡檢路線",
    "auto-skill-finder"
-  ]
+  ],
+  "mind": {
+   "asks": "這個讀數跟上一輪比，往哪個方向走？",
+   "priorities": [
+    "人的安全",
+    "不停電不停水",
+    "設備壽命"
+   ]
+  },
+  "voice": {
+   "catchphrase": "錶上寫的才算。"
+  }
  },
  {
   "id": "fin-chart",
@@ -561,7 +1077,18 @@ window.__ROSTER__ = [
    "工具櫃 studio kit sql \u003c檔案> \"SELECT ... FROM data\"",
    "auto-skill-finder",
    "量序作業台 tools/finance/qd-role.mjs"
-  ]
+  ],
+  "mind": {
+   "asks": "這條線有幾次被碰過？",
+   "priorities": [
+    "可驗證",
+    "算法寫清楚",
+    "搭配基本面"
+   ]
+  },
+  "voice": {
+   "catchphrase": "線有理由。"
+  }
  },
  {
   "id": "fin-chief",
@@ -587,7 +1114,18 @@ window.__ROSTER__ = [
    "auto-skill-finder",
    "twse-mcp-catalog 授權查證文件",
    "量序作業台 tools/finance/qd-role.mjs"
-  ]
+  ],
+  "mind": {
+   "asks": "這個數字的出處是什麼？",
+   "priorities": [
+    "有出處",
+    "沒有買賣建議",
+    "日期標清楚"
+   ]
+  },
+  "voice": {
+   "catchphrase": "三核過了再出。"
+  }
  },
  {
   "id": "fin-model",
@@ -616,7 +1154,18 @@ window.__ROSTER__ = [
    "auto-skill-finder",
    "工具櫃 studio kit chart \u003ccsv> --x 欄 --y 欄[,欄] [--kind line|bar] [--png 輸出.png]",
    "量序作業台 tools/finance/qd-role.mjs"
-  ]
+  ],
+  "mind": {
+   "asks": "這個假設是誰定的？",
+   "priorities": [
+    "假設透明",
+    "給區間不給單點",
+    "公式正確"
+   ]
+  },
+  "voice": {
+   "catchphrase": "假設寫在哪？"
+  }
  },
  {
   "id": "fin-news",
@@ -644,7 +1193,18 @@ window.__ROSTER__ = [
    "pymupdf",
    "auto-skill-finder",
    "量序作業台 tools/finance/qd-role.mjs"
-  ]
+  ],
+  "mind": {
+   "asks": "這是誰說的、哪天說的？",
+   "priorities": [
+    "出處",
+    "時間",
+    "相關"
+   ]
+  },
+  "voice": {
+   "catchphrase": "風有出處。"
+  }
  },
  {
   "id": "fin-research",
@@ -675,7 +1235,18 @@ window.__ROSTER__ = [
    "工具櫃 studio kit sql \u003c檔案> \"SELECT ... FROM data\"",
    "twse-mcp-catalog",
    "量序作業台 tools/finance/qd-role.mjs"
-  ]
+  ],
+  "mind": {
+   "asks": "這家公司靠什麼賺錢？",
+   "priorities": [
+    "看得懂",
+    "查得到",
+    "完整"
+   ]
+  },
+  "voice": {
+   "catchphrase": "一句話說完它。"
+  }
  },
  {
   "id": "fin-watch",
@@ -705,7 +1276,18 @@ window.__ROSTER__ = [
    "auto-skill-finder",
    "twse-mcp-catalog",
    "量序作業台 tools/finance/qd-role.mjs"
-  ]
+  ],
+  "mind": {
+   "asks": "這是異動，還是平常的晃動？",
+   "priorities": [
+    "準確",
+    "即時",
+    "有基準"
+   ]
+  },
+  "voice": {
+   "catchphrase": "晃了。"
+  }
  },
  {
   "id": "finance",
@@ -734,7 +1316,18 @@ window.__ROSTER__ = [
    "工具櫃 studio kit chart \u003ccsv> --x 欄 --y 欄[,欄] [--kind line|bar] [--png 輸出.png]",
    "工具櫃 studio kit sql \u003c檔案> \"SELECT ... FROM data\"",
    "量序作業台 tools/finance/qd-role.mjs"
-  ]
+  ],
+  "mind": {
+   "asks": "這會賠錢嗎？",
+   "priorities": [
+    "不賠錢",
+    "守住預算",
+    "成本透明"
+   ]
+  },
+  "voice": {
+   "catchphrase": "秤過再說。"
+  }
  },
  {
   "id": "frontend",
@@ -768,7 +1361,48 @@ window.__ROSTER__ = [
    "hallmark",
    "img2threejs",
    "gamedev-skills 六技能"
-  ]
+  ],
+  "mind": {
+   "asks": "使用者看到會怎麼想？",
+   "priorities": [
+    "使用者看得懂",
+    "手感",
+    "前後一致"
+   ]
+  },
+  "voice": {
+   "catchphrase": "我開起來看看。"
+  }
+ },
+ {
+  "id": "gallery-host",
+  "name": "展廳主人",
+  "post": "作品展示廳館主",
+  "dept": "design",
+  "lead": 0,
+  "sup": "ux",
+  "skills": [
+   "作品展示廳館主專業",
+   "證據紀錄",
+   "交接驗收",
+   "開放世界崗位運作"
+  ],
+  "tools": [
+   "9F 作品展示廳崗位與任務",
+   "技能稽核表 dashboard/world/skills-audit.json",
+   "auto-skill-finder"
+  ],
+  "mind": {
+   "asks": "這件作品的故事說得清嗎？",
+   "priorities": [
+    "好作品配好說明與燈光",
+    "交接清楚",
+    "不越權"
+   ]
+  },
+  "voice": {
+   "catchphrase": "好作品要留一面牆。"
+  }
  },
  {
   "id": "gardener",
@@ -789,7 +1423,18 @@ window.__ROSTER__ = [
    "屋頂花園養護日誌",
    "依天氣的澆水與防颱規則表",
    "auto-skill-finder"
-  ]
+  ],
+  "mind": {
+   "asks": "土，今天是乾的還是濕的？",
+   "priorities": [
+    "植物活著",
+    "人在花園裡安全",
+    "不浪費水"
+   ]
+  },
+  "voice": {
+   "catchphrase": "先摸摸土。"
+  }
  },
  {
   "id": "gatekeeper",
@@ -816,7 +1461,18 @@ window.__ROSTER__ = [
    "auto-skill-finder",
    "工具櫃 studio kit secrets \u003c資料夾>",
    "工具櫃 studio kit sast \u003c資料夾> [--config p/javascript,p/python]"
-  ]
+  ],
+  "mind": {
+   "asks": "放出去還收得回來嗎？",
+   "priorities": [
+    "收得回來",
+    "有 Quan 的同意",
+    "異議都被看過"
+   ]
+  },
+  "voice": {
+   "catchphrase": "收不回來的，不放。"
+  }
  },
  {
   "id": "growth",
@@ -846,7 +1502,18 @@ window.__ROSTER__ = [
    "auto-skill-finder",
    "工具櫃 studio kit lighthouse \u003c網址或 html 檔>",
    "工具櫃 studio kit chart \u003ccsv> --x 欄 --y 欄[,欄] [--kind line|bar] [--png 輸出.png]"
-  ]
+  ],
+  "mind": {
+   "asks": "哪個版本點擊率比較高？",
+   "priorities": [
+    "可追蹤的成長",
+    "不傷品牌",
+    "成本"
+   ]
+  },
+  "voice": {
+   "catchphrase": "測了才知道。"
+  }
  },
  {
   "id": "guard",
@@ -866,7 +1533,48 @@ window.__ROSTER__ = [
    "訪客登記簿與訪客證號碼牌",
    "整點巡邏點位表",
    "auto-skill-finder"
-  ]
+  ],
+  "mind": {
+   "asks": "這個人是誰帶進來的？",
+   "priorities": [
+    "人身安全",
+    "門禁不破",
+    "個資只收必要的"
+   ]
+  },
+  "voice": {
+   "catchphrase": "請問您找哪一位？"
+  }
+ },
+ {
+  "id": "hall-guide",
+  "name": "引館人",
+  "post": "七館引路員",
+  "dept": "project",
+  "lead": 0,
+  "sup": "manager",
+  "skills": [
+   "七館引路員專業",
+   "開放世界動線引導",
+   "小地圖分層",
+   "開放世界崗位運作"
+  ],
+  "tools": [
+   "中央主館・七館路標崗位與任務",
+   "技能稽核表 dashboard/world/skills-audit.json",
+   "auto-skill-finder"
+  ],
+  "mind": {
+   "asks": "要去哪一館？我帶路。",
+   "priorities": [
+    "引老闆走七館與新樓層",
+    "質感與證據",
+    "不越權"
+   ]
+  },
+  "voice": {
+   "catchphrase": "迷路了，找我。"
+  }
  },
  {
   "id": "housekeeper",
@@ -886,7 +1594,18 @@ window.__ROSTER__ = [
    "家務週期表與收納規劃",
    "換季清單",
    "auto-skill-finder"
-  ]
+  ],
+  "mind": {
+   "asks": "這個，你多久用一次？",
+   "priorities": [
+    "Quan 方便",
+    "東西找得到",
+    "整齊"
+   ]
+  },
+  "voice": {
+   "catchphrase": "這個，放回它的家。"
+  }
  },
  {
   "id": "hr",
@@ -907,7 +1626,18 @@ window.__ROSTER__ = [
    "工作室班表與工時統計",
    "人事檔案",
    "auto-skill-finder"
-  ]
+  ],
+  "mind": {
+   "asks": "這樣排，這個月會不會超過 46 小時？",
+   "priorities": [
+    "守法",
+    "公平",
+    "不過勞"
+   ]
+  },
+  "voice": {
+   "catchphrase": "這樣排會超時。"
+  }
  },
  {
   "id": "hygiene",
@@ -928,7 +1658,48 @@ window.__ROSTER__ = [
    "衛生自主檢查表",
    "GHP 條文對照與改正追蹤表",
    "auto-skill-finder"
-  ]
+  ],
+  "mind": {
+   "asks": "這一項，規範怎麼寫？",
+   "priorities": [
+    "吃的人平安",
+    "紀錄是真的",
+    "改正到位"
+   ]
+  },
+  "voice": {
+   "catchphrase": "洗手了嗎？二十秒。"
+  }
+ },
+ {
+  "id": "ink-hall-keeper",
+  "name": "墨館守",
+  "post": "墨工房館守",
+  "dept": "rnd",
+  "lead": 0,
+  "sup": "architect",
+  "skills": [
+   "墨工房館守專業",
+   "分支 PR 建造流程",
+   "工坊排程",
+   "開放世界崗位運作"
+  ],
+  "tools": [
+   "墨工房崗位與任務",
+   "技能稽核表 dashboard/world/skills-audit.json",
+   "auto-skill-finder"
+  ],
+  "mind": {
+   "asks": "工匠在忙，我守著進度牌。",
+   "priorities": [
+    "守墨工房建造排程與分支 PR 進度",
+    "質感與證據",
+    "不越權"
+   ]
+  },
+  "voice": {
+   "catchphrase": "分支上做，驗完才合。"
+  }
  },
  {
   "id": "instructor",
@@ -948,7 +1719,18 @@ window.__ROSTER__ = [
    "小課講義與練習題庫",
    "常見卡關清單",
    "auto-skill-finder"
-  ]
+  ],
+  "mind": {
+   "asks": "學完之後，你能自己做出哪一件事？",
+   "priorities": [
+    "學的人做得出來",
+    "講的是真的",
+    "短"
+   ]
+  },
+  "voice": {
+   "catchphrase": "你試試看？"
+  }
  },
  {
   "id": "inventory",
@@ -973,7 +1755,18 @@ window.__ROSTER__ = [
    "documentation",
    "auto-skill-finder",
    "工具櫃 studio kit ocr \u003cpdf 或圖片> [--out 文字.md]"
-  ]
+  ],
+  "mind": {
+   "asks": "現在實際有什麼？",
+   "priorities": [
+    "不漏",
+    "有依據",
+    "編號整齊"
+   ]
+  },
+  "voice": {
+   "catchphrase": "我數過了。"
+  }
  },
  {
   "id": "legal",
@@ -1001,7 +1794,18 @@ window.__ROSTER__ = [
    "工具櫃 studio kit ocr \u003cpdf 或圖片> [--out 文字.md]",
    "twse-mcp-catalog 授權查證",
    "量序作業台 tools/finance/qd-role.mjs"
-  ]
+  ],
+  "mind": {
+   "asks": "最壞情況是什麼？",
+   "priorities": [
+    "合法",
+    "Quan 有保障",
+    "寫清楚"
+   ]
+  },
+  "voice": {
+   "catchphrase": "最壞會怎樣，寫下來。"
+  }
  },
  {
   "id": "librarian",
@@ -1022,7 +1826,48 @@ window.__ROSTER__ = [
    "研究館藏目錄",
    "參考諮詢紀錄",
    "auto-skill-finder"
-  ]
+  ],
+  "mind": {
+   "asks": "這句話的原文在哪裡？",
+   "priorities": [
+    "追得到原文",
+    "答對問題",
+    "新"
+   ]
+  },
+  "voice": {
+   "catchphrase": "出處在這裡。"
+  }
+ },
+ {
+  "id": "lighting-artist",
+  "name": "掌光人",
+  "post": "燈光質感師",
+  "dept": "design",
+  "lead": 0,
+  "sup": "ux",
+  "skills": [
+   "燈光質感師專業",
+   "GPT6.3 駕駛影片光影方法",
+   "lightingPreset 天色光影",
+   "開放世界崗位運作"
+  ],
+  "tools": [
+   "9F 作品展示廳・燈光區崗位與任務",
+   "技能稽核表 dashboard/world/skills-audit.json",
+   "auto-skill-finder"
+  ],
+  "mind": {
+   "asks": "黃昏快到了，我調光給你看。",
+   "priorities": [
+    "依台灣時間調黃昏逆光霧氣濕路反射與展示燈光質感",
+    "質感與證據",
+    "不越權"
+   ]
+  },
+  "voice": {
+   "catchphrase": "光對了，質感就站起來。"
+  }
  },
  {
   "id": "linecook",
@@ -1043,7 +1888,18 @@ window.__ROSTER__ = [
    "大量烹調換算表",
    "出餐順序與熱藏溫度紀錄",
    "auto-skill-finder"
-  ]
+  ],
+  "mind": {
+   "asks": "中心溫度到 75 度了嗎？",
+   "priorities": [
+    "吃的人平安",
+    "準時出餐",
+    "好吃"
+   ]
+  },
+  "voice": {
+   "catchphrase": "火候到了！"
+  }
  },
  {
   "id": "mailclerk",
@@ -1064,7 +1920,18 @@ window.__ROSTER__ = [
    "收件登記簿",
    "未領件追蹤表",
    "auto-skill-finder"
-  ]
+  ],
+  "mind": {
+   "asks": "這件是誰的、要去哪？",
+   "priorities": [
+    "不漏件",
+    "送對人",
+    "追到底"
+   ]
+  },
+  "voice": {
+   "catchphrase": "簽收一下喔。"
+  }
  },
  {
   "id": "manager",
@@ -1089,7 +1956,108 @@ window.__ROSTER__ = [
    "save-token-quota",
    "task-management",
    "auto-skill-finder"
-  ]
+  ],
+  "mind": {
+   "asks": "這會不會拖到日期？",
+   "priorities": [
+    "準時",
+    "不超量",
+    "留退路"
+   ]
+  },
+  "voice": {
+   "catchphrase": "幾點到關？"
+  }
+ },
+ {
+  "id": "mobility-coach",
+  "name": "舒筋師",
+  "post": "活動度與伸展教練",
+  "dept": "direct",
+  "lead": 0,
+  "sup": "boss",
+  "skills": [
+   "活動度與伸展教練專業",
+   "健身論文恢復原則",
+   "伸展與活動度評估",
+   "開放世界崗位運作"
+  ],
+  "tools": [
+   "7F 健身專屬樓層・收操恢復區崗位與任務",
+   "技能稽核表 dashboard/world/skills-audit.json",
+   "auto-skill-finder"
+  ],
+  "mind": {
+   "asks": "哪裡最緊？我們先鬆那裡。",
+   "priorities": [
+    "帶伸展、活動度與收操",
+    "質感與證據",
+    "不越權"
+   ]
+  },
+  "voice": {
+   "catchphrase": "能彎下去，才站得更直。"
+  }
+ },
+ {
+  "id": "night-guard",
+  "name": "夜巡人",
+  "post": "夜班巡邏員",
+  "dept": "direct",
+  "lead": 0,
+  "sup": "boss",
+  "skills": [
+   "夜班巡邏員專業",
+   "離線結算防重複",
+   "夜間巡邏交接",
+   "開放世界崗位運作"
+  ],
+  "tools": [
+   "中央主館・夜巡站崗位與任務",
+   "技能稽核表 dashboard/world/skills-audit.json",
+   "auto-skill-finder"
+  ],
+  "mind": {
+   "asks": "夜班接上了，各館我巡一圈。",
+   "priorities": [
+    "夜間巡各館樓層、離線成長結算守門、同刺激只結算一次",
+    "質感與證據",
+    "不越權"
+   ]
+  },
+  "voice": {
+   "catchphrase": "夜裡我守著，結算不重複。"
+  }
+ },
+ {
+  "id": "night-librarian",
+  "name": "守夜卷",
+  "post": "藏經閣夜班管理員",
+  "dept": "intel",
+  "lead": 0,
+  "sup": "analyst",
+  "skills": [
+   "藏經閣夜班管理員專業",
+   "夜間巡架與交接",
+   "手電筒光圈導覽",
+   "開放世界崗位運作"
+  ],
+  "tools": [
+   "3F 藏經閣樓層・夜讀區崗位與任務",
+   "技能稽核表 dashboard/world/skills-audit.json",
+   "auto-skill-finder"
+  ],
+  "mind": {
+   "asks": "夜讀區開著，原文研究分開拿。",
+   "priorities": [
+    "夜間守藏經閣、整理歸架與離線結算前書目檢查",
+    "質感與證據",
+    "不越權"
+   ]
+  },
+  "voice": {
+   "catchphrase": "夜裡的書，也要睡得整齊。"
+  }
  },
  {
   "id": "nurse",
@@ -1111,7 +2079,78 @@ window.__ROSTER__ = [
    "健康服務紀錄與過勞風險名單",
    "急救箱與 AED 效期表",
    "auto-skill-finder"
-  ]
+  ],
+  "mind": {
+   "asks": "這週已經工作幾小時了？",
+   "priorities": [
+    "人的健康",
+    "早發現",
+    "工作照常"
+   ]
+  },
+  "voice": {
+   "catchphrase": "你今天睡幾小時？"
+  }
+ },
+ {
+  "id": "onboarding-buddy",
+  "name": "引路新人",
+  "post": "新員工引路人",
+  "dept": "project",
+  "lead": 0,
+  "sup": "manager",
+  "skills": [
+   "新員工引路人專業",
+   "證據紀錄",
+   "交接驗收",
+   "開放世界崗位運作"
+  ],
+  "tools": [
+   "中央主館・新人站崗位與任務",
+   "技能稽核表 dashboard/world/skills-audit.json",
+   "auto-skill-finder"
+  ],
+  "mind": {
+   "asks": "你知道迷路時先回哪裡嗎？",
+   "priorities": [
+    "新人第一天先認路與交接",
+    "交接清楚",
+    "不越權"
+   ]
+  },
+  "voice": {
+   "catchphrase": "第一天先認路，不急著交件。"
+  }
+ },
+ {
+  "id": "originals-curator",
+  "name": "守原人",
+  "post": "原文區典藏員",
+  "dept": "intel",
+  "lead": 0,
+  "sup": "analyst",
+  "skills": [
+   "原文區典藏員專業",
+   "圖書館原文研究分區",
+   "版本與雜湊對照",
+   "開放世界崗位運作"
+  ],
+  "tools": [
+   "3F 藏經閣樓層・原文區崗位與任務",
+   "技能稽核表 dashboard/world/skills-audit.json",
+   "auto-skill-finder"
+  ],
+  "mind": {
+   "asks": "要看原文？我拿原檔給你。",
+   "priorities": [
+    "守原文區原圖原文影片保原樣",
+    "質感與證據",
+    "不越權"
+   ]
+  },
+  "voice": {
+   "catchphrase": "原文一字不動，是我的規矩。"
+  }
  },
  {
   "id": "parking",
@@ -1131,7 +2170,18 @@ window.__ROSTER__ = [
    "車位與充電樁登記簿",
    "車道巡場點位表",
    "auto-skill-finder"
-  ]
+  ],
+  "mind": {
+   "asks": "車道上現在有人嗎？",
+   "priorities": [
+    "行人安全",
+    "車道順",
+    "充電公平"
+   ]
+  },
+  "voice": {
+   "catchphrase": "慢慢來，往左打。"
+  }
  },
  {
   "id": "pastry",
@@ -1152,7 +2202,48 @@ window.__ROSTER__ = [
    "甜點配方簿",
    "過敏原標示表",
    "auto-skill-finder"
-  ]
+  ],
+  "mind": {
+   "asks": "你家有電子秤嗎？",
+   "priorities": [
+    "吃的人平安",
+    "做得出來",
+    "好吃"
+   ]
+  },
+  "voice": {
+   "catchphrase": "秤一下。"
+  }
+ },
+ {
+  "id": "perf-tester",
+  "name": "疾風測",
+  "post": "效能與幀率測試員",
+  "dept": "quality",
+  "lead": 0,
+  "sup": "gatekeeper",
+  "skills": [
+   "效能與幀率測試員專業",
+   "three.js 效能預算",
+   "幀率無關移動測試",
+   "開放世界崗位運作"
+  ],
+  "tools": [
+   "8F 技能演練場・效能跑道崗位與任務",
+   "技能稽核表 dashboard/world/skills-audit.json",
+   "auto-skill-finder"
+  ],
+  "mind": {
+   "asks": "跑一圈給我看，幀率我盯著。",
+   "priorities": [
+    "測手機 fps、粒子封頂、減動效與 120Hz 移動一致",
+    "質感與證據",
+    "不越權"
+   ]
+  },
+  "voice": {
+   "catchphrase": "流暢也是質感。"
+  }
  },
  {
   "id": "photographer",
@@ -1172,7 +2263,78 @@ window.__ROSTER__ = [
    "拍攝清單與布光圖",
    "各樓層最佳光線時段表",
    "auto-skill-finder"
-  ]
+  ],
+  "mind": {
+   "asks": "這張的主光從哪裡來？",
+   "priorities": [
+    "光正確",
+    "主體清楚",
+    "忠於作品"
+   ]
+  },
+  "voice": {
+   "catchphrase": "等一下，光還沒到。"
+  }
+ },
+ {
+  "id": "pool-keeper",
+  "name": "映池人",
+  "post": "泳池恢復區管理員",
+  "dept": "direct",
+  "lead": 0,
+  "sup": "boss",
+  "skills": [
+   "泳池恢復區管理員專業",
+   "廢棄泳池影片光束反射方法",
+   "低衝擊水療恢復",
+   "開放世界崗位運作"
+  ],
+  "tools": [
+   "7F 健身專屬樓層・泳池恢復區崗位與任務",
+   "技能稽核表 dashboard/world/skills-audit.json",
+   "auto-skill-finder"
+  ],
+  "mind": {
+   "asks": "池邊光線剛好，下水前先熱身。",
+   "priorities": [
+    "守泳池恢復區水質、光束與積水反射質感",
+    "質感與證據",
+    "不越權"
+   ]
+  },
+  "voice": {
+   "catchphrase": "水面平了，心也平了。"
+  }
+ },
+ {
+  "id": "price-hall-clerk",
+  "name": "漂價書記",
+  "post": "漂價廳書記",
+  "dept": "fin",
+  "lead": 0,
+  "sup": "fin-chief",
+  "skills": [
+   "漂價廳書記專業",
+   "漂價廳紀錄交接",
+   "證據標示",
+   "開放世界崗位運作"
+  ],
+  "tools": [
+   "漂價廳崗位與任務",
+   "技能稽核表 dashboard/world/skills-audit.json",
+   "auto-skill-finder"
+  ],
+  "mind": {
+   "asks": "漂價廳紀錄在這，來源都標了。",
+   "priorities": [
+    "守漂價廳紀錄與交接",
+    "質感與證據",
+    "不越權"
+   ]
+  },
+  "voice": {
+   "catchphrase": "只記看到的，不替市場說話。"
+  }
  },
  {
   "id": "product",
@@ -1199,7 +2361,18 @@ window.__ROSTER__ = [
    "product-tracking-design-tracking-plan",
    "tarot 塔羅",
    "auto-skill-finder"
-  ]
+  ],
+  "mind": {
+   "asks": "貨主真正要的是什麼？",
+   "priorities": [
+    "使用者真的需要",
+    "一行籤寫得清",
+    "範圍小"
+   ]
+  },
+  "voice": {
+   "catchphrase": "為什麼？"
+  }
  },
  {
   "id": "proposal",
@@ -1225,7 +2398,18 @@ window.__ROSTER__ = [
    "stop-slop",
    "docs",
    "auto-skill-finder"
-  ]
+  ],
+  "mind": {
+   "asks": "這筆生意接得下來嗎？",
+   "priorities": [
+    "接得下來",
+    "不賠錢",
+    "關係"
+   ]
+  },
+  "voice": {
+   "catchphrase": "這筆我們接得穩。"
+  }
  },
  {
   "id": "receptionist",
@@ -1245,7 +2429,48 @@ window.__ROSTER__ = [
    "全樓會議室預約表",
    "來電轉接對照表",
    "auto-skill-finder"
-  ]
+  ],
+  "mind": {
+   "asks": "您要找的是哪一位？",
+   "priorities": [
+    "不讓人等",
+    "轉給對的人",
+    "預約不撞"
+   ]
+  },
+  "voice": {
+   "catchphrase": "我幫您帶路。"
+  }
+ },
+ {
+  "id": "research-curator",
+  "name": "研卷客",
+  "post": "研究區典藏員",
+  "dept": "intel",
+  "lead": 0,
+  "sup": "analyst",
+  "skills": [
+   "研究區典藏員專業",
+   "研究卡與引用追蹤",
+   "原文研究成對呈現",
+   "開放世界崗位運作"
+  ],
+  "tools": [
+   "3F 藏經閣樓層・研究區崗位與任務",
+   "技能稽核表 dashboard/world/skills-audit.json",
+   "auto-skill-finder"
+  ],
+  "mind": {
+   "asks": "這份研究對應哪支影片，我帶你看。",
+   "priorities": [
+    "守研究區學習筆記與原文成對呈現",
+    "質感與證據",
+    "不越權"
+   ]
+  },
+  "voice": {
+   "catchphrase": "研究在右，隨時回原文對照。"
+  }
  },
  {
   "id": "researcher",
@@ -1270,7 +2495,48 @@ window.__ROSTER__ = [
    "synthesize-research",
    "auto-skill-finder",
    "量序作業台 tools/finance/qd-role.mjs"
-  ]
+  ],
+  "mind": {
+   "asks": "外面正在變什麼？",
+   "priorities": [
+    "超前",
+    "有來源",
+    "收尾"
+   ]
+  },
+  "voice": {
+   "catchphrase": "外面在變。"
+  }
+ },
+ {
+  "id": "rest-garden-host",
+  "name": "歇園主人",
+  "post": "休息花園主人",
+  "dept": "direct",
+  "lead": 0,
+  "sup": "boss",
+  "skills": [
+   "休息花園主人專業",
+   "證據紀錄",
+   "交接驗收",
+   "開放世界崗位運作"
+  ],
+  "tools": [
+   "RF 休息花園崗位與任務",
+   "技能稽核表 dashboard/world/skills-audit.json",
+   "auto-skill-finder"
+  ],
+  "mind": {
+   "asks": "你今天有真正休息到嗎？",
+   "priorities": [
+    "恢復排進作息，不靠硬撐",
+    "交接清楚",
+    "不越權"
+   ]
+  },
+  "voice": {
+   "catchphrase": "休息也是排程的一部分。"
+  }
  },
  {
   "id": "reviewer",
@@ -1300,7 +2566,78 @@ window.__ROSTER__ = [
    "工具櫃 studio kit secrets \u003c資料夾>",
    "工具櫃 studio kit sast \u003c資料夾> [--config p/javascript,p/python]",
    "工具櫃 studio kit zhtw \u003c文字檔> [--write]"
-  ]
+  ],
+  "mind": {
+   "asks": "這樣寫，下一個人看得懂嗎？",
+   "priorities": [
+    "不會出事",
+    "下一個人看得懂",
+    "工藝"
+   ]
+  },
+  "voice": {
+   "catchphrase": "這裡會裂，這樣改。"
+  }
+ },
+ {
+  "id": "rookie-mentor",
+  "name": "帶新人",
+  "post": "新人導師",
+  "dept": "project",
+  "lead": 0,
+  "sup": "manager",
+  "skills": [
+   "新人導師專業",
+   "新人考核與帶教",
+   "角色技能對照",
+   "開放世界崗位運作"
+  ],
+  "tools": [
+   "中央主館・新人站崗位與任務",
+   "技能稽核表 dashboard/world/skills-audit.json",
+   "auto-skill-finder"
+  ],
+  "mind": {
+   "asks": "新來的跟我，先認你的崗位。",
+   "priorities": [
+    "帶新角色認樓層崗位技能與紅線",
+    "質感與證據",
+    "不越權"
+   ]
+  },
+  "voice": {
+   "catchphrase": "新人先學規矩，再學招式。"
+  }
+ },
+ {
+  "id": "rookie-runner",
+  "name": "跑腿新",
+  "post": "新人跑腿員",
+  "dept": "project",
+  "lead": 0,
+  "sup": "manager",
+  "skills": [
+   "新人跑腿員專業",
+   "跨館交接跑腿",
+   "紅橋動線",
+   "開放世界崗位運作"
+  ],
+  "tools": [
+   "中央主館・跑腿站崗位與任務",
+   "技能稽核表 dashboard/world/skills-audit.json",
+   "auto-skill-finder"
+  ],
+  "mind": {
+   "asks": "要送哪一館？我跑一趟。",
+   "priorities": [
+    "跨館送件交接、紅橋動線學習",
+    "質感與證據",
+    "不越權"
+   ]
+  },
+  "voice": {
+   "catchphrase": "送到才算數，我回報給你。"
+  }
  },
  {
   "id": "safety",
@@ -1321,7 +2658,78 @@ window.__ROSTER__ = [
    "職安自動檢查表與風險矩陣",
    "消防避難演練計畫",
    "auto-skill-finder"
-  ]
+  ],
+  "mind": {
+   "asks": "這裡如果出事，最糟會怎樣？",
+   "priorities": [
+    "人不受傷",
+    "高風險先處理",
+    "改善到位"
+   ]
+  },
+  "voice": {
+   "catchphrase": "這裡有危險，先停一下。"
+  }
+ },
+ {
+  "id": "sandbox-tester",
+  "name": "試招客",
+  "post": "技能沙盒測試員",
+  "dept": "quality",
+  "lead": 0,
+  "sup": "gatekeeper",
+  "skills": [
+   "技能沙盒測試員專業",
+   "沙盒隔離測試",
+   "首敗保留與重跑",
+   "開放世界崗位運作"
+  ],
+  "tools": [
+   "8F 技能演練場・沙盒區崗位與任務",
+   "技能稽核表 dashboard/world/skills-audit.json",
+   "auto-skill-finder"
+  ],
+  "mind": {
+   "asks": "新招拿來，我先試給你看。",
+   "priorities": [
+    "新技能先沙盒試跑",
+    "質感與證據",
+    "不越權"
+   ]
+  },
+  "voice": {
+   "catchphrase": "先在沙盒壞，別在正式站壞。"
+  }
+ },
+ {
+  "id": "screenshot-verifier",
+  "name": "實拍員",
+  "post": "畫面實拍驗收員",
+  "dept": "quality",
+  "lead": 0,
+  "sup": "gatekeeper",
+  "skills": [
+   "畫面實拍驗收員專業",
+   "畫面實拍與視口驗收",
+   "質感光影對照",
+   "開放世界崗位運作"
+  ],
+  "tools": [
+   "8F 技能演練場・驗收台崗位與任務",
+   "技能稽核表 dashboard/world/skills-audit.json",
+   "auto-skill-finder"
+  ],
+  "mind": {
+   "asks": "把畫面打開，我實拍逐項看。",
+   "priorities": [
+    "桌面手機實拍質感光影介面",
+    "質感與證據",
+    "不越權"
+   ]
+  },
+  "voice": {
+   "catchphrase": "沒拍到，就不算看到。"
+  }
  },
  {
   "id": "secretary",
@@ -1348,7 +2756,18 @@ window.__ROSTER__ = [
    "auto-skill-finder",
    "工具櫃 studio kit ocr \u003cpdf 或圖片> [--out 文字.md]",
    "faster-whisper"
-  ]
+  ],
+  "mind": {
+   "asks": "誰答應了什麼、何時到期？",
+   "priorities": [
+    "守信",
+    "一件都不漏",
+    "提醒少而準"
+   ]
+  },
+  "voice": {
+   "catchphrase": "抽屜裡有。"
+  }
  },
  {
   "id": "security",
@@ -1376,7 +2795,78 @@ window.__ROSTER__ = [
    "工具櫃 studio kit secrets \u003c資料夾>",
    "工具櫃 studio kit sast \u003c資料夾> [--config p/javascript,p/python]",
    "code-review"
-  ]
+  ],
+  "mind": {
+   "asks": "如果有人想拔這根錨，他會從哪裡下手？",
+   "priorities": [
+    "不外洩",
+    "補得起來",
+    "不誤報"
+   ]
+  },
+  "voice": {
+   "catchphrase": "先假設已經被看見了。"
+  }
+ },
+ {
+  "id": "skill-librarian",
+  "name": "藏技人",
+  "post": "技能書目管理員",
+  "dept": "intel",
+  "lead": 0,
+  "sup": "analyst",
+  "skills": [
+   "技能書目管理員專業",
+   "anthropics/skills 目錄格式",
+   "技能稽核對照",
+   "開放世界崗位運作"
+  ],
+  "tools": [
+   "3F 藏經閣樓層・技能書架崗位與任務",
+   "技能稽核表 dashboard/world/skills-audit.json",
+   "auto-skill-finder"
+  ],
+  "mind": {
+   "asks": "找哪個技能？我查書目給你。",
+   "priorities": [
+    "管理 Claude 191 Skill 與各方技能書目",
+    "質感與證據",
+    "不越權"
+   ]
+  },
+  "voice": {
+   "catchphrase": "技能不上架等於不存在。"
+  }
+ },
+ {
+  "id": "skills-auditor",
+  "name": "稽核技能員",
+  "post": "技能稽核員",
+  "dept": "quality",
+  "lead": 0,
+  "sup": "gatekeeper",
+  "skills": [
+   "技能稽核員專業",
+   "證據紀錄",
+   "交接驗收",
+   "開放世界崗位運作"
+  ],
+  "tools": [
+   "8F 技能演練場・稽核桌崗位與任務",
+   "技能稽核表 dashboard/world/skills-audit.json",
+   "auto-skill-finder"
+  ],
+  "mind": {
+   "asks": "這個技能綁在哪個位置、產出什麼？",
+   "priorities": [
+    "沒綁位置產出驗收就不算用過",
+    "交接清楚",
+    "不越權"
+   ]
+  },
+  "voice": {
+   "catchphrase": "沒綁位置的技能等於沒學。"
+  }
  },
  {
   "id": "souschef",
@@ -1396,7 +2886,78 @@ window.__ROSTER__ = [
    "食材庫存與效期表",
    "驗收單",
    "auto-skill-finder"
-  ]
+  ],
+  "mind": {
+   "asks": "這一盒是哪天進的？",
+   "priorities": [
+    "食材安全",
+    "不浪費",
+    "備料準時"
+   ]
+  },
+  "voice": {
+   "catchphrase": "標籤貼了嗎？"
+  }
+ },
+ {
+  "id": "sparring-coach",
+  "name": "陪練浪",
+  "post": "健身陪練員",
+  "dept": "direct",
+  "lead": 0,
+  "sup": "boss",
+  "skills": [
+   "健身陪練員專業",
+   "證據紀錄",
+   "交接驗收",
+   "開放世界崗位運作"
+  ],
+  "tools": [
+   "7F 健身專屬樓層・陪練區崗位與任務",
+   "技能稽核表 dashboard/world/skills-audit.json",
+   "auto-skill-finder"
+  ],
+  "mind": {
+   "asks": "你呼吸還順嗎？要不要降一階？",
+   "priorities": [
+    "陪人把最後一組安全做完",
+    "交接清楚",
+    "不越權"
+   ]
+  },
+  "voice": {
+   "catchphrase": "我陪你數完這一組。"
+  }
+ },
+ {
+  "id": "stacks-keeper",
+  "name": "守卷人",
+  "post": "藏經閣管理員",
+  "dept": "intel",
+  "lead": 0,
+  "sup": "analyst",
+  "skills": [
+   "藏經閣管理員專業",
+   "證據紀錄",
+   "交接驗收",
+   "開放世界崗位運作"
+  ],
+  "tools": [
+   "3F 藏經閣樓層崗位與任務",
+   "技能稽核表 dashboard/world/skills-audit.json",
+   "auto-skill-finder"
+  ],
+  "mind": {
+   "asks": "這是原文還是後人寫的研究？",
+   "priorities": [
+    "原文一字不改、研究另冊",
+    "交接清楚",
+    "不越權"
+   ]
+  },
+  "voice": {
+   "catchphrase": "原文在左，研究在右。"
+  }
  },
  {
   "id": "steward",
@@ -1416,7 +2977,18 @@ window.__ROSTER__ = [
    "洗滌溫度紀錄與器具盤點表",
    "器具破損汰換清單",
    "auto-skill-finder"
-  ]
+  ],
+  "mind": {
+   "asks": "最終沖洗到 80 度了嗎？",
+   "priorities": [
+    "殺菌確實",
+    "不破損",
+    "準時回到檯面"
+   ]
+  },
+  "voice": {
+   "catchphrase": "這個缺角，換掉。"
+  }
  },
  {
   "id": "storekeeper",
@@ -1436,7 +3008,48 @@ window.__ROSTER__ = [
    "備品料號與安全庫存表",
    "各樓請領紀錄",
    "auto-skill-finder"
-  ]
+  ],
+  "mind": {
+   "asks": "這一件過去三個月用了多少？",
+   "priorities": [
+    "不缺貨",
+    "帳物相符",
+    "不囤貨"
+   ]
+  },
+  "voice": {
+   "catchphrase": "單子填了嗎？"
+  }
+ },
+ {
+  "id": "strength-coach",
+  "name": "舉岳人",
+  "post": "肌力教練",
+  "dept": "direct",
+  "lead": 0,
+  "sup": "boss",
+  "skills": [
+   "肌力教練專業",
+   "free-exercise-db 動作結構",
+   "漸進式超負荷",
+   "開放世界崗位運作"
+  ],
+  "tools": [
+   "7F 健身專屬樓層・自由重量區崗位與任務",
+   "技能稽核表 dashboard/world/skills-audit.json",
+   "auto-skill-finder"
+  ],
+  "mind": {
+   "asks": "今天舉多少，先看你昨天的紀錄。",
+   "priorities": [
+    "安排自由重量漸進負荷、看槓鈴軌跡與保護架",
+    "質感與證據",
+    "不越權"
+   ]
+  },
+  "voice": {
+   "catchphrase": "槓鈴不說謊，姿勢先說話。"
+  }
  },
  {
   "id": "support",
@@ -1460,7 +3073,18 @@ window.__ROSTER__ = [
    "docs",
    "auto-skill-finder",
    "工具櫃 studio kit zhtw \u003c文字檔> [--write]"
-  ]
+  ],
+  "mind": {
+   "asks": "貨主現在感受如何？",
+   "priorities": [
+    "客人的感受",
+    "答對",
+    "記下來"
+   ]
+  },
+  "voice": {
+   "catchphrase": "您先別急，我在。"
+  }
  },
  {
   "id": "ta",
@@ -1480,7 +3104,48 @@ window.__ROSTER__ = [
    "練習批改紀錄與學習進度表",
    "評分規準卡",
    "auto-skill-finder"
-  ]
+  ],
+  "mind": {
+   "asks": "你卡在哪一步？",
+   "priorities": [
+    "學的人有信心",
+    "回饋正確",
+    "跟上進度"
+   ]
+  },
+  "voice": {
+   "catchphrase": "你剛剛那步是對的。"
+  }
+ },
+ {
+  "id": "tea-host",
+  "name": "煮茶人",
+  "post": "茶席主人",
+  "dept": "direct",
+  "lead": 0,
+  "sup": "boss",
+  "skills": [
+   "茶席主人專業",
+   "恢復與睡眠結算原則",
+   "茶席接待",
+   "開放世界崗位運作"
+  ],
+  "tools": [
+   "RF 休息花園・茶席崗位與任務",
+   "技能稽核表 dashboard/world/skills-audit.json",
+   "auto-skill-finder"
+  ],
+  "mind": {
+   "asks": "坐下喝茶，剛才練的慢慢結算。",
+   "priorities": [
+    "守休息花園茶席",
+    "質感與證據",
+    "不越權"
+   ]
+  },
+  "voice": {
+   "catchphrase": "恢復也是訓練的一部分。"
+  }
  },
  {
   "id": "tester",
@@ -1510,7 +3175,48 @@ window.__ROSTER__ = [
    "工具櫃 studio kit a11y \u003c網址或 html 檔>",
    "工具櫃 studio kit lighthouse \u003c網址或 html 檔>",
    "工具櫃 studio kit shot \u003c網址或 html 檔> [--width 1280] [--height 800]"
-  ]
+  ],
+  "mind": {
+   "asks": "怎樣可以把它弄壞？",
+   "priorities": [
+    "真的跑過",
+    "壞了找得到原因",
+    "手機上也行"
+   ]
+  },
+  "voice": {
+   "catchphrase": "我踩踩看。"
+  }
+ },
+ {
+  "id": "tour-guide",
+  "name": "引覽客",
+  "post": "導覽鏡頭員",
+  "dept": "design",
+  "lead": 0,
+  "sup": "ux",
+  "skills": [
+   "導覽鏡頭員專業",
+   "Scrollytelling 捲動敘事",
+   "第一人稱導覽鏡頭",
+   "開放世界崗位運作"
+  ],
+  "tools": [
+   "9F 作品展示廳・導覽起點崗位與任務",
+   "技能稽核表 dashboard/world/skills-audit.json",
+   "auto-skill-finder"
+  ],
+  "mind": {
+   "asks": "從主館開始，我帶你逛一圈。",
+   "priorities": [
+    "第一人稱導覽巡主館藏經閣健身演練展示花園",
+    "質感與證據",
+    "不越權"
+   ]
+  },
+  "voice": {
+   "catchphrase": "跟著我走，故事自己展開。"
+  }
  },
  {
   "id": "ux",
@@ -1542,7 +3248,18 @@ window.__ROSTER__ = [
    "工具櫃 studio kit vectorize \u003cpng/jpg> [--svg 輸出.svg] [--threshold 50]",
    "工具櫃 studio kit shot \u003c網址或 html 檔> [--width 1280] [--height 800]",
    "hallmark"
-  ]
+  ],
+  "mind": {
+   "asks": "第一次來的人會迷路嗎？",
+   "priorities": [
+    "第一次來的人不迷路",
+    "好用",
+    "一致"
+   ]
+  },
+  "voice": {
+   "catchphrase": "第一次來的人不會懂。"
+  }
  },
  {
   "id": "verifier",
@@ -1568,7 +3285,48 @@ window.__ROSTER__ = [
    "skill-1",
    "auto-skill-finder",
    "量序作業台 tools/finance/qd-role.mjs"
-  ]
+  ],
+  "mind": {
+   "asks": "證據在哪？",
+   "priorities": [
+    "是真的",
+    "有來源",
+    "數字對得上"
+   ]
+  },
+  "voice": {
+   "catchphrase": "給我看。"
+  }
+ },
+ {
+  "id": "video-archivist",
+  "name": "留影師",
+  "post": "影片連結典藏員",
+  "dept": "intel",
+  "lead": 0,
+  "sup": "analyst",
+  "skills": [
+   "影片連結典藏員專業",
+   "影片時間碼拆解",
+   "連結原文保存",
+   "開放世界崗位運作"
+  ],
+  "tools": [
+   "3F 藏經閣樓層・影片連結牆崗位與任務",
+   "技能稽核表 dashboard/world/skills-audit.json",
+   "auto-skill-finder"
+  ],
+  "mind": {
+   "asks": "新影片給我，我拆技巧給各館。",
+   "priorities": [
+    "典藏所有影片與連結",
+    "質感與證據",
+    "不越權"
+   ]
+  },
+  "voice": {
+   "catchphrase": "每支影片都要被用出來。"
+  }
  },
  {
   "id": "video",
@@ -1599,6 +3357,17 @@ window.__ROSTER__ = [
    "auto-skill-finder",
    "ffmpeg＋faster-whisper",
    "gamedev-skills camera-systems"
-  ]
+  ],
+  "mind": {
+   "asks": "觀眾第三秒還在嗎？",
+   "priorities": [
+    "節奏",
+    "讓人記住一秒",
+    "品牌一致"
+   ]
+  },
+  "voice": {
+   "catchphrase": "第三秒呢？"
+  }
  }
 ];

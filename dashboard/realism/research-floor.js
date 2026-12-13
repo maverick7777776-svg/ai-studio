@@ -345,7 +345,18 @@
 
   R.deco = R.deco || {};
   const prevA = R.deco.archive, prevT = R.deco.tradewall;
-  R.deco.archive = (r, g, h) => { if (r.id !== 'archive') return prevA ? prevA(r, g, h) : false; T = h.T; H = h; return buildLibrary(r, g); };
+  R.deco.archive = (r, g, h) => {
+    if (r.id !== 'archive') return prevA ? prevA(r, g, h) : false;
+    T = h.T; H = h;
+    // 2026-12-13 翻新（PR #115）：3F 圖書館＝藏經閣，改用真館藏（dashboard/library/：一套書目，每本標原文／研究，14 集鎖定只登記）。
+    // 館藏沒載入（或網址加 ?oldlib）才用舊的示意書架。
+    const LIB = window.YUYU_LIBRARY;
+    if (LIB && LIB.build && window.__LIBRARY__ && !/[?&]oldlib/.test(location.search)) {
+      try { LIB.build(h.T, { x0: r.x0, x1: r.x1, z0: r.z0, z1: r.z1, sgn: r.sgn }, g, { Y0, doorX: r.cx }); return true; }
+      catch (e) { console.warn('真館藏圖書館建置失敗，改用示意書架', e); }
+    }
+    return buildLibrary(r, g);
+  };
   R.deco.tradewall = (r, g, h) => { if (r.id !== 'fin') return prevT ? prevT(r, g, h) : false; T = h.T; H = h; return buildFin(r, g); };
   R.zone({ id: 'research-floor', tick });
   R.research = { FIN, LAMPS, marketState };

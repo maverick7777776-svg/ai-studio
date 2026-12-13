@@ -1,0 +1,1 @@
+window.__LIBBOOK__&&window.__LIBBOOK__({"id":"4b0ec747bb","title":"離職角色","chapters":[{"title":"離職角色","path":"roles/_alumni/README.md","md":"# 離職角色\n\n被解雇或被裁的角色不刪除，整包移到 `roles/_alumni/<id>/`（設定、提示詞、記憶、人事檔）。6 週內重新開缺時優先從這裡恢復。步驟見 `workflows/offboarding.md`。\n","images":[]}]});

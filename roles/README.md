@@ -1,6 +1,6 @@
 # 角色對照表
 
-65 位角色，行主陽台加六個部門（含漂價廳＝金融操盤室）。完整名冊與篩選理由見 [ROSTER.md](ROSTER.md)；關印司的完整角色卡見 [cards/gatekeeper.md](cards/gatekeeper.md)。
+100 位角色，行主陽台加六個部門（含漂價廳＝金融操盤室）。完整名冊與篩選理由見 [ROSTER.md](ROSTER.md)；關印司的完整角色卡見 [cards/gatekeeper.md](cards/gatekeeper.md)。
 
 每個角色的真實職能與工具箱寫在 `roles/<id>.json` 的 `toolkit`，總表見 [docs/TOOLS-GAP.md](../docs/TOOLS-GAP.md)。每個角色三份檔案：設定 `roles/<id>.json`、提示詞 `roles/prompts/<id>.md`、記憶 `memory/roles/<id>.md`；人事檔在 `memory/hr/ledger/<id>.json`。舊 id 保留不改，舊流程與紀錄照樣能用。
 

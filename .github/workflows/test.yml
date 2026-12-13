@@ -1,0 +1,25 @@
+# 工作室自我測試：每個 PR 與推到分支時跑（方案文件 P0「加 CI」）。只跑本機測試，不部署、不推 main。
+name: 測試
+on:
+  pull_request:
+  push:
+    branches-ignore: [main]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # 圖書館書目的版次用 git 歷史
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 格式驗證
+        run: npm run validate
+      - name: 全套測試
+        run: npm test
+      - name: 藏經閣書目檢查（每冊有原文／研究、沒有私人資料）
+        run: node tools/library/build.mjs --check --no-thumbs
