@@ -188,6 +188,13 @@ body:not(.ow) #owMap,body:not(.ow) #owPrompt,body:not(.ow) #owTalk{display:none}
     const list = npcsHere(), id = WC.talkNext(S.nearId || null, { x: p.x, z: p.z }, list);
     S.nearId = id;
     // 健身房人多：站在器材旁（比同事更近）時優先給器材，不然永遠只能跟旁邊的人說話
+    // 電梯、樓梯比同事更近時優先（樓梯口常有人站著聊天，不能因此上不了樓）
+    if (!S.out && !(S.talk && id && S.talk.d.role.id === id)) {
+      const dl = Math.hypot(p.x - O.ELEV.x, p.z - O.ELEV.z), ds = Math.hypot(p.x - STAIR.x, p.z - STAIR.z);
+      const dn = id ? (q => Math.hypot(q.x - p.x, q.z - p.z))(list.find(n => n.id === id)) : 1e9;
+      if (dl < 1.6 && dl < dn) return { k: 'lift', label: '搭電梯' };
+      if (ds < 1.3 && !FL[boss.fi].roof && ds < dn) return { k: 'stairs', label: '走樓梯' };
+    }
     const g = gymSpotNear();
     if (id) { const o = list.find(n => n.id === id).d; if (!g || (S.talk && S.talk.d === o) || Math.hypot(o.body.position.x - p.x, o.body.position.z - p.z) < g.dist) return { k: 'doll', d: o, label: `和${o.role.name}（${o.role.post}）說話` }; }
     if (g) return g;
