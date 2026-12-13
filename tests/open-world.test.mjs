@@ -346,7 +346,7 @@ test('進化批：參數化不寫死，壞參數防呆夾制', () => {
   const bad = resolveExperienceConfig({ dialogue: { enterCells: 3, exitCells: 1 }, quality: { downgradeBelowFps: 50, upgradeAboveFps: 40 }, accessibility: { minTouchPx: 20 } });
   assert.ok(bad.dialogue.exitCells > 3); assert.ok(bad.quality.upgradeAboveFps > 50);
   assert.equal(experienceAudit(cfg).pass, true);
-  assert.equal(experienceAudit(bad).pass, false); // 觸控<44 被抓
+  assert.ok(bad.accessibility.minTouchPx >= 44); assert.equal(experienceAudit(bad).pass, true); // 壞參數被夾制修正，不進引擎
 });
 test('進化批：物理慣性加速摩擦轉向，斜走不正規化加速，dt封頂', () => {
   let s = { x: 0, y: 0, vx: 0, vy: 0, heading: 0 };
@@ -392,4 +392,71 @@ test('進化批：事件匯流排解耦容錯、狀態連續演化夾制', () =>
   off(); const r2 = bus.emit('talk', {}); assert.ok(r2.delivered >= 1);
   assert.ok(stateEvolution({ energy: 0.5, mood: 0.5 }, 2, 'sleep').energy > 0.5);
   assert.ok(stateEvolution({ energy: 0.1, mood: 0.5 }, 12, 'work').energy >= 0);
+});
+
+// ── 全 bug 檢查修復批（2026-12-13）：邊界/NaN/重複/安全/手機 ──────────
+import { sanitizeSave, validateWorldData } from '../dashboard/world/world-core.mjs';
+test('bug批：NaN/Infinity/null 不進引擎、不拋錯', () => {
+  assert.deepEqual(moveBoss({ x: NaN, y: 0 }, NaN, 0, Infinity), { x: 0, y: 0 });
+  assert.equal(nextDialogueState(null, { x: 0, y: 0 }, null), null);
+  assert.equal(zoneAt({ x: 0, y: 0 }, null), null);
+  assert.equal(settleStimulus(null, { id: 'a', amount: NaN }).ledger.totalStimulus, 0);
+  assert.ok(Number.isFinite(mileageScore({ activeMinutes: NaN, habitKinds: Infinity })));
+  assert.deepEqual(worldToMap({ x: 0, y: 0 }, { minX: 0, maxX: 0, minY: 0, maxY: 0 }, { w: 100, h: 80 }), { x: 50, y: 40 });
+  assert.equal(spatialAudio({ x: 0, y: 0 }, { x: 1, y: 0 }, 0).pan, 1);
+  assert.deepEqual(roomSync({}, null), {});
+  assert.equal(lightingPreset(NaN).name, 'day'); assert.equal(lightingPreset(24).name, 'night');
+  assert.equal(antiTemplateAudit([]).pass, false, '空清單不得假裝防模板通過');
+  assert.ok(!moodState({}, { workload: 9 }).refuseReason.includes('undefined'));
+  assert.ok(thinkLoop(null, {}, null).diaryEntry.length > 0);
+  assert.ok(emotionState(null, {}).line.length > 0);
+  assert.equal(managerDispatch(null, null, null).assignee, null);
+  assert.equal(seasonPreset(NaN).season, '冬'); assert.equal(activityCalendar(NaN).month, 1);
+  assert.equal(yearEndParty([]).awards[0].winner, null);
+  assert.equal(lifeStage(NaN).stage, '成熟主力');
+  assert.ok(lifecycleTick({ id: 'a', name: 'a' }, { years: -100 }).toAge >= 0);
+});
+test('bug批：金融負股數/零買價、存檔循環參照/未來版本、安全掃描', () => {
+  assert.equal(priceLevelAction('停損', 100, -1000).shares, 0);
+  assert.equal(quantDeskPipeline([{ code: 'x', buyPrice: 0, shares: -5 }, null]).holdings.length, 0);
+  const circ = { a: 1, token: 'x' }; circ.self = circ;
+  assert.deepEqual(sanitizeSave(circ), { a: 1, self: null });
+  assert.equal({}.polluted, undefined);
+  const future = { version: 99, checksum: 'x', data: { x: 1 } };
+  assert.equal(parseSave(future, [makeSave({ boss: { x: 1, y: 2 } })]).recoveredFromBackup, true);
+  assert.deepEqual(rotateBackups([null, 'a', 'b', 'c'], 'new', 3), ['new', 'a', 'b']);
+  assert.equal(securityAudit('Authorization: Bearer abcdefghijklmnopqrstuvwxyz').pass, false);
+  assert.equal(accessibilityProfile({ fontScale: NaN }).fontScale, 1);
+  assert.equal(adaptiveQuality({ fps: NaN }).tier, 'low');
+  assert.equal(retryPlan(-5).attempt, 0); assert.equal(retryPlan(100).giveUp, true);
+});
+test('bug批：資料完整性（NPC id 不重複、在所屬區內、紅橋合法）', () => {
+  const v = validateWorldData({ plan, books, gym });
+  assert.equal(v.pass, true, v.issues.join('；'));
+  const bad = validateWorldData({ plan: { zones: plan.zones, gymZones: plan.gymZones, bridges: [{ from: 'main-hall', to: 'nope' }],
+    npcs: [{ id: 'x', zoneId: 'gym', x: 0, y: 0 }, { id: 'x', zoneId: 'gym', x: 18, y: -5 }] }, books, gym });
+  assert.equal(bad.pass, false);
+  assert.ok(bad.issues.some((i) => i.includes('NPC id 重複')));
+  assert.ok(bad.issues.some((i) => i.includes('不在所屬區域')));
+  assert.equal(architectureAudit({ zones: [{ id: 'a' }], bridges: [{ from: 'a', to: 'a' }] }).pass, false);
+});
+test('bug批：分類顯式 kind 優先、進化參數壞值防呆、事件不重複', () => {
+  assert.equal(classifyItem({ kind: 'research', title: 'Skill 研究筆記' }).bucket, 'library-research');
+  assert.equal(classifyItem({ kind: 'original', title: 'Skill 原文' }).bucket, 'library-original');
+  const cfg = resolveExperienceConfig({ dialogue: { enterCells: NaN, exitCells: 1 }, motion: { maxSpeedCellsPerSec: 'fast' },
+    transition: { easing: 'nope' }, accessibility: { minTouchPx: 10 } });
+  assert.ok(cfg.dialogue.exitCells > cfg.dialogue.enterCells);
+  assert.equal(cfg.motion.maxSpeedCellsPerSec, 4.2);
+  assert.equal(cfg.transition.easing, 'easeOutCubic');
+  assert.ok(cfg.accessibility.minTouchPx >= 44);
+  assert.ok(Number.isFinite(velocityStep({ x: 0, y: 0, vx: NaN, vy: 0, heading: 0 }, { x: 1, y: 0 }).x));
+  assert.ok(Number.isFinite(springStep(NaN, 0, 0).value));
+  assert.equal(dialoguePresentation(NaN, false).open, false);
+  assert.equal(adaptiveQualityV2([NaN, NaN, NaN], 'high').tier, 'high');
+  assert.equal(fatigueGuard(NaN, NaN).level, 'ok');
+  assert.ok(Number.isFinite(lightingTransition(NaN).brightness));
+  assert.equal(stateEvolution({ energy: NaN, mood: undefined }, NaN).energy, 0.8);
+  const bus = createEventBus(); let n = 0; bus.on('*', () => n++); bus.on('x', 'not-a-function');
+  bus.emit('*'); assert.equal(n, 1, '萬用字元不得重複投遞');
+  assert.equal(aiServerTour(teardown, { ep: NaN }).currentEp, 1);
 });
