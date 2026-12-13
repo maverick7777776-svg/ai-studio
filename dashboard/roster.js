@@ -152,6 +152,25 @@ window.__ROSTER__ = [
   ]
  },
  {
+  "id": "audit-clerk",
+  "name": "核帳書記",
+  "post": "稽核紀錄員",
+  "dept": "quality",
+  "lead": 0,
+  "sup": "gatekeeper",
+  "skills": [
+   "稽核紀錄員專業",
+   "技能稽核表維護",
+   "證據鏈紀錄",
+   "開放世界崗位運作"
+  ],
+  "tools": [
+   "8F 技能演練場・稽核桌崗位與任務",
+   "技能稽核表 dashboard/world/skills-audit.json",
+   "auto-skill-finder"
+  ]
+ },
+ {
   "id": "avtech",
   "name": "連幕師",
   "post": "會議室視聽技術員",
@@ -221,6 +240,25 @@ window.__ROSTER__ = [
   ]
  },
  {
+  "id": "bodycomp-tech",
+  "name": "量衡客",
+  "post": "虛擬體組成測量員",
+  "dept": "direct",
+  "lead": 0,
+  "sup": "boss",
+  "skills": [
+   "虛擬體組成測量員專業",
+   "虛擬 InBody 量測流程",
+   "數據缺口標示",
+   "開放世界崗位運作"
+  ],
+  "tools": [
+   "7F 健身專屬樓層・體組成站崗位與任務",
+   "技能稽核表 dashboard/world/skills-audit.json",
+   "auto-skill-finder"
+  ]
+ },
+ {
   "id": "boss",
   "name": "大掌錨",
   "post": "老闆",
@@ -271,6 +309,44 @@ window.__ROSTER__ = [
    "auto-skill-finder",
    "工具櫃 studio kit secrets \u003c資料夾>",
    "工具櫃 studio kit sast \u003c資料夾> [--config p/javascript,p/python]"
+  ]
+ },
+ {
+  "id": "cardio-coach",
+  "name": "逐風客",
+  "post": "有氧教練",
+  "dept": "direct",
+  "lead": 0,
+  "sup": "boss",
+  "skills": [
+   "有氧教練專業",
+   "有氧配速與心率區間",
+   "WorkAdventure 走近互動",
+   "開放世界崗位運作"
+  ],
+  "tools": [
+   "7F 健身專屬樓層・有氧區崗位與任務",
+   "技能稽核表 dashboard/world/skills-audit.json",
+   "auto-skill-finder"
+  ]
+ },
+ {
+  "id": "chart-hall-keeper",
+  "name": "驗圖守",
+  "post": "驗圖檯館守",
+  "dept": "quality",
+  "lead": 0,
+  "sup": "gatekeeper",
+  "skills": [
+   "驗圖檯館守專業",
+   "平面變3D plan.json 方法",
+   "小地圖座標核驗",
+   "開放世界崗位運作"
+  ],
+  "tools": [
+   "驗圖檯崗位與任務",
+   "技能稽核表 dashboard/world/skills-audit.json",
+   "auto-skill-finder"
   ]
  },
  {
@@ -334,6 +410,25 @@ window.__ROSTER__ = [
    "當日課表與器材巡檢表",
    "auto-skill-finder",
    "虛擬健身房十區與里程面板"
+  ]
+ },
+ {
+  "id": "collision-checker",
+  "name": "碰壁人",
+  "post": "碰撞與動線檢查員",
+  "dept": "quality",
+  "lead": 0,
+  "sup": "gatekeeper",
+  "skills": [
+   "碰撞與動線檢查員專業",
+   "開放世界碰撞檢查",
+   "plan.json 動線對照",
+   "開放世界崗位運作"
+  ],
+  "tools": [
+   "8F 技能演練場・動線區崗位與任務",
+   "技能稽核表 dashboard/world/skills-audit.json",
+   "auto-skill-finder"
   ]
  },
  {
@@ -432,6 +527,25 @@ window.__ROSTER__ = [
   ]
  },
  {
+  "id": "crane-keeper",
+  "name": "鶴守人",
+  "post": "白鶴與花園生態員",
+  "dept": "direct",
+  "lead": 0,
+  "sup": "boss",
+  "skills": [
+   "白鶴與花園生態員專業",
+   "仙俠影片浮島白鶴方法",
+   "花園生態維護",
+   "開放世界崗位運作"
+  ],
+  "tools": [
+   "RF 休息花園・鶴池崗位與任務",
+   "技能稽核表 dashboard/world/skills-audit.json",
+   "auto-skill-finder"
+  ]
+ },
+ {
   "id": "curator",
   "name": "懸卷師",
   "post": "策展人",
@@ -449,6 +563,25 @@ window.__ROSTER__ = [
    "作品展選件：crew exhibit",
    "展籤格式與檔期表",
    "1F 作品展示牆配置圖",
+   "auto-skill-finder"
+  ]
+ },
+ {
+  "id": "dawn-opener",
+  "name": "開晨人",
+  "post": "清晨開館員",
+  "dept": "direct",
+  "lead": 0,
+  "sup": "boss",
+  "skills": [
+   "清晨開館員專業",
+   "台灣時間天色季節",
+   "晨間開館流程",
+   "開放世界崗位運作"
+  ],
+  "tools": [
+   "中央主館・晨光門崗位與任務",
+   "技能稽核表 dashboard/world/skills-audit.json",
    "auto-skill-finder"
   ]
  },
@@ -925,6 +1058,25 @@ window.__ROSTER__ = [
   ]
  },
  {
+  "id": "hall-guide",
+  "name": "引館人",
+  "post": "七館引路員",
+  "dept": "project",
+  "lead": 0,
+  "sup": "manager",
+  "skills": [
+   "七館引路員專業",
+   "開放世界動線引導",
+   "小地圖分層",
+   "開放世界崗位運作"
+  ],
+  "tools": [
+   "中央主館・七館路標崗位與任務",
+   "技能稽核表 dashboard/world/skills-audit.json",
+   "auto-skill-finder"
+  ]
+ },
+ {
   "id": "housekeeper",
   "name": "理宅人",
   "post": "居家管家",
@@ -983,6 +1135,25 @@ window.__ROSTER__ = [
    "GHP 每日自主檢查表：crew hygiene",
    "衛生自主檢查表",
    "GHP 條文對照與改正追蹤表",
+   "auto-skill-finder"
+  ]
+ },
+ {
+  "id": "ink-hall-keeper",
+  "name": "墨館守",
+  "post": "墨工房館守",
+  "dept": "rnd",
+  "lead": 0,
+  "sup": "architect",
+  "skills": [
+   "墨工房館守專業",
+   "分支 PR 建造流程",
+   "工坊排程",
+   "開放世界崗位運作"
+  ],
+  "tools": [
+   "墨工房崗位與任務",
+   "技能稽核表 dashboard/world/skills-audit.json",
    "auto-skill-finder"
   ]
  },
@@ -1081,6 +1252,25 @@ window.__ROSTER__ = [
   ]
  },
  {
+  "id": "lighting-artist",
+  "name": "掌光人",
+  "post": "燈光質感師",
+  "dept": "design",
+  "lead": 0,
+  "sup": "ux",
+  "skills": [
+   "燈光質感師專業",
+   "GPT6.3 駕駛影片光影方法",
+   "lightingPreset 天色光影",
+   "開放世界崗位運作"
+  ],
+  "tools": [
+   "9F 作品展示廳・燈光區崗位與任務",
+   "技能稽核表 dashboard/world/skills-audit.json",
+   "auto-skill-finder"
+  ]
+ },
+ {
   "id": "linecook",
   "name": "掌火手",
   "post": "熱廚廚師（大量烹調）",
@@ -1148,6 +1338,63 @@ window.__ROSTER__ = [
   ]
  },
  {
+  "id": "mobility-coach",
+  "name": "舒筋師",
+  "post": "活動度與伸展教練",
+  "dept": "direct",
+  "lead": 0,
+  "sup": "boss",
+  "skills": [
+   "活動度與伸展教練專業",
+   "健身論文恢復原則",
+   "伸展與活動度評估",
+   "開放世界崗位運作"
+  ],
+  "tools": [
+   "7F 健身專屬樓層・收操恢復區崗位與任務",
+   "技能稽核表 dashboard/world/skills-audit.json",
+   "auto-skill-finder"
+  ]
+ },
+ {
+  "id": "night-guard",
+  "name": "夜巡人",
+  "post": "夜班巡邏員",
+  "dept": "direct",
+  "lead": 0,
+  "sup": "boss",
+  "skills": [
+   "夜班巡邏員專業",
+   "離線結算防重複",
+   "夜間巡邏交接",
+   "開放世界崗位運作"
+  ],
+  "tools": [
+   "中央主館・夜巡站崗位與任務",
+   "技能稽核表 dashboard/world/skills-audit.json",
+   "auto-skill-finder"
+  ]
+ },
+ {
+  "id": "night-librarian",
+  "name": "守夜卷",
+  "post": "藏經閣夜班管理員",
+  "dept": "intel",
+  "lead": 0,
+  "sup": "analyst",
+  "skills": [
+   "藏經閣夜班管理員專業",
+   "夜間巡架與交接",
+   "手電筒光圈導覽",
+   "開放世界崗位運作"
+  ],
+  "tools": [
+   "3F 藏經閣樓層・夜讀區崗位與任務",
+   "技能稽核表 dashboard/world/skills-audit.json",
+   "auto-skill-finder"
+  ]
+ },
+ {
   "id": "nurse",
   "name": "守息師",
   "post": "職場護理師",
@@ -1184,6 +1431,25 @@ window.__ROSTER__ = [
   ],
   "tools": [
    "中央主館・新人站崗位與任務",
+   "技能稽核表 dashboard/world/skills-audit.json",
+   "auto-skill-finder"
+  ]
+ },
+ {
+  "id": "originals-curator",
+  "name": "守原人",
+  "post": "原文區典藏員",
+  "dept": "intel",
+  "lead": 0,
+  "sup": "analyst",
+  "skills": [
+   "原文區典藏員專業",
+   "圖書館原文研究分區",
+   "版本與雜湊對照",
+   "開放世界崗位運作"
+  ],
+  "tools": [
+   "3F 藏經閣樓層・原文區崗位與任務",
    "技能稽核表 dashboard/world/skills-audit.json",
    "auto-skill-finder"
   ]
@@ -1230,6 +1496,25 @@ window.__ROSTER__ = [
   ]
  },
  {
+  "id": "perf-tester",
+  "name": "疾風測",
+  "post": "效能與幀率測試員",
+  "dept": "quality",
+  "lead": 0,
+  "sup": "gatekeeper",
+  "skills": [
+   "效能與幀率測試員專業",
+   "three.js 效能預算",
+   "幀率無關移動測試",
+   "開放世界崗位運作"
+  ],
+  "tools": [
+   "8F 技能演練場・效能跑道崗位與任務",
+   "技能稽核表 dashboard/world/skills-audit.json",
+   "auto-skill-finder"
+  ]
+ },
+ {
   "id": "photographer",
   "name": "捕光人",
   "post": "攝影師",
@@ -1246,6 +1531,44 @@ window.__ROSTER__ = [
   "tools": [
    "拍攝清單與布光圖",
    "各樓層最佳光線時段表",
+   "auto-skill-finder"
+  ]
+ },
+ {
+  "id": "pool-keeper",
+  "name": "映池人",
+  "post": "泳池恢復區管理員",
+  "dept": "direct",
+  "lead": 0,
+  "sup": "boss",
+  "skills": [
+   "泳池恢復區管理員專業",
+   "廢棄泳池影片光束反射方法",
+   "低衝擊水療恢復",
+   "開放世界崗位運作"
+  ],
+  "tools": [
+   "7F 健身專屬樓層・泳池恢復區崗位與任務",
+   "技能稽核表 dashboard/world/skills-audit.json",
+   "auto-skill-finder"
+  ]
+ },
+ {
+  "id": "price-hall-clerk",
+  "name": "漂價書記",
+  "post": "漂價廳書記",
+  "dept": "fin",
+  "lead": 0,
+  "sup": "fin-chief",
+  "skills": [
+   "漂價廳書記專業",
+   "漂價廳紀錄交接",
+   "證據標示",
+   "開放世界崗位運作"
+  ],
+  "tools": [
+   "漂價廳崗位與任務",
+   "技能稽核表 dashboard/world/skills-audit.json",
    "auto-skill-finder"
   ]
  },
@@ -1319,6 +1642,25 @@ window.__ROSTER__ = [
   "tools": [
    "全樓會議室預約表",
    "來電轉接對照表",
+   "auto-skill-finder"
+  ]
+ },
+ {
+  "id": "research-curator",
+  "name": "研卷客",
+  "post": "研究區典藏員",
+  "dept": "intel",
+  "lead": 0,
+  "sup": "analyst",
+  "skills": [
+   "研究區典藏員專業",
+   "研究卡與引用追蹤",
+   "原文研究成對呈現",
+   "開放世界崗位運作"
+  ],
+  "tools": [
+   "3F 藏經閣樓層・研究區崗位與任務",
+   "技能稽核表 dashboard/world/skills-audit.json",
    "auto-skill-finder"
   ]
  },
@@ -1397,6 +1739,44 @@ window.__ROSTER__ = [
   ]
  },
  {
+  "id": "rookie-mentor",
+  "name": "帶新人",
+  "post": "新人導師",
+  "dept": "project",
+  "lead": 0,
+  "sup": "manager",
+  "skills": [
+   "新人導師專業",
+   "新人考核與帶教",
+   "角色技能對照",
+   "開放世界崗位運作"
+  ],
+  "tools": [
+   "中央主館・新人站崗位與任務",
+   "技能稽核表 dashboard/world/skills-audit.json",
+   "auto-skill-finder"
+  ]
+ },
+ {
+  "id": "rookie-runner",
+  "name": "跑腿新",
+  "post": "新人跑腿員",
+  "dept": "project",
+  "lead": 0,
+  "sup": "manager",
+  "skills": [
+   "新人跑腿員專業",
+   "跨館交接跑腿",
+   "紅橋動線",
+   "開放世界崗位運作"
+  ],
+  "tools": [
+   "中央主館・跑腿站崗位與任務",
+   "技能稽核表 dashboard/world/skills-audit.json",
+   "auto-skill-finder"
+  ]
+ },
+ {
   "id": "safety",
   "name": "防險人",
   "post": "職業安全衛生管理員",
@@ -1414,6 +1794,44 @@ window.__ROSTER__ = [
    "風險矩陣：crew risk",
    "職安自動檢查表與風險矩陣",
    "消防避難演練計畫",
+   "auto-skill-finder"
+  ]
+ },
+ {
+  "id": "sandbox-tester",
+  "name": "試招客",
+  "post": "技能沙盒測試員",
+  "dept": "quality",
+  "lead": 0,
+  "sup": "gatekeeper",
+  "skills": [
+   "技能沙盒測試員專業",
+   "沙盒隔離測試",
+   "首敗保留與重跑",
+   "開放世界崗位運作"
+  ],
+  "tools": [
+   "8F 技能演練場・沙盒區崗位與任務",
+   "技能稽核表 dashboard/world/skills-audit.json",
+   "auto-skill-finder"
+  ]
+ },
+ {
+  "id": "screenshot-verifier",
+  "name": "實拍員",
+  "post": "畫面實拍驗收員",
+  "dept": "quality",
+  "lead": 0,
+  "sup": "gatekeeper",
+  "skills": [
+   "畫面實拍驗收員專業",
+   "畫面實拍與視口驗收",
+   "質感光影對照",
+   "開放世界崗位運作"
+  ],
+  "tools": [
+   "8F 技能演練場・驗收台崗位與任務",
+   "技能稽核表 dashboard/world/skills-audit.json",
    "auto-skill-finder"
   ]
  },
@@ -1470,6 +1888,25 @@ window.__ROSTER__ = [
    "工具櫃 studio kit secrets \u003c資料夾>",
    "工具櫃 studio kit sast \u003c資料夾> [--config p/javascript,p/python]",
    "code-review"
+  ]
+ },
+ {
+  "id": "skill-librarian",
+  "name": "藏技人",
+  "post": "技能書目管理員",
+  "dept": "intel",
+  "lead": 0,
+  "sup": "analyst",
+  "skills": [
+   "技能書目管理員專業",
+   "anthropics/skills 目錄格式",
+   "技能稽核對照",
+   "開放世界崗位運作"
+  ],
+  "tools": [
+   "3F 藏經閣樓層・技能書架崗位與任務",
+   "技能稽核表 dashboard/world/skills-audit.json",
+   "auto-skill-finder"
   ]
  },
  {
@@ -1590,6 +2027,25 @@ window.__ROSTER__ = [
   ]
  },
  {
+  "id": "strength-coach",
+  "name": "舉岳人",
+  "post": "肌力教練",
+  "dept": "direct",
+  "lead": 0,
+  "sup": "boss",
+  "skills": [
+   "肌力教練專業",
+   "free-exercise-db 動作結構",
+   "漸進式超負荷",
+   "開放世界崗位運作"
+  ],
+  "tools": [
+   "7F 健身專屬樓層・自由重量區崗位與任務",
+   "技能稽核表 dashboard/world/skills-audit.json",
+   "auto-skill-finder"
+  ]
+ },
+ {
   "id": "support",
   "name": "關口守",
   "post": "客服",
@@ -1634,6 +2090,25 @@ window.__ROSTER__ = [
   ]
  },
  {
+  "id": "tea-host",
+  "name": "煮茶人",
+  "post": "茶席主人",
+  "dept": "direct",
+  "lead": 0,
+  "sup": "boss",
+  "skills": [
+   "茶席主人專業",
+   "恢復與睡眠結算原則",
+   "茶席接待",
+   "開放世界崗位運作"
+  ],
+  "tools": [
+   "RF 休息花園・茶席崗位與任務",
+   "技能稽核表 dashboard/world/skills-audit.json",
+   "auto-skill-finder"
+  ]
+ },
+ {
   "id": "tester",
   "name": "踩霧匠",
   "post": "測試員",
@@ -1661,6 +2136,25 @@ window.__ROSTER__ = [
    "工具櫃 studio kit a11y \u003c網址或 html 檔>",
    "工具櫃 studio kit lighthouse \u003c網址或 html 檔>",
    "工具櫃 studio kit shot \u003c網址或 html 檔> [--width 1280] [--height 800]"
+  ]
+ },
+ {
+  "id": "tour-guide",
+  "name": "引覽客",
+  "post": "導覽鏡頭員",
+  "dept": "design",
+  "lead": 0,
+  "sup": "ux",
+  "skills": [
+   "導覽鏡頭員專業",
+   "Scrollytelling 捲動敘事",
+   "第一人稱導覽鏡頭",
+   "開放世界崗位運作"
+  ],
+  "tools": [
+   "9F 作品展示廳・導覽起點崗位與任務",
+   "技能稽核表 dashboard/world/skills-audit.json",
+   "auto-skill-finder"
   ]
  },
  {
@@ -1719,6 +2213,25 @@ window.__ROSTER__ = [
    "skill-1",
    "auto-skill-finder",
    "量序作業台 tools/finance/qd-role.mjs"
+  ]
+ },
+ {
+  "id": "video-archivist",
+  "name": "留影師",
+  "post": "影片連結典藏員",
+  "dept": "intel",
+  "lead": 0,
+  "sup": "analyst",
+  "skills": [
+   "影片連結典藏員專業",
+   "影片時間碼拆解",
+   "連結原文保存",
+   "開放世界崗位運作"
+  ],
+  "tools": [
+   "3F 藏經閣樓層・影片連結牆崗位與任務",
+   "技能稽核表 dashboard/world/skills-audit.json",
+   "auto-skill-finder"
   ]
  },
  {

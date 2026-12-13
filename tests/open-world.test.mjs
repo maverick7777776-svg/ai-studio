@@ -112,3 +112,9 @@ test('質感批：兩支影片光影、手機粒子封頂、減動效、原文�
   assert.equal(plan.quality.performance.particleCapMobile, 60);
   assert.ok(audit.items.filter(i=>i.status==='planned').length === 0);
 });
+
+test('角色擴到100位：新增27位有技能樓層崗位作息對話任務', () => {
+  const ids=['strength-coach','cardio-coach','mobility-coach','pool-keeper','bodycomp-tech','originals-curator','research-curator','video-archivist','skill-librarian','night-librarian','sandbox-tester','screenshot-verifier','perf-tester','collision-checker','audit-clerk','lighting-artist','tour-guide','tea-host','crane-keeper','hall-guide','ink-hall-keeper','chart-hall-keeper','price-hall-clerk','night-guard','dawn-opener','rookie-mentor','rookie-runner'];
+  assert.equal(ids.length, 27);
+  for (const id of ids) { const n=plan.npcs.find(x=>x.id===id); assert.ok(n && n.role && n.skill && n.floor && n.schedule && n.line && n.task, id); }
+});
