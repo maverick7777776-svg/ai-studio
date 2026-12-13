@@ -1,0 +1,49 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>萬錨島開放式世界 P0</title><style>
+body{margin:0;font-family:system-ui;background:#10201c;color:#f2ead8}header{padding:10px 14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+button{min-height:44px;min-width:44px;border-radius:10px;border:1px solid #c9a86a;background:#1d3a32;color:#f2ead8;padding:8px 12px}
+#wrap{display:grid;grid-template-columns:1fr 300px;gap:10px;padding:0 10px 10px}@media(max-width:800px){#wrap{grid-template-columns:1fr}}
+canvas{width:100%;height:62vh;background:linear-gradient(#bfe3ea,#e8f3e2);border-radius:14px;touch-action:none}
+.panel{background:#183128;border:1px solid #35594c;border-radius:14px;padding:12px}.muted{color:#cbbf9f;font-size:14px}
+#dialogue{min-height:64px;background:#fff8e6;color:#24352e;border-radius:12px;padding:10px;margin-top:8px}
+.pad{display:grid;grid-template-columns:repeat(3,52px);gap:6px;justify-content:center;margin-top:8px}
+</style></head><body>
+<header><strong>萬錨島開放式世界 P0</strong><span id="zone">中央主館</span>
+<button id="btnLibrary">藏經閣</button><button id="btnGym">健身房</button><button id="btnHome">回主館</button>
+<span class="muted">WASD／方向鍵／手機按鍵移動，走近角色說話，走開結束</span></header>
+<div id="wrap"><div><canvas id="cv" width="960" height="600" aria-label="開放式世界畫布"></canvas>
+<div class="pad"><span></span><button data-k="up">↑</button><span></span><button data-k="left">←</button><button data-k="down">↓</button><button data-k="right">→</button></div></div>
+<aside><section class="panel"><h3>對話</h3><div id="dialogue">走近 GPT 大腦、工匠、秘書、索典人或教練。</div></section>
+<section class="panel" id="libraryPanel"><h3>藏經閣（原文／研究分開）</h3><div id="books" class="muted">載入書目…</div></section>
+<section class="panel" id="gymPanel"><h3>健身房一層十區</h3><div id="gym" class="muted">載入…</div>
+<details><summary>老闆面板（預設收合）</summary><p>170cm／65kg・睡 23:00–06:00・06:30 跑步<br>SMM／體脂未提供，不編造。離線成長，同一刺激只結算一次。</p></details></section>
+<section class="panel"><h3>小地圖</h3><canvas id="mini" width="260" height="160" style="height:160px"></canvas></section></aside></div>
+<script type="module">
+import {moveBoss,nextDialogueState,zoneAt} from './world/world-core.mjs';
+const fallback={zones:[{id:'main-hall',name:'中央主館',x:-6,y:-4,w:12,h:8,color:'#2e5e4e'},{id:'library-original',name:'藏經閣・原文區',x:-18,y:-12,w:10,h:8,color:'#6b4a2f'},{id:'library-research',name:'藏經閣・研究區',x:-18,y:-2,w:10,h:8,color:'#31556b'},{id:'gym',name:'健身房',x:10,y:-12,w:16,h:14,color:'#5b4a7a'},{id:'garden',name:'觀霧花園',x:-6,y:8,w:12,h:7,color:'#3f7a52'},{id:'dock',name:'錨契碼頭',x:10,y:6,w:12,h:7,color:'#7a5a35'}],npcs:[{id:'brain',name:'GPT 大腦',x:-3,y:-1,line:'先定規則，再做場景。'},{id:'craftsman',name:'Claude／Codex 工匠',x:3,y:-1,line:'只推分支、開 PR，不直接改 main。'},{id:'secretary',name:'Duet 秘書',x:0,y:2,line:'先驗證據，再談完成。'},{id:'librarian',name:'索典人',x:-13,y:-8,line:'原文保原樣，研究另外放。'},{id:'coach',name:'健身教練',x:18,y:-5,line:'今天練哪一區，我依當天安排。'}],gymZones:['自由重量','機械訓練','心肺','功能性','虛擬 InBody','伸展恢復','營養廚師','補充品','更衣淋浴休息','教練區']};
+let plan=fallback; try{plan=await (await fetch('./world/plan.json')).json()}catch{}
+let boss={x:0,y:0},talk=null; const keys={};
+const cv=document.querySelector('#cv'),ctx=cv.getContext('2d'),mini=document.querySelector('#mini').getContext('2d');
+const sx=x=>480+x*17, sy=y=>300+y*17;
+function draw(c,W,H,scale,ox,oy){c.clearRect(0,0,W,H);
+ // 浮島＋紅橋（仙俠影片方法）＋玻璃光線
+ c.strokeStyle='#b03a2e';c.lineWidth=7*scale;for(const z of plan.zones){c.beginPath();c.moveTo(ox,oy);c.lineTo(ox+(z.x+z.w/2)*17*scale,oy+(z.y+z.h/2)*17*scale);c.stroke()}
+ for(const z of plan.zones){c.fillStyle=z.color;c.beginPath();c.roundRect(ox+z.x*17*scale,oy+z.y*17*scale,z.w*17*scale,z.h*17*scale,14*scale);c.fill();
+  c.fillStyle='rgba(255,255,255,.22)';c.fillRect(ox+z.x*17*scale,oy+z.y*17*scale,z.w*17*scale,10*scale);
+  c.fillStyle='#fff';c.font=`${13*scale}px system-ui`;c.fillText(z.name,ox+(z.x+.4)*17*scale,oy+(z.y+1.2)*17*scale)}
+ if(plan.gymZones){c.fillStyle='#fff';c.font='11px system-ui';plan.gymZones.forEach((g,i)=>c.fillText(g,sx(10.4+(i%2)*7.6),sy(-10.5+Math.floor(i/2)*2.4)))}
+ for(const n of plan.npcs){c.fillStyle=talk===n.id?'#ffd166':'#fff';c.beginPath();c.arc(ox+n.x*17*scale,oy+n.y*17*scale,11*scale,0,7);c.fill();c.fillStyle='#24352e';c.font=`${11*scale}px system-ui`;c.fillText(n.name,ox+n.x*17*scale-22*scale,oy+n.y*17*scale-16*scale)}
+ c.fillStyle='#b03a2e';c.beginPath();c.arc(ox+boss.x*17*scale,oy+boss.y*17*scale,13*scale,0,7);c.fill();c.fillStyle='#fff';c.fillText('老闆',ox+boss.x*17*scale-14*scale,oy+boss.y*17*scale-18*scale);
+ c.fillStyle='#fff';c.font='20px system-ui';c.fillText('🕊',sx(-14+Math.sin(Date.now()/900)*2),sy(-14));}
+function tick(){let dx=(keys.right?1:0)-(keys.left?1:0),dy=(keys.down?1:0)-(keys.up?1:0);if(dx||dy)boss=moveBoss(boss,dx,dy);
+ talk=nextDialogueState(talk,boss,plan.npcs);const n=plan.npcs.find(v=>v.id===talk);
+ document.querySelector('#dialogue').textContent=n?`${n.name}：${n.line}`:'走近角色說話，走開 4 格結束。';
+ document.querySelector('#zone').textContent=zoneAt(boss,plan.zones)?.name||'石橋上';
+ draw(ctx,960,600,1,480,300);draw(mini,260,160,.27,130,80);requestAnimationFrame(tick)}tick();
+addEventListener('keydown',e=>{const m={KeyW:'up',ArrowUp:'up',KeyS:'down',ArrowDown:'down',KeyA:'left',ArrowLeft:'left',KeyD:'right',ArrowRight:'right'}[e.code];if(m){keys[m]=1;e.preventDefault()}});
+addEventListener('keyup',e=>{const m={KeyW:'up',ArrowUp:'up',KeyS:'down',ArrowDown:'down',KeyA:'left',ArrowLeft:'left',KeyD:'right',ArrowRight:'right'}[e.code];if(m)keys[m]=0});
+document.querySelectorAll('[data-k]').forEach(b=>{b.onpointerdown=()=>keys[b.dataset.k]=1;b.onpointerup=b.onpointerleave=()=>keys[b.dataset.k]=0});
+const go=(x,y)=>boss={x,y};btnLibrary.onclick=()=>go(-13,-8);btnGym.onclick=()=>go(18,-5);btnHome.onclick=()=>go(0,0);
+try{const b=await (await fetch('./library/books.json')).json();books.innerHTML='<b>原文區</b><br>'+b.original.map(v=>'・'+v.title).join('<br>')+'<br><b>研究區</b><br>'+b.research.map(v=>'・'+v.title).join('<br>')}catch{books.textContent='原文區／研究區骨架已建，書目載入需用伺服器開啟。'}
+gym.textContent=(plan.gymZones||fallback.gymZones).join('、');
+</script></body></html>
