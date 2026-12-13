@@ -134,12 +134,27 @@
     const keys = Object.keys(L.days).sort(); while (keys.length > KEEP_DAYS) delete L.days[keys.shift()];
     return { ledger: L, applied: true };
   }
+  /**
+   * 戶外天氣對老闆走路的影響（室內一律不受影響）。照現實：小雨撐傘照走、大雨走慢一點、強風與颱風明顯變慢並提醒回室內。
+   * @param {{rain?:number, wind?:number, typhoon?:boolean, cond?:string}} W  weather.js 的 window.WEATHER
+   * @param {boolean} outside
+   * @returns {{speedMul:number, umbrella:boolean, key:string, note:string}}
+   */
+  function weatherWalk(W, outside) {
+    if (!outside || !W) return { speedMul: 1, umbrella: false, key: 'in', note: '' };
+    const rain = +W.rain || 0, wind = +W.wind || 0;
+    if (W.typhoon) return { speedMul: 0.6, umbrella: false, key: 'typhoon', note: '颱風天：傘撐不住、頂著風走得慢，先回室內比較安全' };
+    let mul = 1, key = 'clear', note = '';
+    if (rain > 0.05) { mul = rain >= 0.9 ? 0.85 : 0.95; key = rain >= 0.9 ? 'heavy' : 'rain'; note = rain >= 0.9 ? '大雨：撐傘、地面濕滑，放慢腳步' : '下雨：撐傘出門'; }
+    if (wind > 0.6) { mul = Math.min(mul, 0.85); key = key === 'clear' ? 'wind' : key; note = note ? note + '；風也很大' : '風很大，走路被吹得慢一點'; }
+    return { speedMul: mul, umbrella: rain > 0.05 && wind <= 0.85, key, note };
+  }
   /** 未定案的公式不寫死：config 裡沒核准就回傳「待定」，不編數字 */
   function formulaStatus(config, key) {
     const v = config && config.formulas && config.formulas[key];
     return v && v.status === 'approved' ? { ready: true, value: v.value } : { ready: false, reason: '待老闆定案（暫行，不計算）' };
   }
 
-  const api = { TAU, DT_MAX, SPEED, TALK, PERIOD_HI, clampDt, damp, dampAngle, wrapAngle, moveDelta, talkNext, approached, zoneAt, composeReply, seeded, mapTransform, dayKey, settleStimulus, formulaStatus };
+  const api = { TAU, DT_MAX, SPEED, TALK, PERIOD_HI, clampDt, damp, dampAngle, wrapAngle, moveDelta, talkNext, approached, zoneAt, composeReply, seeded, mapTransform, dayKey, settleStimulus, formulaStatus, weatherWalk };
   root.WORLD_CORE = api;
 })(typeof window !== 'undefined' ? window : globalThis);

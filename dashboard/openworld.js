@@ -455,12 +455,12 @@ body:not(.ow) #owMap,body:not(.ow) #owPrompt,body:not(.ow) #owTalk{display:none}
     if (stick && e.pointerId === stick.id) { let dx = e.clientX - stick.x0, dy = e.clientY - stick.y0; const L = Math.hypot(dx, dy), m = 46; if (L > m) { dx *= m / L; dy *= m / L; } stick.x = dx / m; stick.y = dy / m; stickEl.firstChild.style.transform = `translate(${dx}px,${dy}px)`; return; }
     if (!ptrs.has(e.pointerId)) return;
     const pv = ptrs.get(e.pointerId); ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    if (ptrs.size === 2) { const [p1, p2] = [...ptrs.values()], dd = Math.hypot(p1.x - p2.x, p1.y - p2.y); if (pinch) S.distGoal = T.MathUtils.clamp(S.distGoal * pinch / dd, 2.2, 14); pinch = dd; return; }
+    if (ptrs.size === 2) { const [p1, p2] = [...ptrs.values()], dd = Math.hypot(p1.x - p2.x, p1.y - p2.y); if (S.reveal > 0) { S.reveal = 0; S.distGoal = S.revealBack; } if (pinch) S.distGoal = T.MathUtils.clamp(S.distGoal * pinch / dd, 2.2, 14); pinch = dd; return; }
     if (look === e.pointerId) { S.yaw -= (e.clientX - pv.x) * 0.006; S.pitch = T.MathUtils.clamp(S.pitch + (e.clientY - pv.y) * 0.004, 0.05, 1.05); }
   });
   const up = e => { if (stick && e.pointerId === stick.id) { stick = null; stickEl.style.display = 'none'; } ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch = 0; if (look === e.pointerId) look = null; };
   addEventListener('pointerup', up); addEventListener('pointercancel', up);
-  cv.addEventListener('wheel', e => { if (OW.active) S.distGoal = T.MathUtils.clamp(S.distGoal * Math.exp(e.deltaY * 0.0012), 2.2, 14); }, { passive: true });
+  cv.addEventListener('wheel', e => { if (OW.active && S.reveal > 0) { S.reveal = 0; S.distGoal = S.revealBack; } if (OW.active) S.distGoal = T.MathUtils.clamp(S.distGoal * Math.exp(e.deltaY * 0.0012), 2.2, 14); }, { passive: true });
 
   /* ---------- 每格：移動、鏡頭、互動提示（office3d.js 的 updateCamera 每格會呼叫 cam） ---------- */
   const tgt = new T.Vector3(), want = new T.Vector3();
@@ -499,7 +499,8 @@ body:not(.ow) #owMap,body:not(.ow) #owPrompt,body:not(.ow) #owTalk{display:none}
     const moving = !!mv;
     if (moving) {
       if (S.gym) leaveGym();   // 在器材上一動就下來
-      moveBy(mv.dx, mv.dz);
+      const wmul = S.wx ? S.wx.speedMul : 1;   // 戶外天氣：大雨、強風、颱風走慢（室內不受影響）
+      moveBy(mv.dx * wmul, mv.dz * wmul);
       d.heading = WC.dampAngle(d.heading, mv.heading, 14, dt); d.body.rotation.y = d.heading;
       d.speed = mv.speed;
       // 走路時鏡頭慢慢回到人背後（像動作遊戲），自己轉過視角就先不搶
@@ -508,7 +509,9 @@ body:not(.ow) #owMap,body:not(.ow) #owPrompt,body:not(.ow) #owTalk{display:none}
     d.moving = moving; d.arrived = !moving;
     // 進出大樓：換可見範圍
     const out = d.fi === GF && O.isOutside(d.body.position);
+    const wasOut = S.out;
     if (out !== S.out) { O.refreshVis(); if (S.out != null) toast(out ? '戶外' : '1F・大廳', out ? '走出正門' : '走進大樓'); }
+    weatherTick(out, wasOut);
     // 走進新房間：上方淡淡浮出房名
     const r = out ? (O.SITE ? '戶外・' + O.SITE.nameAt(d.body.position.x, d.body.position.z) : '戶外') : ((O.roomAt(d.fi, d.body.position.x, d.body.position.z) || {}).name || '');
     if (r !== S.room) { if (r && S.room !== null && !out) toast(r, FL[d.fi].tag); S.room = r; }
@@ -531,11 +534,34 @@ body:not(.ow) #owMap,body:not(.ow) #owPrompt,body:not(.ow) #owTalk{display:none}
     if (hintT > 0 && (hintT -= dt) <= 0) hintEl.classList.remove('on');
     placeMap(dt); drawMap();
   }
+  /* ---------- 戶外：天氣接到老闆身上（撐傘、走慢、提醒）＋第一次走出正門的揭示鏡頭 ---------- */
+  let umbrella = null;
+  function makeUmbrella() {
+    const g = new T.Group(), cloth = new T.MeshStandardMaterial({ color: 0x1f3a5f, roughness: 0.55, side: T.DoubleSide }), metal = new T.MeshStandardMaterial({ color: 0x9aa3ad, metalness: 0.8, roughness: 0.35 });
+    const canopy = new T.Mesh(new T.ConeGeometry(0.62, 0.26, 8, 1, true), cloth); canopy.position.y = 1.78; g.add(canopy);
+    const shaft = new T.Mesh(new T.CylinderGeometry(0.012, 0.012, 0.95, 6), metal); shaft.position.y = 1.32; g.add(shaft);
+    const tip = new T.Mesh(new T.SphereGeometry(0.02, 6, 4), metal); tip.position.y = 1.92; g.add(tip);
+    g.position.set(0.16, 0, 0.04); g.rotation.z = -0.08; g.name = 'ow-umbrella'; g.visible = false;
+    boss.body.add(g); return g;
+  }
+  function weatherTick(out, wasOut) {
+    const W = window.WEATHER; const w = WC.weatherWalk && WC.weatherWalk(W, out);
+    if (!w) return;
+    if (w.umbrella && !umbrella) umbrella = makeUmbrella();
+    if (umbrella) umbrella.visible = w.umbrella && !S.gym;
+    const changed = !S.wx || S.wx.key !== w.key; S.wx = w;
+    if (out && wasOut === false) {   // 剛走出正門
+      if (!S.revealed && !reduceMotion.matches) { S.revealed = true; S.revealBack = S.distGoal; S.reveal = 3.4; }
+      if (w.note) setTimeout(() => toast('戶外・' + ({ rain: '下雨', heavy: '大雨', wind: '強風', typhoon: '颱風' }[w.key] || '天氣'), w.note), 1400);
+    } else if (out && changed && w.note && wasOut) toast('天氣變了', w.note);
+  }
   function cam(camera) {
     const tn = performance.now(), dt = WC.clampDt((tn - S.last) / 1000); S.last = tn;
     if (dt > 0) step(dt);
     if (S.intro > 0) { S.intro -= dt; S.distGoal = 5.6; S.pitch = WC.damp(S.pitch, 0.36, 1.4, dt); }
-    S.dist = WC.damp(S.dist, S.distGoal, S.intro > 0 ? 1.1 : 6, dt);
+    // 揭示鏡頭：走出正門那一刻，鏡頭慢慢拉遠拉高，讓整棟大樓和園區在畫面裡亮相，再回到人背後（減少動態時不做）
+    if (S.reveal > 0) { S.reveal -= dt; const k = S.reveal > 1.2 ? 1 : Math.max(0, S.reveal / 1.2); S.distGoal = S.revealBack + (12 - S.revealBack) * k; S.pitch = WC.damp(S.pitch, 0.36 + 0.2 * k, 1.6, dt); if (S.reveal <= 0) S.distGoal = S.revealBack; }
+    S.dist = WC.damp(S.dist, S.distGoal, S.intro > 0 || S.reveal > 0 ? 1.1 : 6, dt);
     const d = boss, gy = O.floorY(d.fi);
     tgt.set(d.body.position.x, gy + d.body.position.y + 0.95, d.body.position.z);
     const cp = Math.cos(S.pitch), sp = Math.sin(S.pitch);
