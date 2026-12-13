@@ -1,0 +1,300 @@
+{
+ "version": 3,
+ "date": "2026-12-13",
+ "rule": "技能與圖書館分開：技能在8F演練場與角色toolkit，圖書館只放原文影片連結研究；每個技能有應用位置產出驗收",
+ "items": [
+  {
+   "category": "圖書館影片",
+   "name": "仙俠三支影片",
+   "applyAt": "浮島紅橋白鶴藏經閣休息花園",
+   "output": "plan.json zones/bridges",
+   "acceptance": "走近進區、紅橋連通測試",
+   "status": "used",
+   "reason": ""
+  },
+  {
+   "category": "圖書館影片",
+   "name": "水晶宮重建",
+   "applyAt": "玻璃光線每區不同風格導覽鏡頭",
+   "output": "展示廳與藏經閣 style",
+   "acceptance": "每區 style 不同、導覽可達",
+   "status": "used",
+   "reason": ""
+  },
+  {
+   "category": "圖書館影片",
+   "name": "平面圖變3D",
+   "applyAt": "plan.json 單一真版本長平面場景小地圖",
+   "output": "dashboard/world/plan.json",
+   "acceptance": "改一處同步、worldToMap 測試",
+   "status": "used",
+   "reason": ""
+  },
+  {
+   "category": "圖書館影片",
+   "name": "Scrollytelling",
+   "applyAt": "作品展示廳成長歷史導覽",
+   "output": "9F gallery 捲動敘事頁（IntersectionObserver自寫）",
+   "acceptance": "減動效可關、手機不卡、scrollProgress測試",
+   "status": "used",
+   "reason": ""
+  },
+  {
+   "category": "圖書館技巧",
+   "name": "Threads演算法",
+   "applyAt": "相關性與回饋排序，不做無限捲動",
+   "output": "任務推薦與驗收回饋",
+   "acceptance": "不做焦慮無限捲動",
+   "status": "used",
+   "reason": ""
+  },
+  {
+   "category": "圖書館技巧",
+   "name": "鉅墨78條+AI做遊戲5則",
+   "applyAt": "演練場任務、角色互動、面板收合",
+   "output": "8F arena 任務卡 mohistTaskFor 逐區綁定",
+   "acceptance": "每區任務有技能產出驗收",
+   "status": "used",
+   "reason": ""
+  },
+  {
+   "category": "圖書館研究",
+   "name": "健身論文57筆",
+   "applyAt": "健身十區里程恢復公式依據",
+   "output": "gym-config provisional",
+   "acceptance": "未定案不寫死、SMM體脂null",
+   "status": "used",
+   "reason": ""
+  },
+  {
+   "category": "圖書館原文",
+   "name": "AI伺服器14集",
+   "applyAt": "10F AI伺服器助理工作區（查資料分析開會派工量化證據，不是展覽）",
+   "output": "dashboard/ai-server/teardown-1-14.json、plan.json ai-server-hall、books.json 原文研究成對",
+   "acceptance": "14/14依原順序、原集鎖定不改、供應商34+44+28=106、量化不單獨買賣訊號",
+   "status": "used",
+   "reason": "使用者2026-12-13改變範圍要完整做出來；原集仍鎖定不改內容順序"
+  },
+  {
+   "category": "Claude儲存Skill",
+   "name": "自存18個",
+   "applyAt": "依PR #115第8節逐一綁翻新位置",
+   "output": "8F演練場技能稽核桌+角色toolkit（不進圖書館）",
+   "acceptance": "名稱用途位置驗收齊全",
+   "status": "used",
+   "reason": ""
+  },
+  {
+   "category": "Claude儲存Skill",
+   "name": "內建13個",
+   "applyAt": "文件程式設計驗收等本職運用",
+   "output": "各館崗位工具箱",
+   "acceptance": "產出可驗收",
+   "status": "used",
+   "reason": ""
+  },
+  {
+   "category": "Claude儲存Skill",
+   "name": "外掛160個",
+   "applyAt": "依職位分配，見SKILL-ASSIGNMENTS與PLUGIN-42",
+   "output": "roles toolkit.ready",
+   "acceptance": "缺技能先找現成",
+   "status": "used",
+   "reason": ""
+  },
+  {
+   "category": "Claude儲存Skill",
+   "name": "Zoom/帳務/行銷SEO等",
+   "applyAt": "不硬套虛擬工作室場景",
+   "output": "稽核表保留理由",
+   "acceptance": "寫明不適用",
+   "status": "not-applicable",
+   "reason": "與開放世界健身圖書館無直接場景，保留原用途"
+  },
+  {
+   "category": "Muse Skill",
+   "name": "背景自動化監控整理交接驗收",
+   "applyAt": "手腳巡檢、圖書館目錄、PR彙整",
+   "output": "驗收清單與稽核表",
+   "acceptance": "證據齊全才宣稱完成",
+   "status": "used",
+   "reason": ""
+  },
+  {
+   "category": "Muse Skill",
+   "name": "quantdesk_research_validation_merge",
+   "applyAt": "量化研究影子驗證，不進虛擬場景硬套",
+   "output": "QuantDesk流程",
+   "acceptance": "影子資格不直接正式",
+   "status": "not-applicable",
+   "reason": "屬量化平台，虛擬工作室只登記入口"
+  },
+  {
+   "category": "Muse Skill",
+   "name": "delegated_work_dispatch_acceptance",
+   "applyAt": "派工身分來源存取檢查與驗收",
+   "output": "四AI分工派工",
+   "acceptance": "主責期限產出連結齊全",
+   "status": "used",
+   "reason": ""
+  },
+  {
+   "category": "GPT Skill",
+   "name": "推理分析規劃公式邏輯漏洞",
+   "applyAt": "大腦方案、健身里程規則、驗收標準",
+   "output": "GPT翻新方案",
+   "acceptance": "規則可執行可驗收",
+   "status": "used",
+   "reason": ""
+  },
+  {
+   "category": "Codex Skill",
+   "name": "寫程式除錯測試定位",
+   "applyAt": "工匠修復、名冊同步、3D缺陷",
+   "output": "PR修復批",
+   "acceptance": "全測試零失敗",
+   "status": "used",
+   "reason": ""
+  },
+  {
+   "category": "Duet Skill",
+   "name": "秘書驗收追蹤",
+   "applyAt": "虛擬工作室頻道驗收、待核對標示",
+   "output": "Duet驗收意見",
+   "acceptance": "缺證據不放行",
+   "status": "used",
+   "reason": ""
+  },
+  {
+   "category": "GitHub技能",
+   "name": "WorkAdventure",
+   "applyAt": "走近2格開對話走開4格結束",
+   "output": "docs/open-world-gym-p1.md與plan.json",
+   "acceptance": "只學方法不抄、授權採用前再核",
+   "status": "used",
+   "reason": ""
+  },
+  {
+   "category": "GitHub技能",
+   "name": "AI Town",
+   "applyAt": "角色記憶日程離線結算",
+   "output": "docs/open-world-gym-p1.md與plan.json",
+   "acceptance": "只學方法不抄、授權採用前再核",
+   "status": "used",
+   "reason": ""
+  },
+  {
+   "category": "GitHub技能",
+   "name": "three.js",
+   "applyAt": "浮島紅橋玻璃光線效能",
+   "output": "docs/open-world-gym-p1.md與plan.json",
+   "acceptance": "只學方法不抄、授權採用前再核",
+   "status": "used",
+   "reason": ""
+  },
+  {
+   "category": "GitHub技能",
+   "name": "Tiled",
+   "applyAt": "plan.json平面變3D",
+   "output": "docs/open-world-gym-p1.md與plan.json",
+   "acceptance": "只學方法不抄、授權採用前再核",
+   "status": "used",
+   "reason": ""
+  },
+  {
+   "category": "GitHub技能",
+   "name": "wger",
+   "applyAt": "健身訓練營養結構",
+   "output": "docs/open-world-gym-p1.md與plan.json",
+   "acceptance": "只學方法不抄、授權採用前再核",
+   "status": "used",
+   "reason": ""
+  },
+  {
+   "category": "GitHub技能",
+   "name": "free-exercise-db",
+   "applyAt": "十區動作庫結構",
+   "output": "docs/open-world-gym-p1.md與plan.json",
+   "acceptance": "只學方法不抄、授權採用前再核",
+   "status": "used",
+   "reason": ""
+  },
+  {
+   "category": "GitHub技能",
+   "name": "anthropics/skills",
+   "applyAt": "Skill格式盤點",
+   "output": "docs/open-world-gym-p1.md與plan.json",
+   "acceptance": "只學方法不抄、授權採用前再核",
+   "status": "used",
+   "reason": ""
+  },
+  {
+   "category": "GitHub技能",
+   "name": "GSAP",
+   "applyAt": "展示廳導覽捲動敘事",
+   "output": "展示廳導覽捲動進度自寫（學ScrollTrigger方法不導入）",
+   "acceptance": "scrollProgress邊界測試",
+   "status": "used",
+   "reason": ""
+  },
+  {
+   "category": "GitHub技能",
+   "name": "PixiJS",
+   "applyAt": "小地圖2D層",
+   "output": "小地圖分層 canvas（學分層方法不導入）",
+   "acceptance": "minimapLayers順序測試",
+   "status": "used",
+   "reason": ""
+  },
+  {
+   "category": "GitHub技能",
+   "name": "SkyOffice",
+   "applyAt": "房間同步規則",
+   "output": "房間在場同步狀態機自寫（學同步規則不接伺服器）",
+   "acceptance": "roomSync join/move/leave測試",
+   "status": "used",
+   "reason": ""
+  },
+  {
+   "category": "GitHub技能",
+   "name": "Howler",
+   "applyAt": "空間音效方法",
+   "output": "Web Audio 空間音效自寫（學方法不導入）",
+   "acceptance": "spatialAudio gain/pan測試、點擊才出聲",
+   "status": "used",
+   "reason": ""
+  },
+  {
+   "category": "GitHub技能",
+   "name": "ai-office",
+   "applyAt": "等角可行性驗證",
+   "output": "等角檢視切換自寫（學等角方法）",
+   "acceptance": "isometricProject測試",
+   "status": "used",
+   "reason": ""
+  },
+  {
+   "category": "圖書館影片",
+   "name": "GPT6.3駕駛渲染影片",
+   "applyAt": "第一人稱導覽黃昏光線濕路反射花園紅橋展示廳",
+   "output": "plan.quality.lighting + open-world導覽",
+   "acceptance": "實拍對照光線反射霧材質、手機流暢減動效",
+   "status": "used",
+   "reason": ""
+  },
+  {
+   "category": "圖書館影片",
+   "name": "廢棄泳池渲染影片",
+   "applyAt": "光束灰塵積水反射材質明暗手電筒健身恢復藏經閣展示廳",
+   "output": "plan.quality + open-world光束手電筒",
+   "acceptance": "實拍對照光線反射霧材質、手機流暢減動效",
+   "status": "used",
+   "reason": ""
+  }
+ ],
+ "summary": {
+  "used": 29,
+  "locked": 1,
+  "not-applicable": 2
+ }
+}

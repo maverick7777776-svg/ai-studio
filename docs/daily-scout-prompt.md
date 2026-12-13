@@ -28,7 +28,7 @@
 | MCP 伺服器 | 官方 MCP registry、awesome-mcp-servers | 資料連線、自動化 |
 | 3D／寫實渲染 | three.js examples 與 forum showcase、pmndrs 生態、開源 HDRI／PBR 貼圖站（Poly Haven、ambientCG，CC0） | 餘裕之境辦公大樓寫實化 |
 | 運鏡／剪輯 | 開源 camera rig、Remotion／HyperFrames 範例 | `docs/CAMERA-MOVES.md` |
-| 角色 AI／多代理 | 開源 agent 框架、generative agents 類論文與實作 | 64 位角色的獨立思考 |
+| 角色 AI／多代理 | 開源 agent 框架、generative agents 類論文與實作 | 100 位角色的獨立思考 |
 | 台股研究資料 | 證交所／櫃買／公開資訊觀測站開放資料、FinMind 等開源套件 | 金融辦公室（只研究，不給買賣建議） |
 | 廚房／衛生 | 食藥署 GHP、HACCP 公開文件 | 9F 廚房 |
 

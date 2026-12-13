@@ -1,0 +1,125 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="萬錨島開放式世界：老闆走進去交辦、健身、藏經閣原文研究、100位有思考感情的角色全自動生活。">
+<title>萬錨島開放式世界（平面檢視・3D 見 office3d 老闆操控）</title><style>
+body{margin:0;font-family:system-ui;background:#10201c;color:#f2ead8}header{padding:10px 14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #ffd166;outline-offset:2px}button{min-height:44px;min-width:44px;border-radius:10px;border:1px solid #c9a86a;background:#1d3a32;color:#f2ead8;padding:8px 12px}
+#wrap{display:grid;grid-template-columns:1fr 300px;gap:10px;padding:0 10px 10px}@media(max-width:800px){#wrap{grid-template-columns:1fr}}
+canvas{width:100%;height:62vh;background:linear-gradient(#2b4a67,#e8a15c);border-radius:14px;touch-action:none;box-shadow:0 18px 50px rgba(0,0,0,.35)} .pair{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.pair div{background:rgba(255,248,230,.08);border:1px solid #c9a86a55;border-radius:10px;padding:8px}.story{min-height:38vh;display:grid;place-items:center;text-align:center;padding:24px}.story article{max-width:720px;background:rgba(16,32,28,.72);border:1px solid #c9a86a66;border-radius:18px;padding:22px;backdrop-filter:blur(8px)}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.panel{background:#183128;border:1px solid #35594c;border-radius:14px;padding:12px}.muted{color:#cbbf9f;font-size:14px}
+#dialogue{min-height:64px;background:#fff8e6;color:#24352e;border-radius:12px;padding:10px;margin-top:8px}
+.pad{display:grid;grid-template-columns:repeat(3,52px);gap:6px;justify-content:center;margin-top:8px}
+.skip{position:absolute;left:-9999px}.skip:focus{left:8px;top:8px;background:#ffd166;color:#10201c;padding:10px;z-index:9}body.hc{background:#000;color:#fff}body.hc .panel{background:#111;border-color:#fff}body.big{font-size:118%}</style></head><body><a class="skip" href="#dialogue">跳到對話</a>
+<header><strong>萬錨島開放式世界（平面檢視・3D 見 office3d 老闆操控）</strong><span id="zone">中央主館</span>
+<button id="btnLibrary">藏經閣</button><button id="btnAiServer">AI伺服器助理工作區</button><button id="btnFinance">金融辦公室</button><button id="btnGym">健身房</button><button id="btnHome">回主館</button><button id="btnTour">第一人稱導覽</button><button id="btnIso">等角檢視</button><button id="btnSound">空間音效</button><button id="btnTorch">手電筒</button>
+<span class="muted">WASD／方向鍵／手機按鍵移動，走近角色說話，走開結束</span></header>
+<div id="wrap"><div><canvas id="cv" width="960" height="600" aria-label="開放式世界畫布"></canvas>
+<div class="pad"><span></span><button data-k="up">↑</button><span></span><button data-k="left">←</button><button data-k="down">↓</button><button data-k="right">→</button></div></div>
+<aside><section class="panel"><h3>對話</h3><div id="dialogue" role="status" aria-live="polite" tabindex="-1">走近 GPT 大腦、工匠、秘書、索典人或教練。</div></section>
+<section class="panel" id="libraryPanel"><h3>藏經閣（整理歸類・隨時觀看翻看）</h3><p class="muted">只放原文／影片／連結／研究；絕密在保險區、技能在演練場，不混圖書館。</p><label>搜尋翻看 <input id="bookSearch" type="search" aria-label="搜尋書目"></label> <button id="btnFlip">翻下一對</button><div id="books" class="muted">載入書目…</div></section>
+<section class="panel" id="vaultPanel"><h3>絕密保險區（B1）</h3><p class="muted">授權角色才進；公開庫、圖書館、存檔都不放絕密與私人庫存。</p></section>
+<section class="panel" id="skillsPanel"><h3>技能演練場（8F）</h3><p class="muted">技能在演練場與角色身上演練驗收，不進圖書館書目。</p></section>
+<section class="panel" id="aiServerPanel"><h3>AI 伺服器助理工作區（現有辦公室・14工作台・查資料分析開會派工，不新增樓層、不是展覽）</h3>
+<div id="aiServer" class="muted">載入 14 站…</div>
+<p><button id="btnEpPrev">上一站</button> <button id="btnEpNext">下一站</button></p>
+<label>爆炸拆解 <input id="explode" type="range" min="0" max="100" value="50" aria-label="爆炸拆解程度"></label>
+<div id="supplierMap" class="muted"></div></section>
+<section class="panel" id="gymPanel"><h3>健身房一層十區</h3><div id="gym" class="muted">載入…</div>
+<details><summary>老闆面板（預設收合）</summary><p>170cm／65kg・睡 23:00–06:00・06:30 跑步<br>SMM／體脂未提供，不編造。離線成長，同一刺激只結算一次。</p></details></section>
+<section class="panel"><h3>小地圖</h3><canvas id="mini" width="260" height="160" style="height:160px" role="img" aria-label="小地圖：區域、紅橋、角色與老闆位置"></canvas></section><section class="panel"><h3>細節巡檢・存檔備份</h3><div id="patrol" class="muted">巡檢中…</div>
+<p><button id="btnSave">存檔</button> <button id="btnLoad">讀檔恢復</button> <button id="btnExport">匯出</button></p>
+<p><button id="btnContrast">高對比</button> <button id="btnFont">大字</button></p>
+<div id="saveMsg" class="muted" role="status" aria-live="polite"></div></section></aside></div>
+<section aria-label="作品展示廳捲動敘事"><div class="story"><article><h2>萬錨島成長歷史</h2><p>捲動敘事：主館選一件事，走到現場交件，留下驗收紀錄。</p></article></div><div class="story"><article><h2>黃昏紅橋</h2><p>黃金時刻逆光、霧氣、濕路反射，只學駕駛影片方法。</p></article></div><div class="story"><article><h2>藏經閣光束</h2><p>拱窗光束、灰塵、積水反射與明暗，只學泳池影片方法。原文與研究一起呈現、不混寫。</p></article></div></section>
+<script type="module">
+import {moveBoss,nextDialogueState,zoneAt,worldToMap,mapScale,catalogByKind,mileageScore,catalogPairs,lightingPreset,qualityProfile,spatialAudio,mohistTaskFor,scrollProgress,escapeHtml,makeSave,parseSave,rotateBackups,patrolAudit,adaptiveQuality,aiServerTour,supplierMapSummary,quantEvidenceFromTeardown,resolveExperienceConfig,experienceAudit,fatigueGuard,lightingTransition} from './world/world-core.mjs';
+const fallback={zones:[{id:'main-hall',name:'中央主館',x:-6,y:-4,w:12,h:8,color:'#2e5e4e'},{id:'library-original',name:'藏經閣・原文區',x:-18,y:-12,w:10,h:8,color:'#6b4a2f'},{id:'library-research',name:'藏經閣・研究區',x:-18,y:-2,w:10,h:8,color:'#31556b'},{id:'gym',name:'健身房',x:10,y:-12,w:16,h:14,color:'#5b4a7a'},{id:'garden',name:'觀霧花園',x:-6,y:8,w:12,h:7,color:'#3f7a52'},{id:'dock',name:'錨契碼頭',x:10,y:6,w:12,h:7,color:'#7a5a35'}],npcs:[{id:'brain',name:'GPT 大腦',x:-3,y:-1,line:'先定規則，再做場景。'},{id:'craftsman',name:'Claude／Codex 工匠',x:3,y:-1,line:'只推分支、開 PR，不直接改 main。'},{id:'secretary',name:'Duet 秘書',x:0,y:2,line:'先驗證據，再談完成。'},{id:'librarian',name:'索典人',x:-13,y:-8,line:'原文保原樣，研究另外放。'},{id:'coach',name:'健身教練',x:18,y:-5,line:'今天練哪一區，我依當天安排。'}],gymZones:['自由重量','機械訓練','心肺','功能性','虛擬 InBody','伸展恢復','營養廚師','補充品','更衣淋浴休息','教練區']};
+let plan=fallback; try{const _r=await fetch('./world/plan.json');if(!_r.ok)throw new Error(_r.status);plan=await _r.json()}catch{}
+let boss={x:0,y:0},talk=null,iso=false,torch=false,tour=null; const keys={};
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const quality=qualityProfile({width:innerWidth,reducedMotion:reduced,saveData:navigator.connection?.saveData});
+const taipeiHour=Number(new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Taipei',hour:'numeric',hour12:false}).format(new Date()))%24;
+const light=lightingPreset(taipeiHour);
+const dust=Array.from({length:quality.particleCap},(_,i)=>({x:(i*37%960),y:(i*53%600),r:1+(i%3),p:i}));
+const cv=document.querySelector('#cv'),ctx=cv.getContext('2d'),mini=document.querySelector('#mini').getContext('2d');
+const sx=x=>480+x*17, sy=y=>300+y*17;
+function draw(c,W,H,scale,ox,oy){c.clearRect(0,0,W,H);
+ const sky=c.createLinearGradient(0,0,0,H);sky.addColorStop(0,light.sky[0]);sky.addColorStop(1,light.sky[1]);c.fillStyle=sky;c.fillRect(0,0,W,H);
+ if(quality.glow&&scale===1){const sun=c.createRadialGradient(W*.78,H*.22,4,W*.78,H*.22,180);sun.addColorStop(0,light.sun);sun.addColorStop(.25,'rgba(255,217,160,.45)');sun.addColorStop(1,'rgba(255,217,160,0)');c.fillStyle=sun;c.fillRect(0,0,W,H)}
+ c.fillStyle=`rgba(240,248,255,${light.fog*.35})`;c.fillRect(0,H*.55,W,H*.45);
+ if(iso&&scale===1){c.save();c.translate(W/2,H/2);c.transform(1,0,-.35,.72,0,0);c.translate(-W/2,-H/2)}
+ // 浮島＋紅橋（仙俠影片方法）＋玻璃光線
+ c.strokeStyle='#b03a2e';c.lineWidth=7*scale;for(const z of plan.zones){c.beginPath();c.moveTo(ox,oy);c.lineTo(ox+(z.x+z.w/2)*17*scale,oy+(z.y+z.h/2)*17*scale);c.stroke()}
+ if(quality.wetReflection){c.strokeStyle=`rgba(255,220,170,${light.wet*.45})`;c.lineWidth=3*scale;for(const z of plan.zones){c.beginPath();c.moveTo(ox,oy+8*scale);c.lineTo(ox+(z.x+z.w/2)*17*scale,oy+(z.y+z.h/2)*17*scale+8*scale);c.stroke()}}
+ for(const z of plan.zones){c.shadowColor='rgba(0,0,0,.35)';c.shadowBlur=14*scale;c.shadowOffsetY=8*scale;c.fillStyle=z.color;c.beginPath();if(c.roundRect)c.roundRect(ox+z.x*17*scale,oy+z.y*17*scale,z.w*17*scale,z.h*17*scale,14*scale);else c.rect(ox+z.x*17*scale,oy+z.y*17*scale,z.w*17*scale,z.h*17*scale);c.fill();
+  c.shadowBlur=0;c.fillStyle='rgba(255,255,255,.22)';c.fillRect(ox+z.x*17*scale,oy+z.y*17*scale,z.w*17*scale,10*scale); if(z.id.startsWith('library')&&quality.lightShafts){c.fillStyle='rgba(255,240,190,.20)';for(let i=0;i<3;i++){c.beginPath();c.moveTo(ox+(z.x+1+i*3)*17*scale,oy+z.y*17*scale);c.lineTo(ox+(z.x+3+i*3)*17*scale,oy+(z.y+z.h)*17*scale);c.lineTo(ox+(z.x+5+i*3)*17*scale,oy+(z.y+z.h)*17*scale);c.fill()}} if(z.id==='gym'){c.fillStyle='rgba(180,225,255,.35)';c.beginPath();c.ellipse(ox+(z.x+z.w*.65)*17*scale,oy+(z.y+z.h*.75)*17*scale,42*scale,10*scale,0,0,7);c.fill()}
+  c.fillStyle='#fff';c.font=`${13*scale}px system-ui`;c.fillText(z.name,ox+(z.x+.4)*17*scale,oy+(z.y+1.2)*17*scale)}
+ const gz=plan.zones.find(z=>z.id==='gym');if(plan.gymZones&&gz&&scale>.4){c.fillStyle='#fff';c.font=`${11*scale}px system-ui`;plan.gymZones.forEach((g,i)=>c.fillText(g,ox+(gz.x+.4+(i%2)*(gz.w/2))*17*scale,oy+(gz.y+2+Math.floor(i/2)*2.2)*17*scale))}
+ for(const n of plan.npcs){c.fillStyle=talk===n.id?'#ffd166':'#fff';c.beginPath();c.arc(ox+n.x*17*scale,oy+n.y*17*scale,11*scale,0,7);c.fill();c.fillStyle='#24352e';c.font=`${11*scale}px system-ui`;c.fillText(n.name,ox+n.x*17*scale-22*scale,oy+n.y*17*scale-16*scale)}
+ c.fillStyle='#b03a2e';c.beginPath();c.arc(ox+boss.x*17*scale,oy+boss.y*17*scale,13*scale,0,7);c.fill();c.fillStyle='#fff';c.fillText('老闆',ox+boss.x*17*scale-14*scale,oy+boss.y*17*scale-18*scale);
+ c.fillStyle='#fff';c.font='20px system-ui';if(!reduced)c.fillText('🕊',ox+(-14+Math.sin(Date.now()/900)*2)*17*scale,oy-14*17*scale);
+ if(scale===1){c.fillStyle='rgba(255,250,220,.65)';for(const d of dust){const yy=reduced?d.y:(d.y+Date.now()/80+d.p*7)%H;c.beginPath();c.arc(d.x,yy,d.r,0,7);c.fill()}}
+ if(torch||light.flashlight){const bx=ox+boss.x*17*scale,by=oy+boss.y*17*scale;const g=c.createRadialGradient(bx,by,8,bx,by,150*scale);g.addColorStop(0,'rgba(255,246,200,.55)');g.addColorStop(1,'rgba(0,0,0,.28)');c.fillStyle=g;c.fillRect(0,0,W,H)}
+ if(iso&&scale===1)c.restore();}
+let lastMs=performance.now();function tick(nowMs=performance.now()){const dt=Math.min((nowMs-lastMs)/1000,.05);lastMs=nowMs;let dx=(keys.right?1:0)-(keys.left?1:0),dy=(keys.down?1:0)-(keys.up?1:0);if((dx||dy)&&!document.hidden)boss=moveBoss(boss,dx,dy,dt);
+ if(tour&&!reduced){const stops=[{x:0,y:0},{x:-13,y:-8},{x:-20,y:-10},{x:37,y:-20},{x:18,y:-5},{x:0,y:-20},{x:18,y:16},{x:0,y:11}];const target=stops[tour.i%stops.length];const dx=target.x-boss.x,dy=target.y-boss.y;if(Math.hypot(dx,dy)<.4)tour.i++;else boss=moveBoss(boss,dx,dy,dt)}
+ talk=nextDialogueState(talk,boss,plan.npcs);const n=plan.npcs.find(v=>v.id===talk);
+ const task=mohistTaskFor(zoneAt(boss,plan.zones)?.id);
+ const line=n?`${n.name}：${n.line}｜技能：${task.skill}｜產出：${task.output}`:'走近角色說話，走開 4 格結束。';
+ if(line!==tick._line){tick._line=line;document.querySelector('#dialogue').textContent=line}
+ const zoneName=zoneAt(boss,plan.zones)?.name||'石橋上';
+ if(zoneName!==tick._zone){tick._zone=zoneName;document.querySelector('#zone').textContent=zoneName}
+ draw(ctx,960,600,.82,500,330);draw(mini,260,160,.2,150,85);requestAnimationFrame(tick)}tick();
+addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target?.tagName||'')||e.target?.isContentEditable)return;const m={KeyW:'up',ArrowUp:'up',KeyS:'down',ArrowDown:'down',KeyA:'left',ArrowLeft:'left',KeyD:'right',ArrowRight:'right'}[e.code];if(m){keys[m]=1;e.preventDefault()}});
+addEventListener('keyup',e=>{const m={KeyW:'up',ArrowUp:'up',KeyS:'down',ArrowDown:'down',KeyA:'left',ArrowLeft:'left',KeyD:'right',ArrowRight:'right'}[e.code];if(m)keys[m]=0});
+addEventListener('blur',()=>{for(const k in keys)keys[k]=0});document.addEventListener('visibilitychange',()=>{if(document.hidden)for(const k in keys)keys[k]=0});document.querySelectorAll('[data-k]').forEach(b=>{b.onpointerdown=()=>keys[b.dataset.k]=1;b.onpointerup=b.onpointerleave=b.onpointercancel=b.onlostpointercapture=()=>keys[b.dataset.k]=0});
+const go=(x,y)=>boss={x,y};btnLibrary.onclick=()=>go(-13,-8);btnAiServer.onclick=()=>go(-20,-10);btnFinance.onclick=()=>go(37,-20);btnGym.onclick=()=>go(18,-5);btnHome.onclick=()=>go(0,0);
+btnTour.onclick=()=>{if(reduced){boss={x:-13,y:-8};document.querySelector('#dialogue').textContent='減動效開啟：導覽改為直接跳到藏經閣，不自動移動。';return}tour=tour?null:{i:0}};btnIso.onclick=()=>iso=!iso;btnTorch.onclick=()=>torch=!torch;
+let audio=null,audioTimer=null;btnSound.onclick=()=>{if(audio){clearInterval(audioTimer);audio.ctx.close();audio=null;btnSound.textContent='空間音效';return}const ctx=new AudioContext(),osc=ctx.createOscillator(),gain=ctx.createGain(),pan=ctx.createStereoPanner();osc.type='sine';osc.frequency.value=196;gain.gain.value=.04;osc.connect(gain).connect(pan).connect(ctx.destination);osc.start();ctx.resume?.();audio={ctx,gain,pan};btnSound.textContent='關閉音效';
+audioTimer=setInterval(()=>{if(audio){const a=spatialAudio(boss,{x:0,y:0});audio.gain.gain.value=.015+a.gain*.06;audio.pan.pan.value=a.pan}},250)};
+addEventListener('scroll',()=>document.documentElement.style.setProperty('--story',scrollProgress(scrollY,document.documentElement.scrollHeight,innerHeight)),{passive:true});
+try{const _br=await fetch('./library/books.json');if(!_br.ok)throw new Error(_br.status);const b=await _br.json();const pairs=catalogPairs(b);let flip=0;const renderBooks=()=>{const q=(bookSearch.value||'').trim();const list=pairs.filter(p=>!q||JSON.stringify(p).includes(q));books.innerHTML=list.map((p,i)=>`<div class="pair" ${i===flip%Math.max(list.length,1)?'style="outline:2px solid #ffd166"':''}><div><b>原文</b><br>${p.original?escapeHtml(p.original.title)+(p.original.locked?'（鎖定不動）':''):'—'}</div><div><b>研究</b><br>${p.research?escapeHtml(p.research.title):'待研究'}</div></div>`).join('')||'查無此書，換關鍵字翻看。'};bookSearch.oninput=renderBooks;btnFlip.onclick=()=>{flip++;renderBooks()};renderBooks()}catch{books.textContent='原文區／研究區骨架已建，書目載入需用伺服器開啟。'}
+gym.textContent=(plan.gymZones||fallback.gymZones).join('、');
+
+// 細節補齊：存檔備份恢復、巡檢、無障礙切換、錯誤不白屏。
+const SAVE_KEY='wanmao-save-v3',BAK_KEY='wanmao-save-backups';
+btnSave.onclick=()=>{try{const sv=makeSave({boss,zone:document.querySelector('#zone').textContent});
+ let baks=[];try{baks=JSON.parse(localStorage.getItem(BAK_KEY)||'[]')}catch{}
+ localStorage.setItem(BAK_KEY,JSON.stringify(rotateBackups(baks.filter(Boolean),localStorage.getItem(SAVE_KEY))));
+ localStorage.setItem(SAVE_KEY,JSON.stringify(sv));saveMsg.textContent='已存檔，備份槽保留最近3份，去敏不含金鑰與私人庫存。';
+ }catch{saveMsg.textContent='存檔失敗（瀏覽器儲存空間或權限），請用匯出保存。'}};
+btnLoad.onclick=()=>{let baks=[];try{baks=JSON.parse(localStorage.getItem(BAK_KEY)||'[]')}catch{}
+ const r=parseSave(localStorage.getItem(SAVE_KEY),baks);
+ if(r.data?.boss&&Number.isFinite(+r.data.boss.x)&&Number.isFinite(+r.data.boss.y))boss={x:Math.min(48,Math.max(-32,+r.data.boss.x)),y:Math.min(22,Math.max(-26,+r.data.boss.y))};
+ saveMsg.textContent=r.ok?(r.recoveredFromBackup?'主存檔損壞，已由備份恢復。':'讀檔成功。'):r.reason;};
+btnExport.onclick=()=>{const blob=new Blob([localStorage.getItem(SAVE_KEY)||JSON.stringify(makeSave({boss}))],{type:'application/json'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='wanmao-save.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+btnContrast.onclick=()=>document.body.classList.toggle('hc');
+btnFont.onclick=()=>document.body.classList.toggle('big');
+addEventListener('error',e=>{saveMsg.textContent='發生小錯誤，已降級繼續：'+(e.message||'未知')+'。可讀檔恢復或回主館。'});
+try{const [bk,gy]=await Promise.all([fetch('./library/books.json').then(r=>r.ok?r.json():null).catch(()=>null),fetch('./gym/gym-config.json').then(r=>r.ok?r.json():null).catch(()=>null)]);
+ const rep=patrolAudit({plan,books:bk,gym:gy,characters:plan.npcs,fps:60,width:innerWidth,publicText:document.body.innerText});
+ const exp=experienceAudit(resolveExperienceConfig()); const _tp=new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Taipei',hour:'numeric',minute:'numeric',hour12:false}).formatToParts(new Date());const _th=Number(_tp.find(x=>x.type==='hour').value)%24,_tm=Number(_tp.find(x=>x.type==='minute').value);const fat=fatigueGuard(0,_th); const lit=lightingTransition(_th+_tm/60); patrol.innerHTML=[...rep.checks,{name:'架構進化',pass:exp.pass,evidence:'參數化體驗引擎・慣性過渡遲滯防疲勞・光影'+lit.phase+'・疲勞'+fat.level}].map(c=>`${c.pass?'✓':'△'} ${escapeHtml(c.name)}：${escapeHtml(c.evidence)}`).join('<br>');
+}catch{patrol.textContent='巡檢資料載入失敗，已降級文字版，不白屏。'}
+</script><script type="module">
+import {aiServerTour,supplierMapSummary,quantEvidenceFromTeardown,escapeHtml} from './world/world-core.mjs';
+let ep=1,data=null;
+function renderAi(){ if(!data)return; const t=aiServerTour(data,{ep,explode:explode.value/100}); ep=t.currentEp;
+ const c=t.current,q=quantEvidenceFromTeardown(data,ep);
+ aiServer.innerHTML=`<b>第 ${c.ep}／14 站・${escapeHtml(c.title)}</b><br>`+
+ `<div class="pair"><div><b>原文（鎖定）</b><br>${escapeHtml(c.original.note)}</div>`+
+ `<div><b>研究</b><br>${escapeHtml(c.research.summary)}</div></div>`+
+ `流向：${escapeHtml(c.research.flow)}｜零件：${escapeHtml(c.research.parts)}<br>`+
+ `瓶頸：${escapeHtml(c.research.bottleneck)}<br>錢流：${escapeHtml(c.research.moneyFlow)}<br>`+
+ `導覽：${escapeHtml(c.guide.name)}（${escapeHtml(c.guide.skill)}）「${escapeHtml(c.guide.line)}」<br>`+
+ `爆炸層：${c.explode.layers.map(l=>escapeHtml(l.name)+' +'+l.offset).join('、')}<br>`+
+ `量化證據：${escapeHtml(q.use)}；<b>不單獨當買賣訊號</b>`;
+ const m=supplierMapSummary(data);
+ supplierMap.innerHTML=`<b>106 家台灣供應商地圖</b>（${escapeHtml(m.asOf)}，非投資建議）<br>`+
+  m.segments.map(x=>`${escapeHtml(x.name)} ${x.count} 家：${x.categories.map(escapeHtml).join('、')}`).join('<br>')+
+  `<br>來源點名：${m.namedInSource.map(escapeHtml).join('、')}；不編造完整名單。`;}
+btnEpPrev.onclick=()=>{ep=Math.max(1,ep-1);renderAi()};
+btnEpNext.onclick=()=>{ep=Math.min(14,ep+1);renderAi()};
+explode.oninput=renderAi;
+try{const _ar=await fetch('./ai-server/teardown-1-14.json');if(!_ar.ok)throw new Error(_ar.status);data=await _ar.json();renderAi()}
+catch{aiServer.textContent='助理工作區資料載入需用伺服器開啟；14 個工作台資料檔已建。'}
+</script></body></html>
+

@@ -1,0 +1,215 @@
+{
+ "catalog": [
+  {
+   "browse": [
+    "翻看",
+    "搜尋",
+    "成對對照"
+   ],
+   "id": "orig-fitness-spec",
+   "isbn": "無",
+   "kind": "original",
+   "media": "text",
+   "note": "保原樣，不縮水",
+   "shelf": "原文區",
+   "title": "虛擬健身規格原文 483 行"
+  },
+  {
+   "browse": [
+    "翻看",
+    "搜尋",
+    "成對對照"
+   ],
+   "id": "orig-xianxia-videos",
+   "isbn": "無",
+   "kind": "original",
+   "media": "video",
+   "note": "60.6／37.7／45.9 秒，原檔不公開上傳",
+   "shelf": "原文區",
+   "title": "仙俠三支影片原檔"
+  },
+  {
+   "browse": [
+    "翻看",
+    "搜尋",
+    "成對對照"
+   ],
+   "id": "orig-ai-server-14",
+   "isbn": "無",
+   "kind": "original",
+   "locked": true,
+   "media": "text",
+   "note": "原集鎖定不改內容順序；現有辦公室AI伺服器助理工作區（不新增樓層）查資料分析開會派工，原文研究成對翻看",
+   "shelf": "原文區",
+   "title": "AI 伺服器 1-14 集"
+  },
+  {
+   "browse": [
+    "翻看",
+    "搜尋",
+    "成對對照"
+   ],
+   "id": "res-fitness-papers",
+   "isbn": "無",
+   "kind": "research",
+   "linksTo": "orig-fitness-spec",
+   "media": "text",
+   "shelf": "研究區",
+   "title": "健身研究四檔與 57 筆文獻矩陣"
+  },
+  {
+   "browse": [
+    "翻看",
+    "搜尋",
+    "成對對照"
+   ],
+   "id": "res-xianxia-notes",
+   "isbn": "無",
+   "kind": "research",
+   "linksTo": "orig-xianxia-videos",
+   "media": "video",
+   "note": "浮島紅橋藏經閣、夜景倒影，只學方法",
+   "shelf": "研究區",
+   "title": "仙俠三支影片學習筆記"
+  },
+  {
+   "browse": [
+    "翻看",
+    "搜尋",
+    "成對對照"
+   ],
+   "id": "res-plan-to-3d",
+   "isbn": "無",
+   "kind": "research",
+   "media": "text",
+   "note": "plan.json 單一真版本",
+   "shelf": "研究區",
+   "title": "平面圖變 3D 導覽方法"
+  },
+  {
+   "browse": [
+    "翻看",
+    "搜尋",
+    "成對對照"
+   ],
+   "id": "res-mohist",
+   "isbn": "無",
+   "kind": "research",
+   "media": "text",
+   "shelf": "研究區",
+   "title": "鉅墨 AI 遊戲開發技巧 78 條"
+  },
+  {
+   "browse": [
+    "翻看",
+    "搜尋",
+    "成對對照"
+   ],
+   "id": "res-crystal-palace",
+   "isbn": "無",
+   "kind": "research",
+   "media": "text",
+   "note": "玻璃光線、每區不同風格",
+   "shelf": "研究區",
+   "title": "水晶宮重建方法"
+  },
+  {
+   "browse": [
+    "翻看",
+    "搜尋",
+    "成對對照"
+   ],
+   "id": "orig-gpt63-driving",
+   "isbn": "無",
+   "kind": "original",
+   "media": "video",
+   "note": "使用者原話「Gpt6.3渲染真的太牛逼了」；原檔不公開上傳，索引登記",
+   "shelf": "原文區",
+   "title": "GPT 6.3 駕駛渲染影片原檔"
+  },
+  {
+   "browse": [
+    "翻看",
+    "搜尋",
+    "成對對照"
+   ],
+   "id": "res-gpt63-driving",
+   "isbn": "無",
+   "kind": "research",
+   "linksTo": "orig-gpt63-driving",
+   "media": "text",
+   "note": "黃金時刻逆光、霧、濕路鏡面、光暈、長影；應用導覽/花園/紅橋/展示廳，只學方法",
+   "shelf": "研究區",
+   "title": "駕駛渲染質感學習：黃昏光線濕路反射第一人稱導覽"
+  },
+  {
+   "browse": [
+    "翻看",
+    "搜尋",
+    "成對對照"
+   ],
+   "id": "orig-abandoned-pool",
+   "isbn": "無",
+   "kind": "original",
+   "media": "video",
+   "note": "原檔不公開上傳，索引登記",
+   "shelf": "原文區",
+   "title": "廢棄泳池第一人稱渲染影片原檔"
+  },
+  {
+   "browse": [
+    "翻看",
+    "搜尋",
+    "成對對照"
+   ],
+   "id": "res-abandoned-pool",
+   "isbn": "無",
+   "kind": "research",
+   "linksTo": "orig-abandoned-pool",
+   "media": "text",
+   "note": "體積光、積水反射、風化材質、明暗、手電筒；應用健身恢復/藏經閣/展示廳，只學方法",
+   "shelf": "研究區",
+   "title": "泳池渲染質感學習：光束灰塵積水反射材質明暗手電筒"
+  },
+  {
+   "browse": [
+    "翻看",
+    "搜尋",
+    "成對對照"
+   ],
+   "id": "res-ai-server-14",
+   "isbn": "無",
+   "kind": "research",
+   "linksTo": "orig-ai-server-14",
+   "media": "text",
+   "note": "研究另寫不混原文；量化只作證據不單獨買賣訊號",
+   "shelf": "研究區",
+   "title": "AI 伺服器 1-14 集研究：整櫃到電網、106 家供應商（助理工作區用）"
+  }
+ ],
+ "classification": {
+  "library": [
+   "original",
+   "research"
+  ],
+  "notLibrary": {
+   "quant-private": "finance-private",
+   "secret": "private-vault",
+   "skill": "arena+roles"
+  }
+ },
+ "movedOut": [
+  {
+   "id": "res-github-skills",
+   "reason": "技能與圖書館分開",
+   "to": "dashboard/world/skills-audit.json + 8F技能演練場/角色toolkit"
+  },
+  {
+   "id": "res-claude-skills-191",
+   "reason": "技能與圖書館分開",
+   "to": "dashboard/world/skills-audit.json + 8F技能演練場/角色toolkit"
+  }
+ ],
+ "rule": "圖書館只整理歸類原文/影片/連結/研究，隨時觀看翻看搜尋；一套書目每本標原文或研究、成對一起呈現不混寫；絕密資料不進圖書館（私人保險區授權角色）；技能不進圖書館（8F演練場與角色身上）；私人原檔不進公開repo只登記索引；AI伺服器14集原集locked不改內容順序",
+ "version": 5
+}
