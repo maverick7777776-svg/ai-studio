@@ -128,3 +128,80 @@ export function catalogPairs(books) {
   for (const b of catalog) if (!used.has(b.id)) pairs.push(b.kind === 'original' ? { original: b, research: null } : { original: null, research: b });
   return pairs;
 }
+
+// ── 角色思考批：不很AI、有自己思考 ─────────────────────────────
+// 每位個性/缺點/習慣/口頭禪/語氣不重複（roles 檔稽核），思考迴圈全自動。
+export function repetitionRate(lines) {
+  const arr = (lines || []).filter(Boolean);
+  if (!arr.length) return { total: 0, unique: 0, dupRate: 0 };
+  const unique = new Set(arr).size;
+  return { total: arr.length, unique, dupRate: (arr.length - unique) / arr.length };
+}
+export function antiTemplateAudit(characters) {
+  const fields = ['catchphrase', 'tone', 'personality', 'weakness', 'never', 'decisionStyle'];
+  const report = {};
+  for (const f of fields) report[f] = repetitionRate(characters.map((c) => c[f]));
+  const maxDupRate = Math.max(...Object.values(report).map((r) => r.dupRate));
+  return { report, maxDupRate, pass: maxDupRate < 0.05 };
+}
+function hashSeed(s) { let h = 0; for (const ch of String(s)) h = (h * 31 + ch.codePointAt(0)) >>> 0; return h; }
+// 心情/忙累/拒絕：依時段、工作量、個性；觸發 saysNoWhen 會拒絕並說理由。
+export function moodState(c, { hour = 10, workload = 0, trigger = '' } = {}) {
+  const tired = hour >= 22 || hour < 6 || workload >= 4;
+  const busy = workload >= 2;
+  const refuse = Boolean(trigger && c.saysNoWhen && trigger.includes('硬上')) || workload >= 5;
+  return {
+    mood: refuse ? '不爽但講理' : tired ? '累' : busy ? '忙' : '平常',
+    energy: Math.max(0, 100 - workload * 18 - (tired ? 30 : 0)),
+    busy, tired, refuse,
+    refuseReason: refuse ? `${c.name}：這我不接——${c.saysNoWhen}。先把手上的做完，或找${(c.trusts || [])[0] || '主管'}。` : null,
+  };
+}
+// 思考迴圈：看狀況→依個性技能想做法→選一→做完→學習寫日記；記憶接續不重來。
+export function thinkLoop(c, situation = {}, memory = { diary: [], lessons: [] }) {
+  const mood = moodState(c, situation);
+  const last = memory.diary[memory.diary.length - 1] || c.diarySeed || '';
+  const options = [
+    { how: `用自己的技能「${(c.skills || ['本職'])[0]}」先做最小一步`, score: 3 },
+    { how: `先查圖書館原文/研究再動手`, score: (c.priorities || []).some((p) => /證據|正確|安全/.test(p)) ? 4 : 2 },
+    { how: `找信任的人${(c.trusts || ['同事'])[0]}一起看`, score: mood.busy || mood.tired ? 4 : 2 },
+    { how: `照舊方法硬做完`, score: 1 },
+  ].sort((a, b) => b.score - a.score);
+  const stuck = situation.stuck === true;
+  const chosen = mood.refuse ? null : stuck ? options.find((o) => /查圖書館|找信任/.test(o.how)) : options[0];
+  const diaryEntry = mood.refuse
+    ? `${c.name}拒絕了：${mood.refuseReason}`
+    : `${c.name}想過了：${situation.what || '眼前的活'}，我選「${chosen.how}」。上次記得：${last}`;
+  return {
+    observe: situation.what || c.duties?.[0] || '崗位上的活',
+    mood, options, chosen,
+    dissent: situation.proposal && chosen && !situation.proposal.includes(chosen.how.slice(0, 4))
+      ? `${c.name}不同意照原案：依我的判斷「${chosen.how}」比較穩，理由是${c.values || c.decisionStyle}` : null,
+    diaryEntry,
+    memory: { diary: [...memory.diary, diaryEntry], lessons: [...memory.lessons, chosen ? chosen.how : '拒絕也要說理由'] },
+  };
+}
+// 說話不模板：口頭禪+心情+記憶+當下活，每位每時段不同。
+export function characterLine(c, situation = {}, memory = { diary: [] }) {
+  const mood = moodState(c, situation);
+  const openers = [`${c.catchphrase}`, `嗯，${c.catchphrase}`, `先說結論：`, `我剛在想，`];
+  const opener = openers[hashSeed(c.id + (situation.hour || 10)) % openers.length];
+  const last = memory.diary[memory.diary.length - 1];
+  return `${opener} 我是${c.name}，${mood.mood === '平常' ? '現在做' : `現在${mood.mood}，手上是`}${situation.what || c.duties?.[0] || '自己的活'}。${last ? `上次我記得：${last}` : ''}`;
+}
+// 主管決策派工：依技能配人；員工可提方案、不同意說理由、卡住查資料找人。
+export function managerDispatch(manager, staff, task) {
+  const scored = staff.map((s) => ({
+    s, score: (s.skills || []).filter((k) => task.includes(k)).length * 3
+      + (s.duties || []).filter((d) => task.includes(d.slice(0, 4))).length
+      - (moodState(s, { workload: s.workload || 0 }).busy ? 2 : 0),
+  })).sort((a, b) => b.score - a.score);
+  const pick = scored[0]?.s;
+  const thought = pick ? thinkLoop(pick, { what: task, workload: pick.workload || 0, proposal: task }) : null;
+  return {
+    manager: manager.name, task, assignee: pick?.name || null,
+    reason: pick ? `依技能與崗位配給${pick.name}（${pick.post}）` : '沒人合適，先查圖書館再派',
+    proposal: thought?.chosen?.how || null, dissent: thought?.dissent || null,
+    stuckPlan: '卡住先查圖書館原文/研究，再找信任的人，最後回報主管，不硬撐',
+  };
+}

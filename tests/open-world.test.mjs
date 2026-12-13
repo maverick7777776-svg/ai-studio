@@ -118,3 +118,35 @@ test('角色擴到100位：新增27位有技能樓層崗位作息對話任務', 
   assert.equal(ids.length, 27);
   for (const id of ids) { const n=plan.npcs.find(x=>x.id===id); assert.ok(n && n.role && n.skill && n.floor && n.schedule && n.line && n.task, id); }
 });
+
+import minds from '../dashboard/world/character-minds.json' with { type: 'json' };
+import { thinkLoop, characterLine, moodState, managerDispatch, antiTemplateAudit, repetitionRate } from '../dashboard/world/world-core.mjs';
+test('角色思考批：100位個性缺點習慣口頭禪語氣不重複、防模板', () => {
+  assert.equal(minds.count, 100); assert.equal(minds.characters.length, 100);
+  const audit = antiTemplateAudit(minds.characters);
+  assert.ok(audit.pass, JSON.stringify(audit.report));
+  assert.equal(audit.maxDupRate, 0);
+  assert.equal(repetitionRate(['a','a','b']).dupRate, 1/3);
+  for (const c of minds.characters) assert.ok(c.personality && c.weakness && c.habits.atWork && c.catchphrase && c.tone, c.id);
+});
+test('角色思考批：思考迴圈選做法、記憶日記接續、卡住查資料找人', () => {
+  const c = minds.characters.find(x=>x.id==='coach');
+  const t1 = thinkLoop(c, { what:'排今天課表', hour:9 });
+  assert.ok(t1.options.length >= 3 && t1.chosen && t1.diaryEntry.includes('上次記得'));
+  const t2 = thinkLoop(c, { what:'器材壞了', stuck:true }, t1.memory);
+  assert.match(t2.chosen.how, /查圖書館|找信任/);
+  assert.ok(t2.memory.diary.length === 2 && t2.diaryEntry.includes(t1.diaryEntry.slice(0,10)));
+  const line = characterLine(c, { what:'巡場', hour:9 }, t1.memory);
+  assert.match(line, /領浪師/); assert.ok(line.includes('上次我記得'));
+});
+test('角色思考批：忙累拒絕、主管派工、員工提方案不同意說理由', () => {
+  const c = minds.characters.find(x=>x.id==='coach');
+  assert.equal(moodState(c,{hour:23,workload:4}).tired, true);
+  const refuse = moodState(c,{workload:5});
+  assert.equal(refuse.refuse, true); assert.match(refuse.refuseReason, /不接/);
+  const mgr = minds.characters.find(x=>x.level==='manager') || minds.characters[0];
+  const d = managerDispatch(mgr, minds.characters.slice(0,20), '健身房課表巡檢');
+  assert.ok(d.assignee && d.proposal && d.stuckPlan.includes('查圖書館'));
+  const lines = minds.characters.map(x=>characterLine(x,{what:x.duties[0],hour:10}));
+  assert.ok(repetitionRate(lines).dupRate < 0.05);
+});
