@@ -1,1 +1,186 @@
-{"bossSpawn":{"x":0,"y":0,"zoneId":"main-hall"},"bridges":[{"color":"#b03a2e","from":"main-hall","to":"library-original"},{"color":"#b03a2e","from":"main-hall","to":"library-research"},{"color":"#b03a2e","from":"main-hall","to":"gym"},{"color":"#b03a2e","from":"main-hall","to":"garden"},{"color":"#b03a2e","from":"main-hall","to":"dock"}],"gymZones":["自由重量","機械訓練","心肺","功能性","虛擬 InBody","伸展恢復","營養廚師","補充品","更衣淋浴休息","教練區"],"interaction":{"talkEnterCells":2,"talkExitCells":4,"touchTargetPx":44},"methodNotes":["平面圖變3D：同一份 plan 同時長出平面、場景、小地圖，只學方法不抄內容","仙俠影片：浮空分區、紅橋連接、走近進等角室內藏經閣，只學方法","水晶宮：每區不同風格、玻璃光線、細節到全景導覽鏡頭，只學方法","AI伺服器14集：本批不動、不做拆解塔，僅在圖書館登記"],"name":"萬錨島開放式世界 P0（單一真版本：平面／場景／小地圖／導航共用）","npcs":[{"disturbance":"green","id":"brain","line":"先定規則，再做場景。","name":"GPT 大腦","role":"推理分析","x":-3,"y":-1,"zoneId":"main-hall"},{"disturbance":"yellow","id":"craftsman","line":"只推分支、開 PR，不直接改 main。","name":"Claude／Codex 工匠","role":"建造除錯","x":3,"y":-1,"zoneId":"main-hall"},{"disturbance":"green","id":"secretary","line":"先驗證據，再談完成。","name":"Duet 秘書","role":"驗收追蹤","x":0,"y":2,"zoneId":"main-hall"},{"disturbance":"green","id":"librarian","line":"原文保原樣，研究另外放。","name":"索典人","role":"圖書館","x":-13,"y":-8,"zoneId":"library-original"},{"disturbance":"green","id":"coach","line":"今天練哪一區，我依當天安排。","name":"健身教練","role":"健身房","x":18,"y":-5,"zoneId":"gym"}],"version":1,"zones":[{"color":"#2e5e4e","h":8,"id":"main-hall","kind":"office","name":"中央主館","style":"松綠墨色・朱紅印","w":12,"x":-6,"y":-4},{"color":"#6b4a2f","h":8,"id":"library-original","kind":"library-original","name":"藏經閣・原文區","style":"木造等角・燭光大窗","w":10,"x":-18,"y":-12},{"color":"#31556b","h":8,"id":"library-research","kind":"library-research","name":"藏經閣・研究區","style":"玻璃光線・研究牆","w":10,"x":-18,"y":-2},{"color":"#5b4a7a","h":14,"id":"gym","kind":"gym","name":"健身房","style":"一層十區・面板收合","w":16,"x":10,"y":-12},{"color":"#3f7a52","h":7,"id":"garden","kind":"garden","name":"觀霧花園","style":"粉花綠藤・白鶴","w":12,"x":-6,"y":8},{"color":"#7a5a35","h":7,"id":"dock","kind":"dock","name":"錨契碼頭","style":"紅橋・出霧關","w":12,"x":10,"y":6}]}
+{
+ "bossSpawn": {
+  "x": 0,
+  "y": 0,
+  "zoneId": "main-hall"
+ },
+ "bridges": [
+  {
+   "color": "#b03a2e",
+   "from": "main-hall",
+   "to": "library-original"
+  },
+  {
+   "color": "#b03a2e",
+   "from": "main-hall",
+   "to": "library-research"
+  },
+  {
+   "color": "#b03a2e",
+   "from": "main-hall",
+   "to": "gym"
+  },
+  {
+   "color": "#b03a2e",
+   "from": "main-hall",
+   "to": "garden"
+  },
+  {
+   "color": "#b03a2e",
+   "from": "main-hall",
+   "to": "dock"
+  }
+ ],
+ "gymZones": [
+  "自由重量",
+  "機械訓練",
+  "心肺",
+  "功能性",
+  "虛擬 InBody",
+  "伸展恢復",
+  "營養廚師",
+  "補充品",
+  "更衣淋浴休息",
+  "教練區"
+ ],
+ "interaction": {
+  "talkEnterCells": 2,
+  "talkExitCells": 4,
+  "touchTargetPx": 44
+ },
+ "methodNotes": [
+  "平面圖變3D：同一份 plan 同時長出平面、場景、小地圖，只學方法不抄內容",
+  "仙俠影片：浮空分區、紅橋連接、走近進等角室內藏經閣，只學方法",
+  "水晶宮：每區不同風格、玻璃光線、細節到全景導覽鏡頭，只學方法",
+  "AI伺服器14集：本批不動、不做拆解塔，僅在圖書館登記"
+ ],
+ "name": "萬錨島開放式世界 P0（單一真版本：平面／場景／小地圖／導航共用）",
+ "npcs": [
+  {
+   "disturbance": "green",
+   "id": "brain",
+   "line": "先定規則，再做場景。",
+   "name": "GPT 大腦",
+   "role": "推理分析",
+   "x": -3,
+   "y": -1,
+   "zoneId": "main-hall"
+  },
+  {
+   "disturbance": "yellow",
+   "id": "craftsman",
+   "line": "只推分支、開 PR，不直接改 main。",
+   "name": "Claude／Codex 工匠",
+   "role": "建造除錯",
+   "x": 3,
+   "y": -1,
+   "zoneId": "main-hall"
+  },
+  {
+   "disturbance": "green",
+   "id": "secretary",
+   "line": "先驗證據，再談完成。",
+   "name": "Duet 秘書",
+   "role": "驗收追蹤",
+   "x": 0,
+   "y": 2,
+   "zoneId": "main-hall"
+  },
+  {
+   "disturbance": "green",
+   "id": "librarian",
+   "line": "原文保原樣，研究另外放。",
+   "name": "索典人",
+   "role": "圖書館",
+   "x": -13,
+   "y": -8,
+   "zoneId": "library-original"
+  },
+  {
+   "disturbance": "green",
+   "id": "coach",
+   "line": "今天練哪一區，我依當天安排。",
+   "name": "健身教練",
+   "role": "健身房",
+   "x": 18,
+   "y": -5,
+   "zoneId": "gym"
+  }
+ ],
+ "version": 2,
+ "zones": [
+  {
+   "color": "#2e5e4e",
+   "h": 8,
+   "id": "main-hall",
+   "kind": "office",
+   "name": "中央主館",
+   "style": "松綠墨色・朱紅印",
+   "w": 12,
+   "x": -6,
+   "y": -4
+  },
+  {
+   "color": "#6b4a2f",
+   "h": 8,
+   "id": "library-original",
+   "kind": "library-original",
+   "name": "藏經閣・原文區",
+   "style": "木造等角・燭光大窗",
+   "w": 10,
+   "x": -18,
+   "y": -12
+  },
+  {
+   "color": "#31556b",
+   "h": 8,
+   "id": "library-research",
+   "kind": "library-research",
+   "name": "藏經閣・研究區",
+   "style": "玻璃光線・研究牆",
+   "w": 10,
+   "x": -18,
+   "y": -2
+  },
+  {
+   "color": "#5b4a7a",
+   "h": 14,
+   "id": "gym",
+   "kind": "gym",
+   "name": "健身房",
+   "style": "一層十區・面板收合",
+   "w": 16,
+   "x": 10,
+   "y": -12
+  },
+  {
+   "color": "#3f7a52",
+   "h": 7,
+   "id": "garden",
+   "kind": "garden",
+   "name": "觀霧花園",
+   "style": "粉花綠藤・白鶴",
+   "w": 12,
+   "x": -6,
+   "y": 8
+  },
+  {
+   "color": "#7a5a35",
+   "h": 7,
+   "id": "dock",
+   "kind": "dock",
+   "name": "錨契碼頭",
+   "style": "紅橋・出霧關",
+   "w": 12,
+   "x": 10,
+   "y": 6
+  }
+ ],
+ "building": {
+  "scene": "dashboard/office3d.html 餘裕之境3D大樓（萬錨島）",
+  "libraryRoomId": "archive",
+  "gymRoomId": "gym",
+  "gymFloor": "7F",
+  "note": "開放世界邏輯接進現有3D，不做三套世界；2D頁僅作平面/小地圖同一份plan的檢視"
+ }
+}
