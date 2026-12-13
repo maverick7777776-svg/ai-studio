@@ -337,3 +337,59 @@ test('AI伺服器助理工作區：查分析開會派工量化證據，不是展
   assert.equal(task.steps.at(-1).signal, false);
   assert.equal(teardown.role.includes('不是展覽展示'), true);
 });
+
+import experienceConfig from '../dashboard/world/experience-config.json' with { type: 'json' };
+import { resolveExperienceConfig, velocityStep, springStep, transitionState, dialoguePresentation, adaptiveQualityV2, fatigueGuard, audioEnvelope, lightingTransition, createEventBus, stateEvolution, experienceAudit, EASINGS } from '../dashboard/world/world-core.mjs';
+test('進化批：參數化不寫死，壞參數防呆夾制', () => {
+  const cfg = resolveExperienceConfig(experienceConfig);
+  assert.equal(cfg.dialogue.enterCells, 2); assert.ok(cfg.dialogue.exitCells > cfg.dialogue.enterCells);
+  const bad = resolveExperienceConfig({ dialogue: { enterCells: 3, exitCells: 1 }, quality: { downgradeBelowFps: 50, upgradeAboveFps: 40 }, accessibility: { minTouchPx: 20 } });
+  assert.ok(bad.dialogue.exitCells > 3); assert.ok(bad.quality.upgradeAboveFps > 50);
+  assert.equal(experienceAudit(cfg).pass, true);
+  assert.equal(experienceAudit(bad).pass, false); // 觸控<44 被抓
+});
+test('進化批：物理慣性加速摩擦轉向，斜走不正規化加速，dt封頂', () => {
+  let s = { x: 0, y: 0, vx: 0, vy: 0, heading: 0 };
+  for (let i = 0; i < 60; i++) s = velocityStep(s, { x: 1, y: 1 }, 1 / 60);
+  assert.ok(s.speed <= 4.2 + 1e-9 && s.speed > 2);
+  const before = s.speed;
+  for (let i = 0; i < 120; i++) s = velocityStep(s, { x: 0, y: 0 }, 1 / 60);
+  assert.ok(s.speed < before * 0.2, '鬆手摩擦減速');
+  const jump = velocityStep({ x: 0, y: 0, vx: 0, vy: 0, heading: 0 }, { x: 1, y: 0 }, 10);
+  assert.ok(Math.abs(jump.x) < 0.1, '卡頓dt封頂不瞬移');
+  let sp = { value: 0, velocity: 0 };
+  for (let i = 0; i < 180; i++) sp = springStep(sp.value, 10, sp.velocity, 1 / 60);
+  assert.ok(Math.abs(sp.value - 10) < 0.05, '彈簧收斂');
+});
+test('進化批：多階段過渡與對話連續呈現，減動效即時', () => {
+  assert.equal(transitionState(0).stage, 'prepare');
+  assert.equal(transitionState(210).stage, 'crossfade');
+  assert.equal(transitionState(9999).done, true);
+  assert.equal(transitionState(0, undefined, { reducedMotion: true }).done, true);
+  assert.ok(EASINGS.easeOutCubic(0.5) > 0.5);
+  assert.equal(dialoguePresentation(1.5, false).open, true);
+  assert.equal(dialoguePresentation(3, true).open, true);
+  assert.equal(dialoguePresentation(3, false).open, false);
+  assert.ok(dialoguePresentation(2, true).opacity > dialoguePresentation(3.9, true).opacity);
+});
+test('進化批：效能遲滯不跳動、防疲勞、音效包絡、光影連續', () => {
+  assert.equal(adaptiveQualityV2([40, 40], 'high').tier, 'high');
+  assert.equal(adaptiveQualityV2([40, 40, 40], 'high').tier, 'medium');
+  assert.equal(adaptiveQualityV2([60, 60, 60], 'medium').tier, 'high');
+  assert.equal(adaptiveQualityV2([60, 60, 60], 'high', undefined, { saveData: true }).particles, 40);
+  assert.equal(fatigueGuard(10, 12).level, 'ok');
+  assert.equal(fatigueGuard(50, 12).level, 'soft-break');
+  assert.equal(fatigueGuard(100, 23).level, 'rest-now'); assert.equal(fatigueGuard(100, 23).nightDim, true);
+  assert.ok(audioEnvelope(0, 1000).gain < audioEnvelope(100, 1000).gain);
+  assert.ok(audioEnvelope(100, 1000, undefined, { ducking: true }).gain < audioEnvelope(100, 1000).gain);
+  const a = lightingTransition(17.9), b = lightingTransition(18.1);
+  assert.ok(Math.abs(a.brightness - b.brightness) < 0.25, '光影不跳變');
+});
+test('進化批：事件匯流排解耦容錯、狀態連續演化夾制', () => {
+  const bus = createEventBus(); let got = 0;
+  const off = bus.on('talk', () => got++); bus.on('talk', () => { throw new Error('x'); }); bus.on('*', () => got++);
+  const r = bus.emit('talk', {}); assert.equal(r.errors, 1); assert.ok(got >= 2);
+  off(); const r2 = bus.emit('talk', {}); assert.ok(r2.delivered >= 1);
+  assert.ok(stateEvolution({ energy: 0.5, mood: 0.5 }, 2, 'sleep').energy > 0.5);
+  assert.ok(stateEvolution({ energy: 0.1, mood: 0.5 }, 12, 'work').energy >= 0);
+});

@@ -30,7 +30,7 @@ canvas{width:100%;height:62vh;background:linear-gradient(#2b4a67,#e8a15c);border
 <div id="saveMsg" class="muted" role="status" aria-live="polite"></div></section></aside></div>
 <section aria-label="作品展示廳捲動敘事"><div class="story"><article><h2>萬錨島成長歷史</h2><p>捲動敘事：主館選一件事，走到現場交件，留下驗收紀錄。</p></article></div><div class="story"><article><h2>黃昏紅橋</h2><p>黃金時刻逆光、霧氣、濕路反射，只學駕駛影片方法。</p></article></div><div class="story"><article><h2>藏經閣光束</h2><p>拱窗光束、灰塵、積水反射與明暗，只學泳池影片方法。原文與研究一起呈現、不混寫。</p></article></div></section>
 <script type="module">
-import {moveBoss,nextDialogueState,zoneAt,worldToMap,mapScale,catalogByKind,mileageScore,catalogPairs,lightingPreset,qualityProfile,spatialAudio,mohistTaskFor,scrollProgress,escapeHtml,makeSave,parseSave,rotateBackups,patrolAudit,adaptiveQuality,aiServerTour,supplierMapSummary,quantEvidenceFromTeardown} from './world/world-core.mjs';
+import {moveBoss,nextDialogueState,zoneAt,worldToMap,mapScale,catalogByKind,mileageScore,catalogPairs,lightingPreset,qualityProfile,spatialAudio,mohistTaskFor,scrollProgress,escapeHtml,makeSave,parseSave,rotateBackups,patrolAudit,adaptiveQuality,aiServerTour,supplierMapSummary,quantEvidenceFromTeardown,resolveExperienceConfig,experienceAudit,fatigueGuard,lightingTransition} from './world/world-core.mjs';
 const fallback={zones:[{id:'main-hall',name:'中央主館',x:-6,y:-4,w:12,h:8,color:'#2e5e4e'},{id:'library-original',name:'藏經閣・原文區',x:-18,y:-12,w:10,h:8,color:'#6b4a2f'},{id:'library-research',name:'藏經閣・研究區',x:-18,y:-2,w:10,h:8,color:'#31556b'},{id:'gym',name:'健身房',x:10,y:-12,w:16,h:14,color:'#5b4a7a'},{id:'garden',name:'觀霧花園',x:-6,y:8,w:12,h:7,color:'#3f7a52'},{id:'dock',name:'錨契碼頭',x:10,y:6,w:12,h:7,color:'#7a5a35'}],npcs:[{id:'brain',name:'GPT 大腦',x:-3,y:-1,line:'先定規則，再做場景。'},{id:'craftsman',name:'Claude／Codex 工匠',x:3,y:-1,line:'只推分支、開 PR，不直接改 main。'},{id:'secretary',name:'Duet 秘書',x:0,y:2,line:'先驗證據，再談完成。'},{id:'librarian',name:'索典人',x:-13,y:-8,line:'原文保原樣，研究另外放。'},{id:'coach',name:'健身教練',x:18,y:-5,line:'今天練哪一區，我依當天安排。'}],gymZones:['自由重量','機械訓練','心肺','功能性','虛擬 InBody','伸展恢復','營養廚師','補充品','更衣淋浴休息','教練區']};
 let plan=fallback; try{plan=await (await fetch('./world/plan.json')).json()}catch{}
 let boss={x:0,y:0},talk=null,iso=false,torch=false,tour=null; const keys={};
@@ -93,7 +93,7 @@ btnFont.onclick=()=>document.body.classList.toggle('big');
 addEventListener('error',e=>{saveMsg.textContent='發生小錯誤，已降級繼續：'+(e.message||'未知')+'。可讀檔恢復或回主館。'});
 try{const [bk,gy]=await Promise.all([fetch('./library/books.json').then(r=>r.json()).catch(()=>null),fetch('./gym/gym-config.json').then(r=>r.json()).catch(()=>null)]);
  const rep=patrolAudit({plan,books:bk,gym:gy,characters:plan.npcs,fps:60,width:innerWidth,publicText:document.body.innerText});
- patrol.innerHTML=rep.checks.map(c=>`${c.pass?'✓':'△'} ${escapeHtml(c.name)}：${escapeHtml(c.evidence)}`).join('<br>');
+ const exp=experienceAudit(resolveExperienceConfig()); const fat=fatigueGuard(0,new Date().getHours()); const lit=lightingTransition(new Date().getHours()+new Date().getMinutes()/60); patrol.innerHTML=[...rep.checks,{name:'架構進化',pass:exp.pass,evidence:'參數化體驗引擎・慣性過渡遲滯防疲勞・光影'+lit.phase+'・疲勞'+fat.level}].map(c=>`${c.pass?'✓':'△'} ${escapeHtml(c.name)}：${escapeHtml(c.evidence)}`).join('<br>');
 }catch{patrol.textContent='巡檢資料載入失敗，已降級文字版，不白屏。'}
 </script><script type="module">
 import {aiServerTour,supplierMapSummary,quantEvidenceFromTeardown,escapeHtml} from './world/world-core.mjs';
