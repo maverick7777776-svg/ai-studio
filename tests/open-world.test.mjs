@@ -68,3 +68,21 @@ test('3D橋接：對話鎖定2m進4m出、pointercancel清按鍵、虛擬標示'
   assert.match(html, /onpointercancel/);
   assert.match(gym.positioning, /虛擬/); assert.match(gym.boss.note, /虛擬老闆角色/);
 });
+import audit from '../dashboard/world/skills-audit.json' with { type: 'json' };
+test('擴建：新增樓層浮島紅橋連接、14集不單開樓層', () => {
+  assert.equal(plan.floors.length, 5);
+  assert.deepEqual(plan.floors.map(f=>f.name), ['健身專屬樓層','藏經閣樓層','技能演練場','作品展示廳','休息花園']);
+  assert.ok(plan.zones.some(z=>z.id==='arena') && plan.zones.some(z=>z.id==='gallery'));
+  assert.ok(plan.bridges.filter(b=>b.kind==='red-bridge').length >= 6);
+  assert.ok(!plan.floors.some(f=>/14|AI伺服器/.test(f.name)));
+});
+test('擴建：新增角色有崗位作息對話任務', () => {
+  const ids=['sparring-coach','stacks-keeper','acceptance-clerk','arena-master','gallery-host','rest-garden-host','onboarding-buddy','skills-auditor'];
+  for (const id of ids) { const n=plan.npcs.find(x=>x.id===id); assert.ok(n && n.role && n.schedule && n.line && n.task, id); }
+});
+test('技能技巧全運用稽核：每項有位置產出驗收，沒用到有理由', () => {
+  assert.ok(audit.items.length >= 30);
+  for (const i of audit.items) { assert.ok(i.applyAt && i.output && i.acceptance, i.name); if (i.status!=='used') assert.ok(i.reason, i.name); }
+  assert.ok(audit.items.some(i=>i.name.includes('191')||i.name.includes('外掛160')));
+  assert.equal(audit.items.find(i=>i.name.includes('14集')).status, 'locked');
+});

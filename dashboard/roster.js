@@ -1,6 +1,25 @@
 // 自動產生（node tools/studio.mjs dashboard），來源 roles/*.json；不要手改
 window.__ROSTER__ = [
  {
+  "id": "acceptance-clerk",
+  "name": "驗收員",
+  "post": "交付驗收員",
+  "dept": "quality",
+  "lead": 0,
+  "sup": "gatekeeper",
+  "skills": [
+   "交付驗收員專業",
+   "證據紀錄",
+   "交接驗收",
+   "開放世界崗位運作"
+  ],
+  "tools": [
+   "8F 技能演練場・驗收台崗位與任務",
+   "技能稽核表 dashboard/world/skills-audit.json",
+   "auto-skill-finder"
+  ]
+ },
+ {
   "id": "analyst",
   "name": "數漂人",
   "post": "資料分析師",
@@ -54,6 +73,25 @@ window.__ROSTER__ = [
    "artifact-diagramming",
    "duckdb／sqlite3",
    "documentation",
+   "auto-skill-finder"
+  ]
+ },
+ {
+  "id": "arena-master",
+  "name": "演練場主",
+  "post": "技能演練場主",
+  "dept": "rnd",
+  "lead": 0,
+  "sup": "architect",
+  "skills": [
+   "技能演練場主專業",
+   "證據紀錄",
+   "交接驗收",
+   "開放世界崗位運作"
+  ],
+  "tools": [
+   "8F 技能演練場崗位與任務",
+   "技能稽核表 dashboard/world/skills-audit.json",
    "auto-skill-finder"
   ]
  },
@@ -770,6 +808,25 @@ window.__ROSTER__ = [
   ]
  },
  {
+  "id": "gallery-host",
+  "name": "展廳主人",
+  "post": "作品展示廳館主",
+  "dept": "design",
+  "lead": 0,
+  "sup": "ux",
+  "skills": [
+   "作品展示廳館主專業",
+   "證據紀錄",
+   "交接驗收",
+   "開放世界崗位運作"
+  ],
+  "tools": [
+   "9F 作品展示廳崗位與任務",
+   "技能稽核表 dashboard/world/skills-audit.json",
+   "auto-skill-finder"
+  ]
+ },
+ {
   "id": "gardener",
   "name": "養根人",
   "post": "園藝師",
@@ -1113,6 +1170,25 @@ window.__ROSTER__ = [
   ]
  },
  {
+  "id": "onboarding-buddy",
+  "name": "引路新人",
+  "post": "新員工引路人",
+  "dept": "project",
+  "lead": 0,
+  "sup": "manager",
+  "skills": [
+   "新員工引路人專業",
+   "證據紀錄",
+   "交接驗收",
+   "開放世界崗位運作"
+  ],
+  "tools": [
+   "中央主館・新人站崗位與任務",
+   "技能稽核表 dashboard/world/skills-audit.json",
+   "auto-skill-finder"
+  ]
+ },
+ {
   "id": "parking",
   "name": "引車人",
   "post": "停車場管理員",
@@ -1272,6 +1348,25 @@ window.__ROSTER__ = [
   ]
  },
  {
+  "id": "rest-garden-host",
+  "name": "歇園主人",
+  "post": "休息花園主人",
+  "dept": "direct",
+  "lead": 0,
+  "sup": "boss",
+  "skills": [
+   "休息花園主人專業",
+   "證據紀錄",
+   "交接驗收",
+   "開放世界崗位運作"
+  ],
+  "tools": [
+   "RF 休息花園崗位與任務",
+   "技能稽核表 dashboard/world/skills-audit.json",
+   "auto-skill-finder"
+  ]
+ },
+ {
   "id": "reviewer",
   "name": "驗墨師",
   "post": "審查員",
@@ -1378,6 +1473,25 @@ window.__ROSTER__ = [
   ]
  },
  {
+  "id": "skills-auditor",
+  "name": "稽核技能員",
+  "post": "技能稽核員",
+  "dept": "quality",
+  "lead": 0,
+  "sup": "gatekeeper",
+  "skills": [
+   "技能稽核員專業",
+   "證據紀錄",
+   "交接驗收",
+   "開放世界崗位運作"
+  ],
+  "tools": [
+   "8F 技能演練場・稽核桌崗位與任務",
+   "技能稽核表 dashboard/world/skills-audit.json",
+   "auto-skill-finder"
+  ]
+ },
+ {
   "id": "souschef",
   "name": "點鮮人",
   "post": "副主廚（驗收與備料）",
@@ -1394,6 +1508,44 @@ window.__ROSTER__ = [
   "tools": [
    "食材庫存與效期表",
    "驗收單",
+   "auto-skill-finder"
+  ]
+ },
+ {
+  "id": "sparring-coach",
+  "name": "陪練浪",
+  "post": "健身陪練員",
+  "dept": "direct",
+  "lead": 0,
+  "sup": "boss",
+  "skills": [
+   "健身陪練員專業",
+   "證據紀錄",
+   "交接驗收",
+   "開放世界崗位運作"
+  ],
+  "tools": [
+   "7F 健身專屬樓層・陪練區崗位與任務",
+   "技能稽核表 dashboard/world/skills-audit.json",
+   "auto-skill-finder"
+  ]
+ },
+ {
+  "id": "stacks-keeper",
+  "name": "守卷人",
+  "post": "藏經閣管理員",
+  "dept": "intel",
+  "lead": 0,
+  "sup": "analyst",
+  "skills": [
+   "藏經閣管理員專業",
+   "證據紀錄",
+   "交接驗收",
+   "開放世界崗位運作"
+  ],
+  "tools": [
+   "3F 藏經閣樓層崗位與任務",
+   "技能稽核表 dashboard/world/skills-audit.json",
    "auto-skill-finder"
   ]
  },
