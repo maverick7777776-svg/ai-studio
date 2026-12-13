@@ -18,6 +18,7 @@
 // 公開側只留「誰值班、呼叫了幾次哪些功能」，不留價位、成本、股數、金額。
 // 紅線：只研究，不送委託，不部署量序正式站。
 import fs from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -111,6 +112,8 @@ function save(id, rid, text) {
   return f;
 }
 
+// 值班結束：把真實量序紀錄匯給 3F 金融辦公室（dashboard/data/quant-ops.js）
+function officeExport() { try { execFileSync(process.execPath, [path.join(ROOT, 'tools', 'finance', 'qd-office-export.mjs')], { stdio: 'inherit' }); } catch (e) { console.error(`[值班] 大樓匯出失敗：${e.message}`); } }
 function close(id) {
   const s = slotOf(id);
   const crew = [...(s.team || []), s.lead];
@@ -132,6 +135,7 @@ function close(id) {
   fs.writeFileSync(path.join(d, '值班紀錄.md'), body(true));
   if (s.private) { fs.mkdirSync(pubDir(id), { recursive: true }); fs.writeFileSync(path.join(pubDir(id), '值班紀錄.md'), body(false)); }
   console.log(body(!s.private));
+  officeExport();
   return { ok: !missing.length && !noNote.length, missing, noNote, calls: calls.length };
 }
 
