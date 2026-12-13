@@ -306,6 +306,7 @@ const STATES = [
   { k: 'gym-snack', b: 'waiting', kind: '運動', pose: 'eat', n: '補給吧台', d: '運動後喝一杯蛋白飲', say: '補充蛋白質。', seat: 'stand', face: 'joy', fx: ['heart'], gym: 'snack' },
   { k: 'gym-locker', b: 'waiting', kind: '運動', pose: 'idle', n: '更衣', d: '在置物櫃前換衣服收東西', say: '（翻翻翻）', seat: 'stand', face: 'calm', fx: [], gym: 'locker' },
   { k: 'gym-shower', b: 'waiting', kind: '運動', pose: 'sip', n: '沖澡', d: '運動完去沖個澡', say: '舒服～', seat: 'stand', face: 'joy', fx: ['sparkle'], gym: 'shower' },
+  { k: 'ow-free', b: 'working', kind: '互動', pose: 'idle', n: '自由行動', d: 'Quan 親自操控，在大樓裡外自由走動', say: '', seat: 'stand', face: 'smile', fx: [] },   // 開放世界（openworld.js）：玩家操控中
   { k: 'gym-coach', b: 'waiting', kind: '運動', pose: 'gymcoach', n: '示範動作', d: '教練站在場中示範標準動作並巡場', say: '看我的動作。', seat: 'stand', face: 'smug', fx: ['sparkle'], gym: 'coach' },
 ];
 const SBY = Object.fromEntries(STATES.map(s => [s.k, s]));
@@ -2725,6 +2726,7 @@ const wrapA = a => Math.atan2(Math.sin(a), Math.cos(a));
 function resetView() { goTo({ ...viewFor(focus), az: controls.az + wrapA(Math.PI / 4 - controls.az), pol: 0.95 }); }
 function rotateBy(a) { const base = tween ? tween.to.az : controls.az; goTo({ az: base + a }, 0.6); }
 function updateCamera() {
+  if (window.OPENWORLD && OPENWORLD.active) { OPENWORLD.cam(camera); return; }   // 開放世界：第三人稱跟拍鏡頭
   const { az, pol, target } = controls;
   const hh = 9.5 / controls.zoom, dist = hh / CAM_TAN;   // 透視：離目標多遠，畫面半高剛好是 hh
   controls.dist = dist;
@@ -2756,7 +2758,7 @@ el.addEventListener('pointermove', e => {
 const endPtr = e => { const wasClick = pointers.size === 1 && moved < 6; pointers.delete(e.pointerId); if (pointers.size < 2) pinch0 = 0; if (wasClick) clickPick(e); drag = null; };
 el.addEventListener('pointerup', endPtr); el.addEventListener('pointercancel', e => { pointers.delete(e.pointerId); drag = null; });
 el.addEventListener('wheel', e => { e.preventDefault(); tween = null; controls.zoom = T.MathUtils.clamp(controls.zoom * Math.exp(-e.deltaY * 0.0012), 0.12, 6); }, { passive: false });
-addEventListener('keydown', e => { if (e.target.tagName === 'INPUT') return; if (e.key === 'q' || e.key === 'Q') rotateBy(Math.PI / 2); if (e.key === 'e' || e.key === 'E') rotateBy(-Math.PI / 2); if (e.key === 'Escape') { select(null); setFocus(null); } });
+addEventListener('keydown', e => { if (e.target.tagName === 'INPUT') return; if (window.OPENWORLD && OPENWORLD.active) return; if (e.key === 'q' || e.key === 'Q') rotateBy(Math.PI / 2); if (e.key === 'e' || e.key === 'E') rotateBy(-Math.PI / 2); if (e.key === 'Escape') { select(null); setFocus(null); } });
 const ray = new T.Raycaster(), ndc = new T.Vector2();
 function deepVisible(o) { while (o) { if (!o.visible) return false; o = o.parent; } return true; }
 function pickAt(e) { ndc.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(ndc, camera); const hits = ray.intersectObjects(office.children, true); const h = hits.find(h => h.object.userData.doll && deepVisible(h.object)); return h ? h.object.userData.doll : null; }
@@ -2794,6 +2796,7 @@ function sandCardTick(dt) { if (sandCardT > 0 && (sandCardT -= dt) <= 0) { const
 
 /* 只看某一層：其他樓層藏起來，光影也跟著那一層 */
 function setFocus(fi, room) {
+  if (window.OPENWORLD && OPENWORLD.active && OPENWORLD.onFocus(fi)) return;   // 開放世界：按樓層＝搭電梯過去，按全棟＝回鳥瞰
   focus = fi;
   refreshVis();
   const v = viewFor(fi);
@@ -2824,6 +2827,7 @@ function refreshVis() {
   if (FACADE) { FACADE.building.visible = ext; FACADE.env.visible = ext || focus === GF; }
   if (siteG) siteG.visible = focus == null ? LAYOUT.mode === 'ext' : focus === GF;
   if (btnMode) btnMode.textContent = LAYOUT.mode === 'ext' ? '剖面' : '外觀';
+  if (window.OPENWORLD && OPENWORLD.active) OPENWORLD.vis(FACADE, siteG, floorGroups);   // 開放世界：人在室內看那層＋窗外基地，人在戶外看完整外觀
 }
 function setLayout(mode) {
   if (mode === LAYOUT.mode) return;
@@ -3779,7 +3783,7 @@ const AUTO = { idle: 0, step: -1, next: 0, on: !QS.has('still') && !QS.has('shot
 function busyFloor() { const n = FLOORS.map((f, i) => dolls.filter(d => d.fi === i && !d.hidden && !d.riding).length); let b = -1, bi = GF; n.forEach((v, i) => { if (FLOORS[i].roof) return; const k = v + Math.random() * 2; if (k > b) { b = k; bi = i; } }); return bi; }
 function autoTick(dt) {
   if (uiT > 0 && performance.now() - uiAt > uiT * 1000) { uiT = 0; document.body.classList.remove('ui'); }
-  if (!AUTO.on || selected || tween && AUTO.step < 0) return;
+  if (!AUTO.on || selected || tween && AUTO.step < 0 || (window.OPENWORLD && OPENWORLD.active)) return;
   AUTO.idle += dt; if (AUTO.idle < (AUTO.step < 0 ? 14 : 0)) return;
   if (AUTO.cue && (AUTO.cue.t -= dt) <= 0) { const c = AUTO.cue; AUTO.cue = c.next || null; c.fn(); }   // 一個鏡頭裡的第二拍、第三拍
   if (!tween && !AUTO.hold) controls.az += dt * 0.035;         // 慢慢繞著轉
@@ -3900,5 +3904,5 @@ requestAnimationFrame(frame);
 window.__navBlocked = (fi, p) => !navFree(navGrids[fi], p);
 window.__wxHost = { get focus() { return focus; }, floorY, floorGroups, WALL_MAT, key, hemi, renderer, scene, ENV, dolls, speak, isFree, applyEnv, setFall, fallGeo, fallVel, fallMat, FALL_N, get fallKind() { return fallKind; },
   thunder() { if (!AC || AC.state !== 'running') return; const t = AC.currentTime; tone(t + 0.6, 46, 2.8, { type: 'sawtooth', vol: 0.07, lp: 160, slide: 0.6, wet: 0.7 }); tone(t + 0.5, 90, 0.9, { type: 'triangle', vol: 0.05, lp: 300, slide: 0.4, wet: 0.5 }); } };
-window.__office = { solidOf, navSolid, SOLID: { C: SOLID_C, W: SOLID_W, H: SOLID_H }, get SAND() { return SAND; }, openSand: () => openSand(), LIFT, BOOK, WCLK, setSpeed, setLayout, get siteG() { return siteG; }, get SITE() { return SITE; }, navGrids, routePts, whereOf, NAV: { C: NAV_C, X0: NAV_X0, Z0: NAV_Z0, W: NAV_W, H: NAV_H }, LAYOUT, get occ() { return occ; },GFX, get dpr() { return renderer.getPixelRatio(); }, renderer, scene, sim(sec) { for (let k = 0; k < sec / 0.05; k++) { simOff += 0.05; const tn = now(); eventTick(tn); liftStep(0.05); dolls.forEach(d => { think(d, tn); if (d.plan.length) stepNav(d, 0.05); }); } }, dolls, setState, STATES, select, controls, resetView, setFocus, rotateBy, goTo, FLOORS, get focus() { return focus; }, get audio() { return AC; }, music: () => DECKS.map(a => ({ n: a.f, paused: a.paused, t: +a.currentTime.toFixed(1), v: +a.v.toFixed(2), err: a.error && a.error.code, unlocked: a.unlocked })) };
+window.__office = { camera, GF, ELEV, isOutside, floorGroups, floorY, refreshVis, speak, feed, roomAt, navFree, nearestFree, navPt, placeOnFloor, liftCancel, whereOf, ENV, taipei, get FACADE() { return FACADE; }, get selected() { return selected; }, now: () => now(), solidOf, navSolid, SOLID: { C: SOLID_C, W: SOLID_W, H: SOLID_H }, get SAND() { return SAND; }, openSand: () => openSand(), LIFT, BOOK, WCLK, setSpeed, setLayout, get siteG() { return siteG; }, get SITE() { return SITE; }, navGrids, routePts, whereOf, NAV: { C: NAV_C, X0: NAV_X0, Z0: NAV_Z0, W: NAV_W, H: NAV_H }, LAYOUT, get occ() { return occ; },GFX, get dpr() { return renderer.getPixelRatio(); }, renderer, scene, sim(sec) { for (let k = 0; k < sec / 0.05; k++) { simOff += 0.05; const tn = now(); eventTick(tn); liftStep(0.05); dolls.forEach(d => { think(d, tn); if (d.plan.length) stepNav(d, 0.05); }); } }, dolls, setState, STATES, select, controls, resetView, setFocus, rotateBy, goTo, FLOORS, get focus() { return focus; }, get audio() { return AC; }, music: () => DECKS.map(a => ({ n: a.f, paused: a.paused, t: +a.currentTime.toFixed(1), v: +a.v.toFixed(2), err: a.error && a.error.code, unlocked: a.unlocked })) };
 })();
