@@ -121,3 +121,14 @@ test('健身器材種類對得上 7F 健身房與大樓狀態（不會有點了�
   const order = ['data/gym-config.js', 'yuyu-office/core/world-core.js', 'yuyu-office/core/gym-core.js', 'openworld.js'].map(f => html.indexOf(`src="${f}"`));
   assert.ok(order.every(i => i > 0) && order.every((v, i) => !i || v > order[i - 1]), 'office3d.html 要先載入共用邏輯再載 openworld.js');
 });
+
+test('四條健身公式：仍是暫定、不計算；每條都有候選公式與文獻研究書可查', () => {
+  const { WC, CFG } = load();
+  for (const k of ['proteinCurve', 'lateSleepPenalty', 'deficit800', 'repsInReserve']) {
+    const f = CFG.formulas[k];
+    assert.equal(f.status, 'provisional', `${k} 定案前不可改成 approved`);
+    assert.equal(WC.formulaStatus(CFG, k).ready, false);
+    assert.ok(f.candidate && f.candidate.length > 20, `${k} 缺候選公式`);
+    assert.ok(fs.existsSync(fileURLToPath(new URL('../' + f.evidence, import.meta.url))), `${k} 的研究書不存在`);
+  }
+});
