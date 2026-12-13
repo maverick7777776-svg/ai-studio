@@ -294,7 +294,8 @@ window.__ROSTER__ = [
   ],
   "tools": [
    "當日課表與器材巡檢表",
-   "auto-skill-finder"
+   "auto-skill-finder",
+   "虛擬健身房十區與里程面板"
   ]
  },
  {

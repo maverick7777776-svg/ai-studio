@@ -51,3 +51,20 @@ test('小地圖座標等比映射（四角與中心）', () => {
   assert.deepEqual(worldToMap({x:30,y:18}, world, map), {x:260,y:160});
   assert.deepEqual(worldToMap({x:3,y:1}, world, map), {x:130,y:80});
 });
+import fs from 'node:fs';
+test('對話鎖定對象：路過別人更近也不搶走，鎖定者走開4格才結束', () => {
+  const npcs = [{id:'a',x:0,y:0},{id:'b',x:3,y:0}];
+  assert.equal(nextDialogueState('a', {x:2.5,y:0}, npcs), 'a'); // b 只距 0.5，仍鎖 a
+  assert.equal(nextDialogueState('a', {x:4.1,y:0}, npcs), 'b'); // a 已 >4 結束，b 在 2 內接手
+  assert.equal(nextDialogueState(null, {x:2.1,y:0}, npcs), 'b');
+});
+test('3D橋接：對話鎖定2m進4m出、pointercancel清按鍵、虛擬標示', () => {
+  const bridge = fs.readFileSync(new URL('../dashboard/open-world-bridge.js', import.meta.url), 'utf8');
+  assert.match(bridge, /ENTER = 2, EXIT = 4/);
+  assert.match(bridge, /locked\.fi !== b\.fi \|\| locked\.hidden \|\| distTo\(locked\) > EXIT/);
+  assert.match(bridge, /onpointercancel/); assert.match(bridge, /onlostpointercapture/);
+  assert.match(bridge, /addEventListener\('blur', clearKeys\)/);
+  const html = fs.readFileSync(new URL('../dashboard/open-world.html', import.meta.url), 'utf8');
+  assert.match(html, /onpointercancel/);
+  assert.match(gym.positioning, /虛擬/); assert.match(gym.boss.note, /虛擬老闆角色/);
+});

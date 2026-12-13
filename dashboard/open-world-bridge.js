@@ -24,10 +24,12 @@
   let on = false, talkId = null, last = 0, raf = 0; const keys = {};
   const office = () => window.__office;
   const boss = () => office()?.dolls?.find((d) => d.role.id === 'boss');
-  btn.onclick = () => { on = !on; panel.classList.toggle('on', on); btn.textContent = on ? '結束操控' : '老闆操控'; last = performance.now(); if (on) raf = requestAnimationFrame(tick); else cancelAnimationFrame(raf); };
+  const clearKeys = () => { for (const k in keys) keys[k] = 0; };
+  btn.onclick = () => { on = !on; clearKeys(); panel.classList.toggle('on', on); btn.textContent = on ? '結束操控' : '老闆操控'; last = performance.now(); if (on) raf = requestAnimationFrame(tick); else cancelAnimationFrame(raf); };
   addEventListener('keydown', (e) => { if (!on || e.target.tagName === 'INPUT') return; const m = { KeyW: 'up', ArrowUp: 'up', KeyS: 'down', ArrowDown: 'down', KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right' }[e.code]; if (m) { keys[m] = 1; e.preventDefault(); } });
   addEventListener('keyup', (e) => { const m = { KeyW: 'up', ArrowUp: 'up', KeyS: 'down', ArrowDown: 'down', KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right' }[e.code]; if (m) keys[m] = 0; });
-  panel.querySelectorAll('[data-k]').forEach((b) => { b.onpointerdown = () => keys[b.dataset.k] = 1; b.onpointerup = b.onpointerleave = () => keys[b.dataset.k] = 0; });
+  panel.querySelectorAll('[data-k]').forEach((b) => { const off = () => keys[b.dataset.k] = 0; b.onpointerdown = () => keys[b.dataset.k] = 1; b.onpointerup = b.onpointerleave = b.onpointercancel = b.onlostpointercapture = off; });
+  addEventListener('blur', clearKeys); document.addEventListener('visibilitychange', () => { if (document.hidden) clearKeys(); });
 
   function tick(nowMs) {
     if (!on) return;
@@ -42,12 +44,16 @@
         if (!tryMove(p.x + dx / len * step, p.z + dz / len * step)) { tryMove(p.x + dx / len * step, p.z); tryMove(p.x, p.z + dz / len * step); } // 沿牆滑動
         b.body.rotation.y = Math.atan2(dx, dz);
       }
-      // 走近 2m 開、走開 4m 結束（遲滯）
-      const near = office().dolls.filter((d) => d !== b && d.fi === b.fi && !d.hidden)
-        .map((d) => ({ d, dist: Math.hypot(d.body.position.x - b.body.position.x, d.body.position.z - b.body.position.z) })).sort((a, c) => a.dist - c.dist)[0];
-      if (talkId && (!near || near.d.role.id !== talkId) && (!near || near.dist > EXIT)) talkId = null;
-      if (!talkId && near && near.dist <= ENTER) { talkId = near.d.role.id; window.__wxHost?.speak?.(near.d, near.d.role.post + '在崗，老闆請吩咐。'); }
-      panel.querySelector('#owTalk').textContent = talkId && near ? `${near.d.role.name}（${near.d.role.post}）：在崗，老闆請吩咐。` : '走近一位角色說話，走開 4 公尺結束。';
+      // 對話鎖定對象：走近 2m 鎖定、鎖定者走開 4m（或換層/隱藏）才結束，途中路過別人不會搶走對話
+      const distTo = (d) => Math.hypot(d.body.position.x - b.body.position.x, d.body.position.z - b.body.position.z);
+      let locked = talkId ? office().dolls.find((d) => d.role.id === talkId) : null;
+      if (locked && (locked.fi !== b.fi || locked.hidden || distTo(locked) > EXIT)) { talkId = null; locked = null; }
+      if (!locked) {
+        const near = office().dolls.filter((d) => d !== b && d.fi === b.fi && !d.hidden)
+          .map((d) => ({ d, dist: distTo(d) })).filter((x) => x.dist <= ENTER).sort((a, c) => a.dist - c.dist)[0];
+        if (near) { locked = near.d; talkId = near.d.role.id; window.__wxHost?.speak?.(near.d, near.d.role.post + '在崗，老闆請吩咐。'); }
+      }
+      panel.querySelector('#owTalk').textContent = locked ? `${locked.role.name}（${locked.role.post}）：在崗，老闆請吩咐。` : '走近一位角色說話，走開 4 公尺結束。';
       drawMini(b);
     }
     raf = requestAnimationFrame(tick);
@@ -73,5 +79,5 @@
   fetch('library/books.json').then((r) => r.json()).then((b) => {
     panel.querySelector('#owBooks').innerHTML = b.catalog.map((v) => `・[${v.kind === 'original' ? '原文' : '研究'}] ${v.title}${v.locked ? '（鎖定不動）' : ''}`).join('<br>');
   }).catch(() => panel.querySelector('#owBooks').textContent = '一套書目骨架已建，需用伺服器開啟載入。');
-  window.__openWorldBridge = { get on() { return on; }, reduced, SPEED };
+  window.__openWorldBridge = { get on() { return on; }, get talkId() { return talkId; }, reduced, SPEED, ENTER, EXIT };
 })();

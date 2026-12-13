@@ -135,7 +135,8 @@
     ],
     "ready": [
       "當日課表與器材巡檢表（memory/works/coach/）",
-      "auto-skill-finder（缺技能時先找現成的）"
+      "auto-skill-finder（缺技能時先找現成的）",
+      "虛擬健身房十區與里程面板（dashboard/gym/gym-config.json＋dashboard/open-world-bridge.js；虛擬老闆角色數據、暫行計分可調）"
     ],
     "connectors": [],
     "needsQuan": []

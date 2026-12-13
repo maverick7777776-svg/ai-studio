@@ -42,7 +42,7 @@ let lastMs=performance.now();function tick(nowMs=performance.now()){const dt=Mat
  draw(ctx,960,600,1,480,300);draw(mini,260,160,.27,130,80);requestAnimationFrame(tick)}tick();
 addEventListener('keydown',e=>{const m={KeyW:'up',ArrowUp:'up',KeyS:'down',ArrowDown:'down',KeyA:'left',ArrowLeft:'left',KeyD:'right',ArrowRight:'right'}[e.code];if(m){keys[m]=1;e.preventDefault()}});
 addEventListener('keyup',e=>{const m={KeyW:'up',ArrowUp:'up',KeyS:'down',ArrowDown:'down',KeyA:'left',ArrowLeft:'left',KeyD:'right',ArrowRight:'right'}[e.code];if(m)keys[m]=0});
-document.querySelectorAll('[data-k]').forEach(b=>{b.onpointerdown=()=>keys[b.dataset.k]=1;b.onpointerup=b.onpointerleave=()=>keys[b.dataset.k]=0});
+addEventListener('blur',()=>{for(const k in keys)keys[k]=0});document.addEventListener('visibilitychange',()=>{if(document.hidden)for(const k in keys)keys[k]=0});document.querySelectorAll('[data-k]').forEach(b=>{b.onpointerdown=()=>keys[b.dataset.k]=1;b.onpointerup=b.onpointerleave=b.onpointercancel=b.onlostpointercapture=()=>keys[b.dataset.k]=0});
 const go=(x,y)=>boss={x,y};btnLibrary.onclick=()=>go(-13,-8);btnGym.onclick=()=>go(18,-5);btnHome.onclick=()=>go(0,0);
 try{const b=await (await fetch('./library/books.json')).json();const k=catalogByKind(b);books.innerHTML='<b>原文</b><br>'+k.original.map(v=>'・'+v.title+(v.locked?'（鎖定不動）':'')).join('<br>')+'<br><b>研究</b><br>'+k.research.map(v=>'・'+v.title).join('<br>')}catch{books.textContent='原文區／研究區骨架已建，書目載入需用伺服器開啟。'}
 gym.textContent=(plan.gymZones||fallback.gymZones).join('、');
