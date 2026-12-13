@@ -294,6 +294,9 @@ window.__ROSTER__ = [
   ],
   "tools": [
    "當日課表與器材巡檢表",
+   "健身結算帳本：dashboard/world/core/gym-core.mjs",
+   "健身與運動科學研究報告＋文獻矩陣",
+   "AED 與急救設備效期表",
    "auto-skill-finder"
   ]
  },

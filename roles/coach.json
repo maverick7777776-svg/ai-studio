@@ -135,7 +135,10 @@
     ],
     "ready": [
       "當日課表與器材巡檢表（memory/works/coach/）",
-      "auto-skill-finder（缺技能時先找現成的）"
+      "健身結算帳本：dashboard/world/core/gym-core.mjs（同一筆訓練只結算一次、公式未定案不寫死）",
+      "健身與運動科學研究報告＋文獻矩陣（藏經閣研究區，references/fitness-research/）",
+      "AED 與急救設備效期表（和守息師共用）",
+      "auto-skill-finder（缺技能時先找現成的；安裝新技能要 Quan 同意）"
     ],
     "connectors": [],
     "needsQuan": []
