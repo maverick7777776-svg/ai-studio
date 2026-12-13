@@ -1,0 +1,1 @@
+window.__LIBBOOK__&&window.__LIBBOOK__({"id":"add363b70a","title":"站會","chapters":[{"title":"站會","path":"memory/standup/README.md","md":"# 站會\n\n`node tools/studio.mjs standup` 每天把站會寫在這裡，檔名 `YYYY-MM-DD.md`。格式見 `workflows/daily-standup.md`。\n","images":[]}]});

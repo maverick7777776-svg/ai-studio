@@ -124,3 +124,29 @@ test('族群中期階段：近 5 日相對加權轉強且高於 20 日＝改善�
   const f = sectorStage(fade, taiex); assert.equal(f.buyable, false); assert.equal(f.stage, '轉弱');
   assert.equal(rotationOk({ ok: true }, f), false);
 });
+
+// Colab 打包前的當沖資料檢查（2026-12-13 週巡檢：抓到寫到一半的壞檔、落後的個股、斷天）
+test('Colab 打包：壞檔擋下、好資料能打包並接回同一份', async () => {
+  const { mkdtempSync, mkdirSync, writeFileSync, readFileSync, readdirSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os'); const { join } = await import('node:path');
+  const { spawnSync } = await import('node:child_process');
+  const src = mkdtempSync(join(tmpdir(), 'dt-')); const out = mkdtempSync(join(tmpdir(), 'pk-'));
+  for (const iv of ['1m', '5m']) {
+    mkdirSync(join(src, 'intraday', iv), { recursive: true });
+    for (const [sym, days] of [['1111', ['2026-12-08', '2026-12-09', '2026-12-10']], ['2222', ['2026-12-08', '2026-12-09']]])
+      writeFileSync(join(src, 'intraday', iv, `${sym}_${iv}.json`), JSON.stringify({ sym, market: 'TWSE', bars: days.map(d => ({ t: `${d}T09:00`, o: 1, h: 1, l: 1, c: 1, v: 1 })), daily: {} }));
+  }
+  writeFileSync(join(src, 'alerts.json'), '{"updated":"x"}'); writeFileSync(join(src, 'intraday', 'universe.json'), '[]');
+  const run = (...a) => spawnSync('python3', ['tools/finance/daytrade/colab/pack.py', '--src', src, ...a], { encoding: 'utf8' });
+  let r = run('--check');
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, /落後最新日的 1 檔：2222→2026-12-09/);
+  writeFileSync(join(src, 'intraday', '1m', '3333_1m.json'), '{"sym":"3333","bars":[{"t":"2026-12');
+  r = run('--out', out);
+  assert.equal(r.status, 1); assert.match(r.stdout, /壞檔 1：3333_1m\.json/);
+  assert.equal(readdirSync(out).length, 0, '壞檔時不能產生分包');
+  r = run('--out', out, '--force');
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  const man = JSON.parse(readFileSync(join(out, 'manifest.json'), 'utf8'));
+  assert.ok(man.parts.length >= 1 && readdirSync(out).includes('程式.tgz'));
+});

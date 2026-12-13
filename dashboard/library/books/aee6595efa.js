@@ -1,0 +1,1 @@
+window.__LIBBOOK__&&window.__LIBBOOK__({"id":"aee6595efa","title":"虛擬健身規格原文 483 行","chapters":[{"title":"登記卡","path":null,"md":"# 虛擬健身規格原文 483 行\n| 欄位 | 內容 |\n| --- | --- |\n| 層 | 原文（原樣保存，只看不改） |\n| 形式 | 文字 |\n| 說明 | 保原樣，不縮水。原文由 Quan 提供；設定值已收進 dashboard/data/gym-config.js。 |\n> 圖書館每一本都標「原文」或「研究」；研究用 linksTo 指回原文，成對翻看、不混寫。絕密與持倉資料不進圖書館。","images":[]}]});
