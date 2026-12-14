@@ -12,10 +12,28 @@
     "inventory": "node tools/studio.mjs run inventory",
     "dashboard": "node tools/studio.mjs dashboard",
     "serve": "node tools/studio.mjs serve",
-    "test": "node --test tests/format.test.mjs tests/runtime.test.mjs tests/company.test.mjs tests/kit.test.mjs tests/guard.test.mjs tests/atelier.test.mjs tests/standard.test.mjs tests/kitchen.test.mjs tests/crew.test.mjs tests/roster.test.mjs tests/talk.test.mjs tests/finance.test.mjs tests/openworld.test.mjs tests/library.test.mjs tests/experience.test.mjs tests/life-core.test.mjs",
+    "pretest": "test -d node_modules/three || npm ci --ignore-scripts",
+    "test": "node --test tests/format.test.mjs tests/runtime.test.mjs tests/company.test.mjs tests/kit.test.mjs tests/guard.test.mjs tests/atelier.test.mjs tests/standard.test.mjs tests/kitchen.test.mjs tests/crew.test.mjs tests/roster.test.mjs tests/talk.test.mjs tests/finance.test.mjs tests/openworld.test.mjs tests/library.test.mjs tests/experience.test.mjs tests/life-core.test.mjs tests/office*.test.js tests/ai-server.test.mjs tests/studio-ops.test.mjs tests/newswall.test.mjs",
     "verify": "node tools/studio.mjs verify",
     "trading-room": "node tools/finance/trading-room.mjs",
     "levels": "node tools/finance/levels.mjs",
-    "desk": "node tools/finance/desk.mjs"
+    "desk": "node tools/finance/desk.mjs",
+    "lint": "eslint dashboard/relay dashboard/yuyu-office/astra tools/astra/*.mjs tests/office*.test.js",
+    "typecheck": "tsc -p tsconfig.office.json",
+    "build": "node tools/astra/build.mjs",
+    "office:browser": "node tools/astra/office-browser.mjs",
+    "office:clearance": "node tools/astra/office-clearance.mjs",
+    "office:prove": "node tools/astra/prove.mjs",
+    "office:profile": "node tools/astra/profile.mjs"
+  },
+  "dependencies": {
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "@types/three": "0.180.0",
+    "eslint": "9.39.1",
+    "globals": "16.5.0",
+    "playwright-core": "1.62.1",
+    "typescript": "5.9.3"
   }
 }

@@ -1034,7 +1034,8 @@ window.__ROSTER__ = [
    "node tools/realism/plant-log.mjs",
    "dashboard/realism/plant-data.js",
    "B2 機房 3D 巡檢路線",
-   "auto-skill-finder"
+   "auto-skill-finder",
+   "機制四步講解 skills/ai-server/mechanism-explain"
   ],
   "mind": {
    "asks": "這個讀數跟上一輪比，往哪個方向走？",
@@ -1153,7 +1154,8 @@ window.__ROSTER__ = [
    "trade-timemachine",
    "auto-skill-finder",
    "工具櫃 studio kit chart \u003ccsv> --x 欄 --y 欄[,欄] [--kind line|bar] [--png 輸出.png]",
-   "量序作業台 tools/finance/qd-role.mjs"
+   "量序作業台 tools/finance/qd-role.mjs",
+   "機制四步講解 skills/ai-server/mechanism-explain"
   ],
   "mind": {
    "asks": "這個假設是誰定的？",
@@ -3204,7 +3206,8 @@ window.__ROSTER__ = [
   "tools": [
    "9F 作品展示廳・導覽起點崗位與任務",
    "技能稽核表 dashboard/world/skills-audit.json",
-   "auto-skill-finder"
+   "auto-skill-finder",
+   "機制四步講解 skills/ai-server/mechanism-explain"
   ],
   "mind": {
    "asks": "從主館開始，我帶你逛一圈。",

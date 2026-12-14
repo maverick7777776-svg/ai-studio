@@ -1,0 +1,744 @@
+[
+ {
+  "segment": "上游",
+  "ep": 8,
+  "tag": "設計",
+  "line": 18,
+  "name": "創意（3443）"
+ },
+ {
+  "segment": "上游",
+  "ep": 8,
+  "tag": "設計",
+  "line": 22,
+  "name": "世芯-KY（3661）"
+ },
+ {
+  "segment": "上游",
+  "ep": 8,
+  "tag": "設計",
+  "line": 29,
+  "name": "AMD"
+ },
+ {
+  "segment": "上游",
+  "ep": 8,
+  "tag": "設計",
+  "line": 33,
+  "name": "Broadcom（AVGO）"
+ },
+ {
+  "segment": "上游",
+  "ep": 8,
+  "tag": "設計",
+  "line": 37,
+  "name": "Intel（INTC）"
+ },
+ {
+  "segment": "上游",
+  "ep": 8,
+  "tag": "設計",
+  "line": 41,
+  "name": "NVIDIA（NVDA）"
+ },
+ {
+  "segment": "上游",
+  "ep": 8,
+  "tag": "設計",
+  "line": 45,
+  "name": "Marvell（MRVL）"
+ },
+ {
+  "segment": "上游",
+  "ep": 8,
+  "tag": "設計",
+  "line": 49,
+  "name": "聯發科（2454）"
+ },
+ {
+  "segment": "上游",
+  "ep": 8,
+  "tag": "設計",
+  "line": 53,
+  "name": "Qualcomm（高通）（QCOM）"
+ },
+ {
+  "segment": "上游",
+  "ep": 8,
+  "tag": "設計",
+  "line": 1014,
+  "name": "Cadence（CDNS）"
+ },
+ {
+  "segment": "上游",
+  "ep": 8,
+  "tag": "設計",
+  "line": 1049,
+  "name": "Siemens（Siemens EDA）（SIEMENS）"
+ },
+ {
+  "segment": "上游",
+  "ep": 8,
+  "tag": "設計",
+  "line": 1057,
+  "name": "Synopsys（SNPS）"
+ },
+ {
+  "segment": "上游",
+  "ep": 2,
+  "tag": "晶圓",
+  "line": 59,
+  "name": "台積電（2330）"
+ },
+ {
+  "segment": "上游",
+  "ep": 2,
+  "tag": "晶圓",
+  "line": 78,
+  "name": "聯電（2303）"
+ },
+ {
+  "segment": "上游",
+  "ep": 2,
+  "tag": "晶圓",
+  "line": 98,
+  "name": "GlobalFoundries（GFS）"
+ },
+ {
+  "segment": "上游",
+  "ep": 2,
+  "tag": "晶圓",
+  "line": 102,
+  "name": "力積電（6770）"
+ },
+ {
+  "segment": "上游",
+  "ep": 2,
+  "tag": "晶圓",
+  "line": 106,
+  "name": "VisionPower Semiconductor Manufacturing（VSMC）（VSMC）"
+ },
+ {
+  "segment": "上游",
+  "ep": 2,
+  "tag": "晶圓",
+  "line": 372,
+  "name": "環球晶圓（6488）"
+ },
+ {
+  "segment": "上游",
+  "ep": 2,
+  "tag": "晶圓",
+  "line": 999,
+  "name": "Applied Materials（應用材料）（AMAT）"
+ },
+ {
+  "segment": "上游",
+  "ep": 3,
+  "tag": "記憶體",
+  "line": 278,
+  "name": "華邦電（2344）"
+ },
+ {
+  "segment": "上游",
+  "ep": 3,
+  "tag": "記憶體",
+  "line": 1030,
+  "name": "Micron（美光）（MU）"
+ },
+ {
+  "segment": "上游",
+  "ep": 3,
+  "tag": "記憶體",
+  "line": 1042,
+  "name": "三星電子（Samsung Memory）（SAMSUNG）"
+ },
+ {
+  "segment": "上游",
+  "ep": 3,
+  "tag": "記憶體",
+  "line": 1053,
+  "name": "SK hynix（SKHYNIX）"
+ },
+ {
+  "segment": "上游",
+  "ep": 4,
+  "tag": "堆疊材料",
+  "line": 1034,
+  "name": "NAMICS（納美仕）（NAMICS）"
+ },
+ {
+  "segment": "上游",
+  "ep": 4,
+  "tag": "堆疊材料",
+  "line": 1003,
+  "name": "旭化成（ASAHIKASEI）"
+ },
+ {
+  "segment": "上游",
+  "ep": 6,
+  "tag": "基材",
+  "line": 196,
+  "name": "台光電（2383）"
+ },
+ {
+  "segment": "上游",
+  "ep": 6,
+  "tag": "基材",
+  "line": 243,
+  "name": "南亞（1303）"
+ },
+ {
+  "segment": "上游",
+  "ep": 6,
+  "tag": "基材",
+  "line": 251,
+  "name": "聯茂（6213）"
+ },
+ {
+  "segment": "上游",
+  "ep": 6,
+  "tag": "基材",
+  "line": 254,
+  "name": "台燿（6274）"
+ },
+ {
+  "segment": "上游",
+  "ep": 6,
+  "tag": "基材",
+  "line": 266,
+  "name": "金居（8358）"
+ },
+ {
+  "segment": "上游",
+  "ep": 6,
+  "tag": "基材",
+  "line": 1026,
+  "name": "揖斐電（IBIDEN）（IBIDEN）"
+ },
+ {
+  "segment": "上游",
+  "ep": 5,
+  "tag": "封裝設備",
+  "line": 964,
+  "name": "志聖（2467）"
+ },
+ {
+  "segment": "上游",
+  "ep": 5,
+  "tag": "封裝設備",
+  "line": 968,
+  "name": "弘塑（3131）"
+ },
+ {
+  "segment": "上游",
+  "ep": 5,
+  "tag": "封裝設備",
+  "line": 979,
+  "name": "萬潤（6187）"
+ },
+ {
+  "segment": "中游",
+  "ep": 13,
+  "tag": "系統組裝",
+  "line": 112,
+  "name": "鴻海（2317）"
+ },
+ {
+  "segment": "中游",
+  "ep": 13,
+  "tag": "系統組裝",
+  "line": 116,
+  "name": "仁寶（2324）"
+ },
+ {
+  "segment": "中游",
+  "ep": 13,
+  "tag": "系統組裝",
+  "line": 119,
+  "name": "英業達（2356）"
+ },
+ {
+  "segment": "中游",
+  "ep": 13,
+  "tag": "系統組裝",
+  "line": 123,
+  "name": "華碩（2357）"
+ },
+ {
+  "segment": "中游",
+  "ep": 13,
+  "tag": "系統組裝",
+  "line": 127,
+  "name": "技嘉（2376）"
+ },
+ {
+  "segment": "中游",
+  "ep": 13,
+  "tag": "系統組裝",
+  "line": 131,
+  "name": "微星（2377）"
+ },
+ {
+  "segment": "中游",
+  "ep": 13,
+  "tag": "系統組裝",
+  "line": 135,
+  "name": "廣達（2382）"
+ },
+ {
+  "segment": "中游",
+  "ep": 13,
+  "tag": "系統組裝",
+  "line": 139,
+  "name": "研華（2395）"
+ },
+ {
+  "segment": "中游",
+  "ep": 13,
+  "tag": "系統組裝",
+  "line": 143,
+  "name": "緯創（3231）"
+ },
+ {
+  "segment": "中游",
+  "ep": 13,
+  "tag": "系統組裝",
+  "line": 147,
+  "name": "神達（3706）"
+ },
+ {
+  "segment": "中游",
+  "ep": 13,
+  "tag": "系統組裝",
+  "line": 151,
+  "name": "和碩（4938）"
+ },
+ {
+  "segment": "中游",
+  "ep": 13,
+  "tag": "系統組裝",
+  "line": 155,
+  "name": "緯穎（6669）"
+ },
+ {
+  "segment": "中游",
+  "ep": 13,
+  "tag": "系統組裝",
+  "line": 159,
+  "name": "Dell Technologies（DELL）"
+ },
+ {
+  "segment": "中游",
+  "ep": 13,
+  "tag": "系統組裝",
+  "line": 162,
+  "name": "Hewlett Packard Enterprise（HPE）"
+ },
+ {
+  "segment": "中游",
+  "ep": 13,
+  "tag": "系統組裝",
+  "line": 166,
+  "name": "Supermicro（SMCI）"
+ },
+ {
+  "segment": "中游",
+  "ep": 13,
+  "tag": "系統組裝",
+  "line": 170,
+  "name": "Lenovo（0992）"
+ },
+ {
+  "segment": "中游",
+  "ep": 5,
+  "tag": "封測",
+  "line": 63,
+  "name": "京元電子（2449）"
+ },
+ {
+  "segment": "中游",
+  "ep": 5,
+  "tag": "封測",
+  "line": 67,
+  "name": "日月光投控（3711）"
+ },
+ {
+  "segment": "中游",
+  "ep": 5,
+  "tag": "封測",
+  "line": 71,
+  "name": "Amkor Technology（AMKR）"
+ },
+ {
+  "segment": "中游",
+  "ep": 5,
+  "tag": "封測",
+  "line": 74,
+  "name": "矽品精密（SPIL）"
+ },
+ {
+  "segment": "中游",
+  "ep": 5,
+  "tag": "封測",
+  "line": 82,
+  "name": "欣銓科技（3264）"
+ },
+ {
+  "segment": "中游",
+  "ep": 5,
+  "tag": "封測",
+  "line": 86,
+  "name": "力成科技（6239）"
+ },
+ {
+  "segment": "中游",
+  "ep": 5,
+  "tag": "封測",
+  "line": 90,
+  "name": "華東科技（8110）"
+ },
+ {
+  "segment": "中游",
+  "ep": 5,
+  "tag": "封測",
+  "line": 94,
+  "name": "南茂科技（8150）"
+ },
+ {
+  "segment": "中游",
+  "ep": 5,
+  "tag": "封測",
+  "line": 995,
+  "name": "愛德萬測試（Advantest）（ADVANTEST）"
+ },
+ {
+  "segment": "中游",
+  "ep": 5,
+  "tag": "封測",
+  "line": 1061,
+  "name": "泰瑞達（Teradyne）（TER）"
+ },
+ {
+  "segment": "中游",
+  "ep": 6,
+  "tag": "電路板",
+  "line": 192,
+  "name": "金像電（2368）"
+ },
+ {
+  "segment": "中游",
+  "ep": 6,
+  "tag": "電路板",
+  "line": 204,
+  "name": "欣興（3037）"
+ },
+ {
+  "segment": "中游",
+  "ep": 6,
+  "tag": "電路板",
+  "line": 215,
+  "name": "景碩（3189）"
+ },
+ {
+  "segment": "中游",
+  "ep": 6,
+  "tag": "電路板",
+  "line": 235,
+  "name": "南電（8046）"
+ },
+ {
+  "segment": "中游",
+  "ep": 6,
+  "tag": "電路板",
+  "line": 247,
+  "name": "健鼎科技（3044）"
+ },
+ {
+  "segment": "中游",
+  "ep": 6,
+  "tag": "電路板",
+  "line": 262,
+  "name": "博智（8155）"
+ },
+ {
+  "segment": "中游",
+  "ep": 6,
+  "tag": "電路板",
+  "line": 282,
+  "name": "燿華（2367）"
+ },
+ {
+  "segment": "中游",
+  "ep": 6,
+  "tag": "電路板",
+  "line": 337,
+  "name": "臻鼎-KY（4958）"
+ },
+ {
+  "segment": "中游",
+  "ep": 14,
+  "tag": "管理與時序",
+  "line": 26,
+  "name": "信驊（5274）"
+ },
+ {
+  "segment": "中游",
+  "ep": 14,
+  "tag": "管理與時序",
+  "line": 305,
+  "name": "晶技（3042）"
+ },
+ {
+  "segment": "中游",
+  "ep": 7,
+  "tag": "網路互連",
+  "line": 188,
+  "name": "智邦（2345）"
+ },
+ {
+  "segment": "中游",
+  "ep": 7,
+  "tag": "網路互連",
+  "line": 207,
+  "name": "聯亞（3081）"
+ },
+ {
+  "segment": "中游",
+  "ep": 7,
+  "tag": "網路互連",
+  "line": 211,
+  "name": "波若威（3163）"
+ },
+ {
+  "segment": "中游",
+  "ep": 7,
+  "tag": "網路互連",
+  "line": 1073,
+  "name": "聯鈞（3450）"
+ },
+ {
+  "segment": "中游",
+  "ep": 7,
+  "tag": "網路互連",
+  "line": 1085,
+  "name": "華星光（4979）"
+ },
+ {
+  "segment": "中游",
+  "ep": 7,
+  "tag": "網路互連",
+  "line": 1100,
+  "name": "Arista Networks（ANET）"
+ },
+ {
+  "segment": "中游",
+  "ep": 7,
+  "tag": "網路互連",
+  "line": 1112,
+  "name": "Coherent（COHR）"
+ },
+ {
+  "segment": "中游",
+  "ep": 7,
+  "tag": "網路互連",
+  "line": 2793,
+  "name": "Cisco（思科）（CSCO）"
+ },
+ {
+  "segment": "下游",
+  "ep": 1,
+  "tag": "雲端與機房",
+  "line": 2857,
+  "name": "Amazon（AWS）（AMZN）"
+ },
+ {
+  "segment": "下游",
+  "ep": 1,
+  "tag": "雲端與機房",
+  "line": 2861,
+  "name": "Google（GOOG）"
+ },
+ {
+  "segment": "下游",
+  "ep": 1,
+  "tag": "雲端與機房",
+  "line": 2865,
+  "name": "Meta（META）"
+ },
+ {
+  "segment": "下游",
+  "ep": 1,
+  "tag": "雲端與機房",
+  "line": 2869,
+  "name": "Microsoft（MSFT）"
+ },
+ {
+  "segment": "下游",
+  "ep": 1,
+  "tag": "雲端與機房",
+  "line": 2873,
+  "name": "OpenAI（OPENAI）"
+ },
+ {
+  "segment": "下游",
+  "ep": 1,
+  "tag": "雲端與機房",
+  "line": 2877,
+  "name": "Oracle（ORCL）"
+ },
+ {
+  "segment": "下游",
+  "ep": 1,
+  "tag": "雲端與機房",
+  "line": 2881,
+  "name": "CoreWeave（CRWV）"
+ },
+ {
+  "segment": "下游",
+  "ep": 1,
+  "tag": "雲端與機房",
+  "line": 2885,
+  "name": "台灣智慧雲端服務（台智雲）（TWS）"
+ },
+ {
+  "segment": "下游",
+  "ep": 9,
+  "tag": "散熱",
+  "line": 200,
+  "name": "奇鋐（3017）"
+ },
+ {
+  "segment": "下游",
+  "ep": 9,
+  "tag": "散熱",
+  "line": 219,
+  "name": "雙鴻（3324）"
+ },
+ {
+  "segment": "下游",
+  "ep": 9,
+  "tag": "散熱",
+  "line": 227,
+  "name": "健策（3653）"
+ },
+ {
+  "segment": "下游",
+  "ep": 10,
+  "tag": "風冷",
+  "line": 294,
+  "name": "建準（2421）"
+ },
+ {
+  "segment": "下游",
+  "ep": 11,
+  "tag": "電力與備援",
+  "line": 180,
+  "name": "光寶科（2301）"
+ },
+ {
+  "segment": "下游",
+  "ep": 11,
+  "tag": "電力與備援",
+  "line": 184,
+  "name": "台達電（2308）"
+ },
+ {
+  "segment": "下游",
+  "ep": 11,
+  "tag": "電力與備援",
+  "line": 313,
+  "name": "順達（3211）"
+ },
+ {
+  "segment": "下游",
+  "ep": 11,
+  "tag": "電力與備援",
+  "line": 348,
+  "name": "新普（6121）"
+ },
+ {
+  "segment": "下游",
+  "ep": 11,
+  "tag": "電力與備援",
+  "line": 368,
+  "name": "良維（6290）"
+ },
+ {
+  "segment": "下游",
+  "ep": 13,
+  "tag": "機櫃整合",
+  "line": 176,
+  "name": "川湖（2059）"
+ },
+ {
+  "segment": "下游",
+  "ep": 13,
+  "tag": "機櫃整合",
+  "line": 239,
+  "name": "勤誠（8210）"
+ },
+ {
+  "segment": "下游",
+  "ep": 13,
+  "tag": "機櫃整合",
+  "line": 223,
+  "name": "嘉澤（3533）"
+ },
+ {
+  "segment": "下游",
+  "ep": 13,
+  "tag": "機櫃整合",
+  "line": 231,
+  "name": "貿聯-KY（3665）"
+ },
+ {
+  "segment": "下游",
+  "ep": 13,
+  "tag": "機櫃整合",
+  "line": 298,
+  "name": "可成（2474）"
+ },
+ {
+  "segment": "下游",
+  "ep": 7,
+  "tag": "末端布線",
+  "line": 1124,
+  "name": "Corning（康寧）（GLW）"
+ },
+ {
+  "segment": "下游",
+  "ep": 7,
+  "tag": "末端布線",
+  "line": 1135,
+  "name": "Molex（MOLEX）"
+ },
+ {
+  "segment": "下游",
+  "ep": 7,
+  "tag": "末端布線",
+  "line": 1147,
+  "name": "SENKO Advanced Components（SENKO）"
+ },
+ {
+  "segment": "下游",
+  "ep": 7,
+  "tag": "末端布線",
+  "line": 1155,
+  "name": "TE Connectivity（TEL）"
+ },
+ {
+  "segment": "下游",
+  "ep": 12,
+  "tag": "機房需求",
+  "line": 1331,
+  "name": "中華電信（2412）"
+ },
+ {
+  "segment": "下游",
+  "ep": 12,
+  "tag": "機房需求",
+  "line": 2754,
+  "name": "台灣大哥大（3045）"
+ }
+]

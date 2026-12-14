@@ -108,3 +108,11 @@ Quan 傳來 42 項外掛清單，逐項查證後收進 6 個（superpowers、imp
 ## 2026-12-07 新增：證交所／期交所開放資料目錄（vendor/twse-mcp-catalog）
 
 每日外部成果整合帶回：`taux-io/twse-mcp`（MIT），只收資料目錄、休市日與授權查證文件，不收伺服器程式。分給點島客、守漂哨、觀漂令、刻契人。附帶發現：工具裡部分證交所網站端點可能不在自動下載豁免內，記在 SOURCE.md 待評估。
+
+## 2026-12-14 新增：機制四步講解（skills/ai-server/mechanism-explain）
+
+老闆 21:23 交代，學 learn.invest 貼文的講解方法（只學方法）。講任何機制都照「零件 → 動作 → 改變了什麼 → 下一個卡點」；哪一步講不具體就標「還沒懂」並開查證單，不硬講。
+
+| 技能 | 做什麼 | 分給誰 |
+|---|---|---|
+| mechanism-explain（`skills/ai-server/mechanism-explain/`） | AI 伺服器 14 集各站、電力四站的研究卡顯示「機制四步」，缺步驟一鍵開查證單；2F 四方會議 A 建模附四步、C 稽核多一條「四步齊全」 | 引覽客（tour-guide，各站導覽）、巡脈人（facility，電力站）、秤島匠（fin-model，四方會議 A 建模） |
