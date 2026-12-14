@@ -1,6 +1,6 @@
 // 由 tools/finance/qd-office-export.mjs 產生，請勿手改。金融角色操作量序的真實紀錄（給 3F 金融辦公室）。
 window.QUANT_OPS = {
- "generated": "2026-12-14 00:19",
+ "generated": "2026-12-15 02:14",
  "note": "真實紀錄：量序作業台在角色呼叫當下自動寫入；私人班只列次數。",
  "qd": "002197f",
  "roster": [

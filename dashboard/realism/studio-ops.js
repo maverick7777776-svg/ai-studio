@@ -3,6 +3,7 @@
  *   6F 共享工作區・多角色治理監控室：角色層級與即時狀態、治理關卡、告警、紀錄鏈驗證、來源狀態（讀不到的標卡關）。
  *   5F 繪畫室・AI 創作互動台：自己下標題、選版型（拼貼海報／四格分鏡）、配色與小圖案，畫架上即時生成，存成作品。
  * 四方會議（A 建模→B 反證→C 稽核→H 決策）在 2F 會議室既有白板（dashboard/realism/ai-server.js）。
+ * 6F 治理室另接「AI 員工公司」監控（dashboard/studio-ops/company-core.js，阿班 202 篇報告的方法）：真的 AI 員工的單、心跳、額度、完成三關。
  * 位置讀 dashboard/world/zoning.js 的 ops.venues；規則讀 dashboard/studio-ops/core.js。只學方法、不抄來源原文與程式。
  */
 (function () {
@@ -11,7 +12,8 @@
   const ZN = window.YUYU_ZONING, Q = window.STUDIO_OPS_CORE; if (!ZN || !Q || !ZN.ops) return;
   const PI = Math.PI, Y0 = 0.125, BATCH = 7;   // 第 7 批：3F 數據播報牆（畫面在 realism/newswall.js）
   let T = null;
-  const S = { state: Q.emptyOps(), sec: null, gov: null, art: null, current: null, readBack: null, lastGov: null };
+  const C = window.STUDIO_COMPANY_CORE || null;   // AI 員工公司監控（可選，沒載入就不顯示）
+  const S = { co: null, state: Q.emptyOps(), sec: null, gov: null, art: null, current: null, readBack: null, lastGov: null };
   const LC = () => window.LIFE_CORE || null;
   const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const nowIso = () => new Date(Date.now() + 8 * 3600e3).toISOString().replace('Z', '+08:00');
@@ -20,6 +22,9 @@
   const FLI = tag => { const O = window.__office; return O && O.FLOORS ? O.FLOORS.findIndex(f => f.tag === tag) : -1; };
 
   /* ---------- 存檔（壞檔退備份、寫完讀回核對） ---------- */
+  const utc = () => new Date().toISOString();
+  function loadCo() { if (!C) return; try { const raw = localStorage.getItem(C.SAVE_KEY); S.co = raw ? JSON.parse(raw) : C.seed(utc()); } catch (e) { S.co = C.seed(utc()); } if (!S.co || !Array.isArray(S.co.tickets)) S.co = C.seed(utc()); }
+  function saveCo(next) { if (!C) return; S.co = next; try { localStorage.setItem(C.SAVE_KEY, JSON.stringify(S.co)); S.coBack = JSON.parse(localStorage.getItem(C.SAVE_KEY)).log.length === S.co.log.length; } catch (e) { S.coBack = false; } drawGov(); }
   function load() { try { const raw = localStorage.getItem(Q.SAVE_KEY), bak = localStorage.getItem(Q.SAVE_KEY + '.bak'); S.state = Q.unpack(LC(), raw, bak ? [bak] : []).data; } catch (e) { S.state = Q.emptyOps(); } }
   function save() {
     try { const prev = localStorage.getItem(Q.SAVE_KEY); if (prev) localStorage.setItem(Q.SAVE_KEY + '.bak', prev); localStorage.setItem(Q.SAVE_KEY, Q.pack(LC(), S.state, nowIso())); } catch (e) { /* 無痕模式 */ }
@@ -86,7 +91,16 @@
     // 告警
     x.fillStyle = '#e8c36a'; font(x, 24, 800); x.fillText(`告警 ${r.alerts.length}`, 40, 660); r.alerts.slice(0, 5).forEach((a, i) => { x.fillStyle = HC[a.level]; font(x, 20, 700); x.fillText(clip(x, a.text, 900), 40, 696 + i * 32); });
     x.fillStyle = '#c9d1db'; font(x, 20, 600); const c = r.counts; x.fillText(`派工 ${c.tasks}・未完成 ${c.open}・會議 ${c.meetings}（已決 ${c.decided}）・證據 ${c.evidence}・作品 ${c.creations}`, 1000, 660);
-    x.fillStyle = '#5b6573'; font(x, 17, 600); x.fillText('方法參考 Ruflo 公開說明（任務控制台、階層分工、共識關卡、前後檢查）；只學方法，不抄程式', 40, H - 22); t.needsUpdate = true;
+    if (C && S.co) {   // 右半邊：AI 員工公司（真的在做事的 AI 與 Quan）
+      const m = C.monitor(S.co, utc()), PX = 980; x.fillStyle = '#141a22'; x.fillRect(PX - 20, 130, 620, 500);
+      x.fillStyle = '#7cc4ff'; font(x, 28, 800); x.fillText('AI 員工公司', PX, 172); x.fillStyle = HC[m.health]; font(x, 22, 800); x.fillText(`● ${m.health}`, PX + 190, 170);
+      m.people.forEach((p, i) => { const y = 214 + i * 52; x.fillStyle = p.status === '暫停' ? '#ff5a4a' : p.status === '可能卡住' ? '#f2c21a' : p.status === '工作中' ? '#3ad67a' : '#9aa5b4'; x.fillRect(PX, y - 18, 10, 30);
+        x.fillStyle = '#f2ead8'; font(x, 22, 800); x.fillText(p.name, PX + 22, y + 4); x.fillStyle = '#9fb4cc'; font(x, 18, 600); x.fillText(clip(x, `${p.status}${p.ticket ? '｜' + p.ticket : ''}`, 220), PX + 170, y + 4);
+        if (p.cap) { x.fillStyle = '#2a323c'; x.fillRect(PX + 400, y - 8, 170, 14); x.fillStyle = p.pct >= 100 ? '#ff5a4a' : p.pct >= 80 ? '#f2c21a' : '#3ad67a'; x.fillRect(PX + 400, y - 8, 170 * Math.min(1, p.pct / 100), 14); } });
+      x.fillStyle = '#e8c36a'; font(x, 20, 800); x.fillText(`完成三關：${m.steps.join(' → ')}`, PX, 488);
+      m.goals.forEach((g, i) => { x.fillStyle = '#c9d1db'; font(x, 17, 600); x.fillText(clip(x, `${g.id} ${g.name}`, 430), PX, 522 + i * 22); x.fillText(`${g.done}/${g.total}`, PX + 470, 522 + i * 22); });
+    }
+    x.fillStyle = '#5b6573'; font(x, 17, 600); x.fillText('方法參考 Ruflo 公開說明（任務控制台、階層分工、共識關卡、前後檢查）與 Paperclip 公開說明（目標、心跳、額度、審核）；只學方法，不抄程式', 40, H - 22); t.needsUpdate = true;
     const s2 = S.gov.sm, y2 = s2.userData.c.getContext('2d'); y2.fillStyle = '#0c1016'; y2.fillRect(0, 0, 512, 320); y2.fillStyle = HC[r.health]; font(y2, 40); y2.fillText(`健康 ${r.health}`, 24, 70); y2.fillStyle = '#c9d1db'; font(y2, 24, 700);
     r.gates.forEach((gt, i) => y2.fillText(`${gt.ok ? '✓' : '✗'} ${gt.name}`, 24, 120 + i * 44)); s2.needsUpdate = true;
   }
@@ -172,14 +186,46 @@ ${t.status !== '完成' ? `<div><button type="button" data-act="go">走去處理
 <h5>治理關卡</h5>${r.gates.map(g => `<div style="font-size:13px">${g.ok ? '✓' : '✗'} ${esc(g.name)}</div>`).join('')}
 <h5>告警 ${r.alerts.length}</h5>${r.alerts.map(a => `<div style="font-size:13px;color:${a.level === '紅' ? '#ff9a8a' : '#ffd27a'}">${esc(a.level)}｜${esc(a.text)}</div>`).join('') || '<div class="note">沒有告警。</div>'}
 <h5>會議紀錄鏈</h5>${meets.map(m => { const c = Q.verifyChain(m); return `<div style="font-size:13px">${esc(m.id)}・${esc(m.title)}・${esc(m.status)}・${c.ok ? `鏈完整 ${c.length} 步` : `第 ${c.broken + 1} 步對不上`}</div>`; }).join('') || '<div class="note">還沒有四方會議。</div>'}
+${companyHtml()}
 <h5>規則</h5>${r.rules.map(x => `<div style="font-size:12.5px">・${esc(x)}</div>`).join('')}
-<h5>來源狀態</h5>${Q.SOURCES.map(s => `<div style="font-size:12.5px"><b>${esc(s.status)}</b>｜${esc(s.name)}：${esc(s.note)}</div>`).join('')}
+<h5>來源狀態</h5>${Q.SOURCES.concat(C ? C.SOURCES : []).map(s => `<div style="font-size:12.5px"><b>${esc(s.status)}</b>｜${esc(s.name)}：${esc(s.note)}</div>`).join('')}
 <h5>治理檢查紀錄 ${S.state.gov.length}</h5>${S.state.gov.slice(-4).reverse().map(g => `<div style="font-size:12.5px">${esc(g.at.slice(0, 16).replace('T', ' '))}｜${esc(g.health)}｜告警 ${g.alerts}｜${esc(g.gates)}</div>`).join('')}`;
-    ow.sheet('6F 多角色治理監控室', [
+    const el = ow.sheet('6F 多角色治理監控室', [
       { label: '跑治理檢查', sub: '存一筆檢查紀錄', fn: () => { S.state = Q.addGov(S.state, report()); save(); ow.toast(`治理檢查：${report().health}`, `告警 ${report().alerts.length}`); openGov(); } },
       { label: '去開四方會議', sub: '2F 會議室', fn: () => window.AI_SERVER && window.AI_SERVER.walkWork('meet') },
       { label: '去秘書台', sub: '1F 接待大廳', fn: () => walk('secretary') },
     ], html, 'ops');
+    if (el && C) bindCompany(el);
+  }
+  /* AI 員工公司：以誰的身分操作 → 規則在 company-core 判斷，不合規就說原因 */
+  function companyHtml() {
+    if (!C || !S.co) return ''; const m = C.monitor(S.co, utc()), HC = { 綠: '#3ad67a', 黃: '#f2c21a', 紅: '#ff7a6a' };
+    const who = S.coAs || 'claude', opt = C.STAFF.map(p => `<option value="${p.id}"${p.id === who ? ' selected' : ''}>${esc(p.name)}（${esc(p.post)}）</option>`).join('');
+    const tk = S.co.tickets.map(t => { const g = C.gateOf(t).map(x => `${x.ok ? '✓' : '○'}${x.step}`).join(' '), goal = C.goalOf(S.co, t);
+      return `<div class="tk" data-co="${t.id}"><b>${esc(t.id)}</b> ${esc(t.title)}<div class="note" style="margin:2px 0">${esc(goal)}｜${esc(t.status)}${t.lock ? '｜' + esc(C.STAFF.find(p => p.id === t.lock).name) + ' 在做' : ''}｜${g}${t.blockers.length ? '｜前置 ' + esc(t.blockers.join('、')) : ''}</div>
+<button data-a="take">領單</button><button data-a="beat">回報進度</button><button data-a="submit">送審（測試＋證據）</button><button data-a="ok">互審通過</button><button data-a="no">退件</button><button data-a="qc">品管核准</button></div>`; }).join('');
+    return `<h5>AI 員工公司 <span style="color:${HC[m.health]}">● ${m.health}</span>（${m.counts.done}/${m.counts.tickets} 完成，${m.counts.review} 等審）</h5>
+${m.people.map(p => `<div style="font-size:13px"><b>${esc(p.name)}</b>（${esc(p.post)}）：${esc(p.status)}${p.ticket ? '・' + esc(p.ticket) : ''}${p.cap ? `・今日額度 ${p.used}/${p.cap}（${p.pct}%）` : ''}${p.lastBeat ? '・最後回報 ' + esc(new Date(Date.parse(p.lastBeat) + 8 * 3600e3).toISOString().slice(5, 16).replace('T', ' ')) : ''}</div>`).join('')}
+${m.alerts.map(a => `<div style="font-size:12.5px;color:${a.level === '紅' ? '#ff9a8a' : '#ffd27a'}">${esc(a.level)}｜${esc(a.text)}</div>`).join('')}
+<div class="row"><label>身分</label><select id="coAs">${opt}</select><button class="mini" id="coSpend">用 10 額度點</button></div>
+<div class="row"><label>送審</label><input type="text" id="coPass" inputmode="numeric" placeholder="測試通過幾項" style="max-width:120px"><input type="text" id="coEv" placeholder="證據或退件原因（測試輸出、截圖、PR 連結）"></div>
+<div class="row"><label>新單</label><input type="text" id="coTitle" placeholder="要做的事"><select id="coGoal">${C.GOALS.map(g => `<option value="${g.id}">${g.id} ${esc(g.name)}</option>`).join('')}</select><button class="mini" id="coOpen">開單</button></div>
+${tk}<div class="note">每張單都要接公司目標；一張單一次一人；完成要過 ${esc(C.STEPS.join(' → '))}（互審不能自己審，品管只有真人）；額度八成黃燈、用滿自動暫停，只有真人能解除。存檔${S.coBack === false ? '讀回失敗' : '已讀回核對'}。</div>`;
+  }
+  function bindCompany(el) {
+    const ow = OW(), now = utc(), as = () => (el.querySelector('#coAs') || {}).value || 'claude', done = r => { if (!r.ok) { ow.toast('不行', r.why); return; } saveCo(r.state); openGov(); };
+    const sel = el.querySelector('#coAs'); if (sel) sel.onchange = () => { S.coAs = sel.value; };
+    const sp = el.querySelector('#coSpend'); if (sp) sp.onclick = () => { S.coAs = as(); const r = C.charge(S.co, as(), 10, { now }); if (r.ok) ow.toast(`額度 ${r.used}/${r.cap}`, r.level === '紅' ? '用滿，已暫停並放單' : r.level === '黃' ? '超過八成' : ''); done(r); };
+    const op = el.querySelector('#coOpen'); if (op) op.onclick = () => { S.coAs = as(); done(C.openTicket(S.co, { title: el.querySelector('#coTitle').value, goal: el.querySelector('#coGoal').value }, { now, by: as() })); };
+    el.querySelectorAll('[data-co] button').forEach(b => b.onclick = () => {
+      const id = b.closest('[data-co]').dataset.co, w = as(); S.coAs = w;
+      if (b.dataset.a === 'take') done(C.checkout(S.co, id, w, { now }));
+      else if (b.dataset.a === 'beat') done(C.beat(S.co, w, { now, ticket: id, note: '回報進度' }));
+      else if (b.dataset.a === 'submit') { const pass = Math.max(0, parseInt(el.querySelector('#coPass').value, 10) || 0), ev = el.querySelector('#coEv').value.trim(); done(C.submit(S.co, id, w, { now, pass, evidence: ev ? [ev] : [] })); }
+      else if (b.dataset.a === 'ok') done(C.review(S.co, id, w, { now, ok: true, note: '' }));
+      else if (b.dataset.a === 'no') done(C.review(S.co, id, w, { now, ok: false, note: el.querySelector('#coEv').value.trim() }));
+      else if (b.dataset.a === 'qc') done(C.approve(S.co, id, w, { now, ok: true }));
+    });
   }
   function openCreate() {
     const ow = OW(), cur = S.current || {};
@@ -204,7 +250,7 @@ ${t.status !== '完成' ? `<div><button type="button" data-act="go">走去處理
   window.STUDIO_OPS = { near, open, walk, S, BATCH, report, renderArt };
 
   /* ---------- 掛進大樓 ---------- */
-  load();
+  load(); loadCo();
   let acc = 0;
   R.zone({
     id: 'studio-ops',

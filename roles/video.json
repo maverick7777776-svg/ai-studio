@@ -123,7 +123,8 @@
       "Noto CJK 字型（字幕中文正確顯示）",
       "auto-skill-finder（缺技能時先找現成的：已安裝→未啟用→skills.sh；安裝新技能要 Quan 同意）",
       "ffmpeg＋faster-whisper（剪、轉檔、字幕逐字稿）",
-      "gamedev-skills camera-systems（跟拍、取景、鏡頭平滑，vendor/gamedev-skills）"
+      "gamedev-skills camera-systems（跟拍、取景、鏡頭平滑，vendor/gamedev-skills）",
+      "3D 剪輯音效 skills/video/3d-edit-sound（錄 3D 世界→畫面事件表→剪點→聲音提示表 cue.mjs→分層混音→響度驗收→授權紀錄）"
     ],
     "connectors": [],
     "needsQuan": [

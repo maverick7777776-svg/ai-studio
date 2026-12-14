@@ -120,7 +120,8 @@
       "short-video-hyperframes（配進影片）",
       "hyperframes-talking-head-edit（口播影片配樂、音效與響度自驗）",
       "auto-skill-finder（缺技能時先找現成的：已安裝→未啟用→skills.sh；安裝新技能要 Quan 同意）",
-      "工具櫃 studio kit score <midi> [--pdf 輸出.pdf]（MIDI 排成樂譜 PDF；加 --role 自己的 id 會存報告並登記作品集）"
+      "工具櫃 studio kit score <midi> [--pdf 輸出.pdf]（MIDI 排成樂譜 PDF；加 --role 自己的 id 會存報告並登記作品集）",
+      "3D 剪輯音效 skills/video/3d-edit-sound（錄 3D 世界→畫面事件表→剪點→聲音提示表 cue.mjs→分層混音→響度驗收→授權紀錄）"
     ],
     "connectors": [],
     "needsQuan": [
