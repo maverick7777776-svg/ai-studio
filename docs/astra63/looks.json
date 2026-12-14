@@ -1,0 +1,65 @@
+[
+  {
+    "name": "深藍棒球外套",
+    "palette": {
+      "suit": "#222e54",
+      "hair": "#241e26",
+      "skin": "#ffd7bc",
+      "eyes": "#45261f",
+      "hood": "#f6f1ec",
+      "trim": "#bbcff0",
+      "medal": "#ffc565",
+      "device": "#bfc6d1",
+      "height": 1.04,
+      "head": 1.08,
+      "style": 5,
+      "accessory": 4
+    },
+    "chin": 1.3247862156965051,
+    "highest": 1.947266153588759,
+    "lowest": 0.023400000000000008,
+    "headFraction": 0.32355678004474825
+  },
+  {
+    "name": "米色連帽衫",
+    "palette": {
+      "suit": "#dfbf92",
+      "hair": "#241e26",
+      "skin": "#ffd7bc",
+      "eyes": "#45261f",
+      "hood": "#f6f1ec",
+      "trim": "#bbcff0",
+      "medal": "#ffc565",
+      "device": "#bfc6d1",
+      "height": 1.04,
+      "head": 1.08,
+      "style": 5,
+      "accessory": 4
+    },
+    "chin": 1.3247862156965051,
+    "highest": 1.947266153588759,
+    "lowest": 0.023400000000000008,
+    "headFraction": 0.32355678004474825
+  },
+  {
+    "name": "珍奶坐姿",
+    "palette": {
+      "suit": "#f2e3cd",
+      "hair": "#241e26",
+      "skin": "#ffd7bc",
+      "eyes": "#45261f",
+      "hood": "#f6f1ec",
+      "trim": "#bbcff0",
+      "medal": "#ffc565",
+      "device": "#bfc6d1",
+      "height": 1.04,
+      "head": 1.08,
+      "style": 5,
+      "accessory": 4
+    },
+    "chin": 1.0088074252965051,
+    "highest": 1.9866897601610258,
+    "lowest": 0.023400000000000008,
+    "headFraction": 0.4980835507359425
+  }
+]
