@@ -230,10 +230,13 @@ body:not(.ow) #owMap,body:not(.ow) #owPrompt,body:not(.ow) #owTalk{display:none}
       if (ds < 1.3 && !FL[boss.fi].roof && ds < dn) return { k: 'stairs', label: '走樓梯' };
     }
     const g = gymSpotNear();
+    // AI 伺服器工作站：站在工作台前（比同事更近）時優先給工作台，同事路過不會搶走互動
+    // 工作站模組：AI 伺服器工作區（dashboard/realism/ai-server.js）、工作室營運三場地（dashboard/realism/studio-ops.js）
+    let ais = null; for (const M of [window.AI_SERVER, window.STUDIO_OPS]) { if (ais || !M || !M.near) continue; try { const a = M.near(fi, p.x, p.z); if (a) ais = { ...a, mod: M }; } catch (e) { /* 工作區出錯不影響走路 */ } }
+    if (ais && id && !(S.talk && S.talk.d.role.id === id)) { const q = list.find(n => n.id === id); if (q && ais.dist != null && ais.dist < Math.hypot(q.x - p.x, q.z - p.z)) return { k: 'ais', id: ais.id, label: ais.label, mod: ais.mod }; }
     if (id) { const o = list.find(n => n.id === id).d; if (!g || (S.talk && S.talk.d === o) || Math.hypot(o.body.position.x - p.x, o.body.position.z - p.z) < g.dist) return { k: 'doll', d: o, label: `和${o.role.name}（${o.role.post}）說話` }; }
     if (g) return g;
-    const AIS = window.AI_SERVER;   // AI 伺服器助理工作區：總台與各站（dashboard/realism/ai-server.js）
-    if (AIS && AIS.near) { try { const a = AIS.near(fi, p.x, p.z); if (a) return { k: 'ais', id: a.id, label: a.label }; } catch (e) { /* 工作區出錯不影響走路 */ } }
+    if (ais) return { k: 'ais', id: ais.id, label: ais.label, mod: ais.mod };   // AI 伺服器各站、總台；秘書台、治理室、創作台
     const LIB = window.YUYU_LIBRARY;   // 圖書館（另一條線做的 dashboard/library/）：靠近書架就能翻書
     if (LIB && LIB.nearBook) { try { const bk = LIB.nearBook(fi, p.x, p.z); if (bk) return { k: 'book', id: bk.id, label: `翻閱《${bk.title}》` }; } catch (e) { /* 圖書館出錯不影響走路 */ } }
     if (!S.out) {
@@ -253,7 +256,7 @@ body:not(.ow) #owMap,body:not(.ow) #owPrompt,body:not(.ow) #owTalk{display:none}
     else if (n.k === 'stairs') { const opt = []; if (boss.fi + 1 < FL.length) opt.push({ label: `上樓・${FL[boss.fi + 1].tag}`, sub: FL[boss.fi + 1].name, fn: () => travel(boss.fi + 1, 'stairs') }); if (boss.fi > 0) opt.push({ label: `下樓・${FL[boss.fi - 1].tag}`, sub: FL[boss.fi - 1].name, fn: () => travel(boss.fi - 1, 'stairs') }); openSheet('樓梯', opt); }
     else if (n.k === 'sand') O.openSand();
     else if (n.k === 'book') window.YUYU_LIBRARY.openBook(n.id);
-    else if (n.k === 'ais') window.AI_SERVER.open(n.id);
+    else if (n.k === 'ais') (n.mod || window.AI_SERVER).open(n.id);
   }
   /* ---------- 說話：回什麼由角色自己的思維決定（WORLD_CORE.composeReply），不是寫死的台詞 ---------- */
   const PERIOD_HI = WC.PERIOD_HI;

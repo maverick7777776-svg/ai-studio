@@ -1,6 +1,9 @@
-/* AI 伺服器 1–14 集助理工作區・第一批（2026-12-14，老闆確認分區表後開工）
+/* AI 伺服器 1–14 集助理工作區＋第二季電力四站（2026-12-14，老闆確認分區表後開工；18:40 老闆要求一路蓋完第 2–5 批）
  *
- * 這批蓋的：3F 分析區東牆「AI 伺服器總台」看板、4F AI 開發區第 1 站（整座機櫃爆炸拆解）、第 7 站（網路）、第 8 站（自研晶片）工作台。
+ * 第 1 批：3F 分析區東牆「AI 伺服器總台」看板、4F AI 開發區第 1 站（整座機櫃爆炸拆解）、第 7 站（網路）、第 8 站（自研晶片）工作台。
+ * 第 2 批：2F AI 實作教室第 2–6 站（晶圓、TSV、HBM 堆疊、CoWoS、載板）。第 3 批：B2 第 9–11 站（冷板、熱交換、電源架）、RF 第 12 站（電塔）。
+ * 第 4 批：4F 測試實驗室第 13–14 站（燒機、主機板）、2F 會議室白板（開會→紀錄→派工）、3F 金融辦公室量化證據桌。
+ * 第 5 批：第二季電力四站：RF 機電區發電、1F 戶外東北角輸配電、B1 停車層儲能、1F 戶外北側燃料電池（研究卡 dashboard/ai-server/power-s2.json）。
  * 位置與分站都讀 dashboard/world/zoning.js；每集內容讀 dashboard/ai-server/teardown-1-14.json；規則在 dashboard/ai-server/core/stations.js。
  * 這是助理工作區，不是展覽：每站都能查資料（翻原集與研究書）、看分析（研究卡）、開派工單、把證據送 3F 金融辦公室證據桌；
  * 量化只當證據層，不是買賣訊號、不接下單；106 家只畫來源有的分段計數與具名 4 家，其餘標待補，不編造。
@@ -10,15 +13,15 @@
   'use strict';
   const R = window.OFFICE_REALISM; if (!R) return;
   const ZN = window.YUYU_ZONING, K = window.AI_SERVER_CORE; if (!ZN || !K) return;
-  const PI = Math.PI, Y0 = 0.125, BATCH = 1;
-  let T = null, DATA = null, PLAN = [];
-  const S = { hub: null, rack: null, kiosks: {}, explode: 0, explodeGoal: 0, spin: 0, spinGoal: 0, glow: { key: '', until: 0 }, state: K.emptyState(), loaded: false, open: null };
+  const PI = Math.PI, Y0 = 0.125, BATCH = 5;
+  let T = null, DATA = null, PLAN = [], PDATA = null, PPLAN = [];
+  const S = { hub: null, rack: null, kiosks: {}, benches: {}, board: null, desk: null, explode: 0, explodeGoal: 0, spin: 0, spinGoal: 0, glow: { key: '', until: 0 }, state: K.emptyState(), loaded: false, open: null };
   const reduce = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   const LC = () => window.LIFE_CORE || null;
   const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const nowIso = () => new Date(Date.now() + 8 * 3600e3).toISOString().replace('Z', '+08:00');
-  const FLOOR_NAME = { '2F': '2F AI 實作教室', '3F': '3F', '4F': '4F', B2: 'B2 機房層', RF: 'RF 屋頂' };
-  const ROOM_NAME = { rnd: 'AI 開發區', lab: '測試實驗室', workshop: 'AI 實作教室', pumps: '加壓機房', tanks: '水箱室', elec: '電氣室', solar: '太陽能板', intel: '分析區' };
+  const ROOM_NAME = { rnd: 'AI 開發區', lab: '測試實驗室', workshop: 'AI 實作教室', pumps: '加壓機房', tanks: '水箱室', elec: '電氣室', solar: '太陽能板', intel: '分析區',
+    mech: '機電區', parking: '停車層', 'site-east': '戶外東北角', 'site-north': '戶外北側', meet: '會議室', fin: '金融辦公室' };
   const where = s => `${s.floor} ${ROOM_NAME[s.room] || s.room}`;
 
   /* ---------- 資料：teardown 用 fetch（不改原檔），存檔用 localStorage（壞檔退備份） ---------- */
@@ -27,6 +30,9 @@
     const url = new URL('ai-server/teardown-1-14.json', document.baseURI).href;
     fetch(url).then(r => (r.ok ? r.json() : Promise.reject(r.status))).then(j => { DATA = j; PLAN = K.stationPlan(ZN, DATA); S.loaded = true; drawAll(); })
       .catch(e => { console.warn('AI 伺服器資料讀不到', e); S.loadErr = String(e); drawAll(); });
+    PPLAN = K.powerPlan(ZN, null);
+    fetch(new URL('ai-server/power-s2.json', document.baseURI).href).then(r => (r.ok ? r.json() : Promise.reject(r.status))).then(j => { PDATA = j; PPLAN = K.powerPlan(ZN, PDATA); drawAll(); })
+      .catch(e => { console.warn('電力研究卡讀不到', e); S.powerErr = String(e); });
   }
   function save() {
     try { const prev = localStorage.getItem(K.SAVE_KEY); if (prev) localStorage.setItem(K.SAVE_KEY + '.bak', prev); localStorage.setItem(K.SAVE_KEY, K.pack(LC(), S.state, nowIso())); } catch (e) { /* 無痕模式存不了：只留在這次 */ }
@@ -227,16 +233,217 @@
     x.fillStyle = '#5b6573'; font(x, 16, 600); x.fillText('量化只當證據層，不是買賣訊號｜原集鎖定，研究另寫成對', 28, H - 20);
     t.needsUpdate = true;
   }
-  function drawAll() { drawHub(); Object.keys(S.kiosks).forEach(ep => drawKiosk(+ep)); updateRackLabels(); }
+  function drawAll() { drawHub(); Object.keys(S.kiosks).forEach(ep => drawKiosk(+ep)); Object.keys(S.benches).forEach(drawBench); drawBoard(); drawDesk(); updateRackLabels(); }
+
+  /* ---------- 第 2–5 批：通用工作台（桌上縮小模型可爆炸拆解＋背後螢幕），戶外與大型設備落地放 ----------
+   * 每個模型由 3–4 層組成，每層有拆開方向 dir（公尺）與層內展開 spread（第 k 個零件多移 spread×k），拆解滑桿 0→1。
+   * 本體靜止那一層照常擋路（走位格會繞開），會動的層標 keep＋noNav，不併進靜態網格。 */
+  let MT = null;
+  function mats() {
+    if (MT) return MT;
+    const m = o => std(o);
+    MT = { steel: m({ color: 0x2a2d33, roughness: 0.42, metalness: 0.75 }), alu: m({ color: 0xa7adb5, roughness: 0.3, metalness: 0.85 }), si: m({ color: 0x1f2a3a, roughness: 0.18, metalness: 0.65 }),
+      siTop: m({ color: 0x46607e, roughness: 0.15, metalness: 0.7 }), cu: m({ color: 0xc9773a, roughness: 0.3, metalness: 0.95 }), gold: m({ color: 0xd4ac4f, roughness: 0.3, metalness: 0.95 }),
+      pcb: m({ color: 0x1f5a3a, roughness: 0.6 }), abf: m({ color: 0xb8b86a, roughness: 0.55 }), ceramic: m({ color: 0xe8e4da, roughness: 0.35 }), dark: m({ color: 0x15171b, roughness: 0.5, metalness: 0.3 }),
+      paint: m({ color: 0x8d9aa5, roughness: 0.55, metalness: 0.35 }), green: m({ color: 0x5e7d64, roughness: 0.6, metalness: 0.2 }), white: m({ color: 0xe6e8ea, roughness: 0.45, metalness: 0.2 }),
+      concrete: m({ color: 0xa8a49c, roughness: 0.92 }), yellow: m({ color: 0xf2c21a, roughness: 0.5 }), wood: m({ color: 0x8a6a4a, roughness: 0.7 }), top: m({ color: 0xd9d4c8, roughness: 0.6 }),
+      hot: m({ color: 0xd0453a, roughness: 0.4, metalness: 0.5 }), cold: m({ color: 0x3a7bd0, roughness: 0.4, metalness: 0.5 }),
+      glass: new T.MeshStandardMaterial({ color: 0x9fc4e8, roughness: 0.05, metalness: 0.1, transparent: true, opacity: 0.35, depthWrite: false }),
+      beam: new T.MeshBasicMaterial({ color: 0x9a6bff, transparent: true, opacity: 0.5, depthWrite: false }) };
+    const wt = canvasTex(256, 256), wx = wt.userData.c.getContext('2d'); wx.fillStyle = '#1b2433'; wx.fillRect(0, 0, 256, 256);
+    for (let j = 0; j < 16; j++) for (let i = 0; i < 16; i++) { const cx = i * 16 + 8 - 128, cz = j * 16 + 8 - 128; if (cx * cx + cz * cz > 118 * 118) continue; wx.fillStyle = (i + j) % 5 ? '#3b5878' : '#5a7da3'; wx.fillRect(i * 16 + 1, j * 16 + 1, 14, 14); }
+    wt.needsUpdate = true; MT.wafer = std({ map: wt, roughness: 0.12, metalness: 0.7 });
+    return MT;
+  }
+  function cyl(g, r, h, m, x, y, z, rx = 0, rz = 0, seg = 20) { const o = new T.Mesh(new T.CylinderGeometry(r, r, h, seg), m); o.position.set(x, y, z); o.rotation.x = rx; o.rotation.z = rz; o.castShadow = true; o.receiveShadow = true; g.add(o); return o; }
+  // 每個模型：{ big：落地大型設備（不放桌上）, size：[寬, 高, 深]（擋路與螢幕位置）, build(L) }；L(dir, spread) 開一層
+  const MODELS = {
+    wafer: { size: [0.5, 0.3, 0.4], build(L, M) {
+      const a = L([0, 0, 0]); cyl(a, 0.07, 0.03, M.alu, 0, 0.015, 0); cyl(a, 0.17, 0.008, M.wafer, 0, 0.034, 0, 0, 0, 48);
+      const b = L([0, 0.1, 0], [0.03, 0, 0]); [-0.04, 0.04].forEach(x => { box(b, 0.07, 0.006, 0.09, M.si, x, 0.045, 0, false); box(b, 0.05, 0.003, 0.07, M.siTop, x, 0.05, 0, false); });
+      const c = L([0, 0.2, 0]); box(c, 0.16, 0.004, 0.16, M.glass, 0, 0.11, 0, false); const bm = cyl(c, 0.012, 0.16, M.beam, 0, 0.19, 0); bm.castShadow = false;
+      const d = L([0, 0.12, 0.06]); box(d, 0.22, 0.05, 0.08, M.dark, 0, 0.29, 0.1, false); } },
+    tsv: { size: [0.5, 0.3, 0.4], build(L, M) {
+      const a = L([0, 0, 0]); box(a, 0.32, 0.03, 0.2, M.si, 0, 0.015, 0);
+      const b = L([0, 0.06, 0], [0, 0.004, 0]); for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) cyl(b, 0.008, 0.05, M.cu, -0.105 + i * 0.07, 0.04, -0.06 + j * 0.06, 0, 0, 10);
+      const c = L([0, 0.14, 0]); box(c, 0.32, 0.02, 0.2, M.glass, 0, 0.07, 0, false);
+      const d = L([0, 0.22, 0]); const bit = new T.Mesh(new T.ConeGeometry(0.02, 0.08, 16), M.alu); bit.position.set(0, 0.14, 0); bit.rotation.x = PI; d.add(bit); cyl(d, 0.01, 0.1, M.steel, 0, 0.23, 0); } },
+    hbm: { size: [0.5, 0.32, 0.4], build(L, M) {
+      const a = L([0, 0, 0]); box(a, 0.24, 0.012, 0.18, M.pcb, 0, 0.006, 0); box(a, 0.16, 0.012, 0.12, M.siTop, 0, 0.018, 0);
+      const b = L([0, 0.03, 0], [0, 0.022, 0]); for (let k = 0; k < 8; k++) { const d = box(b, 0.15, 0.008, 0.11, k % 2 ? M.si : M.siTop, 0, 0.03 + k * 0.009, 0, false); d.userData.k = k; }
+      const c = L([0, 0.1, 0], [0.012, 0, 0]); for (let k = 0; k < 6; k++) cyl(c, 0.004, 0.08, M.cu, -0.06 + k * 0.024, 0.07, 0, 0, 0, 8);
+      const d = L([0, 0.28, 0]); box(d, 0.17, 0.01, 0.13, M.alu, 0, 0.11, 0, false); } },
+    cowos: { size: [0.55, 0.32, 0.42], build(L, M) {
+      const a = L([0, 0, 0]); box(a, 0.36, 0.02, 0.26, M.pcb, 0, 0.01, 0); for (let i = 0; i < 10; i++) for (let j = 0; j < 7; j++) box(a, 0.012, 0.004, 0.012, M.gold, -0.162 + i * 0.036, 0.022, -0.108 + j * 0.036, false);
+      const b = L([0, 0.06, 0]); box(b, 0.28, 0.008, 0.18, M.si, 0, 0.028, 0, false);
+      const c = L([0, 0.13, 0], [0, 0, 0]); [-0.035, 0.035].forEach(x => box(c, 0.065, 0.012, 0.12, M.siTop, x, 0.04, 0, false));
+      [[-0.105, -0.05], [-0.105, 0.05], [0.105, -0.05], [0.105, 0.05]].forEach(([x, z]) => box(c, 0.045, 0.03, 0.05, M.si, x, 0.05, z, false));
+      const d = L([0, 0.26, 0]); box(d, 0.3, 0.012, 0.2, M.alu, 0, 0.08, 0, false); } },
+    substrate: { size: [0.5, 0.3, 0.4], build(L, M) {
+      const a = L([0, 0, 0]); for (let i = 0; i < 8; i++) for (let j = 0; j < 6; j++) { const s = new T.Mesh(new T.SphereGeometry(0.008, 8, 6), M.gold); s.position.set(-0.13 + i * 0.037, 0.008, -0.09 + j * 0.036); a.add(s); }
+      const b = L([0, 0.02, 0], [0, 0.03, 0]); for (let k = 0; k < 6; k++) box(b, 0.34, 0.006, 0.24, k % 2 ? M.cu : M.abf, 0, 0.02 + k * 0.007, 0, false);
+      const c = L([0, 0.2, 0]); box(c, 0.2, 0.012, 0.14, M.si, 0, 0.07, 0, false); } },
+    coldplate: { size: [0.55, 0.32, 0.42], build(L, M) {
+      const a = L([0, 0, 0]); box(a, 0.4, 0.016, 0.28, M.pcb, 0, 0.008, 0); [-0.08, 0.08].forEach(x => box(a, 0.1, 0.01, 0.1, M.si, x, 0.021, 0, false));
+      const b = L([0, 0.08, 0], [0, 0, 0]); [-0.08, 0.08].forEach(x => { box(b, 0.13, 0.02, 0.13, M.cu, x, 0.04, 0, false); for (let f = 0; f < 6; f++) box(b, 0.11, 0.02, 0.004, M.cu, x, 0.06, -0.05 + f * 0.02, false); });
+      const c = L([0, 0.16, 0]); cyl(c, 0.012, 0.3, M.cold, 0, 0.1, -0.06, 0, PI / 2, 12); cyl(c, 0.012, 0.3, M.hot, 0, 0.1, 0.06, 0, PI / 2, 12);
+      const d = L([0.14, 0.1, 0]); box(d, 0.08, 0.14, 0.18, M.white, 0.2, 0.08, 0, false); } },
+    heatx: { size: [0.6, 0.42, 0.42], build(L, M) {
+      const a = L([0, 0, 0]); box(a, 0.44, 0.02, 0.26, M.steel, 0, 0.01, 0); [-0.21, 0.21].forEach(x => box(a, 0.02, 0.22, 0.26, M.steel, x, 0.12, 0));
+      const b = L([0, 0, 0], [0.012, 0, 0]); for (let k = 0; k < 14; k++) box(b, 0.006, 0.18, 0.22, M.alu, -0.17 + k * 0.026, 0.12, 0, false);
+      const c = L([0, 0, 0.12]); cyl(c, 0.016, 0.42, M.hot, 0, 0.2, 0.14, 0, PI / 2, 12); cyl(c, 0.016, 0.42, M.cold, 0, 0.06, 0.14, 0, PI / 2, 12);
+      const d = L([0, 0.16, 0]); cyl(d, 0.1, 0.02, M.dark, 0, 0.25, 0, 0, 0, 24); box(d, 0.44, 0.02, 0.26, M.paint, 0, 0.235, 0, false); } },
+    psu: { size: [0.6, 0.3, 0.42], build(L, M) {
+      const a = L([0, 0, 0]); box(a, 0.48, 0.012, 0.3, M.steel, 0, 0.006, 0); box(a, 0.48, 0.012, 0.3, M.steel, 0, 0.11, 0); [-0.24, 0.24].forEach(x => box(a, 0.012, 0.11, 0.3, M.steel, x, 0.058, 0));
+      const b = L([0, 0, -0.18], [0, 0, -0.012]); for (let k = 0; k < 6; k++) { box(b, 0.07, 0.09, 0.27, M.paint, -0.19 + k * 0.076, 0.058, 0, false); box(b, 0.05, 0.02, 0.004, new T.MeshBasicMaterial({ color: 0x3ad67a }), -0.19 + k * 0.076, 0.09, -0.137, false); }
+      const c = L([0, 0, 0.14]); box(c, 0.46, 0.04, 0.012, M.cu, 0, 0.06, 0.16, false); box(c, 0.46, 0.02, 0.012, M.cu, 0, 0.1, 0.16, false);
+      const d = L([0, 0.16, 0]); box(d, 0.14, 0.06, 0.1, M.yellow, 0, 0.16, 0, false); } },
+    pylon: { size: [0.5, 0.62, 0.42], build(L, M) {
+      const a = L([0, 0, 0]); box(a, 0.3, 0.02, 0.3, M.concrete, 0, 0.01, 0);
+      for (let k = 0; k < 4; k++) { const sx = k % 2 ? 1 : -1, sz = k < 2 ? 1 : -1, leg = box(a, 0.012, 0.5, 0.012, M.alu, sx * 0.06, 0.26, sz * 0.06, false); leg.rotation.z = -sx * 0.12; leg.rotation.x = sz * 0.12; }
+      for (let y = 0.1; y < 0.5; y += 0.09) { const w = 0.24 - y * 0.32; box(a, w, 0.006, 0.006, M.alu, 0, y, w / 2, false); box(a, w, 0.006, 0.006, M.alu, 0, y, -w / 2, false); box(a, 0.006, 0.006, w, M.alu, w / 2, y, 0, false); box(a, 0.006, 0.006, w, M.alu, -w / 2, y, 0, false); }
+      const b = L([0, 0.12, 0], [0, 0.03, 0]); [0.44, 0.52].forEach(y => { box(b, 0.36, 0.012, 0.012, M.alu, 0, y, 0, false); [-0.16, 0.16].forEach(x => cyl(b, 0.008, 0.05, M.ceramic, x, y - 0.03, 0, 0, 0, 8)); });
+      const c = L([0, 0.12, 0.14]); [-0.16, 0.16].forEach(x => cyl(c, 0.003, 0.4, M.dark, x, 0.4, 0, PI / 2, 0, 6)); } },
+    burnin: { size: [0.6, 0.42, 0.42], build(L, M) {
+      const a = L([0, 0, 0]); box(a, 0.5, 0.3, 0.02, M.white, 0, 0.15, 0.17); box(a, 0.5, 0.02, 0.36, M.white, 0, 0.01, 0); box(a, 0.5, 0.02, 0.36, M.white, 0, 0.3, 0); [-0.25, 0.25].forEach(x => box(a, 0.02, 0.3, 0.36, M.white, x, 0.15, 0));
+      const b = L([0, 0, -0.26]); box(b, 0.48, 0.28, 0.015, M.glass, 0, 0.15, -0.185, false); box(b, 0.04, 0.015, 0.03, M.steel, 0.18, 0.15, -0.2, false);
+      const c = L([0, 0, -0.18], [0, 0, 0]); box(c, 0.44, 0.012, 0.3, M.pcb, 0, 0.12, 0, false); for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) box(c, 0.05, 0.015, 0.05, M.dark, -0.15 + i * 0.1, 0.133, -0.08 + j * 0.08, false);
+      const d = L([0, 0.22, -0.18], [0, 0.01, 0]); for (let i = 0; i < 4; i++) box(d, 0.03, 0.004, 0.03, M.si, -0.15 + i * 0.1, 0.145, 0, false); } },
+    pcb: { size: [0.6, 0.3, 0.42], build(L, M) {
+      const a = L([0, 0, 0]); box(a, 0.44, 0.006, 0.3, M.pcb, 0, 0.003, 0);
+      const b = L([0, 0.02, 0], [0, 0.018, 0]); for (let k = 0; k < 4; k++) box(b, 0.44, 0.003, 0.3, k % 2 ? M.cu : M.pcb, 0, 0.01 + k * 0.005, 0, false);
+      const c = L([0, 0.1, 0], [0.01, 0, 0]); [[-0.14, 0.05, 0.06, 0.06], [-0.04, -0.06, 0.04, 0.04], [0.06, 0.05, 0.05, 0.05], [0.15, -0.07, 0.03, 0.05]].forEach(([x, z, w, d]) => box(c, w, 0.012, d, M.dark, x, 0.04, z, false));
+      const d = L([0, 0, 0.12]); box(d, 0.3, 0.03, 0.03, M.dark, 0, 0.03, 0.15, false); box(d, 0.3, 0.008, 0.02, M.gold, 0, 0.05, 0.15, false); } },
+    turbine: { size: [0.7, 0.42, 0.42], build(L, M) {
+      const a = L([0, 0, 0]); box(a, 0.56, 0.03, 0.26, M.steel, 0, 0.015, 0); box(a, 0.16, 0.16, 0.18, M.green, 0.2, 0.11, 0);
+      const b = L([0, 0.05, 0], [0.02, 0, 0]); cyl(b, 0.012, 0.5, M.alu, -0.02, 0.13, 0, 0, PI / 2, 12); for (let k = 0; k < 6; k++) cyl(b, 0.045 + k * 0.009, 0.012, M.alu, -0.2 + k * 0.03, 0.13, 0, 0, PI / 2, 18);
+      const c = L([0, 0.2, 0]); const half = new T.Mesh(new T.CylinderGeometry(0.11, 0.11, 0.3, 24, 1, true, 0, PI), M.paint); half.rotation.z = PI / 2; half.rotation.y = PI / 2; half.position.set(-0.08, 0.13, 0); half.material.side = T.DoubleSide; c.add(half);
+      const d = L([0, 0.1, 0.12]); box(d, 0.12, 0.1, 0.012, M.yellow, 0.2, 0.25, 0.1, false); } },
+    // ---- 落地大型設備（第二季電力）----
+    transformer: { big: true, size: [1.5, 1.35, 1.0], build(L, M) {
+      const a = L([0, 0, 0]); box(a, 1.6, 0.12, 1.1, M.concrete, 0, 0.0, 0); box(a, 0.9, 1.0, 0.6, M.green, 0, 0.6, 0); box(a, 0.94, 0.04, 0.64, M.green, 0, 1.11, 0);
+      const b = L([0, 0, 0], [0.05, 0, 0]); [-1, 1].forEach(s => { for (let k = 0; k < 5; k++) box(b, 0.025, 0.8, 0.5, M.green, s * (0.5 + k * 0.045), 0.55, 0, false); });
+      const c = L([0, 0.35, 0], [0.012, 0, 0]); [-0.28, 0, 0.28].forEach(x => { cyl(c, 0.05, 0.28, M.ceramic, x, 1.27, 0.08, 0, 0, 14); for (let r = 0; r < 4; r++) cyl(c, 0.075, 0.02, M.ceramic, x, 1.17 + r * 0.06, 0.08, 0, 0, 14); });
+      const d = L([0, 0.25, -0.2]); [-0.28, 0, 0.28].forEach(x => cyl(d, 0.012, 0.6, M.dark, x, 1.5, 0.08 - 0.3, PI / 2.6, 0, 6)); box(d, 0.4, 0.3, 0.02, M.yellow, 0, 0.75, -0.31, false); } },
+    battery: { big: true, size: [1.4, 1.5, 0.7], build(L, M) {
+      const a = L([0, 0, 0]); box(a, 1.3, 0.06, 0.6, M.concrete, 0, 0.03, 0); box(a, 1.12, 1.34, 0.4, M.steel, 0, 0.74, 0.05); box(a, 1.2, 1.4, 0.04, M.white, 0, 0.76, 0.28); [-0.6, 0.6].forEach(x => box(a, 0.04, 1.4, 0.6, M.white, x, 0.76, 0)); box(a, 1.2, 0.04, 0.6, M.white, 0, 1.46, 0);
+      const b = L([0, 0, -0.5], [0.0, 0, 0]); box(b, 0.58, 1.36, 0.02, M.white, -0.3, 0.76, -0.3, false); box(b, 0.58, 1.36, 0.02, M.white, 0.3, 0.76, -0.3, false);
+      const c = L([0, 0, -0.32], [0, 0, -0.03]); for (let k = 0; k < 6; k++) { box(c, 1.08, 0.16, 0.5, M.dark, 0, 0.2 + k * 0.21, 0, false); box(c, 0.1, 0.03, 0.004, new T.MeshBasicMaterial({ color: 0x3ad67a }), 0.42, 0.24 + k * 0.21, -0.253, false); }
+      const d = L([0.5, 0, 0]); box(d, 0.3, 0.8, 0.5, M.paint, 0.88, 0.46, 0, false); } },
+    fuelcell: { big: true, size: [1.5, 1.5, 0.9], build(L, M) {
+      const a = L([0, 0, 0]); box(a, 1.6, 0.12, 1.0, M.concrete, 0, 0.0, 0); box(a, 1.3, 0.1, 0.8, M.white, 0, 0.11, 0); [-0.65, 0.65].forEach(x => box(a, 0.04, 1.2, 0.8, M.white, x, 0.76, 0)); box(a, 1.3, 1.2, 0.04, M.white, 0, 0.76, 0.38);
+      const b = L([0, 0.45, 0], [0, 0, 0]); box(b, 1.34, 0.05, 0.84, M.white, 0, 1.38, 0, false); box(b, 1.26, 1.1, 0.03, M.white, 0, 0.76, -0.385, false);
+      const c = L([0, 0, -0.2], [0, 0.03, 0]); for (let k = 0; k < 12; k++) box(c, 0.5, 0.05, 0.5, k % 2 ? M.ceramic : M.dark, -0.25, 0.25 + k * 0.08, 0, false); for (let k = 0; k < 12; k++) box(c, 0.5, 0.05, 0.5, k % 2 ? M.ceramic : M.dark, 0.3, 0.25 + k * 0.08, 0, false);
+      const d = L([0, 0, 0.3]); cyl(d, 0.04, 1.0, M.yellow, -0.55, 0.3, 0.5, PI / 2, 0, 12); cyl(d, 0.04, 0.3, M.yellow, -0.55, 0.16, 0.5, 0, 0, 12); } },
+  };
+  // 蓋一個工作台：key＝'ep2'／'p-gen'；info＝{ anchor, stand, model }
+  function buildBench(key, info, g) {
+    const md = MODELS[info.model]; if (!md) return;
+    const M = mats(), A = info.anchor, root = new T.Group(); root.position.set(A.x, Y0, A.z); root.rotation.y = info.stand ? info.stand.h : 0; root.name = 'ai-bench-' + key; g.add(root);
+    const [W, Hm, D] = md.size, base = md.big ? 0 : 0.86;
+    if (!md.big) {   // 實驗桌：不鏽鋼腳＋淺色桌面，前緣黃色安全邊
+      box(root, W + 0.5, 0.04, D + 0.18, M.top, 0, 0.84, 0); [-1, 1].forEach(sx => [-1, 1].forEach(sz => box(root, 0.04, 0.82, 0.04, M.alu, sx * (W / 2 + 0.2), 0.41, sz * (D / 2 + 0.04))));
+      box(root, W + 0.5, 0.012, 0.012, M.yellow, 0, 0.86, -(D + 0.18) / 2 - 0.004, false); box(root, W + 0.4, 0.03, D, M.alu, 0, 0.12, 0);
+    }
+    const SC = md.big ? 1 : 1.35, mg = new T.Group(); mg.position.set(0, base, md.big ? 0 : -0.02); mg.scale.setScalar(SC); root.add(mg);   // 桌上模型放大 1.35 倍，站著看得清楚
+    const layers = [];
+    const L = (dir, spread) => { const lg = new T.Group(); mg.add(lg); const isStatic = !layers.length; layers.push({ g: lg, dir, spread: spread || [0, 0, 0], kids: null, static: isStatic }); return lg; };
+    md.build(L, M);
+    layers.forEach(l => { l.kids = l.g.children.map((c, k) => ({ o: c, base: c.position.clone(), k })); if (!l.static) dyn(l.g); });
+    // 螢幕：桌上的立在模型後方；落地設備的掛在設備正面上方
+    const tex = canvasTex(1024, 640), sc = new T.Group(); sc.position.set(0, md.big ? Hm + 0.42 : base + Hm * SC + 0.36, md.big ? -D / 2 - 0.06 : D / 2 + 0.02); sc.rotation.x = md.big ? 0.12 : -0.08; root.add(sc);
+    box(sc, 0.86, 0.56, 0.035, M.dark, 0, 0, 0.02); screen(sc, tex, 0.82, 0.5125, 0, 0, 0, PI, 0.9);
+    if (md.big) { [-0.36, 0.36].forEach(x => box(root, 0.04, Hm + 0.2, 0.04, M.alu, x, (Hm + 0.2) / 2, -D / 2 - 0.08)); } else box(root, 0.05, Hm * SC + 0.1, 0.05, M.alu, 0, base + (Hm * SC + 0.1) / 2, D / 2 + 0.05);
+    S.benches[key] = { key, tex, info, layers, explode: 0.35, goal: 0.35, root };
+    benchPose(S.benches[key]); drawBench(key);
+  }
+  function benchPose(b) {
+    const n = b.layers.length, lv = b.explode;
+    b.layers.forEach((l, i) => { const o = ease01(Math.min(1, Math.max(0, (lv * n - i * 0.6) / 1.2)));
+      l.g.position.set(l.dir[0] * o, l.dir[1] * o, l.dir[2] * o);
+      if (l.spread[0] || l.spread[1] || l.spread[2]) l.kids.forEach(c => c.o.position.set(c.base.x + l.spread[0] * c.k * o - l.spread[0] * (l.kids.length - 1) * o / 2, c.base.y + l.spread[1] * c.k * o, c.base.z + l.spread[2] * c.k * o)); });
+  }
+  const ease01 = t => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
+  function benchTick(dt) {
+    const k = reduce() ? 1 : Math.min(1, dt * 3.2);
+    Object.values(S.benches).forEach(b => { if (Math.abs(b.goal - b.explode) < 1e-3) { if (b.explode !== b.goal) { b.explode = b.goal; benchPose(b); } return; } b.explode += (b.goal - b.explode) * k; benchPose(b); });
+  }
+  const benchCard = (key, lv) => key.startsWith('p-') ? (PDATA ? K.powerCard(PDATA, key.slice(2), lv) : null) : (DATA ? K.stationCard(DATA, +key.slice(2), lv) : null);
+  function drawBench(key) {
+    const b = S.benches[key]; if (!b) return; const t = b.tex, x = t.userData.c.getContext('2d'), W = 1024, H = 640, pw = key.startsWith('p-');
+    x.fillStyle = '#0b1017'; x.fillRect(0, 0, W, H); x.fillStyle = pw ? '#f2c21a' : '#4fb3ff'; x.fillRect(0, 0, W, 6);
+    const c = benchCard(key, b.goal);
+    x.fillStyle = '#f2ead8'; font(x, 42); x.fillText(clip(x, c ? (pw ? `電力・${c.title}` : `第 ${c.ep} 集・${c.title}`) : '讀取中……', 960), 28, 62);
+    if (!c) { t.needsUpdate = true; return; }
+    x.fillStyle = '#9aa5b4'; font(x, 20, 600); x.fillText(clip(x, `${c.guide.name || ''}（${c.guide.skill || ''}）・按 E 開研究卡`, 960), 28, 98);
+    c.layers.forEach((l, i) => { const y = 130 + i * (60 + l.open * 18), w = 500 - i * 36, xx = 28 + l.open * i * 22;
+      x.fillStyle = (pw ? ['#f2c21a', '#e8c36a', '#ff8a6a', '#7cc4ff'] : ['#4fb3ff', '#7cc4ff', '#e8c36a', '#ff8a6a'])[i % 4]; x.globalAlpha = 0.3 + 0.7 * (0.4 + 0.6 * l.open); x.fillRect(xx, y, w, 46); x.globalAlpha = 1;
+      x.fillStyle = '#0b1017'; font(x, 22, 800); x.fillText(clip(x, l.name, w - 24), xx + 12, y + 31); });
+    const R2 = 590; x.fillStyle = '#c9d1db'; font(x, 22); x.fillText('瓶頸', R2, 150); x.fillStyle = '#ffd2d2'; font(x, 22, 700); wrap(x, c.bottleneck, 400, 3).forEach((l, k) => x.fillText(l, R2, 182 + k * 30));
+    x.fillStyle = '#c9d1db'; font(x, 22); x.fillText('錢流', R2, 300); x.fillStyle = '#d8f0e0'; font(x, 22, 700); wrap(x, c.moneyFlow, 400, 3).forEach((l, k) => x.fillText(l, R2, 332 + k * 30));
+    if (pw) { const pend = c.facts.filter(f => f.check).length; x.fillStyle = '#c9d1db'; font(x, 22); x.fillText('出處', R2, 450); x.fillStyle = '#e8c36a'; font(x, 20, 700); x.fillText(clip(x, `${c.sources.length} 個出處・${pend} 條待核對`, 400), R2, 480); x.fillText(clip(x, `原作：${c.source.status || ''}（${c.source.reason || ''}）`, 400), R2, 510); }
+    else { x.fillStyle = '#c9d1db'; font(x, 22); x.fillText('流向', R2, 450); x.fillStyle = '#7cc4ff'; font(x, 22, 700); x.fillText(clip(x, c.flow, 400), R2, 482); }
+    x.fillStyle = '#5b6573'; font(x, 16, 600); x.fillText(pw ? '量化只當證據層，不是買賣訊號｜數字附出處，沒核對標待核對' : '量化只當證據層，不是買賣訊號｜原集鎖定，研究另寫成對', 28, H - 20);
+    t.needsUpdate = true;
+  }
+
+  /* ---------- 2F 會議白板、3F 量化證據桌 ---------- */
+  function buildBoard(w, g) {
+    const M = mats(), A = w.anchor, root = new T.Group(); root.position.set(A.x, Y0, A.z); root.rotation.y = w.stand.h; root.name = 'ai-meet-board'; g.add(root);
+    [-0.85, 0.85].forEach(x => { box(root, 0.04, 1.9, 0.04, M.alu, x, 0.95, 0); box(root, 0.04, 0.03, 0.5, M.alu, x, 0.03, 0); });
+    box(root, 1.66, 1.04, 0.03, M.white, 0, 1.36, 0.02); box(root, 1.5, 0.03, 0.08, M.alu, 0, 0.82, -0.03);
+    const tex = canvasTex(1280, 800); screen(root, tex, 1.6, 1.0, 0, 1.36, 0.0, PI, 0.35).material.emissiveIntensity = 0.35;
+    S.board = { tex }; drawBoard();
+  }
+  function drawBoard() {
+    if (!S.board) return; const t = S.board.tex, x = t.userData.c.getContext('2d'), W = 1280, H = 800, m = lastQuad();
+    x.fillStyle = '#f7f7f2'; x.fillRect(0, 0, W, H); x.fillStyle = '#1f3c6e'; font(x, 44); x.fillText('四方會議白板：A 建模 → B 反證 → C 稽核 → H 決策', 40, 66);
+    if (!m) { x.fillStyle = '#555'; font(x, 30, 600); x.fillText('還沒開過會：站在白板前按 E，選一集或一個電力站開會。', 40, 150); x.fillText('A、B、C 三席自動跑完，H（老闆）按決定；每一步都留紀錄鏈。', 40, 200); t.needsUpdate = true; return; }
+    x.fillStyle = '#b3261e'; font(x, 32); x.fillText(clip(x, `${m.id}｜${m.title}`, W - 80), 40, 122);
+    const col = { A: '#1f3c6e', B: '#8a5a00', C: '#0b6b3a', H: '#6b1f6e' };
+    let y = 170; m.stages.forEach(st => { x.fillStyle = col[st.key]; x.fillRect(40, y - 26, 8, 70); font(x, 26, 800); x.fillText(`${st.key} ${st.name}｜${st.by}`, 60, y);
+      x.fillStyle = '#222'; font(x, 22, 600); const extra = st.key === 'A' ? `驅動：${(st.drivers || []).join('、')}` : st.key === 'B' ? (st.counters || []).join('；') : st.key === 'C' ? (st.checks || []).map(c => (c.pass ? '✓' : '✗') + c.item).join('　') : (st.note || '');
+      wrap(x, `${st.output}　${extra}`, W - 340, 2).forEach((l, k) => x.fillText(l, 330, y + k * 28)); x.fillStyle = '#999'; font(x, 16, 600); x.fillText(`#${st.hash}`, 60, y + 30); y += 112; });
+    if (m.stages.length < 4) { x.fillStyle = '#6b1f6e'; font(x, 26, 800); x.fillText('H 決策：等老闆按「採納／暫緩／否決」' + (m.allowed.includes('adopt') ? '' : '（稽核不通過，不能採納）'), 40, y + 4); }
+    x.fillStyle = '#777'; font(x, 18, 600); x.fillText('會議只出研究派工與決策紀錄；量化只當證據層，不是買賣訊號', 40, H - 24); t.needsUpdate = true;
+  }
+  function buildDesk(w, g) {
+    const M = mats(), A = w.anchor, root = new T.Group(); root.position.set(A.x, Y0, A.z); root.rotation.y = w.stand.h; root.name = 'ai-evidence-desk'; g.add(root);
+    box(root, 1.5, 0.05, 0.7, M.wood, 0, 0.75, 0); [-1, 1].forEach(sx => [-1, 1].forEach(sz => box(root, 0.05, 0.73, 0.05, M.steel, sx * 0.7, 0.365, sz * 0.3)));
+    box(root, 1.4, 0.5, 0.02, M.steel, 0, 0.45, 0.3);
+    const tex = canvasTex(1280, 720), sc = new T.Group(); sc.position.set(0, 1.25, 0.22); root.add(sc); box(sc, 1.22, 0.7, 0.04, M.dark, 0, 0, 0.025); screen(sc, tex, 1.18, 0.66375, 0, 0, 0, PI, 0.9);
+    box(root, 0.06, 0.42, 0.06, M.steel, 0, 0.96, 0.27);
+    const paper = std({ color: 0xf3efe4, roughness: 0.9 }); for (let k = 0; k < 5; k++) { const p = box(root, 0.2, 0.004, 0.28, paper, -0.5 + k * 0.25, 0.778 + (k % 2) * 0.002, -0.12, false); p.rotation.y = (k - 2) * 0.06; }
+    S.desk = { tex }; drawDesk();
+  }
+  function drawDesk() {
+    if (!S.desk) return; const t = S.desk.tex, x = t.userData.c.getContext('2d'), W = 1280, H = 720, D = K.evidenceDesk(S.state);
+    x.fillStyle = '#0d1410'; x.fillRect(0, 0, W, H); x.fillStyle = '#5fc39a'; x.fillRect(0, 0, W, 6);
+    x.fillStyle = '#f2ead8'; font(x, 44); x.fillText('量化證據桌', 36, 64); x.fillStyle = '#9fd8b8'; font(x, 24, 700); x.fillText(`證據卡 ${D.count} 張（AI 伺服器 ${D.ai}・電力 ${D.power}）`, 330, 62);
+    if (!D.count) { x.fillStyle = '#c9d1db'; font(x, 26, 600); x.fillText('還沒有證據卡：到任一站或電力站按「送證據桌」。', 36, 140); }
+    D.rows.slice(-8).reverse().forEach((r, i) => { const y = 110 + i * 68; x.fillStyle = r.kind === 'power' ? '#f2c21a' : '#4fb3ff'; x.fillRect(36, y, 8, 54);
+      x.fillStyle = '#f2ead8'; font(x, 24, 800); x.fillText(clip(x, r.label, 520), 56, y + 24); x.fillStyle = '#c9d1db'; font(x, 19, 600); x.fillText(clip(x, `瓶頸：${r.bottleneck}`, 620), 600, y + 24);
+      x.fillStyle = '#9aa5b4'; x.fillText(clip(x, `用途：${r.use}${r.pending ? `｜${r.pending} 條待核對` : ''}`, 1150), 56, y + 50); });
+    x.fillStyle = '#e8c36a'; font(x, 20, 700); x.fillText(clip(x, D.rule, W - 72), 36, H - 24); t.needsUpdate = true;
+  }
+
 
   /* ---------- 開放世界：靠近提示、開面板 ---------- */
   const FLI = tag => { const O = window.__office; return O && O.FLOORS ? O.FLOORS.findIndex(f => f.tag === tag) : -1; };
   function near(fi, x, z) {
     const H = ZN.aiServer.hub;
-    if (fi === FLI(H.floor) && Math.hypot(x - H.stand.x, z - H.stand.z) < 1.4) return { id: 'hub', label: '看 AI 伺服器總台（14 站、四條流、106 家）' };
+    const dH = Math.hypot(x - H.stand.x, z - H.stand.z); if (fi === FLI(H.floor) && dH < 1.4) return { id: 'hub', dist: dH, label: '看 AI 伺服器總台（14 站、四條流、106 家）' };
     for (const s of ZN.aiServer.stations) {
       if (s.batch > BATCH || !s.stand || fi !== FLI(s.floor)) continue;
-      if (Math.hypot(x - s.stand.x, z - s.stand.z) < 1.25) { const p = PLAN.find(q => q.ep === s.ep); return { id: 'ep' + s.ep, label: `第 ${s.ep} 集${p ? '・' + p.title : ''}：研究卡、拆解、派工` }; }
+      const d = Math.hypot(x - s.stand.x, z - s.stand.z); if (d < 1.25) { const p = PLAN.find(q => q.ep === s.ep); return { id: 'ep' + s.ep, dist: d, label: `第 ${s.ep} 集${p ? '・' + p.title : ''}：研究卡、拆解、派工` }; }
+    }
+    for (const w of ZN.aiServer.work) {
+      if (!w.stand || w.batch > BATCH || fi !== FLI(w.floor)) continue;
+      const d = Math.hypot(x - w.stand.x, z - w.stand.z); if (d < 1.25) return { id: w.id, dist: d, label: w.id === 'meet' ? '四方會議白板：A 建模→B 反證→C 稽核→H 決策' : '量化證據桌：整理證據卡（證據不是訊號）' };
+    }
+    for (const s of ZN.power.stations) {
+      if (s.batch > BATCH || !s.stand || fi !== FLI(s.floor)) continue;
+      const d = Math.hypot(x - s.stand.x, z - s.stand.z); if (d < 1.35) return { id: 'p-' + s.id, dist: d, label: `電力・${s.topic}：研究卡、出處、派工` };
     }
     return null;
   }
@@ -249,6 +456,11 @@
     if (s.stand) ow.goTo(fi, s.stand.x, s.stand.z, s.stand.h, done);
     else { const r = O.FLOORS[fi].rooms.find(q => q.id === s.room); ow.goTo(fi, r ? r.cx : 0, r ? r.cz : 0, null, done); }
   }
+  function walkPower(id) {
+    const s = ZN.power.stations.find(q => q.id === id), ow = OW(); if (!s || !ow) return;
+    ow.goTo(FLI(s.floor), s.stand.x, s.stand.z, s.stand.h, () => open('p-' + id));
+  }
+  function walkWork(id) { const w = ZN.aiServer.work.find(q => q.id === id), ow = OW(); if (w && w.stand && ow) ow.goTo(FLI(w.floor), w.stand.x, w.stand.z, w.stand.h, () => open(id)); }
   function walkHub() { const H = ZN.aiServer.hub, ow = OW(); if (ow) ow.goTo(FLI(H.floor), H.stand.x, H.stand.z, H.stand.h, () => open('hub')); }
 
   const CSS = `#owSheet.ais{width:min(600px,calc(100vw - 20px));max-height:min(64vh,620px);overflow:auto;overscroll-behavior:contain}
@@ -261,12 +473,18 @@
   function css() { if (document.getElementById('aisCss')) return; const st = document.createElement('style'); st.id = 'aisCss'; st.textContent = CSS; document.head.appendChild(st); }
   const FLOWC = { data: '#4fb3ff', power: '#f2c21a', heat: '#ff6a4d' }, FLOWN = { data: '資料', power: '電', heat: '熱' };
 
+  const explodeOf = ep => (S.benches['ep' + ep] ? S.benches['ep' + ep].goal : (S.kiosks[ep] || { explode: 0.5 }).explode);
+  function setExplode(key, v) {
+    if (key === 'ep1') { S.explodeGoal = v; return; }
+    const b = S.benches[key]; if (b) { b.goal = v; drawBench(key); return; }
+    const ep = +key.slice(2); if (S.kiosks[ep]) { S.kiosks[ep].explode = v; drawKiosk(ep); }
+  }
   function cardHtml(c, rack) {
     const chips = c.flows.map(f => `<span class="chip" style="background:${FLOWC[f]}">${FLOWN[f]}</span>`).join('');
     return `<p style="margin:0 0 6px;font-size:13px;color:#cfe3ff">${esc(c.guide.name || '')}：${esc(c.guide.line || '')}</p>
 <dl><dt>一句話</dt><dd>${esc(c.summary)}</dd><dt>零件</dt><dd>${esc(c.parts)}</dd><dt>流向</dt><dd>${chips}${esc(c.flow)}</dd>
 <dt>瓶頸</dt><dd>${esc(c.bottleneck)}</dd><dt>錢流</dt><dd>${esc(c.moneyFlow)}</dd><dt>量化證據</dt><dd>${esc(c.evidence.use)}<br><small style="color:#d8c49a">${esc(c.evidence.rule)}</small></dd></dl>
-<div class="row"><label for="aisEx">拆解</label><input id="aisEx" type="range" min="0" max="100" value="${Math.round((rack ? S.explodeGoal : (S.kiosks[c.ep] || { explode: 0.5 }).explode) * 100)}" aria-label="拆解程度"></div>
+<div class="row"><label for="aisEx">拆解</label><input id="aisEx" type="range" min="0" max="100" value="${Math.round((rack ? S.explodeGoal : explodeOf(c.ep)) * 100)}" aria-label="拆解程度"></div>
 ${rack ? `<div class="row"><label for="aisSpin">轉向</label><input id="aisSpin" type="range" min="-180" max="180" value="${Math.round(S.spinGoal * 180 / PI)}" aria-label="機櫃轉向（度）"></div>
 <div class="parts" role="group" aria-label="點零件看說明">${[['gpu', 'GPU 運算盤'], ['nvlink', 'NVLink 交換盤'], ['psu', '電源架'], ['cdu', 'CDU 液冷'], ['roof', '屋頂冷卻']].map(([k, n]) => `<button type="button" data-part="${k}">${n}</button>`).join('')}</div><p class="note" id="aisPart">拆解拉到底：外殼打開、運算盤拉出、流線與供應商標籤出現。</p>` : ''}
 <p class="note">拆解層：${c.layers.map(l => esc(l.name)).join(' → ')}</p>`;
@@ -301,16 +519,94 @@ ${rack ? `<div class="row"><label for="aisSpin">轉向</label><input id="aisSpin
   }
   function open(id) {
     const ow = OW(); if (!ow) return; css();
+    if (id === 'meet') return openMeeting();
+    if (id === 'quant') return openDesk();
+    if (String(id).startsWith('p-')) return openPower(id.slice(2));
     if (!DATA) { ow.toast('AI 伺服器資料讀取中', S.loadErr || '稍等一下再按'); return; }
     if (id === 'hub') return openHub();
-    const ep = +String(id).replace('ep', ''), c = K.stationCard(DATA, ep, ep === 1 ? S.explodeGoal : (S.kiosks[ep] || {}).explode);
+    const ep = +String(id).replace('ep', ''), c = K.stationCard(DATA, ep, ep === 1 ? S.explodeGoal : explodeOf(ep));
     if (!c) return;
     S.state = K.markVisited(S.state, ep); save();
     const el = ow.sheet(`第 ${c.ep} 集・${c.title}`, stationOpts(c), cardHtml(c, ep === 1), 'ais');
     const ex = el.querySelector('#aisEx'), sp = el.querySelector('#aisSpin');
-    if (ex) ex.oninput = () => { const v = ex.value / 100; if (ep === 1) S.explodeGoal = v; else if (S.kiosks[ep]) { S.kiosks[ep].explode = v; drawKiosk(ep); } };
+    if (ex) ex.oninput = () => setExplode('ep' + ep, ex.value / 100);
     if (sp) sp.oninput = () => { S.spinGoal = sp.value * PI / 180; };
     el.querySelectorAll('[data-part]').forEach(b => (b.onclick = () => { S.glow = { key: b.dataset.part, until: performance.now() + 3000 }; const p = el.querySelector('#aisPart'); if (p) p.textContent = PART[b.dataset.part]; if (S.explodeGoal < 0.6) { S.explodeGoal = 0.75; if (ex) ex.value = 75; } }));
+  }
+  /* 電力站：研究卡（每條數字附出處、待核對）、拆解、派工、送證據 */
+  function openPower(id) {
+    const ow = OW(); if (!PDATA) { ow.toast('電力研究卡讀取中', S.powerErr || '稍等一下再按'); return; }
+    const key = 'p-' + id, b = S.benches[key], c = K.powerCard(PDATA, id, b ? b.goal : 0.5); if (!c) return;
+    S.state = K.markPowerVisited(S.state, id); save();
+    const zs = ZN.power.stations.find(q => q.id === id) || {};
+    const facts = c.facts.map(f => `<li>${esc(f.text)}<small style="color:#9fb4cc">｜${f.url ? `<a href="${esc(f.url)}" target="_blank" rel="noopener noreferrer" style="color:#9fd0ff">${esc(f.source)}</a>` : esc(f.source)}${f.check ? `・<b style="color:#e8c36a">${esc(f.check)}</b>` : ''}</small></li>`).join('');
+    const srcs = c.sources.map(x => `<li><a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer" style="color:#9fd0ff">${esc(x.name)}</a>${x.check ? `<small style="color:#e8c36a">・${esc(x.check)}</small>` : ''}</li>`).join('');
+    const html = `<p style="margin:0 0 6px;font-size:13px;color:#cfe3ff">${esc(c.guide.name || '')}（${esc(c.guide.skill || '')}）・${esc(where(zs))}</p>
+<dl><dt>一句話</dt><dd>${esc(c.summary)}</dd><dt>怎麼運作</dt><dd>${esc(c.how)}</dd><dt>瓶頸</dt><dd>${esc(c.bottleneck)}</dd><dt>錢流</dt><dd>${esc(c.moneyFlow)}</dd>
+<dt>量化證據</dt><dd>${esc(c.evidence.use)}<br><small style="color:#d8c49a">${esc(c.evidence.rule)}</small></dd></dl>
+<div class="row"><label for="aisEx">拆解</label><input id="aisEx" type="range" min="0" max="100" value="${Math.round((b ? b.goal : 0.5) * 100)}" aria-label="拆解程度"></div>
+<p class="note">拆解層：${c.layers.map(l => esc(l.name)).join(' → ')}</p>
+<h5>查資料・數字與出處</h5><ul style="margin:4px 0 0 18px;padding:0;font-size:13px">${facts}</ul>
+<h5>出處清單</h5><ul style="margin:4px 0 0 18px;padding:0;font-size:12.5px">${srcs}</ul>
+<p class="note">原作「${esc(c.source.from || '')}」：<b>${esc(c.source.status || '')}</b>（${esc(c.source.reason || '')}）；付費內容${esc(c.source.paid || '跳過')}。${esc(c.source.rule || '')}</p>`;
+    const o = [];
+    if (c.prevId) { const p = PPLAN.find(q => q.id === c.prevId); o.push({ label: '← 上一站', sub: p ? p.topic : '', fn: () => walkPower(c.prevId) }); }
+    if (c.nextId) { const p = PPLAN.find(q => q.id === c.nextId); o.push({ label: '下一站 →', sub: p ? p.topic : '', fn: () => walkPower(c.nextId) }); }
+    o.push({ label: '開派工單', sub: '查→析→會→派→證據', fn: () => { S.state = K.addPowerTask(S.state, PDATA, id, { now: nowIso() }); save(); ow.toast('派工單已存檔', `${S.state.tasks[S.state.tasks.length - 1].id}・總台看得到`); } });
+    o.push({ label: '送證據桌', sub: '3F 金融辦公室', fn: () => { const n = S.state.evidence.length; S.state = K.addPowerEvidence(S.state, PDATA, id, { now: nowIso() }); save(); ow.toast(S.state.evidence.length > n ? '已送量化證據桌' : '這一站已經送過了', '只當證據，不是買賣訊號'); } });
+    o.push({ label: '回總台', sub: '3F 分析區', fn: () => walkHub() });
+    const el = ow.sheet(`電力・${c.title}`, o, html, 'ais');
+    const ex = el.querySelector('#aisEx'); if (ex) ex.oninput = () => setExplode(key, ex.value / 100);
+  }
+  /* 2F 會議白板：選一集 → 上下游導覽角色依位置發言 → 白板紀錄 → 一鍵出派工單 */
+  /* 2F 會議白板・四方會議：選題（14 集或電力四站）→ A 建模、B 反證、C 稽核自動跑 → H 老闆決定 → 紀錄鏈＋派工單 */
+  const QC = () => window.STUDIO_OPS_CORE;
+  function lastQuad() { const L = S.state.meetings.filter(m => m && m.stages); return L[L.length - 1] || null; }
+  function quadTopic(ref) {
+    const Q = QC(); if (!Q) return null;
+    if (String(ref).startsWith('p-')) return PDATA ? Q.topicFromPower(K.powerCard(PDATA, ref.slice(2))) : null;
+    return DATA ? Q.topicFromEpisode(K.stationCard(DATA, +String(ref).replace('ep', '')), DATA.episodes) : null;
+  }
+  function quadHtml(m) {
+    if (!m) return '<p class="note">還沒開過會。</p>';
+    const Q = QC(), ch = Q ? Q.verifyChain(m) : { ok: false };
+    const body = st => st.key === 'A' ? `${esc(st.output)}<br><small>驅動數字：${esc((st.drivers || []).join('、'))}｜假設：${esc((st.assumptions || []).join('；'))}</small>`
+      : st.key === 'B' ? `${esc(st.output)}<ul style="margin:2px 0 0 16px;padding:0">${(st.counters || []).map(c => `<li>${esc(c)}</li>`).join('')}</ul>`
+      : st.key === 'C' ? `${esc(st.output)}<ul style="margin:2px 0 0 16px;padding:0">${(st.checks || []).map(c => `<li>${c.pass ? '✓' : '✗'} ${esc(c.item)}<small style="color:#d8c49a">（${esc(c.note)}）</small></li>`).join('')}</ul>`
+      : `${esc(st.output)}${st.note ? `<br><small>${esc(st.note)}</small>` : ''}`;
+    return `<h5>${esc(m.id)}・${esc(m.title)}・${esc(m.status)}</h5>${m.stages.map(st => `<div style="margin:6px 0;font-size:13px"><b>${st.key} ${esc(st.name)}｜${esc(st.by)}（${esc(st.post)}）</b> <small style="color:#9fb4cc">#${esc(st.hash)}←${esc(st.prev)}</small><br>${body(st)}</div>`).join('')}
+<p class="note">紀錄鏈：${ch.ok ? `完整（${ch.length} 步）` : `第 ${ch.broken + 1} 步對不上`}。${m.stages.length < 4 ? (m.allowed.includes('adopt') ? '輪到 H：請按下方「H 採納／暫緩／否決」。' : 'C 稽核不通過：H 只能暫緩或否決。') : ''}</p>`;
+  }
+  function openMeeting() {
+    const ow = OW(), Q = QC(); if (!DATA || !Q) { ow.toast('會議資料讀取中', '稍等一下再按'); return; }
+    const last = lastQuad();
+    const opts = PLAN.map(p => `<option value="ep${p.ep}"${last && last.ref === 'ep' + p.ep ? ' selected' : ''}>第 ${p.ep} 集・${esc(p.title)}</option>`).join('')
+      + PPLAN.map(p => `<option value="p-${p.id}"${last && last.ref === 'p-' + p.id ? ' selected' : ''}>電力・${esc(p.topic)}</option>`).join('');
+    const seats = Q.SEATS.map(s => `${s.key} ${s.name}：${s.by}（${s.post}）`).join('｜');
+    const html = `<p style="margin:0 0 4px;font-size:12.5px;color:#cfe3ff">${esc(seats)}</p><div class="row"><label for="aisMeetEp">議題</label><select id="aisMeetEp" style="flex:1;min-height:36px">${opts}</select></div><div id="aisMeetOut">${quadHtml(last)}</div>
+<p class="note">四方會議的原始貼文讀不到（卡關），只照老闆交代的四席與順序做；流程細節是工作室自己設計的。</p>`;
+    const replace = rec => { const i = S.state.meetings.findIndex(x => x && x.id === rec.id); if (i >= 0) S.state.meetings[i] = rec; else S.state = K.addMeeting(S.state, rec); save(); };
+    const decideBtn = (choice, label) => ({ label: `H ${label}`, sub: Q.DECISIONS[choice].split('：')[1], fn: () => { const m = lastQuad(); if (!m) { ow.toast('先開會', '選議題按「開會」'); return; }
+      const r = Q.decide(m, choice, { now: nowIso(), note: '老闆在 2F 白板前決定' }); if (!r.ok) { ow.toast('不能這樣決定', r.why); return; } replace(r.rec); refresh(); ow.toast(`H 決策：${label}`, `${r.rec.id} 紀錄鏈 ${Q.verifyChain(r.rec).length} 步`); } });
+    const o = [
+      { label: '開會', sub: 'A 建模→B 反證→C 稽核', fn: () => run() },
+      decideBtn('adopt', '採納'), decideBtn('hold', '暫緩'), decideBtn('reject', '否決'),
+      { label: '會後開派工單', sub: '用最近一場會議', fn: () => { const m = lastQuad(); if (!m) { ow.toast('先開會', '選議題按「開會」'); return; }
+        if (m.ref.startsWith('p-')) S.state = K.addPowerTask(S.state, PDATA, m.ref.slice(2), { now: nowIso() }); else S.state = K.addTask(S.state, DATA, +m.ref.slice(2), { now: nowIso(), question: `${m.id}：${m.stages[0].output}` });
+        save(); ow.toast('派工單已存檔', S.state.tasks[S.state.tasks.length - 1].id); } },
+      { label: '回總台', sub: '3F 分析區', fn: () => walkHub() },
+    ];
+    const el = ow.sheet('2F 四方會議白板', o, html, 'ais');
+    function refresh() { const out = el.querySelector('#aisMeetOut'); if (out) out.innerHTML = quadHtml(lastQuad()); drawBoard(); }
+    function run() { const sel = el.querySelector('#aisMeetEp'), ref = sel ? sel.value : 'ep1', m = Q.quadMeeting(quadTopic(ref), { now: nowIso(), id: 'QM-' + String(S.state.meetings.length + 1).padStart(3, '0') + '-' + Q.fnv(ref + nowIso()).slice(0, 4) });
+      if (!m) { ow.toast('議題資料還沒讀到', '稍等一下'); return; } S.state = K.addMeeting(S.state, m); save(); refresh(); ow.toast('A、B、C 已跑完', `${m.stages[2].output}；輪到 H`); }
+  }
+  /* 3F 量化證據桌：證據卡清單（AI 伺服器＋電力），證據不是訊號 */
+  function openDesk() {
+    const ow = OW(), D = K.evidenceDesk(S.state);
+    const rows = D.rows.map(r => `<li><b>${esc(r.label)}</b><br><small>瓶頸：${esc(r.bottleneck)}｜錢流：${esc(r.moneyFlow)}｜用途：${esc(r.use)}${r.pending ? `｜<b style="color:#e8c36a">${r.pending} 條待核對</b>` : ''}</small></li>`).join('') || '<li>還沒有證據卡：到任一站按「送證據桌」。</li>';
+    const html = `<p style="margin:0;font-size:13px;color:#cfe3ff">證據卡 ${D.count} 張（AI 伺服器 ${D.ai}・電力 ${D.power}）</p><ul style="margin:6px 0 0 18px;padding:0;font-size:13px">${rows}</ul><p class="note">${esc(D.rule)}</p>`;
+    ow.sheet('量化證據桌', [{ label: '回總台', sub: '3F 分析區', fn: () => walkHub() }], html, 'ais');
   }
   function openHub() {
     const ow = OW(), M = K.supplierMapView(DATA), flows = K.flowsOverview(ZN, DATA), st = S.state;
@@ -322,11 +618,26 @@ ${rack ? `<div class="row"><label for="aisSpin">轉向</label><input id="aisSpin
 <h5>14 站（點一站，老闆自己走過去）</h5><div class="st">${list}</div>
 <h5>四條流</h5>${fl}
 <h5>供應商地圖 ${M.total} 家（${esc(M.asOf)}）</h5>${seg}<p class="note">${esc(M.note)}。具名：${esc(M.named.join('、'))}。${esc(M.rule)}</p>
+<h5>第二季電力四站</h5><div class="st">${PPLAN.map(p => `<button type="button" data-pw="${p.id}">電力・${esc(p.topic)}<small>${esc(where(p))}・${(st.pvisited || []).includes(p.id) ? '✓ 去過' : '可巡'}</small></button>`).join('')}</div>
+<p class="note">第二季原作在 Instagram 讀不到全文：標「卡關」。研究卡用公開資料自行整理，每條附出處，沒核對的標待核對。</p>
+<h5>助理工作</h5><div class="st"><button type="button" data-work="meet">2F 四方會議白板<small>開會 ${(st.meetings || []).length} 次</small></button><button type="button" data-work="quant">3F 量化證據桌<small>證據卡 ${st.evidence.length} 張</small></button></div>
 <h5>派工單 ${st.tasks.length} 張・證據卡 ${st.evidence.length} 張</h5>${tasks}${S.readBack === false ? '<p class="note" style="color:#ff9a9a">存檔讀回不一致</p>' : ''}`;
     const el = ow.sheet('AI 伺服器總台', [], html, 'ais');
     el.querySelectorAll('[data-ep]').forEach(b => (b.onclick = () => walkTo(+b.dataset.ep)));
+    el.querySelectorAll('[data-pw]').forEach(b => (b.onclick = () => walkPower(b.dataset.pw)));
+    el.querySelectorAll('[data-work]').forEach(b => (b.onclick = () => walkWork(b.dataset.work)));
   }
-  window.AI_SERVER = { near, open, walkTo, walkHub, S, get plan() { return PLAN; }, get data() { return DATA; }, BATCH };
+  window.AI_SERVER = { near, open, walkTo, walkHub, walkPower, walkWork, S, get plan() { return PLAN; }, get data() { return DATA; }, get power() { return PDATA; }, get powerPlan() { return PPLAN; }, BATCH };
+
+  /* 戶外兩站（1F 東北角輸配電、北側燃料電池）：戶外走位格是外觀檔的 site.block 算的，把設備範圍加進去，老闆和同事會繞開 */
+  const outdoorBlocks = () => ZN.power.stations.filter(s => s.outdoor && s.batch <= BATCH).map(s => { const md = MODELS[s.model] || { size: [1.5, 1, 1] }, hw = md.size[0] / 2 + 0.1, hd = md.size[2] / 2 + 0.12, h = s.stand.h || 0,
+    ex = Math.abs(Math.cos(h)) * hw + Math.abs(Math.sin(h)) * hd, ez = Math.abs(Math.sin(h)) * hw + Math.abs(Math.cos(h)) * hd; return [s.anchor.x - ex, s.anchor.x + ex, s.anchor.z - ez, s.anchor.z + ez]; });
+  if (window.OFFICE_FACADE && !window.OFFICE_FACADE.__aisPatched) {
+    const F = window.OFFICE_FACADE, b0 = F.build;
+    F.build = function () { const r = b0.apply(this, arguments); try { if (r && r.site && r.site.block) r.site.block.push(...outdoorBlocks()); } catch (e) { /* 外觀檔改了格式就不加 */ } return r; };
+    F.__aisPatched = true;
+  }
+  window.AI_SERVER.outdoorBlocks = outdoorBlocks;
 
   /* ---------- 掛進大樓 ---------- */
   load();
@@ -336,9 +647,16 @@ ${rack ? `<div class="row"><label for="aisSpin">轉向</label><input id="aisSpin
       T = (h && h.T) || window.THREE;
       const H = ZN.aiServer.hub;
       if (fl.tag === H.floor && r.id === H.room) buildHub(r, g);
-      ZN.aiServer.stations.forEach(s => { if (s.batch > BATCH || fl.tag !== s.floor || r.id !== s.room || !s.anchor) return; const st = PLAN.find(p => p.ep === s.ep) || s; if (s.kind === 'rack') buildRack(st, g); else buildKiosk(st, g); });
+      ZN.aiServer.stations.forEach(s => { if (s.batch > BATCH || fl.tag !== s.floor || r.id !== s.room || !s.anchor) return; const st = PLAN.find(p => p.ep === s.ep) || s;
+        if (s.kind === 'rack') buildRack(st, g); else if (s.kind === 'kiosk') buildKiosk(st, g); else buildBench('ep' + s.ep, s, g); });
+      ZN.aiServer.work.forEach(w => { if (!w.anchor || w.batch > BATCH || fl.tag !== w.floor || r.id !== w.room) return; if (w.id === 'meet') buildBoard(w, g); else if (w.id === 'quant') buildDesk(w, g); });
+      ZN.power.stations.forEach(s => { if (s.outdoor || s.batch > BATCH || fl.tag !== s.floor || r.id !== s.room) return; buildBench('p-' + s.id, s, g); });
       if (DATA) drawAll();
     },
-    tick(t, dt) { rackTick(Math.min(0.1, dt || 0.016)); },
+    floor(fl, fi, g, h) {   // 戶外設備掛在 1F 樓層群組（人在戶外時 1F 照常顯示）
+      T = (h && h.T) || window.THREE;
+      ZN.power.stations.forEach(s => { if (!s.outdoor || s.batch > BATCH || fl.tag !== s.floor) return; buildBench('p-' + s.id, s, g); });
+    },
+    tick(t, dt) { const d = Math.min(0.1, dt || 0.016); rackTick(d); benchTick(d); },
   });
 })();

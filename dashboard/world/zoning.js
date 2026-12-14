@@ -16,6 +16,7 @@
     version: 1,
     source: 'docs/zoning/2026-12-14-十一層主樓場地規劃與分區表.md',
     approvedAt: '2026-12-14T15:51:06+08:00',   // 老闆在決定卡選「照分區表開工」
+    powerApprovedAt: '2026-12-14T18:40:05+08:00',   // 老闆選「照這樣分區」並要求一路蓋完第 2–5 批
     // 主樓樓層由下往上（和 office3d FLOORS 順序一致；相鄰走樓梯、跨三層以上搭電梯）
     floors: ['B2', 'B1', '1F', '2F', '3F', '4F', '5F', '6F', '7F', '8F', '9F', 'RF'],
     aiServer: {
@@ -26,19 +27,19 @@
       segments: { upstream: '2F', midstream: '4F', downstream: 'B2＋RF' },
       stations: [
         { ep: 1, floor: '4F', room: 'rnd', kind: 'rack', batch: 1, anchor: { x: -14.4, z: -5.6 }, stand: { x: -12.3, z: -5.6, h: -PI / 2 } },
-        { ep: 2, floor: '2F', room: 'workshop', kind: 'bench', batch: 2 },
-        { ep: 3, floor: '2F', room: 'workshop', kind: 'bench', batch: 2 },
-        { ep: 4, floor: '2F', room: 'workshop', kind: 'bench', batch: 2 },
-        { ep: 5, floor: '2F', room: 'workshop', kind: 'bench', batch: 2 },
-        { ep: 6, floor: '2F', room: 'workshop', kind: 'bench', batch: 2 },
+        { ep: 2, floor: '2F', room: 'workshop', kind: 'bench', model: 'wafer', batch: 2, anchor: { x: 2.2, z: 3.3 }, stand: { x: 1.1, z: 3.3, h: PI / 2 } },
+        { ep: 3, floor: '2F', room: 'workshop', kind: 'bench', model: 'tsv', batch: 2, anchor: { x: 2.2, z: 4.6 }, stand: { x: 1.1, z: 4.6, h: PI / 2 } },
+        { ep: 4, floor: '2F', room: 'workshop', kind: 'bench', model: 'hbm', batch: 2, anchor: { x: 2.2, z: 5.9 }, stand: { x: 1.1, z: 5.9, h: PI / 2 } },
+        { ep: 5, floor: '2F', room: 'workshop', kind: 'bench', model: 'cowos', batch: 2, anchor: { x: 2.2, z: 7.2 }, stand: { x: 1.1, z: 7.2, h: PI / 2 } },
+        { ep: 6, floor: '2F', room: 'workshop', kind: 'bench', model: 'substrate', batch: 2, anchor: { x: 2.2, z: 8.5 }, stand: { x: 1.1, z: 8.5, h: PI / 2 } },
         { ep: 7, floor: '4F', room: 'rnd', kind: 'kiosk', batch: 1, anchor: { x: 2.66, z: -6.3 }, stand: { x: 1.62, z: -6.3, h: PI / 2 } },
         { ep: 8, floor: '4F', room: 'rnd', kind: 'kiosk', batch: 1, anchor: { x: 2.66, z: -4.2 }, stand: { x: 1.62, z: -4.2, h: PI / 2 } },
-        { ep: 9, floor: 'B2', room: 'pumps', kind: 'bench', batch: 3 },
-        { ep: 10, floor: 'B2', room: 'tanks', kind: 'bench', batch: 3 },
-        { ep: 11, floor: 'B2', room: 'elec', kind: 'bench', batch: 3 },
-        { ep: 12, floor: 'RF', room: 'solar', kind: 'bench', batch: 3 },
-        { ep: 13, floor: '4F', room: 'lab', kind: 'bench', batch: 4 },
-        { ep: 14, floor: '4F', room: 'lab', kind: 'bench', batch: 4 },
+        { ep: 9, floor: 'B2', room: 'pumps', kind: 'bench', model: 'coldplate', batch: 3, anchor: { x: 11.4, z: -8.2 }, stand: { x: 11.4, z: -7.0, h: PI } },
+        { ep: 10, floor: 'B2', room: 'tanks', kind: 'bench', model: 'heatx', batch: 3, anchor: { x: -13.3, z: -5.4 }, stand: { x: -13.3, z: -4.2, h: PI } },
+        { ep: 11, floor: 'B2', room: 'elec', kind: 'bench', model: 'psu', batch: 3, anchor: { x: 6.3, z: 9.2 }, stand: { x: 6.3, z: 8.1, h: 0 } },
+        { ep: 12, floor: 'RF', room: 'solar', kind: 'bench', model: 'pylon', batch: 3, anchor: { x: -8.9, z: -3.4 }, stand: { x: -8.9, z: -2.25, h: PI } },
+        { ep: 13, floor: '4F', room: 'lab', kind: 'bench', model: 'burnin', batch: 4, anchor: { x: 5.4, z: -8.2 }, stand: { x: 5.4, z: -7.0, h: PI } },
+        { ep: 14, floor: '4F', room: 'lab', kind: 'bench', model: 'pcb', batch: 4, anchor: { x: 9.8, z: -8.2 }, stand: { x: 9.8, z: -7.0, h: PI } },
       ],
       // 四條流：哪幾集、在大樓哪裡看得到
       flows: [
@@ -51,8 +52,8 @@
       work: [
         { id: 'lookup', name: '查資料', floor: '3F', room: 'archive', how: '原集（鎖定）＋研究書成對翻看' },
         { id: 'analyze', name: '做分析', floor: '3F', room: 'intel', how: '總台研究卡、跨集瓶頸與錢流' },
-        { id: 'meet', name: '開會', floor: '2F', room: 'meet', how: '角色依技能討論一集，會後出派工單（白板在第 4 批）' },
-        { id: 'quant', name: '支援量化', floor: '3F', room: 'fin', how: '量化證據桌：只當證據層，不是買賣訊號' },
+        { id: 'meet', name: '開會', floor: '2F', room: 'meet', how: '角色依技能討論一集，白板記結論，會後出派工單', batch: 4, anchor: { x: 1.6, z: -8.65 }, stand: { x: 1.6, z: -7.6, h: PI } },
+        { id: 'quant', name: '支援量化', floor: '3F', room: 'fin', how: '量化證據桌：只當證據層，不是買賣訊號', batch: 4, anchor: { x: -13.3, z: 6.0 }, stand: { x: -13.3, z: 4.9, h: 0 } },
       ],
     },
     // 第二季：電力（2026-12-14 16:11 老闆新素材）。發電、輸配電、機房旁儲能、燃料電池四站分在不同區，每站都要能查資料、分析、量化。
@@ -62,10 +63,20 @@
       name: '電力（第二季）助理工作區',
       source: { from: 'learn.invest 第二季：電力', status: '卡關', reason: 'Instagram 登入牆／429 限流，雲端讀不到全文', recap: { from: 'learn.invest 第一季速覽：AI 伺服器 14 集', status: '卡關' }, paid: '跳過' },
       stations: [
-        { id: 'gen', topic: '發電', floor: 'RF', room: 'mech', kind: 'bench', batch: 5, why: '屋頂機電區旁就是太陽能板（第 12 集電網），發電端放最上面' },
-        { id: 'grid', topic: '輸配電', floor: '1F', room: 'site-east', outdoor: true, kind: 'bench', batch: 5, why: '台電進線、變電箱在大樓外東側，真實大樓也是外面接進來' },
-        { id: 'storage', topic: '機房旁儲能', floor: 'B1', room: 'parking', kind: 'bench', batch: 5, why: '貼著 B2 電氣室正上方，離機房最近；貨櫃式電池獨立防火區隔' },
-        { id: 'fuelcell', topic: '燃料電池', floor: '1F', room: 'site-north', outdoor: true, kind: 'bench', batch: 5, why: '機房旁現地發電機組放後院，和東側輸配電分兩區' },
+        { id: 'gen', topic: '發電', floor: 'RF', room: 'mech', kind: 'bench', model: 'turbine', batch: 5, anchor: { x: 11.4, z: -8.6 }, stand: { x: 11.4, z: -7.4, h: PI }, why: '屋頂機電區旁就是太陽能板（第 12 集電網），發電端放最上面' },
+        { id: 'grid', topic: '輸配電', floor: '1F', room: 'site-east', outdoor: true, kind: 'bench', model: 'transformer', batch: 5, anchor: { x: 15.6, z: -13.4 }, stand: { x: 15.6, z: -14.75, h: 0 }, why: '台電進線、變電箱在大樓外東側，真實大樓也是外面接進來；東牆外只有 1.4 m 步道，設備放東北角緊鄰東側步道' },
+        { id: 'storage', topic: '機房旁儲能', floor: 'B1', room: 'parking', kind: 'bench', model: 'battery', batch: 5, anchor: { x: 11.5, z: -7.4 }, stand: { x: 11.5, z: -6.2, h: PI }, why: '停車層東端，正下方是 B2 加壓機房，電氣室在同側；貨櫃式電池獨立防火區隔' },
+        { id: 'fuelcell', topic: '燃料電池', floor: '1F', room: 'site-north', outdoor: true, kind: 'bench', model: 'fuelcell', batch: 5, anchor: { x: -18.4, z: -13.6 }, stand: { x: -18.4, z: -14.95, h: 0 }, why: '機房旁現地發電機組放北側後院西段，和東北角輸配電相隔約 34 m，不擠' },
+      ],
+    },
+    // 工作室營運四件事（2026-12-14 20:36 老闆：把漏掉的重點併進建造候選；分散到合適樓層、走得到、真能做事）
+    // 四方會議用 2F 會議室既有白板（aiServer.work.meet），不另蓋；其餘三處各在自己的樓層。規則在 dashboard/studio-ops/core.js。
+    ops: {
+      approvedAt: '2026-12-14T20:36:18+08:00',
+      venues: [
+        { id: 'secretary', name: '秘書派工台', floor: '1F', room: 'lobby', batch: 6, anchor: { x: -0.6, z: 5.0 }, stand: { x: -0.6, z: 3.8, h: 0 }, link: 'claude-secretary', why: '一進門就能交代事情：收件、派到對的樓層與角色、到期提醒、交接' },
+        { id: 'gov', name: '多角色治理監控室', floor: '6F', room: 'project', batch: 6, anchor: { x: -8.5, z: -6.0 }, stand: { x: -7.3, z: -6.0, h: -PI / 2 }, link: 'ruflo', why: '6F 共享工作區本來就是全樓排程看板所在，治理監控和排程放一起看' },
+        { id: 'create', name: 'AI 創作互動台', floor: '5F', room: 'paint', batch: 6, anchor: { x: -15.5, z: 5.2 }, stand: { x: -14.4, z: 5.2, h: -PI / 2 }, link: 'creative-ig', why: '繪畫室靠西牆，畫架面向走道；和 5F 概念圖牆同一層但不同牆' },
       ],
     },
     // 全樓每個功能一個家（feature 不可重複）；kind：ai／module（#123 搬來）／link（link-methods）／keep（原用途）
@@ -85,7 +96,10 @@
       { feature: '品管看板', floor: '4F', room: 'quality', kind: 'link', link: 'D1' },
       { feature: '原集研究成對', floor: '3F', room: 'archive', kind: 'keep', link: 'B5' },
       { feature: '量化證據桌', floor: '3F', room: 'fin', kind: 'ai' },
-      { feature: '會議白板', floor: '2F', room: 'meet', kind: 'module', from: '#123 meeting', link: 'A6' },
+      { feature: '會議白板（四方會議 A 建模→B 反證→C 稽核→H 決策）', floor: '2F', room: 'meet', kind: 'module', from: '#123 meeting＋ken 四方', link: 'A6' },
+      { feature: '多角色治理監控室', floor: '6F', room: 'project', kind: 'ai', from: 'Ruflo 方法', link: 'A2' },
+      { feature: 'AI 創作互動台', floor: '5F', room: 'paint', kind: 'ai', from: 'gptsavyy／el_howeed 方法', link: 'C4' },
+      { feature: '秘書派工台', floor: '1F', room: 'lobby', kind: 'ai', from: 'Claude 秘書工作流', link: 'E2' },
       { feature: '課堂畫布', floor: '2F', room: 'classroom', kind: 'module', from: '#123 studio', link: 'C4' },
       { feature: '主線導覽台', floor: '1F', room: 'lobby', kind: 'link', link: 'B1' },
       { feature: '全樓縮放與列表', floor: '1F', room: 'lobby', kind: 'link', link: 'B2' },

@@ -1,9 +1,11 @@
 /* AI 伺服器助理工作區・站點核心（純函式，瀏覽器與 node 測試共用）
  * 2026-12-14 第一批（AI-1）：3F 總台＋4F 第 1、7、8 站。
+ * 2026-12-14 晚 第 2–5 批：2F 第 2–6 站、B2／RF 第 9–12 站、4F 實驗室第 13–14 站、2F 會議白板、3F 量化證據桌、第二季電力四站。
  *
- * 資料只有兩份來源：
+ * 資料只有三份來源：
  *   分區   dashboard/world/zoning.js（站在哪一層哪一間、站的位置）
  *   內容   dashboard/ai-server/teardown-1-14.json（每集研究、拆解層、106 家分段計數）
+ *   電力   dashboard/ai-server/power-s2.json（第二季電力四站研究卡；原作卡關，改用公開資料逐條附出處）
  * 這裡只做組合與規則，不寫死任何一集的內容，也不編造供應商名單。
  */
 (function (root) {
@@ -104,7 +106,7 @@
 
   /* ---------- 派工單、證據卡：存檔＋讀回（壞檔退備份、私人欄位去掉） ---------- */
   const SAVE_KEY = 'yuyu.aiServer.v1';
-  function emptyState() { return { tasks: [], evidence: [], visited: [] }; }
+  function emptyState() { return { tasks: [], evidence: [], visited: [], pvisited: [], meetings: [] }; }
   function addTask(state, teardown, ep, { question = '', now = '', by = '老闆' } = {}) {
     const c = stationCard(teardown, ep); if (!c) return state;
     const s = clone(state), id = `T${String(c.ep).padStart(2, '0')}-${(s.tasks.length + 1).toString().padStart(3, '0')}`;
@@ -126,7 +128,7 @@
     return s;
   }
   function markVisited(state, ep) { const s = clone(state); if (!s.visited.includes(ep)) s.visited.push(ep); s.visited.sort((a, b) => a - b); return s; }
-  function clone(s) { const b = s && typeof s === 'object' ? s : emptyState(); return { tasks: (b.tasks || []).slice(), evidence: (b.evidence || []).slice(), visited: (b.visited || []).slice() }; }
+  function clone(s) { const b = s && typeof s === 'object' ? s : emptyState(); return { tasks: (b.tasks || []).slice(), evidence: (b.evidence || []).slice(), visited: (b.visited || []).slice(), pvisited: (b.pvisited || []).slice(), meetings: (b.meetings || []).slice(-20) }; }
   // LC＝LIFE_CORE（有就用它的版本＋校驗碼＋去敏存檔；node 測試也傳進來）
   function pack(LC, state, now) { return JSON.stringify(LC ? LC.makeSave(state, { now }) : { version: 1, data: state }); }
   function unpack(LC, raw, backups = []) {
@@ -135,7 +137,85 @@
     try { return { ok: true, data: clone(JSON.parse(raw).data) }; } catch (e) { return { ok: false, data: emptyState() }; }
   }
 
-  const API = { SAVE_KEY, stationPlan, built, validateZoning, legHow, tourLegs, stationCard, flowIds, flowsOverview, supplierMapView, emptyState, addTask, addEvidence, markVisited, pack, unpack };
+
+  /* ---------- 第二季電力四站 ---------- */
+  function powerPlan(zoning, pd) {
+    const zs = (zoning && zoning.power && zoning.power.stations) || [], ts = (pd && pd.topics) || [];
+    return zs.map(z => { const t = ts.find(x => x.id === z.id) || {}; return { id: z.id, key: 'p-' + z.id, topic: z.topic, title: t.title || z.topic, floor: z.floor, room: z.room,
+      outdoor: !!z.outdoor, kind: z.kind, model: z.model, batch: num(z.batch, 99), anchor: z.anchor || null, stand: z.stand || null, why: z.why || '', hasCard: !!t.id }; });
+  }
+  function powerCard(pd, id, explode = 0.5) {
+    const ts = (pd && pd.topics) || [], i = ts.findIndex(t => t.id === id); if (i < 0) return null;
+    const t = ts[i], lv = clamp(explode, 0, 1), src = t.sources || [];
+    const layers = (t.layers || []).map((name, k, a) => ({ name, i: k, open: ease(clamp((lv * a.length - k * 0.6) / 1.2, 0, 1)) }));
+    return { id: t.id, key: 'p-' + t.id, topic: t.topic, title: t.title, guide: t.guide || {}, summary: t.summary || '', how: t.how || '',
+      facts: (t.facts || []).map(f => ({ text: f.text, check: f.check || '', source: src[f.src] ? src[f.src].name : '來源缺', url: src[f.src] ? src[f.src].url : '' })),
+      bottleneck: t.bottleneck || '', moneyFlow: t.moneyFlow || '', sources: src.slice(),
+      evidence: { use: (t.quantEvidence && t.quantEvidence.use) || '', signal: false, rule: '只當量化證據層與研究排序，不單獨當買賣訊號；不接真實下單' },
+      prevId: i > 0 ? ts[i - 1].id : null, nextId: i < ts.length - 1 ? ts[i + 1].id : null,
+      source: (pd && pd.source) || {}, method: (pd && pd.method) || '', layers, explode: lv };
+  }
+  function addPowerTask(state, pd, id, { now = '', by = '老闆' } = {}) {
+    const c = powerCard(pd, id); if (!c) return state;
+    const s = clone(state), tid = `P-${c.id}-${(s.tasks.length + 1).toString().padStart(3, '0')}`;
+    s.tasks.push({ id: tid, power: c.id, title: c.title, by, at: now, question: `「${c.topic}」卡在哪、錢流向誰、哪些數字還待核對？`,
+      steps: [
+        { step: '查資料', where: '研究卡出處＋3F 投資研究圖書館', out: c.sources.map(x => x.name).join('；') },
+        { step: '分析', where: '電力站研究卡', out: `瓶頸：${c.bottleneck}；錢流：${c.moneyFlow}` },
+        { step: '開會', where: '2F 會議室白板', out: `${c.guide.name || '導覽角色'}（${c.guide.skill || '相應技能'}）主持` },
+        { step: '派工', where: '3F 總台', out: '主責、期限、待核對數字逐條補出處' },
+        { step: '量化證據', where: '3F 金融辦公室量化證據桌', out: c.evidence.use, signal: false },
+      ], status: 'open' });
+    return s;
+  }
+  function addPowerEvidence(state, pd, id, { now = '' } = {}) {
+    const c = powerCard(pd, id); if (!c) return state;
+    const s = clone(state); if (s.evidence.some(e => e.key === c.key)) return s;
+    s.evidence.push({ key: c.key, power: c.id, title: c.title, bottleneck: c.bottleneck, moneyFlow: c.moneyFlow, use: c.evidence.use, signal: false, at: now,
+      pending: c.facts.filter(f => f.check).length });
+    return s;
+  }
+  function markPowerVisited(state, id) { const s = clone(state); if (!s.pvisited.includes(id)) s.pvisited.push(id); return s; }
+
+  /* ---------- 2F 會議白板：導覽角色主持，上下游的導覽角色一起討論一集，會後出派工單 ---------- */
+  function meetingFor(teardown, ep, { now = '' } = {}) {
+    const c = stationCard(teardown, ep); if (!c) return null;
+    const eps = (teardown && teardown.episodes) || [], E = n => eps.find(e => e.ep === n);
+    const me = E(c.ep), up = E(c.prevEp), down = E(c.nextEp), tour = E(1), R = e => (e && e.research) || {};
+    // 每個人從自己的位置講：本集主持、上游、下游、總導覽（同一個人只出席一次）
+    const seats = [
+      me && { e: me, role: '主持', say: `用「${me.guide.skill}」拆本集：${R(me).summary}` },
+      up && { e: up, role: '上游', say: `上游第 ${up.ep} 集「${up.title}」卡在「${R(up).bottleneck}」，會不會傳到這一段？先對交期` },
+      down && { e: down, role: '下游', say: `下游第 ${down.ep} 集「${down.title}」要的是「${R(down).bottleneck}」，這一段的產能接不接得上？` },
+      tour && tour !== me && { e: tour, role: '總導覽', say: `放回整座機櫃看：這一段的錢流是「${c.moneyFlow}」，占整櫃多少要有數字` },
+    ].filter(Boolean);
+    const ppl = []; seats.forEach(x => { if (x.e.guide && !ppl.some(p => p.by === x.e.guide.name)) ppl.push({ by: x.e.guide.name, skill: x.e.guide.skill, role: x.role, proposal: x.say }); });
+    const chair = ppl[0] ? ppl[0].by : '', last = ppl[ppl.length - 1];
+    const dissent = last && last !== ppl[0] ? { by: last.by, text: '數字沒有出處之前不進證據桌；量化只當證據層，不當買賣訊號' } : null;
+    const topic = `第 ${c.ep} 集「${c.title}」：瓶頸 ${c.bottleneck}`;
+    const actions = [
+      { owner: chair, task: `查「${c.bottleneck}」的產能、交期、供應集中度三個數字，逐條附出處`, acceptance: '缺出處標待核對' },
+      ppl[1] && { owner: ppl[1].by, task: `${ppl[1].role}對齊：${ppl[1].proposal}`, acceptance: '寫進研究書成對頁' },
+      { owner: '3F 量化證據桌', task: `收本集證據卡：${c.evidence.use}`, acceptance: '證據不是訊號' },
+    ].filter(Boolean);
+    const date = String(now).slice(0, 10) || '2026-12-14';
+    return { ep: c.ep, title: c.title, topic, at: now, chair, attendees: ppl.map(p => p.by),
+      board: [`瓶頸：${c.bottleneck}`, `錢流：${c.moneyFlow}`, `證據：${c.evidence.use}`],
+      proposals: ppl, dissent, decision: `主責 ${chair}：先把「${c.bottleneck}」三個數字補齊出處，一週後回 2F 白板覆盤`, actions,
+      minutes: `【會議紀錄 ${date}】主題：${topic}。出席：${ppl.map(p => p.by).join('、')}。決策：${chair} 主責補齊數字與出處。${dissent ? `保留意見（${dissent.by}）：${dissent.text}。` : ''}`, signal: false };
+  }
+  function addMeeting(state, mt) { if (!mt) return state; const s = clone(state); s.meetings.push(mt); s.meetings = s.meetings.slice(-20); return s; }
+
+  /* ---------- 3F 量化證據桌：整理證據卡（證據不是訊號） ---------- */
+  function evidenceDesk(state) {
+    const ev = clone(state).evidence;
+    const rows = ev.map(e => ({ key: e.key || ('ep' + e.ep), label: e.ep ? `第 ${e.ep} 集・${e.title}` : `電力・${e.title}`, kind: e.ep ? 'ai' : 'power',
+      bottleneck: e.bottleneck, moneyFlow: e.moneyFlow, use: e.use, pending: e.pending || 0, signal: false, at: e.at }));
+    return { count: rows.length, ai: rows.filter(r => r.kind === 'ai').length, power: rows.filter(r => r.kind === 'power').length, rows,
+      anySignal: rows.some(r => r.signal), rule: '證據不是訊號：只當量化證據層與研究排序；進場仍看策略篩選、費後 R、價格關卡與風控；不接真實下單' };
+  }
+
+  const API = { SAVE_KEY, powerPlan, powerCard, addPowerTask, addPowerEvidence, markPowerVisited, meetingFor, addMeeting, evidenceDesk, stationPlan, built, validateZoning, legHow, tourLegs, stationCard, flowIds, flowsOverview, supplierMapView, emptyState, addTask, addEvidence, markVisited, pack, unpack };
   if (typeof module === 'object' && module.exports) module.exports = API;
   root.AI_SERVER_CORE = API;
 })(typeof window !== 'undefined' ? window : globalThis);

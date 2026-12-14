@@ -146,7 +146,7 @@ test('ai-server: 主樓頁面載入順序與開放世界掛勾', () => {
   assert.ok(i('realism/ai-server.js') < i('office3d.js'), '寫實模組要在主程式之前註冊');
   assert.ok(i('realism/index.js') < i('realism/ai-server.js'));
   const ow = src('../dashboard/openworld.js');
-  assert.match(ow, /window\.AI_SERVER/); assert.match(ow, /AIS\.near\(fi, p\.x, p\.z\)/); assert.match(ow, /window\.AI_SERVER\.open\(n\.id\)/); assert.match(ow, /goTo: \(fi, x, z, h, cb\)/);
+  assert.match(ow, /window\.AI_SERVER/); assert.match(ow, /\[window\.AI_SERVER, window\.STUDIO_OPS\]/); assert.match(ow, /M\.near\(fi, p\.x, p\.z\)/); assert.match(ow, /\(n\.mod \|\| window\.AI_SERVER\)\.open\(n\.id\)/); assert.match(ow, /goTo: \(fi, x, z, h, cb\)/);
   const mod = src('../dashboard/realism/ai-server.js');
   assert.match(mod, /teardown-1-14\.json/); assert.doesNotMatch(mod, /台積電|鴻海|緯創|川湖/, '公司名只從資料來，不寫死在畫面程式');
 });
@@ -160,4 +160,86 @@ test('ai-server: 第二季電力四站分散、來源讀不到就標卡關', () 
   // 和 AI 伺服器站合起來，每層仍不超過 5 站
   const per = {}; [...Z.aiServer.stations, ...P.stations].forEach(s => { per[s.floor] = (per[s.floor] || 0) + 1; });
   assert.ok(Math.max(...Object.values(per)) <= 5, JSON.stringify(per));
+});
+
+// ---------- 第 2–5 批（2026-12-14 晚：老闆確認電力分區後一路蓋完） ----------
+const power = JSON.parse(src('../dashboard/ai-server/power-s2.json'));
+const allSpots = () => [
+  ...Z.aiServer.stations.map(s => ({ id: 'ep' + s.ep, ...s })),
+  ...Z.aiServer.work.filter(w => w.anchor).map(w => ({ ...w, id: w.id })),
+  ...Z.power.stations.map(s => ({ ...s, id: 'p-' + s.id })),
+];
+
+test('ai-server: 第 2–5 批每站都有位置與站位；室內在自己的房間、戶外在大樓外的 1F 基地', () => {
+  const inside = (f, room, p, m) => { const r = ROOMS.find(q => q.floor === f && q.room === room); return !!r && p.x > r.x0 + m && p.x < r.x1 - m && p.z > r.z0 + m && p.z < r.z1 - m; };
+  for (const s of allSpots()) {
+    assert.ok(s.anchor && s.stand, `${s.id} 要有 anchor 與 stand`);
+    assert.ok(Number.isFinite(s.stand.h), `${s.id} 站位要有面向`);
+    if (s.outdoor) { assert.equal(s.floor, '1F'); assert.ok(Math.abs(s.anchor.x) > 17.3 || Math.abs(s.anchor.z) > 11.3, `${s.id} 戶外設備在大樓外`); }
+    else { assert.ok(inside(s.floor, s.room, s.anchor, 0.05), `${s.id} 設備在 ${s.floor}/${s.room} 內`); assert.ok(inside(s.floor, s.room, s.stand, 0.25), `${s.id} 站位在房間內`); }
+    const d = Math.hypot(s.anchor.x - s.stand.x, s.anchor.z - s.stand.z);
+    assert.ok(d > 0.9 && d < 2.4, `${s.id} 站位離設備 ${d.toFixed(2)} m`);
+    // 面向設備：站位朝 h 方向走 d 公尺會到設備
+    const fx = s.stand.x + Math.sin(s.stand.h) * d, fz = s.stand.z + Math.cos(s.stand.h) * d;
+    assert.ok(Math.hypot(fx - s.anchor.x, fz - s.anchor.z) < 0.05, `${s.id} 站位面向設備`);
+  }
+});
+
+test('ai-server: 同一層的設備彼此留走道、別人的站位不會壓在設備上', () => {
+  const L = allSpots();
+  for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) {
+    const a = L[i], b = L[j]; if (a.floor !== b.floor) continue;
+    assert.ok(Math.hypot(a.anchor.x - b.anchor.x, a.anchor.z - b.anchor.z) >= 1.25, `${a.id}↔${b.id} 太近`);
+    assert.ok(Math.hypot(a.stand.x - b.anchor.x, a.stand.z - b.anchor.z) >= 0.9, `${a.id} 的站位壓到 ${b.id}`);
+    assert.ok(Math.hypot(b.stand.x - a.anchor.x, b.stand.z - a.anchor.z) >= 0.9, `${b.id} 的站位壓到 ${a.id}`);
+  }
+});
+
+test('ai-server: 電力研究卡每條數字都有出處、沒核對的標待核對、證據不是訊號', () => {
+  assert.equal(power.source.status, '卡關'); assert.equal(power.source.paid, '跳過'); assert.match(power.source.rule, /只學方法/);
+  assert.deepEqual(J(power.topics.map(t => t.id)), J(Z.power.stations.map(s => s.id)), '研究卡和分區同一組四站、同順序');
+  for (const t of power.topics) {
+    assert.ok(t.sources.length >= 1 && t.sources.every(x => /^https:\/\//.test(x.url) && x.name), `${t.id} 出處要有名稱與 https 連結`);
+    assert.ok(t.facts.length >= 2 && t.facts.every(f => Number.isInteger(f.src) && t.sources[f.src]), `${t.id} 每條數字對得到出處`);
+    assert.equal(t.quantEvidence.signal, false); assert.ok(t.layers.length >= 3 && t.bottleneck && t.moneyFlow && t.how);
+    const c = K.powerCard(power, t.id, 1);
+    assert.equal(c.evidence.signal, false); assert.ok(c.layers.every(l => l.open > 0.99));
+    assert.ok(c.facts.every(f => f.source !== '來源缺'));
+  }
+  const ids = power.topics.map(t => t.id);
+  assert.equal(K.powerCard(power, ids[0]).prevId, null); assert.equal(K.powerCard(power, ids[0]).nextId, ids[1]); assert.equal(K.powerCard(power, ids[3]).nextId, null);
+  assert.equal(K.powerCard(power, 'nope'), null);
+  assert.deepEqual(J(K.powerPlan(Z, power).map(p => p.hasCard)), [true, true, true, true]);
+});
+
+test('ai-server: 電力站派工單與證據卡、會議紀錄、證據桌存檔讀回一致', () => {
+  let s = K.emptyState();
+  s = K.addPowerTask(s, power, 'grid', { now: '2026-12-14T20:00:00+08:00' });
+  assert.equal(s.tasks.length, 1); assert.equal(s.tasks[0].steps.length, 5); assert.equal(s.tasks[0].steps[4].signal, false); assert.match(s.tasks[0].id, /^P-grid-/);
+  s = K.addPowerEvidence(s, power, 'grid'); s = K.addPowerEvidence(s, power, 'grid'); s = K.addEvidence(s, teardown, 9);
+  assert.equal(s.evidence.length, 2, '同一站證據不重複');
+  s = K.markPowerVisited(s, 'grid'); s = K.markPowerVisited(s, 'grid'); assert.deepEqual(J(s.pvisited), ['grid']);
+  const D = K.evidenceDesk(s);
+  assert.equal(D.count, 2); assert.equal(D.ai, 1); assert.equal(D.power, 1); assert.equal(D.anySignal, false); assert.match(D.rule, /證據不是訊號/);
+  assert.ok(D.rows.find(r => r.kind === 'power').pending >= 1, '電力證據帶待核對條數');
+  const m = K.meetingFor(teardown, 5, { now: '2026-12-14T20:10:00+08:00' });
+  const guide = n => teardown.episodes.find(e => e.ep === n).guide.name;
+  assert.equal(m.chair, guide(5)); [4, 6].forEach(n => assert.ok(m.attendees.includes(guide(n)), `上下游第 ${n} 集導覽角色出席`));
+  assert.equal(new Set(m.attendees).size, m.attendees.length, '同一人不重複出席');
+  assert.ok(m.actions.length >= 2 && m.board.length === 3); assert.equal(m.signal, false); assert.match(m.minutes, /會議紀錄 2026-12-14/);
+  assert.ok(K.meetingFor(teardown, 1).proposals.every(p => p.role !== '上游'), '第 1 集沒有上游');
+  assert.equal(K.meetingFor(teardown, 99), null);
+  s = K.addMeeting(s, m); for (let i = 0; i < 25; i++) s = K.addMeeting(s, m); assert.equal(s.meetings.length, 20, '會議紀錄最多留 20 筆');
+  const raw = K.pack(LC, s, '2026-12-14T20:20:00+08:00'), back = K.unpack(LC, raw).data;
+  assert.equal(back.meetings.length, 20); assert.deepEqual(J(back.pvisited), ['grid']); assert.equal(back.evidence.length, 2); assert.equal(back.tasks.length, 1);
+});
+
+test('ai-server: 畫面程式蓋到第 5 批，每種模型都有、戶外設備會擋路、電力研究卡從資料讀', () => {
+  const mod = src('../dashboard/realism/ai-server.js');
+  assert.match(mod, /BATCH = 5\b/);
+  const models = new Set([...Z.aiServer.stations.filter(s => s.kind === 'bench').map(s => s.model), ...Z.power.stations.map(s => s.model)]);
+  for (const m of models) assert.match(mod, new RegExp(`\\b${m}: \\{`), `模型 ${m} 要有 3D`);
+  assert.match(mod, /power-s2\.json/); assert.match(mod, /site\.block\.push/);
+  assert.match(mod, /buildBoard/); assert.match(mod, /buildDesk/);
+  assert.doesNotMatch(mod, /Bloom|AEP|Oracle|台電/, '公司與機構名只從資料來，不寫死在畫面程式');
 });
