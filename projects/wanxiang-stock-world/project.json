@@ -151,5 +151,21 @@
       "parser": "exit-code",
       "timeoutSec": 300
     }
-  ]
+  ],
+  "division": "studio-default",
+  "marketing": {
+    "owner": "Quan",
+    "audience": "想從零學台股的新手玩家",
+    "message": "用原創 RPG 學會讀盤和風險，不報明牌",
+    "channels": [
+      "官方介紹網站",
+      "遊戲內公告"
+    ],
+    "launch": "每次上線更新的當天",
+    "metric": "新手課程完成數、隔週回訪",
+    "external": true,
+    "redLine": "對外發文、投放需老闆明確同意",
+    "aiSupport": "growth",
+    "note": "2026-12-15 依分工規則補登（原立案時沒有行銷配置）"
+  }
 }

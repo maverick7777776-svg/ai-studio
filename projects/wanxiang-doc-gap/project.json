@@ -6,5 +6,19 @@
   "assignee": "verifier",
   "redLines": [
     "推 main、部署、刪除、付費需 Quan 明確同意"
-  ]
+  ],
+  "division": "studio-default",
+  "marketing": {
+    "owner": "Quan",
+    "audience": "老闆與工作室同事",
+    "message": "「萬象股界：補齊狀態文件的清單」做完了什麼、怎麼用",
+    "channels": [
+      "工作室週報與看板"
+    ],
+    "launch": "完成時一併公布",
+    "metric": "老闆看完能直接決定下一步",
+    "external": false,
+    "aiSupport": "growth",
+    "note": "2026-12-15 依分工規則補登（原立案時沒有行銷配置）"
+  }
 }

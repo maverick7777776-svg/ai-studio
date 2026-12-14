@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { marketingErrors } from './division.mjs';
 
 export const ROOT = process.env.STUDIO_ROOT
   ? path.resolve(process.env.STUDIO_ROOT)
@@ -215,6 +216,8 @@ export function validateProject(pr, entry) {
   for (const t of pr.tests || []) need(e, w, t.name && t.command, 'tests 每項要有 name 與 command');
   if (pr.rigor != null) need(e, w, RIGORS.includes(pr.rigor), `rigor 必須是 ${RIGORS.join('／')}`);
   for (const sc of pr.screens || []) need(e, w, typeof sc.target === 'string' && sc.target, 'screens 每項要有 target（網址或 html 路徑）');
+  // 分工規則（2026-12-14）：行銷在立案時就要配好
+  for (const msg of marketingErrors(pr.marketing)) e.push(`${w}：${msg}`);
   return e;
 }
 
