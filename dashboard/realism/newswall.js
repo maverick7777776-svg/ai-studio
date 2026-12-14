@@ -15,7 +15,7 @@
   const OW = () => window.OPENWORLD;
   const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const nowIso = () => new Date(Date.now() + 8 * 3600e3).toISOString().replace('Z', '+08:00');
-  const S = { st: K.emptyScan(), playing: false, wall: null, presenter: null, last: 0, lastDraw: null, readBack: null, sheet: null, T: null };
+  const S = { st: K.emptyScan(), focus: false, playing: false, wall: null, presenter: null, last: 0, lastDraw: null, readBack: null, sheet: null, T: null };
   const series = () => K.seriesOf(S.st);
 
   /* ---------- 存檔 ---------- */
@@ -113,6 +113,7 @@
 
   /* ---------- 播放（牆上時間，不受幀率影響） ---------- */
   function tick() {
+    if (S.focus && !(S.sheet && S.sheet.isConnected && S.sheet.classList.contains('on') && S.sheet.classList.contains('nw'))) { const ow = OW(); if (ow && ow.boss && ow.boss.body) { ow.boss.body.visible = true; if (ow.boss.tag) ow.boss.tag.style.visibility = ''; } S.focus = false; }
     const now = performance.now(), dt = S.last ? (now - S.last) / 1000 : 0; S.last = now;
     if (S.playing) { const r = K.step({ pos: S.st.pos, playing: true, speed: S.st.speed }, series(), Math.min(dt, 0.5)); S.st.pos = r.pos; if (!r.playing) { S.playing = false; save(); } }
     if (S.wall && (S.playing || !S.lastDraw || now - (S.lastDraw.at || 0) > 1000)) { if (!S.lastDraw || Date.now() - S.lastDraw.at > 45) { drawWall(); syncSheet(); } }
@@ -124,7 +125,7 @@
 
   /* ---------- 面板 ---------- */
   function syncSheet() {
-    const el = S.sheet; if (!el || !el.isConnected || !el.classList.contains('on')) { S.sheet = null; return; }
+    const el = S.sheet; if (!el || !el.isConnected || !el.classList.contains('on') || !el.classList.contains('nw')) { S.sheet = null; return; }
     const s = series(), N = K.narrate(s, S.st.pos), n = s.labels.length - 1, r = el.querySelector('#nwPos');
     if (r && document.activeElement !== r) r.value = Math.round(1000 * S.st.pos / (n || 1));
     const ro = el.querySelector('#nwRead'); if (ro) ro.innerHTML = `<b style="color:${N.highlight ? GOLD : '#f3ead6'}">${esc(N.panels.headline)}</b><br><span style="color:${RED}">${esc(N.panels.readout[0])}</span>｜<span style="color:#7fb0ff">${esc(N.panels.readout[1])}</span>｜${esc(N.panels.readout[2])}`;
@@ -160,6 +161,8 @@
       { label: '回總台', sub: '3F 分析區', fn: () => window.AI_SERVER && window.AI_SERVER.walkHub() },
     ];
     const el = ow.sheet('3F 數據播報牆', o, html, 'nw'); S.sheet = el;
+    // 看牆模式：面板開著時老闆先隱身、鏡頭放低，手機上也看得到整面牆；面板一關就恢復
+    if (ow.boss && ow.boss.body) { ow.boss.body.visible = false; if (ow.boss.tag) ow.boss.tag.style.visibility = 'hidden'; S.focus = true; ow.state.pitch = 0.12; }   // 看牆模式：老闆和名牌都先收起來
     const rng = el.querySelector('#nwPos'); rng.oninput = () => { S.playing = false; scrub(+rng.value / 1000 * (series().labels.length - 1)); }; rng.onchange = () => save();
     el.querySelector('#nwSpeed').onchange = e => { S.st.speed = +e.target.value; save(); };
     el.querySelector('#nwData').onchange = e => { setSeries(e.target.value); open(); };

@@ -301,7 +301,8 @@
     glowM = new T.MeshStandardMaterial({ color: 0xf6efe0, emissive: 0xffe3b8, emissiveIntensity: 0.2, roughness: 0.4 });
     add('glow', glowM);
     // 葉簇：一組實例（扁平的小團，顏色從嫩綠到深綠）
-    const lg = new T.IcosahedronGeometry(1, 1), lp = lg.attributes.position, lr = rng(9);
+    const lite = !!(window.YUYU_GFX && window.YUYU_GFX.lite);   // 手機 lite（LOD）：扁葉片用 20 面
+    const lg = new T.IcosahedronGeometry(1, lite ? 0 : 1), lp = lg.attributes.position, lr = rng(9);
     for (let i = 0; i < lp.count; i++) { const k = 0.82 + lr() * 0.3; lp.setXYZ(i, lp.getX(i) * k, lp.getY(i) * k, lp.getZ(i) * k * 0.3); }
     lg.computeVertexNormals();
     leafI = new T.InstancedMesh(lg, new T.MeshStandardMaterial({ color: 0xffffff, roughness: 0.78, flatShading: false }), leaves.length);

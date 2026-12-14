@@ -114,8 +114,8 @@
     weatherDolls(dt, t);
   };
 
-  /* ---------- 走進樓層時：窗外的雨幕＋玻璃上往下流的水痕（原本進室內就看不到雨） ---------- */
-  const IN_N = 1800; let inPts = null, inPos, inVel, inLine, inFi = -1;
+  /* ---------- 走進樓層時：窗外的雨幕＋玻璃上往下流的水痕（原本進室內就看不到雨；手機 lite 粒子減半） ---------- */
+  const IN_N = Math.round(1800 * ((H.GFX && H.GFX.fx) || 1)); let inPts = null, inPos, inVel, inLine, inFi = -1;
   const inBox = new THREE.Box3();
   let glassTex = null, glassSaved = null;
   function makeGlassTex() {

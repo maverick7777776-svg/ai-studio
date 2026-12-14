@@ -74,7 +74,7 @@ test('newswall: 換成真資料：CSV 檢查、往返、存檔讀回（壞檔退
 test('newswall: 畫面模組只畫不算（交叉、讀數都呼叫 SCAN_CORE）；秘書能派到播報牆；不寫死來源數字', () => {
   const v = src('../dashboard/realism/newswall.js');
   assert.match(v, /K\.crossings\(s\)/); assert.match(v, /K\.narrate\(s, S\.st\.pos\)/); assert.match(v, /K\.parseCSV/);
-  assert.match(v, /performance\.now\(\)/, '播放用牆上時間');
+  assert.match(v, /performance\.now\(\)/, '播放用牆上時間'); assert.match(v, /body\.visible = false; if \(ow\.boss\.tag\) ow\.boss\.tag\.style\.visibility = 'hidden'; S\.focus = true/, '看牆模式：面板開著老闆隱身，手機也看得到牆');
   assert.match(v, /'播放'/); assert.match(v, /'暫停'/); assert.match(v, /type="range"/); assert.match(v, /type="file"/);
   assert.equal(Q.route('幫我播報這兩條線的交叉').go, 'scan');
   assert.equal(Q.route('畫一張走勢海報').go, 'create', '要創作的還是去創作台');
