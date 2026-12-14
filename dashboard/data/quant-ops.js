@@ -1,8 +1,8 @@
 // 由 tools/finance/qd-office-export.mjs 產生，請勿手改。金融角色操作量序的真實紀錄（給 3F 金融辦公室）。
 window.QUANT_OPS = {
- "generated": "2026-12-14 00:19",
+ "generated": "2026-12-14 16:43",
  "note": "真實紀錄：量序作業台在角色呼叫當下自動寫入；私人班只列次數。",
- "qd": "002197f",
+ "qd": "44701e6",
  "roster": [
   {
    "id": "analyst",
@@ -294,6 +294,21 @@ window.QUANT_OPS = {
     "researcher": 1
    },
    "allCalled": true
+  },
+  {
+   "date": "2026-12-14",
+   "slot": "1613-dt-blind",
+   "time": "16:13",
+   "title": "當沖盲測演練＋檢討＋驗證",
+   "lead": "fin-chart",
+   "team": [
+    "analyst"
+   ],
+   "counts": {
+    "analyst": 6,
+    "fin-chart": 7
+   },
+   "allCalled": true
   }
  ],
  "calls": [
@@ -582,6 +597,175 @@ window.QUANT_OPS = {
    "auto": false,
    "session": "2026-12-14-office-2603",
    "gist": "量序自我檢查 3 項通過"
+  },
+  {
+   "date": "2026-12-14",
+   "tw": "16:33",
+   "role": "analyst",
+   "name": "數漂人",
+   "cmd": "rules",
+   "args": "短期",
+   "qd": "44701e6",
+   "ok": true,
+   "auto": false,
+   "session": "2026-12-14-1613-dt-blind",
+   "gist": "讀了 9 條規則（從 1.1 實盤帳別、配置與帳務 起）"
+  },
+  {
+   "date": "2026-12-14",
+   "tw": "16:33",
+   "role": "analyst",
+   "name": "數漂人",
+   "cmd": "vp",
+   "args": "3260",
+   "qd": "44701e6",
+   "ok": true,
+   "auto": false,
+   "session": "2026-12-14-1613-dt-blind",
+   "gist": "量價口訣不判定（日 K 少於 61 根，量價口訣不判定）"
+  },
+  {
+   "date": "2026-12-14",
+   "tw": "16:34",
+   "role": "analyst",
+   "name": "數漂人",
+   "cmd": "vp",
+   "args": "2887",
+   "qd": "44701e6",
+   "ok": true,
+   "auto": false,
+   "session": "2026-12-14-1613-dt-blind",
+   "gist": "12/14 量比 1.41、位階 0.049；沒有符合的量價口訣"
+  },
+  {
+   "date": "2026-12-14",
+   "tw": "16:34",
+   "role": "analyst",
+   "name": "數漂人",
+   "cmd": "vp",
+   "args": "3260",
+   "qd": "44701e6",
+   "ok": true,
+   "auto": false,
+   "session": "2026-12-14-1613-dt-blind",
+   "gist": "12/14 量比 0.79、位階 0.101；沒有符合的量價口訣"
+  },
+  {
+   "date": "2026-12-14",
+   "tw": "16:34",
+   "role": "analyst",
+   "name": "數漂人",
+   "cmd": "vp",
+   "args": "2887",
+   "qd": "44701e6",
+   "ok": true,
+   "auto": false,
+   "session": "2026-12-14-1613-dt-blind",
+   "gist": "12/14 量比 1.41、位階 0.049；沒有符合的量價口訣"
+  },
+  {
+   "date": "2026-12-14",
+   "tw": "16:35",
+   "role": "analyst",
+   "name": "數漂人",
+   "cmd": "vp",
+   "args": "6187",
+   "qd": "44701e6",
+   "ok": true,
+   "auto": false,
+   "session": "2026-12-14-1613-dt-blind",
+   "gist": "量價口訣不判定（日 K 少於 61 根，量價口訣不判定）"
+  },
+  {
+   "date": "2026-12-14",
+   "tw": "16:37",
+   "role": "fin-chart",
+   "name": "刻線師",
+   "cmd": "levels",
+   "args": "3260",
+   "qd": "44701e6",
+   "ok": true,
+   "auto": false,
+   "session": "2026-12-14-1613-dt-blind",
+   "gist": "收 250.5（12/14），第一壓力 254.0，最後防守 204.0"
+  },
+  {
+   "date": "2026-12-14",
+   "tw": "16:37",
+   "role": "fin-chart",
+   "name": "刻線師",
+   "cmd": "levels",
+   "args": "3260",
+   "qd": "44701e6",
+   "ok": true,
+   "auto": false,
+   "session": "2026-12-14-1613-dt-blind",
+   "gist": "收 250.5（12/14），第一壓力 254.0，最後防守 204.0"
+  },
+  {
+   "date": "2026-12-14",
+   "tw": "16:37",
+   "role": "fin-chart",
+   "name": "刻線師",
+   "cmd": "structure",
+   "args": "3260",
+   "qd": "44701e6",
+   "ok": true,
+   "auto": false,
+   "session": "2026-12-14-1613-dt-blind",
+   "gist": "結構掃描沒有命中（至少 24 根已完成 K 線）"
+  },
+  {
+   "date": "2026-12-14",
+   "tw": "16:38",
+   "role": "fin-chart",
+   "name": "刻線師",
+   "cmd": "patterns",
+   "args": "3260",
+   "qd": "44701e6",
+   "ok": true,
+   "auto": false,
+   "session": "2026-12-14-1613-dt-blind",
+   "gist": "近期沒有型態命中"
+  },
+  {
+   "date": "2026-12-14",
+   "tw": "16:39",
+   "role": "fin-chart",
+   "name": "刻線師",
+   "cmd": "levels",
+   "args": "6187",
+   "qd": "44701e6",
+   "ok": true,
+   "auto": false,
+   "session": "2026-12-14-1613-dt-blind",
+   "gist": "收 683（12/14），第一壓力 695，最後防守 459.0"
+  },
+  {
+   "date": "2026-12-14",
+   "tw": "16:40",
+   "role": "fin-chart",
+   "name": "刻線師",
+   "cmd": "levels",
+   "args": "2887",
+   "qd": "44701e6",
+   "ok": true,
+   "auto": false,
+   "session": "2026-12-14-1613-dt-blind",
+   "gist": "收 30.15（12/14），第一壓力 30.50，最後防守 27.35"
+  },
+  {
+   "date": "2026-12-14",
+   "tw": "16:40",
+   "role": "fin-chart",
+   "name": "刻線師",
+   "cmd": "levels",
+   "args": "6488",
+   "qd": "44701e6",
+   "ok": true,
+   "auto": false,
+   "session": "2026-12-14-1613-dt-blind",
+   "gist": "收 491.0（12/14），第一壓力 508，最後防守 335.0"
   }
  ]
 };
