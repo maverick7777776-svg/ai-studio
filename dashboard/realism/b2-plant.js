@@ -384,7 +384,7 @@
     addStates(); dressUp(me()); inited = true; return true;
   }
   R.deco = R.deco || {};
-  R.deco.pumps = (r, g, h) => { H = h; T = h.T; PD = window.PLANT_DATA; if (!PD) return false; const ok = buildPumps(r, g); keep(g); return ok; };
+  R.deco.pumps = (r, g, h) => { H = h; T = h.T; PD = window.PLANT_DATA; if (!PD) return false; const n0 = g.children.length, ok = buildPumps(r, g); g.children.slice(n0).forEach(keep); return ok; };   // 只標自己加的；原本 keep(g) 會把整層（含水箱室與牆面）都標成不合併（2026-12-14 §5）
   let acc = 0;
   R.zone({
     id: 'b2-plant',
