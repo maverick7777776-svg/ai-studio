@@ -29,6 +29,7 @@ import fetch_intraday as FI
 TZ = dt.timezone(dt.timedelta(hours=8))
 ROOT = '/mnt/project-files/ai-studio/finance/當沖資料/live'
 CFG = dict(L.CFG, disc=1.0)          # Quan 實單手續費不打折
+MIS_DIR = ROOT
 FLAT = 260                            # 13:20 = 第 260 分鐘
 
 
@@ -60,10 +61,12 @@ def log(a, S, text):
 
 # ------------------------------------------------------------ 即時資料
 def fetch_today(sym, day):
-    suf, r = FI.get(sym, '1m', '1d')
-    if not r: return []
-    q = r['indicators']['quote'][0]; out = []
-    for i, t in enumerate(r['timestamp']):
+    try:
+        suf, r = FI.get(sym, '1m', '1d')
+    except Exception:
+        r = None
+    q = r['indicators']['quote'][0] if r else None; out = []
+    for i, t in enumerate((r or {}).get('timestamp') or []):
         if q['open'][i] is None or q['close'][i] is None: continue
         ts = dt.datetime.fromtimestamp(t, TZ)
         if ts.strftime('%Y-%m-%d') != day: continue
@@ -71,6 +74,16 @@ def fetch_today(sym, day):
         if m < 0 or m > 270: continue
         out.append(dict(t=ts.strftime('%Y-%m-%dT%H:%M'), m=m, o=round(q['open'][i], 2), h=round(q['high'][i], 2),
                         l=round(q['low'][i], 2), c=round(q['close'][i], 2), v=q['volume'][i] or 0))
+    # Yahoo 台股 1 分 K 延遲約 20 分鐘（12/14 實測：10:06 只到 09:46）→ 之後的分鐘用 mis_poll.py
+    # 以證交所 MIS 即時報價組的 1 分 K 接上（Yahoo 有的分鐘以 Yahoo 為準，MIS 起始合成 K 在 Yahoo 有資料時丟掉）
+    p = os.path.join(MIS_DIR, day, 'mis_1m', f'{sym}.json')
+    if os.path.exists(p):
+        try:
+            mis = [dict(b) for b in json.load(open(p))]
+        except Exception:
+            mis = []
+        last = out[-1]['m'] if out else -1
+        out += [b for b in mis if b['m'] > last and not (out and b.get('seed'))]
     # Yahoo 最後一根常是還在形成中的分鐘：只用「已收完」的 K 棒，避免偷看
     cur = now(); cm = (cur.hour - 9) * 60 + cur.minute
     if cur.strftime('%Y-%m-%d') == day: out = [b for b in out if b['m'] < cm]
