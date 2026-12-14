@@ -640,6 +640,49 @@ W.fans = []; { const fanT = tex(fanTex().done()), grT = tex(grilleTex().done());
   // —— 4. 落水頭（女兒牆腳，圓頂濾網）——
   inst(new THREE.CylinderGeometry(.22, .34, .3, 8, 1), M.dark, [[-46, -16.2], [-30, -16.2], [16, -16.2], [-49, 18], [49, 20], [-20, 40.2], [20, 40.2]].map(([x, z]) => TM(x, .12, z)), false);
 }
+// ── 屋頂夜間照明層次（2026-12-14 每日寫實升級，照現實屋頂做法）
+//   現實依據：屋頂設備區用全截光 LED 壁燈（4000K、光控開關，只往下照不刺眼），給夜間檢修與巡查；
+//   屋頂是避難空間，梯間門上方要有出口標示燈、門旁有緊急照明燈（消防法規設置標準），標示燈 24 小時亮；
+//   步道用低矮的庭園步道燈（3000K 暖光、光源不外露）照地面，不照天空。光電變流器入夜沒有日照會進待機、螢幕熄滅；
+//   冷氣室外機上班時段運轉、面板綠燈亮。三層光：冷白工作光（設備區）＋暖黃生活光（串燈、步道）＋綠色安全光（出口）。
+{ const v3 = (x, y, z) => new THREE.Vector3(x, y, z), Q0 = new THREE.Quaternion();
+  const TM = (x, y, z, sx = 1, sy = 1, sz = 1) => new THREE.Matrix4().compose(v3(x, y, z), Q0, v3(sx, sy, sz));
+  const inst = (geo, mat, ms, cast = true) => { const im = new THREE.InstancedMesh(geo, mat, ms.length); ms.forEach((m, i) => im.setMatrixAt(i, m)); im.castShadow = cast; im.receiveShadow = true; scene.add(im); return im; };
+  const UB = new THREE.BoxGeometry(1, 1, 1), housing = stdMat({ color: 0x3a3e42, roughness: .45, metalness: .5 });
+  const poolTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 32; const g = c.getContext('2d'); const gr = g.createRadialGradient(16, 16, 0, 16, 16, 16); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.45, 'rgba(255,255,255,.45)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 32, 32); const t = new THREE.CanvasTexture(c); t.magFilter = THREE.NearestFilter; return t; })();
+  const poolMat = (col) => new THREE.MeshBasicMaterial({ map: poolTex, color: col, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
+  const pools = (mat, list) => { const im = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), mat, list.length); list.forEach(([x, z, w, d], i) => im.setMatrixAt(i, TM(x, .045, z, w, 1, d))); im.castShadow = false; im.receiveShadow = false; im.userData.noRefl = true; im.renderOrder = 4; scene.add(im); return im; };
+  // 1. 設備區全截光壁燈：梯間西牆（照冷氣機、排風機）、水塔東側墩柱上方（照變流器架與線槽）
+  W.wpLens = new THREE.MeshBasicMaterial({ color: 0x223040 });
+  const wp = (x, y, z, ry) => { const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = ry; scene.add(g);
+    const b = mesh(new THREE.BoxGeometry(.75, .5, .42), housing, { pos: [0, 0, .21] }); g.add(b);                       // 燈體（壓鑄鋁）
+    const lens = mesh(new THREE.PlaneGeometry(.62, .3), W.wpLens, { pos: [0, -.26, .25], rot: [Math.PI / 2, 0, 0], cast: false }); g.add(lens); // 下方發光面
+    const v = mesh(new THREE.BoxGeometry(.8, .08, .48), housing, { pos: [0, .28, .23], cast: false }); g.add(v); return g; }; // 頂蓋
+  wp(STAIR.x0 - .02, 5.4, -10.6, -Math.PI / 2); wp(STAIR.x0 - .02, 5.4, -15.2, -Math.PI / 2);
+  const t = TOWER; wp(t.x + t.w / 2 + .02, t.y0 - .1, t.z - 1.2, Math.PI / 2);
+  W.workLight = new THREE.PointLight(0xdfe8ff, 0, 20, 1.8); W.workLight.position.set(STAIR.x0 - 5.0, 3.4, -12.8); scene.add(W.workLight);
+  W.workPoolMat = poolMat(0xb8c8e8); pools(W.workPoolMat, [[33.6, -10.6, 9, 7], [33.6, -15.0, 9, 5], [28, -12.6, 8, 7], [t.x + t.w / 2 + 2.4, t.z - 1.2, 6, 5]]);
+  // 2. 出口標示燈（門上方、雨遮下）＋門旁緊急照明燈（雙頭、綠色充電燈）
+  const exitC = document.createElement('canvas'); exitC.width = 32; exitC.height = 12; { const g = exitC.getContext('2d'); g.fillStyle = '#18a050'; g.fillRect(0, 0, 32, 12); g.fillStyle = '#f2fff4';
+    g.fillRect(3, 2, 3, 3); g.fillRect(4, 5, 2, 4); g.fillRect(2, 6, 2, 1); g.fillRect(6, 5, 2, 1); g.fillRect(3, 9, 1, 2); g.fillRect(6, 9, 2, 1); // 跑步的人
+    g.fillRect(11, 3, 2, 6); g.fillRect(13, 3, 4, 1); g.fillRect(13, 5, 3, 1); g.fillRect(13, 8, 4, 1); g.fillRect(19, 5, 8, 2); g.fillRect(25, 4, 1, 4); g.fillRect(26, 5, 1, 2); }   // 「E」＋箭頭
+  const exitT = new THREE.CanvasTexture(exitC); exitT.magFilter = exitT.minFilter = THREE.NearestFilter; exitT.colorSpace = THREE.SRGBColorSpace;
+  const s = STAIR; box(1.16, .44, .16, housing, [43.5, 4.36, s.z1 + .08], null, { cast: false });
+  W.exitMat = new THREE.MeshBasicMaterial({ map: exitT }); plane(1.04, .36, W.exitMat, [43.5, 4.36, s.z1 + .17], null, { cast: false });
+  box(.7, .22, .18, stdMat({ color: 0xe8e8e2, roughness: .5 }), [45.6, 3.9, s.z1 + .09], null, { cast: false });
+  inst(new THREE.CylinderGeometry(.1, .1, .16, 8).rotateX(Math.PI / 2), stdMat({ color: 0xd8d8d0, roughness: .4 }), [TM(45.36, 3.78, s.z1 + .22), TM(45.84, 3.78, s.z1 + .22)], false);
+  W.emLed = new THREE.MeshBasicMaterial({ color: 0x40ff70 }); box(.06, .06, .03, W.emLed, [45.6, 3.96, s.z1 + .19], null, { cast: false });
+  W.exitPoolMat = poolMat(0x40c070); pools(W.exitPoolMat, [[43.5, s.z1 + 1.6, 3.2, 2.2]]);
+  // 3. 步道燈：步道北緣每 11 單位一支、梯間引道西緣三支（高約 0.8 m、上蓋遮光、光往下打在步道磚上）
+  const bl = []; for (let x = -38; x <= 36; x += 11) bl.push([x, 10.7]); for (const z of [-2, 3.5, 9]) bl.push([40.6, z]);
+  inst(new THREE.CylinderGeometry(.16, .18, 1, 8), housing, bl.map(([x, z]) => TM(x, .85, z, 1, 1.7, 1)));                  // 燈柱
+  inst(new THREE.CylinderGeometry(.3, .3, .1, 10), housing, bl.map(([x, z]) => TM(x, 1.85, z)), false);                    // 遮光上蓋
+  W.bolMat = new THREE.MeshBasicMaterial({ color: 0x3a3020 }); inst(new THREE.CylinderGeometry(.17, .17, .22, 8), W.bolMat, bl.map(([x, z]) => TM(x, 1.7, z)), false); // 發光環
+  W.bolPoolMat = poolMat(0xffc888); pools(W.bolPoolMat, bl.map(([x, z]) => [x + (x > 40 ? .8 : 0), z + (x > 40 ? 0 : 1.2), 4.2, 3.4]));
+  // 4. 冷氣室外機運轉綠燈
+  W.acLed = new THREE.MeshBasicMaterial({ color: 0x103018 }); inst(UB, W.acLed, [0, 1, 2].map(i => TM(21 + i * 4.4 + 1.15, 2.05, -15.2 + .65, .08, .08, .03)), false);
+  W.roofLights = { bollards: bl.length, wallpacks: 3 };
+}
 // ── 藤架（木）＋九重葛＋長椅＋小桌＋串燈
 { const p = PERG; for (const x of [p.x0, p.x1]) for (const z of [p.z0, p.z1]) box(.4, p.h, .4, M.wood, [x, p.h / 2, z]);
   for (const z of [p.z0, p.z1]) box(p.x1 - p.x0 + 1.4, .35, .25, M.wood, [(p.x0 + p.x1) / 2, p.h - .05, z]);
@@ -1030,10 +1073,10 @@ const sm = (uniforms, frag) => new THREE.ShaderMaterial({ uniforms, vertexShader
 const COMP = sm({ tColor: { value: null }, tDepth: { value: null }, tShadow: { value: null }, uProjInv: { value: new THREE.Matrix4() }, uProj: { value: new THREE.Matrix4() }, uCamWorld: { value: new THREE.Matrix4() }, uShadowMat: { value: new THREE.Matrix4() },
   uCamPos: { value: new THREE.Vector3() }, uSunDir: { value: new THREE.Vector3() }, uSunCol: { value: new THREE.Color() }, uFogCol: { value: new THREE.Color() }, uFogDen: { value: .006 }, uFogFall: { value: .015 }, uFogBase: { value: -60 }, uF0: { value: 400 }, uDOff: { value: 0 },
   uScatter: { value: .004 }, uG: { value: .45 }, uTime: U.uTime, uCloud: { value: 1 }, uAO: { value: .7 }, uMarch: { value: 80 }, uCone: { value: 0 }, uConePos: { value: new THREE.Vector3(8.2, 5.2, -9.4) }, uFrame: { value: 0 }, uSteps: { value: 24 },
-  uLampPos: { value: [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()] }, uLampCol: { value: [new THREE.Color(), new THREE.Color(), new THREE.Color(), new THREE.Color()] } }, `
+  uLampPos: { value: [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()] }, uLampCol: { value: [new THREE.Color(), new THREE.Color(), new THREE.Color(), new THREE.Color(), new THREE.Color(), new THREE.Color()] } }, `
   #include <packing>
   uniform sampler2D tColor, tDepth, tShadow; uniform mat4 uProjInv, uProj, uCamWorld, uShadowMat; uniform vec3 uCamPos, uSunDir, uSunCol, uFogCol, uConePos;
-  uniform float uFogDen, uFogFall, uFogBase, uF0, uDOff, uScatter, uG, uTime, uCloud, uAO, uMarch, uFrame, uCone; uniform int uSteps; uniform vec3 uLampPos[4]; uniform vec3 uLampCol[4]; varying vec2 vUv;
+  uniform float uFogDen, uFogFall, uFogBase, uF0, uDOff, uScatter, uG, uTime, uCloud, uAO, uMarch, uFrame, uCone; uniform int uSteps; uniform vec3 uLampPos[6]; uniform vec3 uLampCol[6]; varying vec2 vUv;
   ${GLSL_NOISE}
   vec3 viewPos(vec2 uv, float d){ vec4 p = uProjInv * vec4(uv * 2. - 1., d * 2. - 1., 1.); return p.xyz / p.w; }
   float shadowAt(vec3 wp, float bias){ vec4 sc = uShadowMat * vec4(wp, 1.); sc.xyz /= sc.w; if (sc.x < 0. || sc.x > 1. || sc.y < 0. || sc.y > 1. || sc.z > 1.) return 1.; return step(sc.z - bias, unpackRGBAToDepth(texture2D(tShadow, sc.xy))); }
@@ -1064,7 +1107,7 @@ const COMP = sm({ tColor: { value: null }, tDepth: { value: null }, tShadow: { v
     float g = uG; float hg = (1. - g * g) / pow(1. + g * g - 2. * g * mu, 1.5);
     vec3 ins = uSunCol * acc * uScatter * (.4 + .6 * hg) * smoothstep(145., 120., dist - uDOff); // 遠景看板不吃體積光，保持逆光剪影
     col = col * T + fogC * (1. - T) + ins + vec3(1., .78, .5) * cone * uCone;
-    for (int i = 0; i < 4; i++) { vec3 lp = uLampPos[i]; float t = clamp(dot(lp - uCamPos, rd), 0., dist); float dd = length(uCamPos + rd * t - lp); col += uLampCol[i] / (1. + dd * dd * .9); }
+    for (int i = 0; i < 6; i++) { if (uLampCol[i].r + uLampCol[i].g + uLampCol[i].b < 1e-6) continue; /* 白天關著的燈不算（12/14 §5） */ vec3 lp = uLampPos[i]; float t = clamp(dot(lp - uCamPos, rd), 0., dist); float dd = length(uCamPos + rd * t - lp); col += uLampCol[i] / (1. + dd * dd * .9); }
     col = clamp(col, 0., 64.); if (any(isnan(col)) || any(isinf(col))) col = vec3(0.);
     gl_FragColor = vec4(col, 1.);
   }`);
@@ -1235,8 +1278,17 @@ function updateEnv(dt, t) {
   stringLight.intensity = lamp * .5 * (.95 + .05 * Math.sin(t * 2.3)); towerLight.intensity = lamp * .16; doorLight.intensity = win * .35 + 2; moonFill.intensity = nt * 150 * (1 - .5 * rn); bounce.intensity = 9 * (1 - nt * .6) + lamp * .05;
   W.bulbU.uOn.value = clamp(on * 1.1 + curW.dusk * .25, 0, 1); W.towerBulb.material.color.setScalar(.25 + 1.1 * on).multiply(tmpC.set(0xffe0a0));
   W.doorMat.color.set(0x3a2c24).lerp(tmpC.set(0xffc888), .15 + .85 * clamp(win / 60, 0, 1)).multiplyScalar(1 + 2 * clamp(win / 60, 0, 1)); W.winMat.color.set(0x2a3a48).lerp(tmpC.set(0xffd8a0), clamp(win / 60, 0, 1)).multiplyScalar(1 + 1.5 * clamp(win / 60, 0, 1));
-  const lp = cu.uLampPos.value, lc = cu.uLampCol.value; lp[0].set(-16, 4.1, 5); lc[0].set(0xffb860).multiplyScalar(.0007 * lamp); lp[1].set(8.2, 5.2, -9.4); lc[1].set(0xffd090).multiplyScalar(.00017 * lamp);
+  const lp = cu.uLampPos.value, lc = cu.uLampCol.value; lp[0].set(-16, 4.1, 5); lc[0].set(0xffb860).multiplyScalar(.0007 * lamp); lp[1].set(8.2, 5.2, -9.4); lc[1].set(0xffd090).multiplyScalar(.0001 * lamp); /* 12/14：全截光壁燈不該是一團光球，散射減四成 */
   lp[2].set(43.5, 2.4, -5.6); lc[2].set(0xffd090).multiplyScalar(.0003 * win); lp[3].set(35, 7.4, -14); lc[3].set(0xff3020).multiplyScalar(.04 * nt * (Math.sin(t * 3) > .6 ? 1 : 0));
+  { // 屋頂夜間照明層次（2026-12-14）：壁燈與步道燈跟光控（lamp）、出口標示燈常亮、變流器入夜待機、冷氣上班時段運轉
+    const hh = twHour(), work = hh >= 7.5 && hh < 21, dark = clamp(lamp / 150, 0, 1), em = clamp(1 - ENV.sunI / 3, .25, 1);
+    W.workLight.intensity = 22 * dark;  /* 燈離牆放、不加雨量：全截光燈不會把自己那面牆照白 */ W.wpLens.color.set(0x223040).lerp(tmpC.set(0xeaf2ff), dark).multiplyScalar(1 + 2.2 * dark);
+    W.workPoolMat.opacity = .16 * dark * (1 + .4 * rn); W.bolPoolMat.opacity = .2 * dark * (1 + .3 * rn); W.bolMat.color.set(0x3a3020).lerp(tmpC.set(0xffd8a0), dark).multiplyScalar(1 + 1.6 * dark);
+    W.exitMat.color.setScalar(.9 + 1.1 * em); W.exitPoolMat.opacity = .14 * em * em; W.emLed.color.set(0x40ff70).multiplyScalar(.6 + .8 * em);
+    const sunny = clamp(ENV.sunI / 1.2, 0, 1) * (1 - nt); W.invScr.color.set(0x0e1a20).lerp(tmpC.set(0x2e6c84), sunny); W.invLed.color.set(sunny > .2 ? 0x40e070 : 0xe0a020).multiplyScalar(sunny > .2 ? 1 : .5 + .5 * (Math.sin(t * 1.6) > .9 ? 1 : 0));
+    W.acLed.color.set(work ? 0x40e070 : 0x103018).multiplyScalar(work ? 1 + em : 1);
+    lp[4].set(STAIR.x0 - .6, 5.0, -12.8); lc[4].set(0xc8d8ff).multiplyScalar(.00011 * lamp * (1 + .8 * rn)); lp[5].set(43.5, 4.36, STAIR.z1 + .5); lc[5].set(0x30d070).multiplyScalar(.012 * em * (1 + rn));
+  }
   const fu = FINAL.uniforms; fu.uExposure.value = ex; fu.uBloom.value = DBG_HIDE.includes('bloom') ? 0 : blend('bloom'); fu.uShadowTint.value.copy(blend('sTint')); fu.uHiTint.value.copy(blend('hTint')).lerp(tmpC.set(0xc8d4e8), rn); fu.uShadowTint.value.lerp(tmpC.set(0x3a4a70), rn * .6); fu.uSplit.value = blend('split'); fu.uBlack.value = blend('black'); fu.uSat.value = blend('sat') * (1 - .2 * rn); fu.uVig.value = blend('vig');
   FGQ.uniforms.uHiCol.value.copy(ENV.sunCol).multiplyScalar(.5 * (1 - nt) * (1 - .8 * rn)).add(tmpC.set(0x8090b0).multiplyScalar(.05));
   SMOKEU.uLit.value.copy(hemi.color).multiplyScalar(.5 * hemi.intensity).add(tmpC.copy(ENV.sunCol).multiplyScalar(ENV.sunI * .06));
