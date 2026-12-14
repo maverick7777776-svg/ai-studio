@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" /><title>
+    餘裕之境 · 潮汐研究室</title
+  ><link rel="stylesheet" href="style.css" /><link rel="icon" href="data:," />
+  <header>
+    <a id="home" href="../office3d.html?relay=1F">◈　餘裕之境</a><span id="place"></span><small id="clock"></small
+    ><button id="walk" class="go">步行</button><button id="jump">動線</button>
+  </header>
+  <main>
+    <aside>
+      <div id="scene">
+        <canvas id="iso" aria-label="旋轉模型、選取零件"></canvas>
+        <div id="heading"></div>
+        <div id="meters"></div>
+        <nav id="lens">
+          <button data-view="等角">等角</button><button data-view="俯視">俯視</button
+          ><button data-view="近看">近看</button><button id="lod">畫質</button>
+        </nav>
+      </div>
+      <div id="dock">
+        <button id="findDesk">查 14 集</button><button id="power">電力站</button><button id="map">供應地圖</button
+        ><button id="jobs">工作簿</button><button id="back">上一集</button><button id="next">下一集</button
+        ><button id="recap">快複習</button><button id="dev">診斷</button>
+      </div>
+    </aside>
+    <article id="inside">正在讀取存檔…</article>
+  </main>
+  <dialog id="drawer"></dialog>
+  <div id="notice" role="status"></div>
+  <script type="module" src="app.js"></script>
+</html>

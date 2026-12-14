@@ -1,0 +1,106 @@
+{
+  "records": [
+    {
+      "id": "squat",
+      "rolePartsCompared": 7872,
+      "loopDeltaCm": 0
+    },
+    {
+      "id": "hinge",
+      "rolePartsCompared": 7380,
+      "loopDeltaCm": 0
+    },
+    {
+      "id": "bench",
+      "rolePartsCompared": 8118,
+      "loopDeltaCm": 0
+    },
+    {
+      "id": "press",
+      "rolePartsCompared": 7626,
+      "loopDeltaCm": 0
+    },
+    {
+      "id": "seatedrow",
+      "rolePartsCompared": 10086,
+      "loopDeltaCm": 0
+    },
+    {
+      "id": "lat",
+      "rolePartsCompared": 9840,
+      "loopDeltaCm": 0
+    },
+    {
+      "id": "pullup",
+      "rolePartsCompared": 9594,
+      "loopDeltaCm": 0
+    },
+    {
+      "id": "lunge",
+      "rolePartsCompared": 6150,
+      "loopDeltaCm": 0
+    },
+    {
+      "id": "legpress",
+      "rolePartsCompared": 8856,
+      "loopDeltaCm": 0
+    },
+    {
+      "id": "bridge",
+      "rolePartsCompared": 6888,
+      "loopDeltaCm": 0
+    },
+    {
+      "id": "fly",
+      "rolePartsCompared": 11562,
+      "loopDeltaCm": 0
+    },
+    {
+      "id": "curl",
+      "rolePartsCompared": 7626,
+      "loopDeltaCm": 0
+    },
+    {
+      "id": "pushdown",
+      "rolePartsCompared": 8856,
+      "loopDeltaCm": 0
+    },
+    {
+      "id": "plank",
+      "rolePartsCompared": 6150,
+      "loopDeltaCm": 0
+    },
+    {
+      "id": "treadmill",
+      "rolePartsCompared": 7134,
+      "loopDeltaCm": 3.552713678800501e-15
+    },
+    {
+      "id": "bike",
+      "rolePartsCompared": 9594,
+      "loopDeltaCm": 7.105427357601002e-15
+    },
+    {
+      "id": "rower",
+      "rolePartsCompared": 10332,
+      "loopDeltaCm": 0
+    },
+    {
+      "id": "swing",
+      "rolePartsCompared": 7134,
+      "loopDeltaCm": 0
+    },
+    {
+      "id": "stretch",
+      "rolePartsCompared": 6150,
+      "loopDeltaCm": 6.068269793607594e-18
+    }
+  ],
+  "chair": {
+    "hipAtRest": 0,
+    "shinMargin": 0.02049999999999999,
+    "thighMargin": 0.001,
+    "shoeMargin": 0.147,
+    "backToPack": 0.013999999999999957
+  }
+}

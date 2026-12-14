@@ -1,0 +1,55 @@
+[
+  {
+    "repo": "ai-studio",
+    "branches": 91,
+    "pulls": 119,
+    "missing": 0,
+    "commits": 594,
+    "blobs": 8177,
+    "match": 60,
+    "skills": 98,
+    "counts": {
+      "text": 6235,
+      "media": 2494,
+      "binary": 80,
+      "protected": 137,
+      "archive": 2,
+      "issue/pr/comment": 125
+    },
+    "large": 0
+  },
+  {
+    "repo": "quantdesk-private",
+    "branches": 44,
+    "pulls": 41,
+    "missing": 0,
+    "commits": 110,
+    "blobs": 1800,
+    "match": 3,
+    "skills": 0,
+    "counts": {
+      "protected": 2,
+      "text": 1786,
+      "media": 569,
+      "binary": 125,
+      "archive": 11,
+      "archive_error": 1,
+      "issue/pr/comment": 41
+    },
+    "large": 0
+  },
+  {
+    "repo": "taiwan-stock-radar",
+    "branches": 1,
+    "pulls": 0,
+    "missing": 0,
+    "commits": 4,
+    "blobs": 4,
+    "match": 0,
+    "skills": 0,
+    "counts": {
+      "text": 8
+    },
+    "large": 0
+  }
+]

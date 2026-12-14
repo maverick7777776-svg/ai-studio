@@ -4,3 +4,5 @@ memory/ledger/locks/
 *.tmp
 .cache/
 __pycache__/
+
+/dashboard/vendor/astra/
