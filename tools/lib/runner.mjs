@@ -270,13 +270,20 @@ function appendRoleMemory(role, line) {
 }
 
 /** 給角色獨立工作階段的完整簡報：自己的提示詞＋自己的記憶＋專案＋看得到的資料＋這次的任務。 */
+/** 分工規則（2026-12-14）：AI 寫程式與貼圖草稿；迭代、品檢放行、企劃、行銷歸人。行銷立案時已配好，簡報裡帶給角色看。 */
+export function divisionLine(project) {
+  const m = project.marketing;
+  const mk = m ? `行銷（立案時已配）：${m.owner} 負責，受眾「${m.audience}」，訊息「${m.message}」，管道 ${(m.channels || []).join('、')}，指標「${m.metric}」${m.external ? '；對外發文需老闆同意' : ''}` : '行銷：這個項目還沒配置（請提醒老闆）';
+  return `- 分工：AI 負責寫程式與貼圖草稿，交出的是草稿或 PR；迭代方向、品檢放行、企劃、行銷由人決定。你可以預檢、列問題、出草稿，但不要替人拍板。\n- ${mk}`;
+}
 export function buildBrief(role, project, step, ctx) {
   const prompt = fs.existsSync(p(role.mind?.prompt || '')) ? fs.readFileSync(p(role.mind.prompt), 'utf8') : `你是${role.name}。`;
   return [
     prompt.trim(), '',
     '## 你的記憶（只有你看得到）', readRoleMemory(role) || '（空）', '',
     `## 項目：${project.name}（${project.repo?.github || project.kind || "task"}）`,
-    ...(project.redLines || []).map((r) => `- 紅線：${r}`), '',
+    ...(project.redLines || []).map((r) => `- 紅線：${r}`),
+    divisionLine(project), '',
     `## 這次的任務：${step.label || step.action}`,
     project.brief ? `需求：${project.brief}` : '',
     onRigor(step.selfCheck, ctx.rigor) && step.selfCheck ? `\n## 這次是 ${ctx.rigor} 輕檔：沒有主管拆解、也沒有審查員，做完請自己檢查一遍，在 reasons 列出你檢查了哪些地方。` : '',

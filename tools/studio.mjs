@@ -18,6 +18,7 @@ import * as atelier from './lib/atelier.mjs';
 import * as standard from './lib/standard.mjs';
 import * as kitchen from './lib/kitchen.mjs';
 import * as crew from './lib/crew.mjs';
+import { DIVISION, internalMarketing, charterMarkdown, marketingErrors } from './lib/division.mjs';
 
 const [cmd, ...rest] = process.argv.slice(2);
 const flags = {};
@@ -52,13 +53,17 @@ function cmdValidate() {
 
 function cmdRegister() {
   const id = args[0];
-  if (!id || !flags.name || !flags.github) die('用法：studio register <id> --name 名稱 --github owner/repo [--branch main] [--tags a,b]');
+  if (!id || !flags.name || !flags.github) die('用法：studio register <id> --name 名稱 --github owner/repo --audience 受眾 --message 一句話訊息 --channels 管道1,管道2 --launch 首發時機 --metric 成功指標 [--marketing-owner Quan] [--marketing-ai growth] [--external] [--branch main] [--tags a,b]\n      行銷要在立案時就配好（分工規則：AI 寫程式與貼圖草稿，人負責迭代、品檢、企劃、行銷）');
+  const marketing = { owner: String(flags['marketing-owner'] || 'Quan'), audience: flags.audience, message: flags.message, channels: flags.channels ? String(flags.channels).split(',').map((x) => x.trim()).filter(Boolean) : [], launch: flags.launch, metric: flags.metric, external: !!flags.external, aiSupport: String(flags['marketing-ai'] || 'growth') };
+  if (marketing.external) marketing.redLine = '對外發文、投放需老闆明確同意';
+  { const me = marketingErrors(marketing, { roleIds: loadRoles().map((r) => r.id) }); if (me.length) die('立案前要先配好行銷：\n  ' + me.join('\n  ')); }
   const reg = loadRegistry();
   if (reg.projects.some((x) => x.id === id)) die(`專案 ${id} 已經登記過了`);
   const project = {
     id, name: flags.name, summary: flags.summary || '',
     repo: { github: flags.github, defaultBranch: flags.branch || 'main', localPathEnv: `STUDIO_PATH_${id.toUpperCase().replace(/-/g, '_')}` },
     redLines: ['推 main 與部署需 Quan 明確同意'],
+    division: DIVISION.id, marketing,
     inventory: { sources: [], branches: { enabled: true, ignore: [] }, recentCommits: 10, freshness: [], policyChecks: [] },
     tests: [],
   };
@@ -66,9 +71,10 @@ function cmdRegister() {
   const errors = validateProject(project, entry);
   if (errors.length) die(errors.join('\n'));
   writeJSON(p(entry.config), project);
+  writeText(p('projects', id, 'CHARTER.md'), charterMarkdown(project, { date: today() }));
   reg.projects.push(entry);
   writeJSON(p('projects', 'registry.json'), reg);
-  console.log(`✓ 已登記 ${flags.name}（${id}）→ ${entry.config}`);
+  console.log(`✓ 已登記 ${flags.name}（${id}）→ ${entry.config}；立案單 projects/${id}/CHARTER.md（分工＋行銷）`);
   console.log('  下一步：在 project.json 的 inventory.sources 加上狀態文件的讀取規則，然後執行 studio run inventory ' + id);
 }
 
@@ -101,7 +107,7 @@ function cmdStock() {
   const skill = fs.readFileSync(p('skills', 'finance-office', 'stock-brief', 'SKILL.md'), 'utf8').replace(/^---[\s\S]*?---\n/, '');
   const brief = `請為「${q}」整理研究卷宗。今天是 ${today()}（臺灣時間）。\n\n${skill}`;
   const reg = loadRegistry();
-  const item = { id, name: `股票研究卷宗：${q}`, kind: 'research', brief, assignee: 'fin-research', redLines: ['不給買賣建議、目標價；對外發布前需刻契人審稿；推 main、部署、刪除、付費需 Quan 明確同意'] };
+  const item = { id, name: `股票研究卷宗：${q}`, kind: 'research', brief, assignee: 'fin-research', redLines: ['不給買賣建議、目標價；對外發布前需刻契人審稿；推 main、部署、刪除、付費需 Quan 明確同意'], division: DIVISION.id, marketing: internalMarketing(`股票研究卷宗：${q}`, { audience: '老闆與金融辦公室' }) };
   const entry = { id, name: item.name, kind: 'research', config: `projects/${id}/project.json`, tags: ['finance-office', 'stock'], registeredAt: today() };
   const errors = validateProject(item, entry);
   if (errors.length) die(errors.join('\n'));
@@ -139,7 +145,7 @@ function cmdTake() {
   if (reg.projects.some((x) => x.id === id)) die(`項目 ${id} 已經登記過了`);
   const roles = loadRoles();
   if (flags.assignee && !roles.some((r) => r.id === flags.assignee)) die(`沒有角色 ${flags.assignee}`);
-  const item = { id, name: flags.name, kind, brief: String(flags.brief), assignee: flags.assignee || 'builder', redLines: ['推 main、部署、刪除、付費需 Quan 明確同意'] };
+  const item = { id, name: flags.name, kind, brief: String(flags.brief), assignee: flags.assignee || 'builder', redLines: ['推 main、部署、刪除、付費需 Quan 明確同意'], division: DIVISION.id, marketing: internalMarketing(String(flags.name)) };
   if (flags.rigor) item.rigor = String(flags.rigor);
   if (flags.visual || flags.screen) item.visual = true;
   if (flags.screen) item.screens = [{ name: 'main', target: String(flags.screen) }];

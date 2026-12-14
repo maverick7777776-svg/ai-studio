@@ -40,5 +40,20 @@
   "links": {
     "bridge": "tools/finance/quantdesk.mjs",
     "handoff": "docs/CLAUDE-HANDOFF.md（在量序 repo）"
+  },
+  "division": "studio-default",
+  "marketing": {
+    "owner": "Quan",
+    "audience": "老闆本人與金融辦公室（私人工具，不對外）",
+    "message": "每天收盤後用同一套規則看清楚該做什麼",
+    "channels": [
+      "金融辦公室復盤報告",
+      "工作室看板"
+    ],
+    "launch": "每次規則手冊改版",
+    "metric": "復盤準時率、規則改版都有回測紀錄",
+    "external": false,
+    "aiSupport": "growth",
+    "note": "2026-12-15 依分工規則補登（原立案時沒有行銷配置）"
   }
 }

@@ -6,5 +6,21 @@
   "assignee": "manager",
   "redLines": [
     "推 main、部署、刪除、付費需 Quan 明確同意"
-  ]
+  ],
+  "division": "studio-default",
+  "marketing": {
+    "owner": "Quan",
+    "audience": "萬象股界玩家（剛學均線的人）",
+    "message": "均線怎麼讀、什麼時候會失靈",
+    "channels": [
+      "萬象股界百科頁",
+      "遊戲內課程"
+    ],
+    "launch": "課程上線當天",
+    "metric": "課程完成率、題目答對率",
+    "external": true,
+    "redLine": "對外發文、投放需老闆明確同意",
+    "aiSupport": "growth",
+    "note": "2026-12-15 依分工規則補登（原立案時沒有行銷配置）"
+  }
 }
