@@ -42,7 +42,7 @@ test('studio-ops: 四方會議 A 建模→B 反證→C 稽核自動跑、H 等�
   const m = Q.quadMeeting(t, { now: NOW, id: 'QM-T1' });
   assert.deepEqual(J(m.stages.map(s => s.key)), ['A', 'B', 'C']); assert.equal(m.status, '等 H 決策'); assert.equal(m.signal, false);
   assert.deepEqual(J(m.seats.map(s => s.by)), ['秤島匠', '驗墨師', '對跡師', '大掌錨']);
-  assert.ok(m.stages[1].counters.length >= 2 && m.stages[2].checks.length === 4);
+  assert.ok(m.stages[1].counters.length >= 2 && m.stages[2].checks.length === 5, '四項＋機制四步');
   assert.equal(Q.verifyChain(m).ok, true);
   const d = Q.decide(m, 'adopt', { now: NOW }); assert.equal(d.ok, true); assert.equal(d.rec.stages.length, 4); assert.equal(d.rec.stages[3].by, '大掌錨'); assert.equal(Q.verifyChain(d.rec).length, 4);
   assert.equal(Q.decide(d.rec, 'reject').ok, false, '決定過不能再決定');

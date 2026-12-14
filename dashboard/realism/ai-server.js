@@ -479,9 +479,22 @@
     const b = S.benches[key]; if (b) { b.goal = v; drawBench(key); return; }
     const ep = +key.slice(2); if (S.kiosks[ep]) { S.kiosks[ep].explode = v; drawKiosk(ep); }
   }
+  // 機制四步（skills/ai-server/mechanism-explain）：零件→動作→改變了什麼→下一個卡點；缺一步就標「還沒懂」
+  function mechHtml(m) {
+    if (!m) return '';
+    const li = m.steps.map(st => `<li style="margin:2px 0">${st.ok ? '' : '<b style="color:#ff8a7a">✗ 缺</b> '}<b>${st.n} ${esc(st.name)}</b>：${st.ok ? esc(st.text) : '<span style="color:#ff8a7a">待查證（不用猜的補）</span>'}</li>`).join('');
+    return `<h5>機制四步</h5><ol style="margin:4px 0 0 18px;padding:0;font-size:13px;list-style:none">${li}</ol><p class="note" style="color:${m.complete ? '#8fe0a8' : '#ff8a7a'}">${esc(m.verdict)}${m.src ? `｜出處：${esc(m.src)}` : ''}</p>`;
+  }
+  function mechVerify(c, isPower) {
+    if (!c.mechanism || c.mechanism.complete) return null;
+    return { label: '補查缺的步驟', sub: c.mechanism.missing.join('、'), fn: () => {
+      S.state = isPower ? K.addPowerTask(S.state, PDATA, c.id, { now: nowIso(), question: c.mechanism.verify }) : K.addTask(S.state, DATA, c.ep, { now: nowIso(), question: c.mechanism.verify });
+      save(); OW().toast('查證單已存檔', `${S.state.tasks[S.state.tasks.length - 1].id}・${c.mechanism.missing.join('、')}`); } };
+  }
   function cardHtml(c, rack) {
     const chips = c.flows.map(f => `<span class="chip" style="background:${FLOWC[f]}">${FLOWN[f]}</span>`).join('');
     return `<p style="margin:0 0 6px;font-size:13px;color:#cfe3ff">${esc(c.guide.name || '')}：${esc(c.guide.line || '')}</p>
+${mechHtml(c.mechanism)}
 <dl><dt>一句話</dt><dd>${esc(c.summary)}</dd><dt>零件</dt><dd>${esc(c.parts)}</dd><dt>流向</dt><dd>${chips}${esc(c.flow)}</dd>
 <dt>瓶頸</dt><dd>${esc(c.bottleneck)}</dd><dt>錢流</dt><dd>${esc(c.moneyFlow)}</dd><dt>量化證據</dt><dd>${esc(c.evidence.use)}<br><small style="color:#d8c49a">${esc(c.evidence.rule)}</small></dd></dl>
 <div class="row"><label for="aisEx">拆解</label><input id="aisEx" type="range" min="0" max="100" value="${Math.round((rack ? S.explodeGoal : explodeOf(c.ep)) * 100)}" aria-label="拆解程度"></div>
@@ -500,6 +513,7 @@ ${rack ? `<div class="row"><label for="aisSpin">轉向</label><input id="aisSpin
     const o = [];
     if (c.prevEp) { const p = PLAN.find(q => q.ep === c.prevEp); o.push({ label: '← 上一站', sub: `${c.prevEp} ${p ? p.title : ''}`, fn: () => walkTo(c.prevEp) }); }
     if (c.nextEp) { const p = PLAN.find(q => q.ep === c.nextEp); o.push({ label: '下一站 →', sub: `${c.nextEp} ${p ? p.title : ''}`, fn: () => walkTo(c.nextEp) }); }
+    { const mv = mechVerify(c, false); if (mv) o.push(mv); }
     o.push({ label: '翻原集', sub: '圖書館・鎖定原文', fn: () => openBook('original') });
     o.push({ label: '翻研究', sub: '圖書館・成對研究', fn: () => openBook('research') });
     o.push({ label: '開派工單', sub: '查→析→會→派→證據', fn: () => { S.state = K.addTask(S.state, DATA, c.ep, { now: nowIso() }); save(); OW().toast('派工單已存檔', `${S.state.tasks[S.state.tasks.length - 1].id}・總台看得到`); } });
@@ -542,6 +556,7 @@ ${rack ? `<div class="row"><label for="aisSpin">轉向</label><input id="aisSpin
     const facts = c.facts.map(f => `<li>${esc(f.text)}<small style="color:#9fb4cc">｜${f.url ? `<a href="${esc(f.url)}" target="_blank" rel="noopener noreferrer" style="color:#9fd0ff">${esc(f.source)}</a>` : esc(f.source)}${f.check ? `・<b style="color:#e8c36a">${esc(f.check)}</b>` : ''}</small></li>`).join('');
     const srcs = c.sources.map(x => `<li><a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer" style="color:#9fd0ff">${esc(x.name)}</a>${x.check ? `<small style="color:#e8c36a">・${esc(x.check)}</small>` : ''}</li>`).join('');
     const html = `<p style="margin:0 0 6px;font-size:13px;color:#cfe3ff">${esc(c.guide.name || '')}（${esc(c.guide.skill || '')}）・${esc(where(zs))}</p>
+${mechHtml(c.mechanism)}
 <dl><dt>一句話</dt><dd>${esc(c.summary)}</dd><dt>怎麼運作</dt><dd>${esc(c.how)}</dd><dt>瓶頸</dt><dd>${esc(c.bottleneck)}</dd><dt>錢流</dt><dd>${esc(c.moneyFlow)}</dd>
 <dt>量化證據</dt><dd>${esc(c.evidence.use)}<br><small style="color:#d8c49a">${esc(c.evidence.rule)}</small></dd></dl>
 <div class="row"><label for="aisEx">拆解</label><input id="aisEx" type="range" min="0" max="100" value="${Math.round((b ? b.goal : 0.5) * 100)}" aria-label="拆解程度"></div>
@@ -552,6 +567,7 @@ ${rack ? `<div class="row"><label for="aisSpin">轉向</label><input id="aisSpin
     const o = [];
     if (c.prevId) { const p = PPLAN.find(q => q.id === c.prevId); o.push({ label: '← 上一站', sub: p ? p.topic : '', fn: () => walkPower(c.prevId) }); }
     if (c.nextId) { const p = PPLAN.find(q => q.id === c.nextId); o.push({ label: '下一站 →', sub: p ? p.topic : '', fn: () => walkPower(c.nextId) }); }
+    { const mv = mechVerify(c, true); if (mv) o.push(mv); }
     o.push({ label: '開派工單', sub: '查→析→會→派→證據', fn: () => { S.state = K.addPowerTask(S.state, PDATA, id, { now: nowIso() }); save(); ow.toast('派工單已存檔', `${S.state.tasks[S.state.tasks.length - 1].id}・總台看得到`); } });
     o.push({ label: '送證據桌', sub: '3F 金融辦公室', fn: () => { const n = S.state.evidence.length; S.state = K.addPowerEvidence(S.state, PDATA, id, { now: nowIso() }); save(); ow.toast(S.state.evidence.length > n ? '已送量化證據桌' : '這一站已經送過了', '只當證據，不是買賣訊號'); } });
     o.push({ label: '回總台', sub: '3F 分析區', fn: () => walkHub() });
@@ -570,7 +586,7 @@ ${rack ? `<div class="row"><label for="aisSpin">轉向</label><input id="aisSpin
   function quadHtml(m) {
     if (!m) return '<p class="note">還沒開過會。</p>';
     const Q = QC(), ch = Q ? Q.verifyChain(m) : { ok: false };
-    const body = st => st.key === 'A' ? `${esc(st.output)}<br><small>驅動數字：${esc((st.drivers || []).join('、'))}｜假設：${esc((st.assumptions || []).join('；'))}</small>`
+    const body = st => st.key === 'A' ? `${esc(st.output)}<br><small>驅動數字：${esc((st.drivers || []).join('、'))}｜假設：${esc((st.assumptions || []).join('；'))}</small>${st.mechanism ? `<br><small>機制四步：${esc(st.mechanism.join('｜'))}</small>` : ''}`
       : st.key === 'B' ? `${esc(st.output)}<ul style="margin:2px 0 0 16px;padding:0">${(st.counters || []).map(c => `<li>${esc(c)}</li>`).join('')}</ul>`
       : st.key === 'C' ? `${esc(st.output)}<ul style="margin:2px 0 0 16px;padding:0">${(st.checks || []).map(c => `<li>${c.pass ? '✓' : '✗'} ${esc(c.item)}<small style="color:#d8c49a">（${esc(c.note)}）</small></li>`).join('')}</ul>`
       : `${esc(st.output)}${st.note ? `<br><small>${esc(st.note)}</small>` : ''}`;

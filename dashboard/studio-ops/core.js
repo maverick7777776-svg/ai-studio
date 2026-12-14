@@ -37,13 +37,13 @@
     if (!card) return null;
     const E = n => (eps || []).find(e => e.ep === n), up = E(card.prevEp), dn = E(card.nextEp);
     return { kind: 'ai', ref: 'ep' + card.ep, title: `第 ${card.ep} 集「${card.title}」`, bottleneck: card.bottleneck, moneyFlow: card.moneyFlow, use: card.evidence.use,
-      facts: [], guide: card.guide && card.guide.name,
+      facts: [], guide: card.guide && card.guide.name, mechanism: card.mechanism || null,
       upstream: up ? `第 ${up.ep} 集「${up.title}」：${(up.research || {}).bottleneck || ''}` : '', downstream: dn ? `第 ${dn.ep} 集「${dn.title}」：${(dn.research || {}).bottleneck || ''}` : '' };
   }
   function topicFromPower(card) {
     if (!card) return null;
     return { kind: 'power', ref: card.key, title: `電力「${card.topic}」`, bottleneck: card.bottleneck, moneyFlow: card.moneyFlow, use: card.evidence.use,
-      facts: card.facts.map(f => ({ text: f.text, check: f.check, source: f.source })), guide: card.guide && card.guide.name, upstream: '', downstream: '' };
+      facts: card.facts.map(f => ({ text: f.text, check: f.check, source: f.source })), guide: card.guide && card.guide.name, mechanism: card.mechanism || null, upstream: '', downstream: '' };
   }
   function stage(prev, key, body, now) { const s = SEATS.find(x => x.key === key); const rec = { key, name: s.name, by: s.by, post: s.post, at: now, ...body }; rec.prev = prev ? prev.hash : '00000000'; rec.hash = fnv(rec.prev + '|' + JSON.stringify({ ...rec, hash: undefined })); return rec; }
   // 開會：A、B、C 自動跑完；H 等老闆（玩家）按決定
@@ -51,13 +51,15 @@
     if (!topic) return null;
     const pend = topic.facts.filter(f => f.check).length, noSrc = topic.kind === 'ai' ? 3 : 0;
     const A = stage(null, 'A', { output: `模型：若「${topic.bottleneck}」持續，錢會流向「${topic.moneyFlow}」`,
-      drivers: ['產能（每月可出貨量）', '交期（下單到交貨週數）', '供應集中度（前幾家占比）'], assumptions: [`瓶頸在 ${topic.bottleneck}`, topic.upstream ? `上游 ${topic.upstream} 不先卡住` : '上游供給穩定'] }, now);
+      drivers: ['產能（每月可出貨量）', '交期（下單到交貨週數）', '供應集中度（前幾家占比）'], assumptions: [`瓶頸在 ${topic.bottleneck}`, topic.upstream ? `上游 ${topic.upstream} 不先卡住` : '上游供給穩定'],
+      ...(topic.mechanism ? { mechanism: topic.mechanism.steps.map(st => `${st.n} ${st.name}：${st.ok ? st.text : '缺（待查證）'}`) } : {}) }, now);
     const B = stage(A, 'B', { output: '反證：下列任一成立，模型就不成立',
       counters: [`「${topic.bottleneck}」被擴產或替代技術解掉`, topic.downstream ? `下游 ${topic.downstream} 先卡住，需求傳不上來` : '下游需求放緩', '數字只有單一來源、或來源是宣稱不是實測'] }, now);
     const checks = [
       { item: 'A 的三個驅動數字有出處', pass: noSrc === 0 && pend === 0, note: topic.kind === 'ai' ? '14 集研究沒有逐項數字出處：3 項待補' : (pend ? `${pend} 條標待核對` : '都有出處') },
       { item: 'B 至少提出兩條反證', pass: B.counters.length >= 2, note: `${B.counters.length} 條` },
       { item: '量化只當證據、不是訊號', pass: true, note: 'signal=false' },
+      ...(topic.mechanism ? [{ item: '機制四步齊全（零件→動作→改變→卡點）', pass: topic.mechanism.complete, note: topic.mechanism.complete ? '四步都有出處' : `缺 ${topic.mechanism.missing.join('、')}` }] : []),
       { item: '來源讀不到的部分已標卡關', pass: true, note: topic.kind === 'power' ? '原作卡關、改用公開資料' : '原集鎖定、研究另寫' },
     ];
     const failed = checks.filter(c => !c.pass).length;

@@ -50,7 +50,14 @@
      "signal": false,
      "use": "產業鏈證據層：瓶頸、產能、交期、毛利與供應集中度"
     },
-    "summary": "先看全景：72 顆 GPU 像一顆巨型晶片，資料在櫃內跑、電從電源架進、熱由液冷帶走；一座約 400 萬美元，錢先流向整櫃整合與關鍵零件。"
+    "summary": "先看全景：72 顆 GPU 像一顆巨型晶片，資料在櫃內跑、電從電源架進、熱由液冷帶走；一座約 400 萬美元，錢先流向整櫃整合與關鍵零件。",
+    "mechanism": {
+     "part": "72 GPU 機櫃（電源架、液冷 CDU、屋頂冷卻）",
+     "action": "資料在櫃內跑、電從電源架進、熱由液冷帶走",
+     "change": "72 顆 GPU 合起來像一顆巨型晶片運作",
+     "next": "整合、供電與散熱要同時到位",
+     "src": "本集研究摘要（research.summary／parts／bottleneck）"
+    }
    },
    "title": "整座機櫃"
   },
@@ -104,7 +111,14 @@
      "signal": false,
      "use": "產業鏈證據層：瓶頸、產能、交期、毛利與供應集中度"
     },
-    "summary": "兩顆晶粒拼成一顆 GPU，算力源頭在先進製程；看良率與產能，不只看峰值算力。"
+    "summary": "兩顆晶粒拼成一顆 GPU，算力源頭在先進製程；看良率與產能，不只看峰值算力。",
+    "mechanism": {
+     "part": "兩顆矽晶粒（EUV 光刻製程）",
+     "action": "兩顆晶粒拼成一顆 GPU",
+     "change": "一顆 GPU 的算力由兩顆先進製程晶粒合起來提供",
+     "next": "EUV 產能與良率",
+     "src": "本集研究摘要（research.summary／parts／bottleneck）"
+    }
    },
    "title": "晶片製造"
   },
@@ -158,7 +172,14 @@
      "signal": false,
      "use": "產業鏈證據層：瓶頸、產能、交期、毛利與供應集中度"
     },
-    "summary": "資料穿過 TSV 垂直通道到 GPU，孔的密度與蝕刻品質決定頻寬與良率。"
+    "summary": "資料穿過 TSV 垂直通道到 GPU，孔的密度與蝕刻品質決定頻寬與良率。",
+    "mechanism": {
+     "part": "HBM 堆疊裡數千個 TSV 垂直孔",
+     "action": "資料穿過 TSV 垂直通道送到 GPU",
+     "change": "記憶體到 GPU 的頻寬與良率，由孔的密度與蝕刻品質決定",
+     "next": "TSV 蝕刻與對位",
+     "src": "本集研究摘要（research.summary／parts／bottleneck）"
+    }
    },
    "title": "HBM 鑽孔"
   },
@@ -212,7 +233,14 @@
      "signal": false,
      "use": "產業鏈證據層：瓶頸、產能、交期、毛利與供應集中度"
     },
-    "summary": "12 層堆疊把記憶體放 GPU 旁，層間熱最難散；薄膜層壓與樹脂底填是散熱與良率取捨。"
+    "summary": "12 層堆疊把記憶體放 GPU 旁，層間熱最難散；薄膜層壓與樹脂底填是散熱與良率取捨。",
+    "mechanism": {
+     "part": "12 層 DRAM 與層間填充材料",
+     "action": "12 層堆疊把記憶體放到 GPU 旁",
+     "change": "記憶體離 GPU 更近，但層與層之間的熱最難散出",
+     "next": "層間散熱與接合良率（薄膜層壓與樹脂底填的取捨）",
+     "src": "本集研究摘要（research.summary／parts／bottleneck）"
+    }
    },
    "title": "HBM 堆疊"
   },
@@ -266,7 +294,14 @@
      "signal": false,
      "use": "產業鏈證據層：瓶頸、產能、交期、毛利與供應集中度"
     },
-    "summary": "HBM 與 GPU 經矽中介層相連，封裝把頻寬與供電一起解；產能常是出貨節奏關鍵。"
+    "summary": "HBM 與 GPU 經矽中介層相連，封裝把頻寬與供電一起解；產能常是出貨節奏關鍵。",
+    "mechanism": {
+     "part": "CoWoS 矽中介層",
+     "action": "HBM 與 GPU 經矽中介層相連",
+     "change": "頻寬與供電在封裝裡一起解決",
+     "next": "CoWoS 產能與中介層，常是出貨節奏關鍵",
+     "src": "本集研究摘要（research.summary／parts／bottleneck）"
+    }
    },
    "title": "封裝"
   },
@@ -320,7 +355,14 @@
      "signal": false,
      "use": "產業鏈證據層：瓶頸、產能、交期、毛利與供應集中度"
     },
-    "summary": "訊號穿過 ABF 載板，玻璃纖維防翹曲；材料供應集中，漲價與交期要追。"
+    "summary": "訊號穿過 ABF 載板，玻璃纖維防翹曲；材料供應集中，漲價與交期要追。",
+    "mechanism": {
+     "part": "ABF 載板（介電層＋玻璃纖維）",
+     "action": "訊號穿過 ABF 載板，玻璃纖維撐住板子",
+     "change": "封裝好的晶片能接上主機板，而且不翹曲",
+     "next": "ABF 材料供應集中與載板良率",
+     "src": "本集研究摘要（research.summary／parts／bottleneck）"
+    }
    },
    "title": "載板"
   },
@@ -374,7 +416,14 @@
      "signal": false,
      "use": "產業鏈證據層：瓶頸、產能、交期、毛利與供應集中度"
     },
-    "summary": "櫃內銅纜又密又快，櫃外轉光；連接器、線纜與交換器決定叢集能不能一起算。"
+    "summary": "櫃內銅纜又密又快，櫃外轉光；連接器、線纜與交換器決定叢集能不能一起算。",
+    "mechanism": {
+     "part": "約 5,000 條銅纜、銅脊背、光轉換模組",
+     "action": "櫃內用銅纜高速互連，出櫃轉成光",
+     "change": "整個叢集的 GPU 能一起算",
+     "next": "高速連接器、線纜與光電轉換",
+     "src": "本集研究摘要（research.summary／parts／bottleneck）"
+    }
    },
    "title": "網路"
   },
@@ -428,7 +477,14 @@
      "signal": false,
      "use": "產業鏈證據層：瓶頸、產能、交期、毛利與供應集中度"
     },
-    "summary": "雲端巨頭自研晶片比的是資料移動與能耗，不是誰取代誰；工作負載適合才省。"
+    "summary": "雲端巨頭自研晶片比的是資料移動與能耗，不是誰取代誰；工作負載適合才省。",
+    "mechanism": {
+     "part": "GPU、TPU 類自研晶片",
+     "action": "",
+     "change": "",
+     "next": "軟體生態與能耗效率",
+     "src": "本集研究摘要（research.summary／parts／bottleneck）"
+    }
    },
    "title": "自研晶片"
   },
@@ -482,7 +538,14 @@
      "signal": false,
      "use": "產業鏈證據層：瓶頸、產能、交期、毛利與供應集中度"
     },
-    "summary": "冷水貼著熱源經冷板帶走熱，接頭防漏與維護比噱頭重要。"
+    "summary": "冷水貼著熱源經冷板帶走熱，接頭防漏與維護比噱頭重要。",
+    "mechanism": {
+     "part": "冷板、快速接頭、管路、冷水",
+     "action": "冷水貼著熱源經冷板流過",
+     "change": "晶片的熱被帶進水裡，冷水變熱水",
+     "next": "冷板接觸與接頭可靠度（防漏、維護）",
+     "src": "本集研究摘要（research.summary／parts／bottleneck）"
+    }
    },
    "title": "水冷"
   },
@@ -536,7 +599,14 @@
      "signal": false,
      "use": "產業鏈證據層：瓶頸、產能、交期、毛利與供應集中度"
     },
-    "summary": "熱水到 CDU 換熱，再送屋頂散掉；資料中心最後比的是整棟樓的熱怎麼出去。"
+    "summary": "熱水到 CDU 換熱，再送屋頂散掉；資料中心最後比的是整棟樓的熱怎麼出去。",
+    "mechanism": {
+     "part": "CDU 熱交換器、屋頂冷卻塔",
+     "action": "熱水到 CDU 換熱，再送屋頂散掉",
+     "change": "熱從機櫃水路移到整棟樓的散熱系統排出",
+     "next": "CDU 容量與屋頂散熱",
+     "src": "本集研究摘要（research.summary／parts／bottleneck）"
+    }
    },
    "title": "散熱"
   },
@@ -590,7 +660,14 @@
      "signal": false,
      "use": "產業鏈證據層：瓶頸、產能、交期、毛利與供應集中度"
     },
-    "summary": "電壓一級級降到晶片能用的約 1V，轉換效率與配電零件都是錢；精密滑軌也被點名高毛利。"
+    "summary": "電壓一級級降到晶片能用的約 1V，轉換效率與配電零件都是錢；精密滑軌也被點名高毛利。",
+    "mechanism": {
+     "part": "50V 電源架、匯流排",
+     "action": "電壓一級一級往下降",
+     "change": "降到晶片能用的約 1V",
+     "next": "電源轉換效率與配電零件",
+     "src": "本集研究摘要（research.summary／parts／bottleneck）"
+    }
    },
    "title": "供電"
   },
@@ -644,7 +721,14 @@
      "signal": false,
      "use": "產業鏈證據層：瓶頸、產能、交期、毛利與供應集中度"
     },
-    "summary": "電從電網進來，變壓器等待約 2.5 年；瓶頸常不是晶片，是電先到不了。"
+    "summary": "電從電網進來，變壓器等待約 2.5 年；瓶頸常不是晶片，是電先到不了。",
+    "mechanism": {
+     "part": "變電所、變壓器",
+     "action": "電從電網經變電所、變壓器降壓送進資料中心",
+     "change": "數百 kV 的電變成機房能用的電",
+     "next": "變壓器交期（約 2.5 年）與電力容量",
+     "src": "本集研究摘要（research.summary／parts／bottleneck）"
+    }
    },
    "title": "電網"
   },
@@ -698,7 +782,14 @@
      "signal": false,
      "use": "產業鏈證據層：瓶頸、產能、交期、毛利與供應集中度"
     },
-    "summary": "機櫃出廠前燒機、到場沖管調試，交付能力決定收入認列與客戶信任。"
+    "summary": "機櫃出廠前燒機、到場沖管調試，交付能力決定收入認列與客戶信任。",
+    "mechanism": {
+     "part": "整座機櫃（出廠前與到場）",
+     "action": "出廠前燒機、到場沖管調試",
+     "change": "",
+     "next": "測試、物流與現場調試",
+     "src": "本集研究摘要（research.summary／parts／bottleneck）"
+    }
    },
    "title": "工廠到開機"
   },
@@ -752,7 +843,14 @@
      "signal": false,
      "use": "產業鏈證據層：瓶頸、產能、交期、毛利與供應集中度"
     },
-    "summary": "開機先由 BMC 喚醒、CPU 與 GPU 依序初始化；周邊晶片小，卻決定整櫃醒不醒得來。"
+    "summary": "開機先由 BMC 喚醒、CPU 與 GPU 依序初始化；周邊晶片小，卻決定整櫃醒不醒得來。",
+    "mechanism": {
+     "part": "BMC、Grace CPU、GPU",
+     "action": "BMC 先喚醒，CPU 與 GPU 依序初始化",
+     "change": "整櫃從關機變成可以運算",
+     "next": "韌體與開機順序",
+     "src": "本集研究摘要（research.summary／parts／bottleneck）"
+    }
    },
    "title": "周邊晶片"
   }

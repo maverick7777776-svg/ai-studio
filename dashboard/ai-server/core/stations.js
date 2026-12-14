@@ -81,7 +81,21 @@
       evidence: { use: (r.quantEvidence && r.quantEvidence.use) || '', signal: false,
         rule: '只當量化證據層與研究排序，不單獨當買賣訊號；不接真實下單' },
       original: { catalogTitle: 'AI 伺服器 1–14 集', researchTitle: 'AI 伺服器 1–14 集研究', order: e.original && e.original.order, locked: true },
-      layers, explode: lv, controls: (e.interactive && e.interactive.controls) || [] };
+      layers, explode: lv, controls: (e.interactive && e.interactive.controls) || [], mechanism: mechanism(r.mechanism, { title: `第 ${e.ep} 集「${e.title}」` }) };
+  }
+  /* ---------- 機制四步（skills/ai-server/mechanism-explain）：零件→動作→改變了什麼→下一個卡點 ---------- */
+  // 哪一步空白或只有空話，就不算懂：標出缺哪一步、給查證題，不硬講
+  const MECH_STEPS = [{ k: 'part', n: 1, name: '零件' }, { k: 'action', n: 2, name: '動作' }, { k: 'change', n: 3, name: '改變了什麼' }, { k: 'next', n: 4, name: '下一個卡點' }];
+  const VAGUE = /^(各種|很多|相關|某些|等等|之類|影響很大|很重要|負責.{0,4}|提升效能|效能變好|有影響|待補|不明|\?|？)$/;
+  function concrete(t) { const v = String(t || '').trim(); return v.length >= 4 && !VAGUE.test(v) && !/^(很多|相關|各種)/.test(v); }
+  function mechanism(m, { title = '' } = {}) {
+    const src = (m && typeof m === 'object') ? m : {};
+    const steps = MECH_STEPS.map(s => ({ ...s, text: String(src[s.k] || '').trim(), ok: concrete(src[s.k]) }));
+    const missing = steps.filter(s => !s.ok);
+    const complete = missing.length === 0;
+    return { steps, complete, missing: missing.map(s => `第 ${s.n} 步 ${s.name}`), src: src.src || '',
+      verdict: complete ? '四步齊全：可以照「零件→動作→改變→卡點」講' : `還沒懂：缺${missing.map(s => `第 ${s.n} 步（${s.name}）`).join('、')}，先查證再講`,
+      verify: complete ? '' : `查證「${title}」的機制：補上${missing.map(s => `第 ${s.n} 步${s.name}`).join('、')}，每一步寫出處（原集、研究書或公開資料），不用猜的補` };
   }
   function ease(t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
   function flowIds(text) { const s = String(text || ''); return Object.keys(FLOW_KEYS).filter(k => FLOW_KEYS[k].test(s)); }
@@ -153,12 +167,12 @@
       bottleneck: t.bottleneck || '', moneyFlow: t.moneyFlow || '', sources: src.slice(),
       evidence: { use: (t.quantEvidence && t.quantEvidence.use) || '', signal: false, rule: '只當量化證據層與研究排序，不單獨當買賣訊號；不接真實下單' },
       prevId: i > 0 ? ts[i - 1].id : null, nextId: i < ts.length - 1 ? ts[i + 1].id : null,
-      source: (pd && pd.source) || {}, method: (pd && pd.method) || '', layers, explode: lv };
+      source: (pd && pd.source) || {}, method: (pd && pd.method) || '', layers, explode: lv, mechanism: mechanism(t.mechanism, { title: `電力「${t.topic}」` }) };
   }
-  function addPowerTask(state, pd, id, { now = '', by = '老闆' } = {}) {
+  function addPowerTask(state, pd, id, { now = '', by = '老闆', question = '' } = {}) {
     const c = powerCard(pd, id); if (!c) return state;
     const s = clone(state), tid = `P-${c.id}-${(s.tasks.length + 1).toString().padStart(3, '0')}`;
-    s.tasks.push({ id: tid, power: c.id, title: c.title, by, at: now, question: `「${c.topic}」卡在哪、錢流向誰、哪些數字還待核對？`,
+    s.tasks.push({ id: tid, power: c.id, title: c.title, by, at: now, question: question || `「${c.topic}」卡在哪、錢流向誰、哪些數字還待核對？`,
       steps: [
         { step: '查資料', where: '研究卡出處＋3F 投資研究圖書館', out: c.sources.map(x => x.name).join('；') },
         { step: '分析', where: '電力站研究卡', out: `瓶頸：${c.bottleneck}；錢流：${c.moneyFlow}` },
@@ -215,7 +229,7 @@
       anySignal: rows.some(r => r.signal), rule: '證據不是訊號：只當量化證據層與研究排序；進場仍看策略篩選、費後 R、價格關卡與風控；不接真實下單' };
   }
 
-  const API = { SAVE_KEY, powerPlan, powerCard, addPowerTask, addPowerEvidence, markPowerVisited, meetingFor, addMeeting, evidenceDesk, stationPlan, built, validateZoning, legHow, tourLegs, stationCard, flowIds, flowsOverview, supplierMapView, emptyState, addTask, addEvidence, markVisited, pack, unpack };
+  const API = { SAVE_KEY, MECH_STEPS, mechanism, powerPlan, powerCard, addPowerTask, addPowerEvidence, markPowerVisited, meetingFor, addMeeting, evidenceDesk, stationPlan, built, validateZoning, legHow, tourLegs, stationCard, flowIds, flowsOverview, supplierMapView, emptyState, addTask, addEvidence, markVisited, pack, unpack };
   if (typeof module === 'object' && module.exports) module.exports = API;
   root.AI_SERVER_CORE = API;
 })(typeof window !== 'undefined' ? window : globalThis);

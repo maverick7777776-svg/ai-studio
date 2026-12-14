@@ -243,3 +243,36 @@ test('ai-server: 畫面程式蓋到第 5 批，每種模型都有、戶外設備
   assert.match(mod, /buildBoard/); assert.match(mod, /buildDesk/);
   assert.doesNotMatch(mod, /Bloom|AEP|Oracle|台電/, '公司與機構名只從資料來，不寫死在畫面程式');
 });
+
+// 機制四步（skills/ai-server/mechanism-explain，2026-12-14 21:23 老闆交代）：零件→動作→改變了什麼→下一個卡點；缺一步就不算懂
+test('ai-server: 機制四步照順序、缺一步就標還沒懂並給查證題，不硬講', () => {
+  const ctx2 = { window: {} }; vm.runInNewContext(src('../dashboard/ai-server/core/stations.js'), ctx2); const K2 = ctx2.window.AI_SERVER_CORE;
+  assert.deepEqual(JSON.parse(JSON.stringify(K2.MECH_STEPS.map(s => s.name))), ['零件', '動作', '改變了什麼', '下一個卡點']);
+  const ok = K2.mechanism({ part: '冷板與快速接頭', action: '冷水貼著熱源流過', change: '晶片的熱被帶進水裡', next: '接頭防漏與 CDU 容量' }, { title: 't' });
+  assert.equal(ok.complete, true); assert.match(ok.verdict, /四步齊全/); assert.equal(ok.verify, '');
+  const vague = K2.mechanism({ part: '冷板與快速接頭', action: '很重要', change: '', next: '接頭防漏與 CDU 容量' }, { title: '第 9 集' });
+  assert.equal(vague.complete, false); assert.deepEqual(JSON.parse(JSON.stringify(vague.missing)), ['第 2 步 動作', '第 3 步 改變了什麼']);
+  assert.match(vague.verdict, /還沒懂/); assert.match(vague.verify, /第 9 集.*第 2 步動作、第 3 步改變了什麼.*出處/);
+  assert.equal(K2.mechanism(null).complete, false);
+});
+
+test('ai-server: 14 集＋電力四站都有機制四步資料；講不具體的集數老實標缺（第 8、13 集），不用猜的補', () => {
+  const ctx2 = { window: {} }; vm.runInNewContext(src('../dashboard/ai-server/core/stations.js'), ctx2); const K2 = ctx2.window.AI_SERVER_CORE;
+  const td = JSON.parse(src('../dashboard/ai-server/teardown-1-14.json')), pd = JSON.parse(src('../dashboard/ai-server/power-s2.json'));
+  const inc = [];
+  for (let ep = 1; ep <= 14; ep++) { const c = K2.stationCard(td, ep); assert.ok(c.mechanism && c.mechanism.steps.length === 4, `第 ${ep} 集`); assert.ok(c.mechanism.steps[0].ok && c.mechanism.steps[3].ok, `第 ${ep} 集零件與卡點一定有`); if (!c.mechanism.complete) inc.push(ep); }
+  assert.deepEqual(inc, [8, 13]);
+  for (const t of pd.topics) assert.equal(K2.powerCard(pd, t.id).mechanism.complete, true, t.id);
+  // 卡點要接得上研究卡的瓶頸（第 4 步不是另外編的）
+  td.episodes.forEach(e => assert.ok(e.research.mechanism.next.includes(e.research.bottleneck.slice(0, 2)), `第 ${e.ep} 集卡點對到瓶頸`));
+  const task = K2.addTask(K2.emptyState(), td, 8, { now: 'x', question: K2.stationCard(td, 8).mechanism.verify }).tasks[0];
+  assert.match(task.question, /補上第 2 步動作、第 3 步改變了什麼/);
+  // 四方會議：缺步驟時 C 稽核多一條不通過 → H 不能採納
+  const c2 = { window: {} }; vm.runInNewContext(src('../dashboard/studio-ops/core.js'), c2); const Q2 = c2.window.STUDIO_OPS_CORE;
+  const m8 = Q2.quadMeeting(Q2.topicFromEpisode(K2.stationCard(td, 8), td.episodes), { now: 'x' }), m9 = Q2.quadMeeting(Q2.topicFromEpisode(K2.stationCard(td, 9), td.episodes), { now: 'x' });
+  assert.equal(m8.stages[2].verdict, '不通過'); assert.deepEqual(JSON.parse(JSON.stringify(m8.allowed)), ['hold', 'reject']); assert.equal(m9.stages[2].verdict, '有條件通過');
+  assert.equal(m9.stages[0].mechanism.length, 4);
+  const skill = src('../skills/ai-server/mechanism-explain/SKILL.md');
+  assert.match(skill, /^---\nname: mechanism-explain\ndescription: /); ['零件', '動作', '改變了什麼', '下一個卡點'].forEach(w => assert.match(skill, new RegExp(w)));
+  const view = src('../dashboard/realism/ai-server.js'); assert.match(view, /mechHtml\(c\.mechanism\)/); assert.match(view, /補查缺的步驟/);
+});

@@ -141,7 +141,8 @@
       "node tools/realism/plant-log.mjs（產生當日巡檢紀錄與交接簿）",
       "dashboard/realism/plant-data.js（12 個巡檢點的門檻與應變卡，3D 與工具共用）",
       "B2 機房 3D 巡檢路線（電氣室→加壓機房→水池區，每 2 小時一輪）",
-      "auto-skill-finder（缺技能時先找現成的：已安裝→未啟用→skills.sh；安裝新技能要 Quan 同意）"
+      "auto-skill-finder（缺技能時先找現成的：已安裝→未啟用→skills.sh；安裝新技能要 Quan 同意）",
+      "機制四步講解 skills/ai-server/mechanism-explain（零件→動作→改變→卡點，缺一步就開查證單）"
     ],
     "connectors": [],
     "needsQuan": []

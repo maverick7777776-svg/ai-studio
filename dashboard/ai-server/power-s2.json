@@ -68,7 +68,14 @@
           "name": "IEA：Energy and AI（2025-04）",
           "url": "https://www.iea.org/reports/energy-and-ai"
         }
-      ]
+      ],
+      "mechanism": {
+        "part": "燃氣渦輪／汽輪機與發電機",
+        "action": "燃料燒成熱，推渦輪帶動發電機",
+        "change": "燃料的熱變成電，送上電網",
+        "next": "新增基載與尖峰備轉容量、燃氣接收站與管線",
+        "src": "本題研究卡 how／layers／bottleneck（公開資料整理）"
+      }
     },
     {
       "id": "grid",
@@ -119,7 +126,14 @@
           "name": "中央社：電網韌性與變電所分散",
           "url": "https://www.cna.com.tw/news/afe/202404050025.aspx"
         }
-      ]
+      ],
+      "mechanism": {
+        "part": "超高壓輸電線、變電所、大樓變壓器",
+        "action": "電廠升壓送出，變電所逐級降壓",
+        "change": "電從 345kV／161kV 降到 22.8kV／380V 進機房電氣室",
+        "next": "變壓器與開關設備交期、變電所用地與審批",
+        "src": "本題研究卡 how／layers／bottleneck（公開資料整理）"
+      }
     },
     {
       "id": "storage",
@@ -165,7 +179,14 @@
           "name": "數位時代：台電調頻輔助服務",
           "url": "https://www.bnext.com.tw/article/62094"
         }
-      ]
+      ],
+      "mechanism": {
+        "part": "電池芯、模組與 BMS、PCS 雙向變流器",
+        "action": "便宜時段充電、尖峰或跳電時放電，PCS 在直流與交流間轉換",
+        "change": "電被存起來，需要時頂上機房與電網",
+        "next": "電芯安全與消防法規、併網容量",
+        "src": "本題研究卡 how／layers／bottleneck（公開資料整理）"
+      }
     },
     {
       "id": "fuelcell",
@@ -223,7 +244,14 @@
           "url": "https://convergedigest.com/",
           "check": "原文網址待核對"
         }
-      ]
+      ],
+      "mechanism": {
+        "part": "固態氧化物燃料電池堆（SOFC）",
+        "action": "燃料和空氣中的氧在陶瓷電解質兩側反應",
+        "change": "直接產生直流電，不經燃燒與渦輪",
+        "next": "天然氣供應與價格、每度電成本",
+        "src": "本題研究卡 how／layers／bottleneck（公開資料整理）"
+      }
     }
   ]
 }
