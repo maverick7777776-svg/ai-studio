@@ -25,7 +25,9 @@
   const S = { yaw: Math.PI, pitch: 0.36, dist: 5.6, distGoal: 5.6, out: null, room: '', near: null, sheet: false, fade: 0, fadeFn: null, last: performance.now(), intro: 0, greeted: new Map(), firstEnter: true, mapBig: false, mapOn: true, moving: false,
     talk: null, talkTimes: new Map(), talkCool: new Map(), gym: null, wasMoving: false, vel: { x: 0, y: 0, vx: 0, vy: 0, heading: 0 } };
   const keys = new Set();
-  const OW = window.OPENWORLD = { active: false, cam, vis, onFocus, enter, exit, state: S, boss, talkTo: d => talkTo(d, 'api'), endTalk: () => endTalk(), useGym: sp => useGym(sp), leaveGym: () => leaveGym(), gymPanel: sp => gymPanel(sp), ledger: () => ledger(), experience: EC || null, life: LC || null, expCfg, travel: (fi, how) => travel(fi, how), interact: () => interact() };
+  const OW = window.OPENWORLD = { active: false, cam, vis, onFocus, enter, exit, state: S, boss, talkTo: d => talkTo(d, 'api'), endTalk: () => endTalk(), useGym: sp => useGym(sp), leaveGym: () => leaveGym(), gymPanel: sp => gymPanel(sp), ledger: () => ledger(), experience: EC || null, life: LC || null, expCfg, travel: (fi, how) => travel(fi, how), interact: () => interact(),
+    // AI 伺服器助理工作區（dashboard/realism/ai-server.js）用：開面板、關面板、自己走過去、提示
+    sheet: (t, o, h, cls) => { openSheet(t, o || [], h || '', cls || ''); return sheet; }, closeSheet: () => closeSheet(), goTo: (fi, x, z, h, cb) => goTo(fi, x, z, h, cb), toast: (t, sub) => toast(t, sub) };
   let internalFocus = false;
 
   /* ---------- 介面（全部浮在場景上，平常只有小地圖） ---------- */
@@ -165,9 +167,9 @@ body:not(.ow) #owMap,body:not(.ow) #owPrompt,body:not(.ow) #owTalk{display:none}
 
   /* ---------- 樓層移動：電梯、樓梯（暗場轉場） ---------- */
   const STAIR = { x: 15.6, z: -5.85 };
-  function travel(fi, how) {
+  function travel(fi, how, after) {
     if (fi < 0 || fi >= FL.length || fi === boss.fi) return;
-    closeSheet(); endTalk(); leaveGym();
+    closeSheet(); endTalk(); leaveGym(); if (!after) S.auto = null;
     fadeTo(() => {
       const from = boss.fi, pt = how === 'stairs' && !FL[fi].roof ? STAIR : { x: O.ELEV.x, z: O.ELEV.z + 0.6 };
       O.placeOnFloor(boss, fi, freeNear(fi, pt));
@@ -176,7 +178,38 @@ body:not(.ow) #owMap,body:not(.ow) #owPrompt,body:not(.ow) #owTalk{display:none}
       buildMap(fi); S.room = '';
       const f = FL[fi]; toast(`${f.tag}・${f.name}`, how === 'stairs' ? (fi > from ? '走樓梯上樓' : '走樓梯下樓') : '電梯到了');
       O.feed(`${boss.role.name}${how === 'stairs' ? '走樓梯' : '搭電梯'}到 ${f.tag}`, boss);
+      if (after) after();
     });
+  }
+  /* ---------- 自己走過去：同層沿格子路徑走；差一兩層走樓梯、跨三層以上或上屋頂搭電梯，出來再走到定點 ---------- */
+  function goTo(fi, x, z, h, cb) {
+    if (fi < 0 || fi >= FL.length) return;
+    closeSheet(); endTalk(); leaveGym();
+    const walk = () => {
+      const p = boss.body.position, dest = freeNear(fi, { x, z });
+      const pts = (O.routePts ? O.routePts(fi, { x: p.x, z: p.z }, dest) : [dest]) || [dest];
+      S.auto = { fi, pts: pts.map(q => ({ x: q.x, z: q.z })), h, cb, t: 0 };
+    };
+    if (fi === boss.fi) walk();
+    else { const d = Math.abs(fi - boss.fi); S.auto = { pending: true }; travel(fi, d <= 2 && !FL[fi].roof && !FL[boss.fi].roof ? 'stairs' : 'lift', walk); }
+  }
+  function autoTick(dt, manual) {
+    const A = S.auto; if (!A || A.pending) return false;
+    if (manual || A.fi !== boss.fi) { S.auto = null; if (manual) toast('改成自己走', '路線已取消'); return false; }
+    A.t += dt;
+    const p = boss.body.position, r = WC.pathStep({ x: p.x, z: p.z }, A.pts, dt, false);
+    if (!moveBy(r.dx, r.dz) || A.t > 40) {   // 被人或東西擋住：直接放到目的地附近（不卡死）
+      const last = A.pts[A.pts.length - 1]; if (last) { const q = freeNear(boss.fi, last); p.x = q.x; p.z = q.z; }
+      r.arrived = true; r.rest = [];
+    }
+    A.pts = r.rest;
+    if (r.heading != null) { boss.heading = WC.dampAngle(boss.heading, r.heading, 14, dt); boss.body.rotation.y = boss.heading; boss.speed = WC.SPEED.walk; S.yaw = WC.dampAngle(S.yaw, boss.heading, 2.2, dt); }
+    if (r.arrived) {
+      S.auto = null; if (A.h != null) { boss.heading = A.h; boss.body.rotation.y = A.h; S.yaw = A.h; }
+      if (A.cb) setTimeout(() => { try { A.cb(); } catch (e) { console.warn('到站', e); } }, 60);
+      return false;
+    }
+    return true;
   }
   function fadeTo(fn) { if (reduceMotion.matches) { fn(); return; } S.fade = 0.0001; S.fadeFn = fn; }
 
@@ -199,6 +232,8 @@ body:not(.ow) #owMap,body:not(.ow) #owPrompt,body:not(.ow) #owTalk{display:none}
     const g = gymSpotNear();
     if (id) { const o = list.find(n => n.id === id).d; if (!g || (S.talk && S.talk.d === o) || Math.hypot(o.body.position.x - p.x, o.body.position.z - p.z) < g.dist) return { k: 'doll', d: o, label: `和${o.role.name}（${o.role.post}）說話` }; }
     if (g) return g;
+    const AIS = window.AI_SERVER;   // AI 伺服器助理工作區：總台與各站（dashboard/realism/ai-server.js）
+    if (AIS && AIS.near) { try { const a = AIS.near(fi, p.x, p.z); if (a) return { k: 'ais', id: a.id, label: a.label }; } catch (e) { /* 工作區出錯不影響走路 */ } }
     const LIB = window.YUYU_LIBRARY;   // 圖書館（另一條線做的 dashboard/library/）：靠近書架就能翻書
     if (LIB && LIB.nearBook) { try { const bk = LIB.nearBook(fi, p.x, p.z); if (bk) return { k: 'book', id: bk.id, label: `翻閱《${bk.title}》` }; } catch (e) { /* 圖書館出錯不影響走路 */ } }
     if (!S.out) {
@@ -218,6 +253,7 @@ body:not(.ow) #owMap,body:not(.ow) #owPrompt,body:not(.ow) #owTalk{display:none}
     else if (n.k === 'stairs') { const opt = []; if (boss.fi + 1 < FL.length) opt.push({ label: `上樓・${FL[boss.fi + 1].tag}`, sub: FL[boss.fi + 1].name, fn: () => travel(boss.fi + 1, 'stairs') }); if (boss.fi > 0) opt.push({ label: `下樓・${FL[boss.fi - 1].tag}`, sub: FL[boss.fi - 1].name, fn: () => travel(boss.fi - 1, 'stairs') }); openSheet('樓梯', opt); }
     else if (n.k === 'sand') O.openSand();
     else if (n.k === 'book') window.YUYU_LIBRARY.openBook(n.id);
+    else if (n.k === 'ais') window.AI_SERVER.open(n.id);
   }
   /* ---------- 說話：回什麼由角色自己的思維決定（WORLD_CORE.composeReply），不是寫死的台詞 ---------- */
   const PERIOD_HI = WC.PERIOD_HI;
@@ -348,8 +384,8 @@ body:not(.ow) #owMap,body:not(.ow) #owPrompt,body:not(.ow) #owTalk{display:none}
     }
   }
   let sheetReturn = null;
-  function openSheet(title, opts, html = '') {
-    S.sheet = true; keys.clear(); sheetReturn = document.activeElement;
+  function openSheet(title, opts, html = '', cls = '') {
+    S.sheet = true; keys.clear(); sheetReturn = document.activeElement; sheet.className = cls;
     sheet.setAttribute('aria-label', title);
     sheet.innerHTML = `<h4>${esc(title)}</h4>${html}${opts.length ? `<div class="g">${opts.map((o, i) => `<button type="button" data-i="${i}" class="${o.cur ? 'cur' : ''}" ${o.cur ? 'aria-current="true"' : ''}>${esc(o.label)}${o.sub ? `<small>${esc(o.sub)}</small>` : ''}</button>`).join('')}</div>` : ''}<button type="button" class="x">${opts.length ? '取消' : '關閉'}</button>`;
     sheet.querySelectorAll('.g button').forEach(b => (b.onclick = () => { const o = opts[+b.dataset.i]; if (o.cur) { closeSheet(); return; } o.fn(); }));
@@ -497,8 +533,9 @@ body:not(.ow) #owMap,body:not(.ow) #owPrompt,body:not(.ow) #owTalk{display:none}
       if (Math.hypot(ix, iz) >= 0.12) run = Math.hypot(S.vel.vx, S.vel.vy) > expCfg.motion.maxSpeedCellsPerSec * 0.72;
     } else S.vel = { x: 0, y: 0, vx: 0, vy: 0, heading: S.vel.heading };
     const mv = S.fade === 0 ? WC.moveDelta({ ix, iz }, S.holdYaw != null ? S.holdYaw : S.yaw, run, dt) : null;
-    const moving = !!mv;
-    if (moving) {
+    const autoMoving = S.fade === 0 && autoTick(dt, !!mv);
+    const moving = !!mv || autoMoving;
+    if (mv) {
       if (S.gym) leaveGym();   // 在器材上一動就下來
       const wmul = S.wx ? S.wx.speedMul : 1;   // 戶外天氣：大雨、強風、颱風走慢（室內不受影響）
       moveBy(mv.dx * wmul, mv.dz * wmul);
