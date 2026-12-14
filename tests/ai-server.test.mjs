@@ -273,6 +273,6 @@ test('ai-server: 14 集＋電力四站都有機制四步資料；講不具體的
   assert.equal(m8.stages[2].verdict, '不通過'); assert.deepEqual(JSON.parse(JSON.stringify(m8.allowed)), ['hold', 'reject']); assert.equal(m9.stages[2].verdict, '有條件通過');
   assert.equal(m9.stages[0].mechanism.length, 4);
   const skill = src('../skills/ai-server/mechanism-explain/SKILL.md');
-  assert.match(skill, /^---\nname: mechanism-explain\ndescription: /); ['零件', '動作', '改變了什麼', '下一個卡點'].forEach(w => assert.match(skill, new RegExp(w)));
+  assert.match(skill, /^---\nname: mechanism-explain\ndescription: /); assert.match(skill, /threads\.com\/@learn\.invest\/post\/Dg7JFPLkaiV/, '來源附連結'); ['零件', '動作', '改變了什麼', '下一個卡點'].forEach(w => assert.match(skill, new RegExp(w)));
   const view = src('../dashboard/realism/ai-server.js'); assert.match(view, /mechHtml\(c\.mechanism\)/); assert.match(view, /補查缺的步驟/);
 });

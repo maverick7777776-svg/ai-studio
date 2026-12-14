@@ -40,5 +40,5 @@ description: AI 伺服器助理（14 集各站、電力四站、四方會議 A �
 
 ## 來源
 
-- learn.invest Threads 貼文（Dg7JFPLkaiV）：公開頁讀得到，只取「四步講解」這個方法，文案不抄。
-- 原 GPT 對話：雲端要登入讀不到（卡關），只用老闆訊息裡的摘要，不編內容。
+- learn.invest Threads 貼文：<https://www.threads.com/@learn.invest/post/Dg7JFPLkaiV>（2026-12-14 公開頁讀得到）。只取「四步講解」這個方法，上面的說明、例子都是工作室自己寫的，文案不抄。
+- 原 GPT 對話：<https://chatgpt.com/c/6b1ef223-5434-83e8-876a-1c5aa04e52e1>，雲端要登入讀不到（卡關），只用老闆訊息裡的摘要，不編內容。
