@@ -9,7 +9,7 @@
   'use strict';
   const R = window.OFFICE_REALISM; if (!R) return;
   const ZN = window.YUYU_ZONING, Q = window.STUDIO_OPS_CORE; if (!ZN || !Q || !ZN.ops) return;
-  const PI = Math.PI, Y0 = 0.125, BATCH = 6;
+  const PI = Math.PI, Y0 = 0.125, BATCH = 7;   // 第 7 批：3F 數據播報牆（畫面在 realism/newswall.js）
   let T = null;
   const S = { state: Q.emptyOps(), sec: null, gov: null, art: null, current: null, readBack: null, lastGov: null };
   const LC = () => window.LIFE_CORE || null;
@@ -120,7 +120,7 @@
   function drawAll() { drawSecretary(); drawGov(); drawArt(); }
 
   /* ---------- 開放世界：靠近提示、開面板 ---------- */
-  const LABEL = { secretary: '秘書派工台：交代事情、提醒、交接', gov: '多角色治理監控室：角色狀態、關卡、告警', create: 'AI 創作互動台：自己做海報或分鏡' };
+  const LABEL = { secretary: '秘書派工台：交代事情、提醒、交接', gov: '多角色治理監控室：角色狀態、關卡、告警', create: 'AI 創作互動台：自己做海報或分鏡', scan: '數據播報牆：播放、拖曳、看交叉點' };
   function near(fi, x, z) {
     for (const v of ZN.ops.venues) { if (v.batch > BATCH || fi !== FLI(v.floor)) continue; const d = Math.hypot(x - v.stand.x, z - v.stand.z); if (d < 1.3) return { id: v.id, dist: d, label: LABEL[v.id] }; }
     return null;
@@ -131,7 +131,7 @@
     const A = window.AI_SERVER, ow = OW(), O = window.__office; if (!ow) return;
     const pw = /儲能|電池/.test(t.text) ? 'storage' : /輸配|變壓|電網/.test(t.text) ? 'grid' : /燃料電池/.test(t.text) ? 'fuelcell' : 'gen';
     const room = (tag, id) => { const fi = FLI(tag), r = O && O.FLOORS[fi] && O.FLOORS[fi].rooms.find(q => q.id === id); if (r) ow.goTo(fi, r.cx, r.cz, null, () => ow.toast(`到了：${r.name}`, t.text)); };
-    ({ quant: () => A && A.walkWork('quant'), meet: () => A && A.walkWork('meet'), hub: () => A && A.walkHub(), power: () => A && A.walkPower(pw), create: () => walk('create'), gov: () => walk('gov'),
+    ({ quant: () => A && A.walkWork('quant'), meet: () => A && A.walkWork('meet'), hub: () => A && A.walkHub(), power: () => A && A.walkPower(pw), create: () => walk('create'), gov: () => walk('gov'), scan: () => walk('scan'),
       quality: () => room('4F', 'quality'), archive: () => room('3F', 'archive') }[t.go] || (() => walk('gov')))();
   }
   const CSS = `#owSheet.ops{width:min(620px,calc(100vw - 20px));max-height:min(66vh,640px);overflow:auto;overscroll-behavior:contain}
@@ -140,7 +140,7 @@
 #owSheet.ops .tk{border:1px solid #3a4452;border-radius:10px;padding:6px 8px;margin:6px 0;font-size:13px}#owSheet.ops .tk button,#owSheet.ops .mini{min-height:36px;padding:4px 10px;margin:4px 4px 0 0;background:#2c3a4a;color:#dfe9f5;border-radius:8px;border:0}
 #owSheet.ops h5{margin:10px 0 4px;font-size:12.5px;color:#e8cf95;letter-spacing:.1em}#owSheet.ops .note{font-size:12px;color:#d8c49a;margin-top:8px}#owSheet.ops canvas{width:min(300px,70vw);aspect-ratio:1;border-radius:8px;display:block;margin:6px 0}`;
   function css() { if (document.getElementById('opsCss')) return; const st = document.createElement('style'); st.id = 'opsCss'; st.textContent = CSS; document.head.appendChild(st); }
-  const NAMES = ['秤島匠', '驗墨師', '對跡師', '巡脈人', '引覽客', '遠鏡客', '彩圖師', '引航令', '掌屜書記'];
+  const NAMES = ['秤島匠', '驗墨師', '對跡師', '巡脈人', '引覽客', '遠鏡客', '彩圖師', '引航令', '掌屜書記', '數漂人'];
 
   function openSecretary() {
     const ow = OW(), st = S.state, rem = Q.reminders(st, new Date().toISOString());
@@ -200,7 +200,7 @@ ${t.status !== '完成' ? `<div><button type="button" data-act="go">走去處理
       if (!a) { ow.toast('先寫標題', ''); return; } a.motifs = el.querySelector('#artM').value.split(/\s+/).filter(Boolean); S.current = a; renderArt(cv.getContext('2d'), a, 600, 600); drawArt(); }
     el.querySelectorAll('[data-sig]').forEach(b => (b.onclick = () => { const c = S.state.creations.find(q => q.sig === b.dataset.sig); if (!c) return; S.current = Q.compose({ title: c.title, palette: c.palette, layout: c.layout, seed: c.seed }); renderArt(cv.getContext('2d'), S.current, 600, 600); drawArt(); }));
   }
-  function open(id) { const ow = OW(); if (!ow) return; css(); if (id === 'secretary') openSecretary(); else if (id === 'gov') openGov(); else if (id === 'create') openCreate(); }
+  function open(id) { const ow = OW(); if (!ow) return; css(); if (id === 'secretary') openSecretary(); else if (id === 'gov') openGov(); else if (id === 'create') openCreate(); else if (id === 'scan' && window.NEWSWALL) window.NEWSWALL.open(); }
   window.STUDIO_OPS = { near, open, walk, S, BATCH, report, renderArt };
 
   /* ---------- 掛進大樓 ---------- */
@@ -210,8 +210,8 @@ ${t.status !== '完成' ? `<div><button type="button" data-act="go">走去處理
     id: 'studio-ops',
     room(r, g, fl, fi, h) {
       T = (h && h.T) || window.THREE;
-      ZN.ops.venues.forEach(v => { if (v.batch > BATCH || fl.tag !== v.floor || r.id !== v.room) return; ({ secretary: buildSecretary, gov: buildGov, create: buildArt })[v.id](v, g); });
+      ZN.ops.venues.forEach(v => { if (v.batch > BATCH || fl.tag !== v.floor || r.id !== v.room) return; ({ secretary: buildSecretary, gov: buildGov, create: buildArt, scan: (v2, g2) => window.NEWSWALL && window.NEWSWALL.build(v2, g2, T) })[v.id](v, g); });
     },
-    tick(t, dt) { acc += dt || 0.016; if (acc < 5) return; acc = 0; drawSecretary(); drawGov(); },   // 提醒與告警每 5 秒刷新
+    tick(t, dt) { if (window.NEWSWALL) window.NEWSWALL.tick(); acc += dt || 0.016; if (acc < 5) return; acc = 0; drawSecretary(); drawGov(); },   // 提醒與告警每 5 秒刷新
   });
 })();

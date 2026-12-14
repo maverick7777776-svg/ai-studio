@@ -15,7 +15,7 @@ const J = x => JSON.parse(JSON.stringify(x));
 const NOW = '2026-12-14T12:00:00.000Z';
 
 test('studio-ops: 三個新場地分在三個不同樓層、都在既有房間、站位面向設備；四方會議沿用 2F 白板不另蓋', () => {
-  const V = Z.ops.venues; assert.deepEqual(J(V.map(v => v.id)), ['secretary', 'gov', 'create']);
+  const V = Z.ops.venues.filter(v => v.batch === 6); assert.deepEqual(J(V.map(v => v.id)), ['secretary', 'gov', 'create']);
   assert.equal(new Set(V.map(v => v.floor)).size, 3);
   const s = src('../dashboard/office3d.js');
   for (const v of V) {

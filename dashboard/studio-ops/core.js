@@ -17,6 +17,7 @@
   const SOURCES = [
     { id: 'learn-invest', name: 'learn.invest 第一季 AI 伺服器 14 集速覽、第二季電力', status: '卡關', note: 'Instagram 登入牆／429；14 集用 repo 既有整理（81 支逐字稿未取得），電力改用公開資料逐條附出處', used: 'AI 伺服器 14 站＋電力四站（既有分區，不重蓋）' },
     { id: 'ken-quad', name: 'ken 四方會議角色（A 建模、B 反證、C 稽核、H 決策）', status: '卡關', note: '原貼文雲端讀不到；只用老闆交代的四個角色名與順序，流程細節由工作室自行設計', used: '2F 會議室白板四方會議' },
+    { id: 'learn-invest-scan', name: 'learn.invest 新貼文的播報做法（Threads）', status: '卡關', note: '雲端讀取回 HTTP 429；只照老闆描述的三個方法做：靜態圖＋掃描游標、紅藍交叉點、分析師新聞牆講解', used: '3F 數據播報牆' },
     { id: 'ruflo', name: 'Ruflo 多角色代理治理（GitHub ruvnet/ruflo，MIT）', status: '公開說明已讀', note: '只讀公開 README 的方法層：任務控制台監看代理與流程、階層式分工、共識關卡、前後掛勾檢查、對外交接先去個資；未抄程式與文案', used: '6F 多角色治理監控室' },
     { id: 'creative-ig', name: 'gptsavyy／el_howeed AI 創作互動技能', status: '卡關', note: '只讀到標題層級（剪貼拼貼、等角拆解、動畫分鏡等主題）；逐支內容與工具包未讀、未查授權，不採用其工具，只取「自己動手做」的方法', used: '5F 繪畫室 AI 創作互動台' },
     { id: 'claude-secretary', name: 'Claude 秘書工作流（@claudeai 等公開貼文）', status: '部分已讀', note: '只讀近期少量樣本；方法：收件分類、派到對的人、到期提醒、交接附脈絡摘要', used: '1F 接待大廳秘書派工台' },
@@ -94,6 +95,7 @@
     { re: /開會|討論|決策|反證|稽核/, venue: '2F 會議室・四方會議白板', owner: '引航令', ownerId: 'manager', go: 'meet' },
     { re: /畫|設計|海報|分鏡|創作|動畫|影片/, venue: '5F 繪畫室・AI 創作互動台', owner: '彩圖師', ownerId: 'artist', go: 'create' },
     { re: /測試|bug|錯誤|碰撞|驗收/, venue: '4F 驗證品管區', owner: '對跡師', ownerId: 'verifier', go: 'quality' },
+    { re: /播報|新聞牆|交叉|走勢|曲線|兩條線/, venue: '3F 金融辦公室・數據播報牆', owner: '數漂人', ownerId: 'analyst', go: 'scan' },
     { re: /股|量化|證據|估值|財報|籌碼|關卡/, venue: '3F 金融辦公室・量化證據桌', owner: '秤島匠', ownerId: 'fin-model', go: 'quant' },
     { re: /電|發電|輸配|儲能|電池|燃料電池|電網/, venue: '電力四站（RF／1F 戶外／B1）', owner: '巡脈人', ownerId: 'facility', go: 'power' },
     { re: /伺服器|GPU|HBM|封裝|載板|晶片|機櫃|散熱|水冷/, venue: '3F AI 伺服器總台', owner: '引覽客', ownerId: 'tour-guide', go: 'hub' },

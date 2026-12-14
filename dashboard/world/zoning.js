@@ -77,6 +77,7 @@
         { id: 'secretary', name: '秘書派工台', floor: '1F', room: 'lobby', batch: 6, anchor: { x: -0.6, z: 5.0 }, stand: { x: -0.6, z: 3.8, h: 0 }, link: 'claude-secretary', why: '一進門就能交代事情：收件、派到對的樓層與角色、到期提醒、交接' },
         { id: 'gov', name: '多角色治理監控室', floor: '6F', room: 'project', batch: 6, anchor: { x: -8.5, z: -6.0 }, stand: { x: -7.3, z: -6.0, h: -PI / 2 }, link: 'ruflo', why: '6F 共享工作區本來就是全樓排程看板所在，治理監控和排程放一起看' },
         { id: 'create', name: 'AI 創作互動台', floor: '5F', room: 'paint', batch: 6, anchor: { x: -15.5, z: 5.2 }, stand: { x: -14.4, z: 5.2, h: -PI / 2 }, link: 'creative-ig', why: '繪畫室靠西牆，畫架面向走道；和 5F 概念圖牆同一層但不同牆' },
+        { id: 'scan', name: '數據播報牆', floor: '3F', room: 'fin', batch: 7, approvedAt: '2026-12-14T21:13:44+08:00', anchor: { x: -10.45, z: 2.75 }, stand: { x: -8.2, z: 4.3, h: PI }, wall: { x: -8.2, z: 2.13 }, link: 'learn-invest-scan', why: '金融辦公室走廊側西邊原本就有一面 3.3 m 行情牆，直接接手改成播報牆，不另蓋第二面；同一間就有量化證據桌，看完交叉點轉身就能送證據。東邊那面行情牆照舊' },
       ],
     },
     // 全樓每個功能一個家（feature 不可重複）；kind：ai／module（#123 搬來）／link（link-methods）／keep（原用途）
@@ -100,6 +101,7 @@
       { feature: '多角色治理監控室', floor: '6F', room: 'project', kind: 'ai', from: 'Ruflo 方法', link: 'A2' },
       { feature: 'AI 創作互動台', floor: '5F', room: 'paint', kind: 'ai', from: 'gptsavyy／el_howeed 方法', link: 'C4' },
       { feature: '秘書派工台', floor: '1F', room: 'lobby', kind: 'ai', from: 'Claude 秘書工作流', link: 'E2' },
+      { feature: '數據播報牆（靜態圖＋掃描游標、紅藍交叉、全息分析師講解）', floor: '3F', room: 'fin', kind: 'ai', from: 'learn.invest 播報手法', link: 'C3' },
       { feature: '課堂畫布', floor: '2F', room: 'classroom', kind: 'module', from: '#123 studio', link: 'C4' },
       { feature: '主線導覽台', floor: '1F', room: 'lobby', kind: 'link', link: 'B1' },
       { feature: '全樓縮放與列表', floor: '1F', room: 'lobby', kind: 'link', link: 'B2' },
