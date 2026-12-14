@@ -102,7 +102,7 @@ body:not(.ow) #owMap,body:not(.ow) #owPrompt,body:not(.ow) #owTalk{display:none}
     O.setState(d, 'ow-free', { dest: { stay: true }, quiet: true }); d.plan = [];
     d.hidden = false; d.root.visible = true;
     if (firstOut) {   // 第一次進來：站在正門外的前庭，面向大樓
-      const door = O.SITE && O.SITE.door; const p = door ? { x: door.x, z: door.z + 4.2 } : { x: 0, z: 14 };
+      const door = O.SITE && O.SITE.door; const p = door ? { x: door.x+(QS.has('relay')?3:0), z: door.z + 4.2 } : { x: 0, z: 14 };
       O.placeOnFloor(d, GF, freeNear(GF, p));
       d.heading = Math.PI; d.body.rotation.y = d.heading;   // 面向大樓（之前只設 heading 沒轉身體，老闆背對大樓、臉朝鏡頭）
       S.yaw = Math.PI; S.dist = 13; S.pitch = 0.55; S.intro = reduceMotion.matches ? 0 : 2.8; if (!S.intro) S.dist = S.distGoal;
@@ -184,6 +184,8 @@ body:not(.ow) #owMap,body:not(.ow) #owPrompt,body:not(.ow) #owTalk{display:none}
   const npcsHere = () => O.dolls.filter(o => o !== boss && o.fi === boss.fi && !o.hidden && !o.riding).map(o => ({ id: o.role.id, x: o.body.position.x, z: o.body.position.z, d: o }));
   function nearest() {
     const p = boss.body.position, fi = boss.fi;
+    const gate = O.SITE?.door;
+    if (gate && fi===GF && Math.hypot(p.x-gate.x-3,p.z-gate.z-4.2)<1.6) return { k:'relay',label:document.getElementById('assist')?.textContent||'東廊助理工作區' };
     if (S.gym) return { k: 'gymleave', label: `離開${S.gym.name}（移動也會離開）` };
     // 同事：2 公尺內出現、4 公尺外才消失（WORLD_CORE.talkNext，邊界不會一直閃）
     const list = npcsHere(), id = WC.talkNext(S.nearId || null, { x: p.x, z: p.z }, list);
@@ -210,6 +212,7 @@ body:not(.ow) #owMap,body:not(.ow) #owPrompt,body:not(.ow) #owTalk{display:none}
   }
   function interact() {
     const n = S.near; if (!n || S.sheet) return;
+    if (n.k === 'relay') { location.href='relay/index.html';return; }
     if (n.k === 'doll') { if (S.talk && S.talk.d === n.d) endTalk(); else talkTo(n.d, 'key'); }
     else if (n.k === 'gym') useGym(n.sp);
     else if (n.k === 'gymleave') leaveGym();

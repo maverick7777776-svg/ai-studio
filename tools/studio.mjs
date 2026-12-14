@@ -237,7 +237,7 @@ function cmdVerify() {
   const okValidate = cmdValidate();
   writeStatesDoc();
   result.steps.push({ name: '格式驗證', ok: okValidate });
-  const testFiles = fs.readdirSync(p('tests')).filter((f) => f.endsWith('.test.mjs')).map((f) => path.join('tests', f));
+  const testFiles = fs.readdirSync(p('tests')).filter((f) => f.endsWith('.test.mjs') || f.endsWith('.test.js')).map((f) => path.join('tests', f));
   const t = spawnSync(process.execPath, ['--test', ...testFiles], { cwd: ROOT, encoding: 'utf8' });
   const summary = (t.stdout.match(/# (pass|fail) \d+/g) || []).join('、');
   console.log(`${t.status === 0 ? '✓' : '✗'} 工作室自我測試 ${summary}`);
@@ -259,17 +259,22 @@ function cmdVerify() {
   if (!result.ok) process.exitCode = 1;
 }
 
-function cmdServe() {
+async function cmdServe() {
+  const { studioApi } = await import('./astra/research.mjs');
   const port = Number(flags.port || 4321);
   buildDashboard();
-  http.createServer((req, res) => {
-    const url = decodeURIComponent((req.url || '/').split('?')[0]);
+  const api=studioApi();
+  http.createServer(async (req, res) => {
+    if(await api(req,res))return;
+    let url;
+    try { url = decodeURIComponent((req.url || '/').split('?')[0]); }
+    catch { res.writeHead(400); return res.end('bad request'); }
     if (url === '/data.json') {
       res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
       return res.end(JSON.stringify(collectDashboardData()));
     }
     const file = path.join(p('dashboard'), url === '/' ? 'index.html' : path.normalize(url).replace(/^([/\\])+/, ''));
-    if (!file.startsWith(p('dashboard')) || !fs.existsSync(file)) { res.writeHead(404); return res.end('not found'); }
+    if (!file.startsWith(p('dashboard')) || !fs.existsSync(file) || !fs.statSync(file).isFile()) { res.writeHead(404); return res.end('not found'); }
     const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.txt': 'text/plain; charset=utf-8' };
     res.writeHead(200, { 'content-type': TYPES[path.extname(file)] || 'application/octet-stream' });
     fs.createReadStream(file).pipe(res);
@@ -352,7 +357,7 @@ switch (cmd) {
   case 'reviews': cmdReviews(); break;
   case 'gate': { const g = gateCheck(args[0], args[1]); console.log(`${g.allowed ? '放行' : '擋下（等待）'}：${g.reason}`); if (!g.allowed) process.exitCode = 2; break; }
   case 'dashboard': console.log(`✓ 已產生 ${path.relative(ROOT, buildDashboard())}`); break;
-  case 'serve': cmdServe(); break;
+  case 'serve': await cmdServe(); break;
   case 'verify': cmdVerify(); break;
   case 'kpi': {
     const week = flags.week || isoWeek(today());
