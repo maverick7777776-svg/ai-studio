@@ -203,7 +203,8 @@ window.__ROSTER__ = [
    "音檔規格單與響度紀錄",
    "參考試聽曲與交付規格表",
    "auto-skill-finder",
-   "faster-whisper"
+   "faster-whisper",
+   "3D 剪輯音效 skills/video/3d-edit-sound"
   ],
   "mind": {
    "asks": "這首放在哪裡、給誰聽？",
@@ -662,7 +663,8 @@ window.__ROSTER__ = [
   "tools": [
    "剪輯與調色規格單",
    "工作室主色調 LUT 清單",
-   "auto-skill-finder"
+   "auto-skill-finder",
+   "3D 剪輯音效 skills/video/3d-edit-sound"
   ],
   "mind": {
    "asks": "這一刀，是不是早了兩格？",
@@ -730,7 +732,8 @@ window.__ROSTER__ = [
    "short-video-hyperframes",
    "hyperframes-talking-head-edit",
    "auto-skill-finder",
-   "工具櫃 studio kit score \u003cmidi> [--pdf 輸出.pdf]"
+   "工具櫃 studio kit score \u003cmidi> [--pdf 輸出.pdf]",
+   "3D 剪輯音效 skills/video/3d-edit-sound"
   ],
   "mind": {
    "asks": "這段聽起來對不對？",
@@ -3359,7 +3362,8 @@ window.__ROSTER__ = [
    "Noto CJK 字型",
    "auto-skill-finder",
    "ffmpeg＋faster-whisper",
-   "gamedev-skills camera-systems"
+   "gamedev-skills camera-systems",
+   "3D 剪輯音效 skills/video/3d-edit-sound"
   ],
   "mind": {
    "asks": "觀眾第三秒還在嗎？",

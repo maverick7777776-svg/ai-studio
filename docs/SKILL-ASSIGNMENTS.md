@@ -116,3 +116,13 @@ Quan 傳來 42 項外掛清單，逐項查證後收進 6 個（superpowers、imp
 | 技能 | 做什麼 | 分給誰 |
 |---|---|---|
 | mechanism-explain（`skills/ai-server/mechanism-explain/`） | AI 伺服器 14 集各站、電力四站的研究卡顯示「機制四步」，缺步驟一鍵開查證單；2F 四方會議 A 建模附四步、C 稽核多一條「四步齊全」 | 引覽客（tour-guide，各站導覽）、巡脈人（facility，電力站）、秤島匠（fin-model，四方會議 A 建模） |
+
+## 2026-12-14 新增：3D 剪輯音效（skills/video/3d-edit-sound）＋ AI 員工公司監控
+
+Quan 交代：阿班（your.engineer.ben）202 篇深讀報告的方法併進工作室，只學方法、不抄。剪輯音效方法讀 Editroom、earshot 公開說明（皆 MIT）；GPL-3.0 與無授權的庫只看架構；MMAudio 未查授權、不採用。
+
+| 技能 | 做什麼 | 分給誰 |
+|---|---|---|
+| 3d-edit-sound（`skills/video/3d-edit-sound/`） | 錄 3D 世界→畫面事件表→剪點→聲音提示表（`cue.mjs`：對齊影格、複數多下換變體、貼剪點與太擠警告、對拍）→分層混音→響度驗收（同類差 ≤2.5 dB、交付 −14 LUFS／−1 dBTP）→授權紀錄 | 映霧師（video）、磨音匠（audio）、聽霧師（composer）、染幀師（colorist） |
+
+監控室那一半不是技能，是 6F 治理監控室裡的「AI 員工公司」面板（`dashboard/studio-ops/company-core.js`）：每張單接公司目標、一單一人上鎖、心跳與卡住偵測、每日額度八成黃燈用滿暫停、完成三關（自測→AI 互審→人工品管）、紅線攔截紀錄、活動紀錄雜湊鏈。
