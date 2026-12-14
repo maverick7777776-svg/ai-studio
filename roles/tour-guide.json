@@ -135,7 +135,8 @@
     "ready": [
       "9F 作品展示廳・導覽起點崗位與任務",
       "技能稽核表 dashboard/world/skills-audit.json",
-      "auto-skill-finder（缺技能先找現成）"
+      "auto-skill-finder（缺技能先找現成）",
+      "機制四步講解 skills/ai-server/mechanism-explain（零件→動作→改變→卡點，缺一步就開查證單）"
     ],
     "connectors": [],
     "needsQuan": []

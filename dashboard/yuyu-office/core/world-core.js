@@ -134,12 +134,40 @@
     const keys = Object.keys(L.days).sort(); while (keys.length > KEEP_DAYS) delete L.days[keys.shift()];
     return { ledger: L, applied: true };
   }
+  /**
+   * 戶外天氣對老闆走路的影響（室內一律不受影響）。照現實：小雨撐傘照走、大雨走慢一點、強風與颱風明顯變慢並提醒回室內。
+   * @param {{rain?:number, wind?:number, typhoon?:boolean, cond?:string}} W  weather.js 的 window.WEATHER
+   * @param {boolean} outside
+   * @returns {{speedMul:number, umbrella:boolean, key:string, note:string}}
+   */
+  function weatherWalk(W, outside) {
+    if (!outside || !W) return { speedMul: 1, umbrella: false, key: 'in', note: '' };
+    const rain = +W.rain || 0, wind = +W.wind || 0;
+    if (W.typhoon) return { speedMul: 0.6, umbrella: false, key: 'typhoon', note: '颱風天：傘撐不住、頂著風走得慢，先回室內比較安全' };
+    let mul = 1, key = 'clear', note = '';
+    if (rain > 0.05) { mul = rain >= 0.9 ? 0.85 : 0.95; key = rain >= 0.9 ? 'heavy' : 'rain'; note = rain >= 0.9 ? '大雨：撐傘、地面濕滑，放慢腳步' : '下雨：撐傘出門'; }
+    if (wind > 0.6) { mul = Math.min(mul, 0.85); key = key === 'clear' ? 'wind' : key; note = note ? note + '；風也很大' : '風很大，走路被吹得慢一點'; }
+    return { speedMul: mul, umbrella: rain > 0.05 && wind <= 0.85, key, note };
+  }
   /** 未定案的公式不寫死：config 裡沒核准就回傳「待定」，不編數字 */
   function formulaStatus(config, key) {
     const v = config && config.formulas && config.formulas[key];
     return v && v.status === 'approved' ? { ready: true, value: v.value } : { ready: false, reason: '待老闆定案（暫行，不計算）' };
   }
 
-  const api = { TAU, DT_MAX, SPEED, TALK, PERIOD_HI, clampDt, damp, dampAngle, wrapAngle, moveDelta, talkNext, approached, zoneAt, composeReply, seeded, mapTransform, dayKey, settleStimulus, formulaStatus };
+  /* ---------- 自動走過去（總台點一站、上一站／下一站）：沿路徑點走，不瞬移 ---------- */
+  // p：目前位置；pts：剩下的路徑點；run：跑步；回傳這一格的位移、面向、還剩哪些點（到了就是空陣列）
+  function pathStep(p, pts, dt, run = false) {
+    let left = (run ? SPEED.run : SPEED.walk) * clampDt(dt), x = p.x, z = p.z, i = 0, heading = null;
+    while (i < pts.length && left > 1e-6) {
+      const dx = pts[i].x - x, dz = pts[i].z - z, d = Math.hypot(dx, dz);
+      if (d < 1e-4) { i++; continue; }
+      heading = Math.atan2(dx, dz);
+      if (d <= left) { x = pts[i].x; z = pts[i].z; left -= d; i++; } else { x += dx / d * left; z += dz / d * left; left = 0; }
+    }
+    return { dx: x - p.x, dz: z - p.z, heading, rest: pts.slice(i), arrived: i >= pts.length };
+  }
+
+  const api = { TAU, DT_MAX, SPEED, TALK, PERIOD_HI, clampDt, damp, dampAngle, wrapAngle, moveDelta, talkNext, approached, zoneAt, composeReply, seeded, mapTransform, dayKey, settleStimulus, formulaStatus, weatherWalk, pathStep };
   root.WORLD_CORE = api;
 })(typeof window !== 'undefined' ? window : globalThis);

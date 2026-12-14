@@ -13,10 +13,10 @@ window.__GYM_CONFIG__ = {
   // 遊戲規則（不是生理公式）：在器材上完成一組（停留至少 holdSec 秒）記一次，分鐘數照這裡；同一天同一項器材只記一次。
   session: { holdSec: 6, minutes: { aerobic: 10, strength: 8, mobility: 5 } },
   formulas: {
-    proteinCurve: { status: 'provisional', value: null, note: '平滑曲線、1.62 g/kg 參考、1.2 警示，待定案' },
-    lateSleepPenalty: { status: 'provisional', value: null, note: '熬夜 −40% 無文獻支持，待定案' },
-    deficit800: { status: 'provisional', value: null, note: '改累積型壓力，待定案' },
-    repsInReserve: { status: 'provisional', value: null, note: '剩 1–3 下拿大部分加成，待定案' },
+    proteinCurve: { status: 'provisional', value: null, note: '平滑曲線、1.62 g/kg 參考、1.2 警示，待定案', candidate: '增肌係數 0.90＋0.10×smoothstep(0.8, 1.62, g/kg)；<1.2 只提示；>2.2 不再加分（Morton 2018：+0.30 kg，轉折 1.62，CI 1.03–2.20）', evidence: 'docs/renovation/2026-12-14-健身四條暫定公式的文獻研究.md' },
+    lateSleepPenalty: { status: 'provisional', value: null, note: '熬夜 −40% 無文獻支持，待定案', candidate: '晚睡或整晚沒睡：表現 −7.56%，運動前清醒超過 16 小時每小時再 −0.4%，上限 −12%；只是早起不扣（Craven 2022）', evidence: 'docs/renovation/2026-12-14-健身四條暫定公式的文獻研究.md' },
+    deficit800: { status: 'provisional', value: null, note: '改累積型壓力，待定案', candidate: '近 7 天平均赤字 d7：增肌係數 clamp(1 − d7/500, 0, 1)，肌力不受影響；d7>750 連續 14 天提示低能量可用性（Murphy & Koehler 2022）', evidence: 'docs/renovation/2026-12-14-健身四條暫定公式的文獻研究.md' },
+    repsInReserve: { status: 'provisional', value: null, note: '剩 1–3 下拿大部分加成，待定案', candidate: '增肌 RIR 0–1→1.00、2–3→0.95、4–5→0.85、≥6→0.70；肌力 RIR 0–5→1.00、≥6→0.90；力竭不加分（Robinson 2024、Refalo 2023）', evidence: 'docs/renovation/2026-12-14-健身四條暫定公式的文獻研究.md' },
   },
   // 「十區」對照：大樓 7F 健身房原有六區＋三個設施＋更衣淋浴（營養餐由 9F 掌杓人供應，不在健身房開伙）
   zones: [

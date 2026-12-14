@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 
 const read = f => fs.readFileSync(fileURLToPath(new URL(f, import.meta.url)), 'utf8');
 const cat = JSON.parse(read('../dashboard/library/catalog.json'));
+const J = o => JSON.parse(JSON.stringify(o));
 const reg = JSON.parse(read('../dashboard/library/registry.json'));
 
 test('只有一套書目：catalog.js 與 catalog.json 同一份，PR #114 的 books.json 不再另存', () => {
@@ -50,4 +51,22 @@ test('3F 圖書館用真館藏，開放世界靠近書架可以翻書', () => {
   assert.match(read('../dashboard/realism/research-floor.js'), /LIB\.build\(/);
   assert.match(read('../dashboard/openworld.js'), /nearBook/);
   assert.doesNotMatch(read('../dashboard/library/library3d.js'), /return alloc\(A/, '書背圖集配置不能呼叫被同名變數蓋掉的 alloc');
+});
+
+test('分類分離：技能不進圖書館；Claude 帳號 191 個 Skill 逐張登記在 8F 技能演練場稽核表（自有 18、內建 13、外掛 160）', () => {
+  assert.equal(cat.books.filter(b => /skill/.test(b.kind)).length, 0, '圖書館書目不放技能');
+  const sk = JSON.parse(read('../dashboard/world/claude-skills.json')).skills;
+  assert.equal(sk.length, 191);
+  const by = sk.reduce((a, k) => (a[k.source] = (a[k.source] || 0) + 1, a), {});
+  assert.deepEqual(J(by), { 自有: 18, 內建: 13, 外掛: 160 });
+  assert.equal(new Set(sk.map(k => k.id)).size, 191, 'id 不可重複');
+  for (const k of sk) {
+    assert.ok(k.use && k.apply, `${k.id} 缺用途或應用`);
+    assert.ok(['用到', '保留', '不適用'].includes(k.status), `${k.id} 狀態不明`);
+  }
+  const audit = JSON.parse(read('../dashboard/world/skills-audit.json'));
+  const rows = audit.items.filter(i => i.category === 'Claude儲存Skill' && i.cards);
+  assert.equal(rows.reduce((a, r) => a + r.cards.total, 0), 191, '稽核表三列加總 191');
+  for (const r of rows) assert.equal(r.detail, 'dashboard/world/claude-skills.json');
+  assert.doesNotMatch(read('../dashboard/world/claude-skills.json'), /sakurai/, '只在本機的技能不進 repo');
 });

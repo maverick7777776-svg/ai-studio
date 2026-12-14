@@ -121,3 +121,27 @@ test('健身器材種類對得上 7F 健身房與大樓狀態（不會有點了�
   const order = ['data/gym-config.js', 'yuyu-office/core/world-core.js', 'yuyu-office/core/gym-core.js', 'openworld.js'].map(f => html.indexOf(`src="${f}"`));
   assert.ok(order.every(i => i > 0) && order.every((v, i) => !i || v > order[i - 1]), 'office3d.html 要先載入共用邏輯再載 openworld.js');
 });
+
+test('四條健身公式：仍是暫定、不計算；每條都有候選公式與文獻研究書可查', () => {
+  const { WC, CFG } = load();
+  for (const k of ['proteinCurve', 'lateSleepPenalty', 'deficit800', 'repsInReserve']) {
+    const f = CFG.formulas[k];
+    assert.equal(f.status, 'provisional', `${k} 定案前不可改成 approved`);
+    assert.equal(WC.formulaStatus(CFG, k).ready, false);
+    assert.ok(f.candidate && f.candidate.length > 20, `${k} 缺候選公式`);
+    assert.ok(fs.existsSync(fileURLToPath(new URL('../' + f.evidence, import.meta.url))), `${k} 的研究書不存在`);
+  }
+});
+
+test('戶外天氣接到老闆：室內不受影響；小雨撐傘、大雨與強風走慢、颱風最慢且不撐傘', () => {
+  const ww = (W, out) => J(WC.weatherWalk(W, out));
+  assert.deepEqual(ww({ rain: 1, typhoon: true }, false), { speedMul: 1, umbrella: false, key: 'in', note: '' });
+  assert.equal(ww({ rain: 0, wind: 0.1 }, true).speedMul, 1);
+  const r = ww({ rain: 0.4, wind: 0.2 }, true); assert.equal(r.umbrella, true); assert.equal(r.speedMul, 0.95);
+  assert.equal(ww({ rain: 1, wind: 0.3 }, true).speedMul, 0.85);
+  assert.equal(ww({ rain: 0, wind: 0.7 }, true).speedMul, 0.85);
+  const t = ww({ rain: 0.9, wind: 0.9, typhoon: true }, true); assert.equal(t.speedMul, 0.6); assert.equal(t.umbrella, false); assert.match(t.note, /回室內/);
+  const src = fs.readFileSync(fileURLToPath(new URL('../dashboard/openworld.js', import.meta.url)), 'utf8');
+  assert.match(src, /moveBy\(mv\.dx \* wmul, mv\.dz \* wmul\)/, '移動要乘天氣係數');
+  assert.match(src, /reduceMotion\.matches\) \{ S\.revealed = true/, '揭示鏡頭在減少動態時不做');
+});

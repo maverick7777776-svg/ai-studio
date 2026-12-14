@@ -25,7 +25,9 @@
   const S = { yaw: Math.PI, pitch: 0.36, dist: 5.6, distGoal: 5.6, out: null, room: '', near: null, sheet: false, fade: 0, fadeFn: null, last: performance.now(), intro: 0, greeted: new Map(), firstEnter: true, mapBig: false, mapOn: true, moving: false,
     talk: null, talkTimes: new Map(), talkCool: new Map(), gym: null, wasMoving: false, vel: { x: 0, y: 0, vx: 0, vy: 0, heading: 0 } };
   const keys = new Set();
-  const OW = window.OPENWORLD = { active: false, cam, vis, onFocus, enter, exit, state: S, boss, talkTo: d => talkTo(d, 'api'), endTalk: () => endTalk(), useGym: sp => useGym(sp), leaveGym: () => leaveGym(), gymPanel: sp => gymPanel(sp), ledger: () => ledger(), experience: EC || null, life: LC || null, expCfg, travel: (fi, how) => travel(fi, how), interact: () => interact() };
+  const OW = window.OPENWORLD = { active: false, cam, vis, onFocus, enter, exit, state: S, boss, talkTo: d => talkTo(d, 'api'), endTalk: () => endTalk(), useGym: sp => useGym(sp), leaveGym: () => leaveGym(), gymPanel: sp => gymPanel(sp), ledger: () => ledger(), experience: EC || null, life: LC || null, expCfg, travel: (fi, how) => travel(fi, how), interact: () => interact(),
+    // AI 伺服器助理工作區（dashboard/realism/ai-server.js）用：開面板、關面板、自己走過去、提示
+    sheet: (t, o, h, cls) => { openSheet(t, o || [], h || '', cls || ''); return sheet; }, closeSheet: () => closeSheet(), goTo: (fi, x, z, h, cb) => goTo(fi, x, z, h, cb), toast: (t, sub) => toast(t, sub) };
   let internalFocus = false;
 
   /* ---------- 介面（全部浮在場景上，平常只有小地圖） ---------- */
@@ -165,9 +167,9 @@ body:not(.ow) #owMap,body:not(.ow) #owPrompt,body:not(.ow) #owTalk{display:none}
 
   /* ---------- 樓層移動：電梯、樓梯（暗場轉場） ---------- */
   const STAIR = { x: 15.6, z: -5.85 };
-  function travel(fi, how) {
+  function travel(fi, how, after) {
     if (fi < 0 || fi >= FL.length || fi === boss.fi) return;
-    closeSheet(); endTalk(); leaveGym();
+    closeSheet(); endTalk(); leaveGym(); if (!after) S.auto = null;
     fadeTo(() => {
       const from = boss.fi, pt = how === 'stairs' && !FL[fi].roof ? STAIR : { x: O.ELEV.x, z: O.ELEV.z + 0.6 };
       O.placeOnFloor(boss, fi, freeNear(fi, pt));
@@ -176,7 +178,38 @@ body:not(.ow) #owMap,body:not(.ow) #owPrompt,body:not(.ow) #owTalk{display:none}
       buildMap(fi); S.room = '';
       const f = FL[fi]; toast(`${f.tag}・${f.name}`, how === 'stairs' ? (fi > from ? '走樓梯上樓' : '走樓梯下樓') : '電梯到了');
       O.feed(`${boss.role.name}${how === 'stairs' ? '走樓梯' : '搭電梯'}到 ${f.tag}`, boss);
+      if (after) after();
     });
+  }
+  /* ---------- 自己走過去：同層沿格子路徑走；差一兩層走樓梯、跨三層以上或上屋頂搭電梯，出來再走到定點 ---------- */
+  function goTo(fi, x, z, h, cb) {
+    if (fi < 0 || fi >= FL.length) return;
+    closeSheet(); endTalk(); leaveGym();
+    const walk = () => {
+      const p = boss.body.position, dest = freeNear(fi, { x, z });
+      const pts = (O.routePts ? O.routePts(fi, { x: p.x, z: p.z }, dest) : [dest]) || [dest];
+      S.auto = { fi, pts: pts.map(q => ({ x: q.x, z: q.z })), h, cb, t: 0 };
+    };
+    if (fi === boss.fi) walk();
+    else { const d = Math.abs(fi - boss.fi); S.auto = { pending: true }; travel(fi, d <= 2 && !FL[fi].roof && !FL[boss.fi].roof ? 'stairs' : 'lift', walk); }
+  }
+  function autoTick(dt, manual) {
+    const A = S.auto; if (!A || A.pending) return false;
+    if (manual || A.fi !== boss.fi) { S.auto = null; if (manual) toast('改成自己走', '路線已取消'); return false; }
+    A.t += dt;
+    const p = boss.body.position, r = WC.pathStep({ x: p.x, z: p.z }, A.pts, dt, false);
+    if (!moveBy(r.dx, r.dz) || A.t > 40) {   // 被人或東西擋住：直接放到目的地附近（不卡死）
+      const last = A.pts[A.pts.length - 1]; if (last) { const q = freeNear(boss.fi, last); p.x = q.x; p.z = q.z; }
+      r.arrived = true; r.rest = [];
+    }
+    A.pts = r.rest;
+    if (r.heading != null) { boss.heading = WC.dampAngle(boss.heading, r.heading, 14, dt); boss.body.rotation.y = boss.heading; boss.speed = WC.SPEED.walk; S.yaw = WC.dampAngle(S.yaw, boss.heading, 2.2, dt); }
+    if (r.arrived) {
+      S.auto = null; if (A.h != null) { boss.heading = A.h; boss.body.rotation.y = A.h; S.yaw = A.h; }
+      if (A.cb) setTimeout(() => { try { A.cb(); } catch (e) { console.warn('到站', e); } }, 60);
+      return false;
+    }
+    return true;
   }
   function fadeTo(fn) { if (reduceMotion.matches) { fn(); return; } S.fade = 0.0001; S.fadeFn = fn; }
 
@@ -199,8 +232,13 @@ body:not(.ow) #owMap,body:not(.ow) #owPrompt,body:not(.ow) #owTalk{display:none}
       if (ds < 1.3 && !FL[boss.fi].roof && ds < dn) return { k: 'stairs', label: '走樓梯' };
     }
     const g = gymSpotNear();
+    // AI 伺服器工作站：站在工作台前（比同事更近）時優先給工作台，同事路過不會搶走互動
+    // 工作站模組：AI 伺服器工作區（dashboard/realism/ai-server.js）、工作室營運三場地（dashboard/realism/studio-ops.js）
+    let ais = null; for (const M of [window.AI_SERVER, window.STUDIO_OPS]) { if (ais || !M || !M.near) continue; try { const a = M.near(fi, p.x, p.z); if (a) ais = { ...a, mod: M }; } catch (e) { /* 工作區出錯不影響走路 */ } }
+    if (ais && id && !(S.talk && S.talk.d.role.id === id)) { const q = list.find(n => n.id === id); if (q && ais.dist != null && ais.dist < Math.hypot(q.x - p.x, q.z - p.z)) return { k: 'ais', id: ais.id, label: ais.label, mod: ais.mod }; }
     if (id) { const o = list.find(n => n.id === id).d; if (!g || (S.talk && S.talk.d === o) || Math.hypot(o.body.position.x - p.x, o.body.position.z - p.z) < g.dist) return { k: 'doll', d: o, label: `和${o.role.name}（${o.role.post}）說話` }; }
     if (g) return g;
+    if (ais) return { k: 'ais', id: ais.id, label: ais.label, mod: ais.mod };   // AI 伺服器各站、總台；秘書台、治理室、創作台
     const LIB = window.YUYU_LIBRARY;   // 圖書館（另一條線做的 dashboard/library/）：靠近書架就能翻書
     if (LIB && LIB.nearBook) { try { const bk = LIB.nearBook(fi, p.x, p.z); if (bk) return { k: 'book', id: bk.id, label: `翻閱《${bk.title}》` }; } catch (e) { /* 圖書館出錯不影響走路 */ } }
     if (!S.out) {
@@ -221,6 +259,7 @@ body:not(.ow) #owMap,body:not(.ow) #owPrompt,body:not(.ow) #owTalk{display:none}
     else if (n.k === 'stairs') { const opt = []; if (boss.fi + 1 < FL.length) opt.push({ label: `上樓・${FL[boss.fi + 1].tag}`, sub: FL[boss.fi + 1].name, fn: () => travel(boss.fi + 1, 'stairs') }); if (boss.fi > 0) opt.push({ label: `下樓・${FL[boss.fi - 1].tag}`, sub: FL[boss.fi - 1].name, fn: () => travel(boss.fi - 1, 'stairs') }); openSheet('樓梯', opt); }
     else if (n.k === 'sand') O.openSand();
     else if (n.k === 'book') window.YUYU_LIBRARY.openBook(n.id);
+    else if (n.k === 'ais') (n.mod || window.AI_SERVER).open(n.id);
   }
   /* ---------- 說話：回什麼由角色自己的思維決定（WORLD_CORE.composeReply），不是寫死的台詞 ---------- */
   const PERIOD_HI = WC.PERIOD_HI;
@@ -351,8 +390,8 @@ body:not(.ow) #owMap,body:not(.ow) #owPrompt,body:not(.ow) #owTalk{display:none}
     }
   }
   let sheetReturn = null;
-  function openSheet(title, opts, html = '') {
-    S.sheet = true; keys.clear(); sheetReturn = document.activeElement;
+  function openSheet(title, opts, html = '', cls = '') {
+    S.sheet = true; keys.clear(); sheetReturn = document.activeElement; sheet.className = cls;
     sheet.setAttribute('aria-label', title);
     sheet.innerHTML = `<h4>${esc(title)}</h4>${html}${opts.length ? `<div class="g">${opts.map((o, i) => `<button type="button" data-i="${i}" class="${o.cur ? 'cur' : ''}" ${o.cur ? 'aria-current="true"' : ''}>${esc(o.label)}${o.sub ? `<small>${esc(o.sub)}</small>` : ''}</button>`).join('')}</div>` : ''}<button type="button" class="x">${opts.length ? '取消' : '關閉'}</button>`;
     sheet.querySelectorAll('.g button').forEach(b => (b.onclick = () => { const o = opts[+b.dataset.i]; if (o.cur) { closeSheet(); return; } o.fn(); }));
@@ -459,12 +498,12 @@ body:not(.ow) #owMap,body:not(.ow) #owPrompt,body:not(.ow) #owTalk{display:none}
     if (stick && e.pointerId === stick.id) { let dx = e.clientX - stick.x0, dy = e.clientY - stick.y0; const L = Math.hypot(dx, dy), m = 46; if (L > m) { dx *= m / L; dy *= m / L; } stick.x = dx / m; stick.y = dy / m; stickEl.firstChild.style.transform = `translate(${dx}px,${dy}px)`; return; }
     if (!ptrs.has(e.pointerId)) return;
     const pv = ptrs.get(e.pointerId); ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    if (ptrs.size === 2) { const [p1, p2] = [...ptrs.values()], dd = Math.hypot(p1.x - p2.x, p1.y - p2.y); if (pinch) S.distGoal = T.MathUtils.clamp(S.distGoal * pinch / dd, 2.2, 14); pinch = dd; return; }
+    if (ptrs.size === 2) { const [p1, p2] = [...ptrs.values()], dd = Math.hypot(p1.x - p2.x, p1.y - p2.y); if (S.reveal > 0) { S.reveal = 0; S.distGoal = S.revealBack; } if (pinch) S.distGoal = T.MathUtils.clamp(S.distGoal * pinch / dd, 2.2, 14); pinch = dd; return; }
     if (look === e.pointerId) { S.yaw -= (e.clientX - pv.x) * 0.006; S.pitch = T.MathUtils.clamp(S.pitch + (e.clientY - pv.y) * 0.004, 0.05, 1.05); }
   });
   const up = e => { if (stick && e.pointerId === stick.id) { stick = null; stickEl.style.display = 'none'; } ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch = 0; if (look === e.pointerId) look = null; };
   addEventListener('pointerup', up); addEventListener('pointercancel', up);
-  cv.addEventListener('wheel', e => { if (OW.active) S.distGoal = T.MathUtils.clamp(S.distGoal * Math.exp(e.deltaY * 0.0012), 2.2, 14); }, { passive: true });
+  cv.addEventListener('wheel', e => { if (OW.active && S.reveal > 0) { S.reveal = 0; S.distGoal = S.revealBack; } if (OW.active) S.distGoal = T.MathUtils.clamp(S.distGoal * Math.exp(e.deltaY * 0.0012), 2.2, 14); }, { passive: true });
 
   /* ---------- 每格：移動、鏡頭、互動提示（office3d.js 的 updateCamera 每格會呼叫 cam） ---------- */
   const tgt = new T.Vector3(), want = new T.Vector3();
@@ -500,10 +539,12 @@ body:not(.ow) #owMap,body:not(.ow) #owPrompt,body:not(.ow) #owTalk{display:none}
       if (Math.hypot(ix, iz) >= 0.12) run = Math.hypot(S.vel.vx, S.vel.vy) > expCfg.motion.maxSpeedCellsPerSec * 0.72;
     } else S.vel = { x: 0, y: 0, vx: 0, vy: 0, heading: S.vel.heading };
     const mv = S.fade === 0 ? WC.moveDelta({ ix, iz }, S.holdYaw != null ? S.holdYaw : S.yaw, run, dt) : null;
-    const moving = !!mv;
-    if (moving) {
+    const autoMoving = S.fade === 0 && autoTick(dt, !!mv);
+    const moving = !!mv || autoMoving;
+    if (mv) {
       if (S.gym) leaveGym();   // 在器材上一動就下來
-      moveBy(mv.dx, mv.dz);
+      const wmul = S.wx ? S.wx.speedMul : 1;   // 戶外天氣：大雨、強風、颱風走慢（室內不受影響）
+      moveBy(mv.dx * wmul, mv.dz * wmul);
       d.heading = WC.dampAngle(d.heading, mv.heading, 14, dt); d.body.rotation.y = d.heading;
       d.speed = mv.speed;
       // 走路時鏡頭慢慢回到人背後（像動作遊戲），自己轉過視角就先不搶
@@ -512,7 +553,9 @@ body:not(.ow) #owMap,body:not(.ow) #owPrompt,body:not(.ow) #owTalk{display:none}
     d.moving = moving; d.arrived = !moving;
     // 進出大樓：換可見範圍
     const out = d.fi === GF && O.isOutside(d.body.position);
+    const wasOut = S.out;
     if (out !== S.out) { O.refreshVis(); if (S.out != null) toast(out ? '戶外' : '1F・大廳', out ? '走出正門' : '走進大樓'); }
+    weatherTick(out, wasOut);
     // 走進新房間：上方淡淡浮出房名
     const r = out ? (O.SITE ? '戶外・' + O.SITE.nameAt(d.body.position.x, d.body.position.z) : '戶外') : ((O.roomAt(d.fi, d.body.position.x, d.body.position.z) || {}).name || '');
     if (r !== S.room) { if (r && S.room !== null && !out) toast(r, FL[d.fi].tag); S.room = r; }
@@ -535,11 +578,34 @@ body:not(.ow) #owMap,body:not(.ow) #owPrompt,body:not(.ow) #owTalk{display:none}
     if (hintT > 0 && (hintT -= dt) <= 0) hintEl.classList.remove('on');
     placeMap(dt); drawMap();
   }
+  /* ---------- 戶外：天氣接到老闆身上（撐傘、走慢、提醒）＋第一次走出正門的揭示鏡頭 ---------- */
+  let umbrella = null;
+  function makeUmbrella() {
+    const g = new T.Group(), cloth = new T.MeshStandardMaterial({ color: 0x1f3a5f, roughness: 0.55, side: T.DoubleSide }), metal = new T.MeshStandardMaterial({ color: 0x9aa3ad, metalness: 0.8, roughness: 0.35 });
+    const canopy = new T.Mesh(new T.ConeGeometry(0.62, 0.26, 8, 1, true), cloth); canopy.position.y = 1.78; g.add(canopy);
+    const shaft = new T.Mesh(new T.CylinderGeometry(0.012, 0.012, 0.95, 6), metal); shaft.position.y = 1.32; g.add(shaft);
+    const tip = new T.Mesh(new T.SphereGeometry(0.02, 6, 4), metal); tip.position.y = 1.92; g.add(tip);
+    g.position.set(0.16, 0, 0.04); g.rotation.z = -0.08; g.name = 'ow-umbrella'; g.visible = false;
+    boss.body.add(g); return g;
+  }
+  function weatherTick(out, wasOut) {
+    const W = window.WEATHER; const w = WC.weatherWalk && WC.weatherWalk(W, out);
+    if (!w) return;
+    if (w.umbrella && !umbrella) umbrella = makeUmbrella();
+    if (umbrella) umbrella.visible = w.umbrella && !S.gym;
+    const changed = !S.wx || S.wx.key !== w.key; S.wx = w;
+    if (out && wasOut === false) {   // 剛走出正門
+      if (!S.revealed && !reduceMotion.matches) { S.revealed = true; S.revealBack = S.distGoal; S.reveal = 3.4; }
+      if (w.note) setTimeout(() => toast('戶外・' + ({ rain: '下雨', heavy: '大雨', wind: '強風', typhoon: '颱風' }[w.key] || '天氣'), w.note), 1400);
+    } else if (out && changed && w.note && wasOut) toast('天氣變了', w.note);
+  }
   function cam(camera) {
     const tn = performance.now(), dt = WC.clampDt((tn - S.last) / 1000); S.last = tn;
     if (dt > 0) step(dt);
     if (S.intro > 0) { S.intro -= dt; S.distGoal = 5.6; S.pitch = WC.damp(S.pitch, 0.36, 1.4, dt); }
-    S.dist = WC.damp(S.dist, S.distGoal, S.intro > 0 ? 1.1 : 6, dt);
+    // 揭示鏡頭：走出正門那一刻，鏡頭慢慢拉遠拉高，讓整棟大樓和園區在畫面裡亮相，再回到人背後（減少動態時不做）
+    if (S.reveal > 0) { S.reveal -= dt; const k = S.reveal > 1.2 ? 1 : Math.max(0, S.reveal / 1.2); S.distGoal = S.revealBack + (12 - S.revealBack) * k; S.pitch = WC.damp(S.pitch, 0.36 + 0.2 * k, 1.6, dt); if (S.reveal <= 0) S.distGoal = S.revealBack; }
+    S.dist = WC.damp(S.dist, S.distGoal, S.intro > 0 || S.reveal > 0 ? 1.1 : 6, dt);
     const d = boss, gy = O.floorY(d.fi);
     tgt.set(d.body.position.x, gy + d.body.position.y + 0.95, d.body.position.z);
     const cp = Math.cos(S.pitch), sp = Math.sin(S.pitch);

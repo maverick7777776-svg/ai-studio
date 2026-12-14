@@ -142,7 +142,7 @@ function abstractOf(s) {
 const wordsOf = s => { const cjk = (s.match(/[㐀-鿿豈-﫿]/g) || []).length; const lat = (s.replace(/[㐀-鿿]/g, ' ').match(/[A-Za-z0-9]+/g) || []).length; return cjk + lat; };
 function splitTitle(t, fallback) {
   t = (t || fallback || '').trim();
-  const m = t.match(/^(.{2,30}?)[：:｜|—–]\s*(.+)$/) || t.match(/^(.{2,30}?)（(.+)）$/);
+  const m = t.match(/^(.{2,30}?)(?:[：:｜|—]|\s–\s)\s*(.+)$/) || t.match(/^(.{2,30}?)（(.+)）$/);
   return m ? { title: m[1].trim(), subtitle: m[2].trim() } : { title: t, subtitle: '' };
 }
 // 去除私人行；回傳 [乾淨文字, 被拿掉的行數]
@@ -366,8 +366,11 @@ for (const c of REG.cards) {
     chapters: [{ title: '登記卡', md, images: [] }] });
 }
 
+// 6j2. 分類分離（PR #118）：技能放 8F 技能演練場與角色 toolkit，不進圖書館書目。技能原文仍由上面 6a／6b 認領（不會被當成別的書），只是不上架
+for (let i = books.length - 1; i >= 0; i--) if (books[i].kind === 'skill') books.splice(i, 1);
+
 // 6k. 每一本標「原文」或「研究」：原樣收錄的技能原文、日誌、圖冊＝原文；工作室寫的書、傳記、文獻查核卡＝研究
-const LAYER_OF_KIND = { skill: 'original', periodical: 'original', album: 'original', book: 'research', bio: 'research', article: 'research', reference: 'research' };
+const LAYER_OF_KIND = { periodical: 'original', album: 'original', book: 'research', bio: 'research', article: 'research', reference: 'research' };
 for (const b of books) if (!b.layer) b.layer = LAYER_OF_KIND[b.kind] || 'research';
 
 // ───────── 7. 書目欄位：版次、館藏號、裝幀規格、索書號 ─────────
@@ -399,7 +402,7 @@ for (const b of books) {
   b.call = `${b.cls} ${cutter((b.resp[0] || {}).n || b.title)} ${b.year}`;
   b.toc = b.chapters.length > 1 ? b.chapters.map(c => c.title).slice(0, 60) : headings(b.chapters[0]?.md || '').map(x => (x.lv === 3 ? '　' : '') + x.t);
   const pages = Math.max(b.kind === 'album' ? 8 : 4, Math.ceil(words / 620) + Math.ceil(imgN / (b.kind === 'album' ? 1 : 2)));
-  const size = b.kind === 'album' ? '8 開（27×39 cm）' : b.kind === 'periodical' ? '菊 8 開（21×28.5 cm）' : b.kind === 'article' ? 'A4（21×29.7 cm）' : pages > 200 ? '16 開（19×26 cm）' : '25 開（15×21 cm）';
+  const size = b.kind === 'record' ? '登記卡盒（卡片 12.5×7.5 cm）' : b.kind === 'album' ? '8 開（27×39 cm）' : b.kind === 'periodical' ? '菊 8 開（21×28.5 cm）' : b.kind === 'article' ? 'A4（21×29.7 cm）' : pages > 200 ? '16 開（19×26 cm）' : '25 開（15×21 cm）';
   const bind = b.kind === 'record' ? '索引登記卡' : b.kind === 'article' ? '期刊抽印本' : b.kind === 'periodical' ? (pages > 64 ? '膠裝' : '騎馬釘') : pages >= 240 || b.kind === 'album' || b.kind === 'bio' ? '精裝' : '平裝';
   b.binding = { type: bind, pages, size, price: b.kind === 'article' || b.kind === 'reference' ? '原版定價見出版者；館內僅收查核卡' : '非賣品（館內閱覽）',
     ebook: `${b.kind === 'album' ? '圖檔 ' + imgN + ' 幅' : 'Markdown 電子版'}，約 ${words.toLocaleString('en-US')} 字${imgN && b.kind !== 'album' ? `、圖 ${imgN} 幅` : ''}` };
@@ -415,7 +418,7 @@ for (const b of books) {
 const byReg = new Map(books.filter(b => b.regId).map(b => [b.regId, b]));
 for (const b of books) if (b.linksToReg && byReg.has(b.linksToReg)) { const o = byReg.get(b.linksToReg); b.linksTo = o.id; (o.pairs ||= []).push(b.id); }
 // 新書展示：最近上架或改版的 30 冊
-[...books].sort((a, b) => b.lastDate.localeCompare(a.lastDate)).forEach((b, i) => { b.isNew = i < 30; });
+[...books].filter(b => b.kind !== 'record').sort((a, b) => b.lastDate.localeCompare(a.lastDate)).forEach((b, i) => { b.isNew = i < 30; });   // 登記卡不進新書展示
 books.sort((a, b) => a.cls.localeCompare(b.cls, 'en', { numeric: true }) || a.call.localeCompare(b.call) || a.title.localeCompare(b.title));
 
 // ───────── 8. 寫檔 ─────────
