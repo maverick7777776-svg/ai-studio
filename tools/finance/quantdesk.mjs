@@ -76,7 +76,13 @@ async function api(p) {
 
 async function pack(code) {
   await ensureServer();
-  const candles = await api(`/api/candle-history?symbol=${code}`);
+  // 櫃買晚間常逾時：日 K 回「來源故障」時隔幾秒再試，最多 3 次（格式錯、樣本不足不重試）。
+  let candles;
+  for (let i = 0; i < 3; i++) {
+    candles = await api(`/api/candle-history?symbol=${code}`);
+    if (candles?.state !== 'source-unavailable' || i === 2) break;
+    await new Promise((r) => setTimeout(r, 4000));
+  }
   const rows = Array.isArray(candles?.rows) ? candles.rows : [];
   const market = candles?.market === 'tpex' ? 'tpex' : 'twse';
   const dates = rows.slice(-10).map((r) => r.date).join(',');
@@ -85,8 +91,17 @@ async function pack(code) {
     tab('company'), tab('revenue'), tab('earnings'), tab('valuation'), tab('inst', true), tab('margin', true), tab('dividend'), tab('news'),
   ]);
   const ready = (x) => (x?.status === 'ready' ? x.rows : { status: x?.status || 'error', error: x?.error });
+  // 櫃買逐日查詢逾時會被量序靜默略過（仍回 ready）：法人／融資券最後一天比日 K 舊就標出來，不當成完整資料。
+  const through = candles?.dataThrough || null;
+  const warnings = [];
+  for (const [k, x] of [['institutional', inst], ['marginTrading', margin]]) {
+    const last = x?.status === 'ready' && Array.isArray(x.rows) ? x.rows.at(-1)?.date : null;
+    if (through && last && last < through) warnings.push(`${k} 最新只到 ${last}（日 K 到 ${through}），缺最新日，待核或重跑`);
+  }
   return {
-    code, market: market === 'tpex' ? '上櫃' : '上市', tool: '量序 QuantDesk（quantdesk-private）', fetchedAt: new Date().toISOString(),
+    warnings,
+    code, market: !rows.length ? '待核（日 K 抓取失敗，上市／上櫃未確認）' : market === 'tpex' ? '上櫃' : '上市',
+    dailyError: rows.length ? undefined : (candles?.error || 'no rows'), tool: '量序 QuantDesk（quantdesk-private）', fetchedAt: new Date().toISOString(),
     dataThrough: candles?.dataThrough || null,
     daily: { source: candles?.url || candles?.source || null, missing: candles?.missing || [], rows: rows.slice(-60) },
     company: ready(company), revenue: ready(revenue), earnings: ready(earnings), valuation: ready(valuation),
@@ -149,6 +164,7 @@ switch (cmd) {
       const last = p.daily.rows.at(-1);
       console.log(`${code}（${p.market}）資料到 ${p.dataThrough}｜收 ${last?.close}｜日 K ${p.daily.rows.length} 根`);
       for (const k of ['company', 'revenue', 'earnings', 'valuation', 'institutional', 'marginTrading', 'dividend', 'news']) console.log(`  ${k}: ${Array.isArray(p[k]) ? `ready（${p[k].length} 筆）` : `待核（${p[k].status}）`}`);
+      for (const w of p.warnings) console.log(`  ⚠ ${w}`);
     }
     process.exit(0);
   }
