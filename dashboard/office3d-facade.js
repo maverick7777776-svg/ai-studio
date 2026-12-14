@@ -299,6 +299,7 @@ function build(ctx) {
   }
   // 一團葉子：凹凸的二十面體，法線朝外讓邊緣柔和
   function lump(r, seed, det = 1, squash = 0.9) {
+    if (ctx.lite && det >= 1 && r < 0.35) det = 0;   // 手機 lite（LOD）：小團地被、灌木、花用 20 面，大樹冠照舊 80 面
     const g = new T.IcosahedronGeometry(r, det), p = g.attributes.position, n = g.attributes.normal, rr = rng(seed), cache = new Map();
     for (let i = 0; i < p.count; i++) {
       const X = p.getX(i), Y = p.getY(i), Z = p.getZ(i), key = Math.round(X * 997) + ',' + Math.round(Y * 997) + ',' + Math.round(Z * 997);
@@ -924,7 +925,7 @@ function build(ctx) {
     { X: 20, Y: 24.42, h: 3.18, k: 0.5, w: 0.35 },
   ];
   return {
-    group, env, building, site, lightSpots,
+    group, env, building, site, lightSpots, ugLights,
     setFloorGlow(i, k) { const m = glassMats[i]; if (m) { m.userData.k = k; applyGlass(m, lastN); } },
     setNight(n) {
       lastN = n;

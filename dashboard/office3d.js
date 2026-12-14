@@ -343,6 +343,24 @@ function gloss(c) {
 const STONE = new T.MeshStandardMaterial({ color: 0x9d9aa3, roughness: 1 });
 const BURNT = new T.MeshStandardMaterial({ color: 0xf4f2f8, roughness: 1, emissive: 0x9a96a8, emissiveIntensity: 0.25 });
 
+/* ===================== 畫質：解析度、貼圖倍率、陰影（2026-12-15 手機輕量檔 lite） =====================
+ * 手機（觸控或短邊 < 600）自動用 lite：操控、鏡頭、移動手感完全不動，只減「看不太出來但很吃效能」的部分：
+ *   解析度上限 1.5 倍、陰影 1024＋一般 PCF、陰影每 6 格才重算、娃娃不投即時影（腳下本來就有圓形影子）、
+ *   曲面分段 0.6 倍（LOD）、粒子減半、同時亮的點光最多 4 盞（挑離鏡頭最近的）、描邊只畫 7 公尺內的人。
+ * 太卡還會自己再降一級（gov：先關即時陰影，再收點光與描邊距離），降了就不再升回去，避免著色器一直重編。
+ * ?q=high|mid|low|lite 可強制指定（桌機也能用 ?q=lite 試看手機檔）。 */
+const GFX = (() => {
+  const q = (location.search.match(/[?&]q=(low|mid|high|lite)/) || [])[1];
+  const phone = matchMedia('(pointer: coarse)').matches || Math.min(innerWidth, innerHeight) < 600;
+  const lite = q === 'lite' || (!q && phone);
+  const lvl = lite ? 'mid' : (q || 'high');
+  const dpr = devicePixelRatio || 1;
+  return { lvl, lite, phone, dpr: Math.min(dpr, lite ? 1.5 : { low: 1, mid: 2, high: 2.5 }[lvl]), minDpr: Math.min(dpr, lvl === 'high' ? 1.25 : 1),
+    tex: { low: 1, mid: 1.5, high: 2 }[lvl], shadow: lite ? 1024 : { low: 1024, mid: 2048, high: 4096 }[lvl], aniso: lite ? 4 : { low: 4, mid: 8, high: 16 }[lvl],
+    seg: lite ? 0.6 : 1, fx: lite ? 0.5 : 1, shadowEvery: lite ? 6 : 3, dollShadow: !lite, pointCap: lite ? 4 : Infinity, outlineDist: lite ? 7 : Infinity, gov: 0 };
+})();
+const segN = (n, min) => Math.max(min, Math.round(n * GFX.seg));
+window.YUYU_GFX = GFX;   // 寫實模組、天氣讀同一份畫質檔
 // 圓角方塊（全部邊角圓潤）
 const rboxCache = new Map();
 function rbox(w, h, d, r = 0.06) {
@@ -380,9 +398,9 @@ function mesh(geo, mat, x = 0, y = 0, z = 0, parent) {
   const m = new T.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true;
   if (parent) parent.add(m); return m;
 }
-const sph = (r, ws = 20, hs = 14) => new T.SphereGeometry(r, ws, hs);
-const cyl = (a, b, h, s = 20) => new T.CylinderGeometry(a, b, h, s);
-const cap = (r, l) => new T.CapsuleGeometry(r, l, 6, 14);
+const sph = (r, ws = 20, hs = 14) => new T.SphereGeometry(r, segN(ws, 6), segN(hs, 4));   // 手機 lite 分段 0.6 倍（LOD）
+const cyl = (a, b, h, s = 20) => new T.CylinderGeometry(a, b, h, segN(s, 6));
+const cap = (r, l) => new T.CapsuleGeometry(r, l, segN(6, 3), segN(14, 8));
 function shapeGeo(shape, depth = 0.06, bevel = 0.03) {
   const g = new T.ExtrudeGeometry(shape, { depth, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 4, curveSegments: 16 });
   g.center(); return g;
@@ -398,15 +416,6 @@ function starShape(s = 1, n = 5) {
   return sh;
 }
 
-/* ===================== 畫質：解析度、貼圖倍率、陰影（手機自動降一級，太卡會自己再降） ===================== */
-const GFX = (() => {
-  const q = (location.search.match(/[?&]q=(low|mid|high)/) || [])[1];
-  const phone = matchMedia('(pointer: coarse)').matches || Math.min(innerWidth, innerHeight) < 600;
-  const lvl = q || (phone ? 'mid' : 'high');
-  const dpr = devicePixelRatio || 1;
-  return { lvl, dpr: Math.min(dpr, { low: 1, mid: 2, high: 2.5 }[lvl]), minDpr: Math.min(dpr, lvl === 'high' ? 1.25 : 1),
-    tex: { low: 1, mid: 1.5, high: 2 }[lvl], shadow: { low: 1024, mid: 2048, high: 4096 }[lvl], aniso: { low: 4, mid: 8, high: 16 }[lvl] };
-})();
 /* ===================== 漫畫符號貼圖（canvas 畫，依 GFX.tex 放大畫，邏輯尺寸不變） ===================== */
 function cvs(w, h, fn) { const S = GFX.tex, c = document.createElement('canvas'); c.width = Math.round(w * S); c.height = Math.round(h * S); const x = c.getContext('2d'); x.scale(S, S); x.lineCap = 'round'; x.lineJoin = 'round'; fn(x, w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = GFX.aniso; return t; }
 const INK = '#1d1a24', INK_HEX = 0x1d1a24;
@@ -637,7 +646,7 @@ const stage = document.getElementById('stage');
 const labelsEl = document.getElementById('labels');
 const renderer = new T.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
 renderer.setPixelRatio(GFX.dpr);
-renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false;   // 陰影隔幾格才重算
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = GFX.lite ? T.PCFShadowMap : T.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false;   // 陰影隔幾格才重算
 renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
 renderer.outputColorSpace = T.SRGBColorSpace;
 stage.appendChild(renderer.domElement);
@@ -2009,6 +2018,7 @@ function buildDoll(role, deskPos, parent, fi, room) {
   d.outlines = [];
   root.traverse(o => { if (o.isMesh) { o.userData.doll = d; if (o.material === OUTLINE) { d.outlines.push(o); return; } d.meshes.push(o); o.userData.mat = o.material; } });
   d.blob = mesh(new T.PlaneGeometry(0.95, 0.95), new T.MeshBasicMaterial({ map: TEX.blob, transparent: true, depthWrite: false }), 0, 0.02, 0, body); d.blob.rotation.x = -Math.PI / 2; d.blob.castShadow = false; d.blob.receiveShadow = false; d.blob.renderOrder = 1;
+  if (!GFX.dollShadow) d.meshes.forEach(m => (m.castShadow = false));   // 手機 lite：娃娃不進即時陰影（腳下圓形影子照樣有）
   d.owl = hashStr(role.id + '夜');
   station.traverse(o => { if (o.isMesh) o.userData.doll = d; });
   // 位置資訊（station 座標）
@@ -2643,7 +2653,7 @@ function stepNav(d, dt) {
       if (dist <= step) { p.x = tg.x; p.z = tg.z; s.pts.shift(); if (!s.pts.length) d.plan.shift(); }
       else {
         const g = s.tight && navTight[d.fi] ? navTight[d.fi] : navGrids[d.fi], ox = p.x, oz = p.z; p.x += dx / dist * step; p.z += dz / dist * step;
-        if (g && !navFree(g, p) && navFree(g, { x: ox, z: oz }) && !nearOwnSeat(d, p) && !(s.exact && Math.hypot(s.pts[s.pts.length - 1].x - p.x, s.pts[s.pts.length - 1].z - p.z) < 1.4) && !(SITE && d.fi === GF && isOutside(p))) {
+        if (g && !navFree(g, p) && navFree(g, { x: ox, z: oz }) && !nearOwnSeat(d, p) && !(s.exact && s.pts.length && Math.hypot(s.pts[s.pts.length - 1].x - p.x, s.pts[s.pts.length - 1].z - p.z) < 1.4) && !(SITE && d.fi === GF && isOutside(p))) {
           // 踩進傢俱：先試貼牆滑動，再不行退回原地、從這裡重新找路
           p.x = ox + dx / dist * step; p.z = oz;
           if (!navFree(g, p)) { p.x = ox; p.z = oz + dz / dist * step; }
@@ -2658,7 +2668,7 @@ function stepNav(d, dt) {
             for (const [ux, uz] of cand) { const nx = p.x + ux * amt, nz = p.z + uz * amt; if (!g2 || navFree(g2, { x: nx, z: nz }) || (SITE && d.fi === GF && isOutside({ x: nx, z: nz }))) { p.x = nx; p.z = nz; break; } } }
         }
         { // 最後一道保險：走著走著被擠進傢俱（讓路、擁擠、座位出口）就立刻推回最近的空地，不會停在模型裡
-          const gz = navGrids[d.fi]; if (gz && !s.tight && !navFree(gz, p) && !nearOwnSeat(d, p) && !(s.exact && Math.hypot(s.pts[s.pts.length - 1].x - p.x, s.pts[s.pts.length - 1].z - p.z) < 1.4) && !(SITE && d.fi === GF && isOutside(p)) && Math.abs(p.x) < 16.9 && Math.abs(p.z) < 10.9) settleSpot(d, false);
+          const gz = navGrids[d.fi]; if (gz && !s.tight && !navFree(gz, p) && !nearOwnSeat(d, p) && !(s.exact && s.pts.length && Math.hypot(s.pts[s.pts.length - 1].x - p.x, s.pts[s.pts.length - 1].z - p.z) < 1.4) && !(SITE && d.fi === GF && isOutside(p)) && Math.abs(p.x) < 16.9 && Math.abs(p.z) < 10.9) settleSpot(d, false);
         }
         const want = Math.atan2(dx, dz); let df = want - d.heading; df = Math.atan2(Math.sin(df), Math.cos(df)); d.heading += df * Math.min(1, dt * 10); d.body.rotation.y = d.heading;
       }
@@ -2812,7 +2822,7 @@ function setFocus(fi, room) {
 function buildFacade() {
   if (!window.OFFICE_FACADE) return;
   try {
-    FACADE = OFFICE_FACADE.build({ THREE: T, W: BW, D: BD, renderer, name: '餘裕之境' });   // 照 BD01 外觀建模圖程式建模
+    FACADE = OFFICE_FACADE.build({ THREE: T, W: BW, D: BD, renderer, name: '餘裕之境', lite: GFX.lite });   // 照 BD01 外觀建模圖程式建模
     office.add(FACADE.group);
     if (siteG) siteG.children.slice().forEach(o => { if (!o.userData.keep) siteG.remove(o); });   // 外牆檔自己有地面、樹和馬路，舊的拿掉
     if (oldDoor && oldDoor.parent) oldDoor.parent.remove(oldDoor);
@@ -2829,6 +2839,8 @@ function refreshVis() {
   if (siteG) siteG.visible = focus == null ? LAYOUT.mode === 'ext' : focus === GF;
   if (btnMode) btnMode.textContent = LAYOUT.mode === 'ext' ? '剖面' : '外觀';
   if (window.OPENWORLD && OPENWORLD.active) OPENWORLD.vis(FACADE, siteG, floorGroups);   // 開放世界：人在室內看那層＋窗外基地，人在戶外看完整外觀
+  // 手機 lite：人在室內時，窗外樹叢不進陰影圖（陰影那一趟少畫二十多萬個三角形）；走到戶外再恢復
+  if (GFX.lite && FACADE && FACADE.env) { const inside = !FACADE.building.visible; FACADE.env.traverse(o => { if (!o.isMesh) return; if (o.userData.cast0 == null) o.userData.cast0 = o.castShadow; o.castShadow = o.userData.cast0 && !inside; }); renderer.shadowMap.needsUpdate = true; }
 }
 function setLayout(mode) {
   if (mode === LAYOUT.mode) return;
@@ -2976,7 +2988,7 @@ function stepGlows(dt) {   // 開燈關燈用淡入淡出，不要一下跳
 }
 
 /* 季節飄落物：春天花瓣、夏天光點（晚上螢火蟲）、秋天落葉、冬天東北季風細雨 */
-const FALL_N = 420, fallPos = new Float32Array(FALL_N * 3), fallVel = new Float32Array(FALL_N * 3);
+const FALL_N = Math.round(420 * GFX.fx), fallPos = new Float32Array(FALL_N * 3), fallVel = new Float32Array(FALL_N * 3);
 const fallGeo = new T.BufferGeometry(); fallGeo.setAttribute('position', new T.BufferAttribute(fallPos, 3));
 const fallMat = new T.PointsMaterial({ size: 0.45, transparent: true, depthWrite: false, sizeAttenuation: true });   // 用真實大小（公尺）並隨距離變小，遠看整棟時不會滿天大橘點
 const fallPts = new T.Points(fallGeo, fallMat); fallPts.frustumCulled = false; fallPts.renderOrder = 8;
@@ -3003,7 +3015,7 @@ function resetFall(i, top) {
 }
 function setFall(kind) {
   fallKind = kind; fallMat.map = fallTex(kind); fallMat.size = kind === 'rain' ? 0.9 : kind === 'firefly' ? 0.5 : kind === 'mote' ? 0.3 : 0.45; fallMat.needsUpdate = true;
-  const n = kind === 'firefly' ? 80 : kind === 'mote' ? 55 : kind === 'rain' ? FALL_N : 170; fallGeo.setDrawRange(0, n);
+  const n = Math.min(FALL_N, Math.round((kind === 'firefly' ? 80 : kind === 'mote' ? 55 : kind === 'rain' ? 420 : 170) * GFX.fx)); fallGeo.setDrawRange(0, n);   // 手機粒子減半
   for (let i = 0; i < FALL_N; i++) resetFall(i, false);
   fallGeo.attributes.position.needsUpdate = true;
 }
@@ -3830,7 +3842,17 @@ function occluded(p, fi) {   // 整棟時：頭頂到鏡頭之間有沒有上面
   }
   return false;
 }
-let shadowTick = 0, lastNear = null;
+/* ?perf=1 或 #perf：左上角小字顯示幀率、最慢一格、解析度、畫質檔、繪製數（給真手機實測截圖用，平常不出現） */
+const PERF = /[?&]perf=1/.test(location.search) || location.hash === '#perf';   // 預覽頁不帶查詢字串，用 #perf 也可以
+const PSTAT = { ms: [], hud: null, t: 0 };
+function perfHud(dt) {
+  PSTAT.ms.push(dt * 1000); if (PSTAT.ms.length > 120) PSTAT.ms.shift();
+  if ((PSTAT.t += dt) < 0.5) return; PSTAT.t = 0;
+  if (!PSTAT.hud) { PSTAT.hud = document.createElement('div'); PSTAT.hud.id = 'perfHud'; PSTAT.hud.style.cssText = 'position:fixed;left:6px;top:6px;z-index:99;font:11px/1.35 ui-monospace,monospace;color:#e8ffe8;background:rgba(10,14,20,.62);padding:4px 6px;border-radius:6px;pointer-events:none;white-space:pre'; document.body.appendChild(PSTAT.hud); }
+  const a = PSTAT.ms, avg = a.reduce((x, y) => x + y, 0) / a.length, worst = Math.max(...a), i = renderer.info.render;
+  PSTAT.hud.textContent = `${(1000 / avg).toFixed(0)} fps  最慢 ${worst.toFixed(0)} ms\n${GFX.lite ? 'lite 手機檔' : GFX.lvl}${GFX.gov ? ' 再降' + GFX.gov : ''}  解析度 ${renderer.getPixelRatio()}\n繪製 ${i.calls}  三角形 ${(i.triangles / 1000).toFixed(0)}k`;
+}
+let shadowTick = 0, lastNear = null; const olV = new T.Vector3();
 // 太卡就自動降解析度（每 3 秒看一次平均幀率），順了再慢慢升回來
 const fps = { acc: 0, n: 0, dpr: GFX.dpr };
 function adaptRes(dt) {
@@ -3838,15 +3860,47 @@ function adaptRes(dt) {
   const f = fps.n / fps.acc; fps.acc = 0; fps.n = 0;
   let d = fps.dpr; if (f < 28 && d > GFX.minDpr) d = Math.max(GFX.minDpr, d - 0.25); else if (f > 55 && d < GFX.dpr) d = Math.min(GFX.dpr, d + 0.25);
   if (d !== fps.dpr && !document.hidden) { fps.dpr = d; renderer.setPixelRatio(d); resize(); }
+  // 解析度已經降到底還是低於 24 幀：再降一級（只降不升，避免著色器反覆重編造成頓一下）
+  if (f < 24 && d <= GFX.minDpr && !document.hidden && GFX.gov < 2 && (GFX.lite || GFX.lvl !== 'high')) {
+    GFX.gov++; fps.low = (fps.low || 0) + 1;
+    if (GFX.gov === 1) { key.castShadow = false; renderer.shadowMap.needsUpdate = true; }   // 先關太陽即時陰影（腳下圓形影子還在）
+    if (GFX.gov === 2) { GFX.pointCap = Math.min(GFX.pointCap, 2); GFX.outlineDist = Math.min(GFX.outlineDist, 4.5); LIGHT_BUDGET.focus = undefined; lastNear = null; }
+  }
 }
+/* 只算看得到的樓層：three.js 預設每格把整棟 2 萬多個物件的位置矩陣全部重算一次；
+ * 改成跳過整層藏起來的樓層（開放世界一次只顯示一層）。藏起來的物件要用時，getWorldPosition 會自己補算。 */
+scene.updateMatrixWorld = function (force) {
+  if (this.matrixAutoUpdate) this.updateMatrix();
+  this.matrixWorld.copy(this.matrix); this.matrixWorldNeedsUpdate = false;
+  for (const c of this.children) {
+    if (c === office) {
+      if (c.matrixAutoUpdate) c.updateMatrix(); c.matrixWorld.multiplyMatrices(this.matrixWorld, c.matrix); c.matrixWorldNeedsUpdate = false;
+      for (const k of c.children) if (k.visible || !floorGroups.includes(k)) k.updateMatrixWorld(true);
+    } else c.updateMatrixWorld(true);
+  }
+};
 /* 光源預算：每多一盞即時點光，畫面上每個像素都要多算一次（手機最吃這個）。
  * 樓層裡的細節燈（B1 燈管、道具燈籠、展示球）只在鏡頭進到那一層時才開；整棟遠看時只留每層的室內主燈與地下剖面燈。
  * 只在焦點換樓層時切換一次（three.js 會把光源數量不同的著色器各快取一份，不會每格重編）。 */
-const LIGHT_BUDGET = { list: null, focus: undefined };
+const LIGHT_BUDGET = { list: null, focus: undefined, tick: 0 };
+const lbV = new T.Vector3();
 function lightBudget() {
-  if (LIGHT_BUDGET.focus === focus && LIGHT_BUDGET.list) return; LIGHT_BUDGET.focus = focus;
+  if (LIGHT_BUDGET.focus === focus && LIGHT_BUDGET.list) { if (GFX.pointCap < Infinity && focus != null && ++LIGHT_BUDGET.tick % 45 === 0) lightCap(); return; }
+  LIGHT_BUDGET.focus = focus;
   if (!LIGHT_BUDGET.list) { LIGHT_BUDGET.list = []; floorGroups.forEach((g, fi) => g.traverse(o => { if (o.isPointLight && !floorLights.includes(o)) LIGHT_BUDGET.list.push({ l: o, fi }); })); }
   LIGHT_BUDGET.list.forEach(e => { let o = e.l.parent; while (o && !floorGroups.includes(o)) o = o.parent; e.fi = o ? floorGroups.indexOf(o) : e.fi; e.l.visible = focus === e.fi; });   // 小人身上的燈籠會跟著人換樓層，所以每次重找所在樓層
+  // 外觀模組照地下剖面的 6 盞燈：只有看整棟（剖面）時才有用；進到樓層或開放世界時關掉，不然每個像素都白算 6 盞
+  if (FACADE && FACADE.ugLights) FACADE.ugLights.forEach(l => (l.visible = focus == null));
+  if (GFX.pointCap < Infinity && focus != null) lightCap(true);
+}
+/* 手機 lite：同一層同時亮的細節點光最多 pointCap 盞，挑離鏡頭最近的；已亮的燈有 2 公尺優勢，走動時不會一直閃換。
+ * 亮的盞數固定，three.js 不用重編著色器。 */
+function lightCap(fresh) {
+  const on = LIGHT_BUDGET.list.filter(e => e.fi === focus && (fresh || e.cand !== false));
+  if (fresh) on.forEach(e => (e.cand = true));
+  if (on.length <= GFX.pointCap) { on.forEach(e => (e.l.visible = true)); return; }
+  on.forEach(e => { e.l.getWorldPosition(lbV); e.d = lbV.distanceTo(camera.position) - (e.l.visible && !fresh ? 2 : 0); });
+  on.sort((a, b) => a.d - b.d).forEach((e, k) => (e.l.visible = k < GFX.pointCap));
 }
 function frame() {
   const dt = Math.min(clock.getDelta(), 0.1), t = clock.elapsedTime;
@@ -3855,7 +3909,7 @@ function frame() {
   for (let k = 0; k < steps && rate > 0; k++) { simT += sdt / steps; const tk = now(); eventTick(tk); liftStep(sdt / steps); dolls.forEach(d => { think(d, tk); if (d.plan.length) stepNav(d, sdt / steps); }); }
   animT += sdt; const tn = now();
   stepTween(dt);
-  dolls.forEach(d => poseDoll(d, animT, sdt));
+  dolls.forEach(d => { if (focus != null && d.fi !== focus && !d.riding && d !== selected) { d.stateT += sdt; return; } poseDoll(d, animT, sdt); });   // 別層的人看不到，只記時間不擺姿勢（想法、走路照常）
   stepGlows(dt); stepLayout(dt);
   updateCamera(); updateCutWalls(); lightBudget();
   if (window.OFFICE_EXT && OFFICE_EXT.tick) OFFICE_EXT.tick(t, dt);
@@ -3864,8 +3918,9 @@ function frame() {
   sandCardTick(dt); autoTick(dt); chefTick(t, dt);
   if (FACADE && FACADE.tick) FACADE.tick(t, dt);
   adaptRes(dt);
-  if (++shadowTick % 3 === 0 || tween) renderer.shadowMap.needsUpdate = true;
+  if (++shadowTick % GFX.shadowEvery === 0 || tween) renderer.shadowMap.needsUpdate = true;
   renderer.render(scene, camera);
+  if (PERF) perfHud(dt);
   // 職位名牌一直顯示；對白是角色自己說的，說完就消失；被上面樓板擋住時先藏起來
   camDir2.subVectors(camera.position, controls.target).normalize();
   const far = controls.zoom < 0.55, nearNow = focus != null || controls.zoom > 0.6, cand = [], placed = [];
@@ -3890,7 +3945,8 @@ function frame() {
   });
   labelsEl.classList.toggle('far', controls.zoom < 0.55);
   // 遠看時關掉描邊，省一半的繪製
-  if (nearNow !== lastNear) { lastNear = nearNow; dolls.forEach(d => d.outlines.forEach(o => (o.visible = nearNow))); }
+  if (nearNow !== lastNear) { lastNear = nearNow; dolls.forEach(d => { d.olOn = undefined; d.outlines.forEach(o => (o.visible = nearNow)); }); }
+  if (GFX.outlineDist < Infinity && nearNow && shadowTick % 12 === 0) dolls.forEach(d => { if (d.fi !== focus) return; const on = d.head.getWorldPosition(olV).distanceTo(camera.position) < GFX.outlineDist; if (d.olOn !== on) { d.olOn = on; d.outlines.forEach(o => (o.visible = on)); } });   // 手機 lite：遠處的人不畫描邊
   roomLabels.forEach(l => {
     const on = !!l.room && focus === l.floor;   // 全棟時不掛樓層牌，進到那層才顯示房間名
     l.el.classList.toggle('hidden', !on); if (on) { l.pos.copy(l.local); l.pos.y += floorGroups[l.floor].position.y; project(l.pos, l.el, 12); }
@@ -3903,7 +3959,7 @@ function frame() {
 }
 requestAnimationFrame(frame);
 window.__navBlocked = (fi, p) => !navFree(navGrids[fi], p);
-window.__wxHost = { get focus() { return focus; }, floorY, floorGroups, WALL_MAT, key, hemi, renderer, scene, ENV, dolls, speak, isFree, applyEnv, setFall, fallGeo, fallVel, fallMat, FALL_N, get fallKind() { return fallKind; },
+window.__wxHost = { GFX, get focus() { return focus; }, floorY, floorGroups, WALL_MAT, key, hemi, renderer, scene, ENV, dolls, speak, isFree, applyEnv, setFall, fallGeo, fallVel, fallMat, FALL_N, get fallKind() { return fallKind; },
   thunder() { if (!AC || AC.state !== 'running') return; const t = AC.currentTime; tone(t + 0.6, 46, 2.8, { type: 'sawtooth', vol: 0.07, lp: 160, slide: 0.6, wet: 0.7 }); tone(t + 0.5, 90, 0.9, { type: 'triangle', vol: 0.05, lp: 300, slide: 0.4, wet: 0.5 }); } };
-window.__office = { joinEvent, endEvent, TALK, camera, GF, ELEV, isOutside, floorGroups, floorY, refreshVis, speak, feed, roomAt, navFree, nearestFree, navPt, placeOnFloor, liftCancel, whereOf, ENV, taipei, get FACADE() { return FACADE; }, get selected() { return selected; }, now: () => now(), solidOf, navSolid, SOLID: { C: SOLID_C, W: SOLID_W, H: SOLID_H }, get SAND() { return SAND; }, openSand: () => openSand(), LIFT, BOOK, WCLK, setSpeed, setLayout, get siteG() { return siteG; }, get SITE() { return SITE; }, navGrids, routePts, whereOf, NAV: { C: NAV_C, X0: NAV_X0, Z0: NAV_Z0, W: NAV_W, H: NAV_H }, LAYOUT, get occ() { return occ; },GFX, get dpr() { return renderer.getPixelRatio(); }, renderer, scene, sim(sec) { for (let k = 0; k < sec / 0.05; k++) { simOff += 0.05; const tn = now(); eventTick(tn); liftStep(0.05); dolls.forEach(d => { think(d, tn); if (d.plan.length) stepNav(d, 0.05); }); } }, dolls, setState, STATES, select, controls, resetView, setFocus, rotateBy, goTo, FLOORS, get focus() { return focus; }, get audio() { return AC; }, music: () => DECKS.map(a => ({ n: a.f, paused: a.paused, t: +a.currentTime.toFixed(1), v: +a.v.toFixed(2), err: a.error && a.error.code, unlocked: a.unlocked })) };
+window.__office = { joinEvent, endEvent, TALK, camera, GF, ELEV, isOutside, floorGroups, floorY, refreshVis, speak, feed, roomAt, navFree, nearestFree, navPt, placeOnFloor, liftCancel, whereOf, ENV, taipei, get FACADE() { return FACADE; }, get selected() { return selected; }, now: () => now(), solidOf, navSolid, SOLID: { C: SOLID_C, W: SOLID_W, H: SOLID_H }, get SAND() { return SAND; }, openSand: () => openSand(), LIFT, BOOK, WCLK, setSpeed, setLayout, get siteG() { return siteG; }, get SITE() { return SITE; }, navGrids, routePts, whereOf, NAV: { C: NAV_C, X0: NAV_X0, Z0: NAV_Z0, W: NAV_W, H: NAV_H }, LAYOUT, get occ() { return occ; }, GFX, PSTAT, get dpr() { return renderer.getPixelRatio(); }, renderer, scene, sim(sec) { for (let k = 0; k < sec / 0.05; k++) { simOff += 0.05; const tn = now(); eventTick(tn); liftStep(0.05); dolls.forEach(d => { think(d, tn); if (d.plan.length) stepNav(d, 0.05); }); } }, dolls, setState, STATES, select, controls, resetView, setFocus, rotateBy, goTo, FLOORS, get focus() { return focus; }, get audio() { return AC; }, music: () => DECKS.map(a => ({ n: a.f, paused: a.paused, t: +a.currentTime.toFixed(1), v: +a.v.toFixed(2), err: a.error && a.error.code, unlocked: a.unlocked })) };
 })();
