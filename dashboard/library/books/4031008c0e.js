@@ -1,0 +1,1 @@
+window.__LIBBOOK__&&window.__LIBBOOK__({"id":"4031008c0e","title":"市場筆記","chapters":[{"title":"市場筆記","path":"memory/market/README.md","md":"# 市場筆記\n\n遠望塔哨與數浪人的市場、競品、商業模式筆記。引用外部資料要寫來源與日期；他人作品只借鏡，不照抄。\n","images":[]}]});

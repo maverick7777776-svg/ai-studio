@@ -1,0 +1,1 @@
+window.__LIBBOOK__&&window.__LIBBOOK__({"id":"e315477523","title":"週會紀錄","chapters":[{"title":"週會紀錄","path":"memory/weekly/README.md","md":"# 週會紀錄\n\n`node tools/studio.mjs weekly` 會把每週紀錄寫在這裡，檔名 `YYYY-Www.md`。流程見 `workflows/weekly-review.md`。\n","images":[]}]});

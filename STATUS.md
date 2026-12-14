@@ -2,9 +2,9 @@
 
 > 由 `npm run verify` 自動產生，請勿手改。
 
-- 更新時間：2026-12-07 08:43（台北）
-- 今日用量：8 / 40 次；同時開工上限 3（每專案 2）
-- 最近一次驗證：通過（2026-12-07 08:42（台北））
+- 更新時間：2026-12-13 19:14（台北）
+- 今日用量：4 / 40 次；同時開工上限 3（每專案 2）
+- 最近一次驗證：通過（2026-12-13 19:13（台北））
 
 ## 角色
 
@@ -22,8 +22,8 @@
 | 鑄樁匠 | staff | Claude Code | 等待 | 尚未派工 |
 | 錨鏈工 | staff | Claude Code | 等待 | 尚未派工 |
 | 關印司 | manager | Claude Code | 等待 | 擋下：「push-main」需要老闆明確同意，memory/approvals.md 沒有有效紀錄 |
-| 點屜師 | staff | Claude Code | 完成 | 盤點 0 項：已完成 0、進行中 0、未完成 0 |
-| 對跡師 | staff | Claude Code | 完成 | 發現 1 個問題（高 0） |
+| 點屜師 | staff | Claude Code | 完成 | 盤點 25 項：已完成 0、進行中 25、未完成 0 |
+| 對跡師 | staff | Claude Code | 完成 | 發現 36 個問題（高 0） |
 | 踩霧匠 | staff | Claude Code | 完成 | 本次略過（未加 --with-tests），沿用上次結果 |
 | 驗墨師 | staff | Claude Code | 完成 | 32 筆都對上了，歸類大致合理；但漏了「真實公司內容和 A13 衝突」這一條待確認，而且把 4b243bd 定成違規的證據不夠，修正後才能交給 Quan。 |
 | 守錨衛 | staff | Claude Code | 等待 | 尚未派工 |
@@ -45,6 +45,7 @@
 | 萃杯人 | staff | Claude Code | 等待 | 尚未派工 |
 | 掌杓人 | staff | Claude Code | 等待 | 尚未派工 |
 | 拂塵人 | staff | Claude Code | 等待 | 尚未派工 |
+| 領浪師 | staff | Claude Code | 等待 | 尚未派工 |
 | 染幀師 | staff | Claude Code | 等待 | 尚未派工 |
 | 理座人 | staff | Claude Code | 等待 | 尚未派工 |
 | 懸卷師 | staff | Claude Code | 等待 | 尚未派工 |
@@ -82,4 +83,4 @@
 | [萬象股界](projects/wanxiang-stock-world/INVENTORY.md) | 完成 | 63 | 59 | 10 | 2026-11-02 02:23（台北） |
 | [萬象股界：補齊狀態文件的清單](projects/wanxiang-doc-gap/INVENTORY.md) | 完成 | - | - | - | - |
 | [萬象股界百科第 49 課：均線實戰（匯通寶典）](projects/wanxiang-wiki-l49-ma/INVENTORY.md) | 等待 | - | - | - | - |
-| [量序 QuantDesk（量化交易核心軟體）](projects/quantdesk/INVENTORY.md) | 完成 | 0 | 0 | 0 | 2026-12-07 08:43（台北） |
+| [量序 QuantDesk（量化交易核心軟體）](projects/quantdesk/INVENTORY.md) | 完成 | 0 | 25 | 0 | 2026-12-13 19:14（台北） |

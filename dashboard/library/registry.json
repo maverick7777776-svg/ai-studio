@@ -1,0 +1,19 @@
+{
+  "note": "圖書館原文／研究登記卡（單一來源）。來源：PR #114（Muse）的 dashboard/library/books.json v5，併入 tools/library/build.mjs 的同一份書目 catalog.json，不另開第二份書目。原檔不在公開 repo 的只登記索引。locked＝原集鎖定，內容與順序不改。",
+  "rule": "圖書館每一本都標「原文」或「研究」；研究用 linksTo 指回原文，成對翻看、不混寫。絕密與持倉資料不進圖書館。",
+  "cards": [
+    { "id": "orig-fitness-spec", "layer": "original", "media": "text", "cls": "528.947", "title": "虛擬健身規格原文 483 行", "note": "保原樣，不縮水。原文由 Quan 提供；設定值已收進 dashboard/data/gym-config.js。" },
+    { "id": "orig-xianxia-videos", "layer": "original", "media": "video", "cls": "987", "title": "仙俠三支影片原檔", "note": "60.6／37.7／45.9 秒，原檔不公開上傳，只登記索引。" },
+    { "id": "orig-ai-server-14", "layer": "original", "media": "text", "cls": "563.5", "locked": true, "title": "AI 伺服器 1–14 集", "note": "原集鎖定：不改內容、不改順序、不拆解。原檔不在公開 repo，這裡只登記索引。" },
+    { "id": "orig-gpt63-driving", "layer": "original", "media": "video", "cls": "987", "title": "GPT 6.3 駕駛渲染影片原檔", "note": "使用者原話「Gpt6.3渲染真的太牛逼了」；原檔不公開上傳，只登記索引。" },
+    { "id": "orig-abandoned-pool", "layer": "original", "media": "video", "cls": "987", "title": "廢棄泳池第一人稱渲染影片原檔", "note": "原檔不公開上傳，只登記索引。" },
+    { "id": "res-fitness-papers", "layer": "research", "media": "text", "cls": "528.947", "linksTo": "orig-fitness-spec", "title": "健身研究四檔與 57 筆文獻矩陣", "note": "全文見本館「健身與運動科學研究報告」與 57 張文獻查核卡（運動健身專區）。" },
+    { "id": "res-xianxia-notes", "layer": "research", "media": "video", "cls": "987", "linksTo": "orig-xianxia-videos", "title": "仙俠三支影片學習筆記", "note": "浮島紅橋藏經閣、夜景倒影，只學方法，不照抄畫面。" },
+    { "id": "res-plan-to-3d", "layer": "research", "media": "text", "cls": "920", "title": "平面圖變 3D 導覽方法", "note": "一份平面資料當單一真版本，3D 與小地圖都從它來。" },
+    { "id": "res-mohist", "layer": "research", "media": "text", "cls": "997", "title": "鉅墨 AI 遊戲開發技巧 78 條" },
+    { "id": "res-crystal-palace", "layer": "research", "media": "text", "cls": "920", "title": "水晶宮重建方法", "note": "玻璃光線、每區不同風格。" },
+    { "id": "res-gpt63-driving", "layer": "research", "media": "text", "cls": "987", "linksTo": "orig-gpt63-driving", "title": "駕駛渲染質感學習", "subtitle": "黃昏光線、濕路反射、第一人稱導覽", "note": "黃金時刻逆光、霧、濕路鏡面、光暈、長影；應用在導覽、花園、紅橋、展示廳，只學方法。" },
+    { "id": "res-abandoned-pool", "layer": "research", "media": "text", "cls": "987", "linksTo": "orig-abandoned-pool", "title": "泳池渲染質感學習", "subtitle": "光束灰塵、積水反射、風化材質、手電筒", "note": "應用在健身恢復區、藏經閣、展示廳，只學方法。" },
+    { "id": "res-ai-server-14", "layer": "research", "media": "text", "cls": "563.5", "linksTo": "orig-ai-server-14", "title": "AI 伺服器 1–14 集研究", "subtitle": "整櫃到電網、106 家供應商（助理工作區用）", "note": "研究另寫，不混進原文；量化只當證據，不單獨當買賣訊號。" }
+  ]
+}

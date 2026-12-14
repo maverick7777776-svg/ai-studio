@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>健身與運動科學研究報告</title>
+<style>
+:root { --ink:#1c2e32; --sub:#4f6261; --line:#cfddd7; --teal:#165e56; --pale:#ecf5ef; --white:#fff; --paper:#f5f8f4; }
+* { box-sizing:border-box; }
+html { scroll-padding-top:1.3rem; }
+body { margin:0; color:var(--ink); background:var(--paper); font-family:"Noto Sans TC","Microsoft JhengHei UI","Microsoft JhengHei",system-ui,sans-serif; font-size:16px; line-height:1.8; }
+a { color:var(--teal); text-decoration-thickness:.075em; text-underline-offset:.18em; }
+a:hover { color:#0a3c35; }
+:focus-visible { outline:2px solid #b17828; outline-offset:3px; }
+h1,h2,h3,p { margin-top:0; }
+h1,h2,h3 { line-height:1.38; }
+strong { font-weight:740; }
+.hero { background:#193d3b; border-bottom:5px solid #bb942e; color:white; }
+.hero-inner { max-width:78rem; margin:auto; padding:3.3rem 2rem 3rem; }
+.date { margin-bottom:.7rem; color:#d7eae3; font-size:.86rem; letter-spacing:.07em; }
+h1 { margin-bottom:.65rem; font-size:clamp(2rem,5vw,3.5rem); font-weight:780; letter-spacing:.035em; }
+.subtitle { margin-bottom:1.05rem; color:#eff8f4; font-size:clamp(.98rem,2vw,1.24rem); }
+.coverage { color:#d7eae3; margin:0; font-variant-numeric:tabular-nums; }
+.layout { max-width:78rem; margin:auto; padding:2.1rem 2rem 5rem; display:grid; grid-template-columns:minmax(10rem,13rem) minmax(0,1fr); gap:2rem; align-items:start; }
+nav { position:sticky; top:1.4rem; color:var(--sub); }
+nav h2 { font-size:1rem; margin:.3rem 0 .9rem; padding-bottom:.5rem; border-bottom:1px solid var(--line); }
+nav ol { list-style:none; margin:0; padding:0; }
+nav li { margin:0 0 .55rem; }
+nav a { font-size:.9rem; text-decoration:none; }
+nav a:hover { text-decoration:underline; }
+main { background:var(--white); border:1px solid var(--line); padding:2rem clamp(1rem,4vw,3.3rem) 3.5rem; min-width:0; }
+main h2 { font-size:clamp(1.4rem,3vw,1.8rem); color:#193d3b; border-bottom:1px solid var(--line); margin:2.9rem 0 1.15rem; padding-bottom:.65rem; }
+main > section:first-child h2 { margin-top:0; }
+main h3 { color:#264e48; margin:1.8rem 0 .55rem; font-size:1.13rem; }
+p { margin-bottom:1.05rem; }
+ul { padding-left:1.4rem; }
+li { padding-left:.1rem; margin:.55rem 0; }
+.abstract { margin:0; padding:.45rem 1.2rem .45rem 2rem; background:var(--pale); border-left:3px solid #4b877a; }
+.abstract li { margin:.65rem 0; }
+.ref { font: .8em ui-monospace,Consolas,monospace; white-space:nowrap; display:inline-block; margin-inline:.13em; }
+.table-scroll { overflow-x:auto; margin:1rem 0 1.55rem; }
+table { border-collapse:collapse; width:100%; min-width:34rem; font-size:.91rem; line-height:1.63; }
+td,th { padding:.65rem .72rem; border-bottom:1px solid var(--line); vertical-align:top; text-align:left; overflow-wrap:anywhere; }
+th { background:#e8f0eb; color:#20443e; }
+td:first-child { min-width:6.5rem; }
+tbody tr:nth-child(even) { background:#f6f9f6; }
+small,.source-meta,#results { color:var(--sub); }
+.callout { padding:.8rem 1rem; border-left:3px solid #bb942e; background:#faf5e9; }
+.filter { display:flex; gap:.65rem; align-items:center; flex-wrap:wrap; margin-bottom:1rem; }
+input { border:1px solid #7c9b92; border-radius:.25rem; padding:.55rem .75rem; font:inherit; color:var(--ink); width:min(100%,21rem); }
+#results { margin:0; font-variant-numeric:tabular-nums; }
+.references { list-style:none; padding-left:0; }
+.source { padding:.9rem .75rem; border-bottom:1px solid var(--line); margin:0; }
+.source:target { outline:2px solid #bb942e; background:#fff9e8; }
+.source-id { font: .83rem ui-monospace,Consolas,monospace; color:#456861; margin-right:.4rem; }
+cite { font-style:normal; font-weight:660; }
+.source p { margin:.2rem 0 0; font-size:.91rem; }
+pre { white-space:pre-wrap; overflow-wrap:anywhere; background:#f0f4f1; padding:.8rem 1rem; line-height:1.6; }
+code { font-family:ui-monospace,Consolas,monospace; font-size:.86em; }
+@media (max-width:785px) {
+  .layout { grid-template-columns:minmax(0,1fr); padding:1rem; gap:.4rem; }
+  nav { position:static; padding:.2rem .5rem; }
+  nav ol { display:flex; flex-wrap:wrap; gap:0 1rem; }
+  .hero-inner { padding:2rem 1.4rem; }
+}
+@media print {
+  @page { size:A4; margin:15mm; }
+  * { color:#172a28 !important; }
+  body,main,.hero { background:white; }
+  .hero { border-bottom:1px solid #444; }
+  .hero-inner,.layout,main { display:block; border:0; padding:0; max-width:none; }
+  .hero-inner { padding-bottom:5mm; }
+  .layout { padding-top:5mm; }
+  body { font-size:9.8pt; line-height:1.58; }
+  table { min-width:0; font-size:8.6pt; }
+  .table-scroll { overflow:visible; }
+  nav,.filter { display:none; }
+  .source[hidden],.source-group[hidden] { display:block; }
+  h2,h3 { break-after:avoid; }
+  tr,.source { break-inside:avoid; }
+}
+
+</style></head>
+<body>
+<header class="hero" id="top"><div class="hero-inner">
+<p class="date"><time datetime="2026-12-09">2026 年 12 月 9 日</time></p>
+<h1>健身與運動科學研究報告</h1>
+<p class="subtitle">肌力與體能、運動營養、解剖與生物力學、恢復與睡眠</p>
+<p class="coverage">57 筆來源　·　11 項公開數據檢核</p>
+</div></header>
+<div class="layout">
+<nav aria-label="目錄"><h2>目錄</h2><ol>
+<li><a href="#chapter-1">1. 研究問題與範圍</a></li><li><a href="#chapter-2">2. 肌力、肌肥大與心肺體能</a></li><li><a href="#chapter-3">3. 飲食、運動營養與補充品</a></li><li><a href="#chapter-4">4. 運動解剖與生物力學</a></li><li><a href="#chapter-5">5. 恢復、睡眠與內分泌</a></li><li><a href="#chapter-6">6. 已執行的數值重算</a></li><li><a href="#chapter-7">7. 證據缺口與擴查方向</a></li><li><a href="#bibliography">8. 參考文獻</a></li><li><a href="#search">附錄　擴查方法與檢索式</a></li>
+</ol></nav>
+<main>
+<section aria-labelledby="overview"><h2 id="overview">研究摘要</h2>
+<ul class="abstract">
+<li><strong>肌力、肌肥大及爆發力要用不同結局評估。</strong> 最大肌力較受重負荷與動作特異性影響。肌肥大通常隨可負擔的每週組數增加，額外組數的回報逐步下降。 <a class="ref" href="#T01" aria-label="書目 T01">[T01]</a> <a class="ref" href="#T03" aria-label="書目 T03">[T03]</a></li>
+<li><strong>蛋白質的總攝取和整體飲食是可追蹤的變因。</strong> 1.62 g／kg／日是單一分段模型的估計值，不能據此定義個人上限。 <a class="ref" href="#N01" aria-label="書目 N01">[N01]</a> <a class="ref" href="#N02" aria-label="書目 N02">[N02]</a></li>
+<li><strong>解剖圖、肌電圖與長期肌肉體積各回答不同問題。</strong> 對動作變式的結論要保留肌群、角度、量測與介入時間。 <a class="ref" href="#A01" aria-label="書目 A01">[A01]</a> <a class="ref" href="#A04" aria-label="書目 A04">[A04]</a></li>
+<li><strong>短時恢復感受和長期適應要分開量。</strong> 睡眠與運動後處理的試驗結果受研究時間、族群及實際量測影響。 <a class="ref" href="#R01" aria-label="書目 R01">[R01]</a> <a class="ref" href="#R03" aria-label="書目 R03">[R03]</a> <a class="ref" href="#R08" aria-label="書目 R08">[R08]</a></li>
+</ul>
+</section>
+<h2 id="chapter-1">1. 研究問題與範圍</h2>
+<p>以健康成人為主要對象，涵蓋初學者、有規律重訓者與部分運動員。公共衛生與特定運動族群的證據另標條件。用三條證據線互相校對：教科書提供名詞與框架，學會文件提供現行建議，原始試驗與統合分析提供介入差異及不確定性。查閱日期為 2026 年 12 月 9 日。</p>
+<p>本次採<strong>分主題的文獻檢索與證據綜整</strong>。從公開的 PubMed／PMC、期刊頁、官方指南與出版社追到原始來源。優先收錄影響核心結論的學會文件、統合研究及具體原試驗，補入少量方法文獻。文獻矩陣標記每筆實際可查的層級。「讀原文相關節」指查過與該列主張直接相關的段落，書目及摘要各自註明。證據方向以研究設計、結果是否一致與適用性判讀，未逐結局作正式 GRADE。</p>
+<p>本報告涵蓋可核對的核心資料。全球各語言、不同授權管道及未索引的研究仍有待擴查。付費原版書以官方書目、目錄與公開節選為主。原始檢索未匯出各資料庫的全量候選清單，無法給出 PRISMA 的識別、重複或排除總數。共用試驗的不同統合分析也不可把樣本相加。擴查附錄提供檢索式、資料庫、納排條件及篩選欄位。<a class="ref" href="#M01" aria-label="書目 M01">[M01]</a><a class="ref" href="#M02" aria-label="書目 M02">[M02]</a></p>
+<h3>指定書籍與學會資料</h3>
+<div class="table-scroll" role="region" aria-label="指定資料資料表" tabindex="0"><table><thead><tr><th scope="col">指定資料</th><th scope="col">核對結果與閱讀對應</th></tr></thead><tbody><tr><td>NSCA《肌力訓練與體能訓練聖經》</td><td>對應英語原版《Essentials of Strength Training and Conditioning》第 5 版。用於肌力、體能評估、運動技術與課程設計。中文版譯名、印次及可取得性另依實體書核對。<a class="ref" href="#B01" aria-label="書目 B01">[B01]</a></td></tr><tr><td>Brad Schoenfeld《肌肥大科學》</td><td>《Science and Development of Muscle Hypertrophy》第 3 版。出版社列發行日 2026-10-23、版權年 ©2027。用於肌肥大機制、測量方法及訓練變項。<a class="ref" href="#B02" aria-label="書目 B02">[B02]</a></td></tr><tr><td>ISSN 立場聲明與 Eric Helms《肌肉與力量營養金字塔》</td><td>ISSN 各聲明按蛋白質、肌酸、咖啡因、飲食及女性運動員分開查核。Helms、Morgan、Valdez 的營養篇第 3 版數位更新紀錄列至 3.1.5。<a class="ref" href="#N01" aria-label="書目 N01">[N01]</a><a class="ref" href="#N03" aria-label="書目 N03">[N03]</a><a class="ref" href="#N04" aria-label="書目 N04">[N04]</a><a class="ref" href="#N05" aria-label="書目 N05">[N05]</a><a class="ref" href="#N07" aria-label="書目 N07">[N07]</a><a class="ref" href="#N16" aria-label="書目 N16">[N16]</a><a class="ref" href="#B03" aria-label="書目 B03">[B03]</a></td></tr><tr><td>Frédéric Delavier《肌力訓練圖解聖經》與 ACSM 指南</td><td>《Strength Training Anatomy》第 4 版用於姿勢與解剖定位。ACSM《Guidelines for Exercise Testing and Prescription》第 12 版提供測試與處方框架。ACSM 另於 2026 年刊出阻力訓練立場聲明。<a class="ref" href="#B04" aria-label="書目 B04">[B04]</a><a class="ref" href="#B05" aria-label="書目 B05">[B05]</a><a class="ref" href="#T01" aria-label="書目 T01">[T01]</a></td></tr><tr><td>McArdle《運動生理學》</td><td>《Exercise Physiology: Nutrition, Energy, and Human Performance》第 9 版。用於能量代謝、肌肉功能與運動適應。睡眠、恢復和內分泌的因果證據回到專題試驗與聲明。<a class="ref" href="#B06" aria-label="書目 B06">[B06]</a><a class="ref" href="#R01" aria-label="書目 R01">[R01]</a><a class="ref" href="#R03" aria-label="書目 R03">[R03]</a><a class="ref" href="#R04" aria-label="書目 R04">[R04]</a></td></tr></tbody></table></div>
+<h2 id="chapter-2">2. 肌力、肌肥大與心肺體能</h2>
+<h3>肌力與肌肥大要分別測量</h3>
+<p>2026 ACSM 聲明納入 137 篇系統性綜述、報告涵蓋逾 30,000 名參與者，主要納入至少六週的健康成人阻力訓練。阻力訓練改善最大肌力、肌肉大小、爆發力與若干身體功能；較高負荷（如 ≥80% 1RM）、優先做目標動作及足夠訓練組數有利最大肌力。肌肥大研究可見較寬的負荷範圍皆能起作用，尤其在低負荷接近力竭的研究條件下。用 1RM 判肌力，局部肌肉厚度、橫截面或體積判增肌，並註明所用測試。1RM 是能完成一次的最大重量，負荷特異性也會反映在這個測試上。<a class="ref" href="#T01" aria-label="書目 T01">[T01]</a><a class="ref" href="#T02" aria-label="書目 T02">[T02]</a><a class="ref" href="#T06" aria-label="書目 T06">[T06]</a><a class="ref" href="#T15" aria-label="書目 T15">[T15]</a></p>
+<h3>每週組數、頻率與力竭</h3>
+<p>ACSM 綜整顯示每肌群每週較高組數（如 ≥10 組）在研究平均上有利增肌。較新的統合迴歸提示，額外增加一組的回報逐步下降。請同時記錄主動作與輔助肌群的間接刺激，避免把複合動作的每一組對每個肌群都算成同一劑量。分化與全身課表在組量相近時平均結果相近，頻率可用來分配時間、維持後段動作表現和增加主項練習。這些研究尚未確立各訓練年資與肌群的最低有效量或最高可恢復量。<a class="ref" href="#T01" aria-label="書目 T01">[T01]</a><a class="ref" href="#T03" aria-label="書目 T03">[T03]</a><a class="ref" href="#T07" aria-label="書目 T07">[T07]</a></p>
+<p>接近力竭可能增加增肌刺激，然而統合迴歸的 RIR（還能完成的次數）多由研究處方回推，精確停止點仍不確定。力竭與預估 RIR 也受動作、負荷及熟悉度影響。可在實務中用 RIR 記錄努力程度及比較疲勞，保留一至數次作為可調整選項。組間休息應讓後續組數有足夠完成品質，短休息造成的次數下降應列入分析。<a class="ref" href="#T01" aria-label="書目 T01">[T01]</a><a class="ref" href="#T04" aria-label="書目 T04">[T04]</a><a class="ref" href="#T05" aria-label="書目 T05">[T05]</a><a class="ref" href="#T08" aria-label="書目 T08">[T08]</a></p>
+<h3>心肺、有氧與阻力訓練並行</h3>
+<p>WHO 的成人活動基準為每週 150–300 分鐘中等強度，或 75–150 分鐘高強度有氧活動，或兩者的等效組合，另含每週至少 2 天主要肌群強化。間歇與持續訓練都能改善最大攝氧量。應視基線體能、每週可投入時間、恢復和運動目的選擇。運動員可另以比賽配速、功率或可重現的距離測試追蹤，最大攝氧量需註明測試規格。<a class="ref" href="#T09" aria-label="書目 T09">[T09]</a><a class="ref" href="#T11" aria-label="書目 T11">[T11]</a></p>
+<p>43 項研究的並行訓練統合分析中，相較於單做肌力訓練，最大肌力與肌肥大平均差均接近零。爆發力的標準化平均差約 −0.28，95% 信賴區間 −0.48 至 −0.08，同節訓練的分析亦提示需要留意。爆發力優先時，可在自己的課表把高疲勞有氧與快速力量練習分開，量測跳躍高度、衝刺或功率並驗證調整效果。長者應用還可追蹤坐站、步速等有功能意義的項目。運動傷害預防的效果要依項目與整套計畫解讀。<a class="ref" href="#T10" aria-label="書目 T10">[T10]</a><a class="ref" href="#T12" aria-label="書目 T12">[T12]</a><a class="ref" href="#T13" aria-label="書目 T13">[T13]</a></p>
+<h2 id="chapter-3">3. 飲食、運動營養與補充品</h2>
+<h3>能量平衡、體組成與食物選擇</h3>
+<p>熱量收支影響體重方向，體重改變又影響後續耗能。單日體重會受水分、肝醣、消化道內容物及量測作息影響。連續晨重可用週平均比較，腰圍、訓練表現與飢餓感可補充資訊。增肌介入研究中，較快體重上升主要伴隨更多皮褶增加，肌肉厚度與肌力額外收益沒有一致結果。若觀察減脂，有氧增加在體重過重或肥胖成人的受監督研究與較小腰圍、體脂及體重相關，效果仍取決於原先活動量與飲食變化。<a class="ref" href="#B03" aria-label="書目 B03">[B03]</a><a class="ref" href="#N05" aria-label="書目 N05">[N05]</a><a class="ref" href="#N10" aria-label="書目 N10">[N10]</a><a class="ref" href="#N12" aria-label="書目 N12">[N12]</a><a class="ref" href="#T14" aria-label="書目 T14">[T14]</a></p>
+<p>Hall 的住院交叉試驗讓成人依食慾進食，各菜單提供兩週。該超加工菜單平均多攝取約 508 kcal／日，體重方向與非加工菜單相反。這反映兩套實際菜單與受試情境的差異，成因可能涉及進食速度、食物形式及其他因素。一般飲食還應考量多樣性、膳食纖維與食物品質，兼顧可負擔和可維持。<a class="ref" href="#N09" aria-label="書目 N09">[N09]</a><a class="ref" href="#N14" aria-label="書目 N14">[N14]</a></p>
+<h3>蛋白質、碳水與脂肪</h3>
+<p>ISSN 對大多數健康運動者給出的總蛋白質範圍是 <strong>1.4–2.0 g／kg 體重／日</strong>。Morton 等納入 49 項試驗、1,863 位參與者，蛋白補充相較對照，重訓期間去脂體重平均多增加 0.30 kg，95% 信賴區間 0.09–0.52 kg。圖 5 約 1.62 g／kg／日是來自另一個分段迴歸，斷點區間 1.03–2.20，模型比較 p＝0.079。做估算時要保留其不確定性，也要有食物及補充品合計、每餐分布與能量狀態的紀錄。去脂體重含身體水分和其他組織，局部肌肉需另測。<a class="ref" href="#N01" aria-label="書目 N01">[N01]</a><a class="ref" href="#N02" aria-label="書目 N02">[N02]</a><a class="ref" href="#A07" aria-label="書目 A07">[A07]</a></p>
+<p>碳水安排跟著運動量與燃料需求變動，長時間耐力及高強度反覆運動尤其依賴可用碳水。均衡膳食以整體飲食、脂肪種類及微量營養素需求共同考量。長距離補給、快速連場比賽與一般健身需求不同。應用運動營養數值前宜先確認訓練時間、腸胃耐受、環境與可取得食物。競賽備賽資料適用於特定運動與時期。<a class="ref" href="#N06" aria-label="書目 N06">[N06]</a><a class="ref" href="#N07" aria-label="書目 N07">[N07]</a><a class="ref" href="#N11" aria-label="書目 N11">[N11]</a><a class="ref" href="#N14" aria-label="書目 N14">[N14]</a></p>
+<h3>肌酸、咖啡因與低能量可用性</h3>
+<p>一水肌酸有支持短時高強度及阻力訓練表現的研究，聲明常用的維持量為每日 3–5 g，通常無須裝載即可逐步提高儲量。體組成研究中的瘦體重可能受體水分影響。咖啡因的作用依表現項目及個人耐受而異，晚間使用時應同時觀察睡眠結果。補充品若為多成分產品，個別成分研究的結果不能直接換算為整罐產品的效果。<a class="ref" href="#N03" aria-label="書目 N03">[N03]</a><a class="ref" href="#N04" aria-label="書目 N04">[N04]</a><a class="ref" href="#N13" aria-label="書目 N13">[N13]</a><a class="ref" href="#N15" aria-label="書目 N15">[N15]</a></p>
+<p>能量可用性常以「飲食能量 − 運動消耗」除以去脂體重估算。輸入誤差和壓力持續時間影響解讀。IOC 把 REDs（運動相對能量缺乏）視為可涉及生殖功能、骨骼及其他系統的問題，男女運動員都可能受影響。持續疲勞合併月經改變、反覆骨壓力傷害或表現下滑時，可由運動醫學或營養專業評估，個人追蹤表只用於記錄狀況。<a class="ref" href="#N07" aria-label="書目 N07">[N07]</a><a class="ref" href="#N08" aria-label="書目 N08">[N08]</a></p>
+<h2 id="chapter-4">4. 運動解剖與生物力學</h2>
+<h3>從解剖圖走到動作與外力</h3>
+<p>先辨識關節動作、跨越該關節的肌肉和肌腱，再觀察阻力的方向及力臂。簡化外力矩是「力 × 到轉軸的垂直距離」。同一外加重量的受力距離改變，關節外力矩也會改變。人體包含多節段質心、地面反作用力與加速度，完整分析需要相應量測及模型。受力大小、肌肉產力、長期增肌及受傷機率屬不同結局，應各自用對應證據。<a class="ref" href="#B01" aria-label="書目 B01">[B01]</a><a class="ref" href="#B04" aria-label="書目 B04">[B04]</a><a class="ref" href="#B07" aria-label="書目 B07">[B07]</a><a class="ref" href="#A01" aria-label="書目 A01">[A01]</a><a class="ref" href="#A02" aria-label="書目 A02">[A02]</a><a class="ref" href="#T13" aria-label="書目 T13">[T13]</a></p>
+<div class="table-scroll" role="region" aria-label="基本動作資料表" tabindex="0"><table><thead><tr><th scope="col">基本動作</th><th scope="col">解剖與力學觀察</th><th scope="col">可重複的量測</th></tr></thead><tbody><tr><td>深蹲</td><td>髖、膝與踝共同改變角度。姿勢、比例及負重位置會改變髖膝分配。<a class="ref" href="#A02" aria-label="書目 A02">[A02]</a><a class="ref" href="#A03" aria-label="書目 A03">[A03]</a></td><td>同負荷、鞋、站距、視角及深度定義，錄側面影像，記錄成功次數與症狀</td></tr><tr><td>髖鉸鏈</td><td>臀大肌與部分腿後肌跨髖，腿後肌多數也跨膝。膝角度會影響肌長與動作目的。<a class="ref" href="#B04" aria-label="書目 B04">[B04]</a><a class="ref" href="#A04" aria-label="書目 A04">[A04]</a></td><td>同槓鈴路徑、負荷、下放終點與節奏，記錄可控制的幅度</td></tr><tr><td>腿後勾</td><td>坐姿髖屈曲使跨髖腿後肌在膝屈曲前處於較長位置。單關節與多關節肌反應可不同。<a class="ref" href="#A04" aria-label="書目 A04">[A04]</a></td><td>以兩種器械各自校準負荷與努力程度。MRI 等局部測量可區分不同肌肉</td></tr><tr><td>推、拉</td><td>手部阻力方向與肩、肘的相對位置影響外力矩。可搭配解剖圖追蹤肩、肘與肩胛運動。<a class="ref" href="#B04" aria-label="書目 B04">[B04]</a><a class="ref" href="#A01" aria-label="書目 A01">[A01]</a></td><td>固定握距、座高、行程與測試角度，依相同動作標準比較訓練表現</td></tr></tbody></table></div>
+<h3>完整幅度、長肌長與肌電圖</h3>
+<p>完整活動幅度對多項結局有研究支持。部分幅度要區分負荷所在的肌長區間，長肌長的部分幅度可能有特定用途。Maeo 等以同一人的兩腿比較，12 週後坐姿腿後勾的整體腿後肌體積增幅為 14.1%，俯臥為 9.3%，相差 4.8 個百分點。結果集中在該器械與肌群，肌長、阻力曲線和具體角度都可能影響跨動作外推。<a class="ref" href="#A03" aria-label="書目 A03">[A03]</a><a class="ref" href="#A04" aria-label="書目 A04">[A04]</a><a class="ref" href="#A05" aria-label="書目 A05">[A05]</a><a class="ref" href="#A06" aria-label="書目 A06">[A06]</a></p>
+<p>表面肌電圖量到的是皮膚電極接收的電訊號，受電極位置、正規化方式、不同肌肉與肌長改變等因素影響。比較「哪個動作更會長肌肉」時，優先尋找同一肌群的中長期試驗，再檢查肌肉大小的量測部位。DXA、BIA、超音波與 MRI 的測量對象和誤差結構不同。重測時固定水分狀態、測試前運動、測量時段及同一儀器，有助辨別微小變化。<a class="ref" href="#A01" aria-label="書目 A01">[A01]</a><a class="ref" href="#A04" aria-label="書目 A04">[A04]</a><a class="ref" href="#A07" aria-label="書目 A07">[A07]</a></p>
+<h2 id="chapter-5">5. 恢復、睡眠與內分泌</h2>
+<p>一般成人的共識為規律睡眠至少 7 小時。對運動員，睡眠需求還受訓練量、旅行、比賽作息、睡眠負債和個體差異影響。睡眠干預的研究顯示，延長睡眠或小睡在部分運動表現指標有收益，可同步追蹤實際睡眠時間、夜醒、白天精神及訓練表現。穿戴裝置估計的睡眠階段和睡眠時間應分開判讀。<a class="ref" href="#R01" aria-label="書目 R01">[R01]</a><a class="ref" href="#R02" aria-label="書目 R02">[R02]</a><a class="ref" href="#R09" aria-label="書目 R09">[R09]</a><a class="ref" href="#R10" aria-label="書目 R10">[R10]</a></p>
+<p>Lamon 的交叉研究中，一晚完全不睡後，平均餐後肌蛋白合成率由 0.072 降至 0.059 %／小時，差 −0.013 個百分點／小時，相對下降約 18.1%。在另一項有訓練經驗男性的 12 週試驗，短時間的訓練後荷爾蒙波動與肌肥大或肌力進步未見顯著相關。急性剝奪、短時間肌蛋白合成率、長期肌肉大小及臨床內分泌功能各有自己的測量窗口與推論範圍。<a class="ref" href="#R03" aria-label="書目 R03">[R03]</a><a class="ref" href="#R04" aria-label="書目 R04">[R04]</a></p>
+<p>痠痛、主觀疲勞、下次訓練表現及長期適應應分開記錄。按摩等措施在一些研究改善主觀痠痛。阻力訓練後經常立即冷水浸泡的增肌比較，貝氏統合分析的標準化差約 −0.22，95% 可信區間 −0.47 至 0.04。有減少增肌的訊號，精確大小仍不確定，且不同於偶爾使用後的短時恢復。若表現持續下降，需納入近期訓練量、睡眠、能量攝取與其他健康因素；單一荷爾蒙或心率數值難以下結論。<a class="ref" href="#R05" aria-label="書目 R05">[R05]</a><a class="ref" href="#R06" aria-label="書目 R06">[R06]</a><a class="ref" href="#R07" aria-label="書目 R07">[R07]</a><a class="ref" href="#R08" aria-label="書目 R08">[R08]</a></p>
+<h2 id="chapter-6">6. 已執行的數值重算</h2>
+<p>把可追溯的公開數值作為輸入，用原單位重算差值、相對變化及區間是否跨零。重算檔包含原文定位、公式、輸入、期待值、容許誤差與測試結果。貝氏可信區間和頻率學派信賴區間分別標明。以下運算可查出單位、百分比和解讀錯誤。單篇試驗的個體資料與完整統合模型仍需取得原資料才可重建。</p>
+<p class="callout"><strong>11／11 項通過</strong>。另測試區間接觸零、點估計落在區間外與零分母，共 3 項。</p><div class="table-scroll" role="region" aria-label="檢核資料表" tabindex="0"><table><thead><tr><th scope="col">檢核</th><th scope="col">公開數值或算式</th><th scope="col">結果</th><th scope="col">來源及解讀</th></tr></thead><tbody><tr><td><strong>V01</strong> 蛋白補充對去脂體重的合併差</td><td>0.3（0.09 至 0.52 kg）</td><td>正向，95% 信賴區間未跨零</td><td>平均差 0.30 kg。結局為去脂體重 <a class="ref" href="#N02" aria-label="書目 N02">[N02]</a><br><small>摘要 Results／Results Figure 3</small></td></tr><tr><td><strong>V02</strong> 蛋白質斷點估計的區間寬度</td><td>2.2 − (1.03)</td><td>1.17 g／kg／日</td><td>估計值 1.62，界限 1.03 至 2.20。模型比較 p＝0.079 <a class="ref" href="#N02" aria-label="書目 N02">[N02]</a><br><small>Results Figure 5 與分段迴歸</small></td></tr><tr><td><strong>V03</strong> 坐姿與俯臥腿後勾的整體腿後肌體積差</td><td>14.1 − (9.3)</td><td>4.8 百分點</td><td>12 週、同人兩腿的調整後變化差 <a class="ref" href="#A04" aria-label="書目 A04">[A04]</a><br><small>Results Figure 3 與 Discussion</small></td></tr><tr><td><strong>V04</strong> 急性睡眠剝奪後的肌蛋白合成率絕對變化</td><td>0.059 − (0.072)</td><td>-0.013 百分點／小時</td><td>由正常睡眠到完全剝奪的組別摘要差 <a class="ref" href="#R03" aria-label="書目 R03">[R03]</a><br><small>摘要與 Results §3.2</small></td></tr><tr><td><strong>V05</strong> 同一比較的相對變化</td><td>(0.059 − 0.072) ÷ 0.072 × 100%</td><td>-18.1 %</td><td>由四捨五入後的公開均值計算，原文約為下降 18% <a class="ref" href="#R03" aria-label="書目 R03">[R03]</a><br><small>摘要與 Results §3.2</small></td></tr><tr><td><strong>V06</strong> 並行有氧與阻力訓練對爆發力的合併差</td><td>-0.28（-0.48 至 -0.08 SMD）</td><td>負向，95% 信賴區間未跨零</td><td>這是有氧加阻力訓練相對於單做阻力訓練 <a class="ref" href="#T10" aria-label="書目 T10">[T10]</a><br><small>摘要 Results：爆發力</small></td></tr><tr><td><strong>V07</strong> 並行訓練對最大肌力的合併差</td><td>-0.06（-0.2 至 0.09 SMD）</td><td>負向，95% 信賴區間包含零</td><td>平均估計接近零，尚容許小差異 <a class="ref" href="#T10" aria-label="書目 T10">[T10]</a><br><small>摘要 Results：最大肌力</small></td></tr><tr><td><strong>V08</strong> 並行訓練對肌肥大的合併差</td><td>-0.01（-0.16 至 0.18 SMD）</td><td>負向，95% 信賴區間包含零</td><td>與最大肌力、爆發力分開判讀 <a class="ref" href="#T10" aria-label="書目 T10">[T10]</a><br><small>摘要 Results：肌肥大</small></td></tr><tr><td><strong>V09</strong> 運動後冷水浸泡的肌肥大合併差</td><td>-0.22（-0.47 至 0.04 SMD）</td><td>負向，95% 可信區間包含零</td><td>負向點估計代表單做重訓較有利，區間仍容許接近零的差異 <a class="ref" href="#R08" aria-label="書目 R08">[R08]</a><br><small>摘要及 Results Figure 2</small></td></tr><tr><td><strong>V10</strong> Hall 交叉試驗兩套菜單的平均體重變化差</td><td>0.9 − (-0.9)</td><td>1.8 kg</td><td>超加工時段增重 0.9 kg，未加工時段減重 0.9 kg。用公開四捨五入的均數相減，未估計配對差的區間 <a class="ref" href="#N09" aria-label="書目 N09">[N09]</a><br><small>摘要與 NIH Clinical Center 試驗說明</small></td></tr><tr><td><strong>V11</strong> 公共衛生指南所列有氧分鐘的等效關係</td><td>75 × 2</td><td>150 等效中強度分鐘</td><td>指南中的換算約定，非個人耗能測量 <a class="ref" href="#T09" aria-label="書目 T09">[T09]</a><br><small>Adults aged 18–64 years 段落</small></td></tr></tbody></table></div>
+<h3>可供後續實測的三個設計</h3>
+<div class="table-scroll" role="region" aria-label="問題資料表" tabindex="0"><table><thead><tr><th scope="col">問題</th><th scope="col">對照與量測</th><th scope="col">解讀界線</th></tr></thead><tbody><tr><td>組間休息是否影響自己每次訓練的表現？</td><td>先做兩次熟悉測試。選相同練習、重量和組數，在多次訓練日各做兩種休息時長，順序例如 ABBA 再 BAAB。主要終點事先訂為總成功次數。備註睡眠、RIR 和距前次訓練天數。<a class="ref" href="#T08" aria-label="書目 T08">[T08]</a><a class="ref" href="#T15" aria-label="書目 T15">[T15]</a></td><td>可估表現差，長期增肌要有獨立的介入期和肌肉量測。練習效應與疲勞仍會干擾</td></tr><tr><td>調整飲食後，體重趨勢和訓練表現是否一起變化？</td><td>先記兩週原狀，再單獨調整一項飲食變因並連續追蹤。固定晨重時間、每週算平均，記每日有效測量天數。固定腰圍量法與主動作。保留未量資料與異常變動的原因。<a class="ref" href="#N02" aria-label="書目 N02">[N02]</a><a class="ref" href="#N05" aria-label="書目 N05">[N05]</a><a class="ref" href="#N10" aria-label="書目 N10">[N10]</a></td><td>單人前後比較可能混入水分、其他飲食及活動變化。能量不足或有進食困擾時，以適當專業評估為先</td></tr><tr><td>增加睡眠機會是否改善主觀恢復與訓練表現？</td><td>維持原作息記錄 1–2 週，再於可行時增加睡眠機會，不刻意剝奪睡眠。預先固定測量時段及一個主要終點，例如同負荷的總成功次數，另記睡眠日誌和白天精神。<a class="ref" href="#R01" aria-label="書目 R01">[R01]</a><a class="ref" href="#R09" aria-label="書目 R09">[R09]</a><a class="ref" href="#R10" aria-label="書目 R10">[R10]</a></td><td>過程中的工作壓力、咖啡因與訓練進步會改變結果。單人資料回覆自己的情境</td></tr></tbody></table></div>
+<h2 id="chapter-7">7. 證據缺口與擴查方向</h2>
+<ul><li><strong>肌力與體能</strong>：高訓練年資、老年衰弱、長期低量策略的直接比較有限。未來應分最大肌力、肌肥大、爆發力及功能，避免以混合指標取代。<a class="ref" href="#T01" aria-label="書目 T01">[T01]</a><a class="ref" href="#T03" aria-label="書目 T03">[T03]</a><a class="ref" href="#T12" aria-label="書目 T12">[T12]</a></li><li><strong>飲食與營養</strong>：需要依能量平衡、初始攝取、訓練年資及蛋白質來源比較，並保留不同體組成量法。女性運動員和低能量可用性需獨立抽取。<a class="ref" href="#N01" aria-label="書目 N01">[N01]</a><a class="ref" href="#N02" aria-label="書目 N02">[N02]</a><a class="ref" href="#N07" aria-label="書目 N07">[N07]</a><a class="ref" href="#N08" aria-label="書目 N08">[N08]</a></li><li><strong>生物力學</strong>：比對長肌長時，要預先記錄活動幅度、阻力曲線、哪個肌區、影像重測誤差，以及期待跨多少不同動作才成立。<a class="ref" href="#A01" aria-label="書目 A01">[A01]</a><a class="ref" href="#A04" aria-label="書目 A04">[A04]</a><a class="ref" href="#A05" aria-label="書目 A05">[A05]</a><a class="ref" href="#A07" aria-label="書目 A07">[A07]</a></li><li><strong>睡眠與恢復</strong>：需要更多足夠追蹤期、以訓練結果為終點的睡眠介入。短時荷爾蒙、主觀痠痛與長期適應都應保留，避免代用指標混寫。<a class="ref" href="#R01" aria-label="書目 R01">[R01]</a><a class="ref" href="#R03" aria-label="書目 R03">[R03]</a><a class="ref" href="#R04" aria-label="書目 R04">[R04]</a><a class="ref" href="#R06" aria-label="書目 R06">[R06]</a><a class="ref" href="#R08" aria-label="書目 R08">[R08]</a></li></ul>
+<p>《擴查方法與檢索式》列出可直接貼入 PubMed 及供其他資料庫轉寫的查詢。用 DOI、PMID 及書名版次去重，追蹤更正和撤稿公告，保留排除理由。精讀時記錄研究登錄、樣本偏差、主要終點、效果與區間、研究資助及相關人員利益。若重做正式回顧，再補獨立雙人篩選與資料抽取，公開完整搜尋記錄。<a class="ref" href="#M01" aria-label="書目 M01">[M01]</a><a class="ref" href="#M02" aria-label="書目 M02">[M02]</a></p>
+<section aria-labelledby="bibliography"><h2 id="bibliography">8. 參考文獻</h2>
+<div class="filter"><label for="literature-filter">搜尋參考文獻</label><input id="literature-filter" type="search" placeholder="輸入編號、作者或關鍵字" autocomplete="off"><p id="results" aria-live="polite">57 筆</p></div>
+<section class="source-group"><h3>書籍與指南</h3><ol class="references"><li id="B01" class="source">
+<span class="source-id">B01</span> <cite><a href="https://www.nsca.com/certification/cscs/essentials-of-strength-training-and-conditioning-5th-edition">Essentials of Strength Training and Conditioning（5th ed.）</a></cite>
+<p class="source-meta">NSCA；G. G. Haff、N. T. Triplett（編） · 2026 · Human Kinetics · 教科書 · 官方書目／目錄</p>
+<p>肌力、體能、動作、測試與課表設計的學科地圖。 英語原版。查核官方介紹及章節範圍，未逐章審閱。</p>
+</li><li id="B02" class="source">
+<span class="source-id">B02</span> <cite><a href="https://us.humankinetics.com/products/science-and-development-of-muscle-hypertrophy-3rd-edition">Science and Development of Muscle Hypertrophy（3rd ed.）</a></cite>
+<p class="source-meta">Brad Schoenfeld · ©2027；頁列2026-10-23 · Human Kinetics · 教科書 · 官方書目／目錄</p>
+<p>肌肥大機制、測量、訓練變項及肌肥大營養。 版權年與頁面列示發行日分欄記錄。未核實實際到貨及各語版版次。</p>
+</li><li id="B03" class="source">
+<span class="source-id">B03</span> <cite><a href="https://muscleandstrengthpyramids.com/update-log/">The Muscle &amp; Strength Pyramid: Nutrition（3rd ed.）</a></cite>
+<p class="source-meta">Eric Helms、Andy Morgan、Andrea Valdez · 2025–2026 · Muscle and Strength Pyramids · 應用專書 · 作者官網／更新紀錄</p>
+<p>飲食依從性、能量與營養素的實務優先順序。 官網列數位 3.0 於 2025-12-26 發行，3.1.5 更新於 2026-08-27。紙本修訂狀態須依手上印次。</p>
+</li><li id="B04" class="source">
+<span class="source-id">B04</span> <cite><a href="https://us.humankinetics.com/products/strength-training-anatomy-4th-edition">Strength Training Anatomy（4th ed.）</a></cite>
+<p class="source-meta">Frédéric Delavier · ©2023 · Human Kinetics · 圖解專書 · 官方書目／目錄</p>
+<p>動作姿勢、相關肌群與結構的視覺辨識。 紙本 ISBN 9781718214866。肌肉受力和長期訓練效果須各自查實驗。</p>
+</li><li id="B05" class="source">
+<span class="source-id">B05</span> <cite><a href="https://acsm.org/education-resources/books/guidelines-exercise-testing-prescription/">ACSM’s Guidelines for Exercise Testing and Prescription（12th ed.）</a></cite>
+<p class="source-meta">ACSM · 2025 年已用於認證 · ACSM／Wolters Kluwer · 專業指南／教科書 · 官方書目／公開節選</p>
+<p>運動前篩檢、評估及按族群處方。 本報告未逐章審閱臨床建議。另有 ACSM 2026 年訓練聲明 T01。</p>
+</li><li id="B06" class="source">
+<span class="source-id">B06</span> <cite><a href="https://shop.lww.com/Exercise-Physiology/p/9781975217297">Exercise Physiology: Nutrition, Energy, and Human Performance（9th ed.）</a></cite>
+<p class="source-meta">William D. McArdle、Frank I. Katch、Victor L. Katch · 2023 · Wolters Kluwer · 教科書 · 官方書目／目錄</p>
+<p>能量代謝、肌肉功能、運動適應及內分泌的基礎。 ISBN 9781975217297。睡眠與恢復的介入效果另查專題研究。</p>
+</li><li id="B07" class="source">
+<span class="source-id">B07</span> <cite><a href="https://openstax.org/books/anatomy-and-physiology-2e/pages/10-6-exercise-and-muscle-performance">Anatomy and Physiology 2e, §10.6 Exercise and Muscle Performance</a></cite>
+<p class="source-meta">OpenStax · 第2版 · OpenStax · 開放教科書 · 讀原文相關節</p>
+<p>肌纖維、肌力、耐力與肌肥大基礎。 用於術語與解剖生理概念。</p>
+</li></ol></section><section class="source-group"><h3>訓練與體能</h3><ol class="references"><li id="T01" class="source">
+<span class="source-id">T01</span> <cite><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12965823/">Resistance Training Prescription for Muscle Function, Hypertrophy, and Physical Performance in Healthy Adults: An Overview of Reviews</a></cite>
+<p class="source-meta">Brad S. Currier 等／ACSM · 2026 · Medicine &amp; Science in Sports &amp; Exercise · 立場聲明／傘狀綜述 · 讀原文相關節</p>
+<p>137 篇綜述。較重負荷有利最大肌力，較高每週組數有利肌肥大。 健康成人，原檢索至 2024-10。傘狀綜述的綜述品質不一，部分原試驗重疊。</p>
+</li><li id="T02" class="source">
+<span class="source-id">T02</span> <cite><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10579494/pdf/">Resistance training prescription for muscle strength and hypertrophy in healthy adults: a systematic review and Bayesian network meta-analysis</a></cite>
+<p class="source-meta">Brad S. Currier 等 · 2023 · British Journal of Sports Medicine · 貝氏網絡統合分析 · 讀原文相關節</p>
+<p>多種處方皆有效。高負荷對最大肌力較有利，多組方案有利增肌。 網絡順位受分組及間接比較假設影響。</p>
+</li><li id="T03" class="source">
+<span class="source-id">T03</span> <cite><a href="https://pubmed.ncbi.nlm.nih.gov/41343037/">The Resistance Training Dose Response: Meta-Regressions Exploring the Effects of Weekly Volume and Frequency on Muscle Hypertrophy and Strength Gains</a></cite>
+<p class="source-meta">Joshua C. Pelland 等 · 2026（2025線上發表） · Sports Medicine · 統合迴歸 · 核對摘要</p>
+<p>組數與肌力及肌肥大呈邊際報酬遞減。頻率對肌肥大的獨立效果相容於很小。 直接與間接組數的計法影響模型。研究層級迴歸無法確定個人最佳上限。</p>
+</li><li id="T04" class="source">
+<span class="source-id">T04</span> <cite><a href="https://pubmed.ncbi.nlm.nih.gov/38970765/">Exploring the Dose-Response Relationship Between Estimated Resistance Training Proximity to Failure, Strength Gain, and Muscle Hypertrophy</a></cite>
+<p class="source-meta">Zac P. Robinson 等 · 2024 · Sports Medicine · 統合迴歸 · 核對摘要</p>
+<p>增肌對接近力竭程度較敏感，肌力關聯較不明顯。 RIR 多由試驗處方事後估計。</p>
+</li><li id="T05" class="source">
+<span class="source-id">T05</span> <cite><a href="https://link.springer.com/article/10.1007/s40279-022-01784-y">Influence of Resistance Training Proximity-to-Failure on Skeletal Muscle Hypertrophy: A Systematic Review with Meta-analysis</a></cite>
+<p class="source-meta">Martin C. Refalo 等 · 2023 · Sports Medicine · 系統性回顧／統合分析 · 讀原文相關節</p>
+<p>未見每組做到瞬時肌肉力竭有明確額外增肌優勢。 力竭、停止點、速度損失的定義不同。</p>
+</li><li id="T06" class="source">
+<span class="source-id">T06</span> <cite><a href="https://pubmed.ncbi.nlm.nih.gov/33433148/">Resistance Training Load Effects on Muscle Hypertrophy and Strength Gain: Systematic Review and Network Meta-analysis</a></cite>
+<p class="source-meta">Pedro Lopez 等 · 2021 · Medicine &amp; Science in Sports &amp; Exercise · 網絡統合分析 · 核對摘要</p>
+<p>力竭條件下多種負荷可增肌，高負荷較有利肌力。 外推至低負荷又遠離力竭需另外找證據。</p>
+</li><li id="T07" class="source">
+<span class="source-id">T07</span> <cite><a href="https://pubmed.ncbi.nlm.nih.gov/38595233/">Efficacy of Split Versus Full-Body Resistance Training on Strength and Muscle Growth: A Systematic Review With Meta-Analysis</a></cite>
+<p class="source-meta">Domingo J. Ramos-Campo 等 · 2024 · Journal of Strength and Conditioning Research · 統合分析 · 核對摘要</p>
+<p>總量相近時，分化與全身課表的肌力與肌肥大表現相近。 比較的是安排，兩種課表各可能因執行品質而變。</p>
+</li><li id="T08" class="source">
+<span class="source-id">T08</span> <cite><a href="https://www.frontiersin.org/journals/sports-and-active-living/articles/10.3389/fspor.2024.1429789/full">Give it a rest: a systematic review with Bayesian meta-analysis on the effect of inter-set rest interval duration on muscle hypertrophy</a></cite>
+<p class="source-meta">Alec Singer 等 · 2024 · Frontiers in Sports and Active Living · 貝氏統合分析 · 讀原文相關節</p>
+<p>很短組間休息可能略遜於較長休息，有不確定性。 研究未確立各動作的最佳休息時間。</p>
+</li><li id="T09" class="source">
+<span class="source-id">T09</span> <cite><a href="https://www.ncbi.nlm.nih.gov/sites/books/NBK566046/">WHO Guidelines on Physical Activity and Sedentary Behaviour</a></cite>
+<p class="source-meta">WHO · 2020 · WHO · 公共衛生指南 · 讀原文相關節</p>
+<p>成人有氧活動與肌力活動的公共衛生基準。 適用人口層級，無法推定個人競技訓練最佳量。</p>
+</li><li id="T10" class="source">
+<span class="source-id">T10</span> <cite><a href="https://link.springer.com/article/10.1007/s40279-021-01587-7">Compatibility of Concurrent Aerobic and Strength Training for Skeletal Muscle Size and Function: An Updated Systematic Review and Meta-Analysis</a></cite>
+<p class="source-meta">Moritz Schumann 等 · 2022 · Sports Medicine · 統合分析 · 讀原文相關節</p>
+<p>有氧加肌力對爆發力、最大肌力和肌肥大的平均差異不同。 43 項研究，課表與同日安排各異。CI 寬度仍容許小效果。</p>
+</li><li id="T11" class="source">
+<span class="source-id">T11</span> <cite><a href="https://pubmed.ncbi.nlm.nih.gov/26243014/">Effectiveness of High-Intensity Interval Training and Continuous Endurance Training for VO₂max Improvements</a></cite>
+<p class="source-meta">Zoran Milanović 等 · 2015 · Sports Medicine · 統合分析 · 核對摘要</p>
+<p>間歇與持續訓練均可提高最大攝氧量。 訓練基線及比較方案影響結果。</p>
+</li><li id="T12" class="source">
+<span class="source-id">T12</span> <cite><a href="https://pubmed.ncbi.nlm.nih.gov/31343601/">Resistance Training for Older Adults: Position Statement From the National Strength and Conditioning Association</a></cite>
+<p class="source-meta">Maren S. Fragala 等／NSCA · 2019 · Journal of Strength and Conditioning Research · 立場聲明 · 核對摘要</p>
+<p>長者可透過阻力訓練改善肌力與功能。 衰弱與慢性病族群須考量個別能力及臨床情境。</p>
+</li><li id="T13" class="source">
+<span class="source-id">T13</span> <cite><a href="https://pubmed.ncbi.nlm.nih.gov/30131332/">Strength training as superior, dose-dependent and safe prevention of acute and overuse sports injuries</a></cite>
+<p class="source-meta">Jeppe B. Lauersen 等 · 2018 · British Journal of Sports Medicine · 統合分析 · 核對摘要</p>
+<p>部分運動族群的預防性肌力計畫可降低運動傷害發生率。 計畫、項目與族群各異，無法推定單一姿勢的傷害率。</p>
+</li><li id="T14" class="source">
+<span class="source-id">T14</span> <cite><a href="https://jamanetwork.com/journals/jamanetworkopen/fullarticle/2828487">Aerobic Exercise and Weight Loss in Adults: A Systematic Review and Dose-Response Meta-Analysis</a></cite>
+<p class="source-meta">Ahmad Jayedi 等 · 2024 · JAMA Network Open · 劑量反應統合分析 · 讀原文相關節</p>
+<p>體重過重或肥胖成人，有氧量與體重、腰圍及體脂變化相關。 適用族群和有監督方案有界線。</p>
+</li><li id="T15" class="source">
+<span class="source-id">T15</span> <cite><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7367986/">Test–Retest Reliability of the One-Repetition Maximum Strength Assessment: a Systematic Review</a></cite>
+<p class="source-meta">Jozo Grgic 等 · 2020 · Sports Medicine - Open · 測試信度綜述 · 讀原文相關節</p>
+<p>熟悉動作並標準化程序有助比較 1RM。 高重測信度仍有測量誤差，需報告絕對變異。</p>
+</li></ol></section><section class="source-group"><h3>營養與飲食</h3><ol class="references"><li id="N01" class="source">
+<span class="source-id">N01</span> <cite><a href="https://link.springer.com/article/10.1186/S12970-017-0177-8">International Society of Sports Nutrition Position Stand: protein and exercise</a></cite>
+<p class="source-meta">Ralf Jäger 等／ISSN · 2017 · Journal of the International Society of Sports Nutrition · 立場聲明 · 讀原文相關節</p>
+<p>健康運動者日攝取及每餐蛋白質的研究範圍。 位置聲明綜合多種設計。依需求、年齡及能量狀態解讀。</p>
+</li><li id="N02" class="source">
+<span class="source-id">N02</span> <cite><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5867436/">A systematic review, meta-analysis and meta-regression of the effect of protein supplementation on resistance training-induced gains in muscle mass and strength in healthy adults</a></cite>
+<p class="source-meta">Robert W. Morton 等 · 2018（2017線上發表） · British Journal of Sports Medicine · 統合分析及迴歸 · 讀原文相關節</p>
+<p>49 項研究，補充蛋白質對肌力與去脂體重的平均增益。 圖5斷點 p＝0.079，區間寬。研究使用去脂體重等不同結局。</p>
+</li><li id="N03" class="source">
+<span class="source-id">N03</span> <cite><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5469049/">International Society of Sports Nutrition position stand: safety and efficacy of creatine supplementation in exercise, sport, and medicine</a></cite>
+<p class="source-meta">Richard B. Kreider 等／ISSN · 2017 · Journal of the International Society of Sports Nutrition · 立場聲明 · 讀原文相關節</p>
+<p>一水肌酸作為短時高強度運動的補充品。 研究量集中在一水肌酸，水重會干擾體組成解讀。</p>
+</li><li id="N04" class="source">
+<span class="source-id">N04</span> <cite><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7777221/">International society of sports nutrition position stand: caffeine and exercise performance</a></cite>
+<p class="source-meta">Nanci S. Guest 等／ISSN · 2021 · Journal of the International Society of Sports Nutrition · 立場聲明 · 讀原文相關節</p>
+<p>咖啡因可能改善部分運動表現，個人反應與睡眠成本須評估。 劑量資料屬研究情境。經常使用、較晚攝取、體質與耐受性會影響解讀。</p>
+</li><li id="N05" class="source">
+<span class="source-id">N05</span> <cite><a href="https://pubmed.ncbi.nlm.nih.gov/28630601/">International society of sports nutrition position stand: diets and body composition</a></cite>
+<p class="source-meta">Alan A. Aragon 等／ISSN · 2017 · Journal of the International Society of Sports Nutrition · 立場聲明 · 核對摘要</p>
+<p>飲食模式、能量差、蛋白質與依從性。 綜合來源包含競技與一般體重管理的不同情境。</p>
+</li><li id="N06" class="source">
+<span class="source-id">N06</span> <cite><a href="https://pubmed.ncbi.nlm.nih.gov/26920240/">Position of the Academy of Nutrition and Dietetics, Dietitians of Canada, and the American College of Sports Medicine: Nutrition and Athletic Performance</a></cite>
+<p class="source-meta">D. Travis Thomas、Kelly A. Erdman、Louise M. Burke · 2016 · Journal of the Academy of Nutrition and Dietetics · 聯合立場聲明 · 核對摘要／公開PDF</p>
+<p>依訓練負荷調整碳水、補水及恢復策略。 競賽與長時間運動數值需搭配項目、條件及腸胃耐受。</p>
+</li><li id="N07" class="source">
+<span class="source-id">N07</span> <cite><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10210857/">International society of sports nutrition position stand: nutritional concerns of the female athlete</a></cite>
+<p class="source-meta">Stacy T. Sims 等／ISSN · 2023 · Journal of the International Society of Sports Nutrition · 立場聲明 · 讀原文相關節</p>
+<p>女性運動員的能量可用性和營養研究重點。 族群差異與資料缺口大，不宜以生理期為所有人制定同一課表。</p>
+</li><li id="N08" class="source">
+<span class="source-id">N08</span> <cite><a href="https://bjsm.bmj.com/content/57/17/1073">2023 International Olympic Committee’s consensus statement on Relative Energy Deficiency in Sport (REDs)</a></cite>
+<p class="source-meta">Margo Mountjoy 等／IOC · 2023 · British Journal of Sports Medicine · 專家共識 · 讀原文相關節</p>
+<p>問題性低能量可用性可能牽動骨骼、內分泌與表現。 能量估計誤差與個體差異大。單一門檻不足以診斷。</p>
+</li><li id="N09" class="source">
+<span class="source-id">N09</span> <cite><a href="https://pubmed.ncbi.nlm.nih.gov/31105044/">Ultra-Processed Diets Cause Excess Calorie Intake and Weight Gain: An Inpatient Randomized Controlled Trial of Ad Libitum Food Intake</a></cite>
+<p class="source-meta">Kevin D. Hall 等 · 2019 · Cell Metabolism · 住院隨機交叉試驗 · 核對摘要／官方研究說明</p>
+<p>20 位成人，兩套自由進食菜單各兩週，能量攝取差異約 508 kcal／日。 介入短，結果適用於該試驗菜單與環境，未識別單一加工機制。</p>
+</li><li id="N10" class="source">
+<span class="source-id">N10</span> <cite><a href="https://pubmed.ncbi.nlm.nih.gov/21872751/">Quantification of the effect of energy imbalance on bodyweight</a></cite>
+<p class="source-meta">Kevin D. Hall 等 · 2011 · The Lancet · 動態數學模型 · 核對摘要</p>
+<p>長期體重變化需考慮耗能及體組成隨體重變動。 模型依賴假設，不能當作個人預測保證。</p>
+</li><li id="N11" class="source">
+<span class="source-id">N11</span> <cite><a href="https://pubmed.ncbi.nlm.nih.gov/24864135/">Evidence-based recommendations for natural bodybuilding contest preparation: nutrition and supplementation</a></cite>
+<p class="source-meta">Eric R. Helms 等 · 2014 · Journal of the International Society of Sports Nutrition · 敘述綜述 · 核對摘要／公開PDF</p>
+<p>自然健美備賽能量、蛋白質及補充品文獻。 備賽族群及短期目標與一般成人不同。</p>
+</li><li id="N12" class="source">
+<span class="source-id">N12</span> <cite><a href="https://doi.org/10.1186/s40798-023-00651-y">Effect of Small and Large Energy Surpluses on Strength, Muscle, and Skinfold Thickness in Resistance-Trained Individuals: A Parallel Groups Design</a></cite>
+<p class="source-meta">Eric R. Helms 等 · 2023 · Sports Medicine - Open · 介入試驗 · 讀原文相關節</p>
+<p>較快體重增加主要伴隨較多皮褶厚度增加，肌力與肌厚額外收益未一致出現。 八週、小樣本，不能確定個人最佳盈餘。</p>
+</li><li id="N13" class="source">
+<span class="source-id">N13</span> <cite><a href="https://pubmed.ncbi.nlm.nih.gov/39074168/">The Effect of Creatine Supplementation on Resistance Training-Based Changes to Body Composition: A Systematic Review and Meta-analysis</a></cite>
+<p class="source-meta">Desai 等 · 2024 · Journal of Strength and Conditioning Research · 統合分析 · 核對摘要</p>
+<p>肌酸加阻力訓練對瘦體重與體組成的平均變化。 瘦體重包含水分，長期肌肉組織變化要看更直接測量。</p>
+</li><li id="N14" class="source">
+<span class="source-id">N14</span> <cite><a href="https://www.who.int/news-room/fact-sheets/detail/healthy-diet">Healthy diet</a></cite>
+<p class="source-meta">WHO · 查閱2026 · WHO · 官方資料 · 讀官方相關節</p>
+<p>均衡、多樣、適量的整體飲食基礎。 食品選擇也受文化、可取得性及個人需求影響。</p>
+</li><li id="N15" class="source">
+<span class="source-id">N15</span> <cite><a href="https://ods.od.nih.gov/factsheets/ExerciseandAthleticPerformance-HealthProfessional/">Dietary Supplements for Exercise and Athletic Performance</a></cite>
+<p class="source-meta">NIH Office of Dietary Supplements · 查閱2026 · NIH ODS · 官方資料 · 讀官方相關節</p>
+<p>按成分查運動表現研究、合併成分風險及證據強弱。 不同產品的劑量、成分與品質有差異。</p>
+</li><li id="N16" class="source">
+<span class="source-id">N16</span> <cite><a href="https://doi.org/10.1080/15502783.2026.2740266">International Society of Sports Nutrition position stand: diets for body weight reduction</a></cite>
+<p class="source-meta">ISSN · 2026 · Journal of the International Society of Sports Nutrition · 立場聲明 · 核對書目</p>
+<p>2026 體重管理延伸追文獻。 只列為待精讀來源，本報告數值未引用此篇。</p>
+</li></ol></section><section class="source-group"><h3>解剖與生物力學</h3><ol class="references"><li id="A01" class="source">
+<span class="source-id">A01</span> <cite><a href="https://www.frontiersin.org/journals/physiology/articles/10.3389/fphys.2017.00985/full">Interpreting Signal Amplitudes in Surface Electromyography Studies in Sport and Rehabilitation Sciences</a></cite>
+<p class="source-meta">Andrew D. Vigotsky 等 · 2018 · Frontiers in Physiology · 方法論綜述 · 讀原文相關節</p>
+<p>表面肌電訊號受量測和生理因素影響，無法直接代替肌力或肌肥大結果。 電極、肌肉長度、組織厚度、訊號正規化均影響比較。</p>
+</li><li id="A02" class="source">
+<span class="source-id">A02</span> <cite><a href="https://pubmed.ncbi.nlm.nih.gov/11194098/">Knee biomechanics of the dynamic squat exercise</a></cite>
+<p class="source-meta">Rafael F. Escamilla · 2001 · Medicine &amp; Science in Sports &amp; Exercise · 生物力學綜述 · 核對摘要</p>
+<p>膝角度與深蹲力學負荷的關聯。 不同外部負荷和角度條件下，不能以力矩直接預測受傷。</p>
+</li><li id="A03" class="source">
+<span class="source-id">A03</span> <cite><a href="https://pubmed.ncbi.nlm.nih.gov/31230110/">Effects of squat training with different depths on lower limb muscle volumes</a></cite>
+<p class="source-meta">Keitaro Kubo 等 · 2019 · European Journal of Applied Physiology · 介入試驗 · 核對摘要／期刊PDF</p>
+<p>深蹲深度可改變部分下肢肌群的長期訓練反應。 小樣本，結果有肌群特異性。</p>
+</li><li id="A04" class="source">
+<span class="source-id">A04</span> <cite><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7969179/">Greater Hamstrings Muscle Hypertrophy but Similar Damage Protection after Training at Long versus Short Muscle Lengths</a></cite>
+<p class="source-meta">Sumiaki Maeo 等 · 2021 · Medicine &amp; Science in Sports &amp; Exercise · 受試者內介入試驗 · 讀原文相關節</p>
+<p>12 週坐姿與俯臥腿後勾，MRI 顯示整體腿後肌體積反應不同。 同一人兩腿比較，小樣本，結果集中於特定動作及肌群。</p>
+</li><li id="A05" class="source">
+<span class="source-id">A05</span> <cite><a href="https://journal.iusca.org/index.php/Journal/article/view/182">Partial Vs Full Range of Motion Resistance Training: A Systematic Review and Meta-Analysis</a></cite>
+<p class="source-meta">Milo Wolf 等 · 2023 · International Journal of Strength and Conditioning · 統合分析 · 核對摘要</p>
+<p>全幅平均效果可能稍佳，長肌長局部行程須分開比較。 合併多結局效應幅度小，長肌長子組仍不確定。</p>
+</li><li id="A06" class="source">
+<span class="source-id">A06</span> <cite><a href="https://pubmed.ncbi.nlm.nih.gov/34170576/">Effects of range of motion on resistance training adaptations: A systematic review and meta-analysis</a></cite>
+<p class="source-meta">Jesús G. Pallarés 等 · 2021 · Scandinavian Journal of Medicine &amp; Science in Sports · 統合分析 · 核對摘要</p>
+<p>全幅及部分幅度對肌力與下肢肌肥大的相對結果。 部分幅度起止點不同，測試動作的特異性會影響肌力差異。</p>
+</li><li id="A07" class="source">
+<span class="source-id">A07</span> <cite><a href="https://pubmed.ncbi.nlm.nih.gov/25029265/">Methodology review: using dual-energy X-ray absorptiometry for the assessment of body composition in athletes and active people</a></cite>
+<p class="source-meta">Nana 等 · 2015 · International Journal of Sport Nutrition and Exercise Metabolism · 方法論綜述 · 核對摘要</p>
+<p>DXA 的姿勢、飲食、水分、運動和檢測條件應標準化。 DXA 瘦組織量與 MRI 局部肌肉體積是不同指標。</p>
+</li></ol></section><section class="source-group"><h3>恢復、睡眠與內分泌</h3><ol class="references"><li id="R01" class="source">
+<span class="source-id">R01</span> <cite><a href="https://bjsm.bmj.com/content/bjsports/55/7/356.full.pdf">Sleep and the athlete: narrative review and 2021 expert consensus recommendations</a></cite>
+<p class="source-meta">Neil P. Walsh 等 · 2021 · British Journal of Sports Medicine · 敘述綜述／專家共識 · 讀原文相關節</p>
+<p>運動員睡眠需求受訓練、旅行、作息及個人狀態影響。 共識建議與實驗可觀測效果須分辨。</p>
+</li><li id="R02" class="source">
+<span class="source-id">R02</span> <cite><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4434546/">Recommended Amount of Sleep for a Healthy Adult: A Joint Consensus Statement</a></cite>
+<p class="source-meta">Nathaniel F. Watson 等／AASM、SRS · 2015 · Sleep · 專家共識 · 核對摘要／官方資料</p>
+<p>一般成人規律睡眠至少 7 小時的公共健康共識。 運動員或睡眠負債者的適足時數可能更長。</p>
+</li><li id="R03" class="source">
+<span class="source-id">R03</span> <cite><a href="https://physoc.onlinelibrary.wiley.com/doi/full/10.14814/phy2.14660">The effect of acute sleep deprivation on skeletal muscle protein synthesis and the hormonal environment</a></cite>
+<p class="source-meta">Séverine Lamon 等 · 2021 · Physiological Reports · 急性交叉試驗 · 讀原文相關節</p>
+<p>一晚完全睡眠剝奪後，短時餐後肌蛋白合成率下降。 小樣本、急性終點。不能換算長期增肌百分比。</p>
+</li><li id="R04" class="source">
+<span class="source-id">R04</span> <cite><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4967245/">Neither load nor systemic hormones determine resistance training-mediated hypertrophy or strength gains in resistance-trained young men</a></cite>
+<p class="source-meta">Robert W. Morton 等 · 2016 · Journal of Applied Physiology · 隨機介入試驗 · 讀原文相關節</p>
+<p>運動後急性荷爾蒙變化未與 12 週增肌或肌力提升呈顯著相關。 49 位有經驗年輕男性完成。臨床內分泌異常屬不同問題。</p>
+</li><li id="R05" class="source">
+<span class="source-id">R05</span> <cite><a href="https://pubmed.ncbi.nlm.nih.gov/23247672/">Prevention, diagnosis, and treatment of the overtraining syndrome</a></cite>
+<p class="source-meta">Romain Meeusen 等／ECSS、ACSM · 2013 · Medicine &amp; Science in Sports &amp; Exercise · 聯合共識 · 核對摘要</p>
+<p>運動表現長期下降、訓練壓力及其他原因需一起評估。 缺乏可單獨診斷過度訓練的標記。</p>
+</li><li id="R06" class="source">
+<span class="source-id">R06</span> <cite><a href="https://www.frontiersin.org/journals/physiology/articles/10.3389/fphys.2018.00403/full">An Evidence-Based Approach for Choosing Post-exercise Recovery Techniques to Reduce Markers of Muscle Damage, Soreness, Fatigue, and Inflammation</a></cite>
+<p class="source-meta">Olivier Dupuy 等 · 2018 · Frontiers in Physiology · 統合分析 · 讀原文相關節</p>
+<p>恢復措施對痠痛、疲勞及生物標誌的短期影響。 主觀感覺、客觀表現、慢性適應須分開判讀。</p>
+</li><li id="R07" class="source">
+<span class="source-id">R07</span> <cite><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4594298/">Post-exercise cold water immersion attenuates acute anabolic signalling and long-term adaptations in muscle to strength training</a></cite>
+<p class="source-meta">Llion A. Roberts 等 · 2015 · The Journal of Physiology · 介入及機制研究 · 讀原文相關節</p>
+<p>反覆在阻力訓練後冷水浸泡可能降低部分長期適應。 處理時間、對照方式與樣本限制外推。</p>
+</li><li id="R08" class="source">
+<span class="source-id">R08</span> <cite><a href="https://onlinelibrary.wiley.com/doi/full/10.1002/ejsc.12074">Throwing cold water on muscle growth: A systematic review with meta-analysis of the effects of postexercise cold water immersion on resistance training-induced hypertrophy</a></cite>
+<p class="source-meta">Alec Piñero 等 · 2024 · European Journal of Sport Science · 貝氏統合分析 · 讀原文相關節</p>
+<p>反覆立即冷水浸泡有減少增肌的訊號。 可信區間跨零。納入研究品質普通至偏低。</p>
+</li><li id="R09" class="source">
+<span class="source-id">R09</span> <cite><a href="https://pubmed.ncbi.nlm.nih.gov/37462808/">The Impact of Sleep Interventions on Athletic Performance: A Systematic Review</a></cite>
+<p class="source-meta">Cunha 等 · 2023 · Sports Medicine - Open · 系統性回顧 · 核對摘要</p>
+<p>延長睡眠和小睡在部分研究有運動表現收益。 不同項目、介入與結局異質性高。</p>
+</li><li id="R10" class="source">
+<span class="source-id">R10</span> <cite><a href="https://doi.org/10.1007/s40279-022-01706-y">Effects of Acute Sleep Loss on Physical Performance: A Systematic and Meta-Analytical Review</a></cite>
+<p class="source-meta">Jonathan Craven 等 · 2022 · Sports Medicine · 統合分析 · 讀原文相關節</p>
+<p>急性睡眠損失與多種體能表現下降有關。 剝奪方式、測試時間、清醒時數及項目影響效應。</p>
+</li></ol></section><section class="source-group"><h3>研究方法</h3><ol class="references"><li id="M01" class="source">
+<span class="source-id">M01</span> <cite><a href="https://pubmed.ncbi.nlm.nih.gov/30178033/">PRISMA Extension for Scoping Reviews (PRISMA-ScR): Checklist and Explanation</a></cite>
+<p class="source-meta">Andrea C. Tricco 等 · 2018 · Annals of Internal Medicine · 報告指南 · 核對摘要</p>
+<p>範疇綜述應以可追溯方式報告選文與資料整理。 本檔是結構化證據地圖，未執行正式雙人篩選。</p>
+</li><li id="M02" class="source">
+<span class="source-id">M02</span> <cite><a href="https://www.bmj.com/content/372/bmj.n71">The PRISMA 2020 statement: an updated guideline for reporting systematic reviews</a></cite>
+<p class="source-meta">Matthew J. Page 等 · 2021 · BMJ · 報告指南 · 讀原文相關節</p>
+<p>正式回顧需呈現完整檢索、篩選、效果與限制。 依據檢核項目規劃擴查，未宣稱已依 PRISMA 完成。</p>
+</li></ol></section>
+</section>
+<section aria-labelledby="search"><h2 id="search">附錄　擴查方法與檢索式</h2><p>查閱日期為 2026-12-09。主報告的文獻矩陣是已收錄的核心資料，附錄的布林式供重跑與補充。</p>
+<h2 id="appendix-1">已執行的檢索</h2>
+<p>以主題字詞及已知作者、標題搜尋，開啟可取得的 PubMed／PMC、期刊、出版商和學會原始頁。先用最新文件確認版次與研究範圍，再回查較早的重要試驗及同題綜述。使用摘要時保留「核對摘要」標記。以下列出實際查過的代表性查詢，可用原字詞重跑。網頁搜尋的排序、索引日期與可取得內容可能不同。</p>
+<div class="table-scroll" role="region" aria-label="用途資料表" tabindex="0"><table><thead><tr><th scope="col">用途</th><th scope="col">實際查詢字詞摘錄</th><th scope="col">指向文獻編號</th></tr></thead><tbody><tr><td>指定教科書</td><td><code>Human Kinetics Essentials of Strength Training and Conditioning 5th edition NSCA 2025 2026 Haff Triplett</code></td><td>B01</td></tr><tr><td>指定教科書</td><td><code>Brad Schoenfeld Science and Development of Muscle Hypertrophy third edition Human Kinetics 2025 2026</code></td><td>B02</td></tr><tr><td>指定教科書</td><td><code>Eric Helms The Muscle and Strength Pyramid Nutrition third 2025 edition official muscleandstrengthpyramids</code></td><td>B03</td></tr><tr><td>指定指南</td><td><code>site:acsm.org guidelines exercise testing prescription 12th edition</code></td><td>B05</td></tr><tr><td>阻力訓練聲明</td><td><code>site:pubmed.ncbi.nlm.nih.gov 2026 ACSM Resistance Training Prescription Muscle Function Hypertrophy Physical Performance healthy adults overview reviews</code></td><td>T01</td></tr><tr><td>訓練劑量</td><td><code>Pelland 2025 resistance training dose response meta regressions weekly volume frequency PubMed</code></td><td>T03</td></tr><tr><td>並行訓練</td><td><code>Schumann concurrent aerobic strength training updated systematic review compatibility muscle size strength 2022 PubMed</code></td><td>T10</td></tr><tr><td>蛋白質</td><td><code>Morton 2018 protein supplementation resistance training meta-analysis 1.62 49 1863 full text BJSM</code></td><td>N02</td></tr><tr><td>能量可用性</td><td><code>IOC REDs consensus 2023 Mountjoy full text 30 energy availability</code></td><td>N08</td></tr><tr><td>飲食試驗</td><td><code>Hall 31105044 508 106 results 0.9 0.9 randomized Cell Metabolism 2019</code></td><td>N09</td></tr><tr><td>運動生物力學</td><td><code>Vigotsky interpreting signal amplitudes surface electromyography sport rehabilitation sciences 2018 Frontiers</code></td><td>A01</td></tr><tr><td>肌長與肌肥大</td><td><code>Maeo seated prone leg curl long muscle length hypertrophy 2021 PubMed OpenStax Anatomy and Physiology 2e skeletal muscle</code></td><td>A04</td></tr><tr><td>睡眠共識</td><td><code>Walsh sleep athletes 2021 DOI 10.1136 102025 7 9 athlete needs</code></td><td>R01</td></tr><tr><td>睡眠剝奪</td><td><code>Lamon 2021 acute sleep deprivation skeletal muscle protein synthesis 18 percent randomized crossover PMC</code></td><td>R03</td></tr><tr><td>運動恢復</td><td><code>Roberts 2015 post-exercise cold water immersion attenuates acute anabolic signalling long-term adaptations strength training 26174323</code></td><td>R07</td></tr></tbody></table></div>
+<h2 id="appendix-2">PubMed 擴查用布林式</h2>
+<p>分開執行各式。初輪先檢查已知核心文獻能否被搜尋式找到。再按對象標籤與研究類型分批匯出，核對未加篩選版本的最新記錄，以免漏掉尚未完成主題標註的研究。</p>
+<p><strong>S1 肌力、肌肥大與處方</strong></p>
+<pre><code>(&quot;Resistance Training&quot;[MeSH Terms] OR &quot;resistance training&quot;[Title/Abstract] OR &quot;strength training&quot;[Title/Abstract])
+AND (hypertrophy[Title/Abstract] OR &quot;muscle strength&quot;[Title/Abstract] OR &quot;physical function&quot;[Title/Abstract])
+AND (volume[Title/Abstract] OR frequency[Title/Abstract] OR load[Title/Abstract] OR failure[Title/Abstract] OR &quot;rest interval&quot;[Title/Abstract] OR prescription[Title/Abstract])</code></pre>
+<p><strong>S2 有氧、並行訓練與體能</strong></p>
+<pre><code>(&quot;Exercise&quot;[MeSH Terms] OR &quot;aerobic training&quot;[Title/Abstract] OR &quot;interval training&quot;[Title/Abstract] OR &quot;concurrent training&quot;[Title/Abstract])
+AND (&quot;oxygen uptake&quot;[Title/Abstract] OR VO2max[Title/Abstract] OR &quot;cardiorespiratory fitness&quot;[Title/Abstract] OR &quot;explosive strength&quot;[Title/Abstract] OR endurance[Title/Abstract])</code></pre>
+<p><strong>S3 運動營養、體組成與食品</strong></p>
+<pre><code>(&quot;Diet&quot;[MeSH Terms] OR &quot;sports nutrition&quot;[Title/Abstract] OR protein[Title/Abstract] OR creatine[Title/Abstract] OR caffeine[Title/Abstract] OR carbohydrate[Title/Abstract] OR &quot;energy availability&quot;[Title/Abstract] OR &quot;ultra-processed&quot;[Title/Abstract] OR &quot;energy surplus&quot;[Title/Abstract])
+AND (&quot;Exercise&quot;[MeSH Terms] OR athlete*[Title/Abstract] OR &quot;resistance training&quot;[Title/Abstract] OR &quot;body composition&quot;[Title/Abstract] OR &quot;weight change&quot;[Title/Abstract])</code></pre>
+<p><strong>S4 解剖、運動學與生物力學</strong></p>
+<pre><code>(&quot;Biomechanical Phenomena&quot;[MeSH Terms] OR biomechanics[Title/Abstract] OR &quot;surface electromyography&quot;[Title/Abstract] OR &quot;moment arm&quot;[Title/Abstract] OR kinematics[Title/Abstract] OR &quot;muscle architecture&quot;[Title/Abstract] OR &quot;muscle length&quot;[Title/Abstract] OR &quot;range of motion&quot;[Title/Abstract])
+AND (squat*[Title/Abstract] OR &quot;resistance training&quot;[Title/Abstract] OR &quot;leg curl&quot;[Title/Abstract] OR &quot;muscle hypertrophy&quot;[Title/Abstract] OR &quot;exercise technique&quot;[Title/Abstract])</code></pre>
+<p><strong>S5 恢復、睡眠與內分泌</strong></p>
+<pre><code>(&quot;Sleep&quot;[MeSH Terms] OR sleep[Title/Abstract] OR recovery[Title/Abstract] OR overtraining[Title/Abstract] OR cortisol[Title/Abstract] OR testosterone[Title/Abstract] OR &quot;cold water immersion&quot;[Title/Abstract] OR REDs[Title/Abstract])
+AND (athlete*[Title/Abstract] OR &quot;resistance training&quot;[Title/Abstract] OR &quot;athletic performance&quot;[Title/Abstract] OR &quot;muscle protein synthesis&quot;[Title/Abstract] OR &quot;physical performance&quot;[Title/Abstract])</code></pre>
+<p>日期寫法可在各式末尾加 <code>AND (&quot;1900/01/01&quot;[Date - Publication] : &quot;2026/12/09&quot;[Date - Publication])</code>，但保留一輪不設起年的基礎解剖與生理查詢。正式擴查時請記錄擷取日期，並按最終搜尋日更新上限。第一輪可用 <code>systematic review[Publication Type]</code>、<code>meta-analysis[Publication Type]</code> 集中看綜述，第二輪查無類型限制版本補近期原始研究，第三輪再按人群、特定動作及結局細分。</p>
+<h2 id="appendix-3">資料庫互補與篩選</h2>
+<ul><li>MEDLINE／PubMed 及 Embase 補生醫，SPORTDiscus 補運動科學，Cochrane Library 補介入綜述，Web of Science 或 Scopus 做向前引用追蹤，Crossref 查 DOI 與更正連結，出版社或學會核對圖書版本。中文檢索可用臺灣博碩士論文知識加值系統、華藝及各校典藏。以上是擴查管道，本次未宣稱逐庫全量匯出。</li><li>中文詞可交叉用「阻力訓練／肌力訓練／肌肥大／接近力竭」、「運動營養／肌酸／蛋白質／能量可用性」、「肌電圖／關節力矩／動作幅度／肌肉長度」、「睡眠剝奪／冷水浸泡／過度訓練／運動相對能量缺乏」。</li><li>先以健康成人為主，特定臨床、青少年、孕產及競技族群保留標籤供獨立問題。納入對應研究問題的指南、試驗、系統綜述、解剖與量測方法研究。教材按版次入書目。動物與細胞研究可供機制補充，保留在機制層，避免與人體結局整合成同一個效應。</li><li>每庫記錄查詢式、介面、執行日期、納入年代、命中數及匯出方式。整併後先依 DOI、PMID 去重，再核對首作者、題名、年份與試驗登錄號。正式報告時依 PRISMA 記錄初篩、全文查閱、排除理由和最終納入數。</li><li>建議抽取欄位為文獻編號、對象、年齡、訓練經驗、樣本開始及完成人數、比較條件、持續時間、主要結局、測量方式、數值單位、估計值、區間、偏差及資助。逐篇檢查同批受試者是否重複發表，並在出版商查 Crossmark 或更正通知。重要分歧使用相同族群、相同結局與相同計量單位再比。</li></ul>
+<h2 id="appendix-4">期刊入口</h2>
+<ul><li><a href="https://bjsm.bmj.com/">British Journal of Sports Medicine</a> 運動醫學、共識與大型綜述。</li><li><a href="https://journals.lww.com/acsm-msse/pages/default.aspx">Medicine &amp; Science in Sports &amp; Exercise</a> 介入試驗、運動生理及 ACSM 立場聲明。</li><li><a href="https://link.springer.com/journal/40279">Sports Medicine</a> 綜述、統合分析與運動科學。</li><li><a href="https://journals.lww.com/nsca-jscr/pages/default.aspx">Journal of Strength and Conditioning Research</a> 肌力體能與教練應用研究。</li><li><a href="https://www.tandfonline.com/journals/rssn20">Journal of the International Society of Sports Nutrition</a> 運動營養與 ISSN 立場聲明。</li><li><a href="https://journals.physiology.org/journal/jappl">Journal of Applied Physiology</a> 運動適應、代謝與生理機制。</li></ul></section>
+</main></div>
+<script>
+const filter = document.querySelector('#literature-filter');
+const sources = [...document.querySelectorAll('.source')];
+const groups = [...document.querySelectorAll('.source-group')];
+filter.addEventListener('input', () => {
+  const query = filter.value.trim().toLocaleLowerCase();
+  let visible = 0;
+  for (const source of sources) {
+    source.hidden = !source.textContent.toLocaleLowerCase().includes(query);
+    visible += Number(!source.hidden);
+  }
+  for (const group of groups) group.hidden = !group.querySelector('.source:not([hidden])');
+  document.querySelector('#results').textContent = visible + ' 筆';
+});
+document.addEventListener('click', (event) => {
+  if (event.target.matches('a.ref') && filter.value) {
+    filter.value = '';
+    filter.dispatchEvent(new Event('input'));
+  }
+});
+</script>
+</body></html>
