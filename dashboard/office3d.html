@@ -138,14 +138,7 @@ body.clean:not(.ui) .hud,body.clean:not(.ui) #floors,body.clean:not(.ui) #feed{o
 <div id="labels"></div>
 
 <div class="hud">
-  <a id="assist" href="relay/index.html" style="color:var(--teal);padding:10px">東廊工作台</a>
-  <script type="module">
-  import {openDB,read} from './relay/store.js';
-  const w=await read(await openDB());
-  if(w) document.getElementById('assist').textContent='東廊 · 待辦 '+w.jobs.filter(j=>j.stage!=='已覆核').length+' · 訓練 '+w.runs.length+' 次';
-  </script>
   <div class="brand"><b>餘裕之境</b><small>AI 虛擬工作室</small></div>
-  <a href="yuyu-office/astra/index.html" style="color:var(--teal)">八層大樓</a>
   <div class="clock" id="clock"></div>
   <label class="vol" title="音量"><span id="volIco">♪</span><input id="vol" type="range" min="0" max="100" aria-label="音量"></label>
   <button id="btnAuto" class="on dbg">自主行動</button>
@@ -189,13 +182,6 @@ body.clean:not(.ui) .hud,body.clean:not(.ui) #floors,body.clean:not(.ui) #feed{o
 <script src="realism/research-floor.js"></script>
 <script src="realism/3f-analysis.js"></script>
 <script src="realism/3f-quantdesk.js"></script>
-<script src="world/zoning.js"></script>
-<script src="ai-server/core/stations.js"></script>
-<script src="realism/ai-server.js"></script>
-<script src="studio-ops/core.js"></script>
-<script src="studio-ops/scan-core.js"></script>
-<script src="realism/newswall.js"></script>
-<script src="realism/studio-ops.js"></script>
 <script src="realism/lounge-floors.js"></script>
 <script src="realism/6f-cowork.js"></script>
 <script src="realism/8f-exec.js"></script>
