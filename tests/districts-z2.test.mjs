@@ -17,7 +17,8 @@ const AIS = src('../dashboard/realism/ai-server.js');
 const P = Z.power.stations, power = D.DISTRICTS.find(d => d.id === 'power');
 // 和 realism/ai-server.js 的 outdoorBlocks 同一個算法（模型尺寸對過原始檔）
 const SIZE = { turbine: [0.7, 0.42], transformer: [1.5, 1.0], battery: [1.4, 0.7], fuelcell: [1.5, 0.9] }, SRC = { turbine: ['0.7', '0.42'], transformer: ['1.5', '1.0'], battery: ['1.4', '0.7'], fuelcell: ['1.5', '0.9'] };
-const foot = s => { const [w, d] = SIZE[s.model], hw = w / 2 + 0.1, hd = d / 2 + 0.12, h = s.stand.h || 0, ex = Math.abs(Math.cos(h)) * hw + Math.abs(Math.sin(h)) * hd, ez = Math.abs(Math.sin(h)) * hw + Math.abs(Math.cos(h)) * hd; return [s.anchor.x - ex, s.anchor.x + ex, s.anchor.z - ez, s.anchor.z + ez]; };
+const BIG = { turbine: false, transformer: true, battery: true, fuelcell: true };   // 不是大型設備的放在實驗桌上：桌面比模型寬 0.5、深 0.18
+const foot = s => { const [w0, d0] = SIZE[s.model], w = BIG[s.model] ? w0 : w0 + 0.5, d = BIG[s.model] ? d0 : d0 + 0.18, hw = w / 2 + 0.1, hd = d / 2 + 0.12, h = s.stand.h || 0, ex = Math.abs(Math.cos(h)) * hw + Math.abs(Math.sin(h)) * hd, ez = Math.abs(Math.sin(h)) * hw + Math.abs(Math.cos(h)) * hd; return [s.anchor.x - ex, s.anchor.x + ex, s.anchor.z - ez, s.anchor.z + ez]; };
 D.unblock('ai-server'); P.forEach(s => D.block(foot(s), 'ai-server'));
 // 1F 格子那段：測試裡只確認落在基地格子範圍（瀏覽器裡由 office3d routePts 走 A*）
 const legsOk = (from, pts, msg) => {
@@ -31,7 +32,7 @@ test('districts-z2: 四站原樣搬入——id、題目、模型、批次、研�
   const card = JSON.parse(src('../dashboard/ai-server/power-s2.json'));
   assert.deepEqual(J(card.topics.map(t => t.id)), J(P.map(s => s.id)), '研究卡沒動、和四站同順序');
   Object.entries(SRC).forEach(([k, [w, d]]) => assert.ok(AIS.includes(`${k}: {`) && new RegExp(`${k}: \\{[^}]*size: \\[${w}, [\\d.]+, ${d}\\]`).test(AIS), `${k} 尺寸和 ai-server.js 一致`));
-  assert.equal(power.open, 'Z2'); assert.equal(D.DISTRICTS.filter(d => d.open).length, 1, '只有電力公園已搬入');
+  assert.equal(power.open, 'Z2'); assert.ok(D.DISTRICTS.filter(d => d.open).every(d => ['power', 'ai'].includes(d.id)), '依 #136 順序：Z2 電力、Z3 AI 之外還沒搬');
 });
 
 test('districts-z2: 四站都在電力公園樹籬內、彼此留走道、站位面向設備且站得上去；電流步道照順序經過四站', () => {
@@ -72,11 +73,11 @@ test('districts-z2: 畫面——告示改「已搬入」、步道 1 個繪製、
   const s = V.stats(near), w = V.stats(lite.world.group);
   assert.ok(s.calls + w.calls <= 30, `電力公園近景＋大道 ${s.calls + w.calls} 次（四站另計，見瀏覽器實測）`);
   const far = V.buildFar(T, power), fs1 = V.stats(far); assert.equal(fs1.calls, 1); assert.ok(fs1.tris >= 12 * 5 + 2, '遠景有四站量體');
-  const other = V.buildNear(T, D.DISTRICTS.find(d => d.id === 'ai')); assert.ok(!other.children.some(o => /lane/.test(o.name)), '還沒搬的區沒有步道');
+  const other = V.buildNear(T, D.DISTRICTS.find(d => d.id === 'finance')); assert.ok(!other.children.some(o => /lane/.test(o.name)), '還沒搬的區沒有步道');
 });
 
 test('districts-z2: 接線——ai-server 把分區站放進 district 群組並登記佔地、分區畫面依距離顯示且不跟 1F 室內一起藏、goTo 走 pathTo', () => {
-  assert.match(AIS, /host\.userData\.district = s\.district/); assert.match(AIS, /DW\.block\(r, 'ai-server'\)/);
+  assert.match(AIS, /h2\.userData\.district = id/); assert.match(AIS, /DW\.block\(footprint\(it\.s, it\.kind\), 'ai-server'\)/);
   assert.match(AIS, /outdoorBlocks = \(inDistrict = false\)/, '基地格子只收還在基地裡的戶外站');
   const RD = src('../dashboard/realism/districts.js');
   assert.match(RD, /!c\.userData\.district\)/, '遠區藏 1F 室內時不藏分區站'); assert.match(RD, /load\[c\.userData\.district\] === 'near'/);

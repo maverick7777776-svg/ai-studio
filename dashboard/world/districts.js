@@ -7,6 +7,7 @@
  *   - 每區手機預算：繪製 ≤150、三角形 ≤15 萬、點光 ≤2
  *   - 全區小地圖、一鍵走到某一區（route）
  * 場館本身照 PR #136 順序在 Z2–Z6 原樣搬進來（功能與資料不重做）。
+ * Z3：AI 伺服器園區總台＋14 站搬入（open:'Z3'、分塊 zones、步道 lanes 多條）。
  * Z2：電力公園四站搬入（open:'Z2'、電流步道 lane）；設備佔地 block()；任意兩點走法 pathTo()（區↔區、區↔大樓）。
  * 座標＝場景公尺，主樓中心 (0,0)，正門在南（+z），−z 是北。
  */
@@ -20,7 +21,16 @@
       moves: ['發電（RF 機房）', '輸配電（1F 戶外東）', '儲能（B1 停車場）', '燃料電池（1F 戶外北）'], note: '沿「電流」步道依序走四站',
       open: 'Z2', lane: [[48, -28], [60, -24.6], [90, -24.6], [90, -44.4], [60, -44.4]] },   // Z2 已搬入：電流步道 發電→輸配電→儲能→燃料電池
     { id: 'ai', name: 'AI 伺服器園區', batch: 'Z3', color: '#2f6fb0', rect: [-30, 30, -98, -42], gate: [0, -42], via: [[0, -35]],
-      moves: ['3F 總台', '4F 機櫃拆解站與 7、8 站', '2F 實作教室 2–6', 'B2 機電 9–11', 'RF 太陽能 12', '4F 測試實驗室 13–14'], note: '資料中心主館＋附屬機電棟' },
+      moves: ['3F 總台', '4F 機櫃拆解站與 7、8 站', '2F 實作教室 2–6', 'B2 機電 9–11', 'RF 太陽能 12', '4F 測試實驗室 13–14'], note: '資料中心主館＋附屬機電棟',
+      open: 'Z3',   // Z3 已搬入：總台＋14 站（站點座標在 zoning.js aiServer）
+      zones: [
+        { id: 'plaza', name: '入口廣場・總台', rect: [-4, 10, -50, -44] },
+        { id: 'main', name: '主館・中游（機櫃、網路、晶片、測試）', rect: [-26, -4, -80, -50] },
+        { id: 'workshop', name: '實作教室・上游（晶圓→載板）', rect: [6, 22, -64, -50] },
+        { id: 'mech', name: '機電棟・下游（散熱、電源）', rect: [-26, -4, -96, -82] },
+        { id: 'grid', name: '電網・下游（輸電）', rect: [6, 22, -96, -82] },
+      ],
+      lanes: [[[0, -45], [0, -90]], [[0, -57], [9.4, -57]], [[0, -66], [-15.9, -66]], [[-15.9, -57.4], [-15.9, -73.6]], [[-22, -85], [16, -85]]] },
     { id: 'finance', name: '金融街', batch: 'Z4', color: '#b03a3a', rect: [-110, -45, -45, 15], gate: [-45, -10], via: [[-40, -10]],
       moves: ['3F 數據播報牆＋分析師', '總經簡報分頁', '3F 量化證據桌', '法說簡報室、瓶頸地圖牆'], note: '量化只當證據層，不是買賣訊號' },
     { id: 'gov', name: '治理監控中心', batch: 'Z5', color: '#5b43a8', rect: [45, 95, -98, -58], gate: [45, -64], via: [[40, -35], [40, -64]],
@@ -75,7 +85,7 @@
   }
   function at(x, z) { return DISTRICTS.find(d => inRect(x, z, d.rect)) || null; }
   function nameAt(x, z) {
-    const d = at(x, z); if (d) return d.name;
+    const d = at(x, z); if (d) { const zn = (d.zones || []).find(q => inRect(x, z, q.rect)); return zn ? `${d.name}・${zn.name.split('・')[0]}` : d.name; }
     const s = SEGS.find(q => segDist(x, z, q.a, q.b) <= q.hw && !inGrid(x, z)); if (!s) return '';
     return s.kind === '支線' ? `往${DISTRICTS.find(q => q.id === s.to).name}` : s.kind;
   }
@@ -141,24 +151,49 @@
   }
   const inSiteGrid = p => inGrid(p.x, p.z) && walk(p.x, p.z) !== true;
   // 任意兩點的走法（1F）：兩點都在基地裡回傳 null（照舊用 1F 格子）；否則回傳路點，grid=true 的那段走 1F 格子
+  const lanesOf = d => (d.lanes || []).concat(d.lane ? [d.lane] : []);
+  // 區內走法：沿區內步道（lanes）繞開設備。步道線段在交叉點、起訖點的投影點切開成路網，用最短路；沒有步道的區直接走
+  function inner(d, a, b) {
+    if (clear(a, b)) return [b];
+    const L = lanesOf(d); if (!L.length) { const c = center(d), C = { x: c[0], z: c[1] }; return clear(a, C) && clear(C, b) ? [C, b] : [b]; }
+    const segs = []; L.forEach(l => { for (let i = 0; i + 1 < l.length; i++) segs.push({ p: { x: l[i][0], z: l[i][1] }, q: { x: l[i + 1][0], z: l[i + 1][1] }, on: [] }); });
+    const proj = (s, p) => { const dx = s.q.x - s.p.x, dz = s.q.z - s.p.z, L2 = dx * dx + dz * dz, t = L2 ? Math.max(0, Math.min(1, ((p.x - s.p.x) * dx + (p.z - s.p.z) * dz) / L2)) : 0; return { t, x: s.p.x + dx * t, z: s.p.z + dz * t }; };
+    const nodes = [], node = (x, z) => { let n = nodes.find(q => Math.abs(q.x - x) < 0.05 && Math.abs(q.z - z) < 0.05); if (!n) { n = { x, z, adj: [] }; nodes.push(n); } return n; };
+    const link = (u, v) => { if (u === v) return; const w = Math.hypot(u.x - v.x, u.z - v.z); u.adj.push({ n: v, w }); v.adj.push({ n: u, w }); };
+    segs.forEach(s => { s.on.push({ t: 0, n: node(s.p.x, s.p.z) }, { t: 1, n: node(s.q.x, s.q.z) }); });
+    segs.forEach((s, i) => segs.forEach((o, j) => { if (j <= i) return; [o.p, o.q].forEach(e => { const r = proj(s, e); if (Math.hypot(r.x - e.x, r.z - e.z) < 0.05) s.on.push({ t: r.t, n: node(e.x, e.z) }); }); [s.p, s.q].forEach(e => { const r = proj(o, e); if (Math.hypot(r.x - e.x, r.z - e.z) < 0.05) o.on.push({ t: r.t, n: node(e.x, e.z) }); });
+      // 十字交叉
+      const d1x = s.q.x - s.p.x, d1z = s.q.z - s.p.z, d2x = o.q.x - o.p.x, d2z = o.q.z - o.p.z, den = d1x * d2z - d1z * d2x; if (Math.abs(den) < 1e-9) return;
+      const t = ((o.p.x - s.p.x) * d2z - (o.p.z - s.p.z) * d2x) / den, u = ((o.p.x - s.p.x) * d1z - (o.p.z - s.p.z) * d1x) / den;
+      if (t > 0 && t < 1 && u > 0 && u < 1) { const n = node(s.p.x + d1x * t, s.p.z + d1z * t); s.on.push({ t, n }); o.on.push({ t: u, n }); } }));
+    const A = { x: a.x, z: a.z, adj: [] }, B = { x: b.x, z: b.z, adj: [] };
+    [A, B].forEach(E => segs.forEach(s => { const r = proj(s, E); const n = node(r.x, r.z); s.on.push({ t: r.t, n }); }));
+    segs.forEach(s => { s.on.sort((u, v) => u.t - v.t); for (let i = 0; i + 1 < s.on.length; i++) link(s.on[i].n, s.on[i + 1].n); });
+    [A, B].forEach(E => nodes.forEach(n => { if (Math.hypot(n.x - E.x, n.z - E.z) < 40 && clear(E, n)) link(E, n); }));
+    const dist = new Map([[A, 0]]), prev = new Map(), Q = [A];
+    while (Q.length) { Q.sort((u, v) => dist.get(u) - dist.get(v)); const u = Q.shift(); if (u === B) break; u.adj.forEach(e => { const nd = dist.get(u) + e.w; if (nd < (dist.has(e.n) ? dist.get(e.n) : Infinity)) { dist.set(e.n, nd); prev.set(e.n, u); if (!Q.includes(e.n)) Q.push(e.n); } }); }
+    if (!dist.has(B)) return [b];
+    const out = []; let k = B; while (k && k !== A) { out.unshift(k === B ? b : { x: k.x, z: k.z }); k = prev.get(k); }
+    return out;
+  }
+  // 任意兩點的走法（1F）：兩點都在基地裡回傳 null（照舊用 1F 格子）；否則回傳路點，grid=true 的那段走 1F 格子
+  // 進出某區都經過區門內側那一點（gate），區內走 inner()
   function pathTo(from, to) {
     const fin = inSiteGrid(from), tin = inSiteGrid(to), fd = at(from.x, from.z), td = at(to.x, to.z), T = { x: to.x, z: to.z };
     if (fin && tin) return null;
-    if (td) {
-      if (fd === td) { const c = center(td), C = { x: c[0], z: c[1] }; return clear(from, T) ? [T] : [C, T]; }
-      const r = route(from, td.id); if (!r) return null; const pts = r.pts.slice(), last = pts[pts.length - 1];
-      if (!clear(last, T)) { const g = td.spur[td.spur.length - 1]; if (clear({ x: g[0], z: g[1] }, T)) pts.pop(); }
-      return out(pts.concat([T]));
-    }
-    if (tin) { const r = route(from, 'site'); if (!r) return null; return out([...r.pts, { ...T, grid: true }]); }
-    return [T];
-    function out(pts) {   // 人在某區裡、被設備擋住：先走到區中央再出發
-      if (fd && pts.length && !pts[0].grid && !clear(from, pts[0])) { const c = center(fd); pts.unshift({ x: c[0], z: c[1] }); }
-      return pts;
-    }
+    const gateIn = d => { const g = d.spur[d.spur.length - 1]; return { x: g[0], z: g[1] }; };
+    if (td && fd === td) return inner(td, from, T);
+    let start = from, pre = [];
+    if (fd) { const g = gateIn(fd); pre = inner(fd, from, g); start = g; }
+    let mid;
+    if (td) { const r = route(start, td.id); if (!r) return null; mid = r.pts.slice(0, -1); const g = gateIn(td); if (!mid.length || Math.hypot(mid[mid.length - 1].x - g.x, mid[mid.length - 1].z - g.z) > 0.05) mid.push(g); mid = mid.concat(inner(td, g, T)); }
+    else if (tin) { const r = route(start, 'site'); if (!r) return null; mid = [...r.pts, { ...T, grid: true }]; }
+    else mid = [T];
+    if (fd && mid.length && Math.hypot(mid[0].x - start.x, mid[0].z - start.z) < 0.05) mid.shift();
+    return pre.concat(mid);
   }
 
-  const API = { DISTRICTS, ORDER, SITE, EXITS, RING, SEGS, WORLD, LOAD, BUDGET, HEDGE, BLOCKS, inRect, segDist, distRect, walk, at, nameAt, loadStep, route, center, block, unblock, clear, pathTo };
+  const API = { lanesOf, DISTRICTS, ORDER, SITE, EXITS, RING, SEGS, WORLD, LOAD, BUDGET, HEDGE, BLOCKS, inRect, segDist, distRect, walk, at, nameAt, loadStep, route, center, block, unblock, clear, pathTo, inner };
   if (typeof module === 'object' && module.exports) module.exports = API;
   root.YUYU_DISTRICTS = API;
 })(typeof window !== 'undefined' ? window : globalThis);

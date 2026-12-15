@@ -25,13 +25,14 @@
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); return g;
   }
   function merge(T, parts) {   // [{ geo, m: Matrix4, color }] → 一個有頂點色的網格
-    const pos = [], col = [], nor = [], idx = []; const c = new T.Color(), v = new T.Vector3(), nm = new T.Matrix3();
+    const pos = [], col = [], nor = [], idx = [], uvs = []; const c = new T.Color(), v = new T.Vector3(), nm = new T.Matrix3();
     parts.forEach(({ geo, m, color }) => {
       const g = geo.index ? geo : geo, P = g.attributes.position, N = g.attributes.normal, base = pos.length / 3; c.set(color); nm.getNormalMatrix(m);
+      const U = g.attributes.uv; for (let i = 0; i < P.count; i++) uvs.push(U ? U.getX(i) : 0, U ? U.getY(i) : 0);
       for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(m); pos.push(v.x, v.y, v.z); v.fromBufferAttribute(N, i).applyMatrix3(nm).normalize(); nor.push(v.x, v.y, v.z); col.push(c.r, c.g, c.b); }
       if (g.index) for (let i = 0; i < g.index.count; i++) idx.push(base + g.index.getX(i)); else for (let i = 0; i < P.count; i++) idx.push(base + i);
     });
-    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(nor, 3)); g.setAttribute('color', new T.Float32BufferAttribute(col, 3)); g.setIndex(idx); return g;
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(nor, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uvs, 2)); g.setAttribute('color', new T.Float32BufferAttribute(col, 3)); g.setIndex(idx); return g;
   }
   const M4 = (T, x, y, z, ry = 0, sx = 1, sy = 1, sz = 1) => new T.Matrix4().compose(new T.Vector3(x, y, z), new T.Quaternion().setFromEuler(new T.Euler(0, ry, 0)), new T.Vector3(sx, sy, sz));
   function canvasTex(T, w, h, draw, rep) {
@@ -133,8 +134,22 @@
     const bench = new T.InstancedMesh(new T.BoxGeometry(1.6, 0.45, 0.5), std({ color: 0x9a7650, roughness: 0.7 }), benches.length);
     benches.forEach(([x, z], i) => bench.setMatrixAt(i, M4(T, x, 0.23, z, Math.atan2(along[0], along[1])))); G.add(bench);
     // 電流步道之類的區內導覽步道（Z2 起）：一條帶狀鋪面，區域色
-    if (d.lane) {
-      const segs = []; for (let i = 0; i + 1 < d.lane.length; i++) segs.push({ a: d.lane[i], b: d.lane[i + 1], hw: 0.9 });
+    // 區內分塊（Z3 起，例如 AI 園區的主館／實作教室／機電棟）：淡色地坪合成 1 個網格＋每塊一面立牌
+    if (d.zones && d.zones.length) {
+      const zpl = new T.PlaneGeometry(1, 1); zpl.rotateX(-Math.PI / 2);
+      const zp = d.zones.map((z, i) => ({ geo: zpl, m: M4(T, (z.rect[0] + z.rect[1]) / 2, 0.022, (z.rect[2] + z.rect[3]) / 2, 0, z.rect[1] - z.rect[0], 1, z.rect[3] - z.rect[2]), color: new T.Color(d.color).lerp(new T.Color(0xffffff), 0.55 + (i % 2) * 0.15) }));
+      const zm = new T.Mesh(merge(T, zp), new T.MeshLambertMaterial({ vertexColors: true })); zm.name = 'district-zones-' + d.id; zm.receiveShadow = true; G.add(zm);
+      const signTex = canvasTex(T, 1024, 64 * d.zones.length, (x, W, H) => { d.zones.forEach((z, i) => { x.fillStyle = d.color; x.fillRect(0, i * 64, W, 64); x.fillStyle = '#fff'; x.font = '800 36px "Noto Sans TC","WenQuanYi Zen Hei",sans-serif'; x.fillText(z.name, 18, i * 64 + 45); }); });
+      const sg = [], n = d.zones.length;
+      d.zones.forEach((z, i) => { const g2 = new T.PlaneGeometry(4.2, 0.3), uv = g2.attributes.uv; for (let k = 0; k < uv.count; k++) uv.setY(k, (n - 1 - i + uv.getY(k)) / n);
+        const cxz = (z.rect[0] + z.rect[1]) / 2; sg.push({ geo: g2, m: M4(T, cxz, 2.2, z.rect[3] - 0.4, 0), color: 0xffffff }); sg.push({ geo: g2.clone(), m: M4(T, cxz, 2.2, z.rect[3] - 0.42, Math.PI), color: 0xffffff }); });
+      const sm = new T.Mesh(merge(T, sg), std({ map: signTex, vertexColors: true, roughness: 0.6 })); sm.name = 'district-zone-signs-' + d.id; G.add(sm);
+      const posts = new T.InstancedMesh(new T.BoxGeometry(0.08, 2.1, 0.08), std({ color: 0x4a4f57, roughness: 0.5 }), n * 2);
+      d.zones.forEach((z, i) => [-1, 1].forEach((s2, k) => posts.setMatrixAt(i * 2 + k, M4(T, (z.rect[0] + z.rect[1]) / 2 + s2 * 2, 1.05, z.rect[3] - 0.41)))); G.add(posts);
+    }
+    const lanes = DW.lanesOf ? DW.lanesOf(d) : (d.lane ? [d.lane] : []);
+    if (lanes.length) {
+      const segs = []; lanes.forEach(L => { for (let i = 0; i + 1 < L.length; i++) segs.push({ a: L[i], b: L[i + 1], hw: 0.9 }); });
       const laneM = std({ color: new T.Color(d.color).lerp(new T.Color(0xffffff), 0.25), roughness: 0.6 }), lane = new T.Mesh(quadStrip(T, segs, 0.028), laneM); lane.name = 'district-lane-' + d.id; lane.receiveShadow = true; G.add(lane);
     }
     G.traverse(o => { if (o.isMesh) { o.castShadow = false; o.userData.noNav = true; } });
@@ -198,7 +213,10 @@
         if (st === 'near') { E.buildNear().visible = true; E.far.visible = false; if (!VIEW.state.built.includes(d.id)) VIEW.state.built.push(d.id); }
         else { if (E.near) E.near.visible = false; E.far.visible = true; }
       });
-      if (VIEW.dgs) VIEW.dgs.forEach(c => (c.visible = outdoor && load[c.userData.district] === 'near'));
+      // 區內每件設備再按距離開關（手機 24 m、桌機 45 m）：機櫃拆解站這類零件多的，站在大樓門口不必畫
+      const lite = !!(O.GFX && (O.GFX.lite || O.GFX.lvl !== 'high')), R2 = (lite ? 24 : 45) ** 2;
+      if (VIEW.dgs) VIEW.dgs.forEach(c => { const on = outdoor && load[c.userData.district] === 'near'; c.visible = on;
+        if (on) c.children.forEach(it => { const dx = it.position.x - p.x, dz = it.position.z - p.z; it.visible = dx * dx + dz * dz < R2; }); });
       VIEW.state.load = { ...load };
     },
   });

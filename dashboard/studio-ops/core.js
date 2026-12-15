@@ -100,7 +100,7 @@
     { re: /播報|新聞牆|交叉|走勢|曲線|兩條線/, venue: '3F 金融辦公室・數據播報牆', owner: '數漂人', ownerId: 'analyst', go: 'scan' },
     { re: /股|量化|證據|估值|財報|籌碼|關卡/, venue: '3F 金融辦公室・量化證據桌', owner: '秤島匠', ownerId: 'fin-model', go: 'quant' },
     { re: /電|發電|輸配|儲能|電池|燃料電池|電網/, venue: '電力四站（RF／1F 戶外／B1）', owner: '巡脈人', ownerId: 'facility', go: 'power' },
-    { re: /伺服器|GPU|HBM|封裝|載板|晶片|機櫃|散熱|水冷/, venue: '3F AI 伺服器總台', owner: '引覽客', ownerId: 'tour-guide', go: 'hub' },
+    { re: /伺服器|GPU|HBM|封裝|載板|晶片|機櫃|散熱|水冷/, venue: 'AI 伺服器園區總台', owner: '引覽客', ownerId: 'tour-guide', go: 'hub' },
     { re: /查|資料|研究|書|原文/, venue: '3F 投資研究圖書館', owner: '遠鏡客', ownerId: 'researcher', go: 'archive' },
   ];
   function route(text) {
