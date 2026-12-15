@@ -617,7 +617,7 @@ body:not(.ow) #owMap,body:not(.ow) #owPrompt,body:not(.ow) #owTalk{display:none}
     // 走進新房間：上方淡淡浮出房名
     const dn = out && DW ? DW.nameAt(d.body.position.x, d.body.position.z) : '', dd = dn && DW.at(d.body.position.x, d.body.position.z);
     const r = out ? (dn ? '戶外・' + dn : O.SITE ? '戶外・' + O.SITE.nameAt(d.body.position.x, d.body.position.z) : '戶外') : ((O.roomAt(d.fi, d.body.position.x, d.body.position.z) || {}).name || '');
-    if (r !== S.room) { if (r && S.room !== null && !out) toast(r, FL[d.fi].tag); else if (dd && S.room !== null) toast(dd.name, `${dd.batch} 施工中・${dd.note}`); S.room = r; }
+    if (r !== S.room) { if (r && S.room !== null && !out) toast(r, FL[d.fi].tag); else if (dd && S.room !== null) toast(dd.name, dd.open ? `${dd.batch} 已開放・${dd.note}・走近站點按互動` : `${dd.batch} 施工中・${dd.note}`); S.room = r; }
     // 互動提示（一顆按鈕：滑鼠點、手指點、鍵盤 E／Enter 都可以）
     S.near = S.sheet || S.fade ? null : nearest();
     if (S.near && S.near.k !== 'gymbusy') { const lab = `<kbd aria-hidden="true">${touchDev ? '點' : 'E'}</kbd>${esc(S.near.label)}`; if (prompt.innerHTML !== lab) { prompt.innerHTML = lab; prompt.setAttribute('aria-label', S.near.label); } prompt.classList.add('on'); }
