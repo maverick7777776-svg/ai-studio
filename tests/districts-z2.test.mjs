@@ -32,7 +32,7 @@ test('districts-z2: 四站原樣搬入——id、題目、模型、批次、研�
   const card = JSON.parse(src('../dashboard/ai-server/power-s2.json'));
   assert.deepEqual(J(card.topics.map(t => t.id)), J(P.map(s => s.id)), '研究卡沒動、和四站同順序');
   Object.entries(SRC).forEach(([k, [w, d]]) => assert.ok(AIS.includes(`${k}: {`) && new RegExp(`${k}: \\{[^}]*size: \\[${w}, [\\d.]+, ${d}\\]`).test(AIS), `${k} 尺寸和 ai-server.js 一致`));
-  assert.equal(power.open, 'Z2'); assert.ok(D.DISTRICTS.filter(d => d.open).every(d => ['power', 'ai'].includes(d.id)), '依 #136 順序：Z2 電力、Z3 AI 之外還沒搬');
+  assert.equal(power.open, 'Z2'); assert.ok(D.DISTRICTS.every(d => d.open), 'Z2–Z6 全開放');
 });
 
 test('districts-z2: 四站都在電力公園樹籬內、彼此留走道、站位面向設備且站得上去；電流步道照順序經過四站', () => {
@@ -73,7 +73,7 @@ test('districts-z2: 畫面——告示改「已搬入」、步道 1 個繪製、
   const s = V.stats(near), w = V.stats(lite.world.group);
   assert.ok(s.calls + w.calls <= 30, `電力公園近景＋大道 ${s.calls + w.calls} 次（四站另計，見瀏覽器實測）`);
   const far = V.buildFar(T, power), fs1 = V.stats(far); assert.equal(fs1.calls, 1); assert.ok(fs1.tris >= 12 * 5 + 2, '遠景有四站量體');
-  const other = V.buildNear(T, D.DISTRICTS.find(d => d.id === 'finance')); assert.ok(!other.children.some(o => /lane/.test(o.name)), '還沒搬的區沒有步道');
+  const other = V.buildNear(T, D.DISTRICTS.find(d => d.id === 'finance')); assert.ok(other.children.some(o => /lane/.test(o.name)), '金融街有步道');
 });
 
 test('districts-z2: 接線——ai-server 把分區站放進 district 群組並登記佔地、分區畫面依距離顯示且不跟 1F 室內一起藏、goTo 走 pathTo', () => {
