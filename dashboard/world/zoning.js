@@ -63,10 +63,16 @@
       name: '電力（第二季）助理工作區',
       source: { from: 'learn.invest 第二季：電力', status: '卡關', reason: 'Instagram 登入牆／429 限流，雲端讀不到全文', recap: { from: 'learn.invest 第一季速覽：AI 伺服器 14 集', status: '卡關' }, paid: '跳過' },
       stations: [
-        { id: 'gen', topic: '發電', floor: 'RF', room: 'mech', kind: 'bench', model: 'turbine', batch: 5, anchor: { x: 11.4, z: -8.6 }, stand: { x: 11.4, z: -7.4, h: PI }, why: '屋頂機電區旁就是太陽能板（第 12 集電網），發電端放最上面' },
-        { id: 'grid', topic: '輸配電', floor: '1F', room: 'site-east', outdoor: true, kind: 'bench', model: 'transformer', batch: 5, anchor: { x: 15.6, z: -13.4 }, stand: { x: 15.6, z: -14.75, h: 0 }, why: '台電進線、變電箱在大樓外東側，真實大樓也是外面接進來；東牆外只有 1.4 m 步道，設備放東北角緊鄰東側步道' },
-        { id: 'storage', topic: '機房旁儲能', floor: 'B1', room: 'parking', kind: 'bench', model: 'battery', batch: 5, anchor: { x: 11.5, z: -7.4 }, stand: { x: 11.5, z: -6.2, h: PI }, why: '停車層東端，正下方是 B2 加壓機房，電氣室在同側；貨櫃式電池獨立防火區隔' },
-        { id: 'fuelcell', topic: '燃料電池', floor: '1F', room: 'site-north', outdoor: true, kind: 'bench', model: 'fuelcell', batch: 5, anchor: { x: -18.4, z: -13.6 }, stand: { x: -18.4, z: -14.95, h: 0 }, why: '機房旁現地發電機組放北側後院西段，和東北角輸配電相隔約 34 m，不擠' },
+        // Z2（2026-12-15 老闆批准 #136 選 A）：四站原樣搬進主大樓東北側「電力公園」，沿電流步道排成 發電→輸配電→儲能→燃料電池。
+        // 站 id、模型、研究卡、派工單、證據卡、存檔鍵（p-gen 等）都不變；movedFrom 記原位置。
+        { id: 'gen', topic: '發電', floor: '1F', room: 'district-power', district: 'power', outdoor: true, kind: 'bench', model: 'turbine', batch: 5, anchor: { x: 60, z: -22 }, stand: { x: 60, z: -23.35, h: 0 },
+          movedFrom: { floor: 'RF', room: 'mech', anchor: { x: 11.4, z: -8.6 } }, why: '電流步道第一站：發電端；進區門右手邊第一個看到' },
+        { id: 'grid', topic: '輸配電', floor: '1F', room: 'district-power', district: 'power', outdoor: true, kind: 'bench', model: 'transformer', batch: 5, anchor: { x: 90, z: -22 }, stand: { x: 90, z: -23.35, h: 0 },
+          movedFrom: { floor: '1F', room: 'site-east', anchor: { x: 15.6, z: -13.4 } }, why: '第二站：升壓、輸電、變電、配電，和發電站同一排，步道沿線看得到電從哪裡來' },
+        { id: 'storage', topic: '機房旁儲能', floor: '1F', room: 'district-power', district: 'power', outdoor: true, kind: 'bench', model: 'battery', batch: 5, anchor: { x: 90, z: -47 }, stand: { x: 90, z: -45.65, h: PI },
+          movedFrom: { floor: 'B1', room: 'parking', anchor: { x: 11.5, z: -7.4 } }, why: '第三站：貨櫃式電池在園區北端，和其他站隔開（獨立防火區隔）' },
+        { id: 'fuelcell', topic: '燃料電池', floor: '1F', room: 'district-power', district: 'power', outdoor: true, kind: 'bench', model: 'fuelcell', batch: 5, anchor: { x: 60, z: -47 }, stand: { x: 60, z: -45.65, h: PI },
+          movedFrom: { floor: '1F', room: 'site-north', anchor: { x: -18.4, z: -13.6 } }, why: '第四站：現地發電機組，在步道終點，往北就是 AI 伺服器園區方向' },
       ],
     },
     // 工作室營運四件事（2026-12-14 20:36 老闆：把漏掉的重點併進建造候選；分散到合適樓層、走得到、真能做事）

@@ -4,6 +4,7 @@
  * 第 2 批：2F AI 實作教室第 2–6 站（晶圓、TSV、HBM 堆疊、CoWoS、載板）。第 3 批：B2 第 9–11 站（冷板、熱交換、電源架）、RF 第 12 站（電塔）。
  * 第 4 批：4F 測試實驗室第 13–14 站（燒機、主機板）、2F 會議室白板（開會→紀錄→派工）、3F 金融辦公室量化證據桌。
  * 第 5 批：第二季電力四站：RF 機電區發電、1F 戶外東北角輸配電、B1 停車層儲能、1F 戶外北側燃料電池（研究卡 dashboard/ai-server/power-s2.json）。
+ * 開放世界 Z2（2026-12-15）：四站原樣搬進「電力公園」（zoning.js power.stations[].district='power'），掛在 1F 群組下的 district-power 子群組，由 realism/districts.js 依距離顯示。
  * 位置與分站都讀 dashboard/world/zoning.js；每集內容讀 dashboard/ai-server/teardown-1-14.json；規則在 dashboard/ai-server/core/stations.js。
  * 這是助理工作區，不是展覽：每站都能查資料（翻原集與研究書）、看分析（研究卡）、開派工單、把證據送 3F 金融辦公室證據桌；
  * 量化只當證據層，不是買賣訊號、不接下單；106 家只畫來源有的分段計數與具名 4 家，其餘標待補，不編造。
@@ -22,7 +23,7 @@
   const nowIso = () => new Date(Date.now() + 8 * 3600e3).toISOString().replace('Z', '+08:00');
   const ROOM_NAME = { rnd: 'AI 開發區', lab: '測試實驗室', workshop: 'AI 實作教室', pumps: '加壓機房', tanks: '水箱室', elec: '電氣室', solar: '太陽能板', intel: '分析區',
     mech: '機電區', parking: '停車層', 'site-east': '戶外東北角', 'site-north': '戶外北側', meet: '會議室', fin: '金融辦公室' };
-  const where = s => `${s.floor} ${ROOM_NAME[s.room] || s.room}`;
+  const where = s => { if (s.district && window.YUYU_DISTRICTS) { const d = window.YUYU_DISTRICTS.DISTRICTS.find(q => q.id === s.district); if (d) return `${d.name}（主大樓東北側，沿環園大道）`; } return `${s.floor} ${ROOM_NAME[s.room] || s.room}`; };
 
   /* ---------- 資料：teardown 用 fetch（不改原檔），存檔用 localStorage（壞檔退備份） ---------- */
   function load() {
@@ -646,7 +647,7 @@ ${mechHtml(c.mechanism)}
   window.AI_SERVER = { near, open, walkTo, walkHub, walkPower, walkWork, S, get plan() { return PLAN; }, get data() { return DATA; }, get power() { return PDATA; }, get powerPlan() { return PPLAN; }, BATCH };
 
   /* 戶外兩站（1F 東北角輸配電、北側燃料電池）：戶外走位格是外觀檔的 site.block 算的，把設備範圍加進去，老闆和同事會繞開 */
-  const outdoorBlocks = () => ZN.power.stations.filter(s => s.outdoor && s.batch <= BATCH).map(s => { const md = MODELS[s.model] || { size: [1.5, 1, 1] }, hw = md.size[0] / 2 + 0.1, hd = md.size[2] / 2 + 0.12, h = s.stand.h || 0,
+  const outdoorBlocks = (inDistrict = false) => ZN.power.stations.filter(s => s.outdoor && s.batch <= BATCH && !!s.district === inDistrict).map(s => { const md = MODELS[s.model] || { size: [1.5, 1, 1] }, hw = md.size[0] / 2 + 0.1, hd = md.size[2] / 2 + 0.12, h = s.stand.h || 0,
     ex = Math.abs(Math.cos(h)) * hw + Math.abs(Math.sin(h)) * hd, ez = Math.abs(Math.sin(h)) * hw + Math.abs(Math.cos(h)) * hd; return [s.anchor.x - ex, s.anchor.x + ex, s.anchor.z - ez, s.anchor.z + ez]; });
   if (window.OFFICE_FACADE && !window.OFFICE_FACADE.__aisPatched) {
     const F = window.OFFICE_FACADE, b0 = F.build;
@@ -654,6 +655,8 @@ ${mechHtml(c.mechanism)}
     F.__aisPatched = true;
   }
   window.AI_SERVER.outdoorBlocks = outdoorBlocks;
+  // Z2：搬進電力公園的站在大樓基地外，佔地登記給分區走路規則（老闆繞開設備）
+  if (window.YUYU_DISTRICTS) { const DW = window.YUYU_DISTRICTS; DW.unblock('ai-server'); outdoorBlocks(true).forEach(r => DW.block(r, 'ai-server')); }
 
   /* ---------- 掛進大樓 ---------- */
   load();
@@ -671,7 +674,10 @@ ${mechHtml(c.mechanism)}
     },
     floor(fl, fi, g, h) {   // 戶外設備掛在 1F 樓層群組（人在戶外時 1F 照常顯示）
       T = (h && h.T) || window.THREE;
-      ZN.power.stations.forEach(s => { if (!s.outdoor || s.batch > BATCH || fl.tag !== s.floor) return; buildBench('p-' + s.id, s, g); });
+      const dg = {};   // 搬進分區的站放進各區自己的群組：分區載入管顯示（走近才畫），人在遠區時不跟著 1F 室內一起藏
+      ZN.power.stations.forEach(s => { if (!s.outdoor || s.batch > BATCH || fl.tag !== s.floor) return;
+        let host = g; if (s.district) { host = dg[s.district] || (dg[s.district] = new T.Group()); if (!host.parent) { host.name = 'district-' + s.district; host.userData.district = s.district; host.visible = false; g.add(host); } }
+        buildBench('p-' + s.id, s, host); });
     },
     tick(t, dt) { const d = Math.min(0.1, dt || 0.016); rackTick(d); benchTick(d); },
   });
