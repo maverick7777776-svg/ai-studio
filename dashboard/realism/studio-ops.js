@@ -121,10 +121,13 @@
 
   /* ---------- 開放世界：靠近提示、開面板 ---------- */
   const LABEL = { secretary: '秘書派工台：交代事情、提醒、交接', gov: '多角色治理監控室：角色狀態、關卡、告警', create: 'AI 創作互動台：自己做海報或分鏡', scan: '數據播報牆：播放、拖曳、看交叉點' };
+  const DLABEL = { scan: '數據播報牆：播放、拖曳、看交叉點', quant: '量化證據桌：整理證據卡（證據不是訊號）', macro: '總經簡報牆：播報牆總經資料', gov: LABEL.gov, secretary: LABEL.secretary, create: LABEL.create, gallery: '作品展示牆：看與存作品', 'life-rest': '住宅休息艙：休息打卡', 'life-food': '戶外食堂露台：點餐記錄', 'life-event': '活動會展廳：活動報名', 'life-run': '公園跑道：跑圈記錄' };
   function near(fi, x, z) {
     for (const v of ZN.ops.venues) { if (v.batch > BATCH || fi !== FLI(v.floor)) continue; const d = Math.hypot(x - v.stand.x, z - v.stand.z); if (d < 1.3) return { id: v.id, dist: d, label: LABEL[v.id] }; }
+    if (fi === FLI('1F')) for (const v of (ZN.districtVenues || [])) { const d = Math.hypot(x - v.stand.x, z - v.stand.z); if (d < 1.6) return { id: 'district-' + v.id, dist: d, label: DLABEL[v.id] || v.name }; }
     return null;
   }
+  function walkDistrict(id) { const v = (ZN.districtVenues || []).find(q => q.id === id), ow = OW(); if (v && ow) ow.goTo(FLI('1F'), v.stand.x, v.stand.z, v.stand.h, () => open('district-' + id)); }
   function walk(id) { const v = V(id), ow = OW(); if (v && ow) ow.goTo(FLI(v.floor), v.stand.x, v.stand.z, v.stand.h, () => open(id)); }
   // 派工單「走去處理」：依派到的場地自己走過去
   function goVenue(t) {
@@ -200,8 +203,26 @@ ${t.status !== '完成' ? `<div><button type="button" data-act="go">走去處理
       if (!a) { ow.toast('先寫標題', ''); return; } a.motifs = el.querySelector('#artM').value.split(/\s+/).filter(Boolean); S.current = a; renderArt(cv.getContext('2d'), a, 600, 600); drawArt(); }
     el.querySelectorAll('[data-sig]').forEach(b => (b.onclick = () => { const c = S.state.creations.find(q => q.sig === b.dataset.sig); if (!c) return; S.current = Q.compose({ title: c.title, palette: c.palette, layout: c.layout, seed: c.seed }); renderArt(cv.getContext('2d'), S.current, 600, 600); drawArt(); }));
   }
-  function open(id) { const ow = OW(); if (!ow) return; css(); if (id === 'secretary') openSecretary(); else if (id === 'gov') openGov(); else if (id === 'create') openCreate(); else if (id === 'scan' && window.NEWSWALL) window.NEWSWALL.open(); }
-  window.STUDIO_OPS = { near, open, walk, S, BATCH, report, renderArt };
+  const LIFE_KEY = 'yuyuLifeDistrict';
+  const lifeState = () => { try { return { rest: [], food: [], event: [], laps: [], ...JSON.parse(localStorage.getItem(LIFE_KEY) || '{}') }; } catch (e) { return { rest: [], food: [], event: [], laps: [] }; } };
+  const lifeSave = st => { try { localStorage.setItem(LIFE_KEY, JSON.stringify(st)); } catch (e) {} };
+  function openLife(id) {
+    const ow = OW(), st = lifeState(), at = () => new Date().toLocaleString('zh-TW');
+    const rec = (key, val) => { st[key].push({ at: at(), val }); lifeSave(st); ow.toast('已記錄', val); openLife(id); };
+    if (id === 'life-rest') ow.sheet('住宅休息艙', [{ label: '休息打卡', sub: '記錄一次休息', fn: () => rec('rest', '休息') }], `<p>已休息 ${st.rest.length} 次${st.rest.length ? '，最近 ' + esc(st.rest[st.rest.length - 1].at) : ''}。老闆作息 23:00–06:00，離線成長照常結算、同一刺激不重複。</p>`, 'ops');
+    else if (id === 'life-food') { const el = ow.sheet('戶外食堂露台', [{ label: '送出點餐', sub: '記錄到食堂', fn: () => rec('food', el.querySelector('#lifeMenu').value) }], `<div class="row"><label>今日菜單</label><select id="lifeMenu"><option>珍珠奶茶＋飯糰</option><option>雞胸沙拉</option><option>味噌湯＋烤魚</option><option>蔬菜咖哩</option></select></div><p>已點 ${st.food.length} 次${st.food.length ? '，最近：' + esc(st.food[st.food.length - 1].val) : ''}。菜單接 9F 廚房概念，不另蓋廚房。</p>`, 'ops'); }
+    else if (id === 'life-event') { const el = ow.sheet('活動會展廳', [{ label: '報名活動', sub: '記錄報名', fn: () => rec('event', el.querySelector('#lifeEv').value) }], `<div class="row"><label>本週活動</label><select id="lifeEv"><option>尾牙籌備會</option><option>季節市集</option><option>作品發表會</option><option>晨跑團</option></select></div><p>已報名 ${st.event.length} 次${st.event.length ? '，最近：' + esc(st.event[st.event.length - 1].val) : ''}。</p>`, 'ops'); }
+    else ow.sheet('公園跑道', [{ label: '完成一圈', sub: '記錄跑圈', fn: () => rec('laps', '1 圈') }], `<p>已跑 ${st.laps.length} 圈${st.laps.length ? '，最近 ' + esc(st.laps[st.laps.length - 1].at) : ''}。晨跑 06:30，動作技巧影響結算（健身房教練評估）。</p>`, 'ops');
+  }
+  function open(id) { const ow = OW(); if (!ow) return; css();
+    if (String(id).startsWith('district-')) { const k = id.slice(9);
+      if (k === 'scan' || k === 'macro') { if (window.NEWSWALL) window.NEWSWALL.open(); }
+      else if (k === 'quant') { if (window.AI_SERVER) window.AI_SERVER.open('quant'); }
+      else if (k.startsWith('life-')) openLife(k);
+      else open(k === 'gallery' ? 'create' : k);
+      return; }
+    if (id === 'secretary') openSecretary(); else if (id === 'gov') openGov(); else if (id === 'create') openCreate(); else if (id === 'scan' && window.NEWSWALL) window.NEWSWALL.open(); }
+  window.STUDIO_OPS = { near, open, walk, walkDistrict, openLife, S, BATCH, report, renderArt };
 
   /* ---------- 掛進大樓 ---------- */
   load();
