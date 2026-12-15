@@ -3873,7 +3873,10 @@ function frame() {
     const anchor = d.head.getWorldPosition(av).add(UP);
     const onShow = focus != null && d.fi === focus && !d.hidden && !d.riding;   // 全棟時不顯示名牌與職位，點進那層才顯示
     if (!onShow) { d.tag.classList.add('hidden'); d.say.classList.add('hidden'); return; }
+    // 開放世界走遠（例如到了各分區）：35 m 外或在鏡頭後面的人不掛名牌，不然大樓裡的人名會浮在遠處天空
+    if ((window.OPENWORLD && OPENWORLD.active && anchor.distanceTo(camera.position) > 35)) { d.tag.classList.add('hidden'); d.say.classList.add('hidden'); return; }
     sv.copy(anchor).project(camera);
+    if (sv.z > 1) { d.tag.classList.add('hidden'); d.say.classList.add('hidden'); return; }
     cand.push({ d, x: (sv.x * 0.5 + 0.5) * innerWidth, y: (-sv.y * 0.5 + 0.5) * innerHeight, z: sv.z });
   });
   // 名牌和對白不要疊在一起：離鏡頭近的先放，放不下的先藏
@@ -3893,7 +3896,10 @@ function frame() {
   if (nearNow !== lastNear) { lastNear = nearNow; dolls.forEach(d => d.outlines.forEach(o => (o.visible = nearNow))); }
   roomLabels.forEach(l => {
     const on = !!l.room && focus === l.floor;   // 全棟時不掛樓層牌，進到那層才顯示房間名
-    l.el.classList.toggle('hidden', !on); if (on) { l.pos.copy(l.local); l.pos.y += floorGroups[l.floor].position.y; project(l.pos, l.el, 12); }
+    if (!on) { l.el.classList.add('hidden'); return; }
+    l.pos.copy(l.local); l.pos.y += floorGroups[l.floor].position.y;
+    if (window.OPENWORLD && OPENWORLD.active && l.pos.distanceTo(camera.position) > 35) { l.el.classList.add('hidden'); return; }   // 走到分區時，大樓房間名不浮在遠處
+    l.el.classList.remove('hidden'); project(l.pos, l.el, 12);
   });
   fallPts.visible = focus == null; if (fallPts.visible) stepFall(dt, t);   // 進到樓層裡就不顯示戶外的落葉雨點
   if (window.WEATHER && WEATHER.tick) { try { WEATHER.tick(dt, t); } catch (e) { /* 天氣出錯不影響場景 */ } }
