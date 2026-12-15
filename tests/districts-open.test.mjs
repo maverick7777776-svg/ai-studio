@@ -14,7 +14,7 @@ for (const f of ['world/zoning.js', 'world/districts.js', 'realism/districts.js'
 const D = ctx.YUYU_DISTRICTS, V = ctx.YUYU_DISTRICTS_VIEW, T = ctx.THREE;
 const power = D.DISTRICTS.find(d => d.id === 'power'), ai = D.DISTRICTS.find(d => d.id === 'ai');
 
-test('districts-open: 電力 4 站、AI 總台＋14 站都有站體與招牌，未開放區沒有', () => {
+test('districts-open: 電力 4 站、AI 總台＋14 站都有站體與招牌', () => {
   assert.equal(V.stationsOf(power).length, 4);
   assert.equal(V.stationsOf(ai).length, 15);
   for (const d of [power, ai]) {
@@ -25,8 +25,7 @@ test('districts-open: 電力 4 站、AI 總台＋14 站都有站體與招牌，�
     const s = V.stats(near); assert.ok(s.calls <= 25, `${d.name} 近景 ${s.calls} 次繪製（手機預算）`); assert.equal(s.lights, 0);
     assert.equal(V.stats(V.buildFar(T, d)).calls, 1, d.name + ' 遠景仍 1 個網格');
   }
-  const fin = D.DISTRICTS.find(d => d.id === 'finance');
-  assert.equal(V.stationsOf(fin).length, 0, '未開放區不假裝有站');
+  assert.ok(D.DISTRICTS.every(d => d.open), '六區全開放');
 });
 
 test('districts-open: 進區提示與告示不再把已開放區寫成施工中', () => {

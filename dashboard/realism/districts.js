@@ -104,7 +104,7 @@
     const ZN = window.YUYU_ZONING; if (!ZN || !d.open) return [];
     if (d.id === 'power') return (ZN.power.stations || []).filter(s => s.district === 'power').map(s => ({ s, label: `電力・${s.topic}` }));
     if (d.id === 'ai') return [{ s: ZN.aiServer.hub, label: 'AI 伺服器總台' }, ...(ZN.aiServer.stations || []).filter(s => s.district === 'ai').map(s => ({ s, label: `第 ${s.ep} 集站` }))];
-    return [];
+    return (ZN.districtVenues || []).filter(v => v.district === d.id).map(v => ({ s: v, label: v.name }));
   }
   function buildStations(T, d) {
     const items = stationsOf(d); if (!items.length) return null;
@@ -120,7 +120,7 @@
     });
     // 站體：電力四站各一座涼亭；AI 園區按分塊蓋展館雨棚（站距只有 1.3 m 的實作教室不能一站一亭，會互壓）
     const halls = [];
-    if (d.id === 'power') items.forEach(({ s, label }) => halls.push({ label, list: [{ s }] }));
+    if (d.id !== 'ai') items.forEach(({ s, label }) => halls.push({ label, list: [{ s }] }));
     else {
       halls.push({ label: 'AI 伺服器總台', list: items.filter(i => !i.s.ep) });
       (d.zones || []).filter(z => z.id !== 'plaza').forEach(z => {
