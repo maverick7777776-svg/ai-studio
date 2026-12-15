@@ -22,36 +22,40 @@
     aiServer: {
       name: 'AI 伺服器 1–14 集助理工作區',
       rule: '助理工作區不是展覽：查資料、做分析、開會、支援量化；原集鎖定不改內容順序',
-      hub: { floor: '3F', room: 'intel', name: 'AI 伺服器總台', batch: 1,
-        anchor: { x: 13.42, z: -6.4 }, stand: { x: 12.15, z: -6.4, h: PI / 2 } },
-      segments: { upstream: '2F', midstream: '4F', downstream: 'B2＋RF' },
+      // 開放世界 Z3（2026-12-15 老闆批准 #136 選 A）：總台與 14 站原樣搬進主大樓北側「AI 伺服器園區」。
+      // 同一間房裡的站整組平移（相對位置、朝向都不變）；研究卡、拆解、派工、證據、存檔鍵都沿用；原位置記 movedFrom。
+      // 園區分四塊：主館（中游 1、7、8、13、14）、實作教室（上游 2–6）、機電棟（下游 9–11）、電網（12）；總台在區門內的入口廣場。
+      hub: { floor: '1F', room: 'district-ai', district: 'ai', outdoor: true, zone: 'plaza', name: 'AI 伺服器總台', batch: 1, freestanding: true,
+        anchor: { x: 5.27, z: -48 }, stand: { x: 4.0, z: -48, h: PI / 2 }, movedFrom: { floor: '3F', room: 'intel', anchor: { x: 13.42, z: -6.4 } } },
+      segments: { upstream: '實作教室', midstream: '主館', downstream: '機電棟＋電網' },
+      // 園區分塊（zone）的範圍在 dashboard/world/districts.js 的 ai.zones（單一來源）
       stations: [
-        { ep: 1, floor: '4F', room: 'rnd', kind: 'rack', batch: 1, anchor: { x: -14.4, z: -5.6 }, stand: { x: -12.3, z: -5.6, h: -PI / 2 } },
-        { ep: 2, floor: '2F', room: 'workshop', kind: 'bench', model: 'wafer', batch: 2, anchor: { x: 2.2, z: 3.3 }, stand: { x: 1.1, z: 3.3, h: PI / 2 } },
-        { ep: 3, floor: '2F', room: 'workshop', kind: 'bench', model: 'tsv', batch: 2, anchor: { x: 2.2, z: 4.6 }, stand: { x: 1.1, z: 4.6, h: PI / 2 } },
-        { ep: 4, floor: '2F', room: 'workshop', kind: 'bench', model: 'hbm', batch: 2, anchor: { x: 2.2, z: 5.9 }, stand: { x: 1.1, z: 5.9, h: PI / 2 } },
-        { ep: 5, floor: '2F', room: 'workshop', kind: 'bench', model: 'cowos', batch: 2, anchor: { x: 2.2, z: 7.2 }, stand: { x: 1.1, z: 7.2, h: PI / 2 } },
-        { ep: 6, floor: '2F', room: 'workshop', kind: 'bench', model: 'substrate', batch: 2, anchor: { x: 2.2, z: 8.5 }, stand: { x: 1.1, z: 8.5, h: PI / 2 } },
-        { ep: 7, floor: '4F', room: 'rnd', kind: 'kiosk', batch: 1, anchor: { x: 2.66, z: -6.3 }, stand: { x: 1.62, z: -6.3, h: PI / 2 } },
-        { ep: 8, floor: '4F', room: 'rnd', kind: 'kiosk', batch: 1, anchor: { x: 2.66, z: -4.2 }, stand: { x: 1.62, z: -4.2, h: PI / 2 } },
-        { ep: 9, floor: 'B2', room: 'pumps', kind: 'bench', model: 'coldplate', batch: 3, anchor: { x: 11.4, z: -8.2 }, stand: { x: 11.4, z: -7.0, h: PI } },
-        { ep: 10, floor: 'B2', room: 'tanks', kind: 'bench', model: 'heatx', batch: 3, anchor: { x: -13.3, z: -5.4 }, stand: { x: -13.3, z: -4.2, h: PI } },
-        { ep: 11, floor: 'B2', room: 'elec', kind: 'bench', model: 'psu', batch: 3, anchor: { x: 6.3, z: 9.2 }, stand: { x: 6.3, z: 8.1, h: 0 } },
-        { ep: 12, floor: 'RF', room: 'solar', kind: 'bench', model: 'pylon', batch: 3, anchor: { x: -8.9, z: -3.4 }, stand: { x: -8.9, z: -2.25, h: PI } },
-        { ep: 13, floor: '4F', room: 'lab', kind: 'bench', model: 'burnin', batch: 4, anchor: { x: 5.4, z: -8.2 }, stand: { x: 5.4, z: -7.0, h: PI } },
-        { ep: 14, floor: '4F', room: 'lab', kind: 'bench', model: 'pcb', batch: 4, anchor: { x: 9.8, z: -8.2 }, stand: { x: 9.8, z: -7.0, h: PI } },
+        { ep: 1, floor: '1F', room: 'district-ai', district: 'ai', outdoor: true, zone: 'main', kind: 'rack', batch: 1, anchor: { x: -18, z: -56 }, stand: { x: -15.9, z: -56, h: -PI / 2 }, movedFrom: { floor: '4F', room: 'rnd' } },
+        { ep: 2, floor: '1F', room: 'district-ai', district: 'ai', outdoor: true, zone: 'workshop', kind: 'bench', model: 'wafer', batch: 2, anchor: { x: 12, z: -59.7 }, stand: { x: 10.9, z: -59.7, h: PI / 2 }, movedFrom: { floor: '2F', room: 'workshop' } },
+        { ep: 3, floor: '1F', room: 'district-ai', district: 'ai', outdoor: true, zone: 'workshop', kind: 'bench', model: 'tsv', batch: 2, anchor: { x: 12, z: -58.4 }, stand: { x: 10.9, z: -58.4, h: PI / 2 }, movedFrom: { floor: '2F', room: 'workshop' } },
+        { ep: 4, floor: '1F', room: 'district-ai', district: 'ai', outdoor: true, zone: 'workshop', kind: 'bench', model: 'hbm', batch: 2, anchor: { x: 12, z: -57.1 }, stand: { x: 10.9, z: -57.1, h: PI / 2 }, movedFrom: { floor: '2F', room: 'workshop' } },
+        { ep: 5, floor: '1F', room: 'district-ai', district: 'ai', outdoor: true, zone: 'workshop', kind: 'bench', model: 'cowos', batch: 2, anchor: { x: 12, z: -55.8 }, stand: { x: 10.9, z: -55.8, h: PI / 2 }, movedFrom: { floor: '2F', room: 'workshop' } },
+        { ep: 6, floor: '1F', room: 'district-ai', district: 'ai', outdoor: true, zone: 'workshop', kind: 'bench', model: 'substrate', batch: 2, anchor: { x: 12, z: -54.5 }, stand: { x: 10.9, z: -54.5, h: PI / 2 }, movedFrom: { floor: '2F', room: 'workshop' } },
+        { ep: 7, floor: '1F', room: 'district-ai', district: 'ai', outdoor: true, zone: 'main', kind: 'kiosk', batch: 1, anchor: { x: -9, z: -62 }, stand: { x: -10.04, z: -62, h: PI / 2 }, movedFrom: { floor: '4F', room: 'rnd' } },
+        { ep: 8, floor: '1F', room: 'district-ai', district: 'ai', outdoor: true, zone: 'main', kind: 'kiosk', batch: 1, anchor: { x: -9, z: -59.9 }, stand: { x: -10.04, z: -59.9, h: PI / 2 }, movedFrom: { floor: '4F', room: 'rnd' } },
+        { ep: 9, floor: '1F', room: 'district-ai', district: 'ai', outdoor: true, zone: 'mech', kind: 'bench', model: 'coldplate', batch: 3, anchor: { x: -20, z: -88 }, stand: { x: -20, z: -86.8, h: PI }, movedFrom: { floor: 'B2', room: 'pumps' } },
+        { ep: 10, floor: '1F', room: 'district-ai', district: 'ai', outdoor: true, zone: 'mech', kind: 'bench', model: 'heatx', batch: 3, anchor: { x: -14, z: -88 }, stand: { x: -14, z: -86.8, h: PI }, movedFrom: { floor: 'B2', room: 'tanks' } },
+        { ep: 11, floor: '1F', room: 'district-ai', district: 'ai', outdoor: true, zone: 'mech', kind: 'bench', model: 'psu', batch: 3, anchor: { x: -8, z: -88 }, stand: { x: -8, z: -86.9, h: PI }, movedFrom: { floor: 'B2', room: 'elec' } },
+        { ep: 12, floor: '1F', room: 'district-ai', district: 'ai', outdoor: true, zone: 'grid', kind: 'bench', model: 'pylon', batch: 3, anchor: { x: 12, z: -88 }, stand: { x: 12, z: -86.85, h: PI }, movedFrom: { floor: 'RF', room: 'solar' } },
+        { ep: 13, floor: '1F', room: 'district-ai', district: 'ai', outdoor: true, zone: 'main', kind: 'bench', model: 'burnin', batch: 4, anchor: { x: -18, z: -76 }, stand: { x: -18, z: -74.8, h: PI }, movedFrom: { floor: '4F', room: 'lab' } },
+        { ep: 14, floor: '1F', room: 'district-ai', district: 'ai', outdoor: true, zone: 'main', kind: 'bench', model: 'pcb', batch: 4, anchor: { x: -13.6, z: -76 }, stand: { x: -13.6, z: -74.8, h: PI }, movedFrom: { floor: '4F', room: 'lab' } },
       ],
       // 四條流：哪幾集、在大樓哪裡看得到
       flows: [
-        { id: 'data', name: '資料流', eps: [1, 7], where: '4F 機櫃之間的光纖', color: '#4fb3ff' },
-        { id: 'power', name: '電流', eps: [1, 11, 12], where: 'B2 電氣室 → 管道間 → RF 太陽能板', color: '#f2c21a' },
-        { id: 'heat', name: '熱流', eps: [1, 9, 10], where: 'B2 加壓機房、水箱室 → 管道間 → RF 冷卻', color: '#ff6a4d' },
-        { id: 'money', name: '錢流', eps: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14], where: '3F 總台 106 家地圖 → 3F 金融辦公室量化證據桌', color: '#5fc39a' },
+        { id: 'data', name: '資料流', eps: [1, 7], where: '園區主館：機櫃之間的光纖', color: '#4fb3ff' },
+        { id: 'power', name: '電流', eps: [1, 11, 12], where: '園區機電棟電源 → 電網站（電從電力公園來）', color: '#f2c21a' },
+        { id: 'heat', name: '熱流', eps: [1, 9, 10], where: '園區機電棟：冷板 → 熱交換', color: '#ff6a4d' },
+        { id: 'money', name: '錢流', eps: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14], where: '園區總台 106 家地圖 → 3F 金融辦公室量化證據桌', color: '#5fc39a' },
       ],
       // 助理工作區四件事
       work: [
         { id: 'lookup', name: '查資料', floor: '3F', room: 'archive', how: '原集（鎖定）＋研究書成對翻看' },
-        { id: 'analyze', name: '做分析', floor: '3F', room: 'intel', how: '總台研究卡、跨集瓶頸與錢流' },
+        { id: 'analyze', name: '做分析', floor: '1F', room: 'district-ai', district: 'ai', how: '總台研究卡、跨集瓶頸與錢流' },
         { id: 'meet', name: '開會', floor: '2F', room: 'meet', how: '角色依技能討論一集，白板記結論，會後出派工單', batch: 4, anchor: { x: 1.6, z: -8.65 }, stand: { x: 1.6, z: -7.6, h: PI } },
         { id: 'quant', name: '支援量化', floor: '3F', room: 'fin', how: '量化證據桌：只當證據層，不是買賣訊號', batch: 4, anchor: { x: -13.3, z: 6.0 }, stand: { x: -13.3, z: 4.9, h: 0 } },
       ],
@@ -88,8 +92,8 @@
     },
     // 全樓每個功能一個家（feature 不可重複）；kind：ai／module（#123 搬來）／link（link-methods）／keep（原用途）
     homes: [
-      { feature: 'AI 伺服器總台', floor: '3F', room: 'intel', kind: 'ai' },
-      { feature: '電網站', floor: 'RF', room: 'solar', kind: 'ai' },
+      { feature: 'AI 伺服器總台', floor: '1F', room: 'district-ai', district: 'ai', kind: 'ai' },
+      { feature: '電網站', floor: '1F', room: 'district-ai', district: 'ai', kind: 'ai' },
       { feature: '老闆三套造型衣櫃', floor: '8F', room: 'boss', kind: 'module', from: '#123 boss-reference', link: 'E4' },
       { feature: '老闆每日日誌', floor: '8F', room: 'boss', kind: 'link', link: 'E3' },
       { feature: '教練示範動作', floor: '7F', room: 'gym', kind: 'module', from: '#123 coach/exercises/kinematics/training', link: 'E5' },

@@ -516,7 +516,7 @@ body:not(.ow) #owMap,body:not(.ow) #owPrompt,body:not(.ow) #owTalk{display:none}
     x.strokeStyle = 'rgba(201,164,106,.95)'; x.lineCap = 'round'; DW.SEGS.forEach(sg => { const [a, b] = to(sg.a[0], sg.a[1]), [c, e] = to(sg.b[0], sg.b[1]); x.lineWidth = Math.max(1.5, sg.hw * 2 * sc); x.beginPath(); x.moveTo(a, b); x.lineTo(c, e); x.stroke(); });
     DW.DISTRICTS.forEach(dd => { rect(dd.rect, dd.color + '55', dd.color); const [a, b] = to((dd.rect[0] + dd.rect[1]) / 2, (dd.rect[2] + dd.rect[3]) / 2); x.fillStyle = '#1d1a24'; x.font = `700 ${S.mapBig ? 11 : 8}px "Noto Sans TC",system-ui`; x.textAlign = 'center'; x.fillText(S.mapBig ? dd.name : (MAP_SHORT[dd.id] || dd.name), a, b + 3); });
     // 各區已搬進來的站：導覽步道＋設備位置（Z2 起）
-    DW.DISTRICTS.forEach(dd => { if (!dd.lane) return; x.strokeStyle = dd.color; x.lineWidth = Math.max(1, 1.8 * sc); x.beginPath(); dd.lane.forEach((q, i) => { const [a, b] = to(q[0], q[1]); if (i) x.lineTo(a, b); else x.moveTo(a, b); }); x.stroke(); });
+    DW.DISTRICTS.forEach(dd => DW.lanesOf(dd).forEach(L => { x.strokeStyle = dd.color; x.lineWidth = Math.max(1, 1.8 * sc); x.beginPath(); L.forEach((q, i) => { const [a, b] = to(q[0], q[1]); if (i) x.lineTo(a, b); else x.moveTo(a, b); }); x.stroke(); }));
     x.fillStyle = 'rgba(36,36,44,.9)'; (DW.BLOCKS || []).forEach(bk => { const [a, b] = to((bk.rect[0] + bk.rect[1]) / 2, (bk.rect[2] + bk.rect[3]) / 2); x.fillRect(a - 2, b - 2, 4, 4); });
     const p = boss.body.position, [a, b] = to(p.x, p.z), h = boss.heading;
     x.fillStyle = '#e8463a'; x.strokeStyle = '#fff'; x.lineWidth = 1.5; x.beginPath(); x.arc(a, b, 3.5, 0, TAU); x.fill(); x.stroke();

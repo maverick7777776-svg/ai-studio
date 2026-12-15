@@ -10,8 +10,8 @@ import { fileURLToPath } from 'node:url';
 const path = f => fileURLToPath(new URL(f, import.meta.url));
 const src = f => fs.readFileSync(path(f), 'utf8');
 const ctx = { window: {} };
-for (const f of ['../dashboard/world/zoning.js', '../dashboard/ai-server/core/stations.js', '../dashboard/yuyu-office/core/life-core.js', '../dashboard/yuyu-office/core/world-core.js']) vm.runInNewContext(src(f), ctx);
-const Z = ctx.window.YUYU_ZONING, K = ctx.window.AI_SERVER_CORE, LC = ctx.window.LIFE_CORE, WC = ctx.window.WORLD_CORE;
+for (const f of ['../dashboard/world/zoning.js', '../dashboard/world/districts.js', '../dashboard/ai-server/core/stations.js', '../dashboard/yuyu-office/core/life-core.js', '../dashboard/yuyu-office/core/world-core.js']) vm.runInNewContext(src(f), ctx);
+const DW = ctx.window.YUYU_DISTRICTS, Z = ctx.window.YUYU_ZONING, K = ctx.window.AI_SERVER_CORE, LC = ctx.window.LIFE_CORE, WC = ctx.window.WORLD_CORE;
 const teardown = JSON.parse(src('../dashboard/ai-server/teardown-1-14.json'));
 const J = x => JSON.parse(JSON.stringify(x));   // vm 另一個執行環境的陣列，比對前先轉成這邊的
 
@@ -39,28 +39,30 @@ test('ai-server: 主樓房間讀得到（12 個樓面、含 3F 分析區與 4F A
 test('ai-server: 分區表一集一站、都在既有房間、每層不超過 5 站、一個功能一個家', () => {
   const v = K.validateZoning(Z, teardown, ROOMS);
   assert.deepEqual(J(v.issues), []);
-  assert.ok(Math.max(...Object.values(v.perFloor)) <= 5);
-  assert.ok(Object.keys(v.perFloor).length >= 4, '站點要分散到至少 4 個樓層');
-  assert.equal(Z.aiServer.hub.floor, '3F'); assert.equal(Z.aiServer.hub.room, 'intel');
+  assert.ok(Math.max(...Object.values(v.perFloor)) <= 5, '每層／每個園區分塊最多 5 站');
+  // 開放世界 Z3（12/15 老闆批准 #136）：總台與 14 站搬進 AI 伺服器園區，原位置記 movedFrom
+  assert.equal(Z.aiServer.hub.district, 'ai'); assert.equal(Z.aiServer.hub.movedFrom.floor, '3F'); assert.equal(Z.aiServer.hub.movedFrom.room, 'intel');
+  assert.ok(Z.aiServer.stations.every(s => s.district === 'ai' && s.movedFrom && s.movedFrom.floor));
   // 不新增樓層
   assert.ok(!Z.floors.includes('10F') && !Z.floors.includes('11F'));
 });
 
-test('ai-server: 依產業鏈上中下游分層（上游 2F、中游 4F、下游 B2＋RF）', () => {
-  const at = ep => Z.aiServer.stations.find(s => s.ep === ep).floor;
-  [2, 3, 4, 5, 6].forEach(ep => assert.equal(at(ep), '2F', `第 ${ep} 集`));
-  [1, 7, 8, 13, 14].forEach(ep => assert.equal(at(ep), '4F', `第 ${ep} 集`));
-  [9, 10, 11].forEach(ep => assert.equal(at(ep), 'B2', `第 ${ep} 集`));
-  assert.equal(at(12), 'RF');
+test('ai-server: 依產業鏈上中下游分層（原本上游 2F、中游 4F、下游 B2＋RF；Z3 起在園區的實作教室／主館／機電棟＋電網）', () => {
+  const st = ep => Z.aiServer.stations.find(s => s.ep === ep), from = ep => st(ep).movedFrom.floor, zone = ep => st(ep).zone;
+  [2, 3, 4, 5, 6].forEach(ep => { assert.equal(from(ep), '2F', `第 ${ep} 集`); assert.equal(zone(ep), 'workshop'); });
+  [1, 7, 8, 13, 14].forEach(ep => { assert.equal(from(ep), '4F', `第 ${ep} 集`); assert.equal(zone(ep), 'main'); });
+  [9, 10, 11].forEach(ep => { assert.equal(from(ep), 'B2', `第 ${ep} 集`); assert.equal(zone(ep), 'mech'); });
+  assert.equal(from(12), 'RF'); assert.equal(zone(12), 'grid');
+  assert.deepEqual(J(Z.aiServer.segments), { upstream: '實作教室', midstream: '主館', downstream: '機電棟＋電網' });
 });
 
-test('ai-server: 第一批站點位置在自己的房間內、站位離工作台近、彼此不重疊', () => {
+test('ai-server: 第一批站點與總台在園區自己的分塊內、站位離工作台近、彼此不重疊', () => {
   const b1 = Z.aiServer.stations.filter(s => s.batch === 1);
   assert.deepEqual(J(b1.map(s => s.ep)), [1, 7, 8]);
-  const inside = (f, room, p, m = 0.3) => { const r = ROOMS.find(q => q.floor === f && q.room === room); return p.x > r.x0 + m && p.x < r.x1 - m && p.z > r.z0 + m && p.z < r.z1 - m; };
+  const ai = DW.DISTRICTS.find(d => d.id === 'ai'), inside = (zone, p, m = 0.3) => { const r = ai.zones.find(q => q.id === zone).rect; return p.x > r[0] + m && p.x < r[1] - m && p.z > r[2] + m && p.z < r[3] - m; };
   for (const s of [...b1, { ep: 'hub', ...Z.aiServer.hub }]) {
-    assert.ok(inside(s.floor, s.room, s.anchor, 0.05), `${s.ep} 工作台在房間內`);
-    assert.ok(inside(s.floor, s.room, s.stand), `${s.ep} 站位在房間內`);
+    assert.ok(inside(s.zone, s.anchor, 0.05), `${s.ep} 工作台在 ${s.zone} 分塊內`);
+    assert.ok(inside(s.zone, s.stand), `${s.ep} 站位在分塊內`);
     assert.ok(Math.hypot(s.anchor.x - s.stand.x, s.anchor.z - s.stand.z) < 2.6, `${s.ep} 站位離工作台 2.6 m 內`);
   }
   for (let i = 0; i < b1.length; i++) for (let j = i + 1; j < b1.length; j++)
@@ -126,8 +128,8 @@ test('ai-server: 巡站動線（同層走、差一兩層走樓梯、跨三層以
   const legs = K.tourLegs(Z, K.stationPlan(Z, teardown), '3F');
   assert.equal(legs.length, 14); assert.deepEqual(J(legs.map(l => l.ep)), [...Array(14)].map((_, i) => i + 1));
   assert.ok(legs.every(l => l.how !== 'unknown'));
-  // 2F 五站連著走、B2 三站連著走：同層不來回
-  assert.deepEqual(J(legs.filter(l => l.how === 'walk').map(l => l.ep)), [3, 4, 5, 6, 8, 10, 11, 14]);
+  // Z3 起 14 站都在園區（1F 平面）：從 3F 出發第一段下樓，之後全程用走的
+  assert.deepEqual(J(legs.filter(l => l.how === 'walk').map(l => l.ep)), [...Array(13)].map((_, i) => i + 2));
 });
 
 test('ai-server: 自己走過去沿路徑點走、每格不超過步行速度、會走到終點', () => {
@@ -158,7 +160,7 @@ test('ai-server: 第二季電力四站分散、來源讀不到就標卡關', () 
   assert.equal(P.source.status, '卡關'); assert.equal(P.source.recap.status, '卡關'); assert.equal(P.source.paid, '跳過');
   assert.ok(P.stations.every(s => s.why));
   // 和 AI 伺服器站合起來，每層仍不超過 5 站
-  const per = {}; [...Z.aiServer.stations, ...P.stations].forEach(s => { const k = s.district || s.floor; per[k] = (per[k] || 0) + 1; });   // Z2 起電力四站在電力公園，按區算
+  const per = {}; [...Z.aiServer.stations, ...P.stations].forEach(s => { const k = s.district ? s.district + '/' + (s.zone || '') : s.floor; per[k] = (per[k] || 0) + 1; });   // Z2 起電力四站在電力公園、Z3 起 AI 站在園區，按區（分塊）算
   assert.ok(Math.max(...Object.values(per)) <= 5, JSON.stringify(per));
 });
 

@@ -20,7 +20,7 @@
     const ai = (zoning && zoning.aiServer) || { stations: [] };
     return eps.map(e => {
       const z = ai.stations.find(s => s.ep === e.ep) || {};
-      return { ep: e.ep, id: 'ai-ep' + String(e.ep).padStart(2, '0'), title: e.title, floor: z.floor || '', room: z.room || '',
+      return { ep: e.ep, id: 'ai-ep' + String(e.ep).padStart(2, '0'), title: e.title, floor: z.floor || '', room: z.room || '', district: z.district, zone: z.zone,
         kind: z.kind || '', batch: num(z.batch, 99), anchor: z.anchor || null, stand: z.stand || null,
         guide: (e.guide && e.guide.name) || '', skill: (e.guide && e.guide.skill) || '' };
     });
@@ -31,14 +31,16 @@
   /* ---------- 分區驗收：一集一站、都在既有房間、不擠、一個功能一個家 ---------- */
   function validateZoning(zoning, teardown, rooms) {
     const issues = [], ai = (zoning && zoning.aiServer) || {}, st = ai.stations || [];
-    const has = (f, r) => !rooms || rooms.some(x => x.floor === f && x.room === r);
+    const has = (f, r) => !rooms || /^district-/.test(r || '') || rooms.some(x => x.floor === f && x.room === r);   // 開放世界分區（district-xxx）不在大樓房間表裡
     const eps = ((teardown && teardown.episodes) || []).map(e => e.ep);
     if (eps.length !== 14) issues.push(`內容不是 14 集（${eps.length}）`);
     eps.forEach(ep => { const n = st.filter(s => s.ep === ep).length; if (n !== 1) issues.push(`第 ${ep} 集有 ${n} 個站`); });
     st.forEach(s => { if (!eps.includes(s.ep)) issues.push(`分區多了第 ${s.ep} 集`); if (!(zoning.floors || []).includes(s.floor)) issues.push(`第 ${s.ep} 集樓層 ${s.floor} 不在主樓`); if (!has(s.floor, s.room)) issues.push(`第 ${s.ep} 集房間 ${s.floor}/${s.room} 不存在`); });
-    const per = {}; st.forEach(s => { per[s.floor] = (per[s.floor] || 0) + 1; });
+    // 每層（或每個園區分塊）最多 5 站；搬進園區（Z3）後按分塊算，不再要求分散到 4 個樓層
+    const per = {}; st.forEach(s => { const k = s.district ? `${s.district}/${s.zone || ''}` : s.floor; per[k] = (per[k] || 0) + 1; });
     Object.entries(per).forEach(([f, n]) => { if (n > 5) issues.push(`${f} 擠了 ${n} 站（上限 5）`); });
-    if (Object.keys(per).length < 4) issues.push('站點沒有分散到至少 4 個樓層');
+    if (!st.some(s => s.district) && Object.keys(per).length < 4) issues.push('站點沒有分散到至少 4 個樓層');
+    if (st.some(s => s.district) && !st.every(s => s.district === st[0].district)) issues.push('AI 伺服器站散在不同分區');
     if (!ai.hub || !has(ai.hub.floor, ai.hub.room)) issues.push('總台不在既有房間');
     const seen = new Set(); (zoning.homes || []).forEach(h => { if (seen.has(h.feature)) issues.push(`功能「${h.feature}」有兩個家`); seen.add(h.feature); if (!has(h.floor, h.room)) issues.push(`功能「${h.feature}」的房間 ${h.floor}/${h.room} 不存在`); });
     // 第二季電力：四個主題各一站、至少分三個樓層／區域、每站都在既有房間或大樓戶外基地
@@ -133,9 +135,9 @@
       question: question || `第 ${c.ep} 集「${c.title}」卡在哪、錢流向誰？`,
       steps: [
         { step: '查資料', where: '3F 投資研究圖書館', out: `翻《${c.original.catalogTitle}》第 ${c.ep} 集＋研究書` },
-        { step: '分析', where: '3F AI 伺服器總台', out: `瓶頸：${c.bottleneck}；錢流：${c.moneyFlow}` },
+        { step: '分析', where: 'AI 伺服器園區總台', out: `瓶頸：${c.bottleneck}；錢流：${c.moneyFlow}` },
         { step: '開會', where: '2F 會議室', out: `${c.guide.name || '導覽角色'}（${c.guide.skill || '相應技能'}）主持` },
-        { step: '派工', where: '3F 總台', out: '主責、期限、驗收證據' },
+        { step: '派工', where: 'AI 伺服器園區總台', out: '主責、期限、驗收證據' },
         { step: '量化證據', where: '3F 金融辦公室量化證據桌', out: c.evidence.use, signal: false },
       ], status: 'open' });
     return s;
@@ -182,7 +184,7 @@
         { step: '查資料', where: '研究卡出處＋3F 投資研究圖書館', out: c.sources.map(x => x.name).join('；') },
         { step: '分析', where: '電力站研究卡', out: `瓶頸：${c.bottleneck}；錢流：${c.moneyFlow}` },
         { step: '開會', where: '2F 會議室白板', out: `${c.guide.name || '導覽角色'}（${c.guide.skill || '相應技能'}）主持` },
-        { step: '派工', where: '3F 總台', out: '主責、期限、待核對數字逐條補出處' },
+        { step: '派工', where: 'AI 伺服器園區總台', out: '主責、期限、待核對數字逐條補出處' },
         { step: '量化證據', where: '3F 金融辦公室量化證據桌', out: c.evidence.use, signal: false },
       ], status: 'open' });
     return s;

@@ -4,6 +4,7 @@
  * 第 2 批：2F AI 實作教室第 2–6 站（晶圓、TSV、HBM 堆疊、CoWoS、載板）。第 3 批：B2 第 9–11 站（冷板、熱交換、電源架）、RF 第 12 站（電塔）。
  * 第 4 批：4F 測試實驗室第 13–14 站（燒機、主機板）、2F 會議室白板（開會→紀錄→派工）、3F 金融辦公室量化證據桌。
  * 第 5 批：第二季電力四站：RF 機電區發電、1F 戶外東北角輸配電、B1 停車層儲能、1F 戶外北側燃料電池（研究卡 dashboard/ai-server/power-s2.json）。
+ * 開放世界 Z3（2026-12-15）：總台與 14 站原樣搬進「AI 伺服器園區」（zoning.js aiServer district='ai'），蓋法同 Z2。
  * 開放世界 Z2（2026-12-15）：四站原樣搬進「電力公園」（zoning.js power.stations[].district='power'），掛在 1F 群組下的 district-power 子群組，由 realism/districts.js 依距離顯示。
  * 位置與分站都讀 dashboard/world/zoning.js；每集內容讀 dashboard/ai-server/teardown-1-14.json；規則在 dashboard/ai-server/core/stations.js。
  * 這是助理工作區，不是展覽：每站都能查資料（翻原集與研究書）、看分析（研究卡）、開派工單、把證據送 3F 金融辦公室證據桌；
@@ -23,7 +24,8 @@
   const nowIso = () => new Date(Date.now() + 8 * 3600e3).toISOString().replace('Z', '+08:00');
   const ROOM_NAME = { rnd: 'AI 開發區', lab: '測試實驗室', workshop: 'AI 實作教室', pumps: '加壓機房', tanks: '水箱室', elec: '電氣室', solar: '太陽能板', intel: '分析區',
     mech: '機電區', parking: '停車層', 'site-east': '戶外東北角', 'site-north': '戶外北側', meet: '會議室', fin: '金融辦公室' };
-  const where = s => { if (s.district && window.YUYU_DISTRICTS) { const d = window.YUYU_DISTRICTS.DISTRICTS.find(q => q.id === s.district); if (d) return `${d.name}（主大樓東北側，沿環園大道）`; } return `${s.floor} ${ROOM_NAME[s.room] || s.room}`; };
+  const HUB_WHERE = ZN.aiServer.hub && ZN.aiServer.hub.district ? 'AI 伺服器園區入口' : '3F 分析區';
+  const where = s => { if (s.district && window.YUYU_DISTRICTS) { const d = window.YUYU_DISTRICTS.DISTRICTS.find(q => q.id === s.district); if (d) return `${d.name}${s.zone && d.zones ? '・' + ((d.zones.find(q => q.id === s.zone) || {}).name || '').split('・')[0] : ''}（${d.id === 'power' ? '主大樓東北側' : d.id === 'ai' ? '主大樓北側' : '主大樓外'}，沿環園大道）`; } return `${s.floor} ${ROOM_NAME[s.room] || s.room}`; };
 
   /* ---------- 資料：teardown 用 fetch（不改原檔），存檔用 localStorage（壞檔退備份） ---------- */
   function load() {
@@ -44,6 +46,19 @@
 
   /* ---------- 小工具 ---------- */
   const std = (o) => new T.MeshStandardMaterial(o);
+  // 手機（GFX.lite）：把一個會整組移動的小群組（例如機櫃的一個托盤）裡的零件合成 ≤2 個網格（一般材質＋自發光材質），外觀用頂點色保留各零件顏色
+  function compactGroup(grp, skip) {
+    const parts = grp.children.filter(o => o.isMesh && !o.material.map && !o.material.transparent && !(skip && skip.has(o))); if (parts.length < 3) return 0;
+    const buckets = new Map(), c = new T.Color(), v = new T.Vector3(), nm = new T.Matrix3();
+    parts.forEach(o => { const basic = !!o.material.isMeshBasicMaterial, b = buckets.get(basic) || { pos: [], nor: [], col: [], idx: [], rough: 0, metal: 0, n: 0 }; buckets.set(basic, b);
+      o.updateMatrix(); const g0 = o.geometry, P = g0.attributes.position, N = g0.attributes.normal, base = b.pos.length / 3; c.copy(o.material.color); nm.getNormalMatrix(o.matrix);
+      for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(o.matrix); b.pos.push(v.x, v.y, v.z); v.fromBufferAttribute(N, i).applyMatrix3(nm).normalize(); b.nor.push(v.x, v.y, v.z); b.col.push(c.r, c.g, c.b); }
+      if (g0.index) for (let i = 0; i < g0.index.count; i++) b.idx.push(base + g0.index.getX(i)); else for (let i = 0; i < P.count; i++) b.idx.push(base + i);
+      if (!basic) { b.rough += o.material.roughness; b.metal += o.material.metalness; b.n++; } grp.remove(o); });
+    buckets.forEach((b, basic) => { const geo = new T.BufferGeometry(); geo.setAttribute('position', new T.Float32BufferAttribute(b.pos, 3)); geo.setAttribute('normal', new T.Float32BufferAttribute(b.nor, 3)); geo.setAttribute('color', new T.Float32BufferAttribute(b.col, 3)); geo.setIndex(b.idx);
+      const m = basic ? new T.MeshBasicMaterial({ vertexColors: true }) : std({ vertexColors: true, roughness: b.rough / b.n, metalness: b.metal / b.n }); const o = new T.Mesh(geo, m); o.name = 'compact'; grp.add(o); });
+    return parts.length - buckets.size;
+  }
   function box(g, w, h, d, m, x, y, z, cast = true) { const o = new T.Mesh(new T.BoxGeometry(w, h, d), m); o.position.set(x, y, z); o.castShadow = cast; o.receiveShadow = true; g.add(o); return o; }
   function canvasTex(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; t.userData = { c }; return t; }
   const font = (x, px, wt = 800) => { x.font = `${wt} ${px}px "Noto Sans TC","WenQuanYi Zen Hei",sans-serif`; };
@@ -64,6 +79,11 @@
     screen(g, S.hub.tex, W, Hh, cx - 0.015, cy, cz, -PI / 2, 0.9).name = 'ai-server-hub';
     const tg = canvasTex(640, 72), x = tg.userData.c.getContext('2d'); x.fillStyle = '#1d1b22'; x.fillRect(0, 0, 640, 72); x.fillStyle = '#7cc4ff'; font(x, 32); x.fillText('AI 伺服器 1–14 集・總台', 18, 48); tg.needsUpdate = true;
     const nm = new T.Mesh(new T.PlaneGeometry(1.6, 0.18), std({ map: tg, roughness: 0.5 })); nm.rotation.y = -PI / 2; nm.position.set(cx - 0.03, cy - Hh / 2 - 0.17, cz); nm.userData.keep = true; g.add(nm);
+    if (H.freestanding) {   // 立在入口廣場：背板加兩根柱子＋底座（原本掛在 3F 東牆）
+      const post = std({ color: 0x2b2e33, roughness: 0.4, metalness: 0.6 });
+      [-1, 1].forEach(s => box(g, 0.12, cy + Hh / 2, 0.12, post, cx + 0.1, (cy + Hh / 2) / 2, cz + s * (W / 2 - 0.2)));
+      box(g, 0.6, 0.08, W + 0.3, post, cx + 0.1, 0.04, cz);
+    }
     drawHub();
   }
   function drawHub() {
@@ -519,7 +539,7 @@ ${rack ? `<div class="row"><label for="aisSpin">轉向</label><input id="aisSpin
     o.push({ label: '翻研究', sub: '圖書館・成對研究', fn: () => openBook('research') });
     o.push({ label: '開派工單', sub: '查→析→會→派→證據', fn: () => { S.state = K.addTask(S.state, DATA, c.ep, { now: nowIso() }); save(); OW().toast('派工單已存檔', `${S.state.tasks[S.state.tasks.length - 1].id}・總台看得到`); } });
     o.push({ label: '送證據桌', sub: '3F 金融辦公室', fn: () => { const n = S.state.evidence.length; S.state = K.addEvidence(S.state, DATA, c.ep, { now: nowIso() }); save(); OW().toast(S.state.evidence.length > n ? '已送量化證據桌' : '這一集已經送過了', '只當證據，不是買賣訊號'); } });
-    o.push({ label: '回總台', sub: '3F 分析區', fn: () => walkHub() });
+    o.push({ label: '回總台', sub: HUB_WHERE, fn: () => walkHub() });
     return o;
   }
   function openBook(layer) {
@@ -571,7 +591,7 @@ ${mechHtml(c.mechanism)}
     { const mv = mechVerify(c, true); if (mv) o.push(mv); }
     o.push({ label: '開派工單', sub: '查→析→會→派→證據', fn: () => { S.state = K.addPowerTask(S.state, PDATA, id, { now: nowIso() }); save(); ow.toast('派工單已存檔', `${S.state.tasks[S.state.tasks.length - 1].id}・總台看得到`); } });
     o.push({ label: '送證據桌', sub: '3F 金融辦公室', fn: () => { const n = S.state.evidence.length; S.state = K.addPowerEvidence(S.state, PDATA, id, { now: nowIso() }); save(); ow.toast(S.state.evidence.length > n ? '已送量化證據桌' : '這一站已經送過了', '只當證據，不是買賣訊號'); } });
-    o.push({ label: '回總台', sub: '3F 分析區', fn: () => walkHub() });
+    o.push({ label: '回總台', sub: HUB_WHERE, fn: () => walkHub() });
     const el = ow.sheet(`電力・${c.title}`, o, html, 'ais');
     const ex = el.querySelector('#aisEx'); if (ex) ex.oninput = () => setExplode(key, ex.value / 100);
   }
@@ -611,7 +631,7 @@ ${mechHtml(c.mechanism)}
       { label: '會後開派工單', sub: '用最近一場會議', fn: () => { const m = lastQuad(); if (!m) { ow.toast('先開會', '選議題按「開會」'); return; }
         if (m.ref.startsWith('p-')) S.state = K.addPowerTask(S.state, PDATA, m.ref.slice(2), { now: nowIso() }); else S.state = K.addTask(S.state, DATA, +m.ref.slice(2), { now: nowIso(), question: `${m.id}：${m.stages[0].output}` });
         save(); ow.toast('派工單已存檔', S.state.tasks[S.state.tasks.length - 1].id); } },
-      { label: '回總台', sub: '3F 分析區', fn: () => walkHub() },
+      { label: '回總台', sub: HUB_WHERE, fn: () => walkHub() },
     ];
     const el = ow.sheet('2F 四方會議白板', o, html, 'ais');
     function refresh() { const out = el.querySelector('#aisMeetOut'); if (out) out.innerHTML = quadHtml(lastQuad()); drawBoard(); }
@@ -623,7 +643,7 @@ ${mechHtml(c.mechanism)}
     const ow = OW(), D = K.evidenceDesk(S.state);
     const rows = D.rows.map(r => `<li><b>${esc(r.label)}</b><br><small>瓶頸：${esc(r.bottleneck)}｜錢流：${esc(r.moneyFlow)}｜用途：${esc(r.use)}${r.pending ? `｜<b style="color:#e8c36a">${r.pending} 條待核對</b>` : ''}</small></li>`).join('') || '<li>還沒有證據卡：到任一站按「送證據桌」。</li>';
     const html = `<p style="margin:0;font-size:13px;color:#cfe3ff">證據卡 ${D.count} 張（AI 伺服器 ${D.ai}・電力 ${D.power}）</p><ul style="margin:6px 0 0 18px;padding:0;font-size:13px">${rows}</ul><p class="note">${esc(D.rule)}</p>`;
-    ow.sheet('量化證據桌', [{ label: '回總台', sub: '3F 分析區', fn: () => walkHub() }], html, 'ais');
+    ow.sheet('量化證據桌', [{ label: '回總台', sub: HUB_WHERE, fn: () => walkHub() }], html, 'ais');
   }
   function openHub() {
     const ow = OW(), M = K.supplierMapView(DATA), flows = K.flowsOverview(ZN, DATA), st = S.state;
@@ -647,8 +667,22 @@ ${mechHtml(c.mechanism)}
   window.AI_SERVER = { near, open, walkTo, walkHub, walkPower, walkWork, S, get plan() { return PLAN; }, get data() { return DATA; }, get power() { return PDATA; }, get powerPlan() { return PPLAN; }, BATCH };
 
   /* 戶外兩站（1F 東北角輸配電、北側燃料電池）：戶外走位格是外觀檔的 site.block 算的，把設備範圍加進去，老闆和同事會繞開 */
-  const outdoorBlocks = (inDistrict = false) => ZN.power.stations.filter(s => s.outdoor && s.batch <= BATCH && !!s.district === inDistrict).map(s => { const md = MODELS[s.model] || { size: [1.5, 1, 1] }, hw = md.size[0] / 2 + 0.1, hd = md.size[2] / 2 + 0.12, h = s.stand.h || 0,
-    ex = Math.abs(Math.cos(h)) * hw + Math.abs(Math.sin(h)) * hd, ez = Math.abs(Math.sin(h)) * hw + Math.abs(Math.cos(h)) * hd; return [s.anchor.x - ex, s.anchor.x + ex, s.anchor.z - ez, s.anchor.z + ez]; });
+  // 設備佔地（走路繞開）：實驗桌比模型大一圈；機櫃 2.4×2.0 不旋轉；查詢台 0.78×0.5；總台立牌 3.1 寬（立在入口廣場時）
+  function footprint(s, kind) {
+    let w, d; const h = s.stand && s.stand.h || 0;
+    if (kind === 'rack') { const A = s.anchor; return [A.x - 1.3, A.x + 1.3, A.z - 1.1, A.z + 1.1]; }
+    if (kind === 'hub') { const A = s.anchor; return [A.x - 0.35, A.x + 0.35, A.z - 1.65, A.z + 1.65]; }
+    if (kind === 'kiosk') { w = 0.78; d = 0.5; } else { const md = MODELS[s.model] || { size: [1.5, 1, 1] }; w = md.big ? md.size[0] : md.size[0] + 0.5; d = md.big ? md.size[2] : md.size[2] + 0.18; }
+    const hw = w / 2 + 0.1, hd = d / 2 + 0.12, ex = Math.abs(Math.cos(h)) * hw + Math.abs(Math.sin(h)) * hd, ez = Math.abs(Math.sin(h)) * hw + Math.abs(Math.cos(h)) * hd;
+    return [s.anchor.x - ex, s.anchor.x + ex, s.anchor.z - ez, s.anchor.z + ez];
+  }
+  const outdoorBlocks = (inDistrict = false) => ZN.power.stations.filter(s => s.outdoor && s.batch <= BATCH && !!s.district === inDistrict).map(s => footprint(s, 'bench'));
+  // 搬進各區的所有設備（電力四站、AI 總台與 14 站）
+  const districtItems = () => [
+    ...ZN.power.stations.filter(s => s.district && s.batch <= BATCH).map(s => ({ s, kind: 'bench', key: 'p-' + s.id })),
+    ...(ZN.aiServer.hub && ZN.aiServer.hub.district ? [{ s: ZN.aiServer.hub, kind: 'hub', key: 'hub' }] : []),
+    ...ZN.aiServer.stations.filter(s => s.district && s.batch <= BATCH && s.anchor).map(s => ({ s, kind: s.kind, key: 'ep' + s.ep })),
+  ];
   if (window.OFFICE_FACADE && !window.OFFICE_FACADE.__aisPatched) {
     const F = window.OFFICE_FACADE, b0 = F.build;
     F.build = function () { const r = b0.apply(this, arguments); try { if (r && r.site && r.site.block) r.site.block.push(...outdoorBlocks()); } catch (e) { /* 外觀檔改了格式就不加 */ } return r; };
@@ -656,7 +690,8 @@ ${mechHtml(c.mechanism)}
   }
   window.AI_SERVER.outdoorBlocks = outdoorBlocks;
   // Z2：搬進電力公園的站在大樓基地外，佔地登記給分區走路規則（老闆繞開設備）
-  if (window.YUYU_DISTRICTS) { const DW = window.YUYU_DISTRICTS; DW.unblock('ai-server'); outdoorBlocks(true).forEach(r => DW.block(r, 'ai-server')); }
+  if (window.YUYU_DISTRICTS) { const DW = window.YUYU_DISTRICTS; DW.unblock('ai-server'); districtItems().forEach(it => DW.block(footprint(it.s, it.kind), 'ai-server')); }
+  window.AI_SERVER.footprint = footprint; window.AI_SERVER.districtItems = districtItems;
 
   /* ---------- 掛進大樓 ---------- */
   load();
@@ -665,19 +700,22 @@ ${mechHtml(c.mechanism)}
     room(r, g, fl, fi, h) {
       T = (h && h.T) || window.THREE;
       const H = ZN.aiServer.hub;
-      if (fl.tag === H.floor && r.id === H.room) buildHub(r, g);
-      ZN.aiServer.stations.forEach(s => { if (s.batch > BATCH || fl.tag !== s.floor || r.id !== s.room || !s.anchor) return; const st = PLAN.find(p => p.ep === s.ep) || s;
+      if (!H.district && fl.tag === H.floor && r.id === H.room) buildHub(r, g);
+      ZN.aiServer.stations.forEach(s => { if (s.district || s.batch > BATCH || fl.tag !== s.floor || r.id !== s.room || !s.anchor) return; const st = PLAN.find(p => p.ep === s.ep) || s;
         if (s.kind === 'rack') buildRack(st, g); else if (s.kind === 'kiosk') buildKiosk(st, g); else buildBench('ep' + s.ep, s, g); });
       ZN.aiServer.work.forEach(w => { if (!w.anchor || w.batch > BATCH || fl.tag !== w.floor || r.id !== w.room) return; if (w.id === 'meet') buildBoard(w, g); else if (w.id === 'quant') buildDesk(w, g); });
       ZN.power.stations.forEach(s => { if (s.outdoor || s.batch > BATCH || fl.tag !== s.floor || r.id !== s.room) return; buildBench('p-' + s.id, s, g); });
       if (DATA) drawAll();
     },
     floor(fl, fi, g, h) {   // 戶外設備掛在 1F 樓層群組（人在戶外時 1F 照常顯示）
-      T = (h && h.T) || window.THREE;
-      const dg = {};   // 搬進分區的站放進各區自己的群組：分區載入管顯示（走近才畫），人在遠區時不跟著 1F 室內一起藏
-      ZN.power.stations.forEach(s => { if (!s.outdoor || s.batch > BATCH || fl.tag !== s.floor) return;
-        let host = g; if (s.district) { host = dg[s.district] || (dg[s.district] = new T.Group()); if (!host.parent) { host.name = 'district-' + s.district; host.userData.district = s.district; host.visible = false; g.add(host); } }
-        buildBench('p-' + s.id, s, host); });
+      T = (h && h.T) || window.THREE; const LITE = !!(h && h.GFX && (h.GFX.lite || h.GFX.lvl !== 'high'));   // 手機（lvl mid／low；#135 合併後也認 GFX.lite）
+      const dg = {}, hostOf = id => { let h2 = dg[id]; if (!h2) { h2 = dg[id] = new T.Group(); h2.name = 'district-' + id; h2.userData.district = id; h2.visible = false; g.add(h2); } return h2; };
+      // 還在大樓基地裡的戶外站照舊掛 1F；搬進分區的站放進各區自己的群組：分區載入管顯示（走近才畫），人在遠區時不跟著 1F 室內一起藏
+      ZN.power.stations.forEach(s => { if (!s.outdoor || s.district || s.batch > BATCH || fl.tag !== s.floor) return; buildBench('p-' + s.id, s, g); });
+      districtItems().forEach(({ s, kind, key }) => { if (fl.tag !== s.floor) return; const host = hostOf(s.district);
+        if (kind === 'hub') buildHub(null, host); else if (kind === 'rack') { buildRack(s.ep ? (PLAN.find(p => p.ep === s.ep) || s) : s, host); if (LITE && S.rack) { S.rack.trays.forEach(t => compactGroup(t.o)); compactGroup(S.rack.rack, new Set(S.rack.shell.map(q => q.o))); compactGroup(S.rack.root); } } else if (kind === 'kiosk') buildKiosk(PLAN.find(p => p.ep === s.ep) || s, host); else { buildBench(key, s, host); const b = S.benches[key];
+          if (LITE && b) { compactGroup(b.root); b.layers.forEach(l => { if (!l.spread[0] && !l.spread[1] && !l.spread[2] && compactGroup(l.g)) l.kids = l.g.children.map((c, k) => ({ o: c, base: c.position.clone(), k })); }); } } });
+      if (DATA) drawAll();
     },
     tick(t, dt) { const d = Math.min(0.1, dt || 0.016); rackTick(d); benchTick(d); },
   });
