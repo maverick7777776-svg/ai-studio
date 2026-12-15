@@ -90,6 +90,20 @@
         { id: 'scan', name: '數據播報牆', floor: '3F', room: 'fin', batch: 7, approvedAt: '2026-12-14T21:13:44+08:00', anchor: { x: -10.45, z: 2.75 }, stand: { x: -8.2, z: 4.3, h: PI }, wall: { x: -8.2, z: 2.13 }, link: 'learn-invest-scan', why: '金融辦公室走廊側西邊原本就有一面 3.3 m 行情牆，直接接手改成播報牆，不另蓋第二面；同一間就有量化證據桌，看完交叉點轉身就能送證據。東邊那面行情牆照舊' },
       ],
     },
+    // Z4–Z6 戶外站（2026-12-15）：站體在各區，互動沿用既有真功能面板（播報牆／證據桌／治理／秘書／創作），生活四站記錄存本機。
+    districtVenues: [
+      { id: 'scan', district: 'finance', name: '數據播報牆', anchor: { x: -62, z: -24 }, stand: { x: -62, z: -22.6, h: PI } },
+      { id: 'quant', district: 'finance', name: '量化證據桌', anchor: { x: -88, z: -24 }, stand: { x: -88, z: -22.6, h: PI } },
+      { id: 'macro', district: 'finance', name: '總經簡報牆', anchor: { x: -75, z: 4 }, stand: { x: -75, z: 2.6, h: PI } },
+      { id: 'gov', district: 'gov', name: '多角色治理監控室', anchor: { x: 62, z: -80 }, stand: { x: 62, z: -78.6, h: PI } },
+      { id: 'secretary', district: 'gov', name: '秘書派工台', anchor: { x: 82, z: -80 }, stand: { x: 82, z: -78.6, h: PI } },
+      { id: 'create', district: 'create', name: 'AI 創作互動台', anchor: { x: -62, z: -80 }, stand: { x: -62, z: -78.6, h: PI } },
+      { id: 'gallery', district: 'create', name: '作品展示牆', anchor: { x: -82, z: -80 }, stand: { x: -82, z: -78.6, h: PI } },
+      { id: 'life-rest', district: 'life', name: '住宅休息艙', anchor: { x: 60, z: -8 }, stand: { x: 60, z: -6.6, h: PI } },
+      { id: 'life-food', district: 'life', name: '戶外食堂露台', anchor: { x: 80, z: -8 }, stand: { x: 80, z: -6.6, h: PI } },
+      { id: 'life-event', district: 'life', name: '活動會展廳', anchor: { x: 90, z: 12 }, stand: { x: 90, z: 10.6, h: PI } },
+      { id: 'life-run', district: 'life', name: '公園跑道', anchor: { x: 60, z: 12 }, stand: { x: 60, z: 10.6, h: PI } },
+    ],
     // 全樓每個功能一個家（feature 不可重複）；kind：ai／module（#123 搬來）／link（link-methods）／keep（原用途）
     homes: [
       { feature: 'AI 伺服器總台', floor: '1F', room: 'district-ai', district: 'ai', kind: 'ai' },
