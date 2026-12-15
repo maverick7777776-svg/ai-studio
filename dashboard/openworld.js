@@ -25,7 +25,7 @@
   const S = { yaw: Math.PI, pitch: 0.36, dist: 5.6, distGoal: 5.6, out: null, room: '', near: null, sheet: false, fade: 0, fadeFn: null, last: performance.now(), intro: 0, greeted: new Map(), firstEnter: true, mapBig: false, mapOn: true, moving: false,
     talk: null, talkTimes: new Map(), talkCool: new Map(), gym: null, wasMoving: false, vel: { x: 0, y: 0, vx: 0, vy: 0, heading: 0 } };
   const keys = new Set();
-  const OW = window.OPENWORLD = { active: false, cam, vis, onFocus, enter, exit, state: S, boss, talkTo: d => talkTo(d, 'api'), endTalk: () => endTalk(), useGym: sp => useGym(sp), leaveGym: () => leaveGym(), gymPanel: sp => gymPanel(sp), ledger: () => ledger(), experience: EC || null, life: LC || null, expCfg, travel: (fi, how) => travel(fi, how), interact: () => interact(),
+  const OW = window.OPENWORLD = { active: false, goDistrict: (id, cb) => goDistrict(id, cb), cam, vis, onFocus, enter, exit, state: S, boss, talkTo: d => talkTo(d, 'api'), endTalk: () => endTalk(), useGym: sp => useGym(sp), leaveGym: () => leaveGym(), gymPanel: sp => gymPanel(sp), ledger: () => ledger(), experience: EC || null, life: LC || null, expCfg, travel: (fi, how) => travel(fi, how), interact: () => interact(),
     // AI 伺服器助理工作區（dashboard/realism/ai-server.js）用：開面板、關面板、自己走過去、提示
     sheet: (t, o, h, cls) => { openSheet(t, o || [], h || '', cls || ''); return sheet; }, closeSheet: () => closeSheet(), goTo: (fi, x, z, h, cb) => goTo(fi, x, z, h, cb), toast: (t, sub) => toast(t, sub) };
   let internalFocus = false;
@@ -143,7 +143,9 @@ body:not(.ow) #owMap,body:not(.ow) #owPrompt,body:not(.ow) #owTalk{display:none}
   }
 
   /* ---------- 碰撞 ---------- */
-  const free = (fi, x, z) => { const g = O.navGrids[fi]; return !g || O.navFree(g, { x, z }); };
+  // 開放世界分區（dashboard/world/districts.js）：大樓基地外照環園大道、支線與區域判斷能不能走；基地裡照舊用 1F 格子
+  const DW = window.YUYU_DISTRICTS || null;
+  const free = (fi, x, z) => { if (fi === GF && DW) { const w = DW.walk(x, z); if (w !== null) return w; } const g = O.navGrids[fi]; return !g || O.navFree(g, { x, z }); };
   function freeNear(fi, p) { if (free(fi, p.x, p.z)) return p; const g = O.navGrids[fi]; const c = g ? O.nearestFree(g, p) : -1; if (c < 0) return p; const q = O.navPt(c); return { x: q.x, z: q.z }; }
   function moveBy(dx, dz) {
     const p = boss.body.position, fi = boss.fi, wasFree = free(fi, p.x, p.z);
@@ -193,17 +195,31 @@ body:not(.ow) #owMap,body:not(.ow) #owPrompt,body:not(.ow) #owTalk{display:none}
     if (fi === boss.fi) walk();
     else { const d = Math.abs(fi - boss.fi); S.auto = { pending: true }; travel(fi, d <= 2 && !FL[fi].roof && !FL[boss.fi].roof ? 'stairs' : 'lift', walk); }
   }
+  // 一鍵走到某一區：基地裡先用 1F 格子走到最近的出口，出去後沿環園大道與支線走（跑步速度）
+  function goDistrict(id, cb) {
+    if (!DW) return false; closeSheet(); endTalk(); leaveGym();
+    const start = () => {
+      const p = boss.body.position, r = DW.route({ x: p.x, z: p.z }, id); if (!r) return;
+      let cur = { x: p.x, z: p.z }; const pts = [];
+      r.pts.forEach(q => { if (q.grid && O.routePts) (O.routePts(GF, cur, q) || [q]).forEach(s => pts.push({ x: s.x, z: s.z })); else pts.push({ x: q.x, z: q.z }); cur = q; });
+      const end = pts[pts.length - 1], gd = DW.DISTRICTS.find(q => q.id === id), h = end && gd ? Math.atan2(gd.gate[0] - end.x, gd.gate[1] - end.z) : null;   // 到了轉身看區門與施工告示
+      S.auto = { fi: GF, pts, h, run: true, t: 0, cb: () => { toast(r.name, '到了'); if (cb) cb(); } };
+      toast('前往' + r.name, `約 ${r.length} m，沿環園大道走`);
+    };
+    if (boss.fi === GF) start(); else { S.auto = { pending: true }; travel(GF, 'lift', start); }
+    return true;
+  }
   function autoTick(dt, manual) {
     const A = S.auto; if (!A || A.pending) return false;
     if (manual || A.fi !== boss.fi) { S.auto = null; if (manual) toast('改成自己走', '路線已取消'); return false; }
     A.t += dt;
-    const p = boss.body.position, r = WC.pathStep({ x: p.x, z: p.z }, A.pts, dt, false);
-    if (!moveBy(r.dx, r.dz) || A.t > 40) {   // 被人或東西擋住：直接放到目的地附近（不卡死）
+    const p = boss.body.position, r = WC.pathStep({ x: p.x, z: p.z }, A.pts, dt, !!A.run);
+    if (!moveBy(r.dx, r.dz) || A.t > (A.run ? 120 : 40)) {   // 被人或東西擋住：直接放到目的地附近（不卡死）
       const last = A.pts[A.pts.length - 1]; if (last) { const q = freeNear(boss.fi, last); p.x = q.x; p.z = q.z; }
       r.arrived = true; r.rest = [];
     }
     A.pts = r.rest;
-    if (r.heading != null) { boss.heading = WC.dampAngle(boss.heading, r.heading, 14, dt); boss.body.rotation.y = boss.heading; boss.speed = WC.SPEED.walk; S.yaw = WC.dampAngle(S.yaw, boss.heading, 2.2, dt); }
+    if (r.heading != null) { boss.heading = WC.dampAngle(boss.heading, r.heading, 14, dt); boss.body.rotation.y = boss.heading; boss.speed = A.run ? WC.SPEED.run : WC.SPEED.walk; S.yaw = WC.dampAngle(S.yaw, boss.heading, 2.2, dt); }
     if (r.arrived) {
       S.auto = null; if (A.h != null) { boss.heading = A.h; boss.body.rotation.y = A.h; S.yaw = A.h; }
       if (A.cb) setTimeout(() => { try { A.cb(); } catch (e) { console.warn('到站', e); } }, 60);
@@ -457,7 +473,11 @@ body:not(.ow) #owMap,body:not(.ow) #owPrompt,body:not(.ow) #owTalk{display:none}
     mapBox.style.display = S.mapOn && mapImg && !cardOpen ? '' : 'none'; if (!mapImg || !S.mapOn || cardOpen) return;
     const small = innerWidth < 720, W = S.mapBig ? Math.min(innerWidth - 40, 420) : small ? 132 : 176, H = Math.round(W * mapImg.height / mapImg.width), dpr = Math.min(2, devicePixelRatio || 1);
     if (mapCv.width !== Math.round(W * dpr) || mapCv.height !== Math.round(H * dpr)) { mapCv.width = Math.round(W * dpr); mapCv.height = Math.round(H * dpr); mapCv.style.width = W + 'px'; mapCv.style.height = H + 'px'; }
-    const x = mapCv.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.imageSmoothingEnabled = true; x.clearRect(0, 0, W, H); x.drawImage(mapImg, 0, 0, W, H);
+    const x = mapCv.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.imageSmoothingEnabled = true; x.clearRect(0, 0, W, H);
+    const bp = boss.body.position, world = DW && S.out && (S.mapBig || !DW.inRect(bp.x, bp.z, DW.SITE.rect, -8));   // 走出基地（或在戶外放大小地圖）就換成全區地圖
+    if (world) { worldMap(x, W, H); return; }
+    S.wmT = null; mapTitle(`${FL[mapFi].tag} ${FL[mapFi].name}`);
+    x.drawImage(mapImg, 0, 0, W, H);
     const MT = WC.mapTransform(mapRect, W, H), to = (px, pz) => MT.to(px, pz);   // 超出平面圖的點夾在邊上（戶外走遠不會畫到圖外）
     // 房間名（大地圖才標）
     if (S.mapBig) { x.font = '600 10px "Noto Sans TC",system-ui'; x.fillStyle = 'rgba(60,46,30,.85)'; x.textAlign = 'center'; FL[mapFi].rooms.forEach(r => { if (r.cx == null) return; const [a, b] = to(r.cx, r.cz); x.fillText(r.name, a, b); }); }
@@ -470,6 +490,30 @@ body:not(.ow) #owMap,body:not(.ow) #owPrompt,body:not(.ow) #owTalk{display:none}
     x.fillStyle = '#e8463a'; x.strokeStyle = '#fff'; x.lineWidth = 1.5; x.beginPath(); x.arc(a, b, 4, 0, TAU); x.fill(); x.stroke();
     x.beginPath(); x.moveTo(a + Math.sin(h) * 8, b + Math.cos(h) * 8); x.lineTo(a + Math.sin(h + 2.5) * 4, b + Math.cos(h + 2.5) * 4); x.lineTo(a + Math.sin(h - 2.5) * 4, b + Math.cos(h - 2.5) * 4); x.closePath(); x.fillStyle = '#e8463a'; x.fill();
   }
+
+  // 全區小地圖：六個區域、環園大道、主大樓基地、自己的位置；放大時點區域就一鍵走過去
+  function mapTitle(t) { const e = mapBox.querySelector('b'); if (e.textContent !== t) e.textContent = t; }
+  const MAP_SHORT = { power: '電力', ai: 'AI 機房', finance: '金融街', gov: '監控', create: '創作', life: '生活' };
+  function worldMap(x, W, H) {
+    const B = DW.WORLD, sc = Math.min(W / (B[1] - B[0]), H / (B[3] - B[2])), ox = (W - (B[1] - B[0]) * sc) / 2, oz = (H - (B[3] - B[2]) * sc) / 2;
+    const to = (px, pz) => [ox + (px - B[0]) * sc, oz + (pz - B[2]) * sc]; S.wmT = { to, from: (a, b) => ({ x: (a - ox) / sc + B[0], z: (b - oz) / sc + B[2] }) };
+    mapTitle('全區地圖');
+    x.fillStyle = 'rgba(176,196,160,.92)'; x.fillRect(0, 0, W, H);
+    const rect = (r, f, s) => { const [a, b] = to(r[0], r[2]), [c, e] = to(r[1], r[3]); x.fillStyle = f; x.fillRect(a, b, c - a, e - b); if (s) { x.strokeStyle = s; x.lineWidth = 1.2; x.strokeRect(a, b, c - a, e - b); } };
+    const [ra, rb] = to(B[0], 18.3), [rc, rd] = to(B[1], 29.1); x.fillStyle = 'rgba(70,72,78,.85)'; x.fillRect(ra, rb, rc - ra, rd - rb);
+    rect(DW.SITE.rect.slice(0, 2).concat([-20.6, 18.2]), 'rgba(233,226,208,.95)'); rect(DW.SITE.building, 'rgba(70,74,86,.95)');
+    x.strokeStyle = 'rgba(201,164,106,.95)'; x.lineCap = 'round'; DW.SEGS.forEach(sg => { const [a, b] = to(sg.a[0], sg.a[1]), [c, e] = to(sg.b[0], sg.b[1]); x.lineWidth = Math.max(1.5, sg.hw * 2 * sc); x.beginPath(); x.moveTo(a, b); x.lineTo(c, e); x.stroke(); });
+    DW.DISTRICTS.forEach(dd => { rect(dd.rect, dd.color + '55', dd.color); const [a, b] = to((dd.rect[0] + dd.rect[1]) / 2, (dd.rect[2] + dd.rect[3]) / 2); x.fillStyle = '#1d1a24'; x.font = `700 ${S.mapBig ? 11 : 8}px "Noto Sans TC",system-ui`; x.textAlign = 'center'; x.fillText(S.mapBig ? dd.name : (MAP_SHORT[dd.id] || dd.name), a, b + 3); });
+    const p = boss.body.position, [a, b] = to(p.x, p.z), h = boss.heading;
+    x.fillStyle = '#e8463a'; x.strokeStyle = '#fff'; x.lineWidth = 1.5; x.beginPath(); x.arc(a, b, 3.5, 0, TAU); x.fill(); x.stroke();
+    x.beginPath(); x.moveTo(a + Math.sin(h) * 7, b + Math.cos(h) * 7); x.lineTo(a + Math.sin(h + 2.5) * 3.5, b + Math.cos(h + 2.5) * 3.5); x.lineTo(a + Math.sin(h - 2.5) * 3.5, b + Math.cos(h - 2.5) * 3.5); x.closePath(); x.fillStyle = '#e8463a'; x.fill();
+    if (S.mapBig) { x.fillStyle = 'rgba(29,26,36,.8)'; x.font = '600 10px "Noto Sans TC",system-ui'; x.textAlign = 'left'; x.fillText('點區域：一鍵走過去', 6, H - 6); }
+  }
+  // 放大的全區地圖上點某一區 → 走過去（其他情況照舊切換大小）
+  mapBox.addEventListener('click', e => {
+    if (!DW || !S.wmT || !S.mapBig) return; const c = mapCv.getBoundingClientRect(), q = S.wmT.from(e.clientX - c.left, e.clientY - c.top), dd = DW.at(q.x, q.z);
+    if (dd) { e.stopImmediatePropagation(); S.mapBig = false; goDistrict(dd.id); }
+  }, true);
 
   /* ---------- 操作：鍵盤、滑鼠、觸控搖桿 ---------- */
   addEventListener('keydown', e => {
@@ -557,8 +601,9 @@ body:not(.ow) #owMap,body:not(.ow) #owPrompt,body:not(.ow) #owTalk{display:none}
     if (out !== S.out) { O.refreshVis(); if (S.out != null) toast(out ? '戶外' : '1F・大廳', out ? '走出正門' : '走進大樓'); }
     weatherTick(out, wasOut);
     // 走進新房間：上方淡淡浮出房名
-    const r = out ? (O.SITE ? '戶外・' + O.SITE.nameAt(d.body.position.x, d.body.position.z) : '戶外') : ((O.roomAt(d.fi, d.body.position.x, d.body.position.z) || {}).name || '');
-    if (r !== S.room) { if (r && S.room !== null && !out) toast(r, FL[d.fi].tag); S.room = r; }
+    const dn = out && DW ? DW.nameAt(d.body.position.x, d.body.position.z) : '', dd = dn && DW.at(d.body.position.x, d.body.position.z);
+    const r = out ? (dn ? '戶外・' + dn : O.SITE ? '戶外・' + O.SITE.nameAt(d.body.position.x, d.body.position.z) : '戶外') : ((O.roomAt(d.fi, d.body.position.x, d.body.position.z) || {}).name || '');
+    if (r !== S.room) { if (r && S.room !== null && !out) toast(r, FL[d.fi].tag); else if (dd && S.room !== null) toast(dd.name, `${dd.batch} 施工中・${dd.note}`); S.room = r; }
     // 互動提示（一顆按鈕：滑鼠點、手指點、鍵盤 E／Enter 都可以）
     S.near = S.sheet || S.fade ? null : nearest();
     if (S.near && S.near.k !== 'gymbusy') { const lab = `<kbd aria-hidden="true">${touchDev ? '點' : 'E'}</kbd>${esc(S.near.label)}`; if (prompt.innerHTML !== lab) { prompt.innerHTML = lab; prompt.setAttribute('aria-label', S.near.label); } prompt.classList.add('on'); }

@@ -1,0 +1,194 @@
+/* 開放世界分區・畫面（Z1：環園大道＋分區載入框架）
+ * 規則與座標在 dashboard/world/districts.js；這裡只蓋 3D 與管載入。
+ * - 全區常駐（戶外才畫）：大地、南邊街道延伸、環園大道與支線鋪面、路燈、行道樹——共 7 次繪製，不投陰影、不加即時光源。
+ * - 每區「遠景」：區域鋪面＋樹籬輪廓＋區門柱，合成一個網格（1 次繪製）。
+ * - 每區「近景」：走到 60 m 內才第一次蓋（之後留著只切換顯示）：細鋪面、樹籬、區門與招牌、路燈、長椅、施工告示（寫這區哪一批、要原樣搬進來的東西）。
+ * - 室內、離開 80 m：近景藏起來；室內連大道一起藏。
+ * 手機（lite／非 high）：樹冠低面數、少一半行道樹。
+ * window.YUYU_DISTRICTS_VIEW.build(THREE, opt) 也給 node 測試用（量每區繪製次數、三角形、點光）。
+ */
+(function () {
+  'use strict';
+  const DW = window.YUYU_DISTRICTS; if (!DW) return;
+  const HAS_DOC = typeof document !== 'undefined' && !!document.createElement;
+
+  /* ---------- 小工具 ---------- */
+  function quadStrip(T, segs, y0) {   // 把很多條帶狀鋪面合成一個網格（每條一個長方形，UV 照長度鋪）
+    const pos = [], uv = [], idx = [];
+    segs.forEach((s, k) => {
+      const ax = s.a[0], az = s.a[1], bx = s.b[0], bz = s.b[1], L = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / L, uz = (bz - az) / L, nx = -uz, nz = ux, e = s.hw;
+      const x0 = ax - ux * e, z0 = az - uz * e, x1 = bx + ux * e, z1 = bz + uz * e, y = y0 + (k % 4) * 0.003, n = pos.length / 3;
+      [[x0 + nx * e, z0 + nz * e, 0, 0], [x0 - nx * e, z0 - nz * e, 2 * e / 2, 0], [x1 - nx * e, z1 - nz * e, 2 * e / 2, (L + 2 * e) / 2], [x1 + nx * e, z1 + nz * e, 0, (L + 2 * e) / 2]]
+        .forEach(([x, z, u, v]) => { pos.push(x, y, z); uv.push(u, v); });
+      idx.push(n, n + 2, n + 1, n, n + 3, n + 2);
+    });
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); return g;
+  }
+  function merge(T, parts) {   // [{ geo, m: Matrix4, color }] → 一個有頂點色的網格
+    const pos = [], col = [], nor = [], idx = []; const c = new T.Color(), v = new T.Vector3(), nm = new T.Matrix3();
+    parts.forEach(({ geo, m, color }) => {
+      const g = geo.index ? geo : geo, P = g.attributes.position, N = g.attributes.normal, base = pos.length / 3; c.set(color); nm.getNormalMatrix(m);
+      for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(m); pos.push(v.x, v.y, v.z); v.fromBufferAttribute(N, i).applyMatrix3(nm).normalize(); nor.push(v.x, v.y, v.z); col.push(c.r, c.g, c.b); }
+      if (g.index) for (let i = 0; i < g.index.count; i++) idx.push(base + g.index.getX(i)); else for (let i = 0; i < P.count; i++) idx.push(base + i);
+    });
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(nor, 3)); g.setAttribute('color', new T.Float32BufferAttribute(col, 3)); g.setIndex(idx); return g;
+  }
+  const M4 = (T, x, y, z, ry = 0, sx = 1, sy = 1, sz = 1) => new T.Matrix4().compose(new T.Vector3(x, y, z), new T.Quaternion().setFromEuler(new T.Euler(0, ry, 0)), new T.Vector3(sx, sy, sz));
+  function canvasTex(T, w, h, draw, rep) {
+    if (!HAS_DOC) return null;
+    const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h);
+    const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; if (rep) { t.wrapS = t.wrapT = T.RepeatWrapping; } return t;
+  }
+  // 鋪面磚：暖灰石材、錯縫、邊緣陰影（自己畫的，不用外部圖）
+  const paverDraw = (x, w, h) => { x.fillStyle = '#b9ad98'; x.fillRect(0, 0, w, h); const bw = w / 4, bh = h / 8; for (let j = 0; j < 8; j++) for (let i = -1; i < 5; i++) { const ox = (j % 2) * bw / 2, k = ((i * 7 + j * 13) % 5) / 5; x.fillStyle = `rgb(${190 + k * 22 | 0},${178 + k * 20 | 0},${158 + k * 16 | 0})`; x.fillRect(i * bw + ox + 2, j * bh + 2, bw - 4, bh - 4); } };
+  const asphaltDraw = (x, w, h) => { x.fillStyle = '#3d3f44'; x.fillRect(0, 0, w, h); for (let i = 0; i < 900; i++) { const g = 50 + (i * 37 % 30); x.fillStyle = `rgba(${g},${g},${g + 4},.5)`; x.fillRect(i * 53 % w, i * 97 % h, 2, 2); } };
+
+  /* ---------- 蓋：全區常駐 ---------- */
+  function buildWorld(T, opt) {
+    const lite = !!opt.lite, G = new T.Group(); G.name = 'districts-world';
+    const W = DW.WORLD, std = o => new T.MeshStandardMaterial(o);
+    // 大地（草地）：在主樓基地草皮下面一點，基地那塊被原本的草皮蓋住
+    const grass = std({ color: 0x7f9b62, roughness: 0.95 }), ground = new T.Mesh(new T.PlaneGeometry(W[1] - W[0], W[3] - W[2]), grass);
+    ground.rotation.x = -Math.PI / 2; ground.position.set((W[0] + W[1]) / 2, -0.03, (W[2] + W[3]) / 2); ground.receiveShadow = true; ground.name = 'districts-ground'; G.add(ground);
+    // 南邊街道往東西延伸（和原本街道同一條：車道 z 18.3–29.1、人行道 z 15.6–18.3）
+    const asp = std({ color: 0xffffff, roughness: 0.92, map: canvasTex(T, 256, 64, asphaltDraw, true) }); if (asp.map) asp.map.repeat.set(1, 1);
+    const roadG = quadStrip(T, [{ a: [34, 23.7], b: [W[1], 23.7], hw: 5.4 }, { a: [-35.3, 23.7], b: [W[0], 23.7], hw: 5.4 }], 0.004);
+    const road = new T.Mesh(roadG, asp); road.name = 'districts-road'; road.receiveShadow = true; G.add(road);
+    // 環園大道＋支線＋人行道延伸：一個網格
+    const pav = std({ color: 0xffffff, roughness: 0.85, map: canvasTex(T, 256, 256, paverDraw, true) });
+    const ring = new T.Mesh(quadStrip(T, DW.SEGS, 0.02), pav); ring.name = 'districts-ring'; ring.receiveShadow = true; G.add(ring);
+    // 路燈：沿大道外側每 16 m 一盞（燈頭自發光，不是即時光源）
+    const lamps = [], trees = [];
+    DW.SEGS.forEach((s, si) => {
+      const L = Math.hypot(s.b[0] - s.a[0], s.b[1] - s.a[1]), ux = (s.b[0] - s.a[0]) / L, uz = (s.b[1] - s.a[1]) / L, nx = -uz, nz = ux;
+      const side = s.kind === '人行道延伸' ? -1 : 1;   // 人行道延伸那段燈放靠街那側
+      for (let t = 6; t < L - 2; t += 16) lamps.push([s.a[0] + ux * t + nx * (s.hw + 0.5) * side, s.a[1] + uz * t + nz * (s.hw + 0.5) * side, Math.atan2(-nx * side, -nz * side)]);
+      if (s.kind === '環園大道' || s.kind === '北側連絡道') for (let t = 4; t < L - 2; t += lite ? 14 : 11) { const o = (s.hw + 2.4) * ((Math.round(t / 11) % 2) ? 1 : -1); trees.push([s.a[0] + ux * t + nx * o, s.a[1] + uz * t + nz * o, (si * 31 + t) % 7]); }
+    });
+    const poleM = std({ color: 0x3b3f45, roughness: 0.5, metalness: 0.6 }), headM = std({ color: 0x2a2a2a, emissive: 0xffd9a0, emissiveIntensity: 0.3, roughness: 0.4 });
+    const pole = new T.InstancedMesh(new T.CylinderGeometry(0.07, 0.09, 4.2, 6), poleM, lamps.length), head = new T.InstancedMesh(new T.BoxGeometry(0.55, 0.12, 0.26), headM, lamps.length);
+    lamps.forEach(([x, z, h], i) => { pole.setMatrixAt(i, M4(T, x, 2.1, z)); head.setMatrixAt(i, M4(T, x + Math.sin(h) * 0.22, 4.15, z + Math.cos(h) * 0.22, h)); });
+    pole.name = 'districts-lamp-pole'; head.name = 'districts-lamp-head'; G.add(pole, head);
+    // 行道樹：樹幹＋樹冠（實例化，顏色每棵略不同）
+    const trunk = new T.InstancedMesh(new T.CylinderGeometry(0.12, 0.17, 2.4, 5), std({ color: 0x6b5139, roughness: 0.9 }), trees.length);
+    const crown = new T.InstancedMesh(new T.IcosahedronGeometry(1.5, lite ? 0 : 1), std({ color: 0xffffff, roughness: 0.85, flatShading: true }), trees.length);
+    const tc = new T.Color(); trees.forEach(([x, z, k], i) => { trunk.setMatrixAt(i, M4(T, x, 1.2, z)); crown.setMatrixAt(i, M4(T, x, 3.3 + k * 0.08, z, k, 1 + k * 0.03, 1.15, 1 + k * 0.03)); crown.setColorAt(i, tc.setHSL(0.27 + k * 0.012, 0.42, 0.33 + k * 0.012)); });
+    trunk.name = 'districts-tree-trunk'; crown.name = 'districts-tree-crown'; G.add(trunk, crown);
+    G.traverse(o => { if (o.isMesh) o.castShadow = false; });
+    return { group: G, lampHead: headM, counts: { lamps: lamps.length, trees: trees.length } };
+  }
+
+  /* ---------- 蓋：每區遠景（1 次繪製） ---------- */
+  function buildFar(T, d) {
+    const [x0, x1, z0, z1] = d.rect, w = x1 - x0, h = z1 - z0, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, tint = new T.Color(d.color).lerp(new T.Color(0xc9bfa9), 0.72);
+    const plane = new T.PlaneGeometry(w, h); plane.rotateX(-Math.PI / 2); const box = new T.BoxGeometry(1, 1, 1);
+    const parts = [{ geo: plane, m: M4(T, cx, 0.012, cz), color: tint }];
+    // 樹籬輪廓：四邊各一條低矮長方塊
+    [[cx, z0, w, 0.7], [cx, z1, w, 0.7], [x0, cz, 0.7, h], [x1, cz, 0.7, h]].forEach(([x, z, sx, sz]) => parts.push({ geo: box, m: M4(T, x, 0.4, z, 0, sx, 0.8, sz), color: 0x5d7a45 }));
+    // 區門柱
+    const g = d.gate, along = g[0] === x0 || g[0] === x1 ? [0, 1] : [1, 0];
+    [-1, 1].forEach(s => parts.push({ geo: box, m: M4(T, g[0] + along[0] * 2.4 * s, 1.6, g[1] + along[1] * 2.4 * s, 0, 0.6, 3.2, 0.6), color: d.color }));
+    const mesh = new T.Mesh(merge(T, parts), new T.MeshLambertMaterial({ vertexColors: true })); mesh.name = 'district-far-' + d.id; mesh.castShadow = false; mesh.receiveShadow = false;
+    const G = new T.Group(); G.name = 'district-far-' + d.id; G.add(mesh); return G;
+  }
+
+  /* ---------- 蓋：每區近景（走近才蓋） ---------- */
+  function buildNear(T, d, opt = {}) {
+    const [x0, x1, z0, z1] = d.rect, w = x1 - x0, h = z1 - z0, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, std = o => new T.MeshStandardMaterial(o), G = new T.Group(); G.name = 'district-near-' + d.id;
+    // 區內鋪面（細磚，帶一點區域色）
+    const padM = std({ color: new T.Color(d.color).lerp(new T.Color(0xffffff), 0.8), roughness: 0.85, map: canvasTex(T, 256, 256, paverDraw, true) }); if (padM.map) padM.map.repeat.set(w / 4, h / 4);
+    const pad = new T.Mesh(new T.PlaneGeometry(w, h), padM); pad.rotation.x = -Math.PI / 2; pad.position.set(cx, 0.016, cz); pad.receiveShadow = true; G.add(pad);
+    // 樹籬：每 2 m 一段，區門留 5 m 缺口
+    const g = d.gate, segs = [], gap = (x, z) => Math.hypot(x - g[0], z - g[1]) < 2.6;
+    for (let x = x0 + 1; x < x1; x += 2) [z0, z1].forEach(z => { if (!gap(x, z)) segs.push([x, z, 0]); });
+    for (let z = z0 + 1; z < z1; z += 2) [x0, x1].forEach(x => { if (!gap(x, z)) segs.push([x, z, Math.PI / 2]); });
+    const hedge = new T.InstancedMesh(new T.BoxGeometry(2.02, 0.9, 0.7), std({ color: 0x4f6e3a, roughness: 0.95 }), segs.length);
+    segs.forEach(([x, z, r], i) => hedge.setMatrixAt(i, M4(T, x, 0.45, z, r))); G.add(hedge);
+    // 區門：兩根柱子＋橫樑（一個網格）＋招牌
+    const along = g[0] === x0 || g[0] === x1 ? [0, 1] : [1, 0], box = new T.BoxGeometry(1, 1, 1), ry = along[0] ? 0 : Math.PI / 2;
+    const gp = [-1, 1].map(s => ({ geo: box, m: M4(T, g[0] + along[0] * 2.4 * s, 1.9, g[1] + along[1] * 2.4 * s, 0, 0.5, 3.8, 0.5), color: 0x4a4f57 }));
+    gp.push({ geo: box, m: M4(T, g[0], 3.95, g[1], ry, 5.6, 0.5, 0.45), color: d.color });
+    G.add(new T.Mesh(merge(T, gp), std({ vertexColors: true, roughness: 0.55, metalness: 0.3 })));
+    const signM = std({ color: 0xffffff, roughness: 0.6, map: canvasTex(T, 512, 64, (x, W, H) => { x.fillStyle = d.color; x.fillRect(0, 0, W, H); x.fillStyle = '#fff'; x.font = '800 40px "Noto Sans TC","WenQuanYi Zen Hei",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(d.name, W / 2, H / 2 + 2); }) });
+    const sign = new T.Mesh(new T.PlaneGeometry(5.4, 0.66), signM); sign.material.side = T.DoubleSide; sign.position.set(g[0], 3.95, g[1]);
+    // 招牌面向大道（區門外側）
+    const outN = g[0] === x0 ? [-1, 0] : g[0] === x1 ? [1, 0] : g[1] === z0 ? [0, -1] : [0, 1]; sign.rotation.y = Math.atan2(outN[0], outN[1]); sign.position.x += outN[0] * 0.24; sign.position.z += outN[1] * 0.24; G.add(sign);
+    // 施工告示：這區哪一批、要原樣搬進來的東西（功能與資料不重做）
+    const inN = [-outN[0], -outN[1]], bx = g[0] + inN[0] * 6 + along[0] * 4, bz = g[1] + inN[1] * 6 + along[1] * 4;
+    const boardM = std({ color: 0xffffff, roughness: 0.7, map: canvasTex(T, 512, 384, (x, W, H) => {
+      x.fillStyle = '#f4efe4'; x.fillRect(0, 0, W, H); x.fillStyle = d.color; x.fillRect(0, 0, W, 64); x.fillStyle = '#fff'; x.font = '800 34px "Noto Sans TC","WenQuanYi Zen Hei",sans-serif'; x.fillText(`${d.name}・${d.batch} 施工中`, 20, 44);
+      x.fillStyle = '#1d1a24'; x.font = '600 24px "Noto Sans TC","WenQuanYi Zen Hei",sans-serif'; x.fillText('原樣搬進來（功能與資料不重做）：', 20, 104);
+      d.moves.forEach((m, i) => x.fillText('・' + m, 28, 142 + i * 34)); x.fillStyle = '#6b6457'; x.font = '500 20px "Noto Sans TC","WenQuanYi Zen Hei",sans-serif'; x.fillText(d.note, 20, H - 20); }) });
+    const board = new T.Mesh(new T.PlaneGeometry(2.4, 1.8), boardM); board.position.set(bx, 1.5, bz); board.rotation.y = Math.atan2(outN[0], outN[1]); G.add(board);
+    const back = board.clone(); back.rotation.y += Math.PI; back.position.x -= outN[0] * 0.03; back.position.z -= outN[1] * 0.03; G.add(back);   // 背面也看得到（從區內走回區門時）
+    const legs = new T.InstancedMesh(new T.BoxGeometry(0.08, 1.4, 0.08), std({ color: 0x4a4f57, roughness: 0.5 }), 2);
+    [-1, 1].forEach((s, i) => legs.setMatrixAt(i, M4(T, bx + Math.cos(board.rotation.y) * 1.05 * s, 0.7, bz - Math.sin(board.rotation.y) * 1.05 * s))); G.add(legs);
+    // 區內路燈（四角，自發光燈頭）＋長椅（區門內兩側）
+    const lampPts = [[x0 + 3, z0 + 3], [x1 - 3, z0 + 3], [x0 + 3, z1 - 3], [x1 - 3, z1 - 3]];
+    const lp = new T.InstancedMesh(new T.CylinderGeometry(0.07, 0.09, 4.2, 6), std({ color: 0x3b3f45, roughness: 0.5, metalness: 0.6 }), 4), lh = new T.InstancedMesh(new T.BoxGeometry(0.4, 0.14, 0.4), opt.lampHead || std({ color: 0x2a2a2a, emissive: 0xffd9a0, emissiveIntensity: 0.3 }), 4);
+    lampPts.forEach(([x, z], i) => { lp.setMatrixAt(i, M4(T, x, 2.1, z)); lh.setMatrixAt(i, M4(T, x, 4.2, z)); }); G.add(lp, lh);
+    const benches = [-1, 1].flatMap(s => [5, 9].map(k => [g[0] + inN[0] * k + along[0] * 3.2 * s, g[1] + inN[1] * k + along[1] * 3.2 * s]));
+    const bench = new T.InstancedMesh(new T.BoxGeometry(1.6, 0.45, 0.5), std({ color: 0x9a7650, roughness: 0.7 }), benches.length);
+    benches.forEach(([x, z], i) => bench.setMatrixAt(i, M4(T, x, 0.23, z, Math.atan2(along[0], along[1])))); G.add(bench);
+    G.traverse(o => { if (o.isMesh) { o.castShadow = false; o.userData.noNav = true; } });
+    return G;
+  }
+
+  /* ---------- 量：繪製次數、三角形、點光（測試與 ?perf=1 用） ---------- */
+  function stats(obj) {
+    let calls = 0, tris = 0, lights = 0;
+    obj.traverse(o => {
+      if (o.isPointLight || o.isSpotLight) lights++;
+      if (!o.isMesh || !o.visible) return; calls++;
+      const g = o.geometry, n = g.index ? g.index.count / 3 : g.attributes.position.count / 3; tris += n * (o.isInstancedMesh ? o.count : 1);
+    });
+    return { calls, tris: Math.round(tris), lights };
+  }
+  function build(T, opt = {}) {
+    const root = new T.Group(); root.name = 'yuyu-districts';
+    const world = buildWorld(T, opt); root.add(world.group);
+    const D = {}; DW.DISTRICTS.forEach(d => { const far = buildFar(T, d); root.add(far); D[d.id] = { far, near: null, buildNear: () => { if (!D[d.id].near) { D[d.id].near = buildNear(T, d, { lampHead: world.lampHead }); D[d.id].near.visible = false; root.add(D[d.id].near); } return D[d.id].near; } }; });
+    return { root, world, D };
+  }
+  const VIEW = window.YUYU_DISTRICTS_VIEW = { build, buildNear, buildFar, buildWorld, stats, state: null, hidGF: null };
+
+  /* ---------- 掛進大樓（瀏覽器） ---------- */
+  const R = window.OFFICE_REALISM; if (!R) return;
+  let B = null, acc = -1e9, load = null;
+  function ensure() {
+    const O = window.__office; if (B || !O || !O.scene || !O.FACADE) return !!B;
+    const T = window.THREE, G = O.GFX || {}; B = build(T, { lite: !!G.lite || G.lvl !== 'high' }); O.scene.add(B.root);
+    VIEW.state = { built: [], load: {}, root: B.root, D: B.D }; return true;
+  }
+  R.zone({
+    id: 'districts',
+    tick(t, dt, focus) {
+      if (!ensure()) return;
+      const O = window.__office, OW = window.OPENWORLD, b = OW && OW.active ? OW.boss : null;
+      const outdoor = b ? b.fi === O.GF && O.isOutside(b.body.position) : focus == null;   // 開放世界：人在戶外才畫；鳥瞰全棟時也畫（只畫遠景）
+      B.root.visible = outdoor;
+      // 走遠了（離主樓外牆 32 m 以上）：1F 室內（含沙盤、櫃台、還沒搬走的戶外站）看不清楚，整層先不畫；走回來就恢復
+      const fg = O.floorGroups && O.floorGroups[O.GF], farB = !!b && outdoor && DW.distRect(b.body.position.x, b.body.position.z, DW.SITE.building) > 32;
+      // 注意：人（含老闆自己）也掛在這層，所以只藏「不是人」的子物件
+      if (fg) {
+        if (farB && !VIEW.hidGF) { const bodies = new Set(O.dolls.map(q => q.body)); VIEW.hidGF = fg.children.filter(c => c.visible && !bodies.has(c)); VIEW.hidGF.forEach(c => (c.visible = false)); }
+        else if (!farB && VIEW.hidGF) { VIEW.hidGF.forEach(c => (c.visible = true)); VIEW.hidGF = null; }
+      }
+      // 沙盤有自己的 LOD（只在狀態改變時開關）：走遠時每格關掉；走回來照沙盤 LOD 的狀態還原
+      if (O.SAND && O.SAND.group) { if (VIEW.hidGF) { O.SAND.group.visible = false; VIEW.sandForced = true; } else if (VIEW.sandForced) { O.SAND.group.visible = !(R.sandLod && R.sandLod.hidden); VIEW.sandForced = false; } }
+      B.world.lampHead.emissiveIntensity = 0.25 + (O.ENV ? O.ENV.night : 0) * 2.4;
+      const nowMs = typeof performance !== 'undefined' ? performance.now() : Date.now(); if (nowMs - acc < 250) return; acc = nowMs;   // 用牆上時間節流（幀很慢時 dt 會被夾住）
+      // 1F 室內藏起來時，1F 上離老闆 30 m 外的人也先不畫（每 0.25 秒檢查；換樓層、走近、走回大樓就恢復）
+      if (b) O.dolls.forEach(d => { if (d === b) return; const cull = !!VIEW.hidGF && d.fi === O.GF && (d.body.position.x - b.body.position.x) ** 2 + (d.body.position.z - b.body.position.z) ** 2 > 900;
+        if (cull && !d.distCull) { d.distCull = true; d.body.visible = false; } else if (!cull && d.distCull) { d.distCull = false; d.body.visible = true; } });
+      const p = b ? b.body.position : { x: 0, z: 200 };
+      load = DW.loadStep(load, p, { indoor: !outdoor || !b });
+      DW.DISTRICTS.forEach(d => {
+        const st = load[d.id], E = B.D[d.id];
+        if (st === 'near') { E.buildNear().visible = true; E.far.visible = false; if (!VIEW.state.built.includes(d.id)) VIEW.state.built.push(d.id); }
+        else { if (E.near) E.near.visible = false; E.far.visible = true; }
+      });
+      VIEW.state.load = { ...load };
+    },
+  });
+})();
