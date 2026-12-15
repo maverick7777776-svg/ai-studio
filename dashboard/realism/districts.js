@@ -88,6 +88,8 @@
     // 區門柱
     const g = d.gate, along = g[0] === x0 || g[0] === x1 ? [0, 1] : [1, 0];
     [-1, 1].forEach(s => parts.push({ geo: box, m: M4(T, g[0] + along[0] * 2.4 * s, 1.6, g[1] + along[1] * 2.4 * s, 0, 0.6, 3.2, 0.6), color: d.color }));
+    // 已搬進來的設備（佔地登記在 DW.BLOCKS）：遠看是一個個灰色量體
+    (DW.BLOCKS || []).filter(b => DW.inRect((b.rect[0] + b.rect[1]) / 2, (b.rect[2] + b.rect[3]) / 2, d.rect)).forEach(b => parts.push({ geo: box, m: M4(T, (b.rect[0] + b.rect[1]) / 2, 0.8, (b.rect[2] + b.rect[3]) / 2, 0, b.rect[1] - b.rect[0], 1.6, b.rect[3] - b.rect[2]), color: 0x8a8f96 }));
     const mesh = new T.Mesh(merge(T, parts), new T.MeshLambertMaterial({ vertexColors: true })); mesh.name = 'district-far-' + d.id; mesh.castShadow = false; mesh.receiveShadow = false;
     const G = new T.Group(); G.name = 'district-far-' + d.id; G.add(mesh); return G;
   }
@@ -116,9 +118,9 @@
     // 施工告示：這區哪一批、要原樣搬進來的東西（功能與資料不重做）
     const inN = [-outN[0], -outN[1]], bx = g[0] + inN[0] * 6 + along[0] * 4, bz = g[1] + inN[1] * 6 + along[1] * 4;
     const boardM = std({ color: 0xffffff, roughness: 0.7, map: canvasTex(T, 512, 384, (x, W, H) => {
-      x.fillStyle = '#f4efe4'; x.fillRect(0, 0, W, H); x.fillStyle = d.color; x.fillRect(0, 0, W, 64); x.fillStyle = '#fff'; x.font = '800 34px "Noto Sans TC","WenQuanYi Zen Hei",sans-serif'; x.fillText(`${d.name}・${d.batch} 施工中`, 20, 44);
-      x.fillStyle = '#1d1a24'; x.font = '600 24px "Noto Sans TC","WenQuanYi Zen Hei",sans-serif'; x.fillText('原樣搬進來（功能與資料不重做）：', 20, 104);
-      d.moves.forEach((m, i) => x.fillText('・' + m, 28, 142 + i * 34)); x.fillStyle = '#6b6457'; x.font = '500 20px "Noto Sans TC","WenQuanYi Zen Hei",sans-serif'; x.fillText(d.note, 20, H - 20); }) });
+      x.fillStyle = '#f4efe4'; x.fillRect(0, 0, W, H); x.fillStyle = d.color; x.fillRect(0, 0, W, 64); x.fillStyle = '#fff'; x.font = '800 34px "Noto Sans TC","WenQuanYi Zen Hei",sans-serif'; x.fillText(d.open ? `${d.name}・${d.open} 已搬入` : `${d.name}・${d.batch} 施工中`, 20, 44);
+      x.fillStyle = '#1d1a24'; x.font = '600 24px "Noto Sans TC","WenQuanYi Zen Hei",sans-serif'; x.fillText(d.open ? '原樣搬進來（資料、狀態、操作都保留）：' : '原樣搬進來（功能與資料不重做）：', 20, 104);
+      d.moves.forEach((m, i) => x.fillText((d.open ? '✓ ' : '・') + m, 28, 142 + i * 34)); x.fillStyle = '#6b6457'; x.font = '500 20px "Noto Sans TC","WenQuanYi Zen Hei",sans-serif'; x.fillText(d.note, 20, H - 20); }) });
     const board = new T.Mesh(new T.PlaneGeometry(2.4, 1.8), boardM); board.position.set(bx, 1.5, bz); board.rotation.y = Math.atan2(outN[0], outN[1]); G.add(board);
     const back = board.clone(); back.rotation.y += Math.PI; back.position.x -= outN[0] * 0.03; back.position.z -= outN[1] * 0.03; G.add(back);   // 背面也看得到（從區內走回區門時）
     const legs = new T.InstancedMesh(new T.BoxGeometry(0.08, 1.4, 0.08), std({ color: 0x4a4f57, roughness: 0.5 }), 2);
@@ -130,6 +132,11 @@
     const benches = [-1, 1].flatMap(s => [5, 9].map(k => [g[0] + inN[0] * k + along[0] * 3.2 * s, g[1] + inN[1] * k + along[1] * 3.2 * s]));
     const bench = new T.InstancedMesh(new T.BoxGeometry(1.6, 0.45, 0.5), std({ color: 0x9a7650, roughness: 0.7 }), benches.length);
     benches.forEach(([x, z], i) => bench.setMatrixAt(i, M4(T, x, 0.23, z, Math.atan2(along[0], along[1])))); G.add(bench);
+    // 電流步道之類的區內導覽步道（Z2 起）：一條帶狀鋪面，區域色
+    if (d.lane) {
+      const segs = []; for (let i = 0; i + 1 < d.lane.length; i++) segs.push({ a: d.lane[i], b: d.lane[i + 1], hw: 0.9 });
+      const laneM = std({ color: new T.Color(d.color).lerp(new T.Color(0xffffff), 0.25), roughness: 0.6 }), lane = new T.Mesh(quadStrip(T, segs, 0.028), laneM); lane.name = 'district-lane-' + d.id; lane.receiveShadow = true; G.add(lane);
+    }
     G.traverse(o => { if (o.isMesh) { o.castShadow = false; o.userData.noNav = true; } });
     return G;
   }
@@ -171,11 +178,14 @@
       const fg = O.floorGroups && O.floorGroups[O.GF], farB = !!b && outdoor && DW.distRect(b.body.position.x, b.body.position.z, DW.SITE.building) > 32;
       // 注意：人（含老闆自己）也掛在這層，所以只藏「不是人」的子物件
       if (fg) {
-        if (farB && !VIEW.hidGF) { const bodies = new Set(O.dolls.map(q => q.body)); VIEW.hidGF = fg.children.filter(c => c.visible && !bodies.has(c)); VIEW.hidGF.forEach(c => (c.visible = false)); }
+        if (farB && !VIEW.hidGF) { const bodies = new Set(O.dolls.map(q => q.body)); VIEW.hidGF = fg.children.filter(c => c.visible && !bodies.has(c) && !c.userData.district); VIEW.hidGF.forEach(c => (c.visible = false)); }
         else if (!farB && VIEW.hidGF) { VIEW.hidGF.forEach(c => (c.visible = true)); VIEW.hidGF = null; }
       }
       // 沙盤有自己的 LOD（只在狀態改變時開關）：走遠時每格關掉；走回來照沙盤 LOD 的狀態還原
       if (O.SAND && O.SAND.group) { if (VIEW.hidGF) { O.SAND.group.visible = false; VIEW.sandForced = true; } else if (VIEW.sandForced) { O.SAND.group.visible = !(R.sandLod && R.sandLod.hidden); VIEW.sandForced = false; } }
+      // 搬進各區的設備（掛在 1F 群組下、userData.district）：只有人在戶外、那區是近景時才畫
+      if (fg && (!VIEW.dgs || !VIEW.dgs.length)) VIEW.dgs = fg.children.filter(c => c.userData && c.userData.district);
+      if (VIEW.dgs && !outdoor) VIEW.dgs.forEach(c => (c.visible = false));
       B.world.lampHead.emissiveIntensity = 0.25 + (O.ENV ? O.ENV.night : 0) * 2.4;
       const nowMs = typeof performance !== 'undefined' ? performance.now() : Date.now(); if (nowMs - acc < 250) return; acc = nowMs;   // 用牆上時間節流（幀很慢時 dt 會被夾住）
       // 1F 室內藏起來時，1F 上離老闆 30 m 外的人也先不畫（每 0.25 秒檢查；換樓層、走近、走回大樓就恢復）
@@ -188,6 +198,7 @@
         if (st === 'near') { E.buildNear().visible = true; E.far.visible = false; if (!VIEW.state.built.includes(d.id)) VIEW.state.built.push(d.id); }
         else { if (E.near) E.near.visible = false; E.far.visible = true; }
       });
+      if (VIEW.dgs) VIEW.dgs.forEach(c => (c.visible = outdoor && load[c.userData.district] === 'near'));
       VIEW.state.load = { ...load };
     },
   });

@@ -189,19 +189,30 @@ body:not(.ow) #owMap,body:not(.ow) #owPrompt,body:not(.ow) #owTalk{display:none}
     closeSheet(); endTalk(); leaveGym();
     const walk = () => {
       const p = boss.body.position, dest = freeNear(fi, { x, z });
+      const far = fi === GF && DW ? DW.pathTo({ x: p.x, z: p.z }, dest) : null;   // 起點或終點在分區／大道上：沿環園大道走（Z2 起站點搬進各區）
+      if (far) { S.auto = { fi, pts: expand(far, p), h, cb, run: far.length > 2, t: 0 }; return; }
       const pts = (O.routePts ? O.routePts(fi, { x: p.x, z: p.z }, dest) : [dest]) || [dest];
       S.auto = { fi, pts: pts.map(q => ({ x: q.x, z: q.z })), h, cb, t: 0 };
     };
     if (fi === boss.fi) walk();
-    else { const d = Math.abs(fi - boss.fi); S.auto = { pending: true }; travel(fi, d <= 2 && !FL[fi].roof && !FL[boss.fi].roof ? 'stairs' : 'lift', walk); }
+    else {
+      // 要去大樓外的分區：一律搭電梯（1F 樓梯口那一格和大廳的走位格不相連，從那裡出不去）
+      const outside = fi === GF && DW && DW.pathTo({ x: 0, z: 5 }, { x, z }) !== null;
+      const d = Math.abs(fi - boss.fi); S.auto = { pending: true }; travel(fi, d <= 2 && !outside && !FL[fi].roof && !FL[boss.fi].roof ? 'stairs' : 'lift', walk);
+    }
+  }
+  // 路網路點展開：grid=true 的那段改走 1F 格子
+  function expand(list, p) {
+    let cur = { x: p.x, z: p.z }; const pts = [];
+    list.forEach(q => { if (q.grid && O.routePts) (O.routePts(GF, cur, q) || [q]).forEach(s => pts.push({ x: s.x, z: s.z })); else pts.push({ x: q.x, z: q.z }); cur = q; });
+    return pts;
   }
   // 一鍵走到某一區：基地裡先用 1F 格子走到最近的出口，出去後沿環園大道與支線走（跑步速度）
   function goDistrict(id, cb) {
     if (!DW) return false; closeSheet(); endTalk(); leaveGym();
     const start = () => {
       const p = boss.body.position, r = DW.route({ x: p.x, z: p.z }, id); if (!r) return;
-      let cur = { x: p.x, z: p.z }; const pts = [];
-      r.pts.forEach(q => { if (q.grid && O.routePts) (O.routePts(GF, cur, q) || [q]).forEach(s => pts.push({ x: s.x, z: s.z })); else pts.push({ x: q.x, z: q.z }); cur = q; });
+      const pts = expand(r.pts, p);
       const end = pts[pts.length - 1], gd = DW.DISTRICTS.find(q => q.id === id), h = end && gd ? Math.atan2(gd.gate[0] - end.x, gd.gate[1] - end.z) : null;   // 到了轉身看區門與施工告示
       S.auto = { fi: GF, pts, h, run: true, t: 0, cb: () => { toast(r.name, '到了'); if (cb) cb(); } };
       toast('前往' + r.name, `約 ${r.length} m，沿環園大道走`);
@@ -504,6 +515,9 @@ body:not(.ow) #owMap,body:not(.ow) #owPrompt,body:not(.ow) #owTalk{display:none}
     rect(DW.SITE.rect.slice(0, 2).concat([-20.6, 18.2]), 'rgba(233,226,208,.95)'); rect(DW.SITE.building, 'rgba(70,74,86,.95)');
     x.strokeStyle = 'rgba(201,164,106,.95)'; x.lineCap = 'round'; DW.SEGS.forEach(sg => { const [a, b] = to(sg.a[0], sg.a[1]), [c, e] = to(sg.b[0], sg.b[1]); x.lineWidth = Math.max(1.5, sg.hw * 2 * sc); x.beginPath(); x.moveTo(a, b); x.lineTo(c, e); x.stroke(); });
     DW.DISTRICTS.forEach(dd => { rect(dd.rect, dd.color + '55', dd.color); const [a, b] = to((dd.rect[0] + dd.rect[1]) / 2, (dd.rect[2] + dd.rect[3]) / 2); x.fillStyle = '#1d1a24'; x.font = `700 ${S.mapBig ? 11 : 8}px "Noto Sans TC",system-ui`; x.textAlign = 'center'; x.fillText(S.mapBig ? dd.name : (MAP_SHORT[dd.id] || dd.name), a, b + 3); });
+    // 各區已搬進來的站：導覽步道＋設備位置（Z2 起）
+    DW.DISTRICTS.forEach(dd => { if (!dd.lane) return; x.strokeStyle = dd.color; x.lineWidth = Math.max(1, 1.8 * sc); x.beginPath(); dd.lane.forEach((q, i) => { const [a, b] = to(q[0], q[1]); if (i) x.lineTo(a, b); else x.moveTo(a, b); }); x.stroke(); });
+    x.fillStyle = 'rgba(36,36,44,.9)'; (DW.BLOCKS || []).forEach(bk => { const [a, b] = to((bk.rect[0] + bk.rect[1]) / 2, (bk.rect[2] + bk.rect[3]) / 2); x.fillRect(a - 2, b - 2, 4, 4); });
     const p = boss.body.position, [a, b] = to(p.x, p.z), h = boss.heading;
     x.fillStyle = '#e8463a'; x.strokeStyle = '#fff'; x.lineWidth = 1.5; x.beginPath(); x.arc(a, b, 3.5, 0, TAU); x.fill(); x.stroke();
     x.beginPath(); x.moveTo(a + Math.sin(h) * 7, b + Math.cos(h) * 7); x.lineTo(a + Math.sin(h + 2.5) * 3.5, b + Math.cos(h + 2.5) * 3.5); x.lineTo(a + Math.sin(h - 2.5) * 3.5, b + Math.cos(h - 2.5) * 3.5); x.closePath(); x.fillStyle = '#e8463a'; x.fill();

@@ -46,8 +46,13 @@
     if (zoning.power) {
       ['發電', '輸配電', '機房旁儲能', '燃料電池'].forEach(t => { const n = pw.filter(s => s.topic === t).length; if (n !== 1) issues.push(`電力「${t}」有 ${n} 站`); });
       pw.forEach(s => { if (s.outdoor ? s.floor !== '1F' : !has(s.floor, s.room)) issues.push(`電力「${s.topic}」位置 ${s.floor}/${s.room} 不對`); });
-      if (new Set(pw.map(s => s.floor + '/' + s.room)).size !== pw.length) issues.push('電力站擠在同一區');
-      if (new Set(pw.map(s => s.floor)).size < 3) issues.push('電力站沒有分到至少 3 個樓層');
+      if (pw.length && pw.every(s => s.district)) {   // 開放世界 Z2（老闆 12/15 批准 #136）：四站一起搬進電力公園，改成「同一園區、彼此相隔 12 m 以上」
+        if (new Set(pw.map(s => s.district)).size !== 1) issues.push('電力站散在不同分區');
+        pw.forEach((a, i) => pw.slice(i + 1).forEach(b => { if (Math.hypot(a.anchor.x - b.anchor.x, a.anchor.z - b.anchor.z) < 12) issues.push(`電力「${a.topic}」和「${b.topic}」太擠`); }));
+      } else {
+        if (new Set(pw.map(s => s.floor + '/' + s.room)).size !== pw.length) issues.push('電力站擠在同一區');
+        if (new Set(pw.map(s => s.floor)).size < 3) issues.push('電力站沒有分到至少 3 個樓層');
+      }
       if (zoning.power.source && zoning.power.source.status !== '卡關' && zoning.power.source.status !== '已讀完') issues.push('電力來源狀態不明');
     }
     Object.entries(zoning.planZones || {}).forEach(([id, z]) => { if (!has(z.floor, z.room)) issues.push(`plan.json 的 ${id} 對不到主樓房間`); });
@@ -155,7 +160,7 @@
   /* ---------- 第二季電力四站 ---------- */
   function powerPlan(zoning, pd) {
     const zs = (zoning && zoning.power && zoning.power.stations) || [], ts = (pd && pd.topics) || [];
-    return zs.map(z => { const t = ts.find(x => x.id === z.id) || {}; return { id: z.id, key: 'p-' + z.id, topic: z.topic, title: t.title || z.topic, floor: z.floor, room: z.room,
+    return zs.map(z => { const t = ts.find(x => x.id === z.id) || {}; return { id: z.id, key: 'p-' + z.id, topic: z.topic, title: t.title || z.topic, floor: z.floor, room: z.room, district: z.district,
       outdoor: !!z.outdoor, kind: z.kind, model: z.model, batch: num(z.batch, 99), anchor: z.anchor || null, stand: z.stand || null, why: z.why || '', hasCard: !!t.id }; });
   }
   function powerCard(pd, id, explode = 0.5) {

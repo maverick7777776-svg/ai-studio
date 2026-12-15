@@ -154,11 +154,11 @@ test('ai-server: 主樓頁面載入順序與開放世界掛勾', () => {
 test('ai-server: 第二季電力四站分散、來源讀不到就標卡關', () => {
   const P = Z.power;
   assert.deepEqual(J(P.stations.map(s => s.topic)), ['發電', '輸配電', '機房旁儲能', '燃料電池']);
-  assert.ok(new Set(P.stations.map(s => s.floor)).size >= 3);
+  assert.ok(P.stations.every(s => s.district === 'power') || new Set(P.stations.map(s => s.floor)).size >= 3, 'Z2 起四站在電力公園；之前分三層以上');
   assert.equal(P.source.status, '卡關'); assert.equal(P.source.recap.status, '卡關'); assert.equal(P.source.paid, '跳過');
   assert.ok(P.stations.every(s => s.why));
   // 和 AI 伺服器站合起來，每層仍不超過 5 站
-  const per = {}; [...Z.aiServer.stations, ...P.stations].forEach(s => { per[s.floor] = (per[s.floor] || 0) + 1; });
+  const per = {}; [...Z.aiServer.stations, ...P.stations].forEach(s => { const k = s.district || s.floor; per[k] = (per[k] || 0) + 1; });   // Z2 起電力四站在電力公園，按區算
   assert.ok(Math.max(...Object.values(per)) <= 5, JSON.stringify(per));
 });
 
