@@ -92,6 +92,7 @@
     // 已搬進來的設備（佔地登記在 DW.BLOCKS）：遠看是一個個灰色量體
     (DW.BLOCKS || []).filter(b => DW.inRect((b.rect[0] + b.rect[1]) / 2, (b.rect[2] + b.rect[3]) / 2, d.rect)).forEach(b => parts.push({ geo: box, m: M4(T, (b.rect[0] + b.rect[1]) / 2, 0.8, (b.rect[2] + b.rect[3]) / 2, 0, b.rect[1] - b.rect[0], 1.6, b.rect[3] - b.rect[2]), color: 0x8a8f96 }));
     stationsOf(d).forEach(({ s }) => parts.push({ geo: box, m: M4(T, s.anchor.x, 3.3, s.anchor.z, (s.stand && s.stand.h) || 0, 5.0, 0.3, 4.2), color: d.color }));   // 已開放區遠景：每站區色屋頂
+    if (d.id === 'finance') { parts.push({ geo: box, m: M4(T, -70, 5.2, -19.5, 0, 34, 0.5, 8), color: d.color }); [-86,-70,-54].forEach(x=>parts.push({ geo: box, m: M4(T, x, 4.5, -13.2, 0, 0.7, 9, 0.7), color: d.color })); parts.push({ geo: box, m: M4(T, -70, 8.6, -13.2, 0, 33, 1.4, 0.5), color: 0x8f2b2b }); } // 金融街遠景：大屋頂＋招牌塔，遠處就看得到不是空地
     const mesh = new T.Mesh(merge(T, parts), new T.MeshLambertMaterial({ vertexColors: true })); mesh.name = 'district-far-' + d.id; mesh.castShadow = false; mesh.receiveShadow = false;
     const G = new T.Group(); G.name = 'district-far-' + d.id; G.add(mesh); return G;
   }
@@ -129,15 +130,21 @@
     }
     halls.forEach(({ list }) => {
       const xs = list.map(i => i.s.anchor.x), zs = list.map(i => i.s.anchor.z);
-      const x0 = Math.min(...xs) - 2.6, x1 = Math.max(...xs) + 2.6, z0 = Math.min(...zs) - 2.6, z1 = Math.max(...zs) + 2.6;
+      const pad = d.id === 'finance' ? 5 : 2.6, roofY = d.id === 'finance' ? 4.2 : 3.45;
+      const x0 = Math.min(...xs) - pad, x1 = Math.max(...xs) + pad, z0 = Math.min(...zs) - 3.5, z1 = Math.max(...zs) + 3.5;
       const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, w = x1 - x0, dep = z1 - z0;
       put(cx, 0.06, cz, w, 0.12, dep, floorC);                                   // 館地坪
-      put(cx, 3.45, cz, w + 0.8, 0.24, dep + 0.8, d.color);                      // 區色大屋頂（遠看就知道不是空地）
-      put(cx, 3.18, z1 + 0.1, w, 0.34, 0.14, post); put(cx, 3.18, z0 - 0.1, w, 0.34, 0.14, post); // 招牌底板（南北）
+      put(cx, roofY, cz, w + 0.8, 0.3, dep + 0.8, d.color);                      // 區色大屋頂（遠看就知道不是空地）
+      put(cx, roofY - 0.32, z1 + 0.1, w, 0.4, 0.14, post); put(cx, roofY - 0.32, z0 - 0.1, w, 0.4, 0.14, post); // 招牌底板（南北）
       for (let x = x0; x <= x1 + 0.01; x += Math.max(3, w / Math.ceil(w / 6))) { put(x, 1.65, z0, 0.24, 3.3, 0.24, post); put(x, 1.65, z1, 0.24, 3.3, 0.24, post); }
       for (let z = z0 + 3; z < z1; z += 6) { put(x0, 1.65, z, 0.24, 3.3, 0.24, post); put(x1, 1.65, z, 0.24, 3.3, 0.24, post); }
       put(cx, 0.55, z0, w, 1.1, 0.18, wall); put(cx, 0.55, z1, w, 1.1, 0.18, wall);   // 低矮圍牆（不擋視線與互動）
       put(x0, 0.55, cz, 0.18, 1.1, dep, wall); put(x1, 0.55, cz, 0.18, 1.1, dep, wall);
+    });
+    if (d.id === 'finance') items.forEach(({ s }) => { const x=s.anchor.x, z=s.anchor.z;
+      put(x, 1.9, z-2.2, 7.6, 3.4, 0.35, 0x22262e); put(x-3.9, 1.9, z-2.2, 0.35, 3.8, 0.5, post); put(x+3.9, 1.9, z-2.2, 0.35, 3.8, 0.5, post); // 大螢幕牆本體
+      if (s.id === 'quant') { put(x, 0.85, z+0.6, 5.6, 0.18, 1.6, 0x6b5139); [-2.2,2.2].forEach(o=>put(x+o,0.42,z+0.6,0.18,0.84,1.4,post)); [-1.7,1.7].forEach(o=>{ put(x+o,1.55,z+0.25,2.2,1.25,0.12,0x22262e); put(x+o,0.98,z+0.45,0.12,0.35,0.12,post); }); } // 證據桌＋雙螢幕
+      else { put(x, 0.55, z+1.2, 6.4, 0.16, 0.9, 0x6b5139); [-2.6,0,2.6].forEach(o=>put(x+o,0.28,z+1.2,0.5,0.56,0.5,0xb03a3a)); } // 播報/總經講台長桌＋座椅
     });
     const body = new T.Mesh(merge(T, parts), new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.8 }));
     body.name = 'district-station-body-' + d.id; body.castShadow = false; body.receiveShadow = true; G.add(body);
@@ -161,6 +168,15 @@
       const signs = new T.Mesh(merge(T, sg), new T.MeshStandardMaterial({ map: tex, vertexColors: true, roughness: 0.6 }));
       signs.name = 'district-station-signs-' + d.id; signs.castShadow = false; G.add(signs);
     }
+if (d.id === 'finance') { const atlas = canvasTex(T, 1024, 1536, (x,W,H)=>{ const H1=H/3;
+      x.fillStyle='#10141c'; x.fillRect(0,0,W,H); x.strokeStyle='rgba(255,255,255,.18)'; for(let i=1;i<8;i++){x.beginPath();x.moveTo(i*W/8,0);x.lineTo(i*W/8,H1);x.stroke();}
+      const line=(pts,c)=>{x.strokeStyle=c;x.lineWidth=10;x.beginPath();pts.forEach((q,i)=>i?x.lineTo(q[0]*W,q[1]*H1):x.moveTo(q[0]*W,q[1]*H1));x.stroke();};
+      line([[.05,.75],[.3,.55],[.55,.62],[.8,.3],[.96,.22]],'#ff5a5a'); line([[.05,.3],[.3,.42],[.55,.5],[.8,.45],[.96,.6]],'#4da3ff');
+      x.fillStyle='#ffd166'; x.beginPath(); x.arc(.55*W,.56*H1,16,0,7); x.fill(); x.fillStyle='#fff'; x.font='800 44px sans-serif'; x.fillText('LIVE 數據播報・紅藍交叉',36,58);
+      [.45,.7,.55,.9,.62,.8].forEach((v,i)=>{x.fillStyle=i%2?'#4da3ff':'#ff5a5a'; x.fillRect(80+i*150,H1*2-70-v*340,90,v*340);}); x.fillStyle='#fff'; x.fillText('總經簡報・訂單簿／資本支出',36,H1+58);
+      x.fillStyle='#5fc39a'; x.fillText('量化證據桌',36,H1*2+64); x.fillStyle='#fff'; x.font='600 36px sans-serif'; ['證據層排序・不是買賣訊號','量價／籌碼／新聞影響','走近按互動開真面板'].forEach((s,i)=>x.fillText(s,36,H1*2+150+i*70)); });
+      if (atlas) { const sg=[], idx={scan:2,macro:1,quant:0}; items.forEach(({s})=>{ const g2=new T.PlaneGeometry(7.2,3.0), uv=g2.attributes.uv; for(let k=0;k<uv.count;k++) uv.setY(k,(idx[s.id]+uv.getY(k))/3); sg.push({geo:g2,m:M4(T,s.anchor.x,1.95,s.anchor.z-2.0),color:0xffffff}); });
+        const scr=new T.Mesh(merge(T,sg), new T.MeshBasicMaterial({map:atlas})); scr.name='finance-screens'; G.add(scr); } }
     return G;
   }
 
