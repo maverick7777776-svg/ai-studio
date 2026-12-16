@@ -83,7 +83,7 @@ body:not(.ow) #owMap,body:not(.ow) #owPrompt,body:not(.ow) #owTalk{display:none}
   toastEl.setAttribute('role', 'status'); toastEl.setAttribute('aria-live', 'polite');
   mapBox.setAttribute('role', 'button'); mapBox.setAttribute('tabindex', '0'); mapBox.setAttribute('aria-label', '小地圖（按一下放大縮小，M 鍵開關）');
   const hud = document.querySelector('.hud');
-  const playBtn = document.createElement('button'); playBtn.id = 'owPlay'; if (hud) hud.appendChild(playBtn);
+  const playBtn = document.createElement('button'); playBtn.id = 'owPlay'; if (hud) hud.prepend(playBtn);   // 放最前面：手機工具列橫向捲動時鳥瞰鈕不會被擠出畫面
   playBtn.onclick = () => (OW.active ? exit() : enter());
   const setBtn = () => { playBtn.textContent = OW.active ? '鳥瞰全棟' : '操控老闆'; document.body.classList.toggle('ow', OW.active); };
 
@@ -106,11 +106,11 @@ body:not(.ow) #owMap,body:not(.ow) #owPrompt,body:not(.ow) #owTalk{display:none}
     if (firstOut) {   // 第一次進來：站在正門外的前庭，面向大樓
       const door = O.SITE && O.SITE.door; const p = door ? { x: door.x+(QS.has('relay')?3:0), z: door.z + 4.2 } : { x: 0, z: 14 };
       O.placeOnFloor(d, GF, freeNear(GF, p));
-      d.heading = Math.PI; d.body.rotation.y = d.heading;   // 面向大樓（之前只設 heading 沒轉身體，老闆背對大樓、臉朝鏡頭）
-      S.yaw = Math.PI; S.dist = 13; S.pitch = 0.55; S.intro = reduceMotion.matches ? 0 : 2.8; if (!S.intro) S.dist = S.distGoal;
+      d.heading = Math.PI; d.body.rotation.y = d.heading;   // 面向大樓正門（-z），鏡頭在背後南側看著他往大樓走
+      S.yaw = d.heading; S.distGoal = innerWidth < innerHeight ? 8.6 : 6.4; S.dist = S.distGoal + 3.5; S.pitch = 0.42; S.intro = reduceMotion.matches ? 0 : 2.8; if (!S.intro) S.dist = S.distGoal;
     } else { S.yaw = d.heading; }
     S.firstEnter = false;
-    O.camera.fov = 52; O.camera.near = 0.1;
+    O.camera.fov = innerWidth < innerHeight ? 68 : 52; O.camera.near = 0.1;   // 直式手機加寬垂直視角，不然左右全被裁掉
     S.out = null; internalFocus = true; O.setFocus(d.fi); internalFocus = false;
     O.select(null);
     buildMap(d.fi);
@@ -175,7 +175,7 @@ body:not(.ow) #owMap,body:not(.ow) #owPrompt,body:not(.ow) #owTalk{display:none}
     fadeTo(() => {
       const from = boss.fi, pt = how === 'stairs' && !FL[fi].roof ? STAIR : { x: O.ELEV.x, z: O.ELEV.z + 0.6 };
       O.placeOnFloor(boss, fi, freeNear(fi, pt));
-      boss.heading = -Math.PI / 2; boss.body.rotation.y = boss.heading; S.yaw = boss.heading; S.pitch = 0.42;   // 出電梯／樓梯口面向西邊走廊，鏡頭在人背後不會卡進電梯井或樓梯下
+      boss.heading = -Math.PI / 2; boss.body.rotation.y = boss.heading; S.pitch = 0.42; S.distGoal = innerWidth < innerHeight ? 8.2 : 6.6; S.dist = S.distGoal; S.yaw = openYaw(boss.heading);   // 出電梯面向西邊走廊；鏡頭找最空的方向並拉遠、直接定位，不卡進電梯井灰屏
       internalFocus = true; O.setFocus(fi); internalFocus = false;
       buildMap(fi); S.room = '';
       const f = FL[fi]; toast(`${f.tag}・${f.name}`, how === 'stairs' ? (fi > from ? '走樓梯上樓' : '走樓梯下樓') : '電梯到了');
@@ -224,7 +224,7 @@ body:not(.ow) #owMap,body:not(.ow) #owPrompt,body:not(.ow) #owTalk{display:none}
     const A = S.auto; if (!A || A.pending) return false;
     if (manual || A.fi !== boss.fi) { S.auto = null; if (manual) toast('改成自己走', '路線已取消'); return false; }
     A.t += dt;
-    const p = boss.body.position, r = WC.pathStep({ x: p.x, z: p.z }, A.pts, dt, !!A.run);
+    const p = boss.body.position, r = WC.pathStep({ x: p.x, z: p.z }, A.pts, dt * 1.45, !!A.run);   // 一鍵走路加速，不然跨區走太久
     if (!moveBy(r.dx, r.dz) || A.t > (A.run ? 120 : 40)) {   // 被人或東西擋住：直接放到目的地附近（不卡死）
       const last = A.pts[A.pts.length - 1]; if (last) { const q = freeNear(boss.fi, last); p.x = q.x; p.z = q.z; }
       r.arrived = true; r.rest = [];
@@ -602,9 +602,10 @@ body:not(.ow) #owMap,body:not(.ow) #owPrompt,body:not(.ow) #owTalk{display:none}
     if (mv) {
       if (S.gym) leaveGym();   // 在器材上一動就下來
       const wmul = S.wx ? S.wx.speedMul : 1;   // 戶外天氣：大雨、強風、颱風走慢（室內不受影響）
-      moveBy(mv.dx * wmul, mv.dz * wmul);
+      const smul = run ? 1.3 : 1.55;   // 走路太慢：一般走 ×1.55、跑 ×1.3（動畫速度同步）
+      moveBy(mv.dx * wmul * smul, mv.dz * wmul * smul);
       d.heading = WC.dampAngle(d.heading, mv.heading, 14, dt); d.body.rotation.y = d.heading;
-      d.speed = mv.speed;
+      d.speed = mv.speed * (run ? 1.3 : 1.55);
       // 走路時鏡頭慢慢回到人背後（像動作遊戲），自己轉過視角就先不搶
       if (!look && !stick && S.holdYaw == null && Math.abs(WC.wrapAngle(d.heading - S.yaw)) < 2.4) S.yaw = WC.dampAngle(S.yaw, d.heading, 1.3, dt);
     }
@@ -612,7 +613,7 @@ body:not(.ow) #owMap,body:not(.ow) #owPrompt,body:not(.ow) #owTalk{display:none}
     // 進出大樓：換可見範圍
     const out = d.fi === GF && O.isOutside(d.body.position);
     const wasOut = S.out;
-    if (out !== S.out) { O.refreshVis(); if (S.out != null) toast(out ? '戶外' : '1F・大廳', out ? '走出正門' : '走進大樓'); }
+    if (out !== S.out) { O.refreshVis(); if (!out) S.distGoal = Math.max(S.distGoal, innerWidth < innerHeight ? 8.2 : 6.6); if (S.out != null) toast(out ? '戶外' : '1F・大廳', out ? '走出正門' : '走進大樓'); }   // 進室內鏡頭拉遠看得到房間
     weatherTick(out, wasOut);
     // 走進新房間：上方淡淡浮出房名
     const dn = out && DW ? DW.nameAt(d.body.position.x, d.body.position.z) : '', dd = dn && DW.at(d.body.position.x, d.body.position.z);
@@ -691,7 +692,11 @@ body:not(.ow) #owMap,body:not(.ow) #owPrompt,body:not(.ow) #owTalk{display:none}
       if (Math.hypot(want.x - tgt.x, want.z - tgt.z) < 1.4) want.y = Math.max(want.y, tgt.y + 1.6);   // 還是太近：拉高往下看
     }
     camera.position.lerpVectors(tgt, want, k);
-    { const dx = camera.position.x - tgt.x, dz = camera.position.z - tgt.z, dh = Math.hypot(dx, dz), minD = out ? 2.2 : 2.6;
+    if (!out && camera.position.y - gy < 2.3) {   // 撞牆／鑽進傢俱會整片灰屏：落點在不可走格就沿視線拉回最近的空位
+      const g = O.navGrids[d.fi];
+      for (let s = 0; s < 10 && g && !O.navFree(g, camera.position); s++) camera.position.lerp(tgt, 0.18);
+    }
+    { const dx = camera.position.x - tgt.x, dz = camera.position.z - tgt.z, dh = Math.hypot(dx, dz), minD = out ? 2.4 : 3.4;
       if (dh < minD) { const ux = dh > 0.01 ? dx / dh : -Math.sin(S.yaw), uz = dh > 0.01 ? dz / dh : -Math.cos(S.yaw);
         camera.position.x = tgt.x + ux * minD; camera.position.z = tgt.z + uz * minD;
         if (!out) { camera.position.x = T.MathUtils.clamp(camera.position.x, -16.4, 16.4); camera.position.z = T.MathUtils.clamp(camera.position.z, -10.4, 10.4); }
@@ -699,7 +704,7 @@ body:not(.ow) #owMap,body:not(.ow) #owPrompt,body:not(.ow) #owTalk{display:none}
     if (!out) camera.position.y = Math.min(camera.position.y, gy + 3.1);   // 低於天花的風管、燈具（約 3.6 m 起）   // 不高過天花（上一層不畫，太高會像拆了屋頂）
     camera.position.y = Math.max(camera.position.y, gy + 0.35);
     camera.lookAt(tgt);
-    camera.aspect = innerWidth / innerHeight; camera.near = 0.1; camera.far = 700; camera.updateProjectionMatrix();
+    camera.fov = innerWidth < innerHeight ? 68 : 52; camera.aspect = innerWidth / innerHeight; camera.near = 0.1; camera.far = 700; camera.updateProjectionMatrix();   // 直式 FOV 隨轉向即時切換
     // 讓原本的切牆、名牌邏輯知道鏡頭在哪個方向
     const c = O.controls; c.az = Math.atan2(camera.position.x - tgt.x, camera.position.z - tgt.z); c.target.copy(tgt); c.zoom = 3;
   }

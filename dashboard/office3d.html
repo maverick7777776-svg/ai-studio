@@ -130,6 +130,7 @@ body:not(.debug) #side{bottom:auto;max-height:calc(100vh - 76px);max-height:calc
 /* 畫面只留場景：工具列、樓層鈕、動態預設收起，輕點空白處才出現，幾秒後自己收（?ui 一直顯示） */
 .hud,#floors,#feed{transition:opacity .5s}
 body.clean:not(.ui) .hud,body.clean:not(.ui) #floors,body.clean:not(.ui) #feed{opacity:0;pointer-events:none}
+body.ow.clean .hud,body.ow.clean #floors{opacity:1;pointer-events:auto}  /* 操控老闆時工具列與樓層鈕常駐，不用先點空白才出現 */
 @media (max-width:720px){
  .hud{left:8px;right:8px;top:calc(8px + env(safe-area-inset-top));flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;gap:6px;padding-bottom:2px;scrollbar-width:none}
  .hud>*{flex:0 0 auto}.brand{padding:5px 8px}.clock{padding:5px 8px}.vol input{width:52px}
@@ -137,7 +138,7 @@ body.clean:not(.ui) .hud,body.clean:not(.ui) #floors,body.clean:not(.ui) #feed{o
  .fl{flex:0 0 auto;min-width:46px;min-height:40px;padding:4px 8px}
  #feed{display:none}
  #side{left:8px;right:8px;width:auto;bottom:calc(118px + env(safe-area-inset-bottom));max-height:52dvh}
- .tag{max-width:42vw;overflow:hidden;text-overflow:ellipsis}.say{max-width:56vw}
+ .tag{max-width:42vw;overflow:hidden;text-overflow:ellipsis;font-size:10px;padding:0 6px 0 4px}.tag em{display:none}.say{max-width:56vw}  /* 手機名牌縮小、不掛職稱，少遮畫面 */
 }
 </style>
 </head>
@@ -198,14 +199,14 @@ body.clean:not(.ui) .hud,body.clean:not(.ui) #floors,body.clean:not(.ui) #feed{o
 <script src="realism/research-floor.js"></script>
 <script src="realism/3f-analysis.js"></script>
 <script src="realism/3f-quantdesk.js"></script>
-<script src="world/zoning.js?v=20261216-walkfix"></script>
-<script src="world/districts.js?v=20261216-walkfix"></script>
+<script src="world/zoning.js?v=20261216-walkfix2"></script>
+<script src="world/districts.js?v=20261216-walkfix2"></script>
 <script src="ai-server/core/stations.js"></script>
 <script src="realism/ai-server.js"></script>
 <script src="studio-ops/core.js"></script>
 <script src="studio-ops/scan-core.js"></script>
 <script src="realism/newswall.js"></script>
-<script src="realism/studio-ops.js?v=20261216-walkfix"></script>
+<script src="realism/studio-ops.js?v=20261216-walkfix2"></script>
 <script src="realism/lounge-floors.js"></script>
 <script src="realism/6f-cowork.js"></script>
 <script src="realism/8f-exec.js"></script>
@@ -222,16 +223,16 @@ body.clean:not(.ui) .hud,body.clean:not(.ui) #floors,body.clean:not(.ui) #feed{o
 <script src="realism/9f-kitchen-heat.js"></script>
 <script src="realism/9f-steel.js"></script>
 <script src="realism/street-life.js"></script>
-<script src="realism/districts.js?v=20261216-walkfix"></script>
+<script src="realism/districts.js?v=20261216-walkfix2"></script>
 <script src="data/desk-meetings.js"></script>
 <script src="data/quant-ops.js"></script>
-<script src="office3d.js?v=20261216-walkfix"></script>
+<script src="office3d.js?v=20261216-walkfix2"></script>
 <script src="data/gym-config.js"></script>
 <script src="yuyu-office/core/world-core.js"></script>
 <script src="yuyu-office/core/gym-core.js"></script>
 <script src="yuyu-office/core/experience-core.js"></script>
 <script src="yuyu-office/core/life-core.js"></script>
-<script src="openworld.js?v=20261216-walkfix"></script>
+<script src="openworld.js?v=20261216-walkfix2"></script>
 <script src="weather.js"></script>
 <script src="lib/soundhint.js"></script>
 </body>
