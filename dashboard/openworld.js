@@ -36,7 +36,7 @@
 #owMap{position:fixed;right:12px;top:var(--owMapTop,12px);z-index:4;border-radius:12px;background:rgba(12,18,34,.55);border:1px solid rgba(255,240,215,.18);backdrop-filter:blur(6px);padding:4px;cursor:pointer;transition:opacity .4s}
 #owMap canvas{display:block;border-radius:8px}
 #owMap b{position:absolute;left:10px;top:6px;font:800 11px/1 "Noto Sans TC",system-ui,sans-serif;color:#e8cf95;letter-spacing:.1em;text-shadow:0 1px 2px #000}
-#owPrompt{position:fixed;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));transform:translate(-50%,10px);z-index:6;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;
+#owPrompt{position:fixed;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));max-width:calc(100vw - 24px);white-space:normal;text-align:center;justify-content:center;transform:translate(-50%,10px);z-index:6;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;
   display:flex;align-items:center;gap:8px;padding:9px 16px 9px 10px;border-radius:999px;background:rgba(20,16,24,.74);border:1px solid rgba(255,240,215,.22);color:#f6efe2;font:600 14px/1.2 "Noto Sans TC",system-ui,sans-serif;backdrop-filter:blur(8px);cursor:pointer;min-height:44px;box-sizing:border-box}
 #owPrompt.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 #owPrompt:focus-visible,#owSheet button:focus-visible,#owTalk button:focus-visible{outline:3px solid #ffd27a;outline-offset:2px}
@@ -71,7 +71,7 @@ body.ow.owTalking #owPrompt{display:none}
 body.ow #sandCard{bottom:calc(86px + env(safe-area-inset-bottom))}
 body:not(.ow) #owMap,body:not(.ow) #owPrompt,body:not(.ow) #owTalk{display:none}
 #owPlay{color:#3ff0d0}
-@media (max-width:720px){#owHint{bottom:calc(196px + env(safe-area-inset-bottom))}#owToast{top:52px;white-space:normal;width:calc(100vw - 32px);letter-spacing:.1em}#owMap{top:auto;bottom:calc(88px + env(safe-area-inset-bottom));right:10px}}
+@media (max-width:720px){#owPrompt{bottom:calc(104px + env(safe-area-inset-bottom))}#owSheet{bottom:calc(104px + env(safe-area-inset-bottom));max-height:62dvh;overflow-y:auto}#owHint{bottom:calc(196px + env(safe-area-inset-bottom))}#owToast{top:52px;white-space:normal;width:calc(100vw - 32px);letter-spacing:.1em}#owMap{top:auto;bottom:calc(88px + env(safe-area-inset-bottom));right:10px}}
 `;
   document.head.appendChild(css);
   const mk = (tag, id, html = '') => { const e = document.createElement(tag); e.id = id; e.innerHTML = html; document.body.appendChild(e); return e; };
@@ -121,7 +121,7 @@ body:not(.ow) #owMap,body:not(.ow) #owPrompt,body:not(.ow) #owTalk{display:none}
     if (!OW.active) return;
     OW.active = false; setBtn();
     closeSheet(); endTalk(); leaveGym(); prompt.classList.remove('on'); stickEl.style.display = 'none';
-    boss.event = null; boss.moving = false; boss.nextThink = O.now() + 8;
+    boss.event = null; boss.moving = false; S.fade = 0; fadeEl.style.opacity = 0; if (O.controls) { O.controls.pol = 0.95; O.controls.zoom = 0.3; } boss.nextThink = O.now() + 8;
     O.camera.fov = 30;
     O.setFocus(null);
   }
@@ -691,6 +691,11 @@ body:not(.ow) #owMap,body:not(.ow) #owPrompt,body:not(.ow) #owTalk{display:none}
       if (Math.hypot(want.x - tgt.x, want.z - tgt.z) < 1.4) want.y = Math.max(want.y, tgt.y + 1.6);   // 還是太近：拉高往下看
     }
     camera.position.lerpVectors(tgt, want, k);
+    { const dx = camera.position.x - tgt.x, dz = camera.position.z - tgt.z, dh = Math.hypot(dx, dz), minD = out ? 2.2 : 2.6;
+      if (dh < minD) { const ux = dh > 0.01 ? dx / dh : -Math.sin(S.yaw), uz = dh > 0.01 ? dz / dh : -Math.cos(S.yaw);
+        camera.position.x = tgt.x + ux * minD; camera.position.z = tgt.z + uz * minD;
+        if (!out) { camera.position.x = T.MathUtils.clamp(camera.position.x, -16.4, 16.4); camera.position.z = T.MathUtils.clamp(camera.position.z, -10.4, 10.4); }
+        camera.position.y = Math.max(camera.position.y, tgt.y + 1.15); } }   // 不貼後腦勺：室內最少退 2.6m 並拉高，避免黑屏穿模
     if (!out) camera.position.y = Math.min(camera.position.y, gy + 3.1);   // 低於天花的風管、燈具（約 3.6 m 起）   // 不高過天花（上一層不畫，太高會像拆了屋頂）
     camera.position.y = Math.max(camera.position.y, gy + 0.35);
     camera.lookAt(tgt);
