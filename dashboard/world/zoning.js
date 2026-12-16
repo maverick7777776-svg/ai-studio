@@ -92,9 +92,9 @@
     },
     // Z4–Z6 戶外站（2026-12-15）：站體在各區，互動沿用既有真功能面板（播報牆／證據桌／治理／秘書／創作），生活四站記錄存本機。
     districtVenues: [
-      { id: 'scan', district: 'finance', name: '數據播報牆', anchor: { x: -62, z: -24 }, stand: { x: -62, z: -22.6, h: PI } },
-      { id: 'quant', district: 'finance', name: '量化證據桌', anchor: { x: -88, z: -24 }, stand: { x: -88, z: -22.6, h: PI } },
-      { id: 'macro', district: 'finance', name: '總經簡報牆', anchor: { x: -75, z: 4 }, stand: { x: -75, z: 2.6, h: PI } },
+      { id: 'scan', district: 'finance', name: '數據播報牆', anchor: { x: -58, z: -16 }, stand: { x: -58, z: -14.4, h: PI } },
+      { id: 'quant', district: 'finance', name: '量化證據桌', anchor: { x: -82, z: -16 }, stand: { x: -82, z: -14.4, h: PI } },
+      { id: 'macro', district: 'finance', name: '總經簡報牆', anchor: { x: -70, z: -16 }, stand: { x: -70, z: -14.4, h: PI } },
       { id: 'gov', district: 'gov', name: '多角色治理監控室', anchor: { x: 62, z: -80 }, stand: { x: 62, z: -78.6, h: PI } },
       { id: 'secretary', district: 'gov', name: '秘書派工台', anchor: { x: 82, z: -80 }, stand: { x: 82, z: -78.6, h: PI } },
       { id: 'create', district: 'create', name: 'AI 創作互動台', anchor: { x: -62, z: -80 }, stand: { x: -62, z: -78.6, h: PI } },
