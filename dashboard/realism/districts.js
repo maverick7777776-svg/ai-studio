@@ -172,12 +172,32 @@
       signs.name = 'district-station-signs-' + d.id; signs.castShadow = false; G.add(signs);
     }
 if (d.id === 'finance') { const atlas = canvasTex(T, 1024, 1536, (x,W,H)=>{ const H1=H/3;
-      x.fillStyle='#10141c'; x.fillRect(0,0,W,H); x.strokeStyle='rgba(255,255,255,.18)'; for(let i=1;i<8;i++){x.beginPath();x.moveTo(i*W/8,0);x.lineTo(i*W/8,H1);x.stroke();}
-      const line=(pts,c)=>{x.strokeStyle=c;x.lineWidth=10;x.beginPath();pts.forEach((q,i)=>i?x.lineTo(q[0]*W,q[1]*H1):x.moveTo(q[0]*W,q[1]*H1));x.stroke();};
-      line([[.05,.75],[.3,.55],[.55,.62],[.8,.3],[.96,.22]],'#ff5a5a'); line([[.05,.3],[.3,.42],[.55,.5],[.8,.45],[.96,.6]],'#4da3ff');
-      x.fillStyle='#ffd166'; x.beginPath(); x.arc(.55*W,.56*H1,16,0,7); x.fill(); x.fillStyle='#fff'; x.font='800 44px sans-serif'; x.fillText('LIVE 數據播報・紅藍交叉',36,58);
-      [.45,.7,.55,.9,.62,.8].forEach((v,i)=>{x.fillStyle=i%2?'#4da3ff':'#ff5a5a'; x.fillRect(80+i*150,H1*2-70-v*340,90,v*340);}); x.fillStyle='#fff'; x.fillText('總經簡報・訂單簿／資本支出',36,H1+58);
-      x.fillStyle='#5fc39a'; x.fillText('量化證據桌',36,H1*2+64); x.fillStyle='#fff'; x.font='600 36px sans-serif'; ['證據層排序・不是買賣訊號','量價／籌碼／新聞影響','走近按互動開真面板'].forEach((s,i)=>x.fillText(s,36,H1*2+150+i*70)); });
+      // 金融行情牆內容（原創示意圖，非即時行情）：三面牆各有標題、圖表、跑馬燈，走近看得到內容不是黑殼
+      const panel=(row,title,sub)=>{ const y0=row*H1; x.fillStyle='#10141c'; x.fillRect(0,y0,W,H1);
+        x.fillStyle='#8f2b2b'; x.fillRect(0,y0,W,74); x.fillStyle='#fff'; x.font='800 42px "Noto Sans TC",sans-serif'; x.fillText(title,32,y0+52);
+        x.font='600 26px "Noto Sans TC",sans-serif'; x.fillStyle='#ffd9a0'; x.fillText(sub,W-430,y0+50);
+        x.strokeStyle='rgba(255,255,255,.14)'; x.lineWidth=1; for(let i=1;i<8;i++){x.beginPath();x.moveTo(i*W/8,y0+90);x.lineTo(i*W/8,y0+H1-64);x.stroke();}
+        for(let i=1;i<4;i++){x.beginPath();x.moveTo(0,y0+90+i*(H1-154)/4);x.lineTo(W,y0+90+i*(H1-154)/4);x.stroke();}
+        x.fillStyle='#1d2735'; x.fillRect(0,y0+H1-56,W,56); x.fillStyle='#9fd8e8'; x.font='700 27px "Noto Sans TC",sans-serif';
+        x.fillText('示意資料・非即時行情　走近按互動開真面板看證據與來源',32,y0+H1-18); return y0; };
+      const line=(y0,pts,c)=>{x.strokeStyle=c;x.lineWidth=9;x.lineJoin='round';x.beginPath();pts.forEach((q,i)=>i?x.lineTo(q[0]*W,y0+q[1]*H1):x.moveTo(q[0]*W,y0+q[1]*H1));x.stroke();};
+      let y0=panel(0,'LIVE 數據播報牆','紅藍交叉・量價');
+      line(y0,[[.05,.78],[.28,.58],[.5,.66],[.74,.36],[.96,.26]],'#ff5a5a');
+      line(y0,[[.05,.34],[.28,.44],[.5,.54],[.74,.48],[.96,.62]],'#4da3ff');
+      x.fillStyle='#ffd166'; x.beginPath(); x.arc(.5*W,y0+.6*H1,17,0,7); x.fill();
+      x.fillStyle='#fff'; x.font='700 30px "Noto Sans TC",sans-serif'; x.fillText('交叉點：證據轉強才算數',.54*W,y0+.52*H1);
+      [.3,.45,.38,.6,.5,.72,.64,.85].forEach((v,i)=>{x.fillStyle=i%2?'rgba(77,163,255,.75)':'rgba(255,90,90,.75)'; x.fillRect(56+i*118,y0+H1-64-v*120,64,v*120);});
+      y0=panel(1,'總經簡報牆','訂單簿・資本支出');
+      [['雲端訂單簿',.88,'#ff5a5a'],['資本支出',.7,'#4da3ff'],['資料中心營建',.56,'#5fc39a'],['電力需求',.44,'#ffd166']].forEach((r,i)=>{
+        const yy=y0+130+i*82; x.fillStyle='#e8eef7'; x.font='700 30px "Noto Sans TC",sans-serif'; x.fillText(r[0],40,yy+8);
+        x.fillStyle='rgba(255,255,255,.16)'; x.fillRect(330,yy-24,600,34); x.fillStyle=r[2]; x.fillRect(330,yy-24,600*r[1],34); });
+      y0=panel(2,'量化證據桌','證據層・非買賣訊號');
+      // K 線示意
+      [.42,.55,.48,.66,.58,.74,.68,.82].forEach((v,i)=>{ const cx=90+i*112, top=y0+H1-120-v*300, bot=top+86;
+        x.strokeStyle=x.fillStyle=i%3?'#ff5a5a':'#5fc39a'; x.lineWidth=5; x.beginPath(); x.moveTo(cx,top-34); x.lineTo(cx,bot+30); x.stroke();
+        x.fillRect(cx-30,top,60,86); });
+      x.fillStyle='#fff'; x.font='700 31px "Noto Sans TC",sans-serif';
+      ['量價／籌碼／新聞影響一起看','證據層排序・不是買賣訊號'].forEach((t,i)=>x.fillText(t,40,y0+128+i*48)); });
       if (atlas) { const sg=[], idx={scan:2,macro:1,quant:0}; items.forEach(({s})=>{ const g2=new T.PlaneGeometry(7.2,3.0), uv=g2.attributes.uv; for(let k=0;k<uv.count;k++) uv.setY(k,(idx[s.id]+uv.getY(k))/3); sg.push({geo:g2,m:M4(T,s.anchor.x,1.95,s.anchor.z-2.0),color:0xffffff}); });
         items.forEach(({s})=>{ const g2=new T.PlaneGeometry(7.2,3.0), uv=g2.attributes.uv; for(let k=0;k<uv.count;k++) uv.setY(k,(idx[s.id]+uv.getY(k))/3); sg.push({geo:g2,m:M4(T,s.anchor.x,1.95,s.anchor.z-2.42,Math.PI),color:0xffffff}); }); const scr=new T.Mesh(merge(T,sg), new T.MeshBasicMaterial({map:atlas,side:T.DoubleSide})); scr.name='finance-screens'; G.add(scr); } }
     return G;

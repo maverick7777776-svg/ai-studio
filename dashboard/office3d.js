@@ -2406,7 +2406,7 @@ function buildOutdoorNav() {
     grid[j * NAV_W + i] = ok ? 0 : 1;
   }
   const dx = SITE.door.x;   // 正門：大廳矮牆缺口 → 玻璃門 → 門外雨棚下
-  for (let z = 10.1; z <= 12.3; z += NAV_C / 2) for (let x = dx - 0.75; x <= dx + 0.75; x += NAV_C / 2) { const c = navCell({ x, z }); if (c >= 0) grid[c] = 0; }
+  for (let z = 9.4; z <= 13.0; z += NAV_C / 2) for (let x = dx - 1.35; x <= dx + 1.35; x += NAV_C / 2) { const c = navCell({ x, z }); if (c >= 0) grid[c] = 0; }   // 玻璃門通道加寬到 2.7m，不會卡在門口進不去
 }
 const isOutside = p => Math.abs(p.x) > 17.05 || Math.abs(p.z) > 11.05;
 const pickSpawn = () => { const s = pick(SITE.spawns); return P(s.x, s.z); };
@@ -2703,11 +2703,12 @@ const controls = { target: new T.Vector3(0, 20, 0.5), az: Math.PI / 4, pol: 0.95
 let focus = null, tween = null;
 function viewFor(fi) {
   const a = innerWidth / innerHeight;
-  if (fi == null) {   // 整棟：外觀比較矮胖，剖面比較高，依實際高度決定縮放
-    const s = spanY(), need = ((s.hi - s.lo) * 0.82 + 17.4) / 2 * (LAYOUT.mode === 'ext' ? 1.45 : 1.32), hh = Math.max(need, 30 / Math.min(1, a * (a < 0.7 ? 0.9 : 0.75)));   // 直式手機：基地兩側稍微裁掉，大樓放大一點，不要上半畫面空空的
+  if (fi == null) {   // 整棟：直式寧可裁左右基地，也不要把大樓縮成中央細條、上下全黑
+    const s = spanY(), need = ((s.hi - s.lo) * 0.82 + 17.4) / 2 * (LAYOUT.mode === 'ext' ? 1.45 : 1.32);
+    const hh = Math.max(need, Math.min(30 / Math.max(a, 0.4), need * 1.3));
     return { target: new T.Vector3(LAYOUT.mode === 'ext' ? 3 : 0, midY() + (LAYOUT.mode === 'ext' ? 3 : 2), 0.5), zoom: 9.5 / hh };
   }
-  const hh = Math.max(13, (a < 0.8 ? 14 : 21) / a);  // 直式手機稍微裁邊，人才看得清楚
+  const hh = Math.max(11, Math.min((a < 0.8 ? 14 : 21) / a, 19));  // 直式單層（含 RF）：半高封頂 19，屋頂不再縮成中央小塊
   return { target: new T.Vector3(0, floorY(fi) + 1, 0.5), zoom: 9.5 / hh };
 }
 function goTo(to, dur = 0.75) {
@@ -2729,11 +2730,12 @@ function rotateBy(a) { const base = tween ? tween.to.az : controls.az; goTo({ az
 function updateCamera() {
   if (window.OPENWORLD && OPENWORLD.active) { OPENWORLD.cam(camera); return; }   // 開放世界：第三人稱跟拍鏡頭
   const { az, pol, target } = controls;
-  const hh = 9.5 / controls.zoom, dist = hh / CAM_TAN;   // 透視：離目標多遠，畫面半高剛好是 hh
+  const fov = innerWidth < innerHeight ? 44 : CAM_FOV;   // 直式鳥瞰加寬視角，左右不再全黑
+  const hh = 9.5 / controls.zoom, dist = hh / Math.tan(fov / 2 * Math.PI / 180);
   controls.dist = dist;
   camera.position.set(target.x + dist * Math.sin(pol) * Math.sin(az), target.y + dist * Math.cos(pol), target.z + dist * Math.sin(pol) * Math.cos(az));
   camera.lookAt(target);
-  camera.fov = CAM_FOV; camera.aspect = innerWidth / innerHeight; camera.near = Math.max(0.5, dist * 0.04); camera.far = dist + 420; camera.updateProjectionMatrix();
+  camera.fov = fov; camera.aspect = innerWidth / innerHeight; camera.near = Math.max(0.5, dist * 0.04); camera.far = dist + 420; camera.updateProjectionMatrix();
 }
 function resize() { renderer.setSize(innerWidth, innerHeight); updateCamera(); }
 addEventListener('resize', resize);
@@ -2825,14 +2827,15 @@ function refreshVis() {
   const ext = LAYOUT.mode === 'ext' && focus == null;
   floorGroups.forEach((g, i) => (g.visible = focus == null ? (LAYOUT.mode === 'cut' || (FACADE ? i === GF : i >= GF)) : i === focus));
   FLOORS.forEach(f => { if (f.pillars) f.pillars.visible = focus == null && LAYOUT.mode === 'cut'; });
-  if (FACADE) { FACADE.building.visible = ext; FACADE.env.visible = ext || focus === GF; }
-  if (siteG) siteG.visible = focus == null ? LAYOUT.mode === 'ext' : focus === GF;
+  if (FACADE) { FACADE.building.visible = ext; FACADE.env.visible = ext || focus === GF || (focus != null && FLOORS[focus].roof); }   // RF 也畫環境，不然屋頂浮在黑畫面裡
+  if (siteG) siteG.visible = focus == null ? LAYOUT.mode === 'ext' : focus === GF || FLOORS[focus].roof;
   if (btnMode) btnMode.textContent = LAYOUT.mode === 'ext' ? '剖面' : '外觀';
   if (window.OPENWORLD && OPENWORLD.active) OPENWORLD.vis(FACADE, siteG, floorGroups);   // 開放世界：人在室內看那層＋窗外基地，人在戶外看完整外觀
 }
 function setLayout(mode) {
   if (mode === LAYOUT.mode) return;
   if (window.OPENWORLD && OPENWORLD.active) OPENWORLD.exit();   // 剖面是鳥瞰模式，先離開第三人稱，避免鏡頭卡在室內黑屏
+  if (mode === 'cut' && renderer.getPixelRatio() > 1.25) { renderer.setPixelRatio(1.25); resize(); }   // 剖面全樓層都畫：先降解析度，手機不凍結（順了 adaptRes 會升回）
   LAYOUT.mode = mode; layoutMoving = 0.8; refreshVis();
   if (focus == null) setFocus(null);
 }
@@ -2847,7 +2850,7 @@ const btnAll = document.createElement('button'); btnAll.className = 'fl all on';
 const floorBtns = FLOORS.map((f, i) => { const b = document.createElement('button'); b.className = 'fl'; b.title = `${f.name}：${f.note}`; b.textContent = f.tag; b.onclick = () => setFocus(focus === i ? null : i); return b; });
 const btnMode = document.createElement('button'); btnMode.className = 'fl all mode'; btnMode.title = '外觀：看整棟大樓；剖面：各層拉開看裡面';
 btnMode.onclick = () => { setLayout(LAYOUT.mode === 'ext' ? 'cut' : 'ext'); if (focus == null) setFocus(null); };
-floorsEl.append(btnMode, ...[...floorBtns].reverse(), btnAll);
+floorsEl.append(btnAll, btnMode, ...[...floorBtns].reverse());   // 全棟／剖面排最前，手機橫捲不用滑到最後才找得到
 roomLabels.forEach(l => { if (l.room) l.el.onclick = () => { setFocus(l.floor, l.room); if (window.OFFICE_REALISM && OFFICE_REALISM.pick) OFFICE_REALISM.pick(l.room, l.floor); }; });   // 每日寫實升級：點房間名
 
 /* ===================== 台灣時間與季節：天色、日照、作息、季節景物 ===================== */
@@ -3865,7 +3868,7 @@ function frame() {
   sandCardTick(dt); autoTick(dt); chefTick(t, dt);
   if (FACADE && FACADE.tick) FACADE.tick(t, dt);
   adaptRes(dt);
-  if (++shadowTick % 3 === 0 || tween) renderer.shadowMap.needsUpdate = true;
+  if ((++shadowTick % (LAYOUT.mode === 'cut' && focus == null ? 14 : 3) === 0 || tween) && layoutMoving <= 0) renderer.shadowMap.needsUpdate = true;   // 剖面全棟陰影降頻，移動中不重算
   renderer.render(scene, camera);
   // 職位名牌一直顯示；對白是角色自己說的，說完就消失；被上面樓板擋住時先藏起來
   camDir2.subVectors(camera.position, controls.target).normalize();
@@ -3875,15 +3878,16 @@ function frame() {
     const onShow = focus != null && d.fi === focus && !d.hidden && !d.riding;   // 全棟時不顯示名牌與職位，點進那層才顯示
     if (!onShow) { d.tag.classList.add('hidden'); d.say.classList.add('hidden'); return; }
     // 開放世界走遠（例如到了各分區）：35 m 外或在鏡頭後面的人不掛名牌，不然大樓裡的人名會浮在遠處天空
-    if ((window.OPENWORLD && OPENWORLD.active && anchor.distanceTo(camera.position) > 35)) { d.tag.classList.add('hidden'); d.say.classList.add('hidden'); return; }
+    if ((window.OPENWORLD && OPENWORLD.active && anchor.distanceTo(camera.position) > (innerWidth < innerHeight ? 15 : 20))) { d.tag.classList.add('hidden'); d.say.classList.add('hidden'); return; }   // 名牌只掛近處，不遮滿畫面
+    if (sv.copy(av).sub(camera.position).dot(camDir2) >= 0) { d.tag.classList.add('hidden'); d.say.classList.add('hidden'); return; }   // 鏡頭後面的人不掛（投影會鏡像到畫面上）
     sv.copy(anchor).project(camera);
-    if (sv.z > 1) { d.tag.classList.add('hidden'); d.say.classList.add('hidden'); return; }
+    if (sv.z > 1 || sv.z < -1) { d.tag.classList.add('hidden'); d.say.classList.add('hidden'); return; }
     cand.push({ d, x: (sv.x * 0.5 + 0.5) * innerWidth, y: (-sv.y * 0.5 + 0.5) * innerHeight, z: sv.z });
   });
   // 名牌和對白不要疊在一起：離鏡頭近的先放，放不下的先藏
   const fits = (x0, y0, x1, y1) => { if (x1 < 0 || x0 > innerWidth || y1 < 0 || y0 > innerHeight) return false; if (placed.some(r => x0 < r[2] && x1 > r[0] && y0 < r[3] && y1 > r[1])) return false; placed.push([x0, y0, x1, y1]); return true; };
   const put = (elx, x, y) => { elx.style.display = ''; elx.style.transform = `translate(${x}px,${y}px) translate(-50%,-100%)`; };
-  cand.sort((a, b) => a.z - b.z).forEach(c => {
+  cand.sort((a, b) => a.z - b.z); cand.slice(14).forEach(c => { c.d.tag.classList.add('hidden'); c.d.say.classList.add('hidden'); }); cand.slice(0, 14).forEach(c => {   // 同時最多 14 張名牌，其餘先藏（cand 已排序，藏的是遠的）
     const d = c.d, tw = far ? d.role.name.length * 10 + 18 : (d.role.post.length * 10 + d.role.name.length * 12 + 26), th = far ? 15 : 19;
     const tagOn = fits(c.x - tw / 2, c.y - th, c.x + tw / 2, c.y);
     d.tag.classList.toggle('hidden', !tagOn); if (tagOn) put(d.tag, c.x, c.y);
@@ -3899,7 +3903,7 @@ function frame() {
     const on = !!l.room && focus === l.floor;   // 全棟時不掛樓層牌，進到那層才顯示房間名
     if (!on) { l.el.classList.add('hidden'); return; }
     l.pos.copy(l.local); l.pos.y += floorGroups[l.floor].position.y;
-    if (window.OPENWORLD && OPENWORLD.active && l.pos.distanceTo(camera.position) > 35) { l.el.classList.add('hidden'); return; }   // 走到分區時，大樓房間名不浮在遠處
+    if (window.OPENWORLD && OPENWORLD.active && l.pos.distanceTo(camera.position) > 22) { l.el.classList.add('hidden'); return; }   // 房間名也只掛近處
     l.el.classList.remove('hidden'); project(l.pos, l.el, 12);
   });
   fallPts.visible = focus == null; if (fallPts.visible) stepFall(dt, t);   // 進到樓層裡就不顯示戶外的落葉雨點
