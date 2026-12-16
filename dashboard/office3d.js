@@ -2733,7 +2733,7 @@ function updateCamera() {
   controls.dist = dist;
   camera.position.set(target.x + dist * Math.sin(pol) * Math.sin(az), target.y + dist * Math.cos(pol), target.z + dist * Math.sin(pol) * Math.cos(az));
   camera.lookAt(target);
-  camera.aspect = innerWidth / innerHeight; camera.near = Math.max(0.5, dist * 0.04); camera.far = dist + 420; camera.updateProjectionMatrix();
+  camera.fov = CAM_FOV; camera.aspect = innerWidth / innerHeight; camera.near = Math.max(0.5, dist * 0.04); camera.far = dist + 420; camera.updateProjectionMatrix();
 }
 function resize() { renderer.setSize(innerWidth, innerHeight); updateCamera(); }
 addEventListener('resize', resize);
@@ -2832,20 +2832,21 @@ function refreshVis() {
 }
 function setLayout(mode) {
   if (mode === LAYOUT.mode) return;
-  LAYOUT.mode = mode; layoutMoving = 1.2; refreshVis();
+  if (window.OPENWORLD && OPENWORLD.active) OPENWORLD.exit();   // 剖面是鳥瞰模式，先離開第三人稱，避免鏡頭卡在室內黑屏
+  LAYOUT.mode = mode; layoutMoving = 0.8; refreshVis();
   if (focus == null) setFocus(null);
 }
 function stepLayout(dt) {
   if (layoutMoving <= 0) return; layoutMoving -= dt;
   const k = Math.min(1, dt * 4.5);
   floorGroups.forEach((g, i) => { const ty = floorY(i); g.position.y += (ty - g.position.y) * k; if (layoutMoving <= 0) g.position.y = ty; });
-  renderer.shadowMap.needsUpdate = true;
+  if (layoutMoving <= 0) renderer.shadowMap.needsUpdate = true;   // 剖面移動中不每格重算陰影，手機不卡死
 }
 const floorsEl = document.getElementById('floors');
 const btnAll = document.createElement('button'); btnAll.className = 'fl all on'; btnAll.textContent = '全棟'; btnAll.onclick = () => setFocus(null);
 const floorBtns = FLOORS.map((f, i) => { const b = document.createElement('button'); b.className = 'fl'; b.title = `${f.name}：${f.note}`; b.textContent = f.tag; b.onclick = () => setFocus(focus === i ? null : i); return b; });
 const btnMode = document.createElement('button'); btnMode.className = 'fl all mode'; btnMode.title = '外觀：看整棟大樓；剖面：各層拉開看裡面';
-btnMode.onclick = () => { if (focus != null) setFocus(null); setLayout(LAYOUT.mode === 'ext' ? 'cut' : 'ext'); };
+btnMode.onclick = () => { setLayout(LAYOUT.mode === 'ext' ? 'cut' : 'ext'); if (focus == null) setFocus(null); };
 floorsEl.append(btnMode, ...[...floorBtns].reverse(), btnAll);
 roomLabels.forEach(l => { if (l.room) l.el.onclick = () => { setFocus(l.floor, l.room); if (window.OFFICE_REALISM && OFFICE_REALISM.pick) OFFICE_REALISM.pick(l.room, l.floor); }; });   // 每日寫實升級：點房間名
 
