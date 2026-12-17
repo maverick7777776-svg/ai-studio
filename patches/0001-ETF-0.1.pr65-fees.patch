@@ -1,0 +1,88 @@
+From 888125878c6b4153cbba376be994a57f09cb54ab Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 2 Dec 2026 00:21:30 +0000
+Subject: [PATCH] =?UTF-8?q?=E9=97=9C=E5=8D=A1=E5=9C=96=E4=BA=A4=E6=98=93?=
+ =?UTF-8?q?=E6=88=90=E6=9C=AC=E7=85=A7=E5=AF=A6=E9=9A=9B=E8=A6=8F=E5=89=87?=
+ =?UTF-8?q?=EF=BC=9A=E6=89=8B=E7=BA=8C=E8=B2=BB=E6=8A=98=E6=89=A3=E3=80=81?=
+ =?UTF-8?q?=E6=8D=A8=E5=8E=BB=E5=88=B0=E5=85=83=E3=80=81=E6=95=B4=E8=82=A1?=
+ =?UTF-8?q?=EF=BC=8F=E9=9B=B6=E8=82=A1=E6=9C=80=E4=BD=8E=E6=89=8B=E7=BA=8C?=
+ =?UTF-8?q?=E8=B2=BB=EF=BC=88=E5=8F=AF=E8=A8=AD=E5=AE=9A=EF=BC=89=E3=80=81?=
+ =?UTF-8?q?ETF=20=E8=AD=89=E4=BA=A4=E7=A8=85=200.1%=EF=BC=8C=E6=89=93?=
+ =?UTF-8?q?=E5=B9=B3=E5=83=B9=E6=94=B9=E9=80=90=E6=AA=94=E6=8E=A8=E7=AE=97?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01VvtkM5xKFSHipVTt5E9bKw
+---
+ tools/finance/levels.mjs | 22 ++++++++++++++++------
+ 1 file changed, 16 insertions(+), 6 deletions(-)
+
+diff --git a/tools/finance/levels.mjs b/tools/finance/levels.mjs
+index 58f5993..45bb58e 100644
+--- a/tools/finance/levels.mjs
++++ b/tools/finance/levels.mjs
+@@ -432,8 +432,17 @@ function svg(code, name, rows, R, pos, LG) {
+ 
+ 
+ // ======================= 關卡劇本：每個關卡的觸發條件、依據、反方、試算 =======================
+-const FEE = 0.001425, TAX = 0.003; // 手續費（未打折）、證交稅（個股）
+-const sellNet = (p, cost, sh) => Math.round(p * sh * (1 - FEE - TAX) - cost * sh * (1 + FEE));
++// 交易成本照實際規則算：手續費 0.1425%×折扣、無條件捨去到元、整股與零股分開下單各有最低手續費；
++// 證交稅賣出才收、無條件捨去（個股 0.3%、ETF 0.1%）。折扣與最低手續費依券商而定，可寫在 studio.local.json 的 fees。
++const FEES = (() => { let f = {}; try { f = JSON.parse(fs.readFileSync(path.join(ROOT, 'studio.local.json'), 'utf8')).fees || {}; } catch {}
++  return { disc: Number(opt('--fee-discount', f.discount ?? 1)), minOdd: Number(opt('--min-fee-odd', f.minFeeOdd ?? 1)), minLot: Number(opt('--min-fee-lot', f.minFeeLot ?? 20)) }; })();
++const FEE = 0.001425 * FEES.disc; let TAX = 0.003;
++const feeOf = (p, sh) => { const lot = Math.floor(sh / 1000) * 1000, odd = sh - lot; let f = 0;
++  if (lot) f += Math.max(FEES.minLot, Math.floor(p * lot * FEE)); if (odd) f += Math.max(FEES.minOdd, Math.floor(p * odd * FEE)); return f; };
++const taxOf = (p, sh) => Math.floor(p * sh * TAX);
++const sellNet = (p, cost, sh) => Math.round(p * sh - feeOf(p, sh) - taxOf(p, sh) - (cost * sh + feeOf(cost, sh)));
++// 含費用的打平價：從成本往上逐檔找第一個賣了不虧的價位（零股時最低手續費影響很大）
++const breakEven = (cost, sh) => { let p = cost; for (let k = 0; k < 2000 && sellNet(p, cost, sh) < 0; k++) p = r2(p + tick(p)); return p; };
+ function signals(I, BG) {
+   const bull = [], bear = [];
+   (I.macd.hist > 0 ? bull : bear).push(`MACD 柱狀體${I.macd.hist > 0 ? '在零軸上（DIF 在 DEA 之上）' : '在零軸下（DIF 在 DEA 之下）'}`);
+@@ -449,11 +458,11 @@ function signals(I, BG) {
+ }
+ function playbook(R, pos, BG) {
+   const { L, C, I } = R; const o = ['', '## 關卡劇本（每個關卡：觸發條件、依據、反方、試算）', ''];
+-  o.push('> 下面每一條都是「如果價格走到這裡、出現這些條件，代表什麼」。是否買賣、買賣多少由你決定，這裡只列依據與數字。試算用手續費 0.1425%（未打折）、證交稅 0.3%；零股的最低手續費依券商規定，沒算進去。', '');
++  o.push(`> 下面每一條都是「如果價格走到這裡、出現這些條件，代表什麼」。是否買賣、買賣多少由你決定，這裡只列依據與數字。試算照實際規則：手續費 0.1425%×折扣 ${FEES.disc}、捨去到元，整股最低 ${FEES.minLot} 元、零股最低 ${FEES.minOdd} 元（依券商不同，可在 studio.local.json 的 fees 改）；證交稅 ${TAX * 100}%、捨去到元。`, '');
+   const { bull, bear } = signals(I, BG);
+   o.push('**今天的多空依據總表**', '', `- 偏多：${bull.join('；') || '無'}`, `- 偏空：${bear.join('；') || '無'}`, '- 消息面：由投研會議的每日新聞整合補上（公告／報導／傳聞分開標）。', '');
+   const sh = pos?.shares, cost = pos?.cost;
+-  const realBE = cost ? cost * (1 + FEE) / (1 - FEE - TAX) : null;
++  const realBE = cost ? breakEven(cost, sh) : null;
+   const volNeed = `成交量至少是 5 日均量的 1.2 倍`;
+   const avgAfter = (p, add) => (cost * sh + p * add) / (sh + add);
+   const byKey = id => L[id];
+@@ -471,7 +480,7 @@ function playbook(R, pos, BG) {
+       `- **現在支持的理由**：${bull.join('；') || '無'}`, `- **現在反對的理由**：${bear.join('；') || '無'}`,
+       `- **假突破判定**：突破後 3 個交易日內收盤跌回 ${l.txt} 以下＝突破失敗。`];
+     if (pos) { const a1 = sh, a2 = Math.max(1, Math.round(sh / 2));
+-      lines.push(`- **${isAvg ? '攤平' : '加碼'}試算**：在 ${l.txt} 買 ${a2} 股 → 均價 ${avgAfter(p, a2).toFixed(2)}、共 ${sh + a2} 股；買 ${a1} 股 → 均價 ${avgAfter(p, a1).toFixed(2)}、共 ${sh + a1} 股、多投入約 ${Math.round(p * a1 * (1 + FEE)).toLocaleString()} 元。`);
++      lines.push(`- **${isAvg ? '攤平' : '加碼'}試算**：在 ${l.txt} 買 ${a2} 股 → 均價 ${avgAfter(p, a2).toFixed(2)}、共 ${sh + a2} 股；買 ${a1} 股 → 均價 ${avgAfter(p, a1).toFixed(2)}、共 ${sh + a1} 股、多投入約 ${Math.round(p * a1 + feeOf(p, a1)).toLocaleString()} 元。`);
+       if (isAvg) lines.push(`- **攤平的代價**：均價會降，但總部位變大；若之後跌到最後防守 ${L.stop ? L.stop.txt : ''}，虧損是原本的 ${L.stop ? (((L.stop.lo - avgAfter(p, a1)) * (sh + a1)) / ((L.stop.lo - cost) * sh)).toFixed(1) : '—'} 倍（以買 ${a1} 股計）。這筆加買的出場標準要先定好：收盤跌回突破價下方，或跌破防守 ${L.def ? L.def.txt : ''}。`);
+       else lines.push(`- **加碼後的出場標準**：收盤跌回 ${l.txt} 下方（突破失敗），或跌破保盈利線。`); }
+     blocks.push(lines.join('\n')); };
+@@ -485,7 +494,7 @@ function playbook(R, pos, BG) {
+     blocks.push(lines.join('\n')); };
+   // 由上而下
+   tp(byKey('tp2'), 2); tp(byKey('tp1'), 1);
+-  if (L.breakeven) blocks.push([`### 解套價：${L.breakeven.txt}`, `- **意思**：你的成本。`, `- **含費用的真正打平價**：${realBE.toFixed(2)}（成本 × 買進手續費，再扣賣出手續費與證交稅），比帳面成本高 ${((realBE / cost - 1) * 100).toFixed(2)}%。`, `- **離現價**：還要漲 ${sp(pct(cost, C))}。`].join('\n'));
++  if (L.breakeven) blocks.push([`### 解套價：${L.breakeven.txt}`, `- **意思**：你的成本。`, `- **含費用的真正打平價**：${realBE.toFixed(2)}（${sh} 股照實際規則算：買賣手續費各自捨去到元並套最低手續費、證交稅捨去到元；第一個賣了不虧的價位），比帳面成本高 ${((realBE / cost - 1) * 100).toFixed(2)}%。`, `- **離現價**：還要漲 ${sp(pct(cost, C))}。`].join('\n'));
+   if (L.trap) blocks.push([`### 套牢壓力區：${L.trap.txt}`, `- **意思**：${L.trap.rule}`, `- **價位依據**：${L.trap.basis.join('；')}`, `- **怎麼看**：價格進到這區時，若量放大但收黑或留長上影，代表解套賣壓出籠；若量大且收盤站上這區上緣，代表賣壓被消化。`].join('\n'));
+   if (L.recentHigh && !(L.tp1 && L.tp1.txt === L.recentHigh.txt)) blocks.push([`### 近期高點：${L.recentHigh.txt}`, `- **意思**：${L.recentHigh.rule}`, `- **依據**：${L.recentHigh.basis.join('；')}`].join('\n'));
+   brk(byKey('add2')); if (L.r1) blocks.push([`### 第一壓力：${L.r1.txt}`, `- **意思**：${L.r1.rule}`, `- **價位依據**：${L.r1.basis.join('；')}`, `- **怎麼看**：第一次碰到通常會有賣壓；收盤站上才看下一層（${L.add1 ? L.add1.key + ' ' + L.add1.txt : ''}）。`].join('\n'));
+@@ -589,6 +598,7 @@ async function png(svgPath, pngPath) {
+ if (!codes.length) { console.error('用法：node tools/finance/levels.mjs <代號> [代號…] [--pos 代號:成本:股數] [--out 資料夾] [--no-bg]'); process.exit(1); }
+ const POS = positions();
+ for (const code of codes) {
++  TAX = /^00/.test(code) ? 0.001 : 0.003; // ETF 證交稅 0.1%
+   const { name, rows, src, adj } = loadDaily(code);
+   const pos = POS[code] && POS[code].cost ? POS[code] : null;
+   const R = pickLevels(rows, pos); R.adj = adj;
+-- 
+2.43.0
+

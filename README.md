@@ -1,5 +1,7 @@
 # AI 虛擬工作室（ai-studio）
 
+> 備份與資料夾對照見 [BACKUP-INDEX.md](BACKUP-INDEX.md)。
+
 獨立的工作室專案：用角色分工去「接」各個專案。工作室**只連接**專案的 repo，不搬檔案；專案資料留在原 repo。
 
 - 總規則：[AGENTS.md](AGENTS.md)（推 main、部署一定要 Quan 明確同意；`.claude/settings.json` 的紅線守衛會在執行前擋下）

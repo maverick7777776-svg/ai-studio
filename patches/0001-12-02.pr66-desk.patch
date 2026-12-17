@@ -1,0 +1,48 @@
+From 8d2e0c281d6055197422ebdf2fc5ade2b0b911cd Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 2 Dec 2026 00:11:21 +0000
+Subject: [PATCH] =?UTF-8?q?=E6=8A=95=E7=A0=94=E6=9C=83=E8=AD=B0=EF=BC=9A?=
+ =?UTF-8?q?=E6=B3=95=E9=81=B5=E6=9C=AA=E9=80=9A=E9=81=8E=E7=9A=84=E5=A0=B1?=
+ =?UTF-8?q?=E5=91=8A=E5=9C=A8=E6=9C=80=E4=B8=8A=E6=96=B9=E6=A8=99=E3=80=8C?=
+ =?UTF-8?q?=E8=8D=89=E7=A8=BF=EF=BC=8C=E4=B8=8D=E5=8F=AF=E5=BC=95=E7=94=A8?=
+ =?UTF-8?q?=E3=80=8D=EF=BC=8C=E4=B8=A6=E8=A3=9C=E6=A8=99=2012/02=20?=
+ =?UTF-8?q?=E5=8F=B0=E5=8C=96=E5=A0=B1=E5=91=8A?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01VvtkM5xKFSHipVTt5E9bKw
+---
+ .../\347\240\224\347\251\266\345\240\261\345\221\212.md"      | 2 ++
+ tools/finance/desk.mjs                                        | 4 +++-
+ 2 files changed, 5 insertions(+), 1 deletion(-)
+
+diff --git "a/memory/finance-office/\346\212\225\347\240\224\346\234\203\350\255\260/2026-12-02-1326-\345\217\260\345\214\226/\347\240\224\347\251\266\345\240\261\345\221\212.md" "b/memory/finance-office/\346\212\225\347\240\224\346\234\203\350\255\260/2026-12-02-1326-\345\217\260\345\214\226/\347\240\224\347\251\266\345\240\261\345\221\212.md"
+index 9c8c78c..5af0b91 100644
+--- "a/memory/finance-office/\346\212\225\347\240\224\346\234\203\350\255\260/2026-12-02-1326-\345\217\260\345\214\226/\347\240\224\347\251\266\345\240\261\345\221\212.md"
++++ "b/memory/finance-office/\346\212\225\347\240\224\346\234\203\350\255\260/2026-12-02-1326-\345\217\260\345\214\226/\347\240\224\347\251\266\345\240\261\345\221\212.md"
+@@ -1,3 +1,5 @@
++> ⚠️ **法遵審稿未通過（草稿，不可引用或轉傳）**：刻契人列出 7 處還沒改好，見文末。改完重審通過前，這份只能當內部討論稿。
++
+ # 台化（1326）投研會議研究報告　2026-12-02
+ > 技術研究，非投資建議。
+ 
+diff --git a/tools/finance/desk.mjs b/tools/finance/desk.mjs
+index 4e2f3c8..25bc3c7 100644
+--- a/tools/finance/desk.mjs
++++ b/tools/finance/desk.mjs
+@@ -356,7 +356,9 @@ async function meeting(code) {
+   // ---------- 存檔 ----------
+   const title = `${D.name}（${code}）投研會議研究報告`;
+   const left = (legal.json.issues || []).map((i) => `- 「${i.quote}」：${i.why}${i.fix ? ` → ${i.fix}` : ''}`).join('\n');
+-  const report = `${concl.body}\n\n---\n法遵審稿（刻契人）：${pass ? '通過' : '未通過'}${revised ? '（退回修改一次後）' : ''}${left ? `，${pass ? '附帶意見' : '還沒改好的地方'}：\n${left}` : ''}\n`;
++  // 法遵沒過：報告最上面就要看得到，免得只讀開頭的人當成可以引用的定稿（原本只寫在最後一行）
++  const banner = pass ? '' : `> ⚠️ **法遵審稿未通過（草稿，不可引用或轉傳）**：刻契人列出 ${(legal.json.issues || []).length} 處還沒改好，見文末。改完重審通過前，這份只能當內部討論稿。\n\n`;
++  const report = `${banner}${concl.body}\n\n---\n法遵審稿（刻契人）：${pass ? '通過' : '未通過'}${revised ? '（退回修改一次後）' : ''}${left ? `，${pass ? '附帶意見' : '還沒改好的地方'}：\n${left}` : ''}\n`;
+   fs.writeFileSync(path.join(dir, '研究報告.md'), report);
+   fs.writeFileSync(path.join(dir, '會議逐字稿.md'), [`# ${D.name}（${code}）投研會議逐字稿　${TODAY}`, '', '> 每位發言者都是自己的獨立工作階段（自己的提示詞與記憶）。技術研究，非投資建議。', '',
+     `出席：${[...new Set(transcript.map((t) => t.name))].join('、')}　主席：觀漂令　立論方：${nameOf(pro)}　質疑方：${nameOf(con)}`, '',
+-- 
+2.43.0
+
