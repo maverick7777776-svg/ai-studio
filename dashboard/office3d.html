@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>餘裕之境 3D 辦公大樓</title>
 <style>
 :root{
@@ -143,6 +143,7 @@ body.ow.clean .hud,body.ow.clean #floors{opacity:1;pointer-events:auto}  /* 操�
 </style>
 </head>
 <body>
+<template id="campus">
 <div id="sky"></div>
 <div id="stage"></div>
 <div id="labels"></div>
@@ -199,14 +200,14 @@ body.ow.clean .hud,body.ow.clean #floors{opacity:1;pointer-events:auto}  /* 操�
 <script src="realism/research-floor.js"></script>
 <script src="realism/3f-analysis.js"></script>
 <script src="realism/3f-quantdesk.js"></script>
-<script src="world/zoning.js?v=20261216-walkfix2"></script>
-<script src="world/districts.js?v=20261216-walkfix2"></script>
+<script src="world/zoning.js"></script>
+<script src="world/districts.js"></script>
 <script src="ai-server/core/stations.js"></script>
 <script src="realism/ai-server.js"></script>
 <script src="studio-ops/core.js"></script>
 <script src="studio-ops/scan-core.js"></script>
 <script src="realism/newswall.js"></script>
-<script src="realism/studio-ops.js?v=20261216-walkfix2"></script>
+<script src="realism/studio-ops.js"></script>
 <script src="realism/lounge-floors.js"></script>
 <script src="realism/6f-cowork.js"></script>
 <script src="realism/8f-exec.js"></script>
@@ -223,17 +224,76 @@ body.ow.clean .hud,body.ow.clean #floors{opacity:1;pointer-events:auto}  /* 操�
 <script src="realism/9f-kitchen-heat.js"></script>
 <script src="realism/9f-steel.js"></script>
 <script src="realism/street-life.js"></script>
-<script src="realism/districts.js?v=20261216-walkfix2"></script>
+<script src="realism/districts.js"></script>
 <script src="data/desk-meetings.js"></script>
 <script src="data/quant-ops.js"></script>
-<script src="office3d.js?v=20261216-walkfix2"></script>
+<script src="office3d.js"></script>
 <script src="data/gym-config.js"></script>
 <script src="yuyu-office/core/world-core.js"></script>
 <script src="yuyu-office/core/gym-core.js"></script>
 <script src="yuyu-office/core/experience-core.js"></script>
 <script src="yuyu-office/core/life-core.js"></script>
-<script src="openworld.js?v=20261216-walkfix2"></script>
+<script src="openworld.js"></script>
 <script src="weather.js"></script>
 <script src="lib/soundhint.js"></script>
+</template>
+<template id="work">
+<link rel="stylesheet" href="studio/room.css?v=1">
+<div id="room" tabindex="0"><canvas id="view" aria-label="工作室三維場景"></canvas>
+<header id="bar">
+<button id="place" aria-label="樓層與園區"><svg viewBox="0 0 36 36"><path fill="#ffc581" d="M2 11 18 2 34 11 18 20Z"/><path fill="#fd825c" d="M2 16 18 25 34 16v5L18 30 2 21Z"/><path fill="#ffe9c7" d="M13 11 18 8 23 11 18 14Z"/></svg><span><small>餘裕之境　/　STUDIO</small><b id="location"></b></span><i>⌄</i></button>
+<nav id="modes" aria-label="視角"><button data-mode="walk">漫遊</button><button data-mode="cut">剖面</button><button data-mode="bird">鳥瞰</button></nav>
+</header>
+<div id="toast" role="status"></div>
+<div id="stick"><div></div></div>
+<footer id="controls"><button id="reset" aria-label="回到入口" title="回到入口 (R)"><svg viewBox="0 0 24 24"><path d="m3 11 9-8 9 8m-2-1v10h-5v-6h-4v6H5V10"/></svg></button>
+<div id="actions"><button id="prev" aria-label="上一站">‹</button><button id="act"></button><button id="next" aria-label="下一站">›</button></div>
+<button id="help" aria-label="操作說明與設定">?</button></footer>
+<div id="guide">WASD 移動　·　拖曳轉向　·　E 互動</div>
+<div id="shade" hidden></div><aside id="owSheet" role="dialog" aria-label="工作台" hidden></aside>
+</div>
+<script src="vendor/three.min.js"></script>
+<script src="roster.js"></script>
+<script src="world/zoning.js"></script>
+<script src="world/districts.js"></script>
+<script src="realism/index.js"></script>
+<script src="yuyu-office/core/life-core.js"></script>
+<script src="ai-server/core/stations.js"></script>
+<script src="studio-ops/core.js"></script>
+<script src="studio-ops/scan-core.js"></script>
+<script src="realism/ai-server.js"></script>
+<script src="realism/newswall.js"></script>
+<script src="realism/studio-ops.js"></script>
+<script src="data/trading-room.js"></script>
+<script src="data/quant-ops.js"></script>
+<script src="library/catalog.js"></script>
+<script src="library/library3d.js"></script>
+<script src="data/gym-config.js"></script>
+<script src="yuyu-office/core/world-core.js"></script>
+<script src="yuyu-office/core/gym-core.js"></script>
+<script src="studio/kit.js"></script>
+<script src="studio/people.js"></script>
+<script src="studio/equipment.js"></script>
+<script src="studio/walls.js"></script>
+<script src="studio/places.js"></script>
+<script src="studio/controls.js"></script>
+</template>
+<script>
+/* One renderer per session. Template scripts are inert until selected. */
+const choice=new URLSearchParams(location.search);
+const classic=choice.has("classic")||choice.has("still")||choice.has("shot");
+const fragment=document.getElementById(classic?"campus":"work").content.cloneNode(true);
+const dependencies=[...fragment.querySelectorAll("script")];
+dependencies.forEach(s=>s.remove());
+document.body.replaceChildren(fragment);
+for (const source of dependencies){
+ const js=document.createElement("script");
+ js.async=false;
+ if(source.type) js.type=source.type;
+ if(source.src) js.src=source.src+"?v=20261216-walkfix2-room1";
+ else js.textContent=source.textContent;
+ document.body.append(js);
+}
+</script>
 </body>
 </html>

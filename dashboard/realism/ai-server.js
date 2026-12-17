@@ -535,7 +535,7 @@ ${rack ? `<div class="row"><label for="aisSpin">轉向</label><input id="aisSpin
     if (c.prevEp) { const p = PLAN.find(q => q.ep === c.prevEp); o.push({ label: '← 上一站', sub: `${c.prevEp} ${p ? p.title : ''}`, fn: () => walkTo(c.prevEp) }); }
     if (c.nextEp) { const p = PLAN.find(q => q.ep === c.nextEp); o.push({ label: '下一站 →', sub: `${c.nextEp} ${p ? p.title : ''}`, fn: () => walkTo(c.nextEp) }); }
     { const mv = mechVerify(c, false); if (mv) o.push(mv); }
-    o.push({ label: '翻原集', sub: '圖書館・鎖定原文', fn: () => openBook('original') });
+    o.push({ label: '翻原集', sub: '圖書館・原集登記卡', fn: () => openBook('original') });
     o.push({ label: '翻研究', sub: '圖書館・成對研究', fn: () => openBook('research') });
     o.push({ label: '開派工單', sub: '查→析→會→派→證據', fn: () => { S.state = K.addTask(S.state, DATA, c.ep, { now: nowIso() }); save(); OW().toast('派工單已存檔', `${S.state.tasks[S.state.tasks.length - 1].id}・總台看得到`); } });
     o.push({ label: '送證據桌', sub: '3F 金融辦公室', fn: () => { const n = S.state.evidence.length; S.state = K.addEvidence(S.state, DATA, c.ep, { now: nowIso() }); save(); OW().toast(S.state.evidence.length > n ? '已送量化證據桌' : '這一集已經送過了', '只當證據，不是買賣訊號'); } });
@@ -652,7 +652,7 @@ ${mechHtml(c.mechanism)}
     const seg = M.segments.map(s => `<div style="margin:3px 0">${esc(s.name)} <b>${s.count}</b> 家：${esc(s.categories.join('、'))}</div>`).join('');
     const tasks = st.tasks.slice(-5).reverse().map(t => `<div style="margin:3px 0;font-size:12.5px">${esc(t.id)}・${esc(t.question)}</div>`).join('') || '<div style="font-size:12.5px;color:#d8c49a">還沒有派工單：到任一站按「開派工單」。</div>';
     const html = `<p style="margin:0;font-size:12.5px;color:#cfe3ff">${esc(ZN.aiServer.rule)}</p>
-<h5>14 站（點一站，老闆自己走過去）</h5><div class="st">${list}</div>
+<h5>14 站（點選查看設備與研究卡）</h5><div class="st">${list}</div>
 <h5>四條流</h5>${fl}
 <h5>供應商地圖 ${M.total} 家（${esc(M.asOf)}）</h5>${seg}<p class="note">${esc(M.note)}。具名：${esc(M.named.join('、'))}。${esc(M.rule)}</p>
 <h5>第二季電力四站</h5><div class="st">${PPLAN.map(p => `<button type="button" data-pw="${p.id}">電力・${esc(p.topic)}<small>${esc(where(p))}・${(st.pvisited || []).includes(p.id) ? '✓ 去過' : '可巡'}</small></button>`).join('')}</div>
@@ -688,6 +688,34 @@ ${mechHtml(c.mechanism)}
     F.build = function () { const r = b0.apply(this, arguments); try { if (r && r.site && r.site.block) r.site.block.push(...outdoorBlocks()); } catch (e) { /* 外觀檔改了格式就不加 */ } return r; };
     F.__aisPatched = true;
   }
+  // The streamed renderer leases exactly one articulated teaching model.
+  // No cached Three objects may keep a previous room alive.
+  window.AI_SERVER.releaseModel = () => {
+    S.rack = null; S.kiosks = {}; S.benches = {}; S.glow = {key:"",until:0};
+    S.explode = S.explodeGoal = S.spin = S.spinGoal = 0;
+  };
+  window.AI_SERVER.mountModel = (key, group) => {
+    T = window.THREE;
+    window.AI_SERVER.releaseModel();
+    const ref = districtItems().find(d => d.key === key);
+    if (!ref) return;
+    const s = { ...ref.s, anchor: {x:0,z:0}, stand: {h:PI} };
+    const host = new T.Group(); group.add(host); host.position.y = -Y0;
+    if (ref.kind === 'rack') {
+      host.rotation.y = -PI/2; buildRack(s,host);
+      S.rack.trays.forEach(t=>compactGroup(t.o)); compactGroup(S.rack.root);
+    } else if(ref.kind === 'kiosk') buildKiosk(s,host);
+    else {
+      buildBench(key,s,host);
+      const b = S.benches[key];
+      if (b) {
+        compactGroup(b.root);
+        for(const layer of b.layers) if(layer.spread.every(n=>!n) && compactGroup(layer.g))
+          layer.kids=layer.g.children.map((o,k)=>({o,base:o.position.clone(),k}));
+      }
+    }
+    drawAll();
+  };
   window.AI_SERVER.outdoorBlocks = outdoorBlocks;
   // Z2：搬進電力公園的站在大樓基地外，佔地登記給分區走路規則（老闆繞開設備）
   if (window.YUYU_DISTRICTS) { const DW = window.YUYU_DISTRICTS; DW.unblock('ai-server'); districtItems().forEach(it => DW.block(footprint(it.s, it.kind), 'ai-server')); }

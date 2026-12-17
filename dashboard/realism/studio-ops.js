@@ -132,7 +132,7 @@
   // 派工單「走去處理」：依派到的場地自己走過去
   function goVenue(t) {
     const A = window.AI_SERVER, ow = OW(), O = window.__office; if (!ow) return;
-    const pw = /儲能|電池/.test(t.text) ? 'storage' : /輸配|變壓|電網/.test(t.text) ? 'grid' : /燃料電池/.test(t.text) ? 'fuelcell' : 'gen';
+    const pw = /燃料電池/.test(t.text) ? 'fuelcell' : /儲能|電池/.test(t.text) ? 'storage' : /輸配|變壓|電網/.test(t.text) ? 'grid' : 'gen';
     const room = (tag, id) => { const fi = FLI(tag), r = O && O.FLOORS[fi] && O.FLOORS[fi].rooms.find(q => q.id === id); if (r) ow.goTo(fi, r.cx, r.cz, null, () => ow.toast(`到了：${r.name}`, t.text)); };
     ({ quant: () => A && A.walkWork('quant'), meet: () => A && A.walkWork('meet'), hub: () => A && A.walkHub(), power: () => A && A.walkPower(pw), create: () => walk('create'), gov: () => walk('gov'), scan: () => walk('scan'),
       quality: () => room('4F', 'quality'), archive: () => room('3F', 'archive') }[t.go] || (() => walk('gov')))();

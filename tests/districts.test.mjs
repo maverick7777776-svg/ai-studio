@@ -87,5 +87,5 @@ test('districts: 接進開放世界——基地外照分區判斷能不能走、
   const i = s => html.indexOf(s); assert.ok(i('world/districts.js') > 0 && i('world/districts.js') < i('openworld.js'));
   assert.ok(i('realism/index.js') < i('realism/districts.js') && i('realism/districts.js') < i('openworld.js'));
   assert.match(view, /B\.root\.visible = outdoor/); assert.match(view, /O\.scene\.add\(B\.root\)/);
-  assert.match(o3, /anchor\.distanceTo\(camera\.position\) > 35/, '走遠時大樓裡的人名不浮在天上');
+  assert.match(o3, /anchor\.distanceTo\(camera\.position\) > \(innerWidth < innerHeight \? 15 : 20\)/, '走遠時大樓裡的人名不浮在天上');
 });
