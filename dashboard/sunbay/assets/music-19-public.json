@@ -1,0 +1,144 @@
+{
+ "meta": {
+  "generated": "2026-12-22",
+  "total": 19,
+  "public": 9,
+  "private": 10,
+  "note": "Private unreleased songs: count-only placeholders, no titles/dates/links. Planned/unmade songs in source are not counted in the 19."
+ },
+ "songs": [
+  {
+   "title": "《星尾夜航：新手十境界》",
+   "duration": "2:46",
+   "date": "2026-12-15",
+   "category": "學習網站",
+   "note": "學習網站主題曲，唱功驚艷、歌詞較密",
+   "url": "https://suno.com/song/9427af3c-216a-409b-a81b-d0e6b90182f3",
+   "visibility": "public"
+  },
+  {
+   "title": "《一夜走完十境界》",
+   "duration": "2:12",
+   "date": "2026-12-15",
+   "category": "學習網站",
+   "note": "學習網站主題曲，歌詞簡單清楚",
+   "url": "https://suno.com/song/3aa391ce-884a-4b0a-8c90-626554b9c578",
+   "visibility": "public"
+  },
+  {
+   "title": "《今晚先靠著我，晚安》",
+   "duration": "3:43",
+   "date": "2026-12-19",
+   "category": "女生情緒／助眠",
+   "note": "安慰助眠融合版",
+   "url": "https://suno.com/song/be30c971-4fb4-4246-9e61-6374b4d95a69",
+   "visibility": "public"
+  },
+  {
+   "title": "冬《雪夜星潮》A版",
+   "duration": "3:00",
+   "date": "2026-12-19",
+   "category": "QuantDesk 量化平台四季節日（純音樂）",
+   "note": "",
+   "url": "https://suno.com/song/f4485815-e59e-4764-967a-07df55036322",
+   "visibility": "public"
+  },
+  {
+   "title": "冬《雪夜星潮》B版",
+   "duration": "3:00",
+   "date": "2026-12-19",
+   "category": "QuantDesk 量化平台四季節日（純音樂）",
+   "note": "",
+   "url": "https://suno.com/song/583a03da-5b7c-44a4-90ba-d43186cfba4e",
+   "visibility": "public"
+  },
+  {
+   "title": "聖誕《星尾的聖誕夜》A版",
+   "duration": "3:00",
+   "date": "2026-12-19",
+   "category": "QuantDesk 量化平台四季節日（純音樂）",
+   "note": "",
+   "url": "https://suno.com/song/de2154a4-7649-4228-a7b0-ed2de22d4ed2",
+   "visibility": "public"
+  },
+  {
+   "title": "聖誕《星尾的聖誕夜》B版",
+   "duration": "3:14",
+   "date": "2026-12-19",
+   "category": "QuantDesk 量化平台四季節日（純音樂）",
+   "note": "",
+   "url": "https://suno.com/song/d4c3eae2-5d33-4a2f-a4f5-e9e8546bfe4a",
+   "visibility": "public"
+  },
+  {
+   "title": "跨年《倒數之後的第一根K》A版",
+   "duration": "3:15",
+   "date": "2026-12-19",
+   "category": "QuantDesk 量化平台四季節日（純音樂）",
+   "note": "原連結404，Library正確版",
+   "url": "https://suno.com/song/f1bc441c-e3fc-453b-91db-3a6afbb0ca46",
+   "visibility": "public"
+  },
+  {
+   "title": "跨年《倒數之後的第一根K》B版",
+   "duration": "3:23",
+   "date": "2026-12-19",
+   "category": "QuantDesk 量化平台四季節日（純音樂）",
+   "note": "",
+   "url": "https://suno.com/song/4014ab8c-f68c-4b32-9879-266f9665ca78",
+   "visibility": "public"
+  }
+ ],
+ "private_placeholders": [
+  {
+   "index": 1,
+   "visibility": "private",
+   "placeholder": true
+  },
+  {
+   "index": 2,
+   "visibility": "private",
+   "placeholder": true
+  },
+  {
+   "index": 3,
+   "visibility": "private",
+   "placeholder": true
+  },
+  {
+   "index": 4,
+   "visibility": "private",
+   "placeholder": true
+  },
+  {
+   "index": 5,
+   "visibility": "private",
+   "placeholder": true
+  },
+  {
+   "index": 6,
+   "visibility": "private",
+   "placeholder": true
+  },
+  {
+   "index": 7,
+   "visibility": "private",
+   "placeholder": true
+  },
+  {
+   "index": 8,
+   "visibility": "private",
+   "placeholder": true
+  },
+  {
+   "index": 9,
+   "visibility": "private",
+   "placeholder": true
+  },
+  {
+   "index": 10,
+   "visibility": "private",
+   "placeholder": true
+  }
+ ]
+}
