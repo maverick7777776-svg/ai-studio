@@ -1,0 +1,39 @@
+﻿來源編號,公開資料,設計取捨,網址,對應區號,查閱日期
+R01,WBDG｜Lobby,把迎賓、通行控制及出口導引分開，櫃台偏離主門軸。,https://stg.wbdg.org/space-types/lobby,01,2026-12-21
+R02,Genelec｜Studio Monitor Placement,以左右對稱與聆聽角度決定監聽點，側牆留吸音面。,https://www.genelec.com/monitor-placement/,02,2026-12-21
+R03,OSHA｜Computer Workstations · Monitors,檢視螢幕位置與眩光，將桌面、窗向及局部照明一起處理。,https://www.osha.gov/etools/computer-workstations/components/monitors,03、05,2026-12-21
+R04,IFLA｜The Public Library Service,開架須能接近並容納閱讀和服務，檢索與還書設在架區之外。,https://www.ifla.org/wp-content/uploads/2019/05/assets/hq/publications/archive/the-public-library-service/publ97.pdf#page=57,04,2026-12-21
+R05,WBDG｜Conference / Classroom,把會議、訓練及遠端展示安排成能轉換的視線與設備區。,https://legacy.wbdg.org/space-types/conference-classroom,06、13,2026-12-21
+R06,U.S. Access Board｜Turning Space,參照轉向空間與門扇關係，另畫入口轉身圓並將候位移出。,https://www.access-board.gov/files/ada/guides/ADA-Standards-Guide_Chapters1-5.pdf#page=59,全區,2026-12-21
+R07,HUD｜The Rehab Guide · Kitchens & Baths,讓不同使用者能接近工作檯，餐廚前方保留轉身位置。,https://www.huduser.gov/publications/pdf/kitchen.pdf#page=33,07,2026-12-21
+R08,Texas A&M FEDC｜Project Design Studio,大、小製作檯與可管理的儲物分設，避免樣材堆進主要通道。,https://fedc.engr.tamu.edu/tbuilder-layout-part/about-the-fedc/,08,2026-12-21
+R09,FDA｜Food Code 2022,洗手設施靠近工作點，清潔手部與回收杯具不用同一水槽。,https://www.fda.gov/media/184685/download#page=629,09,2026-12-21
+R10,Colby College｜Landay Production Studio,燈柵與可換背景獨立，遮光審片區和主要拍攝區分設。,https://news.colby.edu/story/a-look-inside-the-landay-cinema-studies-production-studio/,10,2026-12-21
+R11,OSHA｜Loading Docks,裝卸邊界與人員觀察點分離，靠近貨口時保留視線。,https://www.osha.gov/etools/powered-industrial-trucks/workplace/loading-docks,11,2026-12-21
+R12,DOE｜Best Practices Guide for Energy-Efficient Data Center Design,機櫃採冷熱分流，進風與排風避免短路混合。,https://www.energy.gov/sites/default/files/2024-07/best-practice-guide-data-center-design.pdf#page=19,12、20,2026-12-21
+R13,University of Michigan｜Classroom Planning Considerations,兼顧講授與分組討論，桌群形成多個視線焦點。,https://provost.umich.edu/wp-content/uploads/2022/06/ClassroomPlanningConsiderations.pdf#page=8,13,2026-12-21
+R14,OSHA｜1910.212 Machine Guarding,機具操作點、旋轉件與飛屑區預留防護界面，不讓訪客進入。,https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.212,14、15、17、18、19,2026-12-21
+R15,ASE｜製程說明，半導體封裝與測試,依晶粒保護、接合及電性查驗的順序安排站點，保留不合格分流。,https://ase.aseglobal.com/wp-content/themes/ase/pdf/201501211214266_en.pdf#page=33,15,2026-12-21
+R16,FOA｜Singlemode Termination,端面逐段研磨與清潔後才做光學比對，濕區遠離精密台。,https://www.thefoa.org/tech/ref/termination/sm.html,16,2026-12-21
+R17,Texas Instruments｜FCBGA Package Reference Guide,錫膏、鋼板與回焊是不同工作條件，印刷台與熱區分設。,https://www.ti.com/lit/ug/spru811a/spru811a.pdf#page=49,17,2026-12-21
+R18,Boyd｜Heat Sink Fabrications,區分散熱鰭片成形和熱性能。圖中銑削依本案既有製程，非引用其機型。,https://info.boydcorp.com/hubfs/Resources/Resource-Center/Boyd-Guide-to-Heat-Sink-Fabrications-2020-Technical-Paper.pdf#page=5,18,2026-12-21
+R19,Gleason｜e-Drive,齒輪切削、精整與輔助工序需要不同機具，刀具存取與檢查分區。,https://www.gleason.com/en/products/trends/e-drive,19,2026-12-21
+R20,Dell｜Rack Enclosures Guide,線臂與機櫃抽拉都要留維修面，整理線束先於交付。,https://i.dell.com/sites/doccontent/shared-content/data-sheets/Documents/Rack_Guide_v20.pdf#page=21,20,2026-12-21
+R21,OSHA｜1910.37 Exit Routes,疏散線需連續、可見且免堆料；退場線與等候點分開檢查。,https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.37,全區,2026-12-21
+R22,臺灣證券交易所｜個股日成交資訊,查詢使用標的與資料日，欄位標示元、股，保留原始 CSV 對照功能。,https://accessibility.twse.com.tw/zh/trading/historical/stock-day.html,03,2026-12-21
+R23,WBDG｜UFC 4-610-01 Administrative Facilities,以家具、儲物和通訊點界定開放辦公座位及隱私邊界。,https://www.wbdg.org/api/documents/media/81ea1825-216d-4dbd-afb3-4ffc741fff34/file#page=35,05,2026-12-21
+R24,OSHA｜Pedestrian Traffic,分離行人與載具，交會處設停讓規則及可視屏障。,https://www.osha.gov/etools/powered-industrial-trucks/workplace/pedestrian-traffic,11、15、16、17、18、19、20,2026-12-21
+R25,Open Compute Project｜50V DC BBU Shelf,由電池備援層架與匯流排機架的組合，分出整流、備援及負載查核工位。,https://www.opencompute.org/marketplace/facilities-physical-infrastructure/eaton-50v-dc-bbu-shelf/,21,2026-12-21
+R26,EIA｜Delivery to Consumers,以升降壓、輸電與地方配電區分區域電網和用戶端責任。,https://www.eia.gov/energyexplained/electricity/delivery-to-consumers.php,22、23,2026-12-21
+R27,"EIA｜Electricity Generation, Capacity, and Sales",分辨裝置容量及一段時間的發電量，調度席獨立呈現可用量和需求。,https://www.eia.gov/energyexplained/electricity/electricity-in-the-us-generation-capacity-and-sales.php,23,2026-12-21
+R28,U.S. DOE｜Transmission · Substations,把變電站能量路徑、變壓器和開關設備對應到順序圖與保護席。,https://www.energy.gov/sites/prod/files/2013/07/f2/Transmission_Woodall_0.pdf#page=7,24,2026-12-21
+R29,NFPA｜Energy Storage Systems and Solar Safety,關注電池蓄熱及熱失控風險，控制室與外部電池單元分離。,https://www.nfpa.org/education-and-research/energy-transition/energy-storage-systems,25,2026-12-21
+R30,U.S. DOE｜Procuring Fuel Cells for Stationary Power,把並聯供電與備援情境分列，區分電源轉換和輸出狀態。,https://www.energy.gov/sites/prod/files/2014/03/f10/fed_facility_guide_fc_chp.pdf#page=96,26,2026-12-21
+R31,OSHA｜1910.303 Electrical Work Space,電氣工作空間視電壓和接近條件而異，室內只配置仿真盤，留前方無堆物帶。,https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.303,21、22、24、25,2026-12-21
+R32,U.S. DOE｜Safe Use of Hydrogen,通風與洩漏偵測須納入監看。燃料相關設備在圖外，室內不設燃料管線。,https://www.energy.gov/cmei/fuels/safe-use-hydrogen,26,2026-12-21
+R33,W3C｜WCAG 2.2 Understanding Reflow,320 CSS px 直式文字與控制項重排，圖面獨立平移，正文避免雙向捲動。,https://www.w3.org/WAI/WCAG22/Understanding/reflow.html,全區,2026-12-21
+R34,W3C｜Target Size Minimum,保留可點範圍及相鄰間距，本案以 44 CSS px 為操作目標。,https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum,全區,2026-12-21
+R35,W3C｜Understanding Contrast Minimum,一般文字以至少 4.5 比 1 為目標，高對比另提供深底白字與白底黑字。,https://www.w3.org/WAI/WCAG21/Understanding/contrast-minimum.html,全區,2026-12-21
+R36,U.S. Access Board｜Chapter 3 Building Blocks,保持操作位置與迴轉範圍平順，入口不設門檻，活動家具不可侵入。,https://www.access-board.gov/ada/chapter/ch03/,全區,2026-12-21
+R37,U.S. DOE｜Data Center Design · Air Management,回風與冷風路徑分開，橋架不阻擋進風面，模型熱排獨立作圖。,https://www.energy.gov/sites/default/files/2024-07/best-practice-guide-data-center-design.pdf#page=18,12、20、21、25,2026-12-21
+R38,GSA｜Sound Matters,以吸聲表面與隔斷配合不同空間的語音隱私，避免只靠單一表面處理。,https://www.wbdg.org/FFC/GSA/gsa_soundmatters.pdf#page=34,01、02、05、06、08、10、13,2026-12-21
