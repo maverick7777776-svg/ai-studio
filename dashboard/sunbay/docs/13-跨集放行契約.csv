@@ -1,0 +1,15 @@
+﻿閘,送出站,接收,欄位,檢查,效果
+AX-01,11-03 分撥滾道,DC-01、CP-06,"rackSerial, trayMask, switchMask",18 片齊套、9 片交換盤，完整列舉,cpSerial = rackSerial；出貨清單同一櫃
+AX-02,13-03 分組操作桌,CO-02,"maskRev, goodPairs",同版整數組，至少需求量,封裝前指定一組邏輯件，禁重配
+AX-03,13-02 互動白板,HB-01,"probeRev, goodDies",probeCal 有效、裸晶 ID 不重覆,逐層先測並分配，不得重用同一顆
+AX-04,13-04 測驗共作桌,CO-03,"stackId, testedGood",用實測數，不用 H 模型的期望數,HBM 組不足則記短缺數並封鎖定位
+AX-05,14-02 拆檢防靜電桌,RK-07,"packageId, testedPackages",按物料表去除保留量，試驗用 72 件,每運算盤 4 GPU，備品不計枚舉
+AX-06,08-02 裁樣大島,CO-05,"substrateLot, panelCount",料號符合且已過線路檢查,按 bomRev 取載板套數下限
+AX-07,12-01 效能取樣台,RK-08、ZCH-02,"fabricRev, payloadGbps",速率單位 Gb/s，兩路取較小值,核背板連接與重整器通道，回測失敗撤證
+AX-08,05-02 雙人研究席,IC-01,"specRev, units, targetHours",同工作量及同費率單位，簽准設計版,鎖晶圓工單用途，重估價不得改舊單
+AX-09,12-05 液冷監控台,HT-01,"loopId, removedKW, leak",流量、溫差同一採樣窗，漏液必鎖,交換側核對冷板可移熱量
+AX-10,12-03 熱回風機櫃列,DC-06,"coolingRev, rejectKW",二次側與設施側可用量取小,場端覆核熱預算及沖洗簽章
+AX-11,21-05 負載驗收席,CP-01,"busId, usableKW, reserveSec",全櫃額度另計，禁止支路代替總量,備援有效才受理 BMC 心跳
+AX-12,22-03 區域調度台,PS-01,"feeder, slot, grantKW",按時段扣去有效預約，撤單釋放,整流輸入需求不得大於未撤銷額度
+AX-13,06-05 決議簽核台,01-05 交付回執,"receipt, lot, revisions",各前置均為當版且收據鍵唯一,回 01-05 存證，同鍵重送返回原回執
+AX-14,14-05 複驗量測儀,DC-03,"asset, firmwareRev, enumerated",枚舉與運算盤、時鐘、心跳版本相同,啟用工廠燒機，場端仍需重驗

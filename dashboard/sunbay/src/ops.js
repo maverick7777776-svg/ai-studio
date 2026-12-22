@@ -1,10 +1,10 @@
-let atlasFilter=0,flowFilter=0,flowPhase=0,chainTerm='',srch='',stockRef='',goalLabel='',chosenN
+let atlasFilter=1,flowFilter=0,flowPhase=0,chainTerm='',srch='',stockRef='',goalLabel='',chosenN
 function atlas(f=atlasFilter){
  if(typeof f!=='number')f=atlasFilter;atlasFilter=f
  show('SUNBAY   /   26 + 1','園區導覽',row(btn('戶外廣場',()=>enter(0),'on'),...[0,1,2].map((v)=>btn(['全部','第一季','第二季'][v],()=>atlas(v),f===v?'on':'')),btn('樓層索引',floors))+small('全區開放參觀。'+(S.season===2?'第二季生產已解鎖。':'完成一筆第一季交件，與一位同事交談後解鎖第二季生產。'))+'<div class="cards">'+R.slice(1).filter(r=>!f||r.s===f).map(r=>tile(r.no+'　'+r.name+' · S'+r.s,r.shape+'　'+(S.visits[r.id]?'已到訪':'探索'),()=>enter(r.id),z===r?'on':'')).join('')+'</div>',true)
 }
 function floors(){
- let a=[['RF','景觀層',0],['9F','決策會議',6],['8F','培訓',13],['7F','影像',10],['6F','創作',8],['5F','量價研究',3],['4F','研究治理',5],['3F','書庫',4],['2F','樂房',2],['1F','接待',1],['B1','物流',11],['B2','機房',12]]
+ let a=[['RF','景觀層',0],['9F','決策會議',6],['8F','製程調度',13],['7F','影像',10],['6F','創作',8],['5F','量價研究',3],['4F','研究治理',5],['3F','書庫',4],['2F','樂房',2],['1F','接待',1],['B1','物流',11],['B2','機房',12]]
  show('01   /   樓層與分館','主樓樓層索引',para('依職能轉往 R02 分館。RF 開啟園區鳥瞰。')+'<div class="cards">'+a.map(([f,n,i])=>tile(f+'　'+n,R[i].name,()=>enter(i,null,i?'view':'bird'))).join('')+'</div>',true)
 }
 function exits(){
@@ -12,22 +12,23 @@ function exits(){
  show(z.name,'出入口',para(z.adj)+['南側主門','北側退場','西側進料','東側交接'].map((n,i)=>tile(n,z.id===1&&i===3?'進入 02 音樂室':'自動步行並開門',()=>{hide();moveTo(z.doors[i],()=>through(i))})).join('')+row(btn('直接回廣場',()=>enter(0)),btn('巡檢路線',mapModal)))
 }
 function personCard(a){
- let bond=S.bonds[a.id]||0,pro=z.id?N.find(n=>n.area===z.id&&n.role===a.role&&!S.done[n.id])||N.find(n=>n.area===z.id&&!S.done[n.id]):null
- show(z.name+' · '+a.role,a.name,para(a.pose+'　／　'+(a.station?a.station.n:'巡行中')+'　／　好感 '+bond)+flagBox(a.station?'「'+a.station.act+'。'+z.io[2]+'。」':'「下一班的路線要先留出門口。我可以帶你看本區的工作。」')+row(btn('交談',()=>{S.bonds[a.id]=Math.min(100,bond+1);a.say=clock+3;a.gesture='交談';S.extra.talked=true;unlock();log(a.name+' 交談 · '+a.role);personCard(a)},'on'),btn('揮手',()=>{a.say=clock+2.8;a.gesture='揮手';player.say=a.say;player.gesture='揮手';hide()}),btn('跟拍',()=>{hide();view('close',a.p.slice());yaw=a.yaw;zoom=1.6;camDirty=true}))+h2('目前任務')+(pro?tile(pro.id+' '+pro.name,pro.program,()=>nodeCard(pro)):para('巡查人流並協助導覽'))+small('固定席以本區輪值為主，巡行組每三小時交班。')+btn('班表與天氣',schedule))
+ let bond=S.bonds[a.id]||0,pro=z.id?N.find(n=>n.area===z.id&&n.role===a.role&&!completedP1(n.id))||N.find(n=>n.area===z.id&&!completedP1(n.id)):null
+ show(z.name+' · '+a.role,a.name,para(a.pose+'　／　'+(a.station?a.station.n:'巡行中')+'　／　好感 '+bond)+flagBox(a.station?'「'+a.station.act+'。'+z.io[2]+'。」':'「下一班的路線要先留出門口。我可以帶你看本區的工作。」')+row(btn('交談',()=>{S.bonds[a.id]=Math.min(100,bond+1);a.say=clock+3;a.gesture='交談';S.extra.talked=true;unlock();log(a.name+' 交談 · '+a.role);personCard(a)},'on'),btn('揮手',()=>{a.say=clock+2.8;a.gesture='揮手';player.say=a.say;player.gesture='揮手';hide()}),btn('跟拍',()=>{hide();view('close',a.p.slice());yaw=a.yaw;zoom=1.6;camDirty=true}))+(Z1[z.no]?h2('第一季工單')+(a.station&&+a.station.k<=5?stationLink(z.no+a.station.k):btn('查看調度台',()=>controlRoom()))+stages.filter(k=>+roomCode(OP[k].t)===z.id&&who1(OP[k].t).startsWith(a.name+' ·')&&!live(k)).slice(0,2).map(nodeLink).join(''):'')+h2('園區任務')+(pro?tile(pro.id+' '+pro.name,pro.program,()=>nodeCard(pro)):para('巡查人流並協助導覽'))+small('固定席以本區輪值為主，巡行組每三小時交班。')+btn('班表與天氣',schedule))
 }
 function schedule(){
  show('DAY '+S.day+'   /   '+timeString(),'每日行程',row(...[0,1,2].map((s)=>btn(['晴天','多雲','降雨'][s],()=>{S.sky=s;lighting();schedule();save()},S.sky===s?'on':'')))+row(...[8,12,16,20].map(h=>btn(h+' 時',()=>{if(h*60<S.time)S.day++;S.time=h*60;let i=z.id;enter(i,player.p);lighting();schedule()})))+h2('當班同事')+roster.slice(1).map(a=>tile(a.name+'　'+a.role,a.pose,()=>personCard(a))).join('')+h2('今日待辦')+[[1,'08:00 報到派工'],[5,'10:00 比對證據'],[9,'12:00 午間休息'],[12,'16:00 巡檢機房'],[2,'20:00 夜間選曲']].map(([k,n])=>tile(n,R[k].name+(S.extra['d'+S.day+'-'+k]?'　✓':'　到場操作 01 完成'),()=>{enter(k);details(z.items[0])})).join('')+btn('前進到明天',()=>{S.time=500;S.day++;S.sky=(S.sky+1)%3;enter(z.id);schedule()}))
 }
 function settings(){
  function controls(name,k,labels,vals){return h2(name)+row(...labels.map((n,i)=>btn(n,()=>{S.pref[k]=vals?vals[i]:i;pref();settings()},S.pref[k]===(vals?vals[i]:i)?'on':'')))}
- show('SUNBAY   /   3D','設定與存檔',controls('字級','size',['16 px','18 px','20 px'],[16,18,20])+controls('畫質','quality',['省電','均衡','細緻'])+controls('標籤密度','density',['只看選取','主要工位','詳細編號'])+row(...[['contrast','高對比'],['motion','減少動畫'],['muted','靜音效'],['freeze','暫停時鐘']].map(([k,v])=>btn((S.pref[k]?'✓ ':'')+v,()=>{S.pref[k]=!S.pref[k];pref();settings()},S.pref[k]?'on':'')))+h2('本機存檔')+small('自動保存。手動保存使用獨立備份槽。匯出檔含遊戲進度，不含匯入書目。')+row(btn('手動保存',()=>alert(save(DB+'.manual')?'已儲存備份槽':'本機空間不足，請匯出存檔')),btn('讀取備份',()=>{let a=restore(DB+'.manual');if(!a)return alert('沒有手動存檔');S=a;enter(S.area);pref()}),btn('匯出',()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)]));a.download='Sunbay-save.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}),btn('匯入',()=>$('load').click()),btn('重置進度',()=>{if(confirm('重置本機進度？保留手動備份、外部書目與介面偏好。')){let p=S.pref;S=blank();S.pref=p;enter(1);pref()}}))+'<input id="load" hidden type="file" accept=".json">'+h2('操作')+para('點地面或 WASD 走路。E 查工位，M 導覽，F 搜尋。拖曳環視，右鍵或 Shift 拖曳平移，雙指縮放及平移。B 鳥瞰、C 剖面、V 跟隨、Q 全室。點同事可交談。')+small('繪圖三角面 '+renderer.info.render.triangles+'　／　切區建置 '+lastEnter.toFixed(1)+' ms'))
- $('load').onchange=async e=>{try{let a=JSON.parse(await e.target.files[0].text());if(!valid(a))throw Error();S=a;enter(a.area);pref()}catch{alert('存檔格式不符')}}
+ show('SUNBAY   /   3D','設定與存檔',controls('字級','size',['16 px','18 px','20 px'],[16,18,20])+controls('畫質','quality',['省電','均衡','細緻'])+controls('標籤密度','density',['只看選取','主要工位','詳細編號'])+row(...[['contrast','高對比'],['motion','減少動畫'],['muted','靜音效'],['freeze','暫停時鐘']].map(([k,v])=>btn((S.pref[k]?'✓ ':'')+v,()=>{S.pref[k]=!S.pref[k];pref();settings()},S.pref[k]?'on':'')))+h2('本機存檔')+small('自動保存。手動保存使用獨立備份槽。匯出檔含遊戲進度，不含匯入書目。')+row(btn('手動保存',()=>alert(save(DB+'.manual')?'已儲存備份槽':'本機空間不足，請匯出存檔')),btn('讀取備份',()=>{let a=restore(DB+'.manual');if(!a)return alert('沒有手動存檔');S=a;revalidateD();enter(S.area);pref()}),btn('匯出',()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)]));a.download='Sunbay-save.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}),btn('匯入',()=>$('load').click()),btn('重置進度',()=>{if(confirm('重置本機進度？保留手動備份、外部書目與介面偏好。')){let p=S.pref;S=blank();S.pref=p;enter(1);pref()}}))+'<input id="load" hidden type="file" accept=".json">'+h2('操作')+para('點地面或 WASD 走路。E 查工位，M 導覽，F 搜尋。拖曳環視，右鍵或 Shift 拖曳平移，雙指縮放及平移。B 鳥瞰、C 剖面、V 跟隨、Q 全室。點同事可交談。')+small('繪圖三角面 '+renderer.info.render.triangles+'　／　切區建置 '+lastEnter.toFixed(1)+' ms'))
+ $('load').onchange=async e=>{try{let a=JSON.parse(await e.target.files[0].text());if(!valid(a))throw Error();S=a;revalidateD();enter(a.area);pref()}catch{alert('存檔格式不符')}}
 }
 function searchAll(){
  show('F   /   依名稱或代碼','搜尋定位','<input id="query" placeholder="例　04-N01、燈、AX-01、金融街" value="'+safe(srch)+'" aria-label="搜尋全區">'+row(btn('圖書檢索',library),btn('日 K',()=>kline()),btn('樂房',music))+ '<div id="out"></div>')
  let q=$('query');q.oninput=()=>{srch=q.value;let v=q.value.trim().toUpperCase(),a=[]
  for(let r of R)if(!v||r.no===v||r.name.includes(v))a.push(tile(r.no+' '+r.name,r.shape,()=>enter(r.id)))
  if(v){
+ let dp=prodSearch(v);if(dp)a.push(dp)
  for(let r of R.slice(1))for(let t of r.items)if((r.no+'-'+t.k===v||t.k===v||t.n.toUpperCase().includes(v))&&a.length<90)a.push(tile(r.no+'-'+t.k+' '+t.n,r.name+'　'+t.cls,()=>{if(z.id!==r.id)enter(r.id);if(t.type==='top')inspectMode(true);details(t)}))
  for(let n of N)if((n.id===v||n.name.toUpperCase().includes(v))&&a.length<120)a.push(tile(n.id+' '+n.name,n.chain,()=>nodeCard(n)))
  for(let c of cast.slice(1))if((c.name+c.role).includes(v))a.push(tile(c.name,c.role,()=>{let r=c.id>52?0:c.home;enter(r);let a=roster.find(h=>h.id===c.id);if(a)personCard(a)}))}
@@ -36,16 +37,17 @@ function searchAll(){
 }
 function chains(code=''){
  let prev=flowFilter
- let opts=N.filter(t=>(!flowFilter||flowFilter===t.season)&&(!flowPhase||!S.done[t.id])).filter(t=>!code||t.code===code)
+ let opts=N.filter(t=>(!flowFilter||flowFilter===t.season)&&(!flowPhase||!completedP1(t.id))).filter(t=>!code||t.code===code)
  show('91 條產業鏈   /   '+count()+' · 645',code?N.find(x=>x.code===code).chain:'產業鏈地圖',row(...[0,1,2].map(i=>btn(i?'S'+i+'　'+count(i)+' / '+[0,235,410][i]:'全部',()=>{flowFilter=i;chains()},flowFilter===i?'on':'')),btn(flowPhase?'看全部狀態':'只看未完',()=>{flowPhase=1-flowPhase;chains(code)}))+(code?btn('回全景',()=>chains()):'')+'<input id="flowQ" aria-label="搜尋鏈或節點" placeholder="輸入節點、代碼或產業" value="'+safe(chainTerm)+'"><div id="results" class="cards"></div>',true)
  let input=$('flowQ')
  input.oninput=()=>{let q=chainTerm=input.value.toUpperCase(),ns=opts.filter(t=>(t.id+t.name+t.role+t.chain+t.station).toUpperCase().includes(q)),list=code||q?ns.map(n=>nodeTile(n)):[...new Set(ns.map(n=>n.code))].map(k=>{let a=ns.filter(n=>n.code===k);return tile(k+'　'+a[0].chain,'S'+a[0].season+' · '+R[a[0].area].name+' · '+(S.progress[k]||0)+' / '+N.filter(n=>n.code===k).length,()=>{chainTerm='';chains(k)})})
  $('results').innerHTML=list.join('')||small('沒有符合條件的節點')}
  input.oninput()
 }
-function nodeTile(n){return tile((S.done[n.id]?'✓ ':'')+n.id+'　'+n.name,n.stage+'　'+(reason(n)||n.program)+' → '+(n.next||n.demand),()=>nodeCard(n))}
+function nodeTile(n){return tile((completedP1(n.id)?'✓ ':'')+n.id+'　'+n.name,n.stage+'　'+(reason(n)||n.program)+' → '+(n.next||n.demand),()=>nodeCard(n))}
 function nodeCard(n){
- let r=R[n.area],t=findItem(n.spot,r),d=S.done[n.id],locked=reason(n),ep=n.code==='AX'&&ai[Number(n.id.split('-')[1])-1],b=n.partner
+ if(OP[n.id])return openProcess(n.id);if(QC[n.id])return openCheck(n.id)
+ let r=R[n.area],t=findItem(n.spot,r),d=completedP1(n.id),locked=reason(n),ep=n.code==='AX'&&ai[Number(n.id.split('-')[1])-1],b=n.partner
  let start=()=>{if(z.id!==r.id)enter(r.id);follow(t,()=>nodeCard(n))}
  let html=para(n.chain+' · '+n.stage+'　'+r.no+'-'+t.k+' '+t.n+'　'+n.role)+flagBox(n.input+' → '+n.station+' → '+n.output)+para('指標　'+n.metric+'　／　風險　'+n.risk)+small(n.bridge+'　｜　'+n.source)
  if(ep)html+=h2('助理 '+ep.guide+' · 第 '+ep.ep+' 集')+para(ep.parts+'　／　'+ep.risk+'　／　'+ep.cost)
@@ -66,8 +68,8 @@ function nodeCard(n){
  show('S'+n.season+'  /  '+n.id,n.name,html+(adj.length?h2('上下游與分工')+[...new Set(adj)].map(id=>nodeTile(byId[id])).join(''):small('需求端　'+n.demand)))
 }
 function tasks(){
- let next=byId[S.active]||N.find(n=>!S.done[n.id]&&!reason(n))
- show('任務與研究紀錄　/　'+S.xp+' 星','兩季進度',flagBox(S.season===2?'第二季已解鎖':'第一季開放中。交件一站並跟一位同事交談後解鎖 S2。')+
+ let next=byId[S.active]||N.find(n=>!completedP1(n.id)&&!reason(n))
+ show('任務與研究紀錄　/　'+S.xp+' 星','兩季進度',tile('D01　第一季生產調度',done1()+'/151 工序與放行　'+checkCount()+'/107 查核',()=>controlRoom(),'on')+row(btn('原園區產業鏈',()=>chains()))+flagBox(S.season===2?'第二季已解鎖':'第一季開放中。交件一站並跟一位同事交談後解鎖 S2。')+
  [1,2].map(s=>{let m=s===1?235:410;return '<b>S'+s+'　'+count(s)+' / '+m+'</b><progress max="'+m+'" value="'+count(s)+'"></progress>'}).join('')+row(btn('每日行程',schedule),btn('查全部節點',()=>chains()),btn('聯絡同事',()=>personCard(roster[1])),btn('交接帳',()=>{if(!z.id)enter(1);feed(z.items[0])}))+(next?h2('追蹤中')+nodeTile(next):flagBox('全部節點已交件'))+h2('委託清單')+row('<input id="task" placeholder="新增待辦" aria-label="新增待辦" maxlength="64">',btn('加入',()=>{if($('task').value.trim()){S.tasks.push({n:$('task').value,ok:false});save();tasks()}}))+S.tasks.map((t,i)=>tile((t.ok?'✓ ':'○ ')+t.n,'點選切換',()=>{t.ok=!t.ok;save();tasks()})).join('')+h2('最近事件')+S.log.slice(0,24).map(small).join(''))
 }
 
@@ -106,6 +108,7 @@ function use(t){
  let q=S.extra['data'+code]||{n:0,held:false};q.n++;q.held=!q.held;S.extra['data'+code]=q
  if(/椅|凳|榻|沙發|床鋪/.test(t.n)){hide();moveTo(target(t),()=>{sitDown(t);note('已入座 · 移動離席')});return}
  }
+ if(t.op&&j<=5&&Z1[z.no])return stationD(z.no+t.k)
  if(t.op&&j<=5)return consoleStation(t)
  details(t)
 }
@@ -127,12 +130,12 @@ function consoleStation(t){
  const update=()=>{let x=+$('slider').value;$('value').textContent=x+' '+u;$('computed').textContent=out+'　'+calc(z.id,x)+' '+unit;if(z.id===8)$('computed').style.borderLeft='40px solid hsl('+x+' 55% 47%)'}
  $('slider').oninput=update;update()
 }
-function toggleLock(t){let k=tag(t);if(flag(t))delete S.locks[k];else if(!inter(t))S.locks[k]=S.day;else return false;log(k+' '+(flag(t)?'檢修':'恢復'));return true}
+function toggleLock(t){let k=tag(t);if(flag(t))delete S.locks[k];else if(S.extra.rest){note('輪休中，請先至 07 回班');return false}else if(!inter(t))S.locks[k]=S.day;else return false;updateD();log(k+' '+(flag(t)?'檢修':'恢復'));return true}
 function details(t){
  if(!t)return;selectObj(t);let code=tag(t),ns=N.filter(n=>n.area===z.id&&n.spot===t.k),held=inter(t),q=S.extra['data'+code],j=+t.k
  let status=flag(t)?'檢修中':held?'與 '+held+' 共用操作帶，已鎖定':S.fault[z.id]?'故障停用':mem(t)?'已操作 '+mem(t)+' 次':'可使用'
  let inspect=t.type==='prop'?'取用／歸位':t.type==='top'?'檢視／切換':/椅|沙發|長凳/.test(t.n)?'入座':j<=5?'操作設備':q?.held?'覆核歸位':'執行並登記'
- show(z.name+'　/　'+code+'　'+t.cls,t.n,flagBox(t.act)+small(status+' · '+t.role+'　'+t.w+' × '+t.d+' m　'+(t.circ||'')+' '+(t.power||0)+' W')+row(!held&&!S.fault[z.id]?btn(inspect,()=>use(t),'on'):'',t.op&&!held&&!S.fault[z.id]&&(j<=5||z.id===4&&j<=11)?btn('上下游單據',()=>feed(t)):'',t.op&&!held&&!S.fault[z.id]&&(j<=5&&z.id<=14||z.id===4&&j<=11)?btn(['','櫃台派工','樂手實作','總經播報牆','架面索引','研究與派工','議事表決','晚餐夜讀','打樣台','手沖吧檯','攝影試光','分撥台','取樣與電力','定位練習','報修工單'][z.id],()=>activity(t)):'',t.op&&j<=5&&z.id<5&&!held&&!S.fault[z.id]?btn('批次工序',()=>consoleStation(t)):'',btn('走到這裡',()=>follow(t,()=>{view('close',target(t));player.yaw=towards[t.side]+pi||0;note(t.n)})),btn('近看',()=>{hide();view('close',[t.x,t.y]);if(t.type==='top'){view('bird',[t.x,t.y]);inspectOnly=ceiling.visible=true;zoom=3.4;updateHud();return}yaw=towards[t.side]||0;zoom=1.36;camDirty=true}),t.op?btn(flag(t)?'結束檢修':held?'查互鎖工位':'分時檢修',()=>{if(held&&!flag(t))return details(findItem(held));toggleLock(t);details(t)}):'')+
+ show(z.name+'　/　'+code+'　'+t.cls,t.n,stationEntry(t)+flagBox(t.act)+small(status+' · '+t.role+'　'+t.w+' × '+t.d+' m　'+(t.circ||'')+' '+(t.power||0)+' W')+row(!held&&!S.fault[z.id]?btn(inspect,()=>use(t),'on'):'',t.op&&!held&&!S.fault[z.id]&&(j<=5||z.id===4&&j<=11)?btn('上下游單據',()=>feed(t)):'',t.op&&!held&&!S.fault[z.id]&&z.id!==13&&(j<=5&&z.id<=14||z.id===4&&j<=11)?btn(['','櫃台派工','樂手實作','總經播報牆','架面索引','研究與派工','議事表決','晚餐夜讀','打樣台','手沖吧檯','攝影試光','分撥台','取樣與電力','製程調度','報修工單'][z.id],()=>activity(t)):'',t.op&&j<=5&&z.id<5&&!held&&!S.fault[z.id]?btn('批次工序',()=>consoleStation(t)):'',btn('走到這裡',()=>follow(t,()=>{view('close',target(t));player.yaw=towards[t.side]+pi||0;note(t.n)})),btn('近看',()=>{hide();view('close',[t.x,t.y]);if(t.type==='top'){view('bird',[t.x,t.y]);inspectOnly=ceiling.visible=true;zoom=3.4;updateHud();return}yaw=towards[t.side]||0;zoom=1.36;camDirty=true}),t.op?btn(flag(t)?'結束檢修':held?'查互鎖工位':'分時檢修',()=>{if(held&&!flag(t))return details(findItem(held));toggleLock(t);details(t)}):'')+
  (S.fault[z.id]?flagBox(z.io[2])+btn('覆核故障並復歸',()=>{delete S.fault[z.id];log('完成複驗 '+z.name);details(t)},'on'):'')+
  (q?para('交接紀錄 '+q.n+' 次 · '+(q.held?'已登記，待覆核':'已覆核歸位')):'')+(t.type==='prop'?para('目前狀態　'+(S.extra['mark'+code]?'取用登記中':'已歸位')):'')+
  (t.type==='top'?para(z.mep+'　／　'+z.frame):'')+small('本區任務　'+z.fault)+

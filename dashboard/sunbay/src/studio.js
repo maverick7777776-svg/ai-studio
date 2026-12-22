@@ -87,8 +87,7 @@ function activity(t){
  btn(o.step===3?'取杯與回收':'注水 '+(o.step+1)+' / 3',()=>{if(o.step===3){record(t,'出杯 '+o.n+' 杯 · 回收 '+o.n);delete x.cafe;details(t)}else{x.cafe=o;o.step++;cycleTime(1);save();activity(t)}},'on'))}
  if(i===11)return head('分撥出貨',select('ship',R.slice(1).filter(q=>q.id!==11).map(r=>[r.id,r.name]),20)+select('pack',['防靜電袋','紙箱','緩衝箱'].map(q=>[q,q]),'紙箱')+btn('封箱並送貨',()=>{let q=R[+$('ship').value];takeTask(t,q.actors[0],'簽收 '+$('pack').value+' 至 '+q.name)}))
  if(i===12)return head('當區取樣',flagBox('最近 '+frameTimes.length+' 幀　／　'+(frameTimes.length/Math.max(.01,frameTimes.reduce((a,b)=>a+b,0))).toFixed(1)+' FPS')+para('載入 '+num(lastEnter)+' ms · '+(renderer.software?'CPU':'WebGL')+' · '+innerWidth+' × '+innerHeight)+row(...R.slice(21).map(q=>btn(q.name,()=>enter(q.id)))))
- if(i===13){let a=R[S.day%26+1]
- return head('定位練習',para(a.name+' 的第一站是哪一台？')+row(...[1,0,2].map(j=>btn(a.items[j].n,()=>{if(j){$('score').textContent='請沿 '+a.no+'-01 重新找第一站。';x.retry=a.no;save()}else{if(!x['quiz'+S.day])S.xp+=5;x['quiz'+S.day]=true;record(t,'定位答對 '+a.name);enter(a.id);details(a.items[0])}})))+'<p id="score"></p>')}
+ if(i===13)return stationD(z.no+t.k)
  if(i===14)return head('工單與複驗',para('選擇停機區，建立檢修工單或放行。')+R.slice(1).filter(q=>q.id!==14).map(q=>tile(q.name,(S.fault[q.id]?'複驗開機 • ':'建立工單 • ')+q.fault,()=>{if(S.fault[q.id])delete S.fault[q.id];else S.fault[q.id]=1;record(t,q.name+(S.fault[q.id]?' 報修':' 結案'));activity(t)})).join(''))
  return consoleStation(t)
 }

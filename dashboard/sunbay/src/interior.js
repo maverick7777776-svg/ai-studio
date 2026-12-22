@@ -157,7 +157,7 @@ function fixture(p,t){
  }
  if(s==='power'||s==='rack'){for(let i=-1;i<=1;i++)B(i*.09,1.5,d*.55,.052,.06,.045,i===1?coral:glass)}
  }
- t.height=h
+ dFixtures(g,t,w,d,h);t.height=h
 }
 function prop(p,t){
  const q=findItem(t.parent),y=q.height+.022,x=t.x,b=t.y,k=hash(t.n),c=[coral,milk,brass,blue,pine][k%5]

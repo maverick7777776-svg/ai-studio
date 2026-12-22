@@ -1,6 +1,7 @@
 function network(r){
  const [x,y,s,w,rows]=r.grid,h=rows.length,points=new Uint8Array(h*w),queue=new Int32Array(h*w),link=new Int32Array(h*w),seen=new Int32Array(h*w);
  rows.forEach((line,j)=>{for(let i=0;i<line.length;i+=2)points.fill(1,j*w+line[i],j*w+line[i+1])})
+ const deltas=new Int32Array([w,-w,1,-1])
  const id=(a,b)=>a<0||b<0||a>=w||b>=h?-1:b*w+a,at=p=>id(Math.round((p[0]-x)/s),Math.round((p[1]-y)/s)),pos=i=>[x+i%w*s,y+Math.floor(i/w)*s],clear=p=>!!points[at(p)]
  let epoch=0,cache=new Map()
  function nearest(p){
@@ -30,7 +31,7 @@ function network(r){
   epoch++;queue[0]=A;seen[A]=epoch;let l=0,m=1
   while(l<m&&seen[B]!==epoch){
    let i=queue[l++]
-   for(let v of [i+w,i-w,i+1,i-1])if(points[v]&&seen[v]!==epoch){queue[m++]=v;link[v]=i;seen[v]=epoch}
+   for(let d=0;d<4;d++){let v=i+deltas[d];if(points[v]&&seen[v]!==epoch){queue[m++]=v;link[v]=i;seen[v]=epoch}}
   }
   if(seen[B]!==epoch)return []
   let p=[pos(B)];for(let q=B;q!==A;){q=link[q];p.push(pos(q))}

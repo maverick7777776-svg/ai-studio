@@ -14,7 +14,8 @@ function painting(w,h,fn,lit=false){
  let a=document.createElement('canvas');a.width=w;a.height=h;let ctx=a.getContext('2d',{willReadFrequently:true});fn(ctx,w,h);let texture=new T.CanvasTexture(a);texture.colorSpace=T.SRGBColorSpace;texture.anisotropy=4
  let m=lit?new T.MeshLambertMaterial({map:texture}):new T.MeshBasicMaterial({map:texture});m.userData.local=true;return m}
 function print(c,text,x,y,h,color=milk,max=900,bold=700){c.fillStyle=color;c.font=bold+' '+h+'px "Noto Sans CJK TC", "Microsoft JhengHei",sans-serif';c.textBaseline='middle';c.fillText(text,x,y,max)}
-function logo(p,x,y,b,w,h,label,bg,fg=milk){let m=painting(512,112,(c,W,H)=>{c.fillStyle=bg;c.fillRect(0,0,W,H);c.fillStyle=brass;c.fillRect(9,12,6,88);print(c,label,34,54,58,fg,453)});return mesh(p,quadG,m,x,y,b,w,h)}
+let roomSigns=new Map()
+function logo(p,x,y,b,w,h,label,bg,fg=milk){let key=label+bg+fg,m=roomSigns.get(key)||painting(512,112,(c,W,H)=>{c.fillStyle=bg;c.fillRect(0,0,W,H);c.fillStyle=brass;c.fillRect(9,12,6,88);print(c,label,34,54,58,fg,453)});roomSigns.set(key,m);return mesh(p,quadG,m,x,y,b,w,h)}
 function panel(p,x,y,b,w,h,t,label=t.n||z.name){
  let m=painting(480,280,(c,W,H)=>{
  c.fillStyle='#0d2134';c.fillRect(0,0,W,H);let a=hash(label),tickcol=['#56d9cd','#f2ae68','#94dcec','#e9ea95'][a%4]
@@ -27,22 +28,23 @@ function panel(p,x,y,b,w,h,t,label=t.n||z.name){
  else it.forEach((v,i)=>{print(c,v.k+'  '+v.n,20,125+32*i,19,milk,174);c.fillStyle='#314a5e';c.fillRect(212,119+i*32,148,12);c.fillStyle=tickcol;c.fillRect(212,119+i*32,Math.min(145,v.power*.65+3),12);print(c,v.power+' W',375,126+32*i,18,tickcol)})}
  })
  cube(p,x,y,b-.04,w+.064,h+.061,.078,black)
- return mesh(p,quadG,m,x,y,b+.004,w,h)
+ let output=mesh(p,quadG,m,x,y,b+.004,w,h);if(Z1[z.no]&&z.id!==3&&+t.k<=5&&t.op)lampBank.push([t,output,1]);return output
 }
 function batch(root){
  root.updateWorldMatrix(true,true)
- let set=new Map(),inv=root.matrixWorld.clone().invert()
+ let tmpMat=new T.Matrix4(),set=new Map(),inv=root.matrixWorld.clone().invert()
  root.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||o.material.map||o.geometry.userData.local||o.material.transparent||o.userData.live)return
  let key=o.geometry.id+'_'+o.material.type
  if(!set.has(key))set.set(key,[]);set.get(key).push(o)})
  for(let list of set.values()){
- if(list.length<3)continue
+ if(list.length<(renderer.software?3:2))continue
  let m=mat('#ffffff',list[0].material.type!=='MeshBasicMaterial')
  let b=new T.InstancedMesh(list[0].geometry,m,list.length)
- list.forEach((o,j)=>{b.setMatrixAt(j,new T.Matrix4().multiplyMatrices(inv,o.matrixWorld));b.setColorAt(j,o.material.color);o.removeFromParent()});b.computeBoundingSphere();root.add(b)}
+ list.forEach((o,j)=>{b.setMatrixAt(j,tmpMat.multiplyMatrices(inv,o.matrixWorld));b.setColorAt(j,o.material.color);o.removeFromParent()});if(!renderer.software)b.computeBoundingSphere();root.add(b)}
 }
 function clearGroup(g){
- g.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.geometry?.userData.local)o.geometry.dispose();if(o.material?.userData.local){o.material.map?.dispose();o.material.dispose()}})
+ let disposed=new Set()
+ g.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.geometry?.userData.local)o.geometry.dispose();if(o.material?.userData.local&&!disposed.has(o.material)){disposed.add(o.material);o.material.map?.dispose();o.material.dispose()}})
  g.removeFromParent()
 }
 function leaf(p,x,y,b,h=.86,seed=1){

@@ -77,11 +77,12 @@ function enter(id,p=null,which='view'){
  hide();S.area=id;z=R[id];if(S.season>=z.s)S.mode=z.s
  S.visits[id]=(S.visits[id]||0)+1;save();keys.clear();dest=null;walk=null;seatKey='';focusKey='';sel=null;travelDelay=.8;doorPending=null;routeIndex=-1
  if(world)clearGroup(world)
+ lampBank.length=0;roomSigns.clear()
  walls=[];doors=[];moving=[];ceiling=null;routeGroup=null;world=group(scene);nav=network(z);lighting()
  if(id)inside(z);else plaza()
- newCrowd();if(p)player.p=nav.snap(p)
+ newCrowd();syncStation();if(p)player.p=nav.snap(p)
  focusObj=mesh(world,ringGeometry,mat('#ffb137',false),0,.08,0,.5,.5,.5);focusObj.rotation.x=pi/2;focusObj.visible=false
- view(which);onCam();syncMap();loaded=true;zoneChanges++;lastEnter=now()-then
+ view(which);onCam();zoneChanges++;syncMap();loaded=true;lastEnter=now()-then
 }
 function route(i){
  if(routeGroup)clearGroup(routeGroup);routeGroup=group(world);routeIndex=i;if(i<0)return
