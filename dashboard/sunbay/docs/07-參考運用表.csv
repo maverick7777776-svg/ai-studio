@@ -1,0 +1,45 @@
+﻿ID,類型,來源,連結或工具,技巧與取捨,應用,授權或條件,核讀日期
+S01,作者月報,LearnInvest・14 站,https://learninvest.co/monthly/2026-12-ai-rack-14-stations,依免費分站索引分離原集與增補公司，保留多集隸屬。,全 14 集、Q001–106,公開段引用事實，未取用圖文資產,2026-12-22
+S02,產品結構,NVIDIA・DGX GB,https://docs.nvidia.com/dgx/dgxgb200-user-guide/hardware.html,採 18 片運算盤與 9 片交換盤，各運算盤 2 CPU、4 GPU。,01、07、14／RK07、CP06,型號限定，無商標素材,2026-12-22
+S03,晶圓,ASML・Six steps,https://www.asml.com/en/news/stories/2021/semiconductor-manufacturing-process-steps,曝光、顯影、蝕刻分開留批次，不將單次曝光當作完工。,02／IC03、ZSI01、IC04,只作流程概念,2026-12-22
+S04,記憶體,SK hynix・12-layer HBM3,https://news.skhynix.com/en/sk-hynix-develops-industrys-first-12-layer-hbm3/,TSV、堆疊與填封分離，12 層是指定樣例，未指定為整櫃用料。,03、04／ME03、ME05–07,公開產品例，無量產良率,2026-12-22
+S05,封裝,TSMC・CoWoS,https://3dfabric.tsmc.com/chinese/dedicatedFoundry/technology/cowos.htm,把中介層、邏輯、記憶體及載板分別驗收再匯合。,05、06／CO01–05,概念參考，未取設計圖,2026-12-22
+S06,接口,Open Compute Project・UQDB,https://www.opencompute.org/products/387/cejn-universal-quick-disconnect-blind-mate-uqdb,將盲插、流量及漏液設為三個不同信號。,09／WC02、LC02、LC06,參考公開產品說明，不主張規範符合,2026-12-22
+S07,市場資料,TWSE・日成交資訊,https://www.twse.com.tw/zh/trading/historical/stock-day.html,規劃按代號、日期核對，與既有來源分開。,03／FM-02,覆核入口，未宣稱本次重抓日線,2026-12-22
+S08,市場資料,Wearn・2317,https://stock.wearn.com/cdata.asp?kind=2317,03 讀 P1 內存 OHLCV，保留原量欄格式與快照日。,03／FM-02、Q079,沿用工作區快照，無即時授權,2026-12-22
+G01,GitHub,Three.js,https://github.com/mrdoob/three.js,同網格材質複用變換，定位碼另建實例對照，點擊仍可追溯。,12 機櫃列、全區頂燈,MIT，重用時保留版權與授權,2026-12-22
+G02,GitHub,D3 Sankey,https://github.com/d3/d3-sankey,以有向無環圖分層，返工以版本事件折返，不把能量與件數相加。,總圖 M1、E05 三路合流,BSD-3-Clause，保留聲明、免責，禁背書,2026-12-22
+G03,GitHub,salabim,https://github.com/salabim/salabim,排程以到達、索取、占用、釋放四類事件追蹤等待時間。,11 分揀、13 遠端機時,MIT，重用時保留版權與授權,2026-12-22
+G04,GitHub,Apache ECharts,https://github.com/apache/echarts,資料層保留 OHLC，繪圖轉開收低高，十字線連動成交量。,03-01、03-03,Apache-2.0，重用附授權、適用 NOTICE 與變更,2026-12-22
+G05,GitHub,pmndrs / drei,https://github.com/pmndrs/drei,分離降級與回升條件，連續反覆時鎖穩定檔，防止品質震盪。,全區 K+ 性能預算,MIT，重用時保留版權與授權,2026-12-22
+G06,範例文件,InstancedMesh,https://threejs.org/docs/pages/InstancedMesh.html,批次合併後仍保有每個燈具、工裝的選取索引。,12、21,讀取公開說明,2026-12-22
+G07,範例文件,PerformanceMonitor,https://drei.docs.pmnd.rs/performances/performance-monitor,用多段樣本避免單幀波動導致切檔。,K+,讀取公開說明,2026-12-22
+V01,影片逐字稿,WWDC24・Dynamic Type,https://developer.apple.com/videos/play/wwdc2024/10074/?time=360,06:00 動態排列。字變大時按鈕換列，內容欄單欄堆疊。,K+ 手機審圖頁,Apple 公開章節，僅參考概念,2026-12-22
+V02,影片逐字稿,WWDC24・Reality Composer Pro,https://developer.apple.com/videos/play/wwdc2024/10102/?time=174,02:54 動作時間線分段，27:23 形變動畫。動作完成才傳回事件，表情獨立。,F、13-04、14-05,Apple 公開章節，未複製片段或模型,2026-12-22
+V03,影片逐字稿,WWDC23・RealityKit Trace,https://developer.apple.com/videos/play/wwdc2023/10099/?time=458,07:38 分離離屏合成，11:30 再查資產繪製成本。分開測面板與幾何。,12、K+ 效能門檻,Apple 公開章節，未使用平台 API,2026-12-22
+T01,工作區能力,Library 檔案檢索,工作區既有檔案,核對舊包、查找 Bob、原集索引和技能檔，輸出專案專用資料。,M0、B+,依使用者授權,2026-12-22
+T02,工作區能力,Personal Context 脈絡檢索,本專案歷史,比對舊審核點及 Bob 名稱，原表未定位，改採重建版。,B+、交接,限定本案,2026-12-22
+T03,工作區能力,PDF 排版與檢視,本機 ReportLab、PyMuPDF,沿用原向量底圖、新增 A+ 疊圖、E+ 與逐區驗證，重繪抽查。,全區,本機審圖,2026-12-22
+T04,工作區能力,公開網頁與影片文字分析,免費原文及章節,核對每集連結與廠商技術文件，影片採公開章節逐字稿。,S、G、V,無付費內容，無直接影片檔,2026-12-22
+T05,工作區工具,離線版面與資料核算,Python、Chromium、Playwright,公式驗算、拓撲及設備外鍵檢查、手機重排與按鈕測試。,M1、E+、K+,限二維審圖與文件,2026-12-22
+R01,空間參考,WBDG｜Lobby,https://stg.wbdg.org/space-types/lobby,把迎賓、通行控制及出口導引分開，櫃台偏離主門軸。,區 01,公開文件，沿用 R02 並重訪,2026-12-22
+R02,空間參考,Genelec｜Studio Monitor Placement,https://www.genelec.com/monitor-placement/,以左右對稱與聆聽角度決定監聽點，側牆留吸音面。,區 02,公開文件，沿用 R02 並重訪,2026-12-22
+R03,空間參考,OSHA｜Computer Workstations · Monitors,https://www.osha.gov/etools/computer-workstations/components/monitors,檢視螢幕位置與眩光，將桌面、窗向及局部照明一起處理。,區 03、05,公開文件，沿用 R02 並重訪,2026-12-22
+R04,空間參考,IFLA｜The Public Library Service,https://www.ifla.org/wp-content/uploads/2019/05/assets/hq/publications/archive/the-public-library-service/publ97.pdf#page=57,開架須能接近並容納閱讀和服務，檢索與還書設在架區之外。,區 04,公開文件，沿用 R02 並重訪,2026-12-22
+R05,空間參考,WBDG｜Conference / Classroom,https://legacy.wbdg.org/space-types/conference-classroom,把會議、訓練及遠端展示安排成能轉換的視線與設備區。,區 06、13,公開文件，沿用 R02 並重訪,2026-12-22
+R07,空間參考,HUD｜The Rehab Guide · Kitchens & Baths,https://www.huduser.gov/publications/pdf/kitchen.pdf#page=33,讓不同使用者能接近工作檯，餐廚前方保留轉身位置。,區 07,公開文件，沿用 R02 並重訪,2026-12-22
+R08,空間參考,Texas A&M FEDC｜Project Design Studio,https://fedc.engr.tamu.edu/tbuilder-layout-part/about-the-fedc/,大、小製作檯與可管理的儲物分設，避免樣材堆進主要通道。,區 08,公開文件，沿用 R02 並重訪,2026-12-22
+R09,空間參考,FDA｜Food Code 2022,https://www.fda.gov/media/184685/download#page=629,洗手設施靠近工作點，清潔手部與回收杯具不用同一水槽。,區 09,公開文件，沿用 R02 並重訪,2026-12-22
+R10,空間參考,Colby College｜Landay Production Studio,https://news.colby.edu/story/a-look-inside-the-landay-cinema-studies-production-studio/,燈柵與可換背景獨立，遮光審片區和主要拍攝區分設。,區 10,公開文件，沿用 R02 並重訪,2026-12-22
+R11,空間參考,OSHA｜Loading Docks,https://www.osha.gov/etools/powered-industrial-trucks/workplace/loading-docks,裝卸邊界與人員觀察點分離，靠近貨口時保留視線。,區 11,公開文件，沿用 R02 並重訪,2026-12-22
+R12,空間參考,DOE｜Best Practices Guide for Energy-Efficient Data Center Design,https://www.energy.gov/sites/default/files/2024-07/best-practice-guide-data-center-design.pdf#page=19,機櫃採冷熱分流，進風與排風避免短路混合。,區 12、20,公開文件，沿用 R02 並重訪,2026-12-22
+R13,空間參考,University of Michigan｜Classroom Planning Considerations,https://provost.umich.edu/wp-content/uploads/2022/06/ClassroomPlanningConsiderations.pdf#page=8,兼顧講授與分組討論，桌群形成多個視線焦點。,區 13,公開文件，沿用 R02 並重訪,2026-12-22
+R14,空間參考,OSHA｜1910.212 Machine Guarding,https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.212,機具操作點、旋轉件與飛屑區預留防護界面，不讓訪客進入。,區 14、15、17、18、19,公開文件，沿用 R02 並重訪,2026-12-22
+R22,空間參考,臺灣證券交易所｜個股日成交資訊,https://accessibility.twse.com.tw/zh/trading/historical/stock-day.html,查詢使用標的與資料日，欄位標示元、股，保留原始 CSV 對照功能。,區 03,公開文件，沿用 R02 並重訪,2026-12-22
+R23,空間參考,WBDG｜UFC 4-610-01 Administrative Facilities,https://www.wbdg.org/api/documents/media/81ea1825-216d-4dbd-afb3-4ffc741fff34/file#page=35,以家具、儲物和通訊點界定開放辦公座位及隱私邊界。,區 05,公開文件，沿用 R02 並重訪,2026-12-22
+R24,空間參考,OSHA｜Pedestrian Traffic,https://www.osha.gov/etools/powered-industrial-trucks/workplace/pedestrian-traffic,分離行人與載具，交會處設停讓規則及可視屏障。,區 11、15、16、17、18、19、20,公開文件，沿用 R02 並重訪,2026-12-22
+R25,空間參考,Open Compute Project｜50V DC BBU Shelf,https://www.opencompute.org/marketplace/facilities-physical-infrastructure/eaton-50v-dc-bbu-shelf/,由電池備援層架與匯流排機架的組合，分出整流、備援及負載查核工位。,區 21,公開文件，沿用 R02 並重訪,2026-12-22
+R26,空間參考,EIA｜Delivery to Consumers,https://www.eia.gov/energyexplained/electricity/delivery-to-consumers.php,以升降壓、輸電與地方配電區分區域電網和用戶端責任。,區 22、23,公開文件，沿用 R02 並重訪,2026-12-22
+R31,空間參考,OSHA｜1910.303 Electrical Work Space,https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.303,電氣工作空間視電壓和接近條件而異，室內只配置仿真盤，留前方無堆物帶。,區 21、22、24、25,公開文件，沿用 R02 並重訪,2026-12-22
+R37,空間參考,U.S. DOE｜Data Center Design · Air Management,https://www.energy.gov/sites/default/files/2024-07/best-practice-guide-data-center-design.pdf#page=18,回風與冷風路徑分開，橋架不阻擋進風面，模型熱排獨立作圖。,區 12、20、21、25,公開文件，沿用 R02 並重訪,2026-12-22
+R38,空間參考,GSA｜Sound Matters,https://www.wbdg.org/FFC/GSA/gsa_soundmatters.pdf#page=34,以吸聲表面與隔斷配合不同空間的語音隱私，避免只靠單一表面處理。,區 01、02、05、06、08、10、13,公開文件，沿用 R02 並重訪,2026-12-22

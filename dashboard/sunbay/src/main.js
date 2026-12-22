@@ -20,7 +20,7 @@ function inputs(){
  if($('sheet').open)return
  if(['KeyW','KeyS','KeyA','KeyD','ArrowLeft','ArrowRight','ArrowDown','ArrowUp','ShiftLeft'].includes(e.code)){keys.add(e.code);e.preventDefault();return}
  if(e.repeat)return
- let f={KeyM:atlas,KeyE:worklist,KeyF:searchAll,KeyQ:()=>view('view'),KeyV:()=>view('close'),KeyB:()=>view('bird'),KeyC:()=>view('cut'),Equal:()=>magnify(1.26),Minus:()=>magnify(.8),Escape:()=>view('view')}[e.code]
+ let f={KeyP:()=>controlRoom(),KeyM:atlas,KeyE:worklist,KeyF:searchAll,KeyQ:()=>view('view'),KeyV:()=>view('close'),KeyB:()=>view('bird'),KeyC:()=>view('cut'),Equal:()=>magnify(1.26),Minus:()=>magnify(.8),Escape:()=>view('view')}[e.code]
  if(f)f()
  };window.onkeyup=e=>keys.delete(e.code);window.onblur=()=>keys.clear()
 }
@@ -42,6 +42,7 @@ function pickWorld(x,y){
 }
 let last=0,statHud=0
 function frame(ms){
+ if(document.hidden){last=ms;requestAnimationFrame(frame);return}
  let raw=(ms-last)/1000,dt=clamp(raw,0,.09);last=ms
  if(loaded){clock+=dt;if(!S.pref.freeze)cycleTime(dt*.78)
  if(raw>0){frameTimes.push(raw);if(frameTimes.length>500)frameTimes.shift()}
@@ -50,8 +51,8 @@ function frame(ms){
  requestAnimationFrame(frame)
 }
 function boot(){try{
- openShelf();drawUI();initScene();pref();inputs();enter(S.area);$('loading').remove();requestAnimationFrame(frame);setInterval(syncMusic,200)
- setInterval(()=>{if(loaded)save()},15000);window.addEventListener('pagehide',()=>save())
- if(location.hash==='#review')window.lab={R,N,cast,tracks,activity,consoleStation,feed,onShelf,skinActor,redraw:()=>{drawFrame(clock,.016);updateMarks();paintMap()},searchAll,schedule,exits,floors,tasks,mapModal,use,setFocus:(a,x)=>{view('close',a.p.slice());yaw=a.yaw;zoom=x;camDirty=true},raw:()=>{camDirty=true;onCam();renderer.render(scene,cam)},audioData:()=>source?.buffer.getChannelData(0),drive,enter,view,through,pose,navAt:network,patrol,tours,aim,selectObj,snap:()=>({S,z,roster,player,world,cam,stats,nav,mode,renderer,lastEnter,active:sel,frameTimes,audio,analyser,elapsed:elapsed(),track,playing,volume,repeat,shuffle,bookView,extraBooks,prices,doors,hotAt}),hide,blind:()=>{$('marks').style.opacity=0},showPins:()=>{$('marks').style.opacity=1},route,moveTo,follow,proj,unproj,details,library,music,kline,book,issue,save,chains,nodeCard,personCard,inspectCatalog,settings,worklist,inter,mem,reason,inspect:inspectMode,getState:()=>S,setClock:v=>clock=v,drawFrame,stress:(v)=>{nav=v},stepAgent,findItem,flag,unlock,atlas,get t(){return clock},get z(){return z},get people(){return roster},get step(){return frameTimes},get nav(){return nav},get counters(){return {draws:renderer.info.render.calls,tri:renderer.info.render.triangles}},reset:()=>{S=blank();enter(1)}}
+ revalidateD();openShelf();drawUI();initScene();pref();inputs();enter(S.area);$('loading').remove();requestAnimationFrame(frame);setInterval(syncMusic,200)
+ document.addEventListener('visibilitychange',()=>{keys.clear();last=now();if(document.hidden&&loaded)save()});setInterval(()=>{if(loaded&&!document.hidden)save()},15000);window.addEventListener('pagehide',()=>save())
+ if(location.hash==='#review')window.lab={D:{lot,gen,initD,openProcess,openCheck,cardReview,register1,metrics1,stLabel,blocked,live,done1,ready1,controlRoom,episodeD,checkCount,newLot,calculate,lockFault,stationD,stationLock,toggleLock,OP,QC,D1,invalidSet,slotLeft,FORM,stages,cards1,axes:axis,updateD,slotDesk,who1},R,N,cast,tracks,activity,consoleStation,feed,onShelf,skinActor,redraw:()=>{drawFrame(clock,.016);updateMarks();paintMap()},searchAll,schedule,exits,floors,tasks,mapModal,use,setFocus:(a,x)=>{view('close',a.p.slice());yaw=a.yaw;zoom=x;camDirty=true},raw:()=>{camDirty=true;onCam();renderer.render(scene,cam)},audioData:()=>source?.buffer.getChannelData(0),drive,enter,view,through,pose,navAt:network,patrol,tours,aim,selectObj,snap:()=>({S,z,roster,player,world,cam,stats,nav,mode,renderer,lastEnter,active:sel,frameTimes,audio,analyser,elapsed:elapsed(),track,playing,volume,repeat,shuffle,bookView,extraBooks,prices,doors,hotAt}),hide,blind:()=>{$('marks').style.opacity=0},showPins:()=>{$('marks').style.opacity=1},route,moveTo,follow,proj,unproj,details,library,music,kline,book,issue,save,chains,nodeCard,personCard,inspectCatalog,settings,worklist,inter,mem,reason,inspect:inspectMode,getState:()=>S,setClock:v=>clock=v,drawFrame,stress:(v)=>{nav=v},stepAgent,findItem,flag,unlock,atlas,get t(){return clock},get z(){return z},get people(){return roster},get step(){return frameTimes},get nav(){return nav},get counters(){return {draws:renderer.info.render.calls,tri:renderer.info.render.triangles}},reset:()=>{S=blank();enter(1)}}
  }catch(e){if($('loading'))$('loading').textContent='無法開啟 3D。請使用支援 WebGL 的瀏覽器。'+e.message;throw e}}
 boot()

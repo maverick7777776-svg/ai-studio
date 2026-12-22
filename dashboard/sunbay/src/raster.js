@@ -14,7 +14,9 @@ function soft(canvas){
  let lu=new Uint8ClampedArray(4097),sine=new T.Vector3(-10,20,11).normalize()
  for(let i=0;i<=4096;i++)lu[i]=Math.round(255*Math.pow(i/4096,1/2.22))
  const info={render:{calls:0,triangles:0},memory:{}}
- function setSize(w,h){W=canvas.width=Math.max(2,Math.round(w*factor));H=canvas.height=Math.max(2,Math.round(h*factor));buf=ctx.createImageData(W,H);rgba=new Uint32Array(buf.data.buffer);depth=new Float32Array(W*H);still=new Uint32Array(W*H);baseD=new Float32Array(W*H);lastKey=''}
+ const tiles=patches(canvas,info)
+ let dynamic=false,left,top,right,bottom
+ function setSize(w,h){W=canvas.width=Math.max(2,Math.round(w*factor));H=canvas.height=Math.max(2,Math.round(h*factor));buf=ctx.createImageData(W,H);rgba=new Uint32Array(buf.data.buffer);depth=new Float32Array(W*H);still=new Uint32Array(W*H);baseD=new Float32Array(W*H);lastKey='';tiles.size(W,H)}
  const smallBall=new T.SphereGeometry(1,8,6),smallTube=new T.CylinderGeometry(.5,.5,1,9)
  let rr,rg,rb,sr,sg,sb
  function renderPart(o,gm,mat,worldMatrix,color){
@@ -24,6 +26,7 @@ function soft(canvas){
   if(!gm.boundingSphere)gm.computeBoundingSphere()
   let r=gm.boundingSphere.radius+gm.boundingSphere.center.length()
   if(X+r*fx*(Math.abs(e[0])+Math.abs(e[4])+Math.abs(e[8]))<0||X-r*fx*(Math.abs(e[0])+Math.abs(e[4])+Math.abs(e[8]))>W||Y+r*(-fy)*(Math.abs(e[1])+Math.abs(e[5])+Math.abs(e[9]))<0||Y-r*(-fy)*(Math.abs(e[1])+Math.abs(e[5])+Math.abs(e[9]))>H)return
+  if(e[14]+r*(Math.abs(e[2])+Math.abs(e[6])+Math.abs(e[10]))< -1.000001)return
   let a=gm.attributes.position.array,n=gm.attributes.normal.array,uv=gm.attributes.uv?.array,id=gm.index?.array,length=id?id.length:a.length/3,q=gm.attributes.position.count,lit=!mat.isMeshBasicMaterial
   let tex=mat.map?.image,tx=0,tw=0,th=0,trans=mat.transparent,opacity=mat.opacity
   if(tex){tw=tex.width;th=tex.height;if(!tex._pixels)tex._pixels=new Uint32Array(tex.getContext('2d').getImageData(0,0,tw,th).data.buffer);tx=tex._pixels}
@@ -44,8 +47,10 @@ function soft(canvas){
    let i=ia*7,j=ib*7,k=ic*7,x=temp[i],y=temp[i+1],u=temp[j]-x,v=temp[j+1]-y,l=temp[k]-x,m=temp[k+1]-y
    let det=u*m-l*v
    if(det>=-.011)continue
+   if(temp[i+2]<-330.001&&temp[j+2]<-330.001&&temp[k+2]<-330.001)continue
    let x0=Math.max(0,Math.ceil(x+Math.min(0,u,l))),x1=Math.min(W-1,Math.floor(x+Math.max(0,u,l))),y0=Math.max(0,Math.ceil(y+Math.min(0,v,m))),y1=Math.min(H-1,Math.floor(y+Math.max(0,v,m)))
    if(x0>x1||y0>y1)continue
+   if(dynamic){if(x0<left)left=x0;if(x1>right)right=x1;if(y0<top)top=y0;if(y1>bottom)bottom=y1}
    let A=temp[i+3],A1=temp[j+3]-A,A2=temp[k+3]-A
    if(mode==='cut'&&Math.min(A,A+A1,A+A2)>sectionH)continue
    let z0=temp[i+2],z1=temp[j+2]-z0,z2=temp[k+2]-z0,inv=1/det,du=m*inv,dv=-v*inv,eu=-l*inv,ev=u*inv
@@ -86,17 +91,30 @@ function soft(canvas){
   for(let a of o.children)visit(a,transparent)
  }
  function render(scene,camera){
-   tri=0;draws=0;scene.updateMatrixWorld();P.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse)
-   let key=[camera.near,zoneChanges,mode,center[0],center[1],pitch,yaw,zoom,sectionH,sky.intensity,sun.intensity,inspectOnly,routeIndex].join(':')
+   tri=0;draws=0;P.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse)
+   let key=[stationRev,camera.near,zoneChanges,mode,center[0],center[1],pitch,yaw,zoom,sectionH,sky.intensity,sun.intensity,inspectOnly,routeIndex].join(':')
    let changing=new Set([...roster.map(a=>a.g),...doors.map(a=>a.gate),...moving.map(m=>m.m),focusObj])
    rr=sky.intensity*1245*sky.color.r+168;rg=sky.intensity*1245*sky.color.g+145;rb=sky.intensity*1245*sky.color.b+150;sr=sun.intensity*1260*sun.color.r;sg=sun.intensity*1260*sun.color.g;sb=sun.intensity*1260*sun.color.b
-   if(key!==lastKey){
+   const changed=key!==lastKey
+   if(changed)scene.updateMatrixWorld()
+   else for(let o of changing)o.updateMatrixWorld()
+   tiles.restore(changed,rgba,still,depth,baseD)
+   dynamic=false
+   if(changed){
     depth.fill(1e9);rgba.fill(0)
     for(let t of [false,true])for(let o of world.children)if(!changing.has(o))visit(o,t)
     still.set(rgba);baseD.set(depth);lastKey=key
-   }else{rgba.set(still);depth.set(baseD)}
-   for(let t of [false,true])for(let o of changing)visit(o,t)
-   ctx.putImageData(buf,0,0);info.render.calls=draws;info.render.triangles=tri
+    ctx.putImageData(buf,0,0)
+   }
+   dynamic=true
+   for(let t of [false,true])for(let o of changing){
+     if(!o.visible)continue
+     left=W;right=-1;top=H;bottom=-1
+     visit(o,t)
+     tiles.dirty(left,top,right,bottom)
+   }
+   tiles.present(rgba,still,changed)
+   info.render.calls=draws;info.render.triangles=tri
  }
  return {setPixelRatio(f){factor=f},setSize,render,info,software:true}
 }
