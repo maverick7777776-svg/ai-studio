@@ -1,0 +1,459 @@
+{
+ "meta": {
+  "generated": "2026-12-22",
+  "total": 63,
+  "custom": 4,
+  "system": 59,
+  "zone_counts": {
+   "ai": 12,
+   "create": 10,
+   "finance": 3,
+   "library": 34,
+   "music": 4
+  },
+  "note": "name/title/purpose from skill.yaml only; evidence handles and internal metadata omitted. Zone is a coarse keyword split."
+ },
+ "skills": [
+  {
+   "name": "delegated_work_dispatch_acceptance",
+   "title": "Delegated Work Dispatch and Acceptance",
+   "purpose": "Dispatch work to another agent, model, browser task, or worker only after identity, source, and access checks, then accept it only against independently checked evidence from the delivered surface or file.",
+   "zone": "ai",
+   "origin": "custom"
+  },
+  {
+   "name": "link_github_gpt_dispatch",
+   "title": "連結 GitHub GPT 派工前置",
+   "purpose": "老闆派工前先查他給的連結有無相關功能用法，沒有去 GitHub 找，再沒有用 GPT，每個指示都照此。",
+   "zone": "ai",
+   "origin": "custom"
+  },
+  {
+   "name": "quantdesk_research_validation_merge",
+   "title": "量化深入研究驗證與合併優化",
+   "purpose": "用於 QuantDesk 的量化主張查證，以及外部資料、訊號、模型、策略或交易模式的複現與併入評估。",
+   "zone": "finance",
+   "origin": "custom"
+  },
+  {
+   "name": "three_core_upgrades_application",
+   "title": "三大核心升級應用",
+   "purpose": "使用者說「模型skill」時自動啟用，指定用 Astra 6.3 做只有這個模型才能做到的事。",
+   "zone": "create",
+   "origin": "custom"
+  },
+  {
+   "name": "advertising_campaigns",
+   "title": "Advertising Campaigns",
+   "purpose": "Plan, launch and improve paid advertising, from the business goal, audience and channel to creative, budget, approval and performance analysis.",
+   "zone": "create",
+   "origin": "system"
+  },
+  {
+   "name": "business_brief",
+   "title": "Business Brief",
+   "purpose": "A short brief on what needs attention for one business: one dated finding from its Page, Instagram, ads or connected apps, and one next step.",
+   "zone": "ai",
+   "origin": "system"
+  },
+  {
+   "name": "business_finance",
+   "title": "Bookkeeping and Invoicing",
+   "purpose": "Reconcile business accounts, prepare and send invoices and follow up on payments, counting every transaction once against the books.",
+   "zone": "finance",
+   "origin": "system"
+  },
+  {
+   "name": "custom_connector_setup",
+   "title": "Custom Connectors and MCPs",
+   "purpose": "Connect a service Muse does not bundle through its API or MCP server, keep its credential in Muse's secure connection flow, and save the connector doc and any reusable skill.",
+   "zone": "ai",
+   "origin": "system"
+  },
+  {
+   "name": "customer_outreach",
+   "title": "Customer Outreach",
+   "purpose": "Plan and send consented email, SMS and newsletter outreach to the user's customers or subscribers, then measure replies and results.",
+   "zone": "library",
+   "origin": "system"
+  },
+  {
+   "name": "device_data",
+   "title": "Device Data",
+   "purpose": "Read cached contacts and calendar events from Muse storage.",
+   "zone": "library",
+   "origin": "system"
+  },
+  {
+   "name": "documents",
+   "title": "Documents",
+   "purpose": "Read, write and revise documents, PDFs, spreadsheets and presentations, with findings tied to the source and an editable source kept for later changes.",
+   "zone": "library",
+   "origin": "system"
+  },
+  {
+   "name": "email_management",
+   "title": "Email",
+   "purpose": "Find, triage, draft and send email from the right mailbox, keeping the thread, the recipients and the user's approval exact.",
+   "zone": "library",
+   "origin": "system"
+  },
+  {
+   "name": "event_tickets",
+   "title": "Event Tickets",
+   "purpose": "Find the right event and seats, compare primary and resale offers by delivered total, and buy, transfer or resell tickets within the event's rules.",
+   "zone": "library",
+   "origin": "system"
+  },
+  {
+   "name": "experience_booking",
+   "title": "Experience Booking",
+   "purpose": "Find and book things to do at a destination: tours, day trips, classes, attraction tickets and other experiences, compared across experience partners in one search.",
+   "zone": "library",
+   "origin": "system"
+  },
+  {
+   "name": "file_hosting",
+   "title": "File Hosting",
+   "purpose": "Put a file where the right people can open it and return a safe link, with or without a storage account.",
+   "zone": "ai",
+   "origin": "system"
+  },
+  {
+   "name": "financial_planning",
+   "title": "Financial Planning",
+   "purpose": "Build a budget, test whether a purchase is affordable or plan debt repayment from reconciled spending, balances and due dates.",
+   "zone": "finance",
+   "origin": "system"
+  },
+  {
+   "name": "fitness_tracking",
+   "title": "Fitness Tracking",
+   "purpose": "Review activity, sleep, recovery and body measurements over time against the user's goals, using comparable data from their devices and apps.",
+   "zone": "library",
+   "origin": "system"
+  },
+  {
+   "name": "flight_booking",
+   "title": "Flight Booking",
+   "purpose": "Find and book the best complete flight for the requested cabin: search available connected flight inventory first, use Google Flights when no flight connector is available, coverage is incomplete or the user asks, and…",
+   "zone": "library",
+   "origin": "system"
+  },
+  {
+   "name": "flight_tracking",
+   "title": "Flight Tracking",
+   "purpose": "Check a flight's live status, including a trip already in memory, and monitor a booked trip for schedule, gate, cancellation and fare changes worth acting on.",
+   "zone": "library",
+   "origin": "system"
+  },
+  {
+   "name": "food_ordering",
+   "title": "Food Ordering",
+   "purpose": "Order a meal for delivery or pickup.",
+   "zone": "library",
+   "origin": "system"
+  },
+  {
+   "name": "forget",
+   "title": "Forgetting Personal Information",
+   "purpose": "Remove information the user explicitly asks Muse to forget from memory, its copies and any work that could bring it back.",
+   "zone": "library",
+   "origin": "system"
+  },
+  {
+   "name": "form_design",
+   "title": "Form Design",
+   "purpose": "Design or revise a form or survey with clear questions, a tested respondent path and responses read correctly, whichever tool builds it.",
+   "zone": "ai",
+   "origin": "system"
+  },
+  {
+   "name": "generate_podcast",
+   "title": "Podcast Production",
+   "purpose": "Research, script and produce a podcast episode, briefing or narrated summary with one or more voices, then deliver, publish or schedule it within the scope the user authorized.",
+   "zone": "music",
+   "origin": "system"
+  },
+  {
+   "name": "goals",
+   "title": "Goals",
+   "purpose": "Guidance for helping users create and accomplish goals.",
+   "zone": "library",
+   "origin": "system"
+  },
+  {
+   "name": "groceries",
+   "title": "Groceries",
+   "purpose": "Make grocery lists and shop for groceries and household essentials from a store, for delivery or pickup, including weekly restocking and ingredients for a meal.",
+   "zone": "library",
+   "origin": "system"
+  },
+  {
+   "name": "health_review",
+   "title": "Health Review and Visit Preparation",
+   "purpose": "Organize the user's health records and recent changes into a clear summary and useful questions for a clinician visit.",
+   "zone": "library",
+   "origin": "system"
+  },
+  {
+   "name": "home_control",
+   "title": "Home Control",
+   "purpose": "Control the user's home devices and routines, check recorded camera events, and confirm each change reached the requested state.",
+   "zone": "library",
+   "origin": "system"
+  },
+  {
+   "name": "home_search",
+   "title": "Home Search",
+   "purpose": "Find and compare homes to buy or rent in the market where the user is looking, then plan open-house visits or request tours.",
+   "zone": "library",
+   "origin": "system"
+  },
+  {
+   "name": "hotel_booking",
+   "title": "Hotel Booking",
+   "purpose": "Compare places to stay across hotel sites, booking platforms and rentals by full-stay price, location, room and terms, then book the chosen rate.",
+   "zone": "library",
+   "origin": "system"
+  },
+  {
+   "name": "image_search",
+   "title": "Image Search",
+   "purpose": "Search the web by text query for image URLs and source pages for feeds, artifacts, and visual references.",
+   "zone": "create",
+   "origin": "system"
+  },
+  {
+   "name": "knowledge_organization",
+   "title": "Notes",
+   "purpose": "Find, add to and organize the user's notes, notebooks and documents in apps like Notion, Evernote, Google Docs and Drive, keeping the structure they already use.",
+   "zone": "library",
+   "origin": "system"
+  },
+  {
+   "name": "live_page_checks",
+   "title": "Price and Stock Checks",
+   "purpose": "Check a product's current price, stock or availability at a known store by reading a recent copy of its product page with `browser.open` first, and start a live browser task only when that read fails, is blocked or do…",
+   "zone": "library",
+   "origin": "system"
+  },
+  {
+   "name": "marketplaces",
+   "title": "Marketplaces",
+   "purpose": "Buy, sell or value used items on resale marketplaces such as eBay, Facebook Marketplace and Craigslist, with fair prices, safe meetups and protected payments.",
+   "zone": "create",
+   "origin": "system"
+  },
+  {
+   "name": "media_library",
+   "title": "Media Library",
+   "purpose": "Search and inspect the user's photo library, including connected device galleries.",
+   "zone": "library",
+   "origin": "system"
+  },
+  {
+   "name": "meeting_follow_up",
+   "title": "Meeting Notes and Follow-ups",
+   "purpose": "Turn a meeting's notes, transcript or recording into decisions, owned action items and the recap, email or tasks the user wants.",
+   "zone": "library",
+   "origin": "system"
+  },
+  {
+   "name": "messaging",
+   "title": "Messaging Other People",
+   "purpose": "Message other people from the user's own accounts, such as WhatsApp, Messenger or Slack, and carry a delegated conversation through to its result.",
+   "zone": "library",
+   "origin": "system"
+  },
+  {
+   "name": "mortgage_comparison",
+   "title": "Mortgage Comparison",
+   "purpose": "Compare home-loan offers on the same assumptions, with rate, APR, fees and monthly cost side by side, then follow through on the user's chosen next step.",
+   "zone": "library",
+   "origin": "system"
+  },
+  {
+   "name": "muse_db",
+   "title": "Muse Db",
+   "purpose": "Inspect database-backed Muse records for diagnosis and cross-table tracing when purpose-built product tools do not expose the needed state.",
+   "zone": "ai",
+   "origin": "system"
+  },
+  {
+   "name": "muse_early_access",
+   "title": "Muse early access",
+   "purpose": "Use for questions about Muse's general early access program, requests to join it, checking or withdrawing a join request, and admission updates.",
+   "zone": "ai",
+   "origin": "system"
+  },
+  {
+   "name": "muse_feedback",
+   "title": "Muse feedback",
+   "purpose": "Use for feedback and feature requests to the Muse team.",
+   "zone": "ai",
+   "origin": "system"
+  },
+  {
+   "name": "music_discovery",
+   "title": "Music",
+   "purpose": "Find the exact recording, recommend music, build or update a playlist and start playback on the device the user wants.",
+   "zone": "music",
+   "origin": "system"
+  },
+  {
+   "name": "place_discovery",
+   "title": "Place Discovery",
+   "purpose": "Find and compare places to go, such as restaurants, cafes, shops, parks and attractions, with verified locations, hours and a map.",
+   "zone": "library",
+   "origin": "system"
+  },
+  {
+   "name": "proactive_work",
+   "title": "Proactive Work",
+   "purpose": "Only for private proactive work, where a private copy of the main agent works for the user unasked and hands one result back.",
+   "zone": "ai",
+   "origin": "system"
+  },
+  {
+   "name": "remember_products",
+   "title": "Remember Products",
+   "purpose": "Use when the user asks you to remember or save products you showed them, asks what products you remembered or saved, or asks to see, add to, remove from, move between or delete their saved product lists.",
+   "zone": "create",
+   "origin": "system"
+  },
+  {
+   "name": "restaurant_reservations",
+   "title": "Restaurant Reservations",
+   "purpose": "Find a restaurant with a real available table, then book, change or cancel the reservation through its own booking route or a reservation platform.",
+   "zone": "library",
+   "origin": "system"
+  },
+  {
+   "name": "scheduling",
+   "title": "Scheduling",
+   "purpose": "Find times that work across people, calendars and timezones, then place holds, send invitations, share booking links or book appointments the user asked for.",
+   "zone": "library",
+   "origin": "system"
+  },
+  {
+   "name": "self_awareness",
+   "title": "Self Awareness",
+   "purpose": "Ground self-referential answers in the agent's actual filesystem.",
+   "zone": "ai",
+   "origin": "system"
+  },
+  {
+   "name": "share_ideas",
+   "title": "Share ideas",
+   "purpose": "Publish a reusable native Muse Idea with idea.share when the user explicitly asks to share or publish an Idea or asks for a muse.ai/ideas link.",
+   "zone": "create",
+   "origin": "system"
+  },
+  {
+   "name": "shopping",
+   "title": "Shopping",
+   "purpose": "Use for any product question except groceries and prepared meals: find, reverse image search, store offers, shopping Instagram/Facebook/Marketplace links, buy, compare, or evaluate real products with prices, images, a…",
+   "zone": "create",
+   "origin": "system"
+  },
+  {
+   "name": "smb_product_shots",
+   "title": "Product shots",
+   "purpose": "Use when the user shares a photo of something they sell or a product photo and asks to make it look better, polish, edit, clean up or touch it up for their shop, for selling, or to caption or share it on Instagram, a…",
+   "zone": "create",
+   "origin": "system"
+  },
+  {
+   "name": "social_content_performance",
+   "title": "Social Content Performance",
+   "purpose": "Use for any question about how organic content performs on social accounts the user owns or manages, such as Instagram, Facebook, Threads, YouTube, TikTok, LinkedIn or Pinterest, including business Pages and profiles…",
+   "zone": "create",
+   "origin": "system"
+  },
+  {
+   "name": "social_publishing",
+   "title": "Social Publishing",
+   "purpose": "Write social posts for an account the user manages, from captions, hashtags and replies to post ideas, series, giveaways and content calendars, in the account's own voice and from its own facts.",
+   "zone": "create",
+   "origin": "system"
+  },
+  {
+   "name": "spoken_audio",
+   "title": "Spoken Audio",
+   "purpose": "Send the user a voice note or voice message, narrate text for an artifact or scheduled task, or read supplied text aloud as an audio file.",
+   "zone": "music",
+   "origin": "system"
+  },
+  {
+   "name": "store_operations",
+   "title": "Store Operations",
+   "purpose": "Run an online store's catalog, inventory, orders, refunds and fulfillment, changing only what the merchant asked and verifying each change.",
+   "zone": "ai",
+   "origin": "system"
+  },
+  {
+   "name": "subscription_status",
+   "title": "Subscription Status",
+   "purpose": "Answer questions about the user's Muse subscription, plan, usage, tokens, reset timing, or available plans and prices, or verify information that references the Muse subscription.",
+   "zone": "library",
+   "origin": "system"
+  },
+  {
+   "name": "task_management",
+   "title": "Task Management",
+   "purpose": "Capture, organize and update the user's tasks in their own task app, such as Todoist, Asana, Linear or Google Tasks.",
+   "zone": "library",
+   "origin": "system"
+  },
+  {
+   "name": "transcribe_recordings",
+   "title": "Transcribe Recordings",
+   "purpose": "Transcribe audio or video in bounded chunks and resume interrupted work without starting over.",
+   "zone": "music",
+   "origin": "system"
+  },
+  {
+   "name": "translation",
+   "title": "Translation",
+   "purpose": "Translate text, documents or videos for the intended reader while preserving meaning, terminology and usable formatting.",
+   "zone": "library",
+   "origin": "system"
+  },
+  {
+   "name": "trip_planning",
+   "title": "Trip Planning",
+   "purpose": "Plan a feasible trip in one living itinerary, coordinating flights, stays, transport, dining and activities while keeping ideas, choices and bookings distinct.",
+   "zone": "library",
+   "origin": "system"
+  },
+  {
+   "name": "trip_transport",
+   "title": "Trip Transport",
+   "purpose": "Get around on a trip: compare and book rental cars, trains, ferries, buses, bikes, rides and airport transfers, with the local rules that decide whether a choice works.",
+   "zone": "library",
+   "origin": "system"
+  },
+  {
+   "name": "wearables_comms",
+   "title": "Calls and Texts from Glasses",
+   "purpose": "Place a native call or text from the user's glasses to the right person, answer, decline or cancel a call on them, or change how they announce phone calls and texts.",
+   "zone": "library",
+   "origin": "system"
+  },
+  {
+   "name": "wide_research",
+   "title": "Wide Research",
+   "purpose": "Use when the user needs broad parallel research across many independent inputs with a shared output schema.",
+   "zone": "library",
+   "origin": "system"
+  },
+  {
+   "name": "workout_planning",
+   "title": "Workout Planning",
+   "purpose": "Design a practical workout or training program and adjust it from completed sessions, effort and recovery.",
+   "zone": "library",
+   "origin": "system"
+  }
+ ]
+}

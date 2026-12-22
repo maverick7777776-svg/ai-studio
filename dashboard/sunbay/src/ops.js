@@ -1,0 +1,143 @@
+let atlasFilter=0,flowFilter=0,flowPhase=0,chainTerm='',srch='',stockRef='',goalLabel='',chosenN
+function atlas(f=atlasFilter){
+ if(typeof f!=='number')f=atlasFilter;atlasFilter=f
+ show('SUNBAY   /   26 + 1','園區導覽',row(btn('戶外廣場',()=>enter(0),'on'),...[0,1,2].map((v)=>btn(['全部','第一季','第二季'][v],()=>atlas(v),f===v?'on':'')),btn('樓層索引',floors))+small('全區開放參觀。'+(S.season===2?'第二季生產已解鎖。':'完成一筆第一季交件，與一位同事交談後解鎖第二季生產。'))+'<div class="cards">'+R.slice(1).filter(r=>!f||r.s===f).map(r=>tile(r.no+'　'+r.name+' · S'+r.s,r.shape+'　'+(S.visits[r.id]?'已到訪':'探索'),()=>enter(r.id),z===r?'on':'')).join('')+'</div>',true)
+}
+function floors(){
+ let a=[['RF','景觀層',0],['9F','決策會議',6],['8F','培訓',13],['7F','影像',10],['6F','創作',8],['5F','量價研究',3],['4F','研究治理',5],['3F','書庫',4],['2F','樂房',2],['1F','接待',1],['B1','物流',11],['B2','機房',12]]
+ show('01   /   樓層與分館','主樓樓層索引',para('依職能轉往 R02 分館。RF 開啟園區鳥瞰。')+'<div class="cards">'+a.map(([f,n,i])=>tile(f+'　'+n,R[i].name,()=>enter(i,null,i?'view':'bird'))).join('')+'</div>',true)
+}
+function exits(){
+ if(!z.id)return atlas()
+ show(z.name,'出入口',para(z.adj)+['南側主門','北側退場','西側進料','東側交接'].map((n,i)=>tile(n,z.id===1&&i===3?'進入 02 音樂室':'自動步行並開門',()=>{hide();moveTo(z.doors[i],()=>through(i))})).join('')+row(btn('直接回廣場',()=>enter(0)),btn('巡檢路線',mapModal)))
+}
+function personCard(a){
+ let bond=S.bonds[a.id]||0,pro=z.id?N.find(n=>n.area===z.id&&n.role===a.role&&!S.done[n.id])||N.find(n=>n.area===z.id&&!S.done[n.id]):null
+ show(z.name+' · '+a.role,a.name,para(a.pose+'　／　'+(a.station?a.station.n:'巡行中')+'　／　好感 '+bond)+flagBox(a.station?'「'+a.station.act+'。'+z.io[2]+'。」':'「下一班的路線要先留出門口。我可以帶你看本區的工作。」')+row(btn('交談',()=>{S.bonds[a.id]=Math.min(100,bond+1);a.say=clock+3;a.gesture='交談';S.extra.talked=true;unlock();log(a.name+' 交談 · '+a.role);personCard(a)},'on'),btn('揮手',()=>{a.say=clock+2.8;a.gesture='揮手';player.say=a.say;player.gesture='揮手';hide()}),btn('跟拍',()=>{hide();view('close',a.p.slice());yaw=a.yaw;zoom=1.6;camDirty=true}))+h2('目前任務')+(pro?tile(pro.id+' '+pro.name,pro.program,()=>nodeCard(pro)):para('巡查人流並協助導覽'))+small('固定席以本區輪值為主，巡行組每三小時交班。')+btn('班表與天氣',schedule))
+}
+function schedule(){
+ show('DAY '+S.day+'   /   '+timeString(),'每日行程',row(...[0,1,2].map((s)=>btn(['晴天','多雲','降雨'][s],()=>{S.sky=s;lighting();schedule();save()},S.sky===s?'on':'')))+row(...[8,12,16,20].map(h=>btn(h+' 時',()=>{if(h*60<S.time)S.day++;S.time=h*60;let i=z.id;enter(i,player.p);lighting();schedule()})))+h2('當班同事')+roster.slice(1).map(a=>tile(a.name+'　'+a.role,a.pose,()=>personCard(a))).join('')+h2('今日待辦')+[[1,'08:00 報到派工'],[5,'10:00 比對證據'],[9,'12:00 午間休息'],[12,'16:00 巡檢機房'],[2,'20:00 夜間選曲']].map(([k,n])=>tile(n,R[k].name+(S.extra['d'+S.day+'-'+k]?'　✓':'　到場操作 01 完成'),()=>{enter(k);details(z.items[0])})).join('')+btn('前進到明天',()=>{S.time=500;S.day++;S.sky=(S.sky+1)%3;enter(z.id);schedule()}))
+}
+function settings(){
+ function controls(name,k,labels,vals){return h2(name)+row(...labels.map((n,i)=>btn(n,()=>{S.pref[k]=vals?vals[i]:i;pref();settings()},S.pref[k]===(vals?vals[i]:i)?'on':'')))}
+ show('SUNBAY   /   3D','設定與存檔',controls('字級','size',['16 px','18 px','20 px'],[16,18,20])+controls('畫質','quality',['省電','均衡','細緻'])+controls('標籤密度','density',['只看選取','主要工位','詳細編號'])+row(...[['contrast','高對比'],['motion','減少動畫'],['muted','靜音效'],['freeze','暫停時鐘']].map(([k,v])=>btn((S.pref[k]?'✓ ':'')+v,()=>{S.pref[k]=!S.pref[k];pref();settings()},S.pref[k]?'on':'')))+h2('本機存檔')+small('自動保存。手動保存使用獨立備份槽。匯出檔含遊戲進度，不含匯入書目。')+row(btn('手動保存',()=>alert(save(DB+'.manual')?'已儲存備份槽':'本機空間不足，請匯出存檔')),btn('讀取備份',()=>{let a=restore(DB+'.manual');if(!a)return alert('沒有手動存檔');S=a;enter(S.area);pref()}),btn('匯出',()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)]));a.download='Sunbay-save.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}),btn('匯入',()=>$('load').click()),btn('重置進度',()=>{if(confirm('重置本機進度？保留手動備份、外部書目與介面偏好。')){let p=S.pref;S=blank();S.pref=p;enter(1);pref()}}))+'<input id="load" hidden type="file" accept=".json">'+h2('操作')+para('點地面或 WASD 走路。E 查工位，M 導覽，F 搜尋。拖曳環視，右鍵或 Shift 拖曳平移，雙指縮放及平移。B 鳥瞰、C 剖面、V 跟隨、Q 全室。點同事可交談。')+small('繪圖三角面 '+renderer.info.render.triangles+'　／　切區建置 '+lastEnter.toFixed(1)+' ms'))
+ $('load').onchange=async e=>{try{let a=JSON.parse(await e.target.files[0].text());if(!valid(a))throw Error();S=a;enter(a.area);pref()}catch{alert('存檔格式不符')}}
+}
+function searchAll(){
+ show('F   /   依名稱或代碼','搜尋定位','<input id="query" placeholder="例　04-N01、燈、AX-01、金融街" value="'+safe(srch)+'" aria-label="搜尋全區">'+row(btn('圖書檢索',library),btn('日 K',()=>kline()),btn('樂房',music))+ '<div id="out"></div>')
+ let q=$('query');q.oninput=()=>{srch=q.value;let v=q.value.trim().toUpperCase(),a=[]
+ for(let r of R)if(!v||r.no===v||r.name.includes(v))a.push(tile(r.no+' '+r.name,r.shape,()=>enter(r.id)))
+ if(v){
+ for(let r of R.slice(1))for(let t of r.items)if((r.no+'-'+t.k===v||t.k===v||t.n.toUpperCase().includes(v))&&a.length<90)a.push(tile(r.no+'-'+t.k+' '+t.n,r.name+'　'+t.cls,()=>{if(z.id!==r.id)enter(r.id);if(t.type==='top')inspectMode(true);details(t)}))
+ for(let n of N)if((n.id===v||n.name.toUpperCase().includes(v))&&a.length<120)a.push(tile(n.id+' '+n.name,n.chain,()=>nodeCard(n)))
+ for(let c of cast.slice(1))if((c.name+c.role).includes(v))a.push(tile(c.name,c.role,()=>{let r=c.id>52?0:c.home;enter(r);let a=roster.find(h=>h.id===c.id);if(a)personCard(a)}))}
+ $('out').innerHTML=a.join('')||small('沒有相符結果，請換用代碼或關鍵字。')}
+ q.oninput();q.onkeydown=e=>{if(e.key==='Enter')$('out').querySelector('button')?.click()};q.focus()
+}
+function chains(code=''){
+ let prev=flowFilter
+ let opts=N.filter(t=>(!flowFilter||flowFilter===t.season)&&(!flowPhase||!S.done[t.id])).filter(t=>!code||t.code===code)
+ show('91 條產業鏈   /   '+count()+' · 645',code?N.find(x=>x.code===code).chain:'產業鏈地圖',row(...[0,1,2].map(i=>btn(i?'S'+i+'　'+count(i)+' / '+[0,235,410][i]:'全部',()=>{flowFilter=i;chains()},flowFilter===i?'on':'')),btn(flowPhase?'看全部狀態':'只看未完',()=>{flowPhase=1-flowPhase;chains(code)}))+(code?btn('回全景',()=>chains()):'')+'<input id="flowQ" aria-label="搜尋鏈或節點" placeholder="輸入節點、代碼或產業" value="'+safe(chainTerm)+'"><div id="results" class="cards"></div>',true)
+ let input=$('flowQ')
+ input.oninput=()=>{let q=chainTerm=input.value.toUpperCase(),ns=opts.filter(t=>(t.id+t.name+t.role+t.chain+t.station).toUpperCase().includes(q)),list=code||q?ns.map(n=>nodeTile(n)):[...new Set(ns.map(n=>n.code))].map(k=>{let a=ns.filter(n=>n.code===k);return tile(k+'　'+a[0].chain,'S'+a[0].season+' · '+R[a[0].area].name+' · '+(S.progress[k]||0)+' / '+N.filter(n=>n.code===k).length,()=>{chainTerm='';chains(k)})})
+ $('results').innerHTML=list.join('')||small('沒有符合條件的節點')}
+ input.oninput()
+}
+function nodeTile(n){return tile((S.done[n.id]?'✓ ':'')+n.id+'　'+n.name,n.stage+'　'+(reason(n)||n.program)+' → '+(n.next||n.demand),()=>nodeCard(n))}
+function nodeCard(n){
+ let r=R[n.area],t=findItem(n.spot,r),d=S.done[n.id],locked=reason(n),ep=n.code==='AX'&&ai[Number(n.id.split('-')[1])-1],b=n.partner
+ let start=()=>{if(z.id!==r.id)enter(r.id);follow(t,()=>nodeCard(n))}
+ let html=para(n.chain+' · '+n.stage+'　'+r.no+'-'+t.k+' '+t.n+'　'+n.role)+flagBox(n.input+' → '+n.station+' → '+n.output)+para('指標　'+n.metric+'　／　風險　'+n.risk)+small(n.bridge+'　｜　'+n.source)
+ if(ep)html+=h2('助理 '+ep.guide+' · 第 '+ep.ep+' 集')+para(ep.parts+'　／　'+ep.risk+'　／　'+ep.cost)
+ if(b)html+=para(b.work+'　·　'+b.grade)+(b.url?link('查核來源',b.url):'')
+ html+=row(btn('引路到工位',start),btn('追蹤',()=>{S.active=n.id;log('追蹤 '+n.id);tasks()}),btn('同一條鏈',()=>{flowFilter=0;flowPhase=0;chainTerm='';chains(n.code)}))
+ let err=locked|| (inter(t)&&z.id===r.id?'須解除操作帶檢修':S.fault[n.area]?'本區故障，請先復歸':'')
+ if(d)html+=flagBox('已交件　D'+d.day+' · '+d.lot)
+ else if(err)html+=flagBox(err)
+ else if(z.id!==r.id)html+=btn('前往 '+r.name,()=>{enter(r.id);nodeCard(n)},'on')
+ else{
+ let list=[n.metric,...['溫度','批號','相位','庫存'].filter(x=>x!==n.metric).slice(0,2)];list.push(...list.splice(0,n.seed%3))
+ html+=h2('交件任務 · '+n.program)+small('對照上方指標，選擇正確欄位後執行。')+row(select('metric',[['','請選量測欄位'],...list.map(t=>[t,t])],''),btn(n.program,()=>{
+ if(!issue(n,$('metric').value,n.program)){$('result').textContent='指標未匹配，未扣料。核對「'+n.metric+'」再送出。';return}
+ tone();tick(t);nodeCard(n);updateHud()
+ },'on'))+'<div id="result" role="status"></div>'
+ }
+ let adj=[n.prev,n.next,...N.filter(t=>t.prev===n.id&&t.id!==n.next).map(t=>t.id)].filter(Boolean)
+ show('S'+n.season+'  /  '+n.id,n.name,html+(adj.length?h2('上下游與分工')+[...new Set(adj)].map(id=>nodeTile(byId[id])).join(''):small('需求端　'+n.demand)))
+}
+function tasks(){
+ let next=byId[S.active]||N.find(n=>!S.done[n.id]&&!reason(n))
+ show('任務與研究紀錄　/　'+S.xp+' 星','兩季進度',flagBox(S.season===2?'第二季已解鎖':'第一季開放中。交件一站並跟一位同事交談後解鎖 S2。')+
+ [1,2].map(s=>{let m=s===1?235:410;return '<b>S'+s+'　'+count(s)+' / '+m+'</b><progress max="'+m+'" value="'+count(s)+'"></progress>'}).join('')+row(btn('每日行程',schedule),btn('查全部節點',()=>chains()),btn('聯絡同事',()=>personCard(roster[1])),btn('交接帳',()=>{if(!z.id)enter(1);feed(z.items[0])}))+(next?h2('追蹤中')+nodeTile(next):flagBox('全部節點已交件'))+h2('委託清單')+row('<input id="task" placeholder="新增待辦" aria-label="新增待辦" maxlength="64">',btn('加入',()=>{if($('task').value.trim()){S.tasks.push({n:$('task').value,ok:false});save();tasks()}}))+S.tasks.map((t,i)=>tile((t.ok?'✓ ':'○ ')+t.n,'點選切換',()=>{t.ok=!t.ok;save();tasks()})).join('')+h2('最近事件')+S.log.slice(0,24).map(small).join(''))
+}
+
+function inspectMode(v=!inspectOnly){hide();if(!ceiling)return;view('bird');inspectOnly=ceiling.visible=v;sel=null;glance=0;updateHud()}
+function worklist(f=0){
+ if(typeof f!=='number')f=0
+ let r=z.id?z.items.filter(t=>f===0?+t.k<=5:f===1?!!t.op:f===2?t.type==='top':t.type==='prop'):[]
+ let service=['','樓層','音樂','日 K','館藏'][z.id],job=[null,floors,music,()=>kline(),library][z.id]
+ show(z.no+' / '+z.shape,z.name+'互動',para(z.purpose||'走近建築入口，或使用導覽快速前往。')+row(...(job?[btn(service,job,'on')]:[]),btn('同事',()=>personCard(roster[1])),btn('任務',tasks),btn('分線圖',mapModal),z.id?btn('機電投影',()=>inspectMode(true)):btn('全區導覽',atlas))+(mode==='cut'?'<label>剖切高度　<input id="section" type="range" min="1.2" max="4.5" step=".05" value="'+sectionH+'"></label>':'')+
+ (z.id?row(...['主工序','設備家具','機電','小物'].map((s,i)=>btn(s,()=>worklist(i),i===f?'on':'')))+small('共 '+r.length+' 項，按距離排列。')+r.sort((a,b)=>dist(player.p,target(a))-dist(player.p,target(b))).map(t=>tile((mem(t)?'✓ ':'')+tag(t)+'　'+t.n,t.act,()=>details(t))).join(''):roster.slice(1).map(t=>tile(t.name,t.role,()=>personCard(t))).join('')))
+ if($('section'))$('section').oninput=e=>{sectionH=+e.target.value;camDirty=true;updateHud()}
+}
+const configs=[
+ [],['來訪人數','人',1,12,'訪客證','份'],['速度','BPM',60,140,'每小節','秒'],['核對筆數','筆',1,20,'對照欄位','格'],['歸架書目','件',1,20,'層位查驗','格'],['待核證據','張',1,18,'雙人覆核','次'],['議程','分',5,60,'散會時間','分'],['用餐人數','人',1,5,'備餐','份'],['色相','°',0,359,'樣色','°'],['咖啡粉','g',10,28,'建議注水','g'],['快門分母','s⁻¹',30,300,'曝光時間','ms'],['單箱重量','kg',1,25,'五箱','kg'],['運算分區','個',1,8,'展示負載','W'],['練習題數','題',1,10,'配分','分'],['報修件','件',1,8,'雙程檢驗','筆'],['晶粒','顆',20,120,'抽檢','顆'],['輸入光功率','mW',10,90,'示例損耗後','mW'],['負載','W',30,350,'輸入估計','W'],['溫差','K',1,32,'模擬熱流','W'],['轉速','rpm',10,180,'減速後','rpm'],['機櫃','架',1,18,'需求','kW'],['輸入','kW',10,150,'整流輸出','kW'],['區域需求','MW',20,480,'尖峰缺口','MW'],['發電容量','MW',100,800,'備轉','MW'],['饋線負載','kW',1,500,'用戶分路','kW'],['儲能比例','%',0,100,'可用電量','kWh'],['示例輸入','kW',20,180,'轉換輸出','kW']]
+function calc(i,x){return num([0,x,240/x,x*6,x,x*2,Math.floor(S.time)+x,x,x,x*15,1000/x,5*x,240*x,100/x,x*2,Math.ceil(x*.1),x*.92,x/.9,x*12,x/8,x*48,x*.96,Math.max(0,x-350),x-400,x/5,x*2,x*.46][i])}
+function use(t){
+ if(inter(t))return note('工位已互鎖')
+ let viewKey=z.id,code=tag(t),j=+t.k
+ if(S.fault[z.id])return
+ if(t.k==='01')S.extra['d'+S.day+'-'+z.id]=true
+ tick(t);tone()
+ if(z.id===2&&j<=7)return activity(t)
+ if(z.id===3&&j===4)return activity(t)
+ if(z.id===3&&([1,2,3,5,6].includes(j)||['N01','N02','N08'].includes(t.k)))return kline()
+ if(z.id===4&&(j===2||j>=6&&j<=11))return onShelf(t.k)
+ if(z.id===4&&j<=12){libQ='';libPage=0;libClass='';libFilter='';return library()}
+ if(z.id===1&&j<=4){if(j===2)return floors();if(j===3)return searchAll();if(j===4){hide();moveTo(z.doors[3],()=>through(3));return}}
+ if(t.type==='top'){
+  if(t.k==='M07')return schedule()
+  if(t.k==='M05')return exits()
+  if(t.k==='M03'||t.k==='M08'){route(4);hide();return note('演練 · 退場路線已顯示')}
+  if(t.k[0]==='L'){S.extra.dim=!S.extra.dim;lighting()}
+ }
+ if(t.type==='prop'){S.extra['mark'+code]=!S.extra['mark'+code];S.log.unshift('物件'+(S.extra['mark'+code]?'已登記 ':'歸位 ')+t.n);save()}
+ if(t.op&&(!Number.isFinite(j)||j>5)){
+ let q=S.extra['data'+code]||{n:0,held:false};q.n++;q.held=!q.held;S.extra['data'+code]=q
+ if(/椅|凳|榻|沙發|床鋪/.test(t.n)){hide();moveTo(target(t),()=>{sitDown(t);note('已入座 · 移動離席')});return}
+ }
+ if(t.op&&j<=5)return consoleStation(t)
+ details(t)
+}
+function consoleStation(t){
+ let [field,u,min,max,out,unit]=configs[z.id],key='run'+z.no,run=S.extra[key]||{step:0,x:Math.floor((min+max)/2),lots:0},j=+t.k-1
+ let blocked=j>run.step,checked=j<run.step,rr=z.items.slice(0,5)
+ let text=blocked?'需先處理 '+rr[run.step].n:checked?'此站已核對，本批待後續放行':'可確認本工序'
+ show(z.no+'　/　'+t.k+' · 虛擬操作',t.n,para(t.act)+(S.extra['import'+z.no]?flagBox('引用 '+S.extra['import'+z.no].lot+' • '+S.extra['import'+z.no].output):'')+small('本機教學參數，用於模擬流程，與實機無連線。')+flagBox(z.io[0]+' → '+z.io[1])+row(...rr.map((item,k)=>btn((run.step>k?'✓ ':'')+item.k,()=>details(item),j===k?'on':'')))+'<label>'+field+'　<span id="value"></span><input id="slider" type="range" min="'+min+'" max="'+max+'" value="'+run.x+'" '+(j!==0?'disabled':'')+'></label><div id="computed" class="flag"></div>'+small(text+' · 已交 '+run.lots+' 批')+row(btn(blocked||checked?'前往目前工序':'確認 '+t.n,()=>{
+ if(blocked||checked)return details(rr[run.step])
+ if(inter(t)||S.fault[z.id])return
+ run.x=+$('slider').value;run.step++
+ if(run.step===5){run.step=0;run.lots++;S.xp+=15;
+ let batch={lot:z.no+'-'+S.day+'-'+run.lots,input:run.x+u,output:out+' '+calc(z.id,run.x)+unit,parent:S.extra['import'+z.no]?.lot||'本機教學批',at:timeString()}
+ S.extra['batch'+z.id]=batch;record(t,'交付 '+batch.lot+' · '+batch.output);S.lots['zone'+z.id]=z.io[1];log('完成 '+z.name+' 批次 '+run.lots+'　'+z.link)}
+ S.extra[key]=run;S.extra[t.field]={at:S.day,x:run.x,result:calc(z.id,run.x)};log(t.n+'　'+field+' '+run.x+u)
+ if(!run.step)show(z.name,'完成交件',flagBox(z.io[1])+para(z.link)+row(btn('查看紀錄',tasks),btn('再次操作',()=>details(rr[0]))))
+ else{let next=rr[run.step];selectObj(next);details(next)}
+ },'on'),btn('模擬故障',()=>{S.fault[z.id]=1;log(z.name+'　停機');details(t)}))+para(z.io[2])+small(z.link))
+ const update=()=>{let x=+$('slider').value;$('value').textContent=x+' '+u;$('computed').textContent=out+'　'+calc(z.id,x)+' '+unit;if(z.id===8)$('computed').style.borderLeft='40px solid hsl('+x+' 55% 47%)'}
+ $('slider').oninput=update;update()
+}
+function toggleLock(t){let k=tag(t);if(flag(t))delete S.locks[k];else if(!inter(t))S.locks[k]=S.day;else return false;log(k+' '+(flag(t)?'檢修':'恢復'));return true}
+function details(t){
+ if(!t)return;selectObj(t);let code=tag(t),ns=N.filter(n=>n.area===z.id&&n.spot===t.k),held=inter(t),q=S.extra['data'+code],j=+t.k
+ let status=flag(t)?'檢修中':held?'與 '+held+' 共用操作帶，已鎖定':S.fault[z.id]?'故障停用':mem(t)?'已操作 '+mem(t)+' 次':'可使用'
+ let inspect=t.type==='prop'?'取用／歸位':t.type==='top'?'檢視／切換':/椅|沙發|長凳/.test(t.n)?'入座':j<=5?'操作設備':q?.held?'覆核歸位':'執行並登記'
+ show(z.name+'　/　'+code+'　'+t.cls,t.n,flagBox(t.act)+small(status+' · '+t.role+'　'+t.w+' × '+t.d+' m　'+(t.circ||'')+' '+(t.power||0)+' W')+row(!held&&!S.fault[z.id]?btn(inspect,()=>use(t),'on'):'',t.op&&!held&&!S.fault[z.id]&&(j<=5||z.id===4&&j<=11)?btn('上下游單據',()=>feed(t)):'',t.op&&!held&&!S.fault[z.id]&&(j<=5&&z.id<=14||z.id===4&&j<=11)?btn(['','櫃台派工','樂手實作','總經播報牆','架面索引','研究與派工','議事表決','晚餐夜讀','打樣台','手沖吧檯','攝影試光','分撥台','取樣與電力','定位練習','報修工單'][z.id],()=>activity(t)):'',t.op&&j<=5&&z.id<5&&!held&&!S.fault[z.id]?btn('批次工序',()=>consoleStation(t)):'',btn('走到這裡',()=>follow(t,()=>{view('close',target(t));player.yaw=towards[t.side]+pi||0;note(t.n)})),btn('近看',()=>{hide();view('close',[t.x,t.y]);if(t.type==='top'){view('bird',[t.x,t.y]);inspectOnly=ceiling.visible=true;zoom=3.4;updateHud();return}yaw=towards[t.side]||0;zoom=1.36;camDirty=true}),t.op?btn(flag(t)?'結束檢修':held?'查互鎖工位':'分時檢修',()=>{if(held&&!flag(t))return details(findItem(held));toggleLock(t);details(t)}):'')+
+ (S.fault[z.id]?flagBox(z.io[2])+btn('覆核故障並復歸',()=>{delete S.fault[z.id];log('完成複驗 '+z.name);details(t)},'on'):'')+
+ (q?para('交接紀錄 '+q.n+' 次 · '+(q.held?'已登記，待覆核':'已覆核歸位')):'')+(t.type==='prop'?para('目前狀態　'+(S.extra['mark'+code]?'取用登記中':'已歸位')):'')+
+ (t.type==='top'?para(z.mep+'　／　'+z.frame):'')+small('本區任務　'+z.fault)+
+ (z.id===1?row(btn('派工待辦',tasks),btn('樓層',floors)):'')+
+ (t.over?.length?small('互鎖工位　'+t.over.join('、')):'')+
+ (ns.length?h2('產業節點 · '+ns.length)+ns.map(nodeTile).join(''):'')+btn('回工位清單',()=>worklist(1)))
+}
+
