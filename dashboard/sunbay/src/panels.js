@@ -34,16 +34,20 @@ function updateMarks(){
  function mark(p,id,txt,fn,cl=''){
  let [x,y]=p;if(x<-5||x>w+5||y<0||y>h)return
  let width=Math.max(44,Math.ceil(Array.from(txt).reduce((a,k)=>a+(k.charCodeAt(0)<128?.64:1)*size,0)+24)),height=Math.max(44,2.2*size),left=clamp(x-width/2,6,w-width-6),top=y-height-15
- if(top<(small?133:92)||top+height>h-(small?106:121)||(!small&&left+width>w-82&&top<h*.45+180&&top>h*.45-201)||left<(small?111:210)&&top+height>h-(small?165:173)||busy.some(([x0,y0,r,b])=>x0<left+width+3&&r>left-3&&y0<top+height+2&&b>top-2))return
+ // 標籤被擠掉時先上下錯開重試，避免主工位（如 16 區 03/06）缺號
+ let blocked=tt=>tt<(small?133:92)||tt+height>h-(small?106:121)||(!small&&left+width>w-82&&tt<h*.45+180&&tt>h*.45-201)||left<(small?111:210)&&tt+height>h-(small?165:173)||busy.some(([x0,y0,r,b])=>x0<left+width+3&&r>left-3&&y0<tt+height+2&&b>tt-2)
+ if(blocked(top)){let alt=[top-(height+8),top+(height+8)].find(tt=>!blocked(tt));if(alt===undefined)return;top=alt}
  busy.push([left,top,left+width,top+height]);list.push(fn);data.push([id,txt,cl,width,Math.round(left),Math.round(top)])
  }
  if(!z.id){
  let a=R.slice(1).sort((a,b)=>dist(entry(a),center)-dist(entry(b),center))
  for(let r of a){let [x,y]=entry(r);mark(proj(x,2.6,y),r.name,r.no+(mode==='bird'&&small?'':' '+r.name),()=>enter(r.id),r.id===1?'hot':'')}
  }else{
- let order=z.items.filter(t=>inspectOnly?t.type==='top':t.type!=='top'&&t.type!=='prop').sort((a,b)=>+(b===sel)-+(a===sel))
+ // 主工位 01–09 優先標籤（依編號），再排其餘；桌機主要密度顯示 9 個主工位不缺號
+ let rank=t=>/^\d+$/.test(t.k)?+t.k:100
+ let order=z.items.filter(t=>inspectOnly?t.type==='top':t.type!=='top'&&t.type!=='prop').sort((a,b)=>+(b===sel)-+(a===sel)||rank(a)-rank(b))
  if(sel&&!order.includes(sel))order.unshift(sel)
- let max=S.pref.density===0?1:S.pref.density===1?(small?3:5):(small?8:13)
+ let max=S.pref.density===0?1:S.pref.density===1?(small?5:9):(small?9:13)
  for(let t of order){
  if(list.length>=max||S.pref.density===0&&t!==sel)break
  let full=t===sel||+t.k<=5&&S.pref.density<2||mode==='close'||zoom>=1.6

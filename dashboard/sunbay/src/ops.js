@@ -26,7 +26,10 @@ function settings(){
 function searchAll(){
  show('F   /   依名稱或代碼','搜尋定位','<input id="query" placeholder="例　04-N01、燈、AX-01、金融街" value="'+safe(srch)+'" aria-label="搜尋全區">'+row(btn('圖書檢索',library),btn('日 K',()=>kline()),btn('樂房',music))+ '<div id="out"></div>')
  let q=$('query');q.oninput=()=>{srch=q.value;let v=q.value.trim().toUpperCase(),a=[]
- for(let r of R)if(!v||r.no===v||r.name.includes(v))a.push(tile(r.no+' '+r.name,r.shape,()=>enter(r.id)))
+ // 區名別名：園區無獨立健身區，健身/運動導向最接近的生活區並明示，不假裝有
+ const ALIAS={2:'音樂 歌曲 樂房',3:'金融 股票 K線',4:'圖書 連結庫 書',7:'健身 運動 跑步 生活 住宅 休息 宿舍',9:'咖啡 吃飯 餐廳',16:'光纖 插損 回損 熔接 盤纖',20:'伺服器 總裝'}
+ if(/健身|運動|跑步/.test(v))a.push(tile('無獨立健身區 → 07 濱水住宅（生活區）','園區目前沒有專門健身房；最接近的是生活／休息區。原本大樓內另有健身樓層，可從底部「原本大樓」進入。',()=>enter(7)))
+ for(let r of R)if(!v||r.no===v||r.name.includes(v)||(ALIAS[r.id]||'').toUpperCase().includes(v)||(r.purpose||'').includes(v))a.push(tile(r.no+' '+r.name,r.shape,()=>enter(r.id)))
  if(v){
  let dp=prodSearch(v);if(dp)a.push(dp)
  for(let r of R.slice(1))for(let t of r.items)if((r.no+'-'+t.k===v||t.k===v||t.n.toUpperCase().includes(v))&&a.length<90)a.push(tile(r.no+'-'+t.k+' '+t.n,r.name+'　'+t.cls,()=>{if(z.id!==r.id)enter(r.id);if(t.type==='top')inspectMode(true);details(t)}))
@@ -97,6 +100,7 @@ function use(t){
  if(z.id===4&&(j===2||j>=6&&j<=11))return onShelf(t.k)
  if(z.id===4&&j<=12){libQ='';libPage=0;libClass='';libFilter='';return library()}
  if(z.id===1&&j<=4){if(j===2)return floors();if(j===3)return searchAll();if(j===4){hide();moveTo(z.doors[3],()=>through(3));return}}
+ if(z.id===16&&['01','02','03','04','05','N04','N05'].includes(t.k))return fiberLab(t)
  if(t.type==='top'){
   if(t.k==='M07')return schedule()
   if(t.k==='M05')return exits()
@@ -131,6 +135,32 @@ function consoleStation(t){
  $('slider').oninput=update;update()
 }
 function toggleLock(t){let k=tag(t);if(flag(t))delete S.locks[k];else if(S.extra.rest){note('輪休中，請先至 07 回班');return false}else if(!inter(t))S.locks[k]=S.day;else return false;updateD();log(k+' '+(flag(t)?'檢修':'恢復'));return true}
+// 16 光纖組裝廠可操作工位（原創園區模型；門檻為教學示意、未查證，不當正式依據）
+const FIBER={
+ '01':{title:'纖芯放卷',fields:[['len','領纖長度',1,30,'m',10],['tension','放卷張力',0,100,'%',45]],calc:v=>({out:'可用纖長 '+(v.len*(1-Math.abs(v.tension-45)/400)).toFixed(2)+' m',ok:v.tension>=25&&v.tension<=70,msg:v.tension<25?'張力太低，捲盤易鬆散打結':v.tension>70?'張力太高，有拉伸損傷風險':'張力在模型容許帶'})},
+ '02':{title:'端面檢查',fields:[['dust','端面污染點',0,20,'點',2],['scratch','刮痕等級',0,10,'級',1]],calc:v=>{let s=Math.max(0,100-v.dust*4-v.scratch*6);return{out:'端面評分 '+s+' / 100',ok:s>=80,msg:s>=80?'端面乾淨，可進耦光對位':'評分不足，先清潔／重研磨再複檢'}}},
+ '03':{title:'耦光對位',fields:[['offset','光軸偏移',0,50,'µm(模型)',12],['angle','入射角偏差',0,30,'°(模型)',6]],calc:v=>{let eff=Math.max(0,100-v.offset*1.6-v.angle*1.2);return{out:'耦光效率(模型) '+eff.toFixed(1)+' %',ok:eff>=70,msg:eff>=70?'對位完成，送插損檢測':'效率不足，微調光軸後重測'}}},
+ '04':{title:'插損／回損量測',fields:[['pin','輸入光功率',1,100,'mW',50],['pout','輸出光功率',1,100,'mW',42],['refl','反射功率',0,20,'mW',0.1]],calc:v=>{let il=v.pout>0?(-10*Math.log10(v.pout/v.pin)):99,rl=v.refl>0?(-10*Math.log10(v.refl/v.pin)):99;return{out:'插入損耗 '+il.toFixed(2)+' dB · 回損 '+rl.toFixed(2)+' dB',ok:il<=1&&rl>=25,msg:il>1?'插損超模型門檻 1 dB，退回對位／端面複檢':rl<25?'回損不足 25 dB，檢查端面反射':'插損與回損皆在模型容許帶，可放行盤纖'}}},
+ '05':{title:'盤纖裝袋',fields:[['radius','盤纖半徑',10,80,'mm',35],['turns','盤繞圈數',1,40,'圈',12]],calc:v=>({out:'盤纖總長約 '+(2*Math.PI*v.radius*v.turns/1000).toFixed(2)+' m',ok:v.radius>=25,msg:v.radius<25?'盤徑太小，彎曲損耗風險高':'盤徑安全，附測試標籤裝袋'})},
+ 'N04':{title:'回損監看',fields:[['base','基準回損',10,60,'dB',38],['now','目前回損',10,60,'dB',36]],calc:v=>({out:'回損變化 '+(v.now-v.base).toFixed(1)+' dB',ok:v.now>=25&&Math.abs(v.now-v.base)<=5,msg:v.now<25?'回損過低，標記異常端點':Math.abs(v.now-v.base)>5?'變化過大，安排複測':'回損穩定'})},
+ 'N05':{title:'光纖熔接接續',fields:[['gap','熔接間隙',0,40,'µm(模型)',8],['arc','電弧強度',0,100,'%',55]],calc:v=>{let loss=(v.gap*.02+Math.abs(v.arc-55)*.008);return{out:'熔接損耗(模型) '+loss.toFixed(3)+' dB',ok:loss<=.3,msg:loss<=.3?'熔接完成，送插損檢測':'損耗超模型門檻，切斷重熔'}}}}
+function fiberLab(t){
+ let spec=FIBER[t.k];if(!spec)return details(t)
+ S.extra.fiber=S.extra.fiber||{}
+ let saved=S.extra.fiber[t.k]||{},vals={}
+ spec.fields.forEach(([k,,,,,def])=>vals[k]=saved[k]??def)
+ let crew=roster.slice(1).find(a=>a.role===t.role)
+ let hist=Object.keys(FIBER).map(k=>{let r=S.extra.fiber[k];return r?.result?tile(k+' '+FIBER[k].title,(r.ok?'✓ ':'✗ ')+r.result+' · D'+r.day,()=>fiberLab(z.items.find(x=>x.k===k))):''}).join('')
+ show('16 光纖組裝廠 / '+t.k+' · 園區模型',spec.title,para(t.act+'。調整輸入即時改變量測輸出；門檻為原創教學模型、未查證，不當正式依據。')+(crew?small('當班角色：'+crew.name+'（'+crew.role+'）· '+crew.pose):'')+spec.fields.map(([k,label,min,max,unit])=>'<label>'+label+'　<span id="fv-'+k+'"></span><input id="fi-'+k+'" type="range" min="'+min+'" max="'+max+'" step="any" value="'+vals[k]+'" aria-label="'+label+'"></label>').join('')+'<div id="fiberOut" class="flag" role="status"></div>'+row(btn('記錄量測並連動角色',()=>{
+   spec.fields.forEach(([k])=>vals[k]=+$('fi-'+k).value)
+   let r=spec.calc(vals);S.extra.fiber[t.k]={...vals,result:r.out,ok:r.ok,day:S.day,at:timeString()}
+   S.extra['data16-'+t.k]={n:(S.extra['data16-'+t.k]?.n||0)+1,held:!r.ok}
+   if(crew){crew.say=clock+3;crew.gesture=r.ok?'交談':'揮手'}
+   log('16-'+t.k+' '+spec.title+'：'+r.out+(r.ok?'（放行）':'（退回複檢）'));save();tone();fiberLab(t)
+ },'on'),btn('回工位清單',()=>worklist(1)))+(hist?h2('本廠已記錄工位')+hist:''))
+ const upd=()=>{spec.fields.forEach(([k,,, ,unit])=>{vals[k]=+$('fi-'+k).value;$('fv-'+k).textContent=vals[k]+' '+unit});let r=spec.calc(vals);$('fiberOut').textContent=r.out+' — '+r.msg}
+ spec.fields.forEach(([k])=>$('fi-'+k).oninput=upd);upd()
+}
 function details(t){
  if(!t)return;selectObj(t);let code=tag(t),ns=N.filter(n=>n.area===z.id&&n.spot===t.k),held=inter(t),q=S.extra['data'+code],j=+t.k
  let status=flag(t)?'檢修中':held?'與 '+held+' 共用操作帶，已鎖定':S.fault[z.id]?'故障停用':mem(t)?'已操作 '+mem(t)+' 次':'可使用'
