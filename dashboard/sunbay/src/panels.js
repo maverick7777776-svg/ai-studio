@@ -31,12 +31,20 @@ function updateHud(){
 function updateMarks(){
  const data=[],w=innerWidth,h=innerHeight,small=mobile(),list=[],busy=[],size=S.pref.size
  if(!loaded)return
+ // 底部快捷列/dock/小地圖/提示列等固定 UI 視為障礙，標籤不得被遮擋
+ for(let sel of ['#origBar','#dock','.mini','#hint','header','.rail']){let e=document.querySelector(sel);if(e){let r=e.getBoundingClientRect();if(r.width&&r.height&&getComputedStyle(e).display!=='none')busy.push([r.left-4,r.top-4,r.right+4,r.bottom+4])}}
  function mark(p,id,txt,fn,cl=''){
  let [x,y]=p;if(x<-5||x>w+5||y<0||y>h)return
- let width=Math.max(44,Math.ceil(Array.from(txt).reduce((a,k)=>a+(k.charCodeAt(0)<128?.64:1)*size,0)+24)),height=Math.max(44,2.2*size),left=clamp(x-width/2,6,w-width-6),top=y-height-15
- // 標籤被擠掉時先上下錯開重試，避免主工位（如 16 區 03/06）缺號
- let blocked=tt=>tt<(small?133:92)||tt+height>h-(small?106:121)||(!small&&left+width>w-82&&tt<h*.45+180&&tt>h*.45-201)||left<(small?111:210)&&tt+height>h-(small?165:173)||busy.some(([x0,y0,r,b])=>x0<left+width+3&&r>left-3&&y0<tt+height+2&&b>tt-2)
- if(blocked(top)){let alt=[top-(height+8),top+(height+8)].find(tt=>!blocked(tt));if(alt===undefined)return;top=alt}
+ let width=Math.max(44,Math.ceil(Array.from(txt).reduce((a,k)=>a+(k.charCodeAt(0)<128?.64:1)*size,0)+24)),height=Math.max(44,2.2*size),left0=clamp(x-width/2,6,w-width-6),top0=y-height-15
+ // 標籤被擠掉/被固定 UI 遮擋時多段上下左右錯開重試，避免主工位（如 16 區 06）缺號或藏在快捷列下
+ let blocked=(lf,tt)=>tt<6||tt+height>h-6||busy.some(([x0,y0,r,b])=>x0<lf+width+3&&r>lf-3&&y0<tt+height+2&&b>tt-2)
+ let placed=null
+ outer:for(let dy of [0,-1,1,-2,2,-3,3,-4,4,-5,5,-6,6])for(let dx of [0,-.55,.55,-1.1,1.1,-1.65,1.65]){
+  let lf=clamp(left0+dx*width,6,Math.max(6,w-width-6)),tt=top0+dy*(height+7)
+  if(!blocked(lf,tt)){placed=[lf,tt];break outer}
+ }
+ if(!placed)return
+ let [left,top]=placed
  busy.push([left,top,left+width,top+height]);list.push(fn);data.push([id,txt,cl,width,Math.round(left),Math.round(top)])
  }
  if(!z.id){
@@ -50,8 +58,7 @@ function updateMarks(){
  let max=S.pref.density===0?1:S.pref.density===1?(small?5:9):(small?9:13)
  for(let t of order){
  if(list.length>=max||S.pref.density===0&&t!==sel)break
- let full=t===sel||+t.k<=5&&S.pref.density<2||mode==='close'||zoom>=1.6
- mark(proj(t.x,mode==='cut'?Math.min(t.height,sectionH):t.height,t.y),z.no+'-'+t.k+' '+t.n,full?t.k+' '+t.n:t.k,()=>details(t),t===sel||t.k==='01'?'hot':'')
+ mark(proj(t.x,mode==='cut'?Math.min(t.height,sectionH):t.height,t.y),z.no+'-'+t.k+' '+t.n,t.k+' '+t.n,()=>details(t),t===sel||t.k==='01'?'hot':'')
  }
  if(S.pref.density&&mode!=='bird'&&(!small||mode==='close'))for(let a of roster.slice(1))mark(proj(a.p[0],1.47,a.p[1]),a.name,a.name,()=>personCard(a),'who')
  }

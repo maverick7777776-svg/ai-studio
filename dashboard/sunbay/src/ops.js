@@ -1,10 +1,10 @@
 let atlasFilter=1,flowFilter=0,flowPhase=0,chainTerm='',srch='',stockRef='',goalLabel='',chosenN
 function atlas(f=atlasFilter){
  if(typeof f!=='number')f=atlasFilter;atlasFilter=f
- show('SUNBAY   /   26 + 1','園區導覽',row(btn('戶外廣場',()=>enter(0),'on'),...[0,1,2].map((v)=>btn(['全部','第一季','第二季'][v],()=>atlas(v),f===v?'on':'')),btn('樓層索引',floors))+small('全區開放參觀。'+(S.season===2?'第二季生產已解鎖。':'完成一筆第一季交件，與一位同事交談後解鎖第二季生產。'))+'<div class="cards">'+R.slice(1).filter(r=>!f||r.s===f).map(r=>tile(r.no+'　'+r.name+' · S'+r.s,r.shape+'　'+(S.visits[r.id]?'已到訪':'探索'),()=>enter(r.id),z===r?'on':'')).join('')+'</div>',true)
+ show('SUNBAY   /   27 + 1','園區導覽',row(btn('戶外廣場',()=>enter(0),'on'),...[0,1,2].map((v)=>btn(['全部','第一季','第二季'][v],()=>atlas(v),f===v?'on':'')),btn('樓層索引',floors))+small('全區開放參觀。'+(S.season===2?'第二季生產已解鎖。':'完成一筆第一季交件，與一位同事交談後解鎖第二季生產。'))+'<div class="cards">'+R.slice(1).filter(r=>!f||r.s===f).map(r=>tile(r.no+'　'+r.name+' · S'+r.s,r.shape+'　'+(S.visits[r.id]?'已到訪':'探索'),()=>enter(r.id),z===r?'on':'')).join('')+'</div>',true)
 }
 function floors(){
- let a=[['RF','景觀層',0],['9F','決策會議',6],['8F','製程調度',13],['7F','影像',10],['6F','創作',8],['5F','量價研究',3],['4F','研究治理',5],['3F','書庫',4],['2F','樂房',2],['1F','接待',1],['B1','物流',11],['B2','機房',12]]
+ let a=[['RF','景觀層',0],['9F','決策會議',6],['8F','製程調度',13],['7F','影像',10],['6F','創作',8],['5F','量價研究',3],['4F','研究治理',5],['3F','書庫',4],['2F','樂房',2],['1F','接待',1],['B1','物流',11],['B2','機房',12],['27','原本大樓',27]]
  show('01   /   樓層與分館','主樓樓層索引',para('依職能轉往 R02 分館。RF 開啟園區鳥瞰。')+'<div class="cards">'+a.map(([f,n,i])=>tile(f+'　'+n,R[i].name,()=>enter(i,null,i?'view':'bird'))).join('')+'</div>',true)
 }
 function exits(){
@@ -27,8 +27,8 @@ function searchAll(){
  show('F   /   依名稱或代碼','搜尋定位','<input id="query" placeholder="例　04-N01、燈、AX-01、金融街" value="'+safe(srch)+'" aria-label="搜尋全區">'+row(btn('圖書檢索',library),btn('日 K',()=>kline()),btn('樂房',music))+ '<div id="out"></div>')
  let q=$('query');q.oninput=()=>{srch=q.value;let v=q.value.trim().toUpperCase(),a=[]
  // 區名別名：園區無獨立健身區，健身/運動導向最接近的生活區並明示，不假裝有
- const ALIAS={2:'音樂 歌曲 樂房',3:'金融 股票 K線',4:'圖書 連結庫 書',7:'健身 運動 跑步 生活 住宅 休息 宿舍',9:'咖啡 吃飯 餐廳',16:'光纖 插損 回損 熔接 盤纖',20:'伺服器 總裝'}
- if(/健身|運動|跑步/.test(v))a.push(tile('無獨立健身區 → 07 濱水住宅（生活區）','園區目前沒有專門健身房；最接近的是生活／休息區。原本大樓內另有健身樓層，可從底部「原本大樓」進入。',()=>enter(7)))
+ const ALIAS={2:'音樂 歌曲 樂房',3:'金融 股票 K線',4:'圖書 連結庫 書',7:'健身 運動 跑步 生活 住宅 休息 宿舍',9:'咖啡 吃飯 餐廳',16:'光纖 插損 回損 熔接 盤纖',20:'伺服器 總裝',27:'原本大樓 大廳 樓層 迎賓 健身'}
+ if(/健身|運動|跑步/.test(v))a.push(tile('無獨立健身區 → 07 濱水住宅（生活區）','園區目前沒有專門健身房；最接近的是生活／休息區。原本大樓（27 區）內有健身樓層工位，可從底部「原本大樓」直接進入。',()=>enter(7)))
  for(let r of R)if(!v||r.no===v||r.name.includes(v)||(ALIAS[r.id]||'').toUpperCase().includes(v)||(r.purpose||'').includes(v))a.push(tile(r.no+' '+r.name,r.shape,()=>enter(r.id)))
  if(v){
  let dp=prodSearch(v);if(dp)a.push(dp)
@@ -94,6 +94,7 @@ function use(t){
  if(S.fault[z.id])return
  if(t.k==='01')S.extra['d'+S.day+'-'+z.id]=true
  tick(t);tone()
+ if(z.id===27&&ORIG[t.k])return originalStation(t)
  if(z.id===2&&j<=7)return activity(t)
  if(z.id===3&&j===4)return activity(t)
  if(z.id===3&&([1,2,3,5,6].includes(j)||['N01','N02','N08'].includes(t.k)))return kline()

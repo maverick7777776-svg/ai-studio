@@ -66,9 +66,9 @@ function view(which,at=null){
  if(ceiling)ceiling.visible=false;inspectOnly=false;camDirty=true;updateHud()
 }
 function through(k){
- if(doorPending)return;let to=z.id===1&&k===3?2:z.id===2&&k===0?1:k===0||k===1?0:({1:11,11:3,12:21,21:12,24:25,25:26,26:24}[z.id]||0)
- if(k===2)to=(z.id>=21?14:z.id===11?0:11)
- if(k===3&&z.id!==1)to=z.id>=15?11:z.id===11?15:z.id===14?0:z.id===2?10:14
+ if(doorPending)return;let to=z.id===27?0:z.id===1&&k===3?2:z.id===2&&k===0?1:k===0||k===1?0:({1:11,11:3,12:21,21:12,24:25,25:26,26:24}[z.id]||0)
+ if(k===2&&z.id!==27)to=(z.id>=21?14:z.id===11?0:11)
+ if(k===3&&z.id!==1&&z.id!==27)to=z.id>=15?11:z.id===11?15:z.id===14?0:z.id===2?10:14
  let p=to?null:entry(z,k);if(z.id===2&&k===0)p=[R[1].width-.73,R[1].doors[3][1]]
  doorPending={time:clock+.42,to,p,k};doorHold=k;player.path=[];walk=null;note('開門中  ·  '+R[to].name)
 }
