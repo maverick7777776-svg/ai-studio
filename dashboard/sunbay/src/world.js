@@ -77,7 +77,7 @@ function enter(id,p=null,which='view'){
  hide();S.area=id;z=R[id];if(S.season>=z.s)S.mode=z.s
  S.visits[id]=(S.visits[id]||0)+1;save();keys.clear();dest=null;walk=null;seatKey='';focusKey='';sel=null;travelDelay=.8;doorPending=null;routeIndex=-1
  if(world)clearGroup(world)
- lampBank.length=0;roomSigns.clear()
+ lampBank.length=0;rackScreens.length=0;rackClock=-1;roomSigns.clear()
  walls=[];doors=[];moving=[];ceiling=null;routeGroup=null;world=group(scene);nav=network(z);lighting()
  if(id)inside(z);else plaza()
  newCrowd();syncStation();if(p)player.p=nav.snap(p)
@@ -115,6 +115,6 @@ function drawFrame(t,dt){
  if(a.k===1)a.gate.rotation.y=a.val*pi/2;else a.pair.forEach((v,j)=>{v.position.x=(j?1:-1)*a.len/4+(a.k===0?(j?1:-1)*a.len*.525:a.len*.98)*a.val})
  }
  if(!S.pref.motion&&!S.fault[z.id])for(let {m,t:o}of moving){let f=Math.sin(clock*1.17)*.27;m.position.set(o.x+Math.sin(m.rotation.y)*o.d*f,.919,o.y+Math.cos(m.rotation.y)*o.d*f)}
- renderer.render(scene,cam);stats.frames++;if(clock>=glance){glance=clock+.15;updateMarks();paintMap()}
+ tickRackScreens(t);renderer.render(scene,cam);stats.frames++;if(clock>=glance){glance=clock+.15;updateMarks();paintMap()}
 }
 

@@ -146,7 +146,7 @@ function originalStation(t){
    let r=spec.calc(vals);S.extra.original[t.k]={...vals,result:r.out,ok:r.ok,day:S.day,at:timeString()}
    S.extra['data27-'+t.k]={n:(S.extra['data27-'+t.k]?.n||0)+1,held:!r.ok}
    if(crew){crew.say=clock+3;crew.gesture=r.ok?'交談':'揮手'}
-   log('27-'+t.k+' '+t.n+'：'+r.out);save();tone();originalStation(t)
+   tick(t);log('27-'+t.k+' '+t.n+'：'+r.out);save();tone();updateHud();originalStation(t)
  },'on'),btn(spec.goName,()=>enter(spec.go)),btn('樓層導覽',()=>originalStation(z.items[1])),btn('回工位清單',()=>worklist(1)))+(hist?h2('本樓已記錄工位')+hist:''))
  const upd=()=>{spec.fields.forEach(([k,,,,unit])=>{vals[k]=+$('oi-'+k).value;$('ov-'+k).textContent=vals[k]+' '+unit});let r=spec.calc(vals);$('origOut').textContent=r.out+' — '+r.msg;if(t.k==='08')$('origOut').style.borderLeft='40px solid hsl('+vals.hue+' 55% 47%)'}
  spec.fields.forEach(([k])=>$('oi-'+k).oninput=upd);upd()
@@ -172,7 +172,8 @@ const {rooms:R,nodes:N,catalog,market,ai}=DATA, $=id=>document.getElementById(id
 const DB='sunbay.s1.d01.1',blank=()=>({version:3,area:1,day:1,time:520,sky:0,season:1,xp:0,done:{},bonds:{},visits:{},ops:{},loans:{},favs:{},progress:{},tasks:[],locks:{},fault:{},log:[],lots:{},tickets:[],active:'GD-01',mode:'',trip:'',extra:{},pref:{size:16,density:1,contrast:false,motion:false,quality:1,muted:false,freeze:false}});
 function valid(v){return v&&v.version===3&&dValid(v.d01)&&R[v.area]&&v.pref&&v.done&&v.bonds&&v.visits&&v.progress&&v.locks&&v.fault&&v.extra&&v.ops&&v.lots&&Array.isArray(v.tickets)&&Array.isArray(v.log)&&Array.isArray(v.tasks)&&[1,2].includes(v.season)&&Number.isFinite(v.time)&&v.time>=0&&v.time<1440&&[16,18,20].includes(v.pref.size)&&[0,1,2].includes(v.pref.quality)&&[0,1,2].includes(v.pref.density)}
 function restore(k){try{let a=JSON.parse(localStorage.getItem(k));if(valid(a))return a}catch{}return null}
-let S=restore(DB)||blank(),z=R[S.area],sel=null,current=null,loaded=false,timer=0,clock=.55,walk=null,dest=null,mode='view',roster=[],player,focusKey='',doorHold=0,travelDelay=0,renderStage=0,seatKey='',popTime=0;
+let S=restore(DB)||blank();for(let k of Object.keys(S.visits))if(!R[k]||k==='0'||!(S.visits[k]>0))delete S.visits[k]
+let z=R[S.area],sel=null,current=null,loaded=false,timer=0,clock=.55,walk=null,dest=null,mode='view',roster=[],player,focusKey='',doorHold=0,travelDelay=0,renderStage=0,seatKey='',popTime=0;
 function save(k=DB){try{localStorage.setItem(k,JSON.stringify(S));return true}catch{return false}}
 function log(t){S.log.unshift('D'+S.day+' '+timeString()+'　'+t);S.log.length=Math.min(60,S.log.length);save()}
 function note(msg){$('toast').textContent=msg;$('toast').classList.add('up');clearTimeout(timer);timer=setTimeout(()=>$('toast').classList.remove('up'),3150)}
@@ -185,7 +186,10 @@ function issue(n,reading,choice){if(reason(n)||z.id!==n.area||S.done[n.id]||read
 const findItem=(id,r=z)=>r.items.find(x=>x.k===id),tag=t=>z.no+'-'+t.k;
 function inter(t){return [t.k,...(t.over||[])].find(k=>S.locks[z.no+'-'+k])}
 function mem(t){return S.ops[tag(t)]||0}
-function tick(t){S.ops[tag(t)]=1+mem(t);S.extra[t.field]=mem(t);if(mem(t)==1)S.xp++;log(tag(t)+' '+t.n+' · '+t.act)}
+function tick(t){S.ops[tag(t)]=1+mem(t);S.extra[t.field]=mem(t);if(t.k==='01')S.extra['d'+S.day+'-'+z.id]=true;if(mem(t)==1)S.xp++;log(tag(t)+' '+t.n+' · '+t.act)}
+// 全園工位進度真計數：分母=各區可操作工位總數，分子=實際操作/記錄過的不重複工位數（S.ops 持久化）
+const stationKeys=new Set(R.slice(1).flatMap(r=>r.items.filter(t=>t.op).map(t=>r.no+'-'+t.k))),stationTotal=stationKeys.size
+function operatedStations(){let n=0;for(let k of stationKeys)if(S.ops[k]>0)n++;return n}
 function flag(t){return t&&S.locks[tag(t)]}
 function cycleTime(minutes){S.time+=minutes;while(S.time>=1440){S.time-=1440;S.day++;S.sky=(S.sky+1)%3}}
 function infoFor(t){return t.act+'　'+(t.op?'操作面 '+t.side+' · '+t.port:t.parent?'依附 '+t.parent:'高度 '+t.level+' m')}
@@ -353,6 +357,40 @@ function floorMat(shape,r){
 
 
 let walls=[],doors=[],ceiling,hot=[],pings=[],routeGroup,lamps=[],moving=[],groundSet=[]
+// 12 運算機房機櫃狀態面板：燈號/負載依時間變化（園區模型示意、未查證），前後兩面都有，不再全黑空白
+let rackScreens=[],rackClock=-1
+function rackPanelMat(t){
+ let seed=hash(t.k+t.n)
+ let draw=(c,W,H,time)=>{
+  c.fillStyle='#14273c';c.fillRect(0,0,W,H)
+  c.fillStyle='#1d3a56';c.fillRect(0,0,W,54)
+  print(c,'12-'+t.k+'  '+t.n,18,28,27,'#aee9d8',470)
+  let tickN=Math.floor(time*2)
+  for(let col=0;col<4;col++)for(let rowI=0;rowI<9;rowI++){
+   let x=18+col*122,y=72+rowI*46
+   c.fillStyle=(rowI+col)%2?'#243d59':'#2b4a6b';c.fillRect(x,y,110,36)
+   c.fillStyle='#3f6d94';c.fillRect(x+8,y+8,52,7);c.fillRect(x+8,y+21,38,6)
+   for(let led=0;led<3;led++){
+    let on=((seed+col*7+rowI*13+led*29+tickN*(led+1))%5)!==0
+    c.fillStyle=!on?'#33506e':led===2&&((seed+rowI+tickN)%11===0)?'#ffb454':led===1?'#59d8ff':'#5cf2a0'
+    c.beginPath();c.arc(x+76+led*13,y+18,5,0,7);c.fill()
+   }
+  }
+  let load=.45+.3*Math.sin(time*.7+seed%9),temp=31+4*Math.sin(time*.45+seed%5)
+  c.fillStyle='#0d1c2c';c.fillRect(18,492,476,34)
+  c.fillStyle='#59d8ff';c.fillRect(18,492,476*load,34)
+  print(c,'負載 '+Math.round(load*100)+'% · 回風 '+temp.toFixed(1)+'°C · 模型示意',26,510,21,'#eafff5',460)
+ }
+ let m=painting(512,544,c=>draw(c,512,544,0))
+ rackScreens.push({m,draw,seed})
+ return m
+}
+function tickRackScreens(time){
+ if(!rackScreens.length||time-rackClock<.45)return
+ rackClock=time
+ for(let s of rackScreens){let cv=s.m.map.image;s.draw(cv.getContext('2d'),512,544,time);cv._pixels=null;s.m.map.needsUpdate=true}
+}
+
 const towards={S:0,N:pi,E:pi/2,W:-pi/2}
 function inside(r){
  let g=group(world),outline=r.outline,top=r.h,tint=r.tint
@@ -483,11 +521,18 @@ function fixture(p,t){
  }else if(s==='speaker'||s==='power'||s==='rack'){
  h=s==='speaker'?1.25:s==='rack'?2.12:1.65
  if(d>w*1.45&&s!=='speaker'){g.rotation.y+=pi/2;[w,d]=[d,w]}
- B(0,h*.5,0,w,h,d,ink);let cols=Math.max(1,Math.round(w/.76))
+ B(0,h*.5,0,w,h,d,z.id===12?'#31485e':ink);let cols=Math.max(1,Math.round(w/.76))
+ if(z.id===12&&(s==='rack'||s==='power')){
+  let pm=rackPanelMat(t)
+  mesh(g,quadG,pm,0,h*.52,d/2+.016,w*.97,h*.9)
+  let back=mesh(g,quadG,pm,0,h*.52,-d/2-.016,w*.97,h*.9);back.rotation.y=pi
+  let bar=cube(g,0,h+.045,0,w*.96,.07,.09,'#5cf2a0',false);bar.userData.live=true
+  B(0,.06,d/2+.01,w*.97,.1,.03,'#59d8ff');B(0,.06,-d/2-.01,w*.97,.1,.03,'#59d8ff')
+ }
  for(let i=0;i<cols;i++){let c=(i-(cols-1)/2)*w/cols,u=w/cols
  B(c,h*.5,d*.495,u*.935,h*.94,.025,s==='power'?metal:black)
- if(s==='power'){B(c,1.24,d*.52,u*.75,.43,.07,accent);B(c,1.27,d*.56,u*.49,.19,.058,ink);for(let l=0;l<5;l++)B(c,.25+l*.065,d*.53,u*.56,.032,.03,stone);L(c, .84,d*.55,.117,.09,coral).rotation.x=pi/2}
- else if(s==='rack'){for(let l=0;l<13;l++){B(c,.18+l*.141,d*.506,u*.79,.08,.06,stone);B(c-u*.23,.18+l*.141,d*.54,u*.21,.025,.04,l%5?glass:coral)}}
+ if(s==='power'&&z.id!==12){B(c,1.24,d*.52,u*.75,.43,.07,accent);B(c,1.27,d*.56,u*.49,.19,.058,ink);for(let l=0;l<5;l++)B(c,.25+l*.065,d*.53,u*.56,.032,.03,stone);L(c, .84,d*.55,.117,.09,coral).rotation.x=pi/2}
+ else if(s==='rack'&&z.id!==12){for(let l=0;l<13;l++){B(c,.18+l*.141,d*.506,u*.79,.08,.06,stone);B(c-u*.23,.18+l*.141,d*.54,u*.21,.025,.04,l%5?glass:coral)}}
  else for(let l of [.37,.89])L(c,l,d*.52,.33,.08,stone).rotation.x=pi/2}
  }else if(s==='roller'||s==='coil'){
  h=.79;legs();B(0,.56,0,w,.27,d,accent);let n=Math.round(d*7)+1;for(let j=0;j<n;j++){let v=L(0,.739,(j-(n-1)/2)*d/n,.112,w*.93,metal);v.rotation.z=pi/2}
@@ -588,8 +633,11 @@ function newCrowd(){
  let ix=0
  for(let t of [...options,...candidates]){
   if(occupied.some(p=>dist(t.op,p)<1.24)||dist(player.p,t.op)<1.02||z.doors.some(d=>dist(t.op,d)<1.09))continue
-  let member=cast.filter(c=>c.id&&c.home===z.id)[ix]||cast[z.id*2-1+ix],p=nav.snap(t.op),a=skinActor(member,p,towards[t.side]+pi)
-  a.station=t;a.job=['sink','bench'].includes(t.type)?(z.id===9||z.id===7?'沖煮':'維修'):t.type==='piano'?'演奏':z.id===6?'開會':z.id===3?'看盤':'工作'
+  let member=cast.filter(c=>c.id&&c.home===z.id)[ix]||cast[z.id*2-1+ix],p=nav.snap(t.op)
+  // 12 機房：當班角色站到工位旁走道面對機櫃，身體不被桌椅/機櫃遮住
+  if(z.id===12)p=t.k==='01'?[6.35,10.85]:t.k==='05'?[14.35,9.15]:p
+  let a=skinActor(member,p,z.id===12?.5:towards[t.side]+pi)
+  a.station=t;a.job=z.id===12?'維修':['sink','bench'].includes(t.type)?(z.id===9||z.id===7?'沖煮':'維修'):t.type==='piano'?'演奏':z.id===6?'開會':z.id===3?'看盤':'工作'
   if(!['沖煮','維修'].includes(a.job)){let c=group(world);seat(c,p[0],p[1],a.yaw,z.tint);batch(c)}
   occupied.push(p);roster.push(a)
   if(++ix===2)break
@@ -909,7 +957,7 @@ function enter(id,p=null,which='view'){
  hide();S.area=id;z=R[id];if(S.season>=z.s)S.mode=z.s
  S.visits[id]=(S.visits[id]||0)+1;save();keys.clear();dest=null;walk=null;seatKey='';focusKey='';sel=null;travelDelay=.8;doorPending=null;routeIndex=-1
  if(world)clearGroup(world)
- lampBank.length=0;roomSigns.clear()
+ lampBank.length=0;rackScreens.length=0;rackClock=-1;roomSigns.clear()
  walls=[];doors=[];moving=[];ceiling=null;routeGroup=null;world=group(scene);nav=network(z);lighting()
  if(id)inside(z);else plaza()
  newCrowd();syncStation();if(p)player.p=nav.snap(p)
@@ -947,7 +995,7 @@ function drawFrame(t,dt){
  if(a.k===1)a.gate.rotation.y=a.val*pi/2;else a.pair.forEach((v,j)=>{v.position.x=(j?1:-1)*a.len/4+(a.k===0?(j?1:-1)*a.len*.525:a.len*.98)*a.val})
  }
  if(!S.pref.motion&&!S.fault[z.id])for(let {m,t:o}of moving){let f=Math.sin(clock*1.17)*.27;m.position.set(o.x+Math.sin(m.rotation.y)*o.d*f,.919,o.y+Math.cos(m.rotation.y)*o.d*f)}
- renderer.render(scene,cam);stats.frames++;if(clock>=glance){glance=clock+.15;updateMarks();paintMap()}
+ tickRackScreens(t);renderer.render(scene,cam);stats.frames++;if(clock>=glance){glance=clock+.15;updateMarks();paintMap()}
 }
 
 
@@ -1054,7 +1102,7 @@ function hide(){if($('sheet').open)$('sheet').close();keys.clear();if(lastFocus?
 function drawUI(){
  $('content').onclick=e=>{let b=e.target.closest('[data-a]');if(b)actions.get(+b.dataset.a)?.()}
  $('sheet').onclick=e=>{if(e.target===$('sheet')){let r=$('sheet').getBoundingClientRect();if(e.clientX<r.left||e.clientY<r.top)hide()}}
- $('close').onclick=hide;$('brand').onclick=atlas;$('time').onclick=schedule;$('settings').onclick=settings;$('settings').innerHTML=icon('params');$('xp').onclick=()=>controlRoom();$('mapBtn').onclick=mapModal
+ $('close').onclick=hide;$('brand').onclick=atlas;$('time').onclick=schedule;$('settings').onclick=settings;$('settings').innerHTML=icon('params');$('xp').onclick=()=>controlRoom();$('xp').title='已操作工位 / 全園工位總數（點開生產調度）';$('xp').setAttribute('aria-label','已操作工位進度，點開生產調度');$('mapBtn').onclick=mapModal
  let mount=(id,defs)=>defs.forEach(([k,s,f])=>{let b=document.createElement('button');b.id='go'+k;b.title=s;b.setAttribute('aria-label',s);b.innerHTML=icon(k)+(id==='dock'?s:'');b.onclick=f;$(id).append(b)})
  mount('rail',[['view','全室',()=>view('view')],['bird','鳥瞰',()=>view('bird')],['cut','剖面',()=>view('cut')],['close','跟隨',()=>view('close')],['plus','放大',()=>magnify(1.26)],['minus','縮小',()=>magnify(1/1.26)]])
  mount('dock',[['nav','導覽',atlas],['search','搜尋',searchAll],['act','互動',worklist],['flow','工單',()=>controlRoom()],['book','任務',tasks],['exit','門口',exits]])
@@ -1066,7 +1114,7 @@ function updateHud(){
  hudText('title',z.no+'　'+z.name);hudText('where','SUNBAY  /  S'+(z.id?z.s:S.mode||1)+(mobile()?'':'    ·    '+lot().id))
  let time=timeString()+' · '+['晴','雲','雨'][S.sky]
  if(lastTimeLabel!==time){$('time').innerHTML=icon('sun')+time;lastTimeLabel=time}
- hudText('xp',done1()+'/151');hudText('mapname',z.id?'動線圖':'街廓圖')
+ hudText('xp',operatedStations()+'/'+stationTotal);hudText('mapname',z.id?'動線圖':'街廓圖')
  for(let s of ['view','bird','cut','close'])$('go'+s).classList.toggle('on',mode===s)
  hudText('hint',inspectOnly?'天花機電 · 按全室還原':routeIndex>=0?z.paths[routeIndex][0]+' · '+z.paths[routeIndex][2].toFixed(2)+' m':mode==='cut'?'剖面高 '+sectionH.toFixed(2)+' m · 點互動調整':mode==='close'?'拖曳移鏡 · 點選工位':z.id?(mobile()?'點地面移動 · 點標籤操作':(Z1[z.no]?.tag||'園區')+'　  /　  P 工單　 E 互動　 M 導覽'):'選建築進入 · 點步道散步')
 }
@@ -1337,8 +1385,8 @@ function use(t){
  if(inter(t))return note('工位已互鎖')
  let viewKey=z.id,code=tag(t),j=+t.k
  if(S.fault[z.id])return
- if(t.k==='01')S.extra['d'+S.day+'-'+z.id]=true
- tick(t);tone()
+ // 只打開面板不算操作：計次改在真的按下記錄/確認/執行時（tick 由各面板記錄鈕與即時動作呼叫）
+ tone()
  if(z.id===27&&ORIG[t.k])return originalStation(t)
  if(z.id===2&&j<=7)return activity(t)
  if(z.id===3&&j===4)return activity(t)
@@ -1347,15 +1395,16 @@ function use(t){
  if(z.id===4&&j<=12){libQ='';libPage=0;libClass='';libFilter='';return library()}
  if(z.id===1&&j<=4){if(j===2)return floors();if(j===3)return searchAll();if(j===4){hide();moveTo(z.doors[3],()=>through(3));return}}
  if(z.id===16&&['01','02','03','04','05','N04','N05'].includes(t.k))return fiberLab(t)
+ if(z.id===12&&SERVER[t.k])return serverRoom(t)
  if(t.type==='top'){
   if(t.k==='M07')return schedule()
   if(t.k==='M05')return exits()
-  if(t.k==='M03'||t.k==='M08'){route(4);hide();return note('演練 · 退場路線已顯示')}
-  if(t.k[0]==='L'){S.extra.dim=!S.extra.dim;lighting()}
+  if(t.k==='M03'||t.k==='M08'){tick(t);route(4);hide();return note('演練 · 退場路線已顯示')}
+  if(t.k[0]==='L'){tick(t);S.extra.dim=!S.extra.dim;lighting()}
  }
- if(t.type==='prop'){S.extra['mark'+code]=!S.extra['mark'+code];S.log.unshift('物件'+(S.extra['mark'+code]?'已登記 ':'歸位 ')+t.n);save()}
+ if(t.type==='prop'){tick(t);S.extra['mark'+code]=!S.extra['mark'+code];S.log.unshift('物件'+(S.extra['mark'+code]?'已登記 ':'歸位 ')+t.n);save()}
  if(t.op&&(!Number.isFinite(j)||j>5)){
- let q=S.extra['data'+code]||{n:0,held:false};q.n++;q.held=!q.held;S.extra['data'+code]=q
+ tick(t);let q=S.extra['data'+code]||{n:0,held:false};q.n++;q.held=!q.held;S.extra['data'+code]=q
  if(/椅|凳|榻|沙發|床鋪/.test(t.n)){hide();moveTo(target(t),()=>{sitDown(t);note('已入座 · 移動離席')});return}
  }
  if(t.op&&j<=5&&Z1[z.no])return stationD(z.no+t.k)
@@ -1375,7 +1424,7 @@ function consoleStation(t){
  S.extra['batch'+z.id]=batch;record(t,'交付 '+batch.lot+' · '+batch.output);S.lots['zone'+z.id]=z.io[1];log('完成 '+z.name+' 批次 '+run.lots+'　'+z.link)}
  S.extra[key]=run;S.extra[t.field]={at:S.day,x:run.x,result:calc(z.id,run.x)};log(t.n+'　'+field+' '+run.x+u)
  if(!run.step)show(z.name,'完成交件',flagBox(z.io[1])+para(z.link)+row(btn('查看紀錄',tasks),btn('再次操作',()=>details(rr[0]))))
- else{let next=rr[run.step];selectObj(next);details(next)}
+ else{tick(t);let next=rr[run.step];selectObj(next);details(next)}
  },'on'),btn('模擬故障',()=>{S.fault[z.id]=1;log(z.name+'　停機');details(t)}))+para(z.io[2])+small(z.link))
  const update=()=>{let x=+$('slider').value;$('value').textContent=x+' '+u;$('computed').textContent=out+'　'+calc(z.id,x)+' '+unit;if(z.id===8)$('computed').style.borderLeft='40px solid hsl('+x+' 55% 47%)'}
  $('slider').oninput=update;update()
@@ -1402,14 +1451,58 @@ function fiberLab(t){
    let r=spec.calc(vals);S.extra.fiber[t.k]={...vals,result:r.out,ok:r.ok,day:S.day,at:timeString()}
    S.extra['data16-'+t.k]={n:(S.extra['data16-'+t.k]?.n||0)+1,held:!r.ok}
    if(crew){crew.say=clock+3;crew.gesture=r.ok?'交談':'揮手'}
-   log('16-'+t.k+' '+spec.title+'：'+r.out+(r.ok?'（放行）':'（退回複檢）'));save();tone();fiberLab(t)
+   tick(t);log('16-'+t.k+' '+spec.title+'：'+r.out+(r.ok?'（放行）':'（退回複檢）'));save();tone();updateHud();fiberLab(t)
  },'on'),btn('回工位清單',()=>worklist(1)))+(hist?h2('本廠已記錄工位')+hist:''))
  const upd=()=>{spec.fields.forEach(([k,,, ,unit])=>{vals[k]=+$('fi-'+k).value;$('fv-'+k).textContent=vals[k]+' '+unit});let r=spec.calc(vals);$('fiberOut').textContent=r.out+' — '+r.msg}
  spec.fields.forEach(([k])=>$('fi-'+k).oninput=upd);upd()
 }
+// 12 運算機房可操作工位（取樣→估算→驗收流程；原創園區模型示意、未查證，不當正式依據，不含真實公司數據）
+const SERVER={
+ '01':{title:'效能取樣台',formula:'公式：估算 FPS＝1000÷平均幀時(ms)；取樣總長＝樣本數×間隔÷1000(秒)。白話：每張畫面花越少毫秒，畫面越順；樣本太少，結論容易被偶然波動騙。',
+  fields:[['samples','樣本數',10,600,'個',120,10],['interval','取樣間隔',5,100,'ms',16,1],['frame','平均幀時',4,50,'ms',16,1]],
+  calc:v=>{let fps=1000/v.frame,total=v.samples*v.interval/1000;return{out:'估算 '+fps.toFixed(1)+' FPS · 取樣總長 '+total.toFixed(2)+' 秒',ok:fps>=30&&v.samples>=60,msg:fps<30?'幀時太長、畫面會卡，先降畫質或查熱 throttling（模型）':v.samples<60?'樣本太少，先取滿 60 個再下結論':'取樣量與幀時都在模型容許帶，可記錄驗收'}}},
+ '02':{title:'冷通道機櫃列 · 功耗與散熱估算',formula:'公式：IT 功耗＝機櫃數×每櫃功耗；總功耗＝IT 功耗×冷卻倍率；需移熱≈IT 功耗（電最後幾乎都變成熱）。白話：冷卻倍率越接近 1，額外花在冷卻的電越少。',
+  fields:[['racks','機櫃數',1,24,'櫃',8,1],['per','每櫃功耗',2,20,'kW',8,.5],['pue','冷卻倍率',1.05,1.8,'倍',1.3,.05]],
+  calc:v=>{let it=v.racks*v.per,total=it*v.pue;return{out:'IT 功耗 '+it.toFixed(1)+' kW · 總功耗 '+total.toFixed(1)+' kW · 需移熱約 '+it.toFixed(1)+' kW',ok:v.pue<=1.45,msg:v.pue>1.45?'冷卻倍率偏高，冷卻額外耗電 '+(total-it).toFixed(1)+' kW，先查冷熱通道混風':'冷卻倍率在模型容許帶，可記錄驗收'}}},
+ '03':{title:'熱回風機櫃列 · 冷熱通道對照',formula:'公式：溫差＝熱通道溫度−冷通道溫度。白話：冷風進、熱風出，溫差拉得開代表冷熱沒有混在一起；熱通道超過上限就要先處理。',
+  fields:[['cold','冷通道溫度',16,30,'°C',22,.5],['hot','熱通道溫度',24,45,'°C',34,.5],['limit','熱通道上限',30,50,'°C',40,1]],
+  calc:v=>{let dt=v.hot-v.cold;return{out:'冷熱溫差 '+dt.toFixed(1)+' K · 熱通道 '+v.hot+'°C（上限 '+v.limit+'°C）',ok:v.hot<=v.limit&&dt>=6,msg:v.hot>v.limit?'熱通道超上限，先降載或加強回風再驗收':dt<6?'溫差太小，冷熱可能混風，查封堵盲板與通道門':'冷熱分離正常，可記錄驗收'}}},
+ '04':{title:'供電與儲能櫃 · 容量規劃',formula:'公式：剩餘櫃位＝櫃位總數−已用櫃位；可撐月數＝剩餘櫃位÷每月新增。白話：先看還剩多少格，再看照現在速度幾個月會用完，提早擴充才不會卡住上線。',
+  fields:[['total','櫃位總數',10,200,'櫃',80,1],['used','已用櫃位',0,200,'櫃',52,1],['growth','每月新增',1,20,'櫃',4,1]],
+  calc:v=>{let left=Math.max(0,v.total-v.used),months=left/v.growth,util=v.total?v.used/v.total*100:0;return{out:'剩餘 '+left+' 櫃 · 使用率 '+util.toFixed(0)+'% · 約可撐 '+months.toFixed(1)+' 個月',ok:v.used<=v.total&&months>=6,msg:v.used>v.total?'已用超過總數，數字先核對再規劃':months<6?'不到半年就滿，先排擴充或清退舊機':'容量餘裕足夠，可記錄驗收'}}},
+ '05':{title:'液冷監控台 · 移熱估算',formula:'公式：可移熱≈流量(L/min)÷60×4.18×進出水溫差(K)，單位 kW。白話：水流越快、進出溫差越大，能帶走的熱越多；要大於設備產生的熱才壓得住。',
+  fields:[['flow','冷卻液流量',10,300,'L/min',180,5],['dt','進出水溫差',1,20,'K',8,.5],['load','需移熱負載',10,300,'kW',90,5]],
+  calc:v=>{let cap=v.flow/60*4.18*v.dt,margin=cap-v.load;return{out:'可移熱約 '+cap.toFixed(1)+' kW · 餘裕 '+margin.toFixed(1)+' kW',ok:margin>=0,msg:margin<0?'移熱不足，先加大流量或降負載再驗收':'移熱餘裕足夠，可記錄驗收'}}}}
+function serverRoom(t){
+ let spec=SERVER[t.k];if(!spec)return details(t)
+ S.extra.server12=S.extra.server12||{}
+ let saved=S.extra.server12[t.k]||{},vals={}
+ spec.fields.forEach(([k,,,,,def])=>vals[k]=saved[k]??def)
+ let crew=roster.slice(1).find(a=>a.role===t.role)
+ let hist=(S.extra.server12Hist||[]).slice(0,8).map(r=>tile('12-'+r.k+' '+r.name,(r.ok?'✓ ':'✗ ')+r.result+' · D'+r.day+' '+r.at,()=>serverRoom(z.items.find(x=>x.k===r.k)))).join('')
+ show('12 運算機房 / '+t.k+' · 園區模型示意',spec.title,
+  para(t.act+'。流程：取樣 → 估算 → 驗收記錄。調整滑桿即時計算；所有數值為園區模型示意、未查證，不當正式依據。')
+  +small('已操作 '+mem(t)+' 次 · 全園工位進度 '+operatedStations()+'/'+stationTotal+(crew?' · 當班角色：'+crew.name+'（'+crew.role+'）· '+crew.pose:''))
+  +small(spec.formula)
+  +spec.fields.map(([k,label,min,max,unit,,step])=>'<label>'+label+'　<span id="sv-'+k+'"></span><input id="si-'+k+'" type="range" min="'+min+'" max="'+max+'" step="'+(step||'any')+'" value="'+vals[k]+'" aria-label="'+label+'"></label>').join('')
+  +'<div id="serverOut" class="flag" role="status"></div>'
+  +row(btn('記錄並連動角色',()=>{
+   spec.fields.forEach(([k])=>vals[k]=+$('si-'+k).value)
+   let r=spec.calc(vals)
+   S.extra.server12[t.k]={...vals,result:r.out,ok:r.ok,day:S.day,at:timeString()}
+   S.extra.server12Hist=[{k:t.k,name:spec.title,result:r.out,ok:r.ok,day:S.day,at:timeString()},...(S.extra.server12Hist||[])].slice(0,24)
+   S.extra['data12-'+t.k]={n:(S.extra['data12-'+t.k]?.n||0)+1,held:!r.ok}
+   if(crew){crew.say=clock+3;crew.gesture=r.ok?'交談':'揮手'}
+   tick(t);log('12-'+t.k+' '+spec.title+'：'+r.out+(r.ok?'（驗收）':'（待處理）'));save();tone();updateHud();serverRoom(t)
+  },'on'),btn('S1 現場工單',()=>stationD('12'+t.k)),btn('回工位清單',()=>worklist(1)))
+  +row(...Object.keys(SERVER).map(k=>btn(k+' '+SERVER[k].title.split(' ·')[0],()=>serverRoom(z.items.find(x=>x.k===k)),k===t.k?'on':'')))
+  +(hist?h2('本機房記錄歷史（重新整理仍保留）')+hist:small('尚無記錄：按下「記錄並連動角色」後會出現在這裡。')))
+ const upd=()=>{spec.fields.forEach(([k,,,,unit])=>{vals[k]=+$('si-'+k).value;$('sv-'+k).textContent=(Math.round(vals[k]*100)/100)+' '+unit});let r=spec.calc(vals);$('serverOut').textContent=r.out+' — '+r.msg}
+ spec.fields.forEach(([k])=>$('si-'+k).oninput=upd);upd()
+}
 function details(t){
  if(!t)return;selectObj(t);let code=tag(t),ns=N.filter(n=>n.area===z.id&&n.spot===t.k),held=inter(t),q=S.extra['data'+code],j=+t.k
- let status=flag(t)?'檢修中':held?'與 '+held+' 共用操作帶，已鎖定':S.fault[z.id]?'故障停用':mem(t)?'已操作 '+mem(t)+' 次':'可使用'
+ let status=flag(t)?'檢修中':held?'與 '+held+' 共用操作帶，已鎖定':S.fault[z.id]?'故障停用':'已操作 '+mem(t)+' 次'
  let inspect=t.type==='prop'?'取用／歸位':t.type==='top'?'檢視／切換':/椅|沙發|長凳/.test(t.n)?'入座':j<=5?'操作設備':q?.held?'覆核歸位':'執行並登記'
  show(z.name+'　/　'+code+'　'+t.cls,t.n,stationEntry(t)+flagBox(t.act)+small(status+' · '+t.role+'　'+t.w+' × '+t.d+' m　'+(t.circ||'')+' '+(t.power||0)+' W')+row(!held&&!S.fault[z.id]?btn(inspect,()=>use(t),'on'):'',t.op&&!held&&!S.fault[z.id]&&(j<=5||z.id===4&&j<=11)?btn('上下游單據',()=>feed(t)):'',t.op&&!held&&!S.fault[z.id]&&z.id!==13&&(j<=5&&z.id<=14||z.id===4&&j<=11)?btn(['','櫃台派工','樂手實作','總經播報牆','架面索引','研究與派工','議事表決','晚餐夜讀','打樣台','手沖吧檯','攝影試光','分撥台','取樣與電力','製程調度','報修工單'][z.id],()=>activity(t)):'',t.op&&j<=5&&z.id<5&&!held&&!S.fault[z.id]?btn('批次工序',()=>consoleStation(t)):'',btn('走到這裡',()=>follow(t,()=>{view('close',target(t));player.yaw=towards[t.side]+pi||0;note(t.n)})),btn('近看',()=>{hide();view('close',[t.x,t.y]);if(t.type==='top'){view('bird',[t.x,t.y]);inspectOnly=ceiling.visible=true;zoom=3.4;updateHud();return}yaw=towards[t.side]||0;zoom=1.36;camDirty=true}),t.op?btn(flag(t)?'結束檢修':held?'查互鎖工位':'分時檢修',()=>{if(held&&!flag(t))return details(findItem(held));toggleLock(t);details(t)}):'')+
  (S.fault[z.id]?flagBox(z.io[2])+btn('覆核故障並復歸',()=>{delete S.fault[z.id];log('完成複驗 '+z.name);details(t)},'on'):'')+
@@ -2085,4 +2178,4 @@ function boot(){try{
  }catch(e){if($('loading'))$('loading').textContent='無法開啟 3D。請使用支援 WebGL 的瀏覽器。'+e.message;throw e}}
 boot()
 
-})();</script><script src="assets/original-building.js?v=20261224-daily"></script></body></html>
+})();</script><script src="assets/original-building.js?v=20261225-daily"></script></body></html>

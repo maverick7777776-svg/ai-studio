@@ -12,7 +12,7 @@ function hide(){if($('sheet').open)$('sheet').close();keys.clear();if(lastFocus?
 function drawUI(){
  $('content').onclick=e=>{let b=e.target.closest('[data-a]');if(b)actions.get(+b.dataset.a)?.()}
  $('sheet').onclick=e=>{if(e.target===$('sheet')){let r=$('sheet').getBoundingClientRect();if(e.clientX<r.left||e.clientY<r.top)hide()}}
- $('close').onclick=hide;$('brand').onclick=atlas;$('time').onclick=schedule;$('settings').onclick=settings;$('settings').innerHTML=icon('params');$('xp').onclick=()=>controlRoom();$('mapBtn').onclick=mapModal
+ $('close').onclick=hide;$('brand').onclick=atlas;$('time').onclick=schedule;$('settings').onclick=settings;$('settings').innerHTML=icon('params');$('xp').onclick=()=>controlRoom();$('xp').title='已操作工位 / 全園工位總數（點開生產調度）';$('xp').setAttribute('aria-label','已操作工位進度，點開生產調度');$('mapBtn').onclick=mapModal
  let mount=(id,defs)=>defs.forEach(([k,s,f])=>{let b=document.createElement('button');b.id='go'+k;b.title=s;b.setAttribute('aria-label',s);b.innerHTML=icon(k)+(id==='dock'?s:'');b.onclick=f;$(id).append(b)})
  mount('rail',[['view','全室',()=>view('view')],['bird','鳥瞰',()=>view('bird')],['cut','剖面',()=>view('cut')],['close','跟隨',()=>view('close')],['plus','放大',()=>magnify(1.26)],['minus','縮小',()=>magnify(1/1.26)]])
  mount('dock',[['nav','導覽',atlas],['search','搜尋',searchAll],['act','互動',worklist],['flow','工單',()=>controlRoom()],['book','任務',tasks],['exit','門口',exits]])
@@ -24,7 +24,7 @@ function updateHud(){
  hudText('title',z.no+'　'+z.name);hudText('where','SUNBAY  /  S'+(z.id?z.s:S.mode||1)+(mobile()?'':'    ·    '+lot().id))
  let time=timeString()+' · '+['晴','雲','雨'][S.sky]
  if(lastTimeLabel!==time){$('time').innerHTML=icon('sun')+time;lastTimeLabel=time}
- hudText('xp',done1()+'/151');hudText('mapname',z.id?'動線圖':'街廓圖')
+ hudText('xp',operatedStations()+'/'+stationTotal);hudText('mapname',z.id?'動線圖':'街廓圖')
  for(let s of ['view','bird','cut','close'])$('go'+s).classList.toggle('on',mode===s)
  hudText('hint',inspectOnly?'天花機電 · 按全室還原':routeIndex>=0?z.paths[routeIndex][0]+' · '+z.paths[routeIndex][2].toFixed(2)+' m':mode==='cut'?'剖面高 '+sectionH.toFixed(2)+' m · 點互動調整':mode==='close'?'拖曳移鏡 · 點選工位':z.id?(mobile()?'點地面移動 · 點標籤操作':(Z1[z.no]?.tag||'園區')+'　  /　  P 工單　 E 互動　 M 導覽'):'選建築進入 · 點步道散步')
 }

@@ -62,8 +62,11 @@ function newCrowd(){
  let ix=0
  for(let t of [...options,...candidates]){
   if(occupied.some(p=>dist(t.op,p)<1.24)||dist(player.p,t.op)<1.02||z.doors.some(d=>dist(t.op,d)<1.09))continue
-  let member=cast.filter(c=>c.id&&c.home===z.id)[ix]||cast[z.id*2-1+ix],p=nav.snap(t.op),a=skinActor(member,p,towards[t.side]+pi)
-  a.station=t;a.job=['sink','bench'].includes(t.type)?(z.id===9||z.id===7?'沖煮':'維修'):t.type==='piano'?'演奏':z.id===6?'開會':z.id===3?'看盤':'工作'
+  let member=cast.filter(c=>c.id&&c.home===z.id)[ix]||cast[z.id*2-1+ix],p=nav.snap(t.op)
+  // 12 機房：當班角色站到工位旁走道面對機櫃，身體不被桌椅/機櫃遮住
+  if(z.id===12)p=t.k==='01'?[6.35,10.85]:t.k==='05'?[14.35,9.15]:p
+  let a=skinActor(member,p,z.id===12?.5:towards[t.side]+pi)
+  a.station=t;a.job=z.id===12?'維修':['sink','bench'].includes(t.type)?(z.id===9||z.id===7?'沖煮':'維修'):t.type==='piano'?'演奏':z.id===6?'開會':z.id===3?'看盤':'工作'
   if(!['沖煮','維修'].includes(a.job)){let c=group(world);seat(c,p[0],p[1],a.yaw,z.tint);batch(c)}
   occupied.push(p);roster.push(a)
   if(++ix===2)break

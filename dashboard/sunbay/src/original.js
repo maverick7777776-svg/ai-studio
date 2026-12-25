@@ -62,7 +62,7 @@ function originalStation(t){
    let r=spec.calc(vals);S.extra.original[t.k]={...vals,result:r.out,ok:r.ok,day:S.day,at:timeString()}
    S.extra['data27-'+t.k]={n:(S.extra['data27-'+t.k]?.n||0)+1,held:!r.ok}
    if(crew){crew.say=clock+3;crew.gesture=r.ok?'交談':'揮手'}
-   log('27-'+t.k+' '+t.n+'：'+r.out);save();tone();originalStation(t)
+   tick(t);log('27-'+t.k+' '+t.n+'：'+r.out);save();tone();updateHud();originalStation(t)
  },'on'),btn(spec.goName,()=>enter(spec.go)),btn('樓層導覽',()=>originalStation(z.items[1])),btn('回工位清單',()=>worklist(1)))+(hist?h2('本樓已記錄工位')+hist:''))
  const upd=()=>{spec.fields.forEach(([k,,,,unit])=>{vals[k]=+$('oi-'+k).value;$('ov-'+k).textContent=vals[k]+' '+unit});let r=spec.calc(vals);$('origOut').textContent=r.out+' — '+r.msg;if(t.k==='08')$('origOut').style.borderLeft='40px solid hsl('+vals.hue+' 55% 47%)'}
  spec.fields.forEach(([k])=>$('oi-'+k).oninput=upd);upd()

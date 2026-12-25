@@ -1,4 +1,38 @@
 let walls=[],doors=[],ceiling,hot=[],pings=[],routeGroup,lamps=[],moving=[],groundSet=[]
+// 12 運算機房機櫃狀態面板：燈號/負載依時間變化（園區模型示意、未查證），前後兩面都有，不再全黑空白
+let rackScreens=[],rackClock=-1
+function rackPanelMat(t){
+ let seed=hash(t.k+t.n)
+ let draw=(c,W,H,time)=>{
+  c.fillStyle='#14273c';c.fillRect(0,0,W,H)
+  c.fillStyle='#1d3a56';c.fillRect(0,0,W,54)
+  print(c,'12-'+t.k+'  '+t.n,18,28,27,'#aee9d8',470)
+  let tickN=Math.floor(time*2)
+  for(let col=0;col<4;col++)for(let rowI=0;rowI<9;rowI++){
+   let x=18+col*122,y=72+rowI*46
+   c.fillStyle=(rowI+col)%2?'#243d59':'#2b4a6b';c.fillRect(x,y,110,36)
+   c.fillStyle='#3f6d94';c.fillRect(x+8,y+8,52,7);c.fillRect(x+8,y+21,38,6)
+   for(let led=0;led<3;led++){
+    let on=((seed+col*7+rowI*13+led*29+tickN*(led+1))%5)!==0
+    c.fillStyle=!on?'#33506e':led===2&&((seed+rowI+tickN)%11===0)?'#ffb454':led===1?'#59d8ff':'#5cf2a0'
+    c.beginPath();c.arc(x+76+led*13,y+18,5,0,7);c.fill()
+   }
+  }
+  let load=.45+.3*Math.sin(time*.7+seed%9),temp=31+4*Math.sin(time*.45+seed%5)
+  c.fillStyle='#0d1c2c';c.fillRect(18,492,476,34)
+  c.fillStyle='#59d8ff';c.fillRect(18,492,476*load,34)
+  print(c,'負載 '+Math.round(load*100)+'% · 回風 '+temp.toFixed(1)+'°C · 模型示意',26,510,21,'#eafff5',460)
+ }
+ let m=painting(512,544,c=>draw(c,512,544,0))
+ rackScreens.push({m,draw,seed})
+ return m
+}
+function tickRackScreens(time){
+ if(!rackScreens.length||time-rackClock<.45)return
+ rackClock=time
+ for(let s of rackScreens){let cv=s.m.map.image;s.draw(cv.getContext('2d'),512,544,time);cv._pixels=null;s.m.map.needsUpdate=true}
+}
+
 const towards={S:0,N:pi,E:pi/2,W:-pi/2}
 function inside(r){
  let g=group(world),outline=r.outline,top=r.h,tint=r.tint
@@ -129,11 +163,18 @@ function fixture(p,t){
  }else if(s==='speaker'||s==='power'||s==='rack'){
  h=s==='speaker'?1.25:s==='rack'?2.12:1.65
  if(d>w*1.45&&s!=='speaker'){g.rotation.y+=pi/2;[w,d]=[d,w]}
- B(0,h*.5,0,w,h,d,ink);let cols=Math.max(1,Math.round(w/.76))
+ B(0,h*.5,0,w,h,d,z.id===12?'#31485e':ink);let cols=Math.max(1,Math.round(w/.76))
+ if(z.id===12&&(s==='rack'||s==='power')){
+  let pm=rackPanelMat(t)
+  mesh(g,quadG,pm,0,h*.52,d/2+.016,w*.97,h*.9)
+  let back=mesh(g,quadG,pm,0,h*.52,-d/2-.016,w*.97,h*.9);back.rotation.y=pi
+  let bar=cube(g,0,h+.045,0,w*.96,.07,.09,'#5cf2a0',false);bar.userData.live=true
+  B(0,.06,d/2+.01,w*.97,.1,.03,'#59d8ff');B(0,.06,-d/2-.01,w*.97,.1,.03,'#59d8ff')
+ }
  for(let i=0;i<cols;i++){let c=(i-(cols-1)/2)*w/cols,u=w/cols
  B(c,h*.5,d*.495,u*.935,h*.94,.025,s==='power'?metal:black)
- if(s==='power'){B(c,1.24,d*.52,u*.75,.43,.07,accent);B(c,1.27,d*.56,u*.49,.19,.058,ink);for(let l=0;l<5;l++)B(c,.25+l*.065,d*.53,u*.56,.032,.03,stone);L(c, .84,d*.55,.117,.09,coral).rotation.x=pi/2}
- else if(s==='rack'){for(let l=0;l<13;l++){B(c,.18+l*.141,d*.506,u*.79,.08,.06,stone);B(c-u*.23,.18+l*.141,d*.54,u*.21,.025,.04,l%5?glass:coral)}}
+ if(s==='power'&&z.id!==12){B(c,1.24,d*.52,u*.75,.43,.07,accent);B(c,1.27,d*.56,u*.49,.19,.058,ink);for(let l=0;l<5;l++)B(c,.25+l*.065,d*.53,u*.56,.032,.03,stone);L(c, .84,d*.55,.117,.09,coral).rotation.x=pi/2}
+ else if(s==='rack'&&z.id!==12){for(let l=0;l<13;l++){B(c,.18+l*.141,d*.506,u*.79,.08,.06,stone);B(c-u*.23,.18+l*.141,d*.54,u*.21,.025,.04,l%5?glass:coral)}}
  else for(let l of [.37,.89])L(c,l,d*.52,.33,.08,stone).rotation.x=pi/2}
  }else if(s==='roller'||s==='coil'){
  h=.79;legs();B(0,.56,0,w,.27,d,accent);let n=Math.round(d*7)+1;for(let j=0;j<n;j++){let v=L(0,.739,(j-(n-1)/2)*d/n,.112,w*.93,metal);v.rotation.z=pi/2}
