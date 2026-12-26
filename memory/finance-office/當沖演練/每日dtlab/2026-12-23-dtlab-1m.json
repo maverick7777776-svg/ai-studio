@@ -1,0 +1,877 @@
+{
+ "全期": {
+  "random": {
+   "n": 190.0,
+   "avgR_p50": -0.507,
+   "avgR_p95": -0.356
+  },
+  "learn1": {
+   "all": {
+    "n": 118,
+    "win": 35.6,
+    "avgR": -0.335,
+    "sumR": -39.5,
+    "PF": 0.48,
+    "payoff": 0.87
+   },
+   "long": {
+    "n": 69,
+    "win": 27.5,
+    "avgR": -0.496,
+    "sumR": -34.2,
+    "PF": 0.35,
+    "payoff": 0.91
+   },
+   "short": {
+    "n": 49,
+    "win": 46.9,
+    "avgR": -0.108,
+    "sumR": -5.3,
+    "PF": 0.77,
+    "payoff": 0.87
+   },
+   "beats_random": 98
+  },
+  "learn1+大盤燈": {
+   "all": {
+    "n": 39,
+    "win": 43.6,
+    "avgR": -0.093,
+    "sumR": -3.6,
+    "PF": 0.78,
+    "payoff": 1.0
+   },
+   "long": {
+    "n": 17,
+    "win": 35.3,
+    "avgR": -0.208,
+    "sumR": -3.5,
+    "PF": 0.47,
+    "payoff": 0.87
+   },
+   "short": {
+    "n": 22,
+    "win": 50.0,
+    "avgR": -0.003,
+    "sumR": -0.1,
+    "PF": 1.04,
+    "payoff": 1.04
+   },
+   "beats_random": 100
+  },
+  "note13": {
+   "all": {
+    "n": 119,
+    "win": 43.7,
+    "avgR": -0.161,
+    "sumR": -19.2,
+    "PF": 0.7,
+    "payoff": 0.9
+   },
+   "long": {
+    "n": 60,
+    "win": 25.0,
+    "avgR": -0.586,
+    "sumR": -35.2,
+    "PF": 0.22,
+    "payoff": 0.67
+   },
+   "short": {
+    "n": 59,
+    "win": 62.7,
+    "avgR": 0.271,
+    "sumR": 16.0,
+    "PF": 1.7,
+    "payoff": 1.01
+   },
+   "beats_random": 100
+  },
+  "note13+大盤燈": {
+   "all": {
+    "n": 39,
+    "win": 56.4,
+    "avgR": 0.173,
+    "sumR": 6.7,
+    "PF": 1.53,
+    "payoff": 1.18
+   },
+   "long": {
+    "n": 21,
+    "win": 52.4,
+    "avgR": -0.0,
+    "sumR": -0.0,
+    "PF": 0.99,
+    "payoff": 0.9
+   },
+   "short": {
+    "n": 18,
+    "win": 61.1,
+    "avgR": 0.375,
+    "sumR": 6.8,
+    "PF": 2.34,
+    "payoff": 1.49
+   },
+   "beats_random": 100
+  },
+  "orb": {
+   "all": {
+    "n": 124,
+    "win": 33.9,
+    "avgR": -0.247,
+    "sumR": -30.6,
+    "PF": 0.46,
+    "payoff": 0.89
+   },
+   "long": {
+    "n": 66,
+    "win": 28.8,
+    "avgR": -0.421,
+    "sumR": -27.8,
+    "PF": 0.23,
+    "payoff": 0.57
+   },
+   "short": {
+    "n": 58,
+    "win": 39.7,
+    "avgR": -0.048,
+    "sumR": -2.8,
+    "PF": 0.9,
+    "payoff": 1.36
+   },
+   "beats_random": 100
+  },
+  "orb+大盤燈": {
+   "all": {
+    "n": 88,
+    "win": 38.6,
+    "avgR": -0.19,
+    "sumR": -16.7,
+    "PF": 0.55,
+    "payoff": 0.87
+   },
+   "long": {
+    "n": 44,
+    "win": 29.5,
+    "avgR": -0.413,
+    "sumR": -18.2,
+    "PF": 0.21,
+    "payoff": 0.49
+   },
+   "short": {
+    "n": 44,
+    "win": 47.7,
+    "avgR": 0.033,
+    "sumR": 1.5,
+    "PF": 1.25,
+    "payoff": 1.37
+   },
+   "beats_random": 100
+  },
+  "vwap": {
+   "all": {
+    "n": 191,
+    "win": 24.1,
+    "avgR": -0.888,
+    "sumR": -169.7,
+    "PF": 0.29,
+    "payoff": 0.92
+   },
+   "long": {
+    "n": 93,
+    "win": 15.1,
+    "avgR": -1.128,
+    "sumR": -104.9,
+    "PF": 0.16,
+    "payoff": 0.93
+   },
+   "short": {
+    "n": 98,
+    "win": 32.7,
+    "avgR": -0.661,
+    "sumR": -64.8,
+    "PF": 0.43,
+    "payoff": 0.9
+   },
+   "beats_random": 0
+  },
+  "vwap+大盤燈": {
+   "all": {
+    "n": 108,
+    "win": 31.5,
+    "avgR": -0.725,
+    "sumR": -78.3,
+    "PF": 0.35,
+    "payoff": 0.77
+   },
+   "long": {
+    "n": 52,
+    "win": 21.2,
+    "avgR": -0.948,
+    "sumR": -49.3,
+    "PF": 0.21,
+    "payoff": 0.78
+   },
+   "short": {
+    "n": 56,
+    "win": 41.1,
+    "avgR": -0.517,
+    "sumR": -29.0,
+    "PF": 0.53,
+    "payoff": 0.75
+   },
+   "beats_random": 0
+  },
+  "gapgo": {
+   "all": {
+    "n": 44,
+    "win": 27.3,
+    "avgR": -0.392,
+    "sumR": -17.2,
+    "PF": 0.32,
+    "payoff": 0.86
+   },
+   "long": {
+    "n": 44,
+    "win": 27.3,
+    "avgR": -0.392,
+    "sumR": -17.2,
+    "PF": 0.32,
+    "payoff": 0.86
+   },
+   "short": {
+    "n": 0
+   },
+   "beats_random": 92
+  },
+  "gapgo+大盤燈": {
+   "all": {
+    "n": 31,
+    "win": 25.8,
+    "avgR": -0.403,
+    "sumR": -12.5,
+    "PF": 0.39,
+    "payoff": 1.12
+   },
+   "long": {
+    "n": 31,
+    "win": 25.8,
+    "avgR": -0.403,
+    "sumR": -12.5,
+    "PF": 0.39,
+    "payoff": 1.12
+   },
+   "short": {
+    "n": 0
+   },
+   "beats_random": 90
+  },
+  "gapfade": {
+   "all": {
+    "n": 84,
+    "win": 47.6,
+    "avgR": -0.011,
+    "sumR": -0.9,
+    "PF": 0.96,
+    "payoff": 1.06
+   },
+   "long": {
+    "n": 27,
+    "win": 29.6,
+    "avgR": -0.347,
+    "sumR": -9.4,
+    "PF": 0.54,
+    "payoff": 1.29
+   },
+   "short": {
+    "n": 57,
+    "win": 56.1,
+    "avgR": 0.148,
+    "sumR": 8.5,
+    "PF": 1.29,
+    "payoff": 1.01
+   },
+   "beats_random": 100
+  },
+  "gapfade+大盤燈": {
+   "all": {
+    "n": 10,
+    "win": 60.0,
+    "avgR": 0.109,
+    "sumR": 1.1,
+    "PF": 1.02,
+    "payoff": 0.68
+   },
+   "long": {
+    "n": 5,
+    "win": 80.0,
+    "avgR": 0.008,
+    "sumR": 0.0,
+    "PF": 0.94,
+    "payoff": 0.23
+   },
+   "short": {
+    "n": 5,
+    "win": 40.0,
+    "avgR": 0.21,
+    "sumR": 1.0,
+    "PF": 1.06,
+    "payoff": 1.59
+   },
+   "beats_random": 100
+  },
+  "box": {
+   "all": {
+    "n": 163,
+    "win": 37.4,
+    "avgR": -0.313,
+    "sumR": -51.1,
+    "PF": 0.49,
+    "payoff": 0.82
+   },
+   "long": {
+    "n": 81,
+    "win": 30.9,
+    "avgR": -0.471,
+    "sumR": -38.1,
+    "PF": 0.31,
+    "payoff": 0.69
+   },
+   "short": {
+    "n": 82,
+    "win": 43.9,
+    "avgR": -0.158,
+    "sumR": -12.9,
+    "PF": 0.71,
+    "payoff": 0.91
+   },
+   "beats_random": 100
+  },
+  "box+大盤燈": {
+   "all": {
+    "n": 122,
+    "win": 38.5,
+    "avgR": -0.309,
+    "sumR": -37.7,
+    "PF": 0.48,
+    "payoff": 0.77
+   },
+   "long": {
+    "n": 52,
+    "win": 30.8,
+    "avgR": -0.458,
+    "sumR": -23.8,
+    "PF": 0.28,
+    "payoff": 0.63
+   },
+   "short": {
+    "n": 70,
+    "win": 44.3,
+    "avgR": -0.199,
+    "sumR": -14.0,
+    "PF": 0.65,
+    "payoff": 0.82
+   },
+   "beats_random": 100
+  },
+  "fakeout": {
+   "all": {
+    "n": 95,
+    "win": 38.9,
+    "avgR": -0.356,
+    "sumR": -33.8,
+    "PF": 0.53,
+    "payoff": 0.83
+   },
+   "long": {
+    "n": 43,
+    "win": 32.6,
+    "avgR": -0.593,
+    "sumR": -25.5,
+    "PF": 0.32,
+    "payoff": 0.66
+   },
+   "short": {
+    "n": 52,
+    "win": 44.2,
+    "avgR": -0.16,
+    "sumR": -8.3,
+    "PF": 0.78,
+    "payoff": 0.98
+   },
+   "beats_random": 94
+  },
+  "fakeout+大盤燈": {
+   "all": {
+    "n": 24,
+    "win": 75.0,
+    "avgR": 0.409,
+    "sumR": 9.8,
+    "PF": 1.92,
+    "payoff": 0.64
+   },
+   "long": {
+    "n": 8,
+    "win": 50.0,
+    "avgR": 0.024,
+    "sumR": 0.2,
+    "PF": 0.82,
+    "payoff": 0.82
+   },
+   "short": {
+    "n": 16,
+    "win": 87.5,
+    "avgR": 0.601,
+    "sumR": 9.6,
+    "PF": 4.36,
+    "payoff": 0.62
+   },
+   "beats_random": 100
+  },
+  "pullback": {
+   "all": {
+    "n": 137,
+    "win": 18.2,
+    "avgR": -0.979,
+    "sumR": -134.2,
+    "PF": 0.21,
+    "payoff": 0.93
+   },
+   "long": {
+    "n": 137,
+    "win": 18.2,
+    "avgR": -0.979,
+    "sumR": -134.2,
+    "PF": 0.21,
+    "payoff": 0.93
+   },
+   "short": {
+    "n": 0
+   },
+   "beats_random": 0
+  },
+  "pullback+大盤燈": {
+   "all": {
+    "n": 61,
+    "win": 23.0,
+    "avgR": -0.844,
+    "sumR": -51.5,
+    "PF": 0.26,
+    "payoff": 0.88
+   },
+   "long": {
+    "n": 61,
+    "win": 23.0,
+    "avgR": -0.844,
+    "sumR": -51.5,
+    "PF": 0.26,
+    "payoff": 0.88
+   },
+   "short": {
+    "n": 0
+   },
+   "beats_random": 0
+  },
+  "flush": {
+   "all": {
+    "n": 126,
+    "win": 26.2,
+    "avgR": -0.618,
+    "sumR": -77.9,
+    "PF": 0.31,
+    "payoff": 0.87
+   },
+   "long": {
+    "n": 126,
+    "win": 26.2,
+    "avgR": -0.618,
+    "sumR": -77.9,
+    "PF": 0.31,
+    "payoff": 0.87
+   },
+   "short": {
+    "n": 0
+   },
+   "beats_random": 14
+  },
+  "flush+大盤燈": {
+   "all": {
+    "n": 24,
+    "win": 33.3,
+    "avgR": -0.353,
+    "sumR": -8.5,
+    "PF": 0.49,
+    "payoff": 0.98
+   },
+   "long": {
+    "n": 24,
+    "win": 33.3,
+    "avgR": -0.353,
+    "sumR": -8.5,
+    "PF": 0.49,
+    "payoff": 0.98
+   },
+   "short": {
+    "n": 0
+   },
+   "beats_random": 96
+  },
+  "late": {
+   "all": {
+    "n": 48,
+    "win": 6.2,
+    "avgR": -0.612,
+    "sumR": -29.4,
+    "PF": 0.03,
+    "payoff": 0.38
+   },
+   "long": {
+    "n": 48,
+    "win": 6.2,
+    "avgR": -0.612,
+    "sumR": -29.4,
+    "PF": 0.03,
+    "payoff": 0.38
+   },
+   "short": {
+    "n": 0
+   },
+   "beats_random": 14
+  },
+  "late+大盤燈": {
+   "all": {
+    "n": 28,
+    "win": 3.6,
+    "avgR": -0.507,
+    "sumR": -14.2,
+    "PF": 0.01,
+    "payoff": 0.31
+   },
+   "long": {
+    "n": 28,
+    "win": 3.6,
+    "avgR": -0.507,
+    "sumR": -14.2,
+    "PF": 0.01,
+    "payoff": 0.31
+   },
+   "short": {
+    "n": 0
+   },
+   "beats_random": 50
+  },
+  "squeeze": {
+   "all": {
+    "n": 169,
+    "win": 33.1,
+    "avgR": -0.409,
+    "sumR": -69.2,
+    "PF": 0.45,
+    "payoff": 0.91
+   },
+   "long": {
+    "n": 68,
+    "win": 20.6,
+    "avgR": -0.584,
+    "sumR": -39.7,
+    "PF": 0.28,
+    "payoff": 1.09
+   },
+   "short": {
+    "n": 101,
+    "win": 41.6,
+    "avgR": -0.292,
+    "sumR": -29.5,
+    "PF": 0.59,
+    "payoff": 0.83
+   },
+   "beats_random": 90
+  },
+  "squeeze+大盤燈": {
+   "all": {
+    "n": 126,
+    "win": 40.5,
+    "avgR": -0.246,
+    "sumR": -31.0,
+    "PF": 0.59,
+    "payoff": 0.87
+   },
+   "long": {
+    "n": 56,
+    "win": 30.4,
+    "avgR": -0.406,
+    "sumR": -22.7,
+    "PF": 0.36,
+    "payoff": 0.82
+   },
+   "short": {
+    "n": 70,
+    "win": 48.6,
+    "avgR": -0.119,
+    "sumR": -8.3,
+    "PF": 0.82,
+    "payoff": 0.87
+   },
+   "beats_random": 100
+  },
+  "squeeze_liq": {
+   "all": {
+    "n": 167,
+    "win": 35.3,
+    "avgR": -0.369,
+    "sumR": -61.7,
+    "PF": 0.5,
+    "payoff": 0.92
+   },
+   "long": {
+    "n": 64,
+    "win": 23.4,
+    "avgR": -0.523,
+    "sumR": -33.5,
+    "PF": 0.33,
+    "payoff": 1.09
+   },
+   "short": {
+    "n": 103,
+    "win": 42.7,
+    "avgR": -0.274,
+    "sumR": -28.2,
+    "PF": 0.63,
+    "payoff": 0.84
+   },
+   "beats_random": 94
+  },
+  "squeeze_liq+大盤燈": {
+   "all": {
+    "n": 121,
+    "win": 43.0,
+    "avgR": -0.192,
+    "sumR": -23.2,
+    "PF": 0.66,
+    "payoff": 0.87
+   },
+   "long": {
+    "n": 53,
+    "win": 32.1,
+    "avgR": -0.361,
+    "sumR": -19.1,
+    "PF": 0.41,
+    "payoff": 0.86
+   },
+   "short": {
+    "n": 68,
+    "win": 51.5,
+    "avgR": -0.06,
+    "sumR": -4.1,
+    "PF": 0.91,
+    "payoff": 0.86
+   },
+   "beats_random": 100
+  },
+  "retest": {
+   "all": {
+    "n": 185,
+    "win": 28.6,
+    "avgR": -0.709,
+    "sumR": -131.1,
+    "PF": 0.32,
+    "payoff": 0.8
+   },
+   "long": {
+    "n": 75,
+    "win": 20.0,
+    "avgR": -0.941,
+    "sumR": -70.6,
+    "PF": 0.18,
+    "payoff": 0.72
+   },
+   "short": {
+    "n": 110,
+    "win": 34.5,
+    "avgR": -0.55,
+    "sumR": -60.6,
+    "PF": 0.44,
+    "payoff": 0.83
+   },
+   "beats_random": 0
+  },
+  "retest+大盤燈": {
+   "all": {
+    "n": 138,
+    "win": 29.7,
+    "avgR": -0.602,
+    "sumR": -83.1,
+    "PF": 0.36,
+    "payoff": 0.84
+   },
+   "long": {
+    "n": 62,
+    "win": 24.2,
+    "avgR": -0.784,
+    "sumR": -48.6,
+    "PF": 0.21,
+    "payoff": 0.64
+   },
+   "short": {
+    "n": 76,
+    "win": 34.2,
+    "avgR": -0.454,
+    "sumR": -34.5,
+    "PF": 0.49,
+    "payoff": 0.95
+   },
+   "beats_random": 14
+  },
+  "lhbreak": {
+   "all": {
+    "n": 165,
+    "win": 33.9,
+    "avgR": -0.442,
+    "sumR": -73.0,
+    "PF": 0.39,
+    "payoff": 0.77
+   },
+   "long": {
+    "n": 64,
+    "win": 17.2,
+    "avgR": -0.775,
+    "sumR": -49.6,
+    "PF": 0.17,
+    "payoff": 0.8
+   },
+   "short": {
+    "n": 101,
+    "win": 44.6,
+    "avgR": -0.232,
+    "sumR": -23.4,
+    "PF": 0.63,
+    "payoff": 0.78
+   },
+   "beats_random": 74
+  },
+  "lhbreak+大盤燈": {
+   "all": {
+    "n": 125,
+    "win": 33.6,
+    "avgR": -0.42,
+    "sumR": -52.5,
+    "PF": 0.38,
+    "payoff": 0.76
+   },
+   "long": {
+    "n": 60,
+    "win": 26.7,
+    "avgR": -0.568,
+    "sumR": -34.1,
+    "PF": 0.26,
+    "payoff": 0.72
+   },
+   "short": {
+    "n": 65,
+    "win": 40.0,
+    "avgR": -0.284,
+    "sumR": -18.4,
+    "PF": 0.52,
+    "payoff": 0.78
+   },
+   "beats_random": 84
+  },
+  "confirm2": {
+   "all": {
+    "n": 175,
+    "win": 35.4,
+    "avgR": -0.432,
+    "sumR": -75.5,
+    "PF": 0.37,
+    "payoff": 0.68
+   },
+   "long": {
+    "n": 75,
+    "win": 21.3,
+    "avgR": -0.813,
+    "sumR": -61.0,
+    "PF": 0.11,
+    "payoff": 0.42
+   },
+   "short": {
+    "n": 100,
+    "win": 46.0,
+    "avgR": -0.145,
+    "sumR": -14.5,
+    "PF": 0.73,
+    "payoff": 0.86
+   },
+   "beats_random": 78
+  },
+  "confirm2+大盤燈": {
+   "all": {
+    "n": 131,
+    "win": 37.4,
+    "avgR": -0.343,
+    "sumR": -44.9,
+    "PF": 0.36,
+    "payoff": 0.6
+   },
+   "long": {
+    "n": 55,
+    "win": 23.6,
+    "avgR": -0.597,
+    "sumR": -32.8,
+    "PF": 0.15,
+    "payoff": 0.47
+   },
+   "short": {
+    "n": 76,
+    "win": 47.4,
+    "avgR": -0.159,
+    "sumR": -12.1,
+    "PF": 0.6,
+    "payoff": 0.67
+   },
+   "beats_random": 98
+  },
+  "gapfade2": {
+   "all": {
+    "n": 60,
+    "win": 56.7,
+    "avgR": 0.056,
+    "sumR": 3.4,
+    "PF": 1.1,
+    "payoff": 0.84
+   },
+   "long": {
+    "n": 0
+   },
+   "short": {
+    "n": 60,
+    "win": 56.7,
+    "avgR": 0.056,
+    "sumR": 3.4,
+    "PF": 1.1,
+    "payoff": 0.84
+   },
+   "beats_random": 100
+  },
+  "gapfade2+大盤燈": {
+   "all": {
+    "n": 14,
+    "win": 50.0,
+    "avgR": 0.142,
+    "sumR": 2.0,
+    "PF": 1.56,
+    "payoff": 1.56
+   },
+   "long": {
+    "n": 0
+   },
+   "short": {
+    "n": 14,
+    "win": 50.0,
+    "avgR": 0.142,
+    "sumR": 2.0,
+    "PF": 1.56,
+    "payoff": 1.56
+   },
+   "beats_random": 100
+  }
+ }
+}
