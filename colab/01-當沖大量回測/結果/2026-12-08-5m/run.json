@@ -1,0 +1,24 @@
+{
+ "args": {
+  "data": "/mnt/project-files/ai-studio/finance/當沖資料/intraday/5m",
+  "alerts": "/mnt/project-files/ai-studio/finance/當沖資料/alerts.json",
+  "out": "/home/user/res/2026-12-08-5m",
+  "disc": 1.0,
+  "seeds": 300,
+  "rr": "1.5,2,3",
+  "trail": "none,vwap",
+  "sides": "long,both",
+  "oos": 0.3333333333333333,
+  "strats": null,
+  "workers": 4
+ },
+ "days": [
+  "2026-09-10",
+  "2026-12-08",
+  58
+ ],
+ "n_symbols": 228,
+ "oos_from": "2026-11-12",
+ "candidates": 0,
+ "seconds": 268
+}
