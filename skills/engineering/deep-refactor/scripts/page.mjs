@@ -4,32 +4,11 @@
 //   node page.mjs --url http://127.0.0.1:8788/        量已經跑起來的網站（--root 會自己開一個有 gzip 的本機伺服器）
 // 雲端沒有 GPU：載入時間和幀數只能同一台機器新舊相比；傳輸量、請求數、draw calls、三角形是準的。
 // 要 Playwright（或 playwright-core 加 CHROME_BIN）。
-import { createServer } from 'node:http';
-import { readFile, writeFile } from 'node:fs/promises';
-import { gzipSync } from 'node:zlib';
-import { createRequire } from 'node:module';
-import { join, resolve, extname, sep } from 'node:path';
+import { writeFile, readFile } from 'node:fs/promises';
+import { resolve } from 'node:path';
+import { launch, serve } from './browser.mjs';
 
 const args = process.argv.slice(2), opt = (k, d) => { const i = args.indexOf('--' + k); return i >= 0 ? args[i + 1] : d; };
-const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.mp3': 'audio/mpeg', '.mp4': 'video/mp4', '.wasm': 'application/wasm', '.glb': 'model/gltf-binary', '.woff2': 'font/woff2' };
-const TEXT = /\.(html|m?js|css|json|svg|txt|glsl|obj)$/;
-
-async function chromiumOf() {
-  for (const from of [join(process.cwd(), 'x.js'), import.meta.url]) for (const n of ['playwright', 'playwright-core']) { try { return createRequire(from)(n).chromium; } catch { /* 換下一個 */ } }
-  throw Error('找不到 Playwright');
-}
-function serve(root) {
-  const zipped = new Map();
-  return new Promise(ok => { const s = createServer(async (q, r) => {
-    let p = decodeURIComponent(new URL(q.url, 'http://x').pathname); if (p.endsWith('/')) p += 'index.html';
-    const f = resolve(join(root, p)); if (f !== root && !f.startsWith(root + sep)) { r.writeHead(403); return r.end(); }
-    try {
-      const head = { 'content-type': MIME[extname(f).toLowerCase()] ?? 'application/octet-stream' };
-      if (TEXT.test(f)) { if (!zipped.has(f)) zipped.set(f, gzipSync(await readFile(f))); r.writeHead(200, { ...head, 'content-encoding': 'gzip' }); return r.end(zipped.get(f)); }
-      const b = await readFile(f); r.writeHead(200, head); r.end(b);
-    } catch { r.writeHead(404); r.end(); }
-  }); s.listen(0, '127.0.0.1', () => ok(s)); });
-}
 // 在頁面最前面掛勾：每一格數 draw calls 和三角形；貼圖用建立和刪除的差。
 const HOOK = () => {
   const S = window.__pageMetrics = { gl: false, frames: [], calls: 0, tris: 0, textures: 0, long: 0 };
@@ -44,7 +23,7 @@ const HOOK = () => {
 };
 const median = a => { const s = a.filter(Number.isFinite).sort((x, y) => x - y); return s.length ? s[s.length >> 1] : null; };
 
-const browser = await (await chromiumOf()).launch({ executablePath: process.env.CHROME_BIN || undefined, args: ['--enable-unsafe-swiftshader'] });
+const browser = await launch();
 const site = opt('url') ? null : await serve(resolve(opt('root', '.'))), url = opt('url') ?? `http://127.0.0.1:${site.address().port}${opt('path', '/')}`;
 const rows = [], kinds = {}, errors = new Set();
 try {
