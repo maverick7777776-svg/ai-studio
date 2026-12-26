@@ -48,6 +48,22 @@
 | 前端畫面品質 | [anthropics/skills](https://github.com/anthropics/skills) 的 frontend-design、webapp-testing | 官方，各資料夾自帶授權 | **建議裝**：webapp-testing 用 Playwright 截真畫面，正好對驗收單 |
 | 3D 看盤成品 | [hetalhouse/cathode](https://github.com/hetalhouse/cathode) | MIT，★2 | 參考：用 three.js 畫 K 線，但只是平面加曲面效果 |
 
+## 二之一、加入 Higgsfield（Quan 12/26 指定）
+
+方案原本把 higgsfield-video-effects 列在「不建議裝」，因為要付費。Quan 說要加，所以改列進影音流程。skill 已經裝在這台電腦上。
+
+| 用在哪 | 做什麼 |
+|---|---|
+| 第 8 步每日復盤短片 | 在 HyperFrames 剪好的片上加特效：排行榜、前後對比、圖表動畫、大字幕 |
+| 第 9 步劇集「13 點 15 分」 | 開場和轉場的特效鏡頭；三個角色定稿後，用圖生影片試動作 |
+| 定調 | 用夜海全景定調圖做幾秒的鏡頭推進，給 Quan 看氣氛 |
+
+規矩：
+- 3D 場景和數字仍然由平台自己畫。Higgsfield 只加特效，不產生任何數字。
+- 送上去的畫面不能有股票代號、持股和金額。
+- 要先連上 Higgsfield 連接器並有點數。每次花點數前，先問 Quan「這支要花多少」（紅線第 4 條：付費服務）。
+- 現在這台電腦還沒連上 Higgsfield 連接器，所以還沒試跑過。
+
 ## 三、結論：要你點頭的只有這幾個
 
 第 2 步（立體 K 線）開工前建議裝 4 個，不裝也能做：
