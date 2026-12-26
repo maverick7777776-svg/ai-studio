@@ -103,6 +103,7 @@ function use(t){
  if(z.id===1&&j<=4){if(j===2)return floors();if(j===3)return searchAll();if(j===4){hide();moveTo(z.doors[3],()=>through(3));return}}
  if(z.id===16&&['01','02','03','04','05','N04','N05'].includes(t.k))return fiberLab(t)
  if(z.id===12&&SERVER[t.k])return serverRoom(t)
+ if(z.id===21&&POWER21[t.k])return powerStation(t)
  if(t.type==='top'){
   if(t.k==='M07')return schedule()
   if(t.k==='M05')return exits()
@@ -207,6 +208,59 @@ function serverRoom(t){
  const upd=()=>{spec.fields.forEach(([k,,,,unit])=>{vals[k]=+$('si-'+k).value;$('sv-'+k).textContent=(Math.round(vals[k]*100)/100)+' '+unit});let r=spec.calc(vals);$('serverOut').textContent=r.out+' — '+r.msg}
  spec.fields.forEach(([k])=>$('si-'+k).oninput=upd);upd()
 }
+// 21 機櫃供電站可操作工位（受電→整流→匯流排→備援→驗收；確定性園區模型示意、未查證，不當正式依據）
+const POWER21={
+ '01':{title:'受電計量',formula:'公式：三相功率 kW＝√3×電壓(V)×電流(A)×功率因數÷1000；電量 kWh＝kW×小時。白話：電壓電流越大、功率因數越接近 1，真正做功的電越多；累計多久就乘幾小時。',
+  fields:[['volt','電壓',360,480,'V',415,1],['amp','電流',20,320,'A',150,1],['pf','功率因數',.8,1,'',.95,.01],['hours','累計時數',1,24,'h',8,1]],
+  calc:v=>{let kw=Math.sqrt(3)*v.volt*v.amp*v.pf/1000;return{out:'即時功率 '+kw.toFixed(1)+' kW · '+v.hours+' 小時累計 '+(kw*v.hours).toFixed(1)+' kWh',ok:v.pf>=.9,msg:v.pf<.9?'功率因數偏低，無效電流佔容量，先查補償':'計量正常，可記錄驗收'}}},
+ '02':{title:'整流效率',formula:'公式：整流輸出＝輸入×效率；損耗＝輸入−輸出（變成熱）。白話：效率每差 1%，大功率下就是好幾 kW 變成熱要散掉。',
+  fields:[['input','整流輸入',10,200,'kW',110,1],['eff','整流效率',85,99,'%',96,.5]],
+  calc:v=>{let out=v.input*v.eff/100,loss=v.input-out;return{out:'整流輸出 '+out.toFixed(1)+' kW · 損耗熱 '+loss.toFixed(1)+' kW',ok:v.eff>=94,msg:v.eff<94?'效率偏低、損耗熱過大，先查模組負載分配':'效率在模型容許帶，可記錄驗收'}}},
+ '03':{title:'匯流排負載',formula:'公式：總負載＝A 饋線＋B 饋線；負載率＝總負載÷（A+B 容量）；不平衡＝|A−B|÷總負載。白話：兩條饋線要分得平均，一條先滿另一條還空著就是浪費又危險。',
+  fields:[['fa','A 饋線負載',0,160,'kW',58,1],['fb','B 饋線負載',0,160,'kW',47,1],['cap','每條饋線容量',60,200,'kW',120,5]],
+  calc:v=>{let total=v.fa+v.fb,rate=total/(2*v.cap)*100,imb=total?Math.abs(v.fa-v.fb)/total*100:0;return{out:'總負載 '+total.toFixed(0)+' kW · 負載率 '+rate.toFixed(0)+'% · 不平衡 '+imb.toFixed(0)+'%',ok:v.fa<=v.cap&&v.fb<=v.cap&&imb<=25,msg:v.fa>v.cap||v.fb>v.cap?'單條饋線超容量，先切換部分支路到另一條':imb>25?'兩條饋線不平衡，先重新分配支路':'匯流排負載正常，可記錄驗收'}}},
+ '04':{title:'備援切換',formula:'公式：可撐分鐘＝電池電量(kWh)×可用比例÷負載(kW)×60。白話：備援不是看電池多大，是看停電時能撐幾分鐘，夠切換與安全停機才算數。',
+  fields:[['load','備援負載',10,200,'kW',90,1],['batt','電池電量',10,400,'kWh',160,5],['usable','可用比例',50,100,'%',85,1]],
+  calc:v=>{let mins=v.batt*v.usable/100/v.load*60;return{out:'備援可撐約 '+mins.toFixed(0)+' 分鐘（'+(mins/60).toFixed(1)+' 小時）',ok:mins>=30,msg:mins<30?'可撐不到 30 分鐘，先降備援負載或補電池':'備援時間足夠，可記錄驗收'}}},
+ '05':{title:'負載驗收',formula:'公式：餘量＝取得供電−需求；餘量率＝餘量÷需求。白話：簽收前先確認拿到的電比需求多一截，尖峰才不會跳電。',
+  fields:[['demand','機櫃需求',10,240,'kW',105,1],['grant','取得供電',10,300,'kW',128,1]],
+  calc:v=>{let margin=v.grant-v.demand,rate=v.demand?margin/v.demand*100:0;return{out:'餘量 '+margin.toFixed(0)+' kW · 餘量率 '+rate.toFixed(0)+'%',ok:rate>=10,msg:margin<0?'取得供電不足，先回 22 申請配額':rate<10?'餘量不到一成，尖峰有風險，先降需求或增供電':'餘量足夠，可簽收記錄'}}},
+ '07':{title:'轉換損耗',formula:'公式：總效率＝第一段效率×第二段效率；輸出＝輸入×總效率；年損耗電量≈損耗 kW×8760 小時。白話：每多轉換一次就多漏一點，兩段乘起來才是真的到晶片的電。',
+  fields:[['input','輸入功率',10,200,'kW',110,1],['e1','第一段效率',85,99,'%',96,.5],['e2','第二段效率',85,99,'%',94,.5]],
+  calc:v=>{let eff=v.e1*v.e2/100,out=v.input*eff/100,loss=v.input-out;return{out:'總效率 '+eff.toFixed(1)+'% · 輸出 '+out.toFixed(1)+' kW · 損耗 '+loss.toFixed(1)+' kW（年約 '+(loss*8760).toFixed(0)+' kWh）',ok:eff>=90,msg:eff<90?'兩段總效率偏低，先比對哪一段漏最多':'轉換損耗在模型容許帶，可記錄驗收'}}}}
+let powerTimer=0
+function powerLiveText(){let m=powerModel(clock);return '即時讀數 '+m.at+'：'+m.volt.toFixed(1)+' V · '+m.amp.toFixed(1)+' A · '+m.kw.toFixed(1)+' kW · 累計 '+m.kwh.toFixed(1)+' kWh · A 饋線 '+m.feederA.toFixed(1)+'/'+m.capA+' kW · B 饋線 '+m.feederB.toFixed(1)+'/'+m.capB+' kW（園區模型示意、未查證，不當正式依據）'}
+function powerStation(t){
+ let spec=POWER21[t.k];if(!spec)return details(t)
+ S.extra.power21=S.extra.power21||{}
+ let saved=S.extra.power21[t.k]||{},vals={}
+ spec.fields.forEach(([k,,,,,def])=>vals[k]=saved[k]??def)
+ let crew=roster.slice(1).find(a=>a.role===t.role)
+ let hist=(S.extra.power21Hist||[]).slice(0,8).map(r=>tile('21-'+r.k+' '+r.name,(r.ok?'✓ ':'✗ ')+r.result+' · D'+r.day+' '+r.at,()=>powerStation(z.items.find(x=>x.k===r.k)))).join('')
+ show('21 機櫃供電站 / '+t.k+' · 園區模型示意',spec.title,
+  para(t.act+'。流程：讀數 → 試算 → 驗收記錄。調整滑桿即時計算；所有數值為園區模型示意、未查證，不當正式依據。')
+  +'<div id="powerLive" class="flag" role="status"></div>'
+  +small('已操作 '+mem(t)+' 次 · 全園工位進度 '+operatedStations()+'/'+stationTotal+(crew?' · 當班角色：'+crew.name+'（'+crew.role+'）· '+crew.pose:''))
+  +small(spec.formula)
+  +spec.fields.map(([k,label,min,max,unit,,step])=>'<label>'+label+'　<span id="pv-'+k+'"></span><input id="pi-'+k+'" type="range" min="'+min+'" max="'+max+'" step="'+(step||'any')+'" value="'+vals[k]+'" aria-label="'+label+'"></label>').join('')
+  +'<div id="powerOut" class="flag" role="status"></div>'
+  +row(btn('記錄並連動角色',()=>{
+   spec.fields.forEach(([k])=>vals[k]=+$('pi-'+k).value)
+   let r=spec.calc(vals)
+   S.extra.power21[t.k]={...vals,result:r.out,ok:r.ok,day:S.day,at:timeString()}
+   S.extra.power21Hist=[{k:t.k,name:spec.title,result:r.out,ok:r.ok,day:S.day,at:timeString()},...(S.extra.power21Hist||[])].slice(0,24)
+   S.extra['data21-'+t.k]={n:(S.extra['data21-'+t.k]?.n||0)+1,held:!r.ok}
+   if(crew){crew.say=clock+3;crew.gesture=r.ok?'交談':'揮手'}
+   tick(t);log('21-'+t.k+' '+spec.title+'：'+r.out+(r.ok?'（驗收）':'（待處理）'));save();tone();updateHud();powerStation(t)
+  },'on'),+t.k<=5?btn('S1 現場工單',()=>stationD('21'+t.k)):'',btn('回工位清單',()=>worklist(1)))
+  +row(...Object.keys(POWER21).map(k=>btn(k+' '+POWER21[k].title,()=>powerStation(z.items.find(x=>x.k===k)),k===t.k?'on':'')))
+  +(hist?h2('本供電站記錄歷史（重新整理仍保留）')+hist:small('尚無記錄：按下「記錄並連動角色」後會出現在這裡。')))
+ const upd=()=>{spec.fields.forEach(([k,,,,unit])=>{vals[k]=+$('pi-'+k).value;$('pv-'+k).textContent=(Math.round(vals[k]*100)/100)+' '+unit});let r=spec.calc(vals);$('powerOut').textContent=r.out+' — '+r.msg}
+ spec.fields.forEach(([k])=>$('pi-'+k).oninput=upd);upd()
+ let liveEl=$('powerLive');liveEl.textContent=powerLiveText()
+ clearInterval(powerTimer);powerTimer=setInterval(()=>{let el=$('powerLive');if(!el){clearInterval(powerTimer);return}el.textContent=powerLiveText()},1000)
+}
+
 function details(t){
  if(!t)return;selectObj(t);let code=tag(t),ns=N.filter(n=>n.area===z.id&&n.spot===t.k),held=inter(t),q=S.extra['data'+code],j=+t.k
  let status=flag(t)?'檢修中':held?'與 '+held+' 共用操作帶，已鎖定':S.fault[z.id]?'故障停用':'已操作 '+mem(t)+' 次'

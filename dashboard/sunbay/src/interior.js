@@ -30,7 +30,38 @@ function rackPanelMat(t){
 function tickRackScreens(time){
  if(!rackScreens.length||time-rackClock<.45)return
  rackClock=time
- for(let s of rackScreens){let cv=s.m.map.image;s.draw(cv.getContext('2d'),512,544,time);cv._pixels=null;s.m.map.needsUpdate=true}
+ for(let s of rackScreens){let cv=s.m.map.image;s.draw(cv.getContext('2d'),cv.width,cv.height,time);cv._pixels=null;s.m.map.needsUpdate=true}
+}
+// 21 機櫃供電站即時讀數（確定性園區模型示意、未查證，不當正式依據）：依園區時間/時段變化
+function powerModel(sec=0){
+ let mins=S.time,h=mins/60,dayCurve=.62+.38*Math.sin((h-7)/24*2*pi),load=58+52*Math.max(.18,dayCurve)+3.2*Math.sin(sec*.9)+1.6*Math.sin(sec*2.7+1)
+ let kw=Math.max(24,load),pf=.93+.02*Math.sin(sec*.35),volt=415+4*Math.sin(sec*.5+2),amp=kw*1000/(Math.sqrt(3)*volt*pf)
+ let shareA=.54+.05*Math.sin(mins/47),kwh=(S.day-1)*1960+kw*h*.86+mins*.42
+ return {volt,amp,kw,kwh,pf,feederA:kw*shareA,feederB:kw*(1-shareA),capA:120,capB:120,at:timeString()}
+}
+function powerPanelMat(t){
+ let seed=hash(t.k+t.n)
+ let draw=(c,W,H,time)=>{
+  let m=powerModel(time),tickN=Math.floor(time*2)
+  c.fillStyle='#10243a';c.fillRect(0,0,W,H)
+  c.fillStyle='#1b3a5c';c.fillRect(0,0,W,56)
+  print(c,'21-'+t.k+'  '+t.n,18,29,27,'#aee9d8',400)
+  for(let led=0;led<3;led++){let on=((seed+led*7+tickN*(led+1))%4)!==0;c.fillStyle=!on?'#33506e':led===2?'#ffb454':'#5cf2a0';c.beginPath();c.arc(448+led*24,28,7,0,7);c.fill()}
+  let rows=[['電壓',m.volt.toFixed(1)+' V'],['電流',m.amp.toFixed(1)+' A'],['即時功率',m.kw.toFixed(1)+' kW'],['累計電量',m.kwh.toFixed(1)+' kWh'],['功率因數',m.pf.toFixed(2)]]
+  rows.forEach(([k,v],i)=>{let y=80+i*42;c.fillStyle=i%2?'#18334f':'#1e4066';c.fillRect(18,y-20,476,38);print(c,k,30,y,24,'#9fd8e8');print(c,v,300,y,27,'#fff3cf',180)})
+  ;[['A 饋線',m.feederA,m.capA,'#59d8ff'],['B 饋線',m.feederB,m.capB,'#5cf2a0']].forEach(([k,v,cap,col],i)=>{
+   let y=286+i*50;print(c,k+'  '+v.toFixed(1)+' / '+cap+' kW',18,y,23,milk,300)
+   c.fillStyle='#0d1c2c';c.fillRect(18,y+18,476,20);c.fillStyle=col;c.fillRect(18,y+18,476*Math.min(1,v/cap),20)
+  })
+  print(c,m.at+' · 園區模型示意、未查證',18,382,20,'#ffd98a',470)
+ }
+ let m=painting(512,400,c=>draw(c,512,400,0))
+ rackScreens.push({m,draw,seed})
+ return m
+}
+function powerScreen(p,x,y,b,w,h,t){
+ cube(p,x,y,b-.04,w+.064,h+.061,.078,'#31485e')
+ return mesh(p,quadG,powerPanelMat(t),x,y,b+.004,w,h)
 }
 
 const towards={S:0,N:pi,E:pi/2,W:-pi/2}
@@ -102,6 +133,11 @@ function inside(r){
  if(t.k==='M01'||t.k==='M02')for(let i=-2;i<=2;i++)cube(ceiling,x,h-.052,b+i*.045,.47,.015,.019,ink)
  t.height=h
  }
+ if(r.id===21){
+  stick(g,[2.65,4.15],[12.6,4.15],.045,.09,.16,'#59d8ff');stick(g,[2.65,4.32],[12.6,4.32],.045,.09,.16,'#5cf2a0')
+  for(let x of [2.65,6.05,9.6,12.6]){stick(g,[x,3.9],[x,4.4],.05,.1,.2,brass);cube(g,x,.14,4.24,.34,.28,.3,'#31485e');cube(g,x,.3,4.24,.2,.05,.2,'#ffb454',false)}
+  stick(g,[7.8,4.3],[7.8,8.6],.04,.08,.14,coral);stick(g,[9.6,4.3],[10.6,8.7],.04,.08,.14,blue)
+ }
  batch(g);batch(ceiling);ceiling.visible=false
 }
 function fixture(p,t){
@@ -113,7 +149,7 @@ function fixture(p,t){
  legs();B(0,.66,0,w-.05,.105,d-.065,accent);B(0,.747,0,w,.087,d,s==='bench'?metal:wood)
  if(s==='desk'||s==='deck'||s==='scope'){
  let m=Math.min(1.21,w*.76);B(0,.9,-d*.2,.071,.31,.079,ink)
- panel(g,0,1.19,-d*.2,m,Math.min(.625,m*.65),t)
+ ;(z.id===21?powerScreen:panel)(g,0,1.19,-d*.2,m,Math.min(.625,m*.65),t)
  B(0,.806,d*.16,w*.54,.034,.16,black)
  for(let i=0;i<7;i++)B((i-3)*w*.068,.827,d*.16,.023,.016,.11,stone)
  L(-w*.38,.887,d*.25,.11,.185,milk);L(-w*.38,.985,d*.25,.083,.01,'#7d4e39')
@@ -139,6 +175,7 @@ function fixture(p,t){
  let islib=z.id===4&&(/^B0/.test(t.n)||t.k==='02'),flip=w<d&&s!=='cart'
  if(flip){g.rotation.y+=pi/2;[w,d]=[d,w]}
  B(0,.12,0,w*.94,.18,d*.86,ink);B(0,h,0,w,.06,d,wood)
+ if(z.id===21){B(0,h-.1,d*.52,w*.92,.055,.03,'#5cf2a0');for(let i=0;i<Math.max(2,Math.round(w*2));i++)B((i/(Math.max(2,Math.round(w*2))-1)-.5)*w*.8,h*.62,d*.52,.16,.3,.04,[glass,brass,coral,blue][i%4])}
  for(let k of [-1,1])B(k*(w/2-.032),h/2,0,.06,h,d,accent)
  if(s==='shelf'||islib||s==='cart'){
  let rows=islib?5:s==='cart'?2:3
@@ -159,13 +196,13 @@ function fixture(p,t){
  h=s==='access'?1.57:2.07
  B(0,.1,0,w,.18,d,ink);B(0,h*.51,-d*.15,w*.97,h*.93,.12,accent)
  if(s==='curve'||s==='baffle'){B(0,h/2,0,w*.96,h,.1,milk);B(0,.09,.08,w,.1,d,milk)}
- else {panel(g,0,h*.62,.05,w*.93,Math.min(1.32,w*.66),t);B(0,h+.01,0,w,.055,d*.85,brass)}
+ else {(z.id===21?powerScreen:panel)(g,0,h*.62,.05,w*.93,Math.min(1.32,w*.66),t);B(0,h+.01,0,w,.055,d*.85,brass)}
  }else if(s==='speaker'||s==='power'||s==='rack'){
  h=s==='speaker'?1.25:s==='rack'?2.12:1.65
  if(d>w*1.45&&s!=='speaker'){g.rotation.y+=pi/2;[w,d]=[d,w]}
- B(0,h*.5,0,w,h,d,z.id===12?'#31485e':ink);let cols=Math.max(1,Math.round(w/.76))
- if(z.id===12&&(s==='rack'||s==='power')){
-  let pm=rackPanelMat(t)
+ B(0,h*.5,0,w,h,d,(z.id===12||z.id===21)?'#31485e':ink);let cols=Math.max(1,Math.round(w/.76))
+ if((z.id===12||z.id===21)&&(s==='rack'||s==='power')){
+  let pm=z.id===21?powerPanelMat(t):rackPanelMat(t)
   mesh(g,quadG,pm,0,h*.52,d/2+.016,w*.97,h*.9)
   let back=mesh(g,quadG,pm,0,h*.52,-d/2-.016,w*.97,h*.9);back.rotation.y=pi
   let bar=cube(g,0,h+.045,0,w*.96,.07,.09,'#5cf2a0',false);bar.userData.live=true
@@ -173,8 +210,8 @@ function fixture(p,t){
  }
  for(let i=0;i<cols;i++){let c=(i-(cols-1)/2)*w/cols,u=w/cols
  B(c,h*.5,d*.495,u*.935,h*.94,.025,s==='power'?metal:black)
- if(s==='power'&&z.id!==12){B(c,1.24,d*.52,u*.75,.43,.07,accent);B(c,1.27,d*.56,u*.49,.19,.058,ink);for(let l=0;l<5;l++)B(c,.25+l*.065,d*.53,u*.56,.032,.03,stone);L(c, .84,d*.55,.117,.09,coral).rotation.x=pi/2}
- else if(s==='rack'&&z.id!==12){for(let l=0;l<13;l++){B(c,.18+l*.141,d*.506,u*.79,.08,.06,stone);B(c-u*.23,.18+l*.141,d*.54,u*.21,.025,.04,l%5?glass:coral)}}
+ if(s==='power'&&z.id!==12&&z.id!==21){B(c,1.24,d*.52,u*.75,.43,.07,accent);B(c,1.27,d*.56,u*.49,.19,.058,ink);for(let l=0;l<5;l++)B(c,.25+l*.065,d*.53,u*.56,.032,.03,stone);L(c, .84,d*.55,.117,.09,coral).rotation.x=pi/2}
+ else if(s==='rack'&&z.id!==12&&z.id!==21){for(let l=0;l<13;l++){B(c,.18+l*.141,d*.506,u*.79,.08,.06,stone);B(c-u*.23,.18+l*.141,d*.54,u*.21,.025,.04,l%5?glass:coral)}}
  else for(let l of [.37,.89])L(c,l,d*.52,.33,.08,stone).rotation.x=pi/2}
  }else if(s==='roller'||s==='coil'){
  h=.79;legs();B(0,.56,0,w,.27,d,accent);let n=Math.round(d*7)+1;for(let j=0;j<n;j++){let v=L(0,.739,(j-(n-1)/2)*d/n,.112,w*.93,metal);v.rotation.z=pi/2}
