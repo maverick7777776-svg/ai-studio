@@ -1364,7 +1364,8 @@ window.__ROSTER__ = [
    "工具櫃 studio kit shot \u003c網址或 html 檔> [--width 1280] [--height 800]",
    "hallmark",
    "img2threejs",
-   "gamedev-skills 六技能"
+   "gamedev-skills 六技能",
+   "3D 與前端檢查 skills/engineering/deep-refactor 的 D、E 線"
   ],
   "mind": {
    "asks": "使用者看到會怎麼想？",
