@@ -4,13 +4,14 @@
  *   post.render(scene, camera, { focus: 8, aperture: 1, blur: 0, bloom: 0.8, planet: null, punch: 0 });
  * 參數跟 CamMoves 回傳的鏡頭狀態同名，可以直接把 s 丟進來（缺的就用預設）。
  * 拍原畫（2.5D）時傳 tone: 0、grade: 0.3，原畫的色不會被電影調色洗掉。
- * 手機會自動降解析度、少取樣，不關效果。
+ * 手機少取樣，不降解析度、不關效果。
+ * 其他：vblur 上下甩鏡拖影、zblur 穿越變焦放射拖影、sharp 銳化（0–1）。
  */
 (function () {
   const T = window.THREE;
   function FilmPost(renderer, cfg = {}) {
     const lowGPU = cfg.low ?? (Math.min(screen.width, screen.height) < 700 || /Mobi|Android/i.test(navigator.userAgent));
-    const scale = cfg.scale ?? (lowGPU ? 0.85 : 1);
+    const scale = cfg.scale ?? 1;   // 手機也用滿解析度（Quan：會模糊）；省效能靠少取樣，不靠降解析度
     const quadScene = new T.Scene(), quadCam = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1), quad = new T.Mesh(new T.PlaneGeometry(2, 2)); quad.frustumCulled = false; quadScene.add(quad);
     const mkRT = (w, h, o = {}) => new T.WebGLRenderTarget(w, h, Object.assign({ type: T.HalfFloatType, minFilter: T.LinearFilter, magFilter: T.LinearFilter, depthBuffer: false }, o));
     let W = 1, H = 1, rt, rtPlanet, b1, b2, b3, b4;
@@ -37,11 +38,11 @@
           gl_FragColor = vec4(textureCube(env, vec3(-d.x, d.y, d.z)).rgb, 1.0); }` });
     const comp = new T.ShaderMaterial({
       uniforms: { tC: { value: null }, tD: { value: null }, tB1: { value: null }, tB2: { value: null }, useD: { value: 1 }, near: { value: 0.1 }, far: { value: 100 }, focus: { value: 10 }, aperture: { value: 0 },
-        res: { value: new T.Vector2() }, mblur: { value: 0 }, bloom: { value: 0.8 }, vig: { value: 0.32 }, grain: { value: 0.035 }, time: { value: 0 }, expo: { value: 1 }, punch: { value: 0 }, tone: { value: 1 }, grade: { value: 1 },
+        res: { value: new T.Vector2() }, mblur: { value: 0 }, vblur: { value: 0 }, zblur: { value: 0 }, sharp: { value: 0 }, bloom: { value: 0.8 }, vig: { value: 0.32 }, grain: { value: 0.035 }, time: { value: 0 }, expo: { value: 1 }, punch: { value: 0 }, tone: { value: 1 }, grade: { value: 1 },
         lift: { value: new T.Color(0x140c22) }, warm: { value: new T.Color(0xfff0dc) }, maxCoc: { value: lowGPU ? 9 : 14 } },
       vertexShader: VS, depthTest: false, depthWrite: false, toneMapped: false,
       fragmentShader: `uniform sampler2D tC; uniform sampler2D tD; uniform sampler2D tB1; uniform sampler2D tB2; uniform float useD;
-        uniform float near; uniform float far; uniform float focus; uniform float aperture; uniform vec2 res; uniform float mblur; uniform float bloom; uniform float vig; uniform float grain; uniform float time; uniform float expo; uniform float punch; uniform float tone; uniform float grade;
+        uniform float near; uniform float far; uniform float focus; uniform float aperture; uniform vec2 res; uniform float mblur; uniform float vblur; uniform float zblur; uniform float sharp; uniform float bloom; uniform float vig; uniform float grain; uniform float time; uniform float expo; uniform float punch; uniform float tone; uniform float grade;
         uniform vec3 lift; uniform vec3 warm; uniform float maxCoc; varying vec2 vUv;
         float lin(float d){ return (near * far) / (far - d * (far - near)); }
         float coc(vec2 uv){ if (useD < 0.5 || aperture <= 0.0) return 0.0; float z = lin(texture2D(tD, uv).r); return clamp(aperture * abs(z - focus) / max(z, 0.001) * maxCoc * 2.2, 0.0, maxCoc); }
@@ -54,9 +55,18 @@
             for (int i = 0; i < 24; i++) { float fi = float(i); float r = sqrt((fi + 0.5) / 24.0) * c0; float a = fi * 2.39996;
               vec2 o = vec2(cos(a), sin(a)) * r * px; float cs = coc(vUv + o); float w = smoothstep(r - 1.0, r + 1.0, max(cs, c0 * 0.5)); acc += texture2D(tC, vUv + o).rgb * w; wsum += w; }
             col = acc / wsum;
-          } else col = texture2D(tC, vUv).rgb;
+          } else {
+            col = texture2D(tC, vUv).rgb;
+            if (sharp > 0.0) {   // 銳化：原畫放大後邊緣更清楚（只在沒有景深的地方）
+              vec3 nb = texture2D(tC, vUv + vec2(px.x, 0.0)).rgb + texture2D(tC, vUv - vec2(px.x, 0.0)).rgb + texture2D(tC, vUv + vec2(0.0, px.y)).rgb + texture2D(tC, vUv - vec2(0.0, px.y)).rgb;
+              col = max(col + (col - nb * 0.25) * sharp, 0.0); }
+          }
           if (abs(mblur) > 0.01) {   // 甩鏡：水平方向拖影
             vec3 acc = col; for (int i = 1; i <= 12; i++) { float k = float(i) / 12.0 - 0.5; acc += texture2D(tC, vUv + vec2(k * mblur * 0.09, 0.0)).rgb; } col = acc / 13.0; }
+          if (abs(vblur) > 0.01) {   // 上下甩鏡（穿樓層）：垂直拖影
+            vec3 acc = col; for (int i = 1; i <= 12; i++) { float k = float(i) / 12.0 - 0.5; acc += texture2D(tC, vUv + vec2(0.0, k * vblur * 0.09)).rgb; } col = acc / 13.0; }
+          if (zblur > 0.01) {   // 穿越變焦：往中心放射的拖影
+            vec3 acc = col; vec2 dc = vUv - 0.5; for (int i = 1; i <= 12; i++) { float k = float(i) / 12.0; acc += texture2D(tC, 0.5 + dc * (1.0 - k * zblur * 0.12)).rgb; } col = acc / 13.0; }
           col += (texture2D(tB1, vUv).rgb * 0.7 + texture2D(tB2, vUv).rgb * 0.9) * bloom;
           col *= expo * (1.0 + punch * 0.6);
           col = mix(clamp(col, 0.0, 1.0), aces(col), tone);   // 拍原畫時 tone=0，保留原畫的色
@@ -84,7 +94,7 @@
         blur.uniforms.t.value = b1.texture; blur.uniforms.dir.value.set(2 / b3.width, 0); pass(blur, b3); blur.uniforms.t.value = b3.texture; blur.uniforms.dir.value.set(0, 2 / b3.height); pass(blur, b4);
         const u = comp.uniforms;
         u.tC.value = src; u.tB1.value = b1.texture; u.tB2.value = b4.texture; u.near.value = camera.near; u.far.value = camera.far;
-        u.focus.value = o.focus ?? 10; u.aperture.value = o.aperture ?? 0; u.res.value.set(W, H); u.mblur.value = o.blur || 0; u.bloom.value = o.bloom ?? 0.8;
+        u.focus.value = o.focus ?? 10; u.aperture.value = o.aperture ?? 0; u.res.value.set(W, H); u.mblur.value = o.blur || 0; u.vblur.value = o.vblur || 0; u.zblur.value = o.zblur || 0; u.sharp.value = o.sharp || 0; u.bloom.value = o.bloom ?? 0.8;
         u.vig.value = o.vignette ?? 0.32; u.grain.value = o.grain ?? 0.03; u.time.value = time; u.expo.value = o.exposure ?? 1; u.punch.value = o.punch || 0; u.tone.value = o.tone ?? 1; u.grade.value = o.grade ?? 1;
         pass(comp, null);
       },
