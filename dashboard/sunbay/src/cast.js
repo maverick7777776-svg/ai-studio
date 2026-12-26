@@ -1,5 +1,5 @@
 const names='禾禾 阿澈 米可 小律 若晴 祐寧 采書 晨光 小硯 秋實 季安 允文 窩窩 思梅 霏霏 映青 麥仔 可露 拾光 阿影 悠里 阿箱 小牧 星湛 陶陶 知夏 佑城 小米 椒鹽 小晶 光舟 葉子 十瓦 阿錫 水澄 熱可 阿軸 芽芽 阿凱 冬冬 燈燈 穆川 定海 星汐 觀漂令 霽陽 巡脈人 遠星 秤島匠 春雨 遠鏡客 小氫 澄澄 樂樂 蘇木 達達'.split(' ')
-const cast=[{id:0,name:'晴灣旅人',role:'玩家',home:1},...names.map((name,j)=>({name,id:j+1,home:j<52?1+Math.floor(j/2):0,role:j<52?R[1+Math.floor(j/2)].actors[j%2]:['總務秘書','材料快遞','園區巡檢','導覽志工'][j-52]}))]
+const cast=[{id:0,name:'晴灣旅人',role:'玩家',home:1},...names.map((name,j)=>({name,id:j+1,home:j<52?1+Math.floor(j/2):0,role:j<52?R[1+Math.floor(j/2)].actors[j%2]:['總務秘書','材料快遞','園區巡檢','導覽志工'][j-52]})),{id:57,name:'迎賓阿棠',home:27,role:R[27].actors[0]},{id:58,name:'導覽小樓',home:27,role:R[27].actors[1]}]
 function skinActor(c,p,theta=0){
  let g=group(world,...[p[0],0,p[1]],theta),k=c.id,face=['#f8cda4','#ffd5ae','#e6aa7b','#c58660','#ffd1a0'][k%5],hair=['#342735','#693c28','#a55d37','#202e45','#71605e','#433536'][k%6],color=k?['#297486','#d17851','#544e89','#236e60','#e1a33f','#356593','#d26777'][k%7]:'#e38032',body=group(g),head=group(body,0,1.02,0),eyes=group(head),arms=[],legs=[],hand=group(body),main=group(head)
  const dot=(x,y,b,a,h,d,C)=>ball(main,x,y,b,a,h,d,C)
@@ -62,8 +62,12 @@ function newCrowd(){
  let ix=0
  for(let t of [...options,...candidates]){
   if(occupied.some(p=>dist(t.op,p)<1.24)||dist(player.p,t.op)<1.02||z.doors.some(d=>dist(t.op,d)<1.09))continue
-  let member=cast[z.id*2-1+ix],p=nav.snap(t.op),a=skinActor(member,p,towards[t.side]+pi)
-  a.station=t;a.job=['sink','bench'].includes(t.type)?(z.id===9||z.id===7?'沖煮':'維修'):t.type==='piano'?'演奏':z.id===6?'開會':z.id===3?'看盤':'工作'
+  let member=cast.filter(c=>c.id&&c.home===z.id)[ix]||cast[z.id*2-1+ix],p=nav.snap(t.op)
+  // 12 機房／21 供電站：當班角色站到走道面對設備，身體與名牌對齊、不被桌櫃遮住（修幽靈名牌）
+  if(z.id===12)p=t.k==='01'?[6.35,10.85]:t.k==='05'?[14.35,9.15]:p
+  if(z.id===21)p=ix===0?[4.7,5.35]:[10.9,5.15]
+  let a=skinActor(member,p,z.id===12?.5:z.id===21?pi+.35:towards[t.side]+pi)
+  a.station=t;a.job=(z.id===12||z.id===21)?'維修':['sink','bench'].includes(t.type)?(z.id===9||z.id===7?'沖煮':'維修'):t.type==='piano'?'演奏':z.id===6?'開會':z.id===3?'看盤':'工作'
   if(!['沖煮','維修'].includes(a.job)){let c=group(world);seat(c,p[0],p[1],a.yaw,z.tint);batch(c)}
   occupied.push(p);roster.push(a)
   if(++ix===2)break
@@ -76,6 +80,8 @@ function newCrowd(){
  for(let a of roster)pose(a,a.job||'站立',0)
 }
 function patrol(r,i){
+ // 21 巡行走中央走道，身體可見、名牌貼著人，不穿進機櫃
+ if(r.id===21)return i%2?[[13.2,5.15],[9.6,5.35],[6.05,5.15],[2.65,5.35],[6.05,5.6],[9.6,5.6]]:[[2.65,5.35],[6.05,5.15],[9.6,5.35],[13.2,5.15],[9.6,5.6],[6.05,5.6]]
  if(!r.id)return [[[-10,15],[1,9],[10,12],[-6,18]],[[10,18],[-2,15],[-9,11],[3,10]],[[8,23],[1,20],[-7,27],[0,32]],[[17,12],[13,22],[19,24],[26,17]]][i%4]
  let p=r.items.filter(t=>t.op);return [0,1,2,3,4].map((x)=>p[(i*4+x*(i+2)+1)%p.length].op)
 }

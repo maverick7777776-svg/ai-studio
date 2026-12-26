@@ -1,10 +1,10 @@
 let atlasFilter=1,flowFilter=0,flowPhase=0,chainTerm='',srch='',stockRef='',goalLabel='',chosenN
 function atlas(f=atlasFilter){
  if(typeof f!=='number')f=atlasFilter;atlasFilter=f
- show('SUNBAY   /   26 + 1','園區導覽',row(btn('戶外廣場',()=>enter(0),'on'),...[0,1,2].map((v)=>btn(['全部','第一季','第二季'][v],()=>atlas(v),f===v?'on':'')),btn('樓層索引',floors))+small('全區開放參觀。'+(S.season===2?'第二季生產已解鎖。':'完成一筆第一季交件，與一位同事交談後解鎖第二季生產。'))+'<div class="cards">'+R.slice(1).filter(r=>!f||r.s===f).map(r=>tile(r.no+'　'+r.name+' · S'+r.s,r.shape+'　'+(S.visits[r.id]?'已到訪':'探索'),()=>enter(r.id),z===r?'on':'')).join('')+'</div>',true)
+ show('SUNBAY   /   27 + 1','園區導覽',row(btn('戶外廣場',()=>enter(0),'on'),...[0,1,2].map((v)=>btn(['全部','第一季','第二季'][v],()=>atlas(v),f===v?'on':'')),btn('樓層索引',floors))+small('全區開放參觀。'+(S.season===2?'第二季生產已解鎖。':'完成一筆第一季交件，與一位同事交談後解鎖第二季生產。'))+'<div class="cards">'+R.slice(1).filter(r=>!f||r.s===f).map(r=>tile(r.no+'　'+r.name+' · S'+r.s,r.shape+'　'+(S.visits[r.id]?'已到訪':'探索'),()=>enter(r.id),z===r?'on':'')).join('')+'</div>',true)
 }
 function floors(){
- let a=[['RF','景觀層',0],['9F','決策會議',6],['8F','製程調度',13],['7F','影像',10],['6F','創作',8],['5F','量價研究',3],['4F','研究治理',5],['3F','書庫',4],['2F','樂房',2],['1F','接待',1],['B1','物流',11],['B2','機房',12]]
+ let a=[['RF','景觀層',0],['9F','決策會議',6],['8F','製程調度',13],['7F','影像',10],['6F','創作',8],['5F','量價研究',3],['4F','研究治理',5],['3F','書庫',4],['2F','樂房',2],['1F','接待',1],['B1','物流',11],['B2','機房',12],['27','原本大樓',27]]
  show('01   /   樓層與分館','主樓樓層索引',para('依職能轉往 R02 分館。RF 開啟園區鳥瞰。')+'<div class="cards">'+a.map(([f,n,i])=>tile(f+'　'+n,R[i].name,()=>enter(i,null,i?'view':'bird'))).join('')+'</div>',true)
 }
 function exits(){
@@ -27,8 +27,8 @@ function searchAll(){
  show('F   /   依名稱或代碼','搜尋定位','<input id="query" placeholder="例　04-N01、燈、AX-01、金融街" value="'+safe(srch)+'" aria-label="搜尋全區">'+row(btn('圖書檢索',library),btn('日 K',()=>kline()),btn('樂房',music))+ '<div id="out"></div>')
  let q=$('query');q.oninput=()=>{srch=q.value;let v=q.value.trim().toUpperCase(),a=[]
  // 區名別名：園區無獨立健身區，健身/運動導向最接近的生活區並明示，不假裝有
- const ALIAS={2:'音樂 歌曲 樂房',3:'金融 股票 K線',4:'圖書 連結庫 書',7:'健身 運動 跑步 生活 住宅 休息 宿舍',9:'咖啡 吃飯 餐廳',16:'光纖 插損 回損 熔接 盤纖',20:'伺服器 總裝'}
- if(/健身|運動|跑步/.test(v))a.push(tile('無獨立健身區 → 07 濱水住宅（生活區）','園區目前沒有專門健身房；最接近的是生活／休息區。原本大樓內另有健身樓層，可從底部「原本大樓」進入。',()=>enter(7)))
+ const ALIAS={2:'音樂 歌曲 樂房',3:'金融 股票 K線',4:'圖書 連結庫 書',7:'健身 運動 跑步 生活 住宅 休息 宿舍',9:'咖啡 吃飯 餐廳',16:'光纖 插損 回損 熔接 盤纖',20:'伺服器 總裝',27:'原本大樓 大廳 樓層 迎賓 健身'}
+ if(/健身|運動|跑步/.test(v))a.push(tile('無獨立健身區 → 07 濱水住宅（生活區）','園區目前沒有專門健身房；最接近的是生活／休息區。原本大樓（27 區）內有健身樓層工位，可從底部「原本大樓」直接進入。',()=>enter(7)))
  for(let r of R)if(!v||r.no===v||r.name.includes(v)||(ALIAS[r.id]||'').toUpperCase().includes(v)||(r.purpose||'').includes(v))a.push(tile(r.no+' '+r.name,r.shape,()=>enter(r.id)))
  if(v){
  let dp=prodSearch(v);if(dp)a.push(dp)
@@ -92,8 +92,9 @@ function use(t){
  if(inter(t))return note('工位已互鎖')
  let viewKey=z.id,code=tag(t),j=+t.k
  if(S.fault[z.id])return
- if(t.k==='01')S.extra['d'+S.day+'-'+z.id]=true
- tick(t);tone()
+ // 只打開面板不算操作：計次改在真的按下記錄/確認/執行時（tick 由各面板記錄鈕與即時動作呼叫）
+ tone()
+ if(z.id===27&&ORIG[t.k])return originalStation(t)
  if(z.id===2&&j<=7)return activity(t)
  if(z.id===3&&j===4)return activity(t)
  if(z.id===3&&([1,2,3,5,6].includes(j)||['N01','N02','N08'].includes(t.k)))return kline()
@@ -101,15 +102,17 @@ function use(t){
  if(z.id===4&&j<=12){libQ='';libPage=0;libClass='';libFilter='';return library()}
  if(z.id===1&&j<=4){if(j===2)return floors();if(j===3)return searchAll();if(j===4){hide();moveTo(z.doors[3],()=>through(3));return}}
  if(z.id===16&&['01','02','03','04','05','N04','N05'].includes(t.k))return fiberLab(t)
+ if(z.id===12&&SERVER[t.k])return serverRoom(t)
+ if(z.id===21&&POWER21[t.k])return powerStation(t)
  if(t.type==='top'){
   if(t.k==='M07')return schedule()
   if(t.k==='M05')return exits()
-  if(t.k==='M03'||t.k==='M08'){route(4);hide();return note('演練 · 退場路線已顯示')}
-  if(t.k[0]==='L'){S.extra.dim=!S.extra.dim;lighting()}
+  if(t.k==='M03'||t.k==='M08'){tick(t);route(4);hide();return note('演練 · 退場路線已顯示')}
+  if(t.k[0]==='L'){tick(t);S.extra.dim=!S.extra.dim;lighting()}
  }
- if(t.type==='prop'){S.extra['mark'+code]=!S.extra['mark'+code];S.log.unshift('物件'+(S.extra['mark'+code]?'已登記 ':'歸位 ')+t.n);save()}
+ if(t.type==='prop'){tick(t);S.extra['mark'+code]=!S.extra['mark'+code];S.log.unshift('物件'+(S.extra['mark'+code]?'已登記 ':'歸位 ')+t.n);save()}
  if(t.op&&(!Number.isFinite(j)||j>5)){
- let q=S.extra['data'+code]||{n:0,held:false};q.n++;q.held=!q.held;S.extra['data'+code]=q
+ tick(t);let q=S.extra['data'+code]||{n:0,held:false};q.n++;q.held=!q.held;S.extra['data'+code]=q
  if(/椅|凳|榻|沙發|床鋪/.test(t.n)){hide();moveTo(target(t),()=>{sitDown(t);note('已入座 · 移動離席')});return}
  }
  if(t.op&&j<=5&&Z1[z.no])return stationD(z.no+t.k)
@@ -129,7 +132,7 @@ function consoleStation(t){
  S.extra['batch'+z.id]=batch;record(t,'交付 '+batch.lot+' · '+batch.output);S.lots['zone'+z.id]=z.io[1];log('完成 '+z.name+' 批次 '+run.lots+'　'+z.link)}
  S.extra[key]=run;S.extra[t.field]={at:S.day,x:run.x,result:calc(z.id,run.x)};log(t.n+'　'+field+' '+run.x+u)
  if(!run.step)show(z.name,'完成交件',flagBox(z.io[1])+para(z.link)+row(btn('查看紀錄',tasks),btn('再次操作',()=>details(rr[0]))))
- else{let next=rr[run.step];selectObj(next);details(next)}
+ else{tick(t);let next=rr[run.step];selectObj(next);details(next)}
  },'on'),btn('模擬故障',()=>{S.fault[z.id]=1;log(z.name+'　停機');details(t)}))+para(z.io[2])+small(z.link))
  const update=()=>{let x=+$('slider').value;$('value').textContent=x+' '+u;$('computed').textContent=out+'　'+calc(z.id,x)+' '+unit;if(z.id===8)$('computed').style.borderLeft='40px solid hsl('+x+' 55% 47%)'}
  $('slider').oninput=update;update()
@@ -156,14 +159,111 @@ function fiberLab(t){
    let r=spec.calc(vals);S.extra.fiber[t.k]={...vals,result:r.out,ok:r.ok,day:S.day,at:timeString()}
    S.extra['data16-'+t.k]={n:(S.extra['data16-'+t.k]?.n||0)+1,held:!r.ok}
    if(crew){crew.say=clock+3;crew.gesture=r.ok?'交談':'揮手'}
-   log('16-'+t.k+' '+spec.title+'：'+r.out+(r.ok?'（放行）':'（退回複檢）'));save();tone();fiberLab(t)
+   tick(t);log('16-'+t.k+' '+spec.title+'：'+r.out+(r.ok?'（放行）':'（退回複檢）'));save();tone();updateHud();fiberLab(t)
  },'on'),btn('回工位清單',()=>worklist(1)))+(hist?h2('本廠已記錄工位')+hist:''))
  const upd=()=>{spec.fields.forEach(([k,,, ,unit])=>{vals[k]=+$('fi-'+k).value;$('fv-'+k).textContent=vals[k]+' '+unit});let r=spec.calc(vals);$('fiberOut').textContent=r.out+' — '+r.msg}
  spec.fields.forEach(([k])=>$('fi-'+k).oninput=upd);upd()
 }
+// 12 運算機房可操作工位（取樣→估算→驗收流程；原創園區模型示意、未查證，不當正式依據，不含真實公司數據）
+const SERVER={
+ '01':{title:'效能取樣台',formula:'公式：估算 FPS＝1000÷平均幀時(ms)；取樣總長＝樣本數×間隔÷1000(秒)。白話：每張畫面花越少毫秒，畫面越順；樣本太少，結論容易被偶然波動騙。',
+  fields:[['samples','樣本數',10,600,'個',120,10],['interval','取樣間隔',5,100,'ms',16,1],['frame','平均幀時',4,50,'ms',16,1]],
+  calc:v=>{let fps=1000/v.frame,total=v.samples*v.interval/1000;return{out:'估算 '+fps.toFixed(1)+' FPS · 取樣總長 '+total.toFixed(2)+' 秒',ok:fps>=30&&v.samples>=60,msg:fps<30?'幀時太長、畫面會卡，先降畫質或查熱 throttling（模型）':v.samples<60?'樣本太少，先取滿 60 個再下結論':'取樣量與幀時都在模型容許帶，可記錄驗收'}}},
+ '02':{title:'冷通道機櫃列 · 功耗與散熱估算',formula:'公式：IT 功耗＝機櫃數×每櫃功耗；總功耗＝IT 功耗×冷卻倍率；需移熱≈IT 功耗（電最後幾乎都變成熱）。白話：冷卻倍率越接近 1，額外花在冷卻的電越少。',
+  fields:[['racks','機櫃數',1,24,'櫃',8,1],['per','每櫃功耗',2,20,'kW',8,.5],['pue','冷卻倍率',1.05,1.8,'倍',1.3,.05]],
+  calc:v=>{let it=v.racks*v.per,total=it*v.pue;return{out:'IT 功耗 '+it.toFixed(1)+' kW · 總功耗 '+total.toFixed(1)+' kW · 需移熱約 '+it.toFixed(1)+' kW',ok:v.pue<=1.45,msg:v.pue>1.45?'冷卻倍率偏高，冷卻額外耗電 '+(total-it).toFixed(1)+' kW，先查冷熱通道混風':'冷卻倍率在模型容許帶，可記錄驗收'}}},
+ '03':{title:'熱回風機櫃列 · 冷熱通道對照',formula:'公式：溫差＝熱通道溫度−冷通道溫度。白話：冷風進、熱風出，溫差拉得開代表冷熱沒有混在一起；熱通道超過上限就要先處理。',
+  fields:[['cold','冷通道溫度',16,30,'°C',22,.5],['hot','熱通道溫度',24,45,'°C',34,.5],['limit','熱通道上限',30,50,'°C',40,1]],
+  calc:v=>{let dt=v.hot-v.cold;return{out:'冷熱溫差 '+dt.toFixed(1)+' K · 熱通道 '+v.hot+'°C（上限 '+v.limit+'°C）',ok:v.hot<=v.limit&&dt>=6,msg:v.hot>v.limit?'熱通道超上限，先降載或加強回風再驗收':dt<6?'溫差太小，冷熱可能混風，查封堵盲板與通道門':'冷熱分離正常，可記錄驗收'}}},
+ '04':{title:'供電與儲能櫃 · 容量規劃',formula:'公式：剩餘櫃位＝櫃位總數−已用櫃位；可撐月數＝剩餘櫃位÷每月新增。白話：先看還剩多少格，再看照現在速度幾個月會用完，提早擴充才不會卡住上線。',
+  fields:[['total','櫃位總數',10,200,'櫃',80,1],['used','已用櫃位',0,200,'櫃',52,1],['growth','每月新增',1,20,'櫃',4,1]],
+  calc:v=>{let left=Math.max(0,v.total-v.used),months=left/v.growth,util=v.total?v.used/v.total*100:0;return{out:'剩餘 '+left+' 櫃 · 使用率 '+util.toFixed(0)+'% · 約可撐 '+months.toFixed(1)+' 個月',ok:v.used<=v.total&&months>=6,msg:v.used>v.total?'已用超過總數，數字先核對再規劃':months<6?'不到半年就滿，先排擴充或清退舊機':'容量餘裕足夠，可記錄驗收'}}},
+ '05':{title:'液冷監控台 · 移熱估算',formula:'公式：可移熱≈流量(L/min)÷60×4.18×進出水溫差(K)，單位 kW。白話：水流越快、進出溫差越大，能帶走的熱越多；要大於設備產生的熱才壓得住。',
+  fields:[['flow','冷卻液流量',10,300,'L/min',180,5],['dt','進出水溫差',1,20,'K',8,.5],['load','需移熱負載',10,300,'kW',90,5]],
+  calc:v=>{let cap=v.flow/60*4.18*v.dt,margin=cap-v.load;return{out:'可移熱約 '+cap.toFixed(1)+' kW · 餘裕 '+margin.toFixed(1)+' kW',ok:margin>=0,msg:margin<0?'移熱不足，先加大流量或降負載再驗收':'移熱餘裕足夠，可記錄驗收'}}}}
+function serverRoom(t){
+ let spec=SERVER[t.k];if(!spec)return details(t)
+ S.extra.server12=S.extra.server12||{}
+ let saved=S.extra.server12[t.k]||{},vals={}
+ spec.fields.forEach(([k,,,,,def])=>vals[k]=saved[k]??def)
+ let crew=roster.slice(1).find(a=>a.role===t.role)
+ let hist=(S.extra.server12Hist||[]).slice(0,8).map(r=>tile('12-'+r.k+' '+r.name,(r.ok?'✓ ':'✗ ')+r.result+' · D'+r.day+' '+r.at,()=>serverRoom(z.items.find(x=>x.k===r.k)))).join('')
+ show('12 運算機房 / '+t.k+' · 園區模型示意',spec.title,
+  para(t.act+'。流程：取樣 → 估算 → 驗收記錄。調整滑桿即時計算；所有數值為園區模型示意、未查證，不當正式依據。')
+  +small('已操作 '+mem(t)+' 次 · 全園工位進度 '+operatedStations()+'/'+stationTotal+(crew?' · 當班角色：'+crew.name+'（'+crew.role+'）· '+crew.pose:''))
+  +small(spec.formula)
+  +spec.fields.map(([k,label,min,max,unit,,step])=>'<label>'+label+'　<span id="sv-'+k+'"></span><input id="si-'+k+'" type="range" min="'+min+'" max="'+max+'" step="'+(step||'any')+'" value="'+vals[k]+'" aria-label="'+label+'"></label>').join('')
+  +'<div id="serverOut" class="flag" role="status"></div>'
+  +row(btn('記錄並連動角色',()=>{
+   spec.fields.forEach(([k])=>vals[k]=+$('si-'+k).value)
+   let r=spec.calc(vals)
+   S.extra.server12[t.k]={...vals,result:r.out,ok:r.ok,day:S.day,at:timeString()}
+   S.extra.server12Hist=[{k:t.k,name:spec.title,result:r.out,ok:r.ok,day:S.day,at:timeString()},...(S.extra.server12Hist||[])].slice(0,24)
+   S.extra['data12-'+t.k]={n:(S.extra['data12-'+t.k]?.n||0)+1,held:!r.ok}
+   if(crew){crew.say=clock+3;crew.gesture=r.ok?'交談':'揮手'}
+   tick(t);log('12-'+t.k+' '+spec.title+'：'+r.out+(r.ok?'（驗收）':'（待處理）'));save();tone();updateHud();serverRoom(t)
+  },'on'),btn('S1 現場工單',()=>stationD('12'+t.k)),btn('回工位清單',()=>worklist(1)))
+  +row(...Object.keys(SERVER).map(k=>btn(k+' '+SERVER[k].title.split(' ·')[0],()=>serverRoom(z.items.find(x=>x.k===k)),k===t.k?'on':'')))
+  +(hist?h2('本機房記錄歷史（重新整理仍保留）')+hist:small('尚無記錄：按下「記錄並連動角色」後會出現在這裡。')))
+ const upd=()=>{spec.fields.forEach(([k,,,,unit])=>{vals[k]=+$('si-'+k).value;$('sv-'+k).textContent=(Math.round(vals[k]*100)/100)+' '+unit});let r=spec.calc(vals);$('serverOut').textContent=r.out+' — '+r.msg}
+ spec.fields.forEach(([k])=>$('si-'+k).oninput=upd);upd()
+}
+// 21 機櫃供電站可操作工位（受電→整流→匯流排→備援→驗收；確定性園區模型示意、未查證，不當正式依據）
+const POWER21={
+ '01':{title:'受電計量',formula:'公式：三相功率 kW＝√3×電壓(V)×電流(A)×功率因數÷1000；電量 kWh＝kW×小時。白話：電壓電流越大、功率因數越接近 1，真正做功的電越多；累計多久就乘幾小時。',
+  fields:[['volt','電壓',360,480,'V',415,1],['amp','電流',20,320,'A',150,1],['pf','功率因數',.8,1,'',.95,.01],['hours','累計時數',1,24,'h',8,1]],
+  calc:v=>{let kw=Math.sqrt(3)*v.volt*v.amp*v.pf/1000;return{out:'即時功率 '+kw.toFixed(1)+' kW · '+v.hours+' 小時累計 '+(kw*v.hours).toFixed(1)+' kWh',ok:v.pf>=.9,msg:v.pf<.9?'功率因數偏低，無效電流佔容量，先查補償':'計量正常，可記錄驗收'}}},
+ '02':{title:'整流效率',formula:'公式：整流輸出＝輸入×效率；損耗＝輸入−輸出（變成熱）。白話：效率每差 1%，大功率下就是好幾 kW 變成熱要散掉。',
+  fields:[['input','整流輸入',10,200,'kW',110,1],['eff','整流效率',85,99,'%',96,.5]],
+  calc:v=>{let out=v.input*v.eff/100,loss=v.input-out;return{out:'整流輸出 '+out.toFixed(1)+' kW · 損耗熱 '+loss.toFixed(1)+' kW',ok:v.eff>=94,msg:v.eff<94?'效率偏低、損耗熱過大，先查模組負載分配':'效率在模型容許帶，可記錄驗收'}}},
+ '03':{title:'匯流排負載',formula:'公式：總負載＝A 饋線＋B 饋線；負載率＝總負載÷（A+B 容量）；不平衡＝|A−B|÷總負載。白話：兩條饋線要分得平均，一條先滿另一條還空著就是浪費又危險。',
+  fields:[['fa','A 饋線負載',0,160,'kW',58,1],['fb','B 饋線負載',0,160,'kW',47,1],['cap','每條饋線容量',60,200,'kW',120,5]],
+  calc:v=>{let total=v.fa+v.fb,rate=total/(2*v.cap)*100,imb=total?Math.abs(v.fa-v.fb)/total*100:0;return{out:'總負載 '+total.toFixed(0)+' kW · 負載率 '+rate.toFixed(0)+'% · 不平衡 '+imb.toFixed(0)+'%',ok:v.fa<=v.cap&&v.fb<=v.cap&&imb<=25,msg:v.fa>v.cap||v.fb>v.cap?'單條饋線超容量，先切換部分支路到另一條':imb>25?'兩條饋線不平衡，先重新分配支路':'匯流排負載正常，可記錄驗收'}}},
+ '04':{title:'備援切換',formula:'公式：可撐分鐘＝電池電量(kWh)×可用比例÷負載(kW)×60。白話：備援不是看電池多大，是看停電時能撐幾分鐘，夠切換與安全停機才算數。',
+  fields:[['load','備援負載',10,200,'kW',90,1],['batt','電池電量',10,400,'kWh',160,5],['usable','可用比例',50,100,'%',85,1]],
+  calc:v=>{let mins=v.batt*v.usable/100/v.load*60;return{out:'備援可撐約 '+mins.toFixed(0)+' 分鐘（'+(mins/60).toFixed(1)+' 小時）',ok:mins>=30,msg:mins<30?'可撐不到 30 分鐘，先降備援負載或補電池':'備援時間足夠，可記錄驗收'}}},
+ '05':{title:'負載驗收',formula:'公式：餘量＝取得供電−需求；餘量率＝餘量÷需求。白話：簽收前先確認拿到的電比需求多一截，尖峰才不會跳電。',
+  fields:[['demand','機櫃需求',10,240,'kW',105,1],['grant','取得供電',10,300,'kW',128,1]],
+  calc:v=>{let margin=v.grant-v.demand,rate=v.demand?margin/v.demand*100:0;return{out:'餘量 '+margin.toFixed(0)+' kW · 餘量率 '+rate.toFixed(0)+'%',ok:rate>=10,msg:margin<0?'取得供電不足，先回 22 申請配額':rate<10?'餘量不到一成，尖峰有風險，先降需求或增供電':'餘量足夠，可簽收記錄'}}},
+ '07':{title:'轉換損耗',formula:'公式：總效率＝第一段效率×第二段效率；輸出＝輸入×總效率；年損耗電量≈損耗 kW×8760 小時。白話：每多轉換一次就多漏一點，兩段乘起來才是真的到晶片的電。',
+  fields:[['input','輸入功率',10,200,'kW',110,1],['e1','第一段效率',85,99,'%',96,.5],['e2','第二段效率',85,99,'%',94,.5]],
+  calc:v=>{let eff=v.e1*v.e2/100,out=v.input*eff/100,loss=v.input-out;return{out:'總效率 '+eff.toFixed(1)+'% · 輸出 '+out.toFixed(1)+' kW · 損耗 '+loss.toFixed(1)+' kW（年約 '+(loss*8760).toFixed(0)+' kWh）',ok:eff>=90,msg:eff<90?'兩段總效率偏低，先比對哪一段漏最多':'轉換損耗在模型容許帶，可記錄驗收'}}}}
+let powerTimer=0
+function powerLiveText(){let m=powerModel(clock);return '即時讀數 '+m.at+'：'+m.volt.toFixed(1)+' V · '+m.amp.toFixed(1)+' A · '+m.kw.toFixed(1)+' kW · 累計 '+m.kwh.toFixed(1)+' kWh · A 饋線 '+m.feederA.toFixed(1)+'/'+m.capA+' kW · B 饋線 '+m.feederB.toFixed(1)+'/'+m.capB+' kW（園區模型示意、未查證，不當正式依據）'}
+function powerStation(t){
+ let spec=POWER21[t.k];if(!spec)return details(t)
+ S.extra.power21=S.extra.power21||{}
+ let saved=S.extra.power21[t.k]||{},vals={}
+ spec.fields.forEach(([k,,,,,def])=>vals[k]=saved[k]??def)
+ let crew=roster.slice(1).find(a=>a.role===t.role)
+ let hist=(S.extra.power21Hist||[]).slice(0,8).map(r=>tile('21-'+r.k+' '+r.name,(r.ok?'✓ ':'✗ ')+r.result+' · D'+r.day+' '+r.at,()=>powerStation(z.items.find(x=>x.k===r.k)))).join('')
+ show('21 機櫃供電站 / '+t.k+' · 園區模型示意',spec.title,
+  para(t.act+'。流程：讀數 → 試算 → 驗收記錄。調整滑桿即時計算；所有數值為園區模型示意、未查證，不當正式依據。')
+  +'<div id="powerLive" class="flag" role="status"></div>'
+  +small('已操作 '+mem(t)+' 次 · 全園工位進度 '+operatedStations()+'/'+stationTotal+(crew?' · 當班角色：'+crew.name+'（'+crew.role+'）· '+crew.pose:''))
+  +small(spec.formula)
+  +spec.fields.map(([k,label,min,max,unit,,step])=>'<label>'+label+'　<span id="pv-'+k+'"></span><input id="pi-'+k+'" type="range" min="'+min+'" max="'+max+'" step="'+(step||'any')+'" value="'+vals[k]+'" aria-label="'+label+'"></label>').join('')
+  +'<div id="powerOut" class="flag" role="status"></div>'
+  +row(btn('記錄並連動角色',()=>{
+   spec.fields.forEach(([k])=>vals[k]=+$('pi-'+k).value)
+   let r=spec.calc(vals)
+   S.extra.power21[t.k]={...vals,result:r.out,ok:r.ok,day:S.day,at:timeString()}
+   S.extra.power21Hist=[{k:t.k,name:spec.title,result:r.out,ok:r.ok,day:S.day,at:timeString()},...(S.extra.power21Hist||[])].slice(0,24)
+   S.extra['data21-'+t.k]={n:(S.extra['data21-'+t.k]?.n||0)+1,held:!r.ok}
+   if(crew){crew.say=clock+3;crew.gesture=r.ok?'交談':'揮手'}
+   tick(t);log('21-'+t.k+' '+spec.title+'：'+r.out+(r.ok?'（驗收）':'（待處理）'));save();tone();updateHud();powerStation(t)
+  },'on'),+t.k<=5?btn('S1 現場工單',()=>stationD('21'+t.k)):'',btn('回工位清單',()=>worklist(1)))
+  +row(...Object.keys(POWER21).map(k=>btn(k+' '+POWER21[k].title,()=>powerStation(z.items.find(x=>x.k===k)),k===t.k?'on':'')))
+  +(hist?h2('本供電站記錄歷史（重新整理仍保留）')+hist:small('尚無記錄：按下「記錄並連動角色」後會出現在這裡。')))
+ const upd=()=>{spec.fields.forEach(([k,,,,unit])=>{vals[k]=+$('pi-'+k).value;$('pv-'+k).textContent=(Math.round(vals[k]*100)/100)+' '+unit});let r=spec.calc(vals);$('powerOut').textContent=r.out+' — '+r.msg}
+ spec.fields.forEach(([k])=>$('pi-'+k).oninput=upd);upd()
+ let liveEl=$('powerLive');liveEl.textContent=powerLiveText()
+ clearInterval(powerTimer);powerTimer=setInterval(()=>{let el=$('powerLive');if(!el){clearInterval(powerTimer);return}el.textContent=powerLiveText()},1000)
+}
+
 function details(t){
  if(!t)return;selectObj(t);let code=tag(t),ns=N.filter(n=>n.area===z.id&&n.spot===t.k),held=inter(t),q=S.extra['data'+code],j=+t.k
- let status=flag(t)?'檢修中':held?'與 '+held+' 共用操作帶，已鎖定':S.fault[z.id]?'故障停用':mem(t)?'已操作 '+mem(t)+' 次':'可使用'
+ let status=flag(t)?'檢修中':held?'與 '+held+' 共用操作帶，已鎖定':S.fault[z.id]?'故障停用':'已操作 '+mem(t)+' 次'
  let inspect=t.type==='prop'?'取用／歸位':t.type==='top'?'檢視／切換':/椅|沙發|長凳/.test(t.n)?'入座':j<=5?'操作設備':q?.held?'覆核歸位':'執行並登記'
  show(z.name+'　/　'+code+'　'+t.cls,t.n,stationEntry(t)+flagBox(t.act)+small(status+' · '+t.role+'　'+t.w+' × '+t.d+' m　'+(t.circ||'')+' '+(t.power||0)+' W')+row(!held&&!S.fault[z.id]?btn(inspect,()=>use(t),'on'):'',t.op&&!held&&!S.fault[z.id]&&(j<=5||z.id===4&&j<=11)?btn('上下游單據',()=>feed(t)):'',t.op&&!held&&!S.fault[z.id]&&z.id!==13&&(j<=5&&z.id<=14||z.id===4&&j<=11)?btn(['','櫃台派工','樂手實作','總經播報牆','架面索引','研究與派工','議事表決','晚餐夜讀','打樣台','手沖吧檯','攝影試光','分撥台','取樣與電力','製程調度','報修工單'][z.id],()=>activity(t)):'',t.op&&j<=5&&z.id<5&&!held&&!S.fault[z.id]?btn('批次工序',()=>consoleStation(t)):'',btn('走到這裡',()=>follow(t,()=>{view('close',target(t));player.yaw=towards[t.side]+pi||0;note(t.n)})),btn('近看',()=>{hide();view('close',[t.x,t.y]);if(t.type==='top'){view('bird',[t.x,t.y]);inspectOnly=ceiling.visible=true;zoom=3.4;updateHud();return}yaw=towards[t.side]||0;zoom=1.36;camDirty=true}),t.op?btn(flag(t)?'結束檢修':held?'查互鎖工位':'分時檢修',()=>{if(held&&!flag(t))return details(findItem(held));toggleLock(t);details(t)}):'')+
  (S.fault[z.id]?flagBox(z.io[2])+btn('覆核故障並復歸',()=>{delete S.fault[z.id];log('完成複驗 '+z.name);details(t)},'on'):'')+

@@ -12,7 +12,7 @@ function hide(){if($('sheet').open)$('sheet').close();keys.clear();if(lastFocus?
 function drawUI(){
  $('content').onclick=e=>{let b=e.target.closest('[data-a]');if(b)actions.get(+b.dataset.a)?.()}
  $('sheet').onclick=e=>{if(e.target===$('sheet')){let r=$('sheet').getBoundingClientRect();if(e.clientX<r.left||e.clientY<r.top)hide()}}
- $('close').onclick=hide;$('brand').onclick=atlas;$('time').onclick=schedule;$('settings').onclick=settings;$('settings').innerHTML=icon('params');$('xp').onclick=()=>controlRoom();$('mapBtn').onclick=mapModal
+ $('close').onclick=hide;$('brand').onclick=atlas;$('time').onclick=schedule;$('settings').onclick=settings;$('settings').innerHTML=icon('params');$('xp').onclick=()=>controlRoom();$('xp').title='已操作工位 / 全園工位總數（點開生產調度）';$('xp').setAttribute('aria-label','已操作工位進度，點開生產調度');$('mapBtn').onclick=mapModal
  let mount=(id,defs)=>defs.forEach(([k,s,f])=>{let b=document.createElement('button');b.id='go'+k;b.title=s;b.setAttribute('aria-label',s);b.innerHTML=icon(k)+(id==='dock'?s:'');b.onclick=f;$(id).append(b)})
  mount('rail',[['view','全室',()=>view('view')],['bird','鳥瞰',()=>view('bird')],['cut','剖面',()=>view('cut')],['close','跟隨',()=>view('close')],['plus','放大',()=>magnify(1.26)],['minus','縮小',()=>magnify(1/1.26)]])
  mount('dock',[['nav','導覽',atlas],['search','搜尋',searchAll],['act','互動',worklist],['flow','工單',()=>controlRoom()],['book','任務',tasks],['exit','門口',exits]])
@@ -24,19 +24,27 @@ function updateHud(){
  hudText('title',z.no+'　'+z.name);hudText('where','SUNBAY  /  S'+(z.id?z.s:S.mode||1)+(mobile()?'':'    ·    '+lot().id))
  let time=timeString()+' · '+['晴','雲','雨'][S.sky]
  if(lastTimeLabel!==time){$('time').innerHTML=icon('sun')+time;lastTimeLabel=time}
- hudText('xp',done1()+'/151');hudText('mapname',z.id?'動線圖':'街廓圖')
+ hudText('xp',operatedStations()+'/'+stationTotal);hudText('mapname',z.id?'動線圖':'街廓圖')
  for(let s of ['view','bird','cut','close'])$('go'+s).classList.toggle('on',mode===s)
  hudText('hint',inspectOnly?'天花機電 · 按全室還原':routeIndex>=0?z.paths[routeIndex][0]+' · '+z.paths[routeIndex][2].toFixed(2)+' m':mode==='cut'?'剖面高 '+sectionH.toFixed(2)+' m · 點互動調整':mode==='close'?'拖曳移鏡 · 點選工位':z.id?(mobile()?'點地面移動 · 點標籤操作':(Z1[z.no]?.tag||'園區')+'　  /　  P 工單　 E 互動　 M 導覽'):'選建築進入 · 點步道散步')
 }
 function updateMarks(){
  const data=[],w=innerWidth,h=innerHeight,small=mobile(),list=[],busy=[],size=S.pref.size
  if(!loaded)return
+ // 底部快捷列/dock/小地圖/提示列等固定 UI 視為障礙，標籤不得被遮擋
+ for(let sel of ['#origBar','#dock','.mini','#hint','header','.rail']){let e=document.querySelector(sel);if(e){let r=e.getBoundingClientRect();if(r.width&&r.height&&getComputedStyle(e).display!=='none')busy.push([r.left-4,r.top-4,r.right+4,r.bottom+4])}}
  function mark(p,id,txt,fn,cl=''){
  let [x,y]=p;if(x<-5||x>w+5||y<0||y>h)return
- let width=Math.max(44,Math.ceil(Array.from(txt).reduce((a,k)=>a+(k.charCodeAt(0)<128?.64:1)*size,0)+24)),height=Math.max(44,2.2*size),left=clamp(x-width/2,6,w-width-6),top=y-height-15
- // 標籤被擠掉時先上下錯開重試，避免主工位（如 16 區 03/06）缺號
- let blocked=tt=>tt<(small?133:92)||tt+height>h-(small?106:121)||(!small&&left+width>w-82&&tt<h*.45+180&&tt>h*.45-201)||left<(small?111:210)&&tt+height>h-(small?165:173)||busy.some(([x0,y0,r,b])=>x0<left+width+3&&r>left-3&&y0<tt+height+2&&b>tt-2)
- if(blocked(top)){let alt=[top-(height+8),top+(height+8)].find(tt=>!blocked(tt));if(alt===undefined)return;top=alt}
+ let width=Math.max(44,Math.ceil(Array.from(txt).reduce((a,k)=>a+(k.charCodeAt(0)<128?.64:1)*size,0)+24)),height=Math.max(44,2.2*size),left0=clamp(x-width/2,6,w-width-6),top0=y-height-15
+ // 標籤被擠掉/被固定 UI 遮擋時多段上下左右錯開重試，避免主工位（如 16 區 06）缺號或藏在快捷列下
+ let blocked=(lf,tt)=>tt<6||tt+height>h-6||busy.some(([x0,y0,r,b])=>x0<lf+width+3&&r>lf-3&&y0<tt+height+2&&b>tt-2)
+ let placed=null
+ outer:for(let dy of [0,-1,1,-2,2,-3,3,-4,4,-5,5,-6,6])for(let dx of [0,-.55,.55,-1.1,1.1,-1.65,1.65]){
+  let lf=clamp(left0+dx*width,6,Math.max(6,w-width-6)),tt=top0+dy*(height+7)
+  if(!blocked(lf,tt)){placed=[lf,tt];break outer}
+ }
+ if(!placed)return
+ let [left,top]=placed
  busy.push([left,top,left+width,top+height]);list.push(fn);data.push([id,txt,cl,width,Math.round(left),Math.round(top)])
  }
  if(!z.id){
@@ -50,8 +58,7 @@ function updateMarks(){
  let max=S.pref.density===0?1:S.pref.density===1?(small?5:9):(small?9:13)
  for(let t of order){
  if(list.length>=max||S.pref.density===0&&t!==sel)break
- let full=t===sel||+t.k<=5&&S.pref.density<2||mode==='close'||zoom>=1.6
- mark(proj(t.x,mode==='cut'?Math.min(t.height,sectionH):t.height,t.y),z.no+'-'+t.k+' '+t.n,full?t.k+' '+t.n:t.k,()=>details(t),t===sel||t.k==='01'?'hot':'')
+ mark(proj(t.x,mode==='cut'?Math.min(t.height,sectionH):t.height,t.y),z.no+'-'+t.k+' '+t.n,t.k+' '+t.n,()=>details(t),t===sel||t.k==='01'?'hot':'')
  }
  if(S.pref.density&&mode!=='bird'&&(!small||mode==='close'))for(let a of roster.slice(1))mark(proj(a.p[0],1.47,a.p[1]),a.name,a.name,()=>personCard(a),'who')
  }

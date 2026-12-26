@@ -66,9 +66,9 @@ function view(which,at=null){
  if(ceiling)ceiling.visible=false;inspectOnly=false;camDirty=true;updateHud()
 }
 function through(k){
- if(doorPending)return;let to=z.id===1&&k===3?2:z.id===2&&k===0?1:k===0||k===1?0:({1:11,11:3,12:21,21:12,24:25,25:26,26:24}[z.id]||0)
- if(k===2)to=(z.id>=21?14:z.id===11?0:11)
- if(k===3&&z.id!==1)to=z.id>=15?11:z.id===11?15:z.id===14?0:z.id===2?10:14
+ if(doorPending)return;let to=z.id===27?0:z.id===1&&k===3?2:z.id===2&&k===0?1:k===0||k===1?0:({1:11,11:3,12:21,21:12,24:25,25:26,26:24}[z.id]||0)
+ if(k===2&&z.id!==27)to=(z.id>=21?14:z.id===11?0:11)
+ if(k===3&&z.id!==1&&z.id!==27)to=z.id>=15?11:z.id===11?15:z.id===14?0:z.id===2?10:14
  let p=to?null:entry(z,k);if(z.id===2&&k===0)p=[R[1].width-.73,R[1].doors[3][1]]
  doorPending={time:clock+.42,to,p,k};doorHold=k;player.path=[];walk=null;note('開門中  ·  '+R[to].name)
 }
@@ -77,7 +77,7 @@ function enter(id,p=null,which='view'){
  hide();S.area=id;z=R[id];if(S.season>=z.s)S.mode=z.s
  S.visits[id]=(S.visits[id]||0)+1;save();keys.clear();dest=null;walk=null;seatKey='';focusKey='';sel=null;travelDelay=.8;doorPending=null;routeIndex=-1
  if(world)clearGroup(world)
- lampBank.length=0;roomSigns.clear()
+ lampBank.length=0;rackScreens.length=0;rackClock=-1;roomSigns.clear()
  walls=[];doors=[];moving=[];ceiling=null;routeGroup=null;world=group(scene);nav=network(z);lighting()
  if(id)inside(z);else plaza()
  newCrowd();syncStation();if(p)player.p=nav.snap(p)
@@ -115,6 +115,6 @@ function drawFrame(t,dt){
  if(a.k===1)a.gate.rotation.y=a.val*pi/2;else a.pair.forEach((v,j)=>{v.position.x=(j?1:-1)*a.len/4+(a.k===0?(j?1:-1)*a.len*.525:a.len*.98)*a.val})
  }
  if(!S.pref.motion&&!S.fault[z.id])for(let {m,t:o}of moving){let f=Math.sin(clock*1.17)*.27;m.position.set(o.x+Math.sin(m.rotation.y)*o.d*f,.919,o.y+Math.cos(m.rotation.y)*o.d*f)}
- renderer.render(scene,cam);stats.frames++;if(clock>=glance){glance=clock+.15;updateMarks();paintMap()}
+ tickRackScreens(t);renderer.render(scene,cam);stats.frames++;if(clock>=glance){glance=clock+.15;updateMarks();paintMap()}
 }
 
