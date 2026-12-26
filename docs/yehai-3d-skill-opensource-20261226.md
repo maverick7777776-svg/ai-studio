@@ -64,6 +64,25 @@
 - 要先連上 Higgsfield 連接器並有點數。每次花點數前，先問 Quan「這支要花多少」（紅線第 4 條：付費服務）。
 - 現在這台電腦還沒連上 Higgsfield 連接器，所以還沒試跑過。
 
+## 二之二、光照、氛圍、陰影、建模、模型（Quan 12/26 指定）
+
+| 項目 | 做法 | 依據／工具 | 授權 |
+|---|---|---|---|
+| 光照 | 一盞主光（月光，DirectionalLight）＋天空補光（HemisphereLight）＋每盞燈自己發光（emissive），不用一堆點光源。點光源的陰影最貴，手機不用 | [NotBlox 效能整理](https://raw.githubusercontent.com/iErcann/NotBlox/main/PERFORMANCE.md) | — |
+| 光照（環境） | Poly Haven 的夜空 HDRI 做反射，壓到 1K 給手機用 | Poly Haven | CC0 |
+| 氛圍 | 遠處用 three.js 內建霧，天色用 three.js 的 Sky 範例改夜色；柔光只開在電腦和影片 | three.js、pmndrs/postprocessing | MIT、Zlib |
+| 陰影：手機 | 不開即時陰影。島和石階的陰影事先烤進貼圖；燈和生物腳下放一塊淡淡的圓形陰影 | [three.js 論壇建議](https://discourse.threejs.org/t/is-it-possible-to-include-multiple-shadow-solutions-in-the-same-scene/90002) | — |
+| 陰影：電腦 | 一盞月光開陰影；整片海很大時用分段陰影（CSM），近處清楚、遠處省 | [three-csm](https://github.com/StrandedKitty/three-csm)（2023 後沒更新，新版 three.js 有內建的可改用） | MIT |
+| 陰影 skill | 拆成 shadows、lighting 各一份的 three.js skill 包，可單拿來讀 | [Three.js-Claude-Skill-Package](https://github.com/FreekHeijting/Three.js-Claude-Skill-Package) | MIT，★58 |
+| 建模：程式 | 燈、K 棒、光門、階梯這類規則形狀直接用程式產（LatheGeometry、TubeGeometry），Astra 這次的三隻生物就是這樣做 | three.js | MIT |
+| 建模：Blender | 島、塔、角色這類有機形狀，讓 AI 透過 MCP 直接指揮 Blender 建模，再匯出 glb | [mcp-for-blender](https://github.com/ahujasid/mcp-for-blender)（原 blender-mcp，★41,475，12-21） | GPL-3.0：只當工具用，不放進平台程式就沒問題 |
+| 建模 skill | 方案原列的 blender-skills | EL4CTEO/blender-skills | MIT |
+| 模型：現成素材 | 先從 CC0 素材找石頭、植物、小物 | Kenney、Quaternius（都是 CC0）；[awesome-cc0](https://github.com/madjin/awesome-cc0) 清單 | CC0 |
+| 模型：小心 | Poly Pizza 每個模型授權不同，多半要標作者；Sketchfab 要逐個看 | — | 混合 |
+| 模型：瘦身 | 所有 glb 用 glTF-Transform 壓縮（幾何壓縮、貼圖轉 KTX2），手機每區下載控制在幾 MB | glTF-Transform | MIT |
+
+要裝的：mcp-for-blender 要先在電腦裝 Blender，再加一個 MCP 連線，算新增外部工具，要 Quan 點頭。其他都是讀做法或用 three.js 本身就有的。
+
 ## 三、結論：要你點頭的只有這幾個
 
 第 2 步（立體 K 線）開工前建議裝 4 個，不裝也能做：
