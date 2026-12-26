@@ -38,3 +38,4 @@
 - 2026-12-07 | push-main | ai-studio | 合併 PR #79（金融辦公室接入量序 QuantDesk 核心軟體），Quan 12/06 14:06（UTC）回「都可以」，12/07 00:41（UTC）在本串回「好」確認合併 | Quan | 已使用
 - 2026-12-07 | push-main | ai-studio | 合併 PR #81（三素材融合研究：ABC+H × 三指標 × 交易心法、四輪回測、融合閘門工具、PR #80＋#81 合併規則清單），Quan 於 00:41（UTC）在串裡回「合併」 | Quan | 已使用
 - 2026-12-08 | push-main | ai-studio + quantdesk-private | 合併 ai-studio PR #96（量價口訣 18 條回測＋交易日誌分析器）與 quantdesk-private PR #10（日誌分析器、量價口訣檢核、交易企劃 v6/v14/v11），Quan 於 09:13（UTC）在決定卡按「全部採用並合併」 | Quan | 已使用
+- 2026-12-24 | push-main（常態） | ai-studio + quantdesk-private | 我們自己開的 PR，確認是最新版、測試全過後直接合併並部署，不用再問；部署後要確認網站正常，壞了先退回。Quan 於 12/24 說「以後全部自動合併」「全部自動合併部署」，已寫進專案指示。GPT、Muse 開的 PR 不代合併 | Quan | 有效

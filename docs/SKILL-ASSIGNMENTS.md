@@ -116,3 +116,11 @@ Quan 傳來 42 項外掛清單，逐項查證後收進 6 個（superpowers、imp
 | 技能 | 做什麼 | 分給誰 |
 |---|---|---|
 | mechanism-explain（`skills/ai-server/mechanism-explain/`） | AI 伺服器 14 集各站、電力四站的研究卡顯示「機制四步」，缺步驟一鍵開查證單；2F 四方會議 A 建模附四步、C 稽核多一條「四步齊全」 | 引覽客（tour-guide，各站導覽）、巡脈人（facility，電力站）、秤島匠（fin-model，四方會議 A 建模） |
+
+## 2026-12-27 新增：大型專案重構與效能優化（skills/engineering/deep-refactor）
+
+Quan 要求「大型專案開發與深度效能重構做成 skill 並進行排程」。四條線：跨檔案修補與架構升級、載入與演算法效能、數據與回測系統、3D 建模與超長文本分析。附三支不用安裝的工具：依賴圖、新舊版比速度、量網頁。
+
+| 技能 | 做什麼 | 分給誰 |
+|---|---|---|
+| deep-refactor（`skills/engineering/deep-refactor/`） | 先量基準、訂數字目標，改完用同一把尺再量；排程每週日 03:11 接續一輪 | 鑄樁匠（builder，重構與除錯）、疾風測（perf-tester，量測與驗收）、繪界師（architect，依賴圖與分層） |
