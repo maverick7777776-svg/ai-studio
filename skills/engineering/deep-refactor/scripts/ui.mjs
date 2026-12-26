@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// 檢查介面：手機和電腦各開一次，找出跑版、按不到、看不清、沒標籤、壞掉的字，並各拍一張圖。
+// 檢查介面：手機和電腦各開一次，找出跑版、按不到、看不清、沒標籤、壞掉的字、壞掉或空白的圖表、版面跳動，並各拍一張圖。
 //   node ui.mjs --root dashboard --path /office3d.html [--ready "window.__ready===true"] [--settle 3000] [--shots 資料夾] [--json 現在.json] [--compare 之前.json]
 //   node ui.mjs --url http://127.0.0.1:8788/      檢查已經跑起來的網站
 //   --click "選擇器"   先點一下再檢查（看打開面板之後的樣子，可以重複給）
@@ -87,6 +87,11 @@ function inspect({ touch, width: W }) { // 寬度用設定的：手機遇到太�
     if (x > 0 && x < W && y > 0 && y < H && !clippedAt(el, x, y)) { const hit = document.elementFromPoint(x, y); if (hit && !el.contains(hit) && !hit.contains(el) && !(el.labels && [...el.labels].some(l => l.contains(hit)))) add('嚴重', '被別的東西蓋住，按不到', el, `上面是 ${name(hit)}`); }
   }
   for (const img of all.filter(e => e.tagName === 'IMG')) { if (!img.hasAttribute('alt')) add('輕', '圖片沒有說明', img, (img.currentSrc || '').split('/').pop().slice(0, 40)); if (img.complete && !img.naturalWidth) add('嚴重', '圖片壞掉', img, (img.src || '').split('/').pop().slice(0, 40)); }
+  // 圖表：座標算壞、整張空白
+  for (const e of document.querySelectorAll('svg path[d],svg polyline[points],svg polygon[points],svg rect,svg circle,svg line,svg text,svg g[transform]')) if ([...e.attributes].some(a => /^(d|points|x|y|x1|x2|y1|y2|cx|cy|r|width|height|transform)$/.test(a.name) && /NaN|undefined|Infinity/.test(a.value))) add('嚴重', '圖表的座標算壞了', e.closest('svg'), e.tagName);
+  for (const c of all.filter(e => e.tagName === 'CANVAS' && e.width > 40 && e.height > 40)) { let g = null; try { g = c.getContext('2d'); } catch { /* 不能讀就跳過 */ } if (!g) continue; try { const d = g.getImageData(0, 0, c.width, c.height).data; let same = true; for (let i = 4; same && i < d.length; i += 4) same = d[i] === d[0] && d[i + 1] === d[1] && d[i + 2] === d[2] && d[i + 3] === d[3]; if (same) add('中', '圖表是空白的', c, `${c.width}×${c.height}；沒資料的話要寫出來`); } catch { /* 有別站的圖就讀不到 */ } }
+  // 載入或更新時版面自己跳動，手指會按錯（0.1 以上就明顯）
+  if (window.__uiShift > 0.1) add(window.__uiShift > 0.25 ? '中' : '輕', '版面會自己跳動', null, `累計 ${window.__uiShift.toFixed(2)}，要在 0.1 以下`);
   // 有大畫布（3D、圖）時，量浮在上面的介面蓋住多少
   const canvas = all.find(e => e.tagName === 'CANVAS' && e.clientWidth * e.clientHeight > W * H * 0.5); let cover = null;
   if (canvas) {
@@ -122,6 +127,7 @@ export async function check({ url, ready, settle = 3000, clicks = [], shots, vie
     await Promise.all(views.map(async v => {
       const page = await (await browser.newContext(VIEWS[v])).newPage(), errors = new Set();
       page.on('pageerror', e => errors.add(String(e).slice(0, 160)));
+      await page.addInitScript(() => { window.__uiShift = 0; try { new PerformanceObserver(l => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__uiShift += e.value; }).observe({ type: 'layout-shift', buffered: true }); } catch { /* 不支援就不量 */ } });
       await page.goto(url, { waitUntil: 'load', timeout: 180000 });
       if (ready) await page.waitForFunction(ready, null, { timeout: 180000 });
       await page.waitForTimeout(settle);
