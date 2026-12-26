@@ -3253,7 +3253,8 @@ window.__ROSTER__ = [
    "工具櫃 studio kit a11y \u003c網址或 html 檔>",
    "工具櫃 studio kit vectorize \u003cpng/jpg> [--svg 輸出.svg] [--threshold 50]",
    "工具櫃 studio kit shot \u003c網址或 html 檔> [--width 1280] [--height 800]",
-   "hallmark"
+   "hallmark",
+   "介面檢查 skills/engineering/deep-refactor 的 E 線"
   ],
   "mind": {
    "asks": "第一次來的人會迷路嗎？",
