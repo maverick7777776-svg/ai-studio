@@ -95,7 +95,8 @@ window.__ROSTER__ = [
    "artifact-diagramming",
    "duckdb／sqlite3",
    "documentation",
-   "auto-skill-finder"
+   "auto-skill-finder",
+   "大型重構與效能優化 skills/engineering/deep-refactor"
   ],
   "mind": {
    "asks": "三個月後這會不會卡住？",
@@ -440,7 +441,8 @@ window.__ROSTER__ = [
    "testing-strategy",
    "auto-skill-finder",
    "工具櫃 studio kit secrets \u003c資料夾>",
-   "工具櫃 studio kit sast \u003c資料夾> [--config p/javascript,p/python]"
+   "工具櫃 studio kit sast \u003c資料夾> [--config p/javascript,p/python]",
+   "大型重構與效能優化 skills/engineering/deep-refactor"
   ],
   "mind": {
    "asks": "壞了怎麼辦？",
@@ -2233,7 +2235,8 @@ window.__ROSTER__ = [
   "tools": [
    "8F 技能演練場・效能跑道崗位與任務",
    "技能稽核表 dashboard/world/skills-audit.json",
-   "auto-skill-finder"
+   "auto-skill-finder",
+   "大型重構與效能優化 skills/engineering/deep-refactor"
   ],
   "mind": {
    "asks": "跑一圈給我看，幀率我盯著。",

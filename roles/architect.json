@@ -117,7 +117,8 @@
       "artifact-diagramming（架構圖）",
       "duckdb／sqlite3（資料模型試做）",
       "documentation（ADR）",
-      "auto-skill-finder（缺技能時先找現成的：已安裝→未啟用→skills.sh；安裝新技能要 Quan 同意）"
+      "auto-skill-finder（缺技能時先找現成的：已安裝→未啟用→skills.sh；安裝新技能要 Quan 同意）",
+      "大型重構與效能優化 skills/engineering/deep-refactor（先量基準再改：依賴圖、新舊版比速度、量網頁，改完用數字證明）"
     ],
     "connectors": [
       "Figma（FigJam 圖）"

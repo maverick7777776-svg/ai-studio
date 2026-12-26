@@ -135,7 +135,8 @@
     "ready": [
       "8F 技能演練場・效能跑道崗位與任務",
       "技能稽核表 dashboard/world/skills-audit.json",
-      "auto-skill-finder（缺技能先找現成）"
+      "auto-skill-finder（缺技能先找現成）",
+      "大型重構與效能優化 skills/engineering/deep-refactor（先量基準再改：依賴圖、新舊版比速度、量網頁，改完用數字證明）"
     ],
     "connectors": [],
     "needsQuan": []

@@ -172,7 +172,7 @@ test('量序看板：gist 抽重點、匯出不漏私人資料、大樓掛上看
   const p = Q.calls.find((c) => c.session === `${day}-1907-six-price`); assert.equal(p.args, '私人班');
   assert.ok(Q.roster.length >= 11 && Q.schedule.length >= 12);
   spawnSync(process.execPath, ['tools/finance/qd-office-export.mjs'], { encoding: 'utf8' });   // 還原成只含 repo 內紀錄的版本
-  const html = readFileSync('dashboard/office3d.html', 'utf8');
+  const html = readFileSync('dashboard/office3d.html', 'utf8').replace(/(\.js)\?v=[^"]+/g, '$1');
   assert.ok(html.indexOf('realism/3f-quantdesk.js') > 0 && html.indexOf('data/quant-ops.js') < html.indexOf('office3d.js"'));
   assert.match(readFileSync('dashboard/openworld.js', 'utf8'), /QUANT_DESK_3F\.talk\(d\.role\.id\)/);
 });
