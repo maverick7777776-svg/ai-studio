@@ -143,7 +143,7 @@ test('ai-server: 自己走過去沿路徑點走、每格不超過步行速度、
 });
 
 test('ai-server: 主樓頁面載入順序與開放世界掛勾', () => {
-  const html = src('../dashboard/office3d.html'), i = f => html.indexOf(`src="${f}"`);
+  const html = src('../dashboard/office3d.html').replace(/(\.js)\?v=[^"]+/g, '$1'), i = f => html.indexOf(`src="${f}"`);
   assert.ok(i('world/zoning.js') > 0 && i('ai-server/core/stations.js') > i('world/zoning.js') && i('realism/ai-server.js') > i('ai-server/core/stations.js'));
   assert.ok(i('realism/ai-server.js') < i('office3d.js'), '寫實模組要在主程式之前註冊');
   assert.ok(i('realism/index.js') < i('realism/ai-server.js'));

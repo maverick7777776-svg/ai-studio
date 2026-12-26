@@ -101,7 +101,7 @@ test('studio-ops: 創作台自己下標題就能生成、同設定同一張、�
 });
 
 test('studio-ops: 頁面載入順序、開放世界接上、2F 白板改成四方會議', () => {
-  const html = src('../dashboard/office3d.html'), i = f => html.indexOf(`src="${f}"`);
+  const html = src('../dashboard/office3d.html').replace(/(\.js)\?v=[^"]+/g, '$1'), i = f => html.indexOf(`src="${f}"`);
   assert.ok(i('studio-ops/core.js') > i('realism/ai-server.js') && i('realism/studio-ops.js') > i('studio-ops/core.js') && i('realism/studio-ops.js') < i('office3d.js'));
   const mod = src('../dashboard/realism/studio-ops.js'); assert.match(mod, /window\.STUDIO_OPS = /); assert.match(mod, /buildSecretary/); assert.match(mod, /buildGov/); assert.match(mod, /buildArt/);
   const ais = src('../dashboard/realism/ai-server.js'); assert.match(ais, /quadMeeting/); assert.match(ais, /Q\.decide\(/); assert.match(ais, /verifyChain/);

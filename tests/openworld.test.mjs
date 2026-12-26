@@ -117,7 +117,7 @@ test('健身器材種類對得上 7F 健身房與大樓狀態（不會有點了�
   for (const t of spotTypes) assert.ok(GC.TYPES[t], `7F 器材 ${t} 沒有對應`);
   for (const [k, t] of Object.entries(GC.TYPES)) if (t.state) assert.ok(office.includes(`k: '${t.state}'`), `${k} 的動作 ${t.state} 不存在`);
   assert.ok(office.includes("k: 'ow-free'"));
-  const html = fs.readFileSync(fileURLToPath(new URL('../dashboard/office3d.html', import.meta.url)), 'utf8');
+  const html = fs.readFileSync(fileURLToPath(new URL('../dashboard/office3d.html', import.meta.url)), 'utf8').replace(/(\.js)\?v=[^"]+/g, '$1');
   const order = ['data/gym-config.js', 'yuyu-office/core/world-core.js', 'yuyu-office/core/gym-core.js', 'openworld.js'].map(f => html.indexOf(`src="${f}"`));
   assert.ok(order.every(i => i > 0) && order.every((v, i) => !i || v > order[i - 1]), 'office3d.html 要先載入共用邏輯再載 openworld.js');
 });
@@ -142,6 +142,6 @@ test('戶外天氣接到老闆：室內不受影響；小雨撐傘、大雨與�
   assert.equal(ww({ rain: 0, wind: 0.7 }, true).speedMul, 0.85);
   const t = ww({ rain: 0.9, wind: 0.9, typhoon: true }, true); assert.equal(t.speedMul, 0.6); assert.equal(t.umbrella, false); assert.match(t.note, /回室內/);
   const src = fs.readFileSync(fileURLToPath(new URL('../dashboard/openworld.js', import.meta.url)), 'utf8');
-  assert.match(src, /moveBy\(mv\.dx \* wmul, mv\.dz \* wmul\)/, '移動要乘天氣係數');
+  assert.match(src, /moveBy\(mv\.dx \* wmul \* smul, mv\.dz \* wmul \* smul\)/, '移動要乘天氣係數');
   assert.match(src, /reduceMotion\.matches\) \{ S\.revealed = true/, '揭示鏡頭在減少動態時不做');
 });
