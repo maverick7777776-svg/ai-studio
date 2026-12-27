@@ -49,6 +49,8 @@
 - short-video-hyperframes（配進影片）
 - hyperframes-talking-head-edit（口播影片配樂、音效與響度自驗）
 - auto-skill-finder（缺技能時先找現成的：已安裝→未啟用→skills.sh；安裝新技能要 Quan 同意）
+- 工具櫃 studio kit sfx <預設｜sfxr.me 分享碼｜參數.json> [--wav 輸出.wav] [--seed 7] [--variants 3]（遊戲音效產生（Bfxr／sfxr 同款合成）；0 元遊戲開發工具組，見 docs/GAMEDEV-TOOLKIT.md；加 --role 自己的 id 會存報告並登記作品集）
+- 工具櫃 studio kit lmms <.mmp｜.mid> [--audio 音樂.ogg] [--lufs -16] [--loop]（LMMS 配樂輸出（MIDI 或 LMMS 專案 → ogg／wav，響度對齊）；0 元遊戲開發工具組，見 docs/GAMEDEV-TOOLKIT.md；加 --role 自己的 id 會存報告並登記作品集）
 
 免費工具沒裝好時，先跑 `bash tools/setup/install-free-tools.sh`。
 

@@ -151,7 +151,159 @@ export const KITS = {
     roles: ['composer'], usage: 'score <midi> [--pdf 輸出.pdf]',
     run(target, flags) { return pyKit('score.py', [path.resolve(target), path.resolve(flags.pdf || target.replace(/\.midi?$/i, '') + '.pdf')]); },
   },
+  godot: {
+    name: 'Godot 遊戲專案檢查（匯入、執行、自動測試、截圖、匯出）', tool: 'Godot 4.8', needs: { app: ['godot'] },
+    roles: ['builder', 'frontend', 'tester'], usage: 'godot <專案資料夾> [--test] [--shot 圖.png] [--export Web|Windows]',
+    run(target, flags) {
+      const g = findApp('godot'), dir = path.resolve(target), out = [];
+      if (!fs.existsSync(path.join(dir, 'project.godot'))) return { ok: false, summary: `${target} 不是 Godot 專案（找不到 project.godot）`, body: '' };
+      run(g, ['--headless', '--path', dir, '--import'], { timeout: 600000 });
+      const boot = run(g, ['--headless', '--path', dir, '--quit-after', '60'], { timeout: 300000 });
+      const errs = ((boot.stderr || '') + (boot.stdout || '')).split('\n').filter((l) => /SCRIPT ERROR|Parse Error|ERROR: Failed|No loader found|Required object/.test(l));
+      out.push(`- 開機 60 格：${errs.length ? `✗ ${errs.length} 個錯誤` : '✓ 沒有錯誤'}`, ...errs.slice(0, 8).map((e) => `  - ${e.trim()}`));
+      let ok = errs.length === 0;
+      if (flags.test) { // 專案自己約定：-- --autotest 跑完印 AUTOTEST PASS／FAIL
+        const t = run(g, ['--headless', '--path', dir, '--fixed-fps', '30', '--', '--autotest'], { timeout: 300000 });
+        const line = ((t.stdout || '') + (t.stderr || '')).split('\n').find((l) => l.startsWith('AUTOTEST')) || 'AUTOTEST 沒有回報（專案要支援 -- --autotest）';
+        out.push(`- 自動測試：${line}`); ok = ok && /AUTOTEST PASS/.test(line);
+      }
+      if (flags.shot) { // 截圖要有畫面：Linux 雲端用 Xvfb＋軟體繪圖
+        const png = path.resolve(String(flags.shot));
+        const env = { ...process.env };
+        if (process.platform === 'linux' && !env.DISPLAY && has('xvfb-run')) {
+          const s = run('xvfb-run', ['-a', '-s', '-screen 0 1920x1080x24', g, '--path', dir, '--resolution', String(flags.size || '1280x720'), '--fixed-fps', '30', '--', `--shot=${png}`, `--shot-frame=${flags.frame || 60}`], { timeout: 300000 });
+          if (!fs.existsSync(png)) out.push(`- 截圖：✗ 沒拍到（${tail(s).split('\n').pop()}）`);
+        } else run(g, ['--path', dir, '--resolution', String(flags.size || '1280x720'), '--fixed-fps', '30', '--', `--shot=${png}`, `--shot-frame=${flags.frame || 60}`], { timeout: 300000, env });
+        if (fs.existsSync(png)) out.push(`- 截圖：${path.relative(ROOT, png)}（專案要支援 -- --shot=路徑）`); else ok = false;
+      }
+      if (flags.export) {
+        const preset = String(flags.export), dest = path.resolve(String(flags.dest || path.join(dir, '..', 'export', preset.toLowerCase(), preset === 'Web' ? 'index.html' : 'game.exe')));
+        fs.mkdirSync(path.dirname(dest), { recursive: true });
+        const e = run(g, ['--headless', '--path', dir, '--export-release', preset, dest], { timeout: 600000 });
+        const good = fs.existsSync(dest);
+        out.push(`- 匯出 ${preset}：${good ? `✓ ${path.relative(ROOT, dest)}（${Math.round(fs.statSync(dest).size / 1048576)} MB）` : `✗ ${tail(e).split('\n').pop()}（要先裝匯出範本 export templates）`}`); ok = ok && good;
+      }
+      return { ok, summary: ok ? 'Godot 專案正常' : 'Godot 專案有問題', body: out.join('\n') };
+    },
+  },
+  blender: {
+    name: 'Blender 建模輸出 glb（不開視窗）', tool: 'Blender 5.3', needs: { app: ['blender'] },
+    roles: ['artist', 'lighting-artist'], usage: 'blender <建模腳本.py｜檔案.blend> [--glb 輸出.glb]',
+    run(target, flags) {
+      const b = findApp('blender'), src = path.resolve(target);
+      const glb = path.resolve(String(flags.glb || src.replace(/\.(py|blend)$/i, '') + '.glb'));
+      const exporter = `import bpy,sys\nbpy.ops.export_scene.gltf(filepath=sys.argv[-1], export_format='GLB', export_apply=True)`;
+      const r = /\.py$/i.test(src)
+        ? run(b, ['-b', '-P', src, '--', glb], { timeout: 900000 })
+        : run(b, ['-b', src, '--python-expr', exporter, '--', glb], { timeout: 900000 });
+      if (!fs.existsSync(glb)) return { ok: false, summary: 'Blender 沒有產出 glb', body: '```\n' + tail(r) + '\n```' };
+      const info = run(b, ['-b', '--factory-startup', '--python-expr', `import bpy,sys\nbpy.ops.wm.read_factory_settings(use_empty=True)\nbpy.ops.import_scene.gltf(filepath=sys.argv[-1])\nm=[o for o in bpy.data.objects if o.type=='MESH']\nprint('GLBINFO',len(bpy.data.objects),len(m),sum(len(o.data.polygons) for o in m),len(bpy.data.materials),len(bpy.data.actions))`, '--', glb], { timeout: 300000 });
+      const [, objs, meshes, faces, mats, acts] = ((info.stdout || '').match(/GLBINFO (\d+) (\d+) (\d+) (\d+) (\d+)/) || []).map(Number);
+      return { ok: true, summary: `已輸出 ${path.relative(ROOT, glb)}（${Math.round(fs.statSync(glb).size / 1024)} KB）`,
+        body: `| 物件 | 網格 | 面 | 材質 | 動畫 |\n|---|---|---|---|---|\n| ${objs ?? '?'} | ${meshes ?? '?'} | ${faces ?? '?'} | ${mats ?? '?'} | ${acts ?? '?'} |` };
+    },
+  },
+  sprite: {
+    name: '像素動畫組成精靈表（LibreSprite 批次）', tool: 'LibreSprite 1.1', needs: { app: ['libresprite'] },
+    roles: ['artist'], usage: 'sprite <.ase｜第一格.png> [--sheet 精靈表.png] [--scale 4] [--ase 存成.ase]',
+    run(target, flags) {
+      const ls = findApp('libresprite'), src = path.resolve(target);
+      const sheet = path.resolve(String(flags.sheet || src.replace(/(_?0)?\.(ase|aseprite|png)$/i, '') + '_sheet.png'));
+      const argv = ['-b', src];
+      if (flags.ase) { const a = run(ls, ['-b', src, '--save-as', path.resolve(String(flags.ase))]); if (a.status !== 0) return { ok: false, summary: '存 .ase 失敗', body: tail(a) }; }
+      if (flags.scale) argv.push('--scale', String(flags.scale));
+      argv.push('--sheet', sheet, '--data', sheet.replace(/\.png$/i, '.json'), '--format', 'json-array', '--sheet-type', String(flags.type || 'horizontal'));
+      const r = run(ls, argv, { timeout: 120000 });
+      if (!fs.existsSync(sheet)) return { ok: false, summary: 'LibreSprite 沒有產出精靈表', body: tail(r) };
+      const frames = (JSON.parse(fs.readFileSync(sheet.replace(/\.png$/i, '.json'), 'utf8')).frames || []).length;
+      return { ok: frames > 0, summary: `${frames} 格 → ${path.relative(ROOT, sheet)}（＋同名 .json 給引擎讀格子位置）`, body: '' };
+    },
+  },
+  polyhaven: {
+    name: 'Poly Haven 素材下載（CC0 貼圖／HDRI／模型）', tool: 'Poly Haven API', needs: {},
+    roles: ['artist', 'lighting-artist', 'frontend'], usage: 'polyhaven <素材代號｜--search 關鍵字> [--res 1k] [--dest 資料夾]',
+    async run(target, flags) {
+      const ph = await import('../gamedev/polyhaven.mjs');
+      if (flags.search) {
+        const r = (await ph.search(target, flags.type || 'all')).slice(0, 15);
+        return { ok: r.length > 0, summary: `找到 ${r.length} 個`, body: `| 代號 | 類型 | 名稱 | 下載數 |\n|---|---|---|---|\n${r.map((x) => `| ${x.id} | ${x.type} | ${x.name} | ${x.downloads} |`).join('\n')}` };
+      }
+      const r = await ph.get(target, { res: flags.res || '1k', dest: flags.dest || '.', maps: flags.maps || 'diff,nor_gl,rough,ao' });
+      return { ok: true, summary: `${r.info.name}（${r.info.type}，CC0）→ ${path.relative(ROOT, r.dir) || r.dir}`, body: r.files.map((f) => `- ${path.basename(f.file)}（${Math.round(f.bytes / 1024)} KB）`).join('\n') + '\n- 來源與授權寫在同資料夾 SOURCE.md' };
+    },
+  },
+  kenney: {
+    name: 'Kenney 素材包匯入（CC0 模型／圖塊／UI／音效）', tool: 'Kenney（kenney.nl／OpenGameArt）', needs: {},
+    roles: ['artist', 'frontend'], usage: 'kenney <zip｜OpenGameArt 網址｜代號> [--dest 資料夾] [--only "Models/GLB format"]',
+    async run(target, flags) {
+      const k = await import('../gamedev/kenney.mjs');
+      const r = await k.importPack(target, { dest: flags.dest || '.', only: flags.only || '' });
+      return { ok: r.files.length > 0, summary: `${r.pack}（CC0）→ ${path.relative(ROOT, r.dir) || r.dir}：${r.files.length} 個檔`, body: `- 來源：${r.source}\n- 授權 License.txt 與 SOURCE.md 一起放在資料夾裡` };
+    },
+  },
+  sfx: {
+    name: '遊戲音效產生（Bfxr／sfxr 同款合成）', tool: 'jsfxr（vendor/jsfxr）', needs: {},
+    roles: ['audio', 'composer'], usage: 'sfx <預設｜sfxr.me 分享碼｜參數.json> [--wav 輸出.wav] [--seed 7] [--variants 3]',
+    run(target, flags) {
+      const wav = String(flags.wav || `${target.replace(/[^\w-]+/g, '_').slice(0, 40)}.wav`);
+      const r = nodeTool('sfx.mjs', [target, wav, '--seed', String(flags.seed || 1), '--variants', String(flags.variants || 1)]);
+      const lines = (r.stdout || '').trim().split('\n').filter(Boolean);
+      return { ok: r.status === 0 && lines.length > 0, summary: r.status === 0 ? `產生 ${lines.length} 個音效` : '音效產生失敗', body: (r.status === 0 ? lines.map((l) => `- ${l}`).join('\n') : tail(r)) };
+    },
+  },
+  lmms: {
+    name: 'LMMS 配樂輸出（MIDI 或 LMMS 專案 → ogg／wav，響度對齊）', tool: 'LMMS 1.2＋ffmpeg', needs: { app: ['lmms'], bin: ['ffmpeg'] },
+    roles: ['composer', 'audio'], usage: 'lmms <.mmp｜.mid> [--audio 音樂.ogg] [--lufs -16] [--loop]',
+    run(target, flags) {
+      const l = findApp('lmms'); let src = path.resolve(target); const notes = [];
+      if (/\.midi?$/i.test(src)) { // MIDI 先轉 LMMS 專案（每聲部一軌 SF2 音色），專案留著可再編
+        const mmp = src.replace(/\.midi?$/i, '.mmp');
+        const c = run(PY, [p('tools', 'gamedev', 'mid2mmp.py'), src, mmp]);
+        if (c.status !== 0) return { ok: false, summary: 'MIDI 轉 LMMS 專案失敗', body: tail(c) };
+        notes.push(`- ${c.stdout.trim()}`); src = mmp;
+      }
+      const out = path.resolve(String(flags.audio || src.replace(/\.mmpz?$/i, '') + '.ogg'));
+      const raw = path.join(os.tmpdir(), `lmms-${process.pid}.wav`);
+      const argv = [...(process.platform !== 'win32' && process.getuid?.() === 0 ? ['--allowroot'] : []), 'render', src, '-o', raw, '-f', 'wav', ...(flags.loop ? ['-l'] : [])];
+      const r = run(l, argv, { timeout: 900000, env: { ...process.env, QT_QPA_PLATFORM: process.env.QT_QPA_PLATFORM || (process.platform === 'linux' ? 'offscreen' : '') } });
+      if (!fs.existsSync(raw)) return { ok: false, summary: 'LMMS 算不出音檔', body: tail(r) };
+      const target_ = Number(flags.lufs ?? -16), before = lufs(raw);
+      const gain = before == null ? 0 : +(target_ - before).toFixed(2);
+      const enc = /\.ogg$/i.test(out) ? ['-c:a', 'libvorbis', '-q:a', '5'] : /\.mp3$/i.test(out) ? ['-c:a', 'libmp3lame', '-q:a', '2'] : [];
+      const f = run('ffmpeg', ['-v', 'error', '-y', '-i', raw, '-af', `volume=${gain}dB,alimiter=limit=0.89:level=false`, ...enc, out]);
+      fs.rmSync(raw, { force: true });
+      if (f.status !== 0) return { ok: false, summary: 'ffmpeg 輸出失敗', body: tail(f) };
+      return { ok: true, summary: `已輸出 ${path.relative(ROOT, out)}（${lufs(out)} LUFS）`, body: [...notes, `- 原始響度 ${before} LUFS，調整 ${gain} dB 到 ${target_} LUFS（遊戲、影片常用）`].join('\n') };
+    },
+  },
 };
+
+// ---------- 0 元遊戲開發工具組（docs/GAMEDEV-TOOLKIT.md）----------
+// 桌面程式在 Windows 常不在 PATH：先看環境變數（GODOT／BLENDER／LMMS／LIBRESPRITE），
+// 再找 tools/setup/install-gamedev.ps1 的安裝位置與官方安裝程式的預設位置。
+const LOCAL = process.env.LOCALAPPDATA || '';
+const APPS = {
+  godot: { env: 'GODOT', bins: ['godot', 'godot4'], win: [path.join(LOCAL, 'GameDevKit', 'godot', 'godot.exe')] },
+  blender: { env: 'BLENDER', bins: ['blender'], win: [path.join(LOCAL, 'GameDevKit', 'blender', 'blender.exe'), 'C:\\Program Files\\Blender Foundation\\Blender 5.3\\blender.exe'] },
+  lmms: { env: 'LMMS', bins: ['lmms'], win: ['C:\\Program Files\\LMMS\\lmms.exe'] },
+  libresprite: { env: 'LIBRESPRITE', bins: ['libresprite'], win: [path.join(LOCAL, 'GameDevKit', 'libresprite', 'libresprite.exe')] },
+};
+export function findApp(id) {
+  const a = APPS[id];
+  if (process.env[a.env] && fs.existsSync(process.env[a.env])) return process.env[a.env];
+  for (const b of a.bins) if (has(b)) return b;
+  if (process.platform === 'win32') for (const f of a.win) if (f && fs.existsSync(f)) return f;
+  return null;
+}
+const nodeTool = (script, argv) => run(process.execPath, [p('tools', 'gamedev', script), ...argv]);
+const tail = (r) => ((r.stderr || '') + (r.stdout || '')).trim().split('\n').slice(-12).join('\n');
+
+/** 用 ffmpeg 量整體響度（LUFS）。 */
+function lufs(file) {
+  const r = run('ffmpeg', ['-hide_banner', '-i', file, '-af', 'ebur128', '-f', 'null', '-']);
+  const m = [...(r.stderr || '').matchAll(/^\s+I:\s+(-?[\d.]+) LUFS/gm)].pop();
+  return m ? Number(m[1]) : null;
+}
 
 /** 用 Playwright 截一張圖；回報頁面錯誤與畫到視窗外的元素（測試抓不到的跑版）。 */
 export function shoot(target, png, flags = {}) {
@@ -189,6 +341,7 @@ function npmGlobalHas(mod) {
 
 export function checkKit(id) {
   const k = KITS[id]; const miss = [];
+  for (const a of k.needs.app || []) if (!findApp(a)) miss.push(a);
   for (const b of k.needs.bin || []) if (!has(b)) miss.push(b);
   for (const m of k.needs.py || []) if (!pyHas(m)) miss.push(`python:${m}`);
   for (const m of k.needs.npmGlobal || []) if (!npmGlobalHas(m)) miss.push(`npm:${m}`);
@@ -206,7 +359,7 @@ export async function runKit(id, target, flags = {}, extra = []) {
   if (!k) throw new Error(`沒有這項工具：${id}。可用：${Object.keys(KITS).join('、')}`);
   if (!target) throw new Error(`用法：studio kit ${k.usage}`);
   const miss = checkKit(id);
-  if (miss.length) return { ok: false, summary: `缺少 ${miss.join('、')}，先跑 bash tools/setup/install-free-tools.sh`, body: '', report: null };
+  if (miss.length) return { ok: false, summary: `缺少 ${miss.join('、')}，先跑 ${k.needs.app ? (process.platform === 'win32' ? 'tools/setup/install-gamedev.ps1' : 'bash tools/setup/install-gamedev.sh') : 'bash tools/setup/install-free-tools.sh'}`, body: '', report: null };
   const res = await k.run(target, flags, extra);
   const role = flags.role ? loadRoles().find((r) => r.id === flags.role) : null;
   if (flags.role && !role) throw new Error(`沒有這個角色：${flags.role}`);

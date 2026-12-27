@@ -51,6 +51,7 @@
 - verification-before-completion
 - testing-strategy
 - auto-skill-finder（缺技能時先找現成的：已安裝→未啟用→skills.sh；安裝新技能要 Quan 同意）
+- 工具櫃 studio kit godot <專案資料夾> [--test] [--shot 圖.png] [--export Web|Windows]（Godot 遊戲專案檢查（匯入、執行、自動測試、截圖、匯出）；0 元遊戲開發工具組，見 docs/GAMEDEV-TOOLKIT.md；加 --role 自己的 id 會存報告並登記作品集）
 
 **連接器：** GitHub
 

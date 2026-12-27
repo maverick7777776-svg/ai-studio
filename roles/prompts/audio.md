@@ -30,6 +30,8 @@
 - 音檔規格單與響度紀錄（memory/works/audio/）
 - 參考試聽曲與交付規格表
 - auto-skill-finder（缺技能時先找現成的；安裝新技能要 Quan 同意）
+- 工具櫃 studio kit sfx <預設｜sfxr.me 分享碼｜參數.json> [--wav 輸出.wav] [--seed 7] [--variants 3]（遊戲音效產生（Bfxr／sfxr 同款合成）；0 元遊戲開發工具組，見 docs/GAMEDEV-TOOLKIT.md；加 --role 自己的 id 會存報告並登記作品集）
+- 工具櫃 studio kit lmms <.mmp｜.mid> [--audio 音樂.ogg] [--lufs -16] [--loop]（LMMS 配樂輸出（MIDI 或 LMMS 專案 → ogg／wav，響度對齊）；0 元遊戲開發工具組，見 docs/GAMEDEV-TOOLKIT.md；加 --role 自己的 id 會存報告並登記作品集）
 
 ## 你的職責
 - 音檔響度量測與標準化

@@ -135,7 +135,9 @@
     "ready": [
       "9F 作品展示廳・燈光區崗位與任務",
       "技能稽核表 dashboard/world/skills-audit.json",
-      "auto-skill-finder（缺技能先找現成）"
+      "auto-skill-finder（缺技能先找現成）",
+      "工具櫃 studio kit blender <建模腳本.py｜檔案.blend> [--glb 輸出.glb]（Blender 建模輸出 glb（不開視窗）；0 元遊戲開發工具組，見 docs/GAMEDEV-TOOLKIT.md；加 --role 自己的 id 會存報告並登記作品集）",
+      "工具櫃 studio kit polyhaven <素材代號｜--search 關鍵字> [--res 1k] [--dest 資料夾]（Poly Haven 素材下載（CC0 貼圖／HDRI／模型）；0 元遊戲開發工具組，見 docs/GAMEDEV-TOOLKIT.md；加 --role 自己的 id 會存報告並登記作品集）"
     ],
     "connectors": [],
     "needsQuan": []

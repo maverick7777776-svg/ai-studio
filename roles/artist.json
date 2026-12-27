@@ -130,7 +130,11 @@
       "auto-skill-finder（缺技能時先找現成的：已安裝→未啟用→skills.sh；安裝新技能要 Quan 同意）",
       "工具櫃 studio kit vectorize <png/jpg> [--svg 輸出.svg] [--threshold 50]（點陣圖轉向量 SVG；加 --role 自己的 id 會存報告並登記作品集）",
       "hallmark（字型與配色搭配參考，vendor/hallmark；生圖要付費金鑰不用）",
-      "img2threejs 第 1 階段細節清單（出 2D 原畫時列細節，讓 3D 照得準，vendor/img2threejs）"
+      "img2threejs 第 1 階段細節清單（出 2D 原畫時列細節，讓 3D 照得準，vendor/img2threejs）",
+      "工具櫃 studio kit blender <建模腳本.py｜檔案.blend> [--glb 輸出.glb]（Blender 建模輸出 glb（不開視窗）；0 元遊戲開發工具組，見 docs/GAMEDEV-TOOLKIT.md；加 --role 自己的 id 會存報告並登記作品集）",
+      "工具櫃 studio kit sprite <.ase｜第一格.png> [--sheet 精靈表.png] [--scale 4] [--ase 存成.ase]（像素動畫組成精靈表（LibreSprite 批次）；0 元遊戲開發工具組，見 docs/GAMEDEV-TOOLKIT.md；加 --role 自己的 id 會存報告並登記作品集）",
+      "工具櫃 studio kit polyhaven <素材代號｜--search 關鍵字> [--res 1k] [--dest 資料夾]（Poly Haven 素材下載（CC0 貼圖／HDRI／模型）；0 元遊戲開發工具組，見 docs/GAMEDEV-TOOLKIT.md；加 --role 自己的 id 會存報告並登記作品集）",
+      "工具櫃 studio kit kenney <zip｜OpenGameArt 網址｜代號> [--dest 資料夾] [--only \"Models/GLB format\"]（Kenney 素材包匯入（CC0 模型／圖塊／UI／音效）；0 元遊戲開發工具組，見 docs/GAMEDEV-TOOLKIT.md；加 --role 自己的 id 會存報告並登記作品集）"
     ],
     "connectors": [
       "Figma"

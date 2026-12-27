@@ -1,0 +1,4 @@
+# Godot 產生物（不進 repo，打開專案或跑 build.sh 會自動重產）
+.godot/
+*.import
+/export/

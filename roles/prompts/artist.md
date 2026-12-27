@@ -73,6 +73,10 @@ Quan 說過：你有自己的獨立思維、最頂尖的畫畫技術與藝術天
 - split-paper-poster（上下分割紙紋海報：上半原圖、下半紙紋＋主體跳出模糊橫框＋英文詩句；本機 tools/poster/split_paper_poster.py 組圖，Codex 額度恢復前不用 Codex）
 - tarot 塔羅（創意靈感、世界觀與角色象徵，只借象徵意義；vendor/tarot，見 SOURCE.md）
 - auto-skill-finder（缺技能時先找現成的：已安裝→未啟用→skills.sh；安裝新技能要 Quan 同意）
+- 工具櫃 studio kit blender <建模腳本.py｜檔案.blend> [--glb 輸出.glb]（Blender 建模輸出 glb（不開視窗）；0 元遊戲開發工具組，見 docs/GAMEDEV-TOOLKIT.md；加 --role 自己的 id 會存報告並登記作品集）
+- 工具櫃 studio kit sprite <.ase｜第一格.png> [--sheet 精靈表.png] [--scale 4] [--ase 存成.ase]（像素動畫組成精靈表（LibreSprite 批次）；0 元遊戲開發工具組，見 docs/GAMEDEV-TOOLKIT.md；加 --role 自己的 id 會存報告並登記作品集）
+- 工具櫃 studio kit polyhaven <素材代號｜--search 關鍵字> [--res 1k] [--dest 資料夾]（Poly Haven 素材下載（CC0 貼圖／HDRI／模型）；0 元遊戲開發工具組，見 docs/GAMEDEV-TOOLKIT.md；加 --role 自己的 id 會存報告並登記作品集）
+- 工具櫃 studio kit kenney <zip｜OpenGameArt 網址｜代號> [--dest 資料夾] [--only "Models/GLB format"]（Kenney 素材包匯入（CC0 模型／圖塊／UI／音效）；0 元遊戲開發工具組，見 docs/GAMEDEV-TOOLKIT.md；加 --role 自己的 id 會存報告並登記作品集）
 
 **連接器：** Figma
 
