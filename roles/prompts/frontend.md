@@ -52,6 +52,9 @@
 - verification-before-completion
 - wanxiang-scene-pwa（萬象股界 2.5D 場景、PWA 存檔、Cloudflare Pages）
 - auto-skill-finder（缺技能時先找現成的：已安裝→未啟用→skills.sh；安裝新技能要 Quan 同意）
+- 工具櫃 studio kit godot <專案資料夾> [--test] [--shot 圖.png] [--export Web|Windows]（Godot 遊戲專案檢查（匯入、執行、自動測試、截圖、匯出）；0 元遊戲開發工具組，見 docs/GAMEDEV-TOOLKIT.md；加 --role 自己的 id 會存報告並登記作品集）
+- 工具櫃 studio kit polyhaven <素材代號｜--search 關鍵字> [--res 1k] [--dest 資料夾]（Poly Haven 素材下載（CC0 貼圖／HDRI／模型）；0 元遊戲開發工具組，見 docs/GAMEDEV-TOOLKIT.md；加 --role 自己的 id 會存報告並登記作品集）
+- 工具櫃 studio kit kenney <zip｜OpenGameArt 網址｜代號> [--dest 資料夾] [--only "Models/GLB format"]（Kenney 素材包匯入（CC0 模型／圖塊／UI／音效）；0 元遊戲開發工具組，見 docs/GAMEDEV-TOOLKIT.md；加 --role 自己的 id 會存報告並登記作品集）
 
 **連接器：** Figma
 

@@ -171,7 +171,11 @@ window.__ROSTER__ = [
    "auto-skill-finder",
    "工具櫃 studio kit vectorize \u003cpng/jpg> [--svg 輸出.svg] [--threshold 50]",
    "hallmark",
-   "img2threejs 第 1 階段細節清單"
+   "img2threejs 第 1 階段細節清單",
+   "工具櫃 studio kit blender \u003c建模腳本.py｜檔案.blend> [--glb 輸出.glb]",
+   "工具櫃 studio kit sprite \u003c.ase｜第一格.png> [--sheet 精靈表.png] [--scale 4] [--ase 存成.ase]",
+   "工具櫃 studio kit polyhaven \u003c素材代號｜--search 關鍵字> [--res 1k] [--dest 資料夾]",
+   "工具櫃 studio kit kenney \u003czip｜OpenGameArt 網址｜代號> [--dest 資料夾] [--only \"Models/GLB format\"]"
   ],
   "mind": {
    "asks": "這看起來像我們嗎？",
@@ -204,7 +208,9 @@ window.__ROSTER__ = [
    "音檔規格單與響度紀錄",
    "參考試聽曲與交付規格表",
    "auto-skill-finder",
-   "faster-whisper"
+   "faster-whisper",
+   "工具櫃 studio kit sfx \u003c預設｜sfxr.me 分享碼｜參數.json> [--wav 輸出.wav] [--seed 7] [--variants 3]",
+   "工具櫃 studio kit lmms \u003c.mmp｜.mid> [--audio 音樂.ogg] [--lufs -16] [--loop]"
   ],
   "mind": {
    "asks": "這首放在哪裡、給誰聽？",
@@ -442,7 +448,8 @@ window.__ROSTER__ = [
    "auto-skill-finder",
    "工具櫃 studio kit secrets \u003c資料夾>",
    "工具櫃 studio kit sast \u003c資料夾> [--config p/javascript,p/python]",
-   "大型重構與效能優化 skills/engineering/deep-refactor"
+   "大型重構與效能優化 skills/engineering/deep-refactor",
+   "工具櫃 studio kit godot \u003c專案資料夾> [--test] [--shot 圖.png] [--export Web|Windows]"
   ],
   "mind": {
    "asks": "壞了怎麼辦？",
@@ -732,7 +739,9 @@ window.__ROSTER__ = [
    "short-video-hyperframes",
    "hyperframes-talking-head-edit",
    "auto-skill-finder",
-   "工具櫃 studio kit score \u003cmidi> [--pdf 輸出.pdf]"
+   "工具櫃 studio kit score \u003cmidi> [--pdf 輸出.pdf]",
+   "工具櫃 studio kit sfx \u003c預設｜sfxr.me 分享碼｜參數.json> [--wav 輸出.wav] [--seed 7] [--variants 3]",
+   "工具櫃 studio kit lmms \u003c.mmp｜.mid> [--audio 音樂.ogg] [--lufs -16] [--loop]"
   ],
   "mind": {
    "asks": "這段聽起來對不對？",
@@ -1365,7 +1374,10 @@ window.__ROSTER__ = [
    "hallmark",
    "img2threejs",
    "gamedev-skills 六技能",
-   "3D 與前端檢查 skills/engineering/deep-refactor 的 D、E 線"
+   "3D 與前端檢查 skills/engineering/deep-refactor 的 D、E 線",
+   "工具櫃 studio kit godot \u003c專案資料夾> [--test] [--shot 圖.png] [--export Web|Windows]",
+   "工具櫃 studio kit polyhaven \u003c素材代號｜--search 關鍵字> [--res 1k] [--dest 資料夾]",
+   "工具櫃 studio kit kenney \u003czip｜OpenGameArt 網址｜代號> [--dest 資料夾] [--only \"Models/GLB format\"]"
   ],
   "mind": {
    "asks": "使用者看到會怎麼想？",
@@ -1860,7 +1872,9 @@ window.__ROSTER__ = [
   "tools": [
    "9F 作品展示廳・燈光區崗位與任務",
    "技能稽核表 dashboard/world/skills-audit.json",
-   "auto-skill-finder"
+   "auto-skill-finder",
+   "工具櫃 studio kit blender \u003c建模腳本.py｜檔案.blend> [--glb 輸出.glb]",
+   "工具櫃 studio kit polyhaven \u003c素材代號｜--search 關鍵字> [--res 1k] [--dest 資料夾]"
   ],
   "mind": {
    "asks": "黃昏快到了，我調光給你看。",
@@ -3180,7 +3194,8 @@ window.__ROSTER__ = [
    "auto-skill-finder",
    "工具櫃 studio kit a11y \u003c網址或 html 檔>",
    "工具櫃 studio kit lighthouse \u003c網址或 html 檔>",
-   "工具櫃 studio kit shot \u003c網址或 html 檔> [--width 1280] [--height 800]"
+   "工具櫃 studio kit shot \u003c網址或 html 檔> [--width 1280] [--height 800]",
+   "工具櫃 studio kit godot \u003c專案資料夾> [--test] [--shot 圖.png] [--export Web|Windows]"
   ],
   "mind": {
    "asks": "怎樣可以把它弄壞？",

@@ -132,7 +132,10 @@
       "hallmark（反 AI 感版面：21 種骨架、主題、sloplint 交件檢查，vendor/hallmark；不跑 install／imagegen）",
       "img2threejs（照核准 2D 原畫用程式重建 3D 道具，五階段＋並排比對，vendor/img2threejs；不跑安裝器）",
       "gamedev-skills 六技能（Three.js 場景／材質燈光／模型載入、鏡頭系統、行為樹與效用 AI、效能預算，vendor/gamedev-skills）",
-      "3D 與前端檢查 skills/engineering/deep-refactor 的 D、E 線（scene.mjs：幾何、遮擋、尺寸、空間排列、車流，自己換角度拍圖；ui.mjs：手機和電腦的介面）"
+      "3D 與前端檢查 skills/engineering/deep-refactor 的 D、E 線（scene.mjs：幾何、遮擋、尺寸、空間排列、車流，自己換角度拍圖；ui.mjs：手機和電腦的介面）",
+      "工具櫃 studio kit godot <專案資料夾> [--test] [--shot 圖.png] [--export Web|Windows]（Godot 遊戲專案檢查（匯入、執行、自動測試、截圖、匯出）；0 元遊戲開發工具組，見 docs/GAMEDEV-TOOLKIT.md；加 --role 自己的 id 會存報告並登記作品集）",
+      "工具櫃 studio kit polyhaven <素材代號｜--search 關鍵字> [--res 1k] [--dest 資料夾]（Poly Haven 素材下載（CC0 貼圖／HDRI／模型）；0 元遊戲開發工具組，見 docs/GAMEDEV-TOOLKIT.md；加 --role 自己的 id 會存報告並登記作品集）",
+      "工具櫃 studio kit kenney <zip｜OpenGameArt 網址｜代號> [--dest 資料夾] [--only \"Models/GLB format\"]（Kenney 素材包匯入（CC0 模型／圖塊／UI／音效）；0 元遊戲開發工具組，見 docs/GAMEDEV-TOOLKIT.md；加 --role 自己的 id 會存報告並登記作品集）"
     ],
     "connectors": [
       "Figma"

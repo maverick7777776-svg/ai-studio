@@ -127,7 +127,8 @@
       "auto-skill-finder（缺技能時先找現成的：已安裝→未啟用→skills.sh；安裝新技能要 Quan 同意）",
       "工具櫃 studio kit secrets <資料夾>（找外洩金鑰；加 --role 自己的 id 會存報告並登記作品集）",
       "工具櫃 studio kit sast <資料夾> [--config p/javascript,p/python]（程式碼資安掃描；加 --role 自己的 id 會存報告並登記作品集）",
-      "大型重構與效能優化 skills/engineering/deep-refactor（先量基準再改：依賴圖、新舊版比速度、量網頁，改完用數字證明）"
+      "大型重構與效能優化 skills/engineering/deep-refactor（先量基準再改：依賴圖、新舊版比速度、量網頁，改完用數字證明）",
+      "工具櫃 studio kit godot <專案資料夾> [--test] [--shot 圖.png] [--export Web|Windows]（Godot 遊戲專案檢查（匯入、執行、自動測試、截圖、匯出）；0 元遊戲開發工具組，見 docs/GAMEDEV-TOOLKIT.md；加 --role 自己的 id 會存報告並登記作品集）"
     ],
     "connectors": [
       "GitHub"

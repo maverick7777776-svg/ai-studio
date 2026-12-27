@@ -29,11 +29,19 @@ node tools/studio.mjs kit secrets . --role reviewer  # 驗墨師掃整個工作�
 | `kit vectorize <png/jpg> [--threshold 50]` | 點陣圖轉向量 SVG（單色線稿） | ImageMagick＋potrace | 彩圖師、量步師 |
 | `kit score <midi> [--pdf 輸出.pdf]` | MIDI 排成樂譜 PDF，留 .ly 與 .musicxml 可手改 | music21＋LilyPond | 聽霧師 |
 | `kit shot <網址或 html> [--width 1280] [--height 800]` | 畫面截圖，抓頁面錯誤與畫到視窗外的元素；截圖存進作品集 `evidence/` | Playwright＋Chromium | 踩霧匠、展圖匠、量步師 |
+| `kit godot <專案> [--test] [--shot 圖.png] [--export Web]` | Godot 專案匯入、開機抓錯、自動測試、截圖、匯出網頁／Windows | Godot 4.8 | 鑄樁匠、展圖匠、踩霧匠 |
+| `kit blender <腳本.py｜.blend> [--glb 輸出.glb]` | 跑建模腳本或把 .blend 轉 glTF，附物件／面數／材質統計 | Blender 5.3 | 彩圖師、掌光人 |
+| `kit sprite <.ase｜第一格.png> [--sheet 表.png] [--scale 2]` | 像素動畫轉精靈表＋JSON，或存成 .ase | LibreSprite 1.1 | 彩圖師 |
+| `kit polyhaven <代號> [--res 1k] [--search 關鍵字]` | 下載 CC0 材質／HDRI／模型，校驗 md5、寫 SOURCE.md | Poly Haven API | 彩圖師、掌光人、展圖匠 |
+| `kit kenney <zip｜OpenGameArt 網址> [--only 資料夾]` | 匯入 Kenney CC0 素材包（確認授權、只取需要的資料夾） | Kenney | 彩圖師、展圖匠 |
+| `kit sfx <預設｜分享碼> [--wav 檔] [--seed 7]` | 產生 8-bit 音效（Bfxr／sfxr 同款），附參數檔可重現 | jsfxr | 磨音匠、聽霧師 |
+| `kit lmms <.mid｜.mmp> [--audio 音樂.ogg] [--loop]` | MIDI 轉 LMMS 專案並轉出音樂，自動調到 -16 LUFS | LMMS 1.2.2＋FluidR3 | 聽霧師、磨音匠 |
 
 ## 接進了哪些流程
 
 - **發布前閘門**（`workflows/release.json`）：測試之後多一步「驗墨師掃外洩金鑰」，真的找到就否決、停在錯誤；機器沒裝工具會照實寫「沒掃」並記異議。
 - **截圖驗收**（`workflows/task.json`、`release.json`）：項目有畫面（`visual` 或 `screens`）時，踩霧匠用 `kit shot` 截圖；沒有截圖就停在等待，畫到視窗外會記異議。
+- **遊戲開發**（2026-12-27 加）：Godot、Blender、LibreSprite、Poly Haven、Kenney、Bfxr、LMMS 七項，安裝與示範遊戲見 [GAMEDEV-TOOLKIT.md](GAMEDEV-TOOLKIT.md)。
 - **角色工具箱**：上面 18 位角色的 `roles/<id>.json` 的 `toolkit.ready` 與提示詞「現在就能用的工具」都已寫入對應指令。
 
 ## 第一次體檢工作室（2026-11-03）
