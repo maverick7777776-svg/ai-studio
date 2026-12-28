@@ -175,7 +175,8 @@ window.__ROSTER__ = [
    "工具櫃 studio kit blender \u003c建模腳本.py｜檔案.blend> [--glb 輸出.glb]",
    "工具櫃 studio kit sprite \u003c.ase｜第一格.png> [--sheet 精靈表.png] [--scale 4] [--ase 存成.ase]",
    "工具櫃 studio kit polyhaven \u003c素材代號｜--search 關鍵字> [--res 1k] [--dest 資料夾]",
-   "工具櫃 studio kit kenney \u003czip｜OpenGameArt 網址｜代號> [--dest 資料夾] [--only \"Models/GLB format\"]"
+   "工具櫃 studio kit kenney \u003czip｜OpenGameArt 網址｜代號> [--dest 資料夾] [--only \"Models/GLB format\"]",
+   "3D 動畫驗證清單 skills/design/anim-3d-verify"
   ],
   "mind": {
    "asks": "這看起來像我們嗎？",
@@ -1874,7 +1875,8 @@ window.__ROSTER__ = [
    "技能稽核表 dashboard/world/skills-audit.json",
    "auto-skill-finder",
    "工具櫃 studio kit blender \u003c建模腳本.py｜檔案.blend> [--glb 輸出.glb]",
-   "工具櫃 studio kit polyhaven \u003c素材代號｜--search 關鍵字> [--res 1k] [--dest 資料夾]"
+   "工具櫃 studio kit polyhaven \u003c素材代號｜--search 關鍵字> [--res 1k] [--dest 資料夾]",
+   "3D 動畫驗證清單 skills/design/anim-3d-verify"
   ],
   "mind": {
    "asks": "黃昏快到了，我調光給你看。",
@@ -3195,7 +3197,8 @@ window.__ROSTER__ = [
    "工具櫃 studio kit a11y \u003c網址或 html 檔>",
    "工具櫃 studio kit lighthouse \u003c網址或 html 檔>",
    "工具櫃 studio kit shot \u003c網址或 html 檔> [--width 1280] [--height 800]",
-   "工具櫃 studio kit godot \u003c專案資料夾> [--test] [--shot 圖.png] [--export Web|Windows]"
+   "工具櫃 studio kit godot \u003c專案資料夾> [--test] [--shot 圖.png] [--export Web|Windows]",
+   "3D 動畫驗證清單 skills/design/anim-3d-verify"
   ],
   "mind": {
    "asks": "怎樣可以把它弄壞？",
@@ -3379,7 +3382,8 @@ window.__ROSTER__ = [
    "Noto CJK 字型",
    "auto-skill-finder",
    "ffmpeg＋faster-whisper",
-   "gamedev-skills camera-systems"
+   "gamedev-skills camera-systems",
+   "3D 動畫驗證清單 skills/design/anim-3d-verify"
   ],
   "mind": {
    "asks": "觀眾第三秒還在嗎？",
