@@ -5,6 +5,32 @@
 
 <!-- 新紀錄寫在這行下面 -->
 
+## 2026-12-14
+
+**看過**
+- itsthecsguy/ratchet（MIT，Rust）把 AGENTS.md／SKILL.md 的規則寫成可機器檢查的 `rule` 區塊，在代理執行指令前用掛勾擋下 → **只學原理**，不裝：要裝 Rust 執行檔並改 `.claude/settings.json` 掛勾，屬於改 Quan 環境，且工作室已有紅線守衛（PR #19，`tests/guard.test.mjs`）。可借的三點：
+  1. 每條規則旁邊放「好例子／壞例子」，守衛的測試直接拿這兩個例子跑，規則和測試不會脫節。
+  2. 被擋時回一句「為什麼」和「改用什麼」，代理能自己改正，不只是拒絕。
+  3. 既有違規先記成基準線，之後只擋「新增」的違規，舊專案也能漸進採用。
+  交給驗墨師、關印司評估是否套進現有守衛。
+
+**收進來**：無
+**只學原理**：ratchet（三點）
+**合併**：main 測試已恢復全綠（127/127），連同 12/13 日誌一起合併
+
+
+## 2026-12-13
+
+**看過**
+- itsthecsguy/ratchet（MIT）把 CLAUDE.md、AGENTS.md、SKILL.md 裡的規則變成可自動檢查的測試 → 下次細看：工作室 AGENTS.md 的紅線（不自動下單、進 main 要同意）可以照這個思路寫成檢查
+- kwakseongjae/oh-my-design（MIT）500 多套設計系統 → 跟 hallmark、ui-ux-pro-max 重疊，先不收
+- srizzon/git-city（AGPL-3.0）GitHub 資料變 3D 像素城市 → AGPL 不收，只當靈感
+- nexu-io/opengame（Apache-2.0）Unity／Unreal 遊戲代理 → 用不到
+
+**收進來**：無
+**不合併**：main 目前 6 項測試失敗（PR #103 後名冊人數未同步），依規則測試沒過不合併
+
+
 ## 2026-12-12（12/09–12/11 因用量上限沒跑，今天補一次）
 
 **看過**
