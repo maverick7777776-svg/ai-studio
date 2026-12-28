@@ -21,7 +21,7 @@ function panel(p,x,y,b,w,h,t,label=t.n||z.name){
  c.fillStyle='#0d2134';c.fillRect(0,0,W,H);let a=hash(label),tickcol=['#56d9cd','#f2ae68','#94dcec','#e9ea95'][a%4]
  print(c,z.no+'   /   '+label,21,37,31,'#fcf7eb',435);print(c,'SUNBAY    '+t.k+'    •    '+(z.s===1?'S1':'S2'),22,81,19,tickcol);c.fillStyle='#1e3a4d';c.fillRect(20,100,440,2)
  if(z.id==3){
- let rows=prices('2330');rows.forEach(([d,o,hi,lo,cl],j)=>{let y=v=>230-(v-1900)*.255;let color=cl>=o?'#ff8274':'#59e4bf';c.fillStyle=color;c.fillRect(30+j*22,y(hi),3,Math.max(1,y(lo)-y(hi)));c.fillRect(25+j*22,Math.min(y(cl),y(o)),13,Math.max(2,Math.abs(y(cl)-y(o))))});print(c,'2330   '+rows.at(-1)[0]+'   '+rows.at(-1)[4],20,256,21,milk)
+ let rows=prices('2330'),lo0=Math.min(...rows.map(r=>r[3])),hi0=Math.max(...rows.map(r=>r[2]));rows.forEach(([d,o,hi,lo,cl],j)=>{let y=v=>238-(v-lo0)*128/Math.max(1,hi0-lo0);let color=cl>=o?'#ff8274':'#59e4bf';c.fillStyle=color;c.fillRect(30+j*22,y(hi),3,Math.max(1,y(lo)-y(hi)));c.fillRect(25+j*22,Math.min(y(cl),y(o)),13,Math.max(2,Math.abs(y(cl)-y(o))))});print(c,'2330   '+rows.at(-1)[0]+'   '+rows.at(-1)[4],20,256,21,milk)
  }else{
  let it=z.items.slice(0,5)
  if(a%3===1){c.strokeStyle=tickcol;c.lineWidth=15;c.beginPath();c.arc(95,185,53,-pi/2,pi*(.1+count()/645));c.stroke();print(c,count(),68,184,32,milk);print(c,'/ 645',80,218,17,glass);it.slice(0,4).forEach((u,j)=>{print(c,u.n,191,131+j*37,22,milk,162);print(c,u.power+'W',365,131+j*37,20,tickcol)})}

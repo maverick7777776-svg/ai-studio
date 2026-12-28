@@ -170,7 +170,7 @@ function stationD(t){
  (cs.length?fold('查核卡　'+cs.length,cs.map(checkLink).join('')):'')+
  fold(a.tag+'　/　'+act,small(a.brief)+
  (prev?small('最近登記　'+prev.id+'　'+(prev.ok?'已交接':'已退件')+'　'+prev.val+' '+prev.u):'')+
- (snapshot?row(select('dStock',Object.keys(market).map(i=>[i,i+' '+tickerNames[i]]),q),select('dDay',prices(q).map(x=>[x[0],x[0]]),prices(q).at(-1)[0]))+small('聚財網 · 2026-12-21 工作區快照 · 待外站複核'):'')+
+ (snapshot?row(select('dStock',Object.keys(market).map(i=>[i,i+' '+tickerNames[i]]),q),select('dDay',prices(q).map(x=>[x[0],x[0]]),prices(q).at(-1)[0]))+small('持股 8 檔 · FinMind 日 K 快照至 2026-12-24 · 非即時'):'')+
  fieldForm(f,values,snapshot)+small(FORM[f][2])+'<div id="sout"></div><div id="dmsg" role="status"></div>'+
  row(btn('計算並交接',()=>{
  let x=paint();if(x.error||stationLock(t))return noteD(stationLock(t)||x.error)
