@@ -3,6 +3,8 @@
 //   node ui.mjs --root dashboard --path /office3d.html [--ready "window.__ready===true"] [--settle 3000] [--shots 資料夾] [--json 現在.json] [--compare 之前.json]
 //   node ui.mjs --url http://127.0.0.1:8788/      檢查已經跑起來的網站
 //   --click "選擇器"   先點一下再檢查（看打開面板之後的樣子，可以重複給）
+//   --big              多開一個 2560×1440 的大螢幕
+//   --style            另外列出用了幾種字型、字級、顏色、圓角、陰影、動畫時間，一行最長幾個字，和每個表單欄位
 // 門檻：文字對比 4.5（大字 3）、觸控至少 24px 是 WCAG 2.2 AA；觸控建議 40px 是工作室自己的標準。
 // 機器只找得出「壞掉」，找不出「不好用」：順不順、看不看得懂、擺得好不好看，要看截圖、照任務實際走一遍。
 import { writeFile, readFile, mkdir } from 'node:fs/promises';
@@ -13,7 +15,9 @@ import { launch, serve } from './browser.mjs';
 const VIEWS = {
   手機: { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2, locale: 'zh-TW', timezoneId: 'Asia/Taipei' },
   電腦: { viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1, locale: 'zh-TW', timezoneId: 'Asia/Taipei' },
+  大螢幕: { viewport: { width: 2560, height: 1440 }, deviceScaleFactor: 1, locale: 'zh-TW', timezoneId: 'Asia/Taipei' },
 };
+const USUAL = ['手機', '電腦']; // 大螢幕要另外指定，平常的數字才能和以前的比
 
 /* 在頁面裡跑，回傳 [{sev, rule, el, note}] */
 function inspect({ touch, width: W }) { // 寬度用設定的：手機遇到太寬的內容會自己縮小，innerWidth 跟著變大，反而看不出跑版
@@ -105,6 +109,33 @@ function inspect({ touch, width: W }) { // 寬度用設定的：手機遇到太�
   return { issues: out, controls: controls.length, unknown, cover };
 }
 
+/* 在頁面裡跑：盤點樣式。種類太多就是各寫各的，沒有一套固定的字級和配色。只列出來，不算問題 */
+function stylebook(W) {
+  const tally = {}, put = (k, v) => { if (v) { tally[k] ??= {}; tally[k][v] = (tally[k][v] ?? 0) + 1; } };
+  const shown = el => { const r = el.getBoundingClientRect(); return r.width > 1 && r.height > 1 && el.checkVisibility({ opacityProperty: true, visibilityProperty: true }); };
+  const clear = c => /^rgba\(.*[, ]0\)$|^transparent$/.test(c); let longest = { 字數: 0 }, left = W, right = 0;
+  for (const el of document.body.querySelectorAll('*')) {
+    if (el.closest('script,style,noscript,template') || !shown(el)) continue;
+    const s = getComputedStyle(el), own = [...el.childNodes].some(n => n.nodeType === 3 && n.nodeValue.trim());
+    if (own) {
+      put('字型', s.fontFamily.split(',')[0].replace(/["']/g, '').trim()); put('字級', s.fontSize); put('字重', s.fontWeight); put('文字顏色', s.color);
+      for (const n of el.childNodes) if (n.nodeType === 3 && n.nodeValue.trim()) {
+        const g = document.createRange(); g.selectNodeContents(n);
+        for (const b of g.getClientRects()) { const k = Math.round(b.width / parseFloat(s.fontSize)); left = Math.min(left, b.left); right = Math.max(right, b.right); if (k > longest.字數) longest = { 字數: k, 內容: n.nodeValue.trim().slice(0, 16) }; }
+      }
+    }
+    if (!clear(s.backgroundColor)) put('底色', s.backgroundColor);
+    if (s.borderTopLeftRadius !== '0px') put('圓角', s.borderTopLeftRadius);
+    if (s.boxShadow !== 'none') put('陰影', s.boxShadow);
+    if (s.transitionProperty !== 'none') for (const d of s.transitionDuration.split(',')) if (parseFloat(d) > 0) put('動畫時間', d.trim());
+  }
+  const fields = [...document.querySelectorAll('input:not([type=hidden],[type=submit],[type=button]),select,textarea')].filter(shown).map(el => ({
+    欄位: el.id ? '#' + el.id : el.name || el.tagName.toLowerCase(), 種類: el.type, 有標籤: Boolean(el.labels?.length || el.getAttribute('aria-label') || el.getAttribute('aria-labelledby')),
+    字級: getComputedStyle(el).fontSize, 手機鍵盤: el.inputMode || '', 必填: el.required, 自動填入: el.autocomplete || '',
+  }));
+  return { ...tally, 最長一行: longest, 文字佔畫面寬: right > left ? Math.round((Math.min(right, W) - Math.max(left, 0)) / W * 100) : 0, 表單: fields };
+}
+
 // 用鍵盤 Tab 走一遍：看得出現在停在哪裡嗎
 async function keyboard(page, max = 12) {
   const bad = []; let last = null;
@@ -121,26 +152,33 @@ async function keyboard(page, max = 12) {
   return bad;
 }
 
-export async function check({ url, ready, settle = 3000, clicks = [], shots, views = Object.keys(VIEWS) }) {
+export async function check({ url, ready, settle = 3000, clicks = [], shots, views = USUAL, style = false }) {
   const browser = await launch(), result = {};
   try {
-    await Promise.all(views.map(async v => {
-      const page = await (await browser.newContext(VIEWS[v])).newPage(), errors = new Set();
+    const run = async v => {
+      const page = await (await browser.newContext(v === '大螢幕' ? { ...VIEWS[v], viewport: VIEWS.電腦.viewport } : VIEWS[v])).newPage(), errors = new Set();
       page.on('pageerror', e => errors.add(String(e).slice(0, 160)));
       await page.addInitScript(() => { window.__uiShift = 0; try { new PerformanceObserver(l => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__uiShift += e.value; }).observe({ type: 'layout-shift', buffered: true }); } catch { /* 不支援就不量 */ } });
       await page.goto(url, { waitUntil: 'load', timeout: 180000 });
       if (ready) await page.waitForFunction(ready, null, { timeout: 180000 });
       await page.waitForTimeout(settle);
       for (const c of clicks) { await page.locator(c).first().click({ timeout: 15000 }); await page.waitForTimeout(600); }
+      if (v === '大螢幕') { // 用平常大小載入，停住動畫再放大，只補畫兩格：沒有顯示卡的機器一直畫 2560×1440 會拍不完
+        await page.evaluate(() => { const wait = []; window.requestAnimationFrame = f => wait.push(f); window.__step = () => { for (const f of wait.splice(0)) f(performance.now()); }; });
+        await page.setViewportSize(VIEWS[v].viewport); await page.waitForTimeout(500);
+        await page.evaluate(() => { window.__step(); window.__step(); });
+      }
       // 會自動浮出、自動收起的介面，只量一次可能剛好碰到收起來的時候：拍圖前後各量一次，合在一起
       const look = () => page.evaluate(inspect, { touch: v === '手機', width: VIEWS[v].viewport.width }), r = await look();
       if (shots) { await mkdir(shots, { recursive: true }); await page.screenshot({ path: join(shots, v + '.png'), timeout: 120000 }); } else await page.waitForTimeout(1500);
       const again = await look(), key = i => i.rule + i.el, known = new Set(r.issues.map(key));
       r.issues.push(...again.issues.filter(i => !known.has(key(i)))); for (const k of ['controls', 'unknown', 'cover']) if (again[k] !== null) r[k] = Math.max(r[k] ?? 0, again[k]);
+      if (style) r.style = await page.evaluate(stylebook, VIEWS[v].viewport.width);
       if (v === '電腦') r.issues.push(...await keyboard(page));
       for (const e of errors) r.issues.push({ sev: '嚴重', rule: '程式錯誤', el: '整頁', note: e });
       result[v] = r;
-    }));
+    };
+    await Promise.all(views.filter(v => v !== '大螢幕').map(run)); if (views.includes('大螢幕')) await run('大螢幕'); // 大螢幕的 3D 很吃電腦，等別的做完再開
   } finally { await browser.close(); }
   return result;
 }
@@ -149,13 +187,18 @@ export const count = r => { const n = { 嚴重: 0, 中: 0, 輕: 0 }; for (const 
 async function main() {
   const args = process.argv.slice(2), opt = (k, d) => { const i = args.indexOf('--' + k); return i >= 0 ? args[i + 1] : d; }, clicks = args.flatMap((a, i) => a === '--click' ? [args[i + 1]] : []);
   const site = opt('url') ? null : await serve(resolve(opt('root', '.'))), url = opt('url') ?? `http://127.0.0.1:${site.address().port}${opt('path', '/')}`;
-  let r; try { r = await check({ url, ready: opt('ready'), settle: Number(opt('settle', 3000)), clicks, shots: opt('shots') }); } finally { site?.close(); }
+  let r; try { r = await check({ url, ready: opt('ready'), settle: Number(opt('settle', 3000)), clicks, shots: opt('shots'), views: args.includes('--big') ? Object.keys(VIEWS) : USUAL, style: args.includes('--style') }); } finally { site?.close(); }
   const n = count(r), old = opt('compare') ? JSON.parse(await readFile(opt('compare'), 'utf8')).count : null;
   console.log(`${opt('path', url)}：` + Object.entries(n).map(([k, v]) => `${k} ${old ? `${old[k]} → ` : ''}${v}`).join('、'));
   for (const [v, x] of Object.entries(r)) {
     console.log(`\n${v}（${x.controls} 個可以按的東西${x.cover == null ? '' : `，介面蓋住畫面 ${x.cover}%`}${x.unknown ? `，${x.unknown} 段文字的底是圖、畫布或半透明，對比要看截圖` : ''}）`);
     const by = new Map(); for (const i of x.issues) { const k = i.sev + '｜' + i.rule; by.set(k, [...(by.get(k) ?? []), i]); }
     for (const [k, list] of [...by].sort((a, b) => '嚴中輕'.indexOf(a[0][0]) - '嚴中輕'.indexOf(b[0][0]))) { console.log(`  ${k}（${list.length}）`); for (const i of list.slice(0, 4)) console.log(`     ${i.el}　${i.note}`); }
+    if (x.style) {
+      const { 最長一行, 文字佔畫面寬, 表單, ...kinds } = x.style; console.log(`  樣式：最長一行 ${最長一行.字數} 個字寬${最長一行.內容 ? `「${最長一行.內容}」` : ''}，文字佔畫面寬 ${文字佔畫面寬}%`);
+      for (const [k, m] of Object.entries(kinds)) { const top = Object.entries(m).sort((a, b) => b[1] - a[1]); console.log(`     ${k} ${top.length} 種：${top.slice(0, 6).map(([a, b]) => `${a.slice(0, 28)}×${b}`).join('、')}`); }
+      for (const f of 表單) console.log(`     欄位 ${f.欄位}（${f.種類}）${f.有標籤 ? '' : '沒有標籤 '}字級 ${f.字級}${v === '手機' && parseFloat(f.字級) < 16 ? '，小於 16px，蘋果手機點了會自動放大' : ''}${f.手機鍵盤 ? `，鍵盤 ${f.手機鍵盤}` : ''}`);
+    }
   }
   if (opt('json')) await writeFile(opt('json'), JSON.stringify({ url: opt('path', url), count: n, views: r }, null, 1));
   if (args.includes('--strict') && n.嚴重) process.exitCode = 1;
