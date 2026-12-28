@@ -76,6 +76,11 @@ test('技能說明：提到的工具都在，排程讀的進度檔位置有寫',
   assert.match(text, /^---\nname: deep-refactor\ndescription: .{20,1024}\n---\n/);
   for (const f of ['deps.mjs', 'bench.mjs', 'page.mjs', 'ui.mjs', 'scene.mjs', 'find.mjs']) { assert.ok(text.includes(f)); readFileSync(new URL('scripts/' + f, root)); }
   assert.match(text, /docs\/research-loop\/深度重構進度\.md/);
+  // 八個主題：技能本文列到的每一項，檢查表都要有對應的一列，寫得出怎麼查、怎樣算過
+  const table = readFileSync(new URL('references/全面檢查表.md', root), 'utf8'), rows = [...table.matchAll(/^\| ([^|]+) \| ([^|]+) \| ([^|]+) \|$/gm)].filter(m => !/^(項目|-)/.test(m[1]));
+  const topics = [...text.matchAll(/^\| ([一二三四五六七八]) [^|]+ \| ([^|]+) \|$/gm)]; assert.equal(topics.length, 8);
+  for (const [, , items] of topics) for (const item of items.trim().split('、')) assert.ok(rows.some(m => m[1].split('、').some(x => x.trim() === item)), `檢查表少了：${item}`);
+  for (const m of rows) assert.ok(m[2].trim().length > 8 && m[3].trim().length > 8, m[1]);
 });
 
 const browser = await launch().then(b => b.close().then(() => true), () => false);
@@ -95,6 +100,16 @@ test('介面檢查：該抓的都抓到，正常的頁面、收起來的字、�
   has('左右會滑動', '整頁'); has('壞掉的字', '#broken'); has('被別的東西蓋住', '#under'); has('程式錯誤', '整頁');
   has('底色太接近', '#pale'); has('底色太接近', '#dim'); has('沒有名稱', '#noname'); has('疊在一起', '#o2'); has('座標算壞', '#chart'); has('圖表是空白', '#empty');
   assert.deepEqual(count(good), { 嚴重: 0, 中: 0, 輕: 0 }, JSON.stringify(good));
+});
+
+test('樣式盤點：字級、顏色、圓角數得對，表單欄位列得出來，大螢幕另外開；平常不多算', { skip: !browser && '這台沒有瀏覽器' }, async t => {
+  const dir = project({ 'a.html': html('h1{font-size:30px}p{font-size:16px;color:#345}input{font-size:14px;border-radius:6px}', '<h1>標題</h1><p id="long">' + '長'.repeat(60) + '</p><label>股數 <input id="qty" type="number" inputmode="numeric" required></label><input id="bare" aria-hidden="true">') });
+  const site = await serve(dir), url = `http://127.0.0.1:${site.address().port}/a.html`; t.after(() => { site.close(); rmSync(dir, { recursive: true }); });
+  const [r, plain] = await Promise.all([check({ url, settle: 200, style: true, views: ['手機', '大螢幕'] }), check({ url, settle: 200 })]), s = r.大螢幕.style;
+  assert.deepEqual(Object.keys(plain), ['手機', '電腦']); assert.equal(plain.手機.style, undefined);
+  assert.equal(s.字級['30px'], 1); assert.equal(s.文字顏色['rgb(51, 68, 85)'], 1); assert.equal(s.圓角['6px'], 2);
+  assert.equal(s.最長一行.字數, 60); assert.ok(r.手機.style.最長一行.字數 < 30);
+  assert.deepEqual(s.表單.map(f => [f.欄位, f.有標籤, f.字級, f.手機鍵盤, f.必填]), [['#qty', true, '14px', 'numeric', true], ['#bare', false, '14px', '', false]]);
 });
 
 const BASE = String.raw`const W=innerWidth,H=innerHeight,R=new THREE.WebGLRenderer({antialias:true});R.setSize(W,H);R.shadowMap.enabled=true;document.body.style.margin=0;document.body.append(R.domElement);
