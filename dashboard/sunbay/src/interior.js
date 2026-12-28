@@ -63,6 +63,96 @@ function powerScreen(p,x,y,b,w,h,t){
  cube(p,x,y,b-.04,w+.064,h+.061,.078,'#31485e')
  return mesh(p,quadG,powerPanelMat(t),x,y,b+.004,w,h)
 }
+// 22 區域電網即時讀數（確定性園區模型示意、未查證，不當正式依據）：需求依園區時間/時段變化
+function gridModel(sec=0){
+ let mins=S.time,h=mins/60,curve=.58+.42*Math.sin((h-8)/24*2*pi)
+ let demand=Math.max(90,150+230*Math.max(.15,curve)+6*Math.sin(sec*.8)+3*Math.sin(sec*2.3+1))
+ let cap=520,reserve=cap-demand,freq=60+.045*Math.sin(sec*.6)+.02*Math.sin(mins/31),volt=161+1.6*Math.sin(sec*.4+2)
+ let shares=[.31,.27,.23,.19].map((s,i)=>s+.02*Math.sin(mins/(41+i*13)+i)),sum=shares.reduce((a,b)=>a+b,0)
+ let feeders=shares.map((s,i)=>({name:'F'+(i+1),load:demand*s/sum,cap:[150,140,120,110][i]}))
+ let peak=demand*(1.08+.05*Math.sin((h-14)/24*2*pi))
+ return {demand,cap,reserve,reserveRate:reserve/demand*100,freq,volt,feeders,peak,at:timeString()}
+}
+function gridPanelMat(t){
+ let seed=hash(t.k+t.n)
+ let draw=(c,W,H,time)=>{
+  let m=gridModel(time),tickN=Math.floor(time*2)
+  c.fillStyle='#101f38';c.fillRect(0,0,W,H)
+  c.fillStyle='#1c3358';c.fillRect(0,0,W,52)
+  print(c,'22-'+t.k+'  '+t.n,18,27,26,'#aee9d8',400)
+  for(let led=0;led<3;led++){let on=((seed+led*7+tickN*(led+1))%4)!==0;c.fillStyle=!on?'#33506e':led===2?'#ffb454':'#5cf2a0';c.beginPath();c.arc(448+led*24,26,7,0,7);c.fill()}
+  // 電網拓撲：來源節點 → 四條饋線節點（原創示意圖）
+  c.strokeStyle='#3f6d94';c.lineWidth=3
+  let sx=123,sy=92
+  m.feeders.forEach((f,i)=>{let x=42+i*54;c.beginPath();c.moveTo(sx,sy+16);c.lineTo(x,196);c.stroke()})
+  c.fillStyle='#ffb454';c.beginPath();c.arc(sx,sy,17,0,7);c.fill()
+  print(c,'來源',sx-24,sy+6,20,'#20180a',60)
+  m.feeders.forEach((f,i)=>{let x=42+i*54,hot=f.load/f.cap>.85
+   c.fillStyle=hot?'#ff8a5c':'#59d8ff';c.beginPath();c.arc(x,212,15,0,7);c.fill()
+   print(c,f.name,x-13,218,19,'#0d1c2c',40);print(c,Math.round(f.load)+'',x-16,248,18,milk,44)})
+  print(c,'饋線負載 MW',62,272,18,'#9fd8e8',140)
+  let rows=[['區域需求',m.demand.toFixed(0)+' MW'],['頻率',m.freq.toFixed(2)+' Hz'],['匯流排電壓',m.volt.toFixed(1)+' kV'],['備轉容量',m.reserve.toFixed(0)+' MW · '+m.reserveRate.toFixed(0)+'%'],['尖峰預估',m.peak.toFixed(0)+' MW']]
+  rows.forEach(([k,v],i)=>{let y=88+i*42;c.fillStyle=i%2?'#18334f':'#1e4066';c.fillRect(244,y-20,250,38);print(c,k,254,y,21,'#9fd8e8',110);print(c,v,366,y,22,'#fff3cf',122)})
+  m.feeders.forEach((f,i)=>{
+   let y=312+i*30;print(c,f.name+' '+f.load.toFixed(0)+' / '+f.cap+' MW',18,y,20,milk,170)
+   c.fillStyle='#0d1c2c';c.fillRect(196,y-14,298,17);c.fillStyle=f.load/f.cap>.85?'#ff8a5c':'#5cf2a0';c.fillRect(196,y-14,298*Math.min(1,f.load/f.cap),17)
+  })
+  print(c,m.at+' · 園區模型示意、未查證',18,428,19,'#ffd98a',470)
+ }
+ let m=painting(512,440,c=>draw(c,512,440,0))
+ rackScreens.push({m,draw,seed})
+ return m
+}
+function gridScreen(p,x,y,b,w,h,t){
+ cube(p,x,y,b-.04,w+.064,h+.061,.078,'#31485e')
+ return mesh(p,quadG,gridPanelMat(t),x,y,b+.004,w,h)
+}
+
+// 23 發電調度即時出力（確定性園區模型示意、未查證，不當正式依據）：沿用 22 gridModel，
+// 三機組容量合計 520 MW＝22 供電能力；總出力＝22 區域需求＋運轉備轉，口徑一致
+function genModel(sec=0){
+ let g=gridModel(sec)
+ let reserve=Math.min(g.reserve,Math.max(36,g.demand*.14+4*Math.sin(sec*.5)))
+ let total=g.demand+reserve
+ let shares=[.55+.03*Math.sin(sec*.3),.32+.02*Math.sin(sec*.42+2),.13]
+ let sum=shares.reduce((a,b)=>a+b,0),caps=[220,180,120],names=['G1 複循環','G2 燃氣','G3 水力儲能']
+ let units=shares.map((sh,i)=>{let out=Math.min(caps[i],total*sh/sum);return{name:names[i],out,cap:caps[i],rate:out/caps[i]*100,ramp:2.4*Math.sin(sec*.45+i*2.1)}})
+ let ramp=units.reduce((a,u)=>a+u.ramp,0)
+ return {demand:g.demand,reserve,total,cap:520,freq:g.freq,volt:g.volt,units,ramp,at:g.at}
+}
+function genPanelMat(t){
+ let seed=hash(t.k+t.n)
+ let draw=(c,W,H,time)=>{
+  let m=genModel(time),tickN=Math.floor(time*2)
+  c.fillStyle='#101f38';c.fillRect(0,0,W,H)
+  c.fillStyle='#1c3358';c.fillRect(0,0,W,52)
+  print(c,'23-'+t.k+'  '+t.n,18,27,26,'#aee9d8',400)
+  for(let led=0;led<3;led++){let on=((seed+led*7+tickN*(led+1))%4)!==0;c.fillStyle=!on?'#33506e':led===2?'#ffb454':'#5cf2a0';c.beginPath();c.arc(448+led*24,26,7,0,7);c.fill()}
+  // 出力流向：三機組 → 匯流排 → 22 區域電網（原創示意圖）
+  c.strokeStyle='#3f6d94';c.lineWidth=3
+  m.units.forEach((u,i)=>{let x=52+i*72;c.beginPath();c.moveTo(x,128);c.lineTo(124,196);c.stroke()})
+  m.units.forEach((u,i)=>{let x=52+i*72
+   c.fillStyle=u.rate>85?'#ff8a5c':'#ffb454';c.beginPath();c.arc(x,104,24,0,7);c.fill()
+   print(c,'G'+(i+1),x-14,112,22,'#20180a',44);print(c,Math.round(u.out)+'',x-16,152,19,milk,44)})
+  print(c,'機組出力 MW',62,176,18,'#9fd8e8',140)
+  c.fillStyle='#59d8ff';c.beginPath();c.arc(124,212,17,0,7);c.fill()
+  print(c,'匯流排→22',62,252,18,'#9fd8e8',150)
+  let rows=[['總出力',m.total.toFixed(0)+' MW'],['22 區域需求',m.demand.toFixed(0)+' MW'],['運轉備轉',m.reserve.toFixed(0)+' MW'],['頻率',m.freq.toFixed(2)+' Hz'],['升降載',(m.ramp>=0?'+':'')+m.ramp.toFixed(1)+' MW/分']]
+  rows.forEach(([k,v],i)=>{let y=88+i*42;c.fillStyle=i%2?'#18334f':'#1e4066';c.fillRect(244,y-20,250,38);print(c,k,254,y,21,'#9fd8e8',110);print(c,v,366,y,22,'#fff3cf',122)})
+  m.units.forEach((u,i)=>{
+   let y=312+i*30;print(c,u.name+' '+u.out.toFixed(0)+' / '+u.cap+' MW',18,y,20,milk,190)
+   c.fillStyle='#0d1c2c';c.fillRect(216,y-14,278,17);c.fillStyle=u.rate>85?'#ff8a5c':'#5cf2a0';c.fillRect(216,y-14,278*Math.min(1,u.out/u.cap),17)
+  })
+  print(c,m.at+' · 園區模型示意、未查證',18,428,19,'#ffd98a',470)
+ }
+ let m=painting(512,440,c=>draw(c,512,440,0))
+ rackScreens.push({m,draw,seed})
+ return m
+}
+function genScreen(p,x,y,b,w,h,t){
+ cube(p,x,y,b-.04,w+.064,h+.061,.078,'#31485e')
+ return mesh(p,quadG,genPanelMat(t),x,y,b+.004,w,h)
+}
 
 const towards={S:0,N:pi,E:pi/2,W:-pi/2}
 function inside(r){
@@ -138,6 +228,56 @@ function inside(r){
   for(let x of [2.65,6.05,9.6,12.6]){stick(g,[x,3.9],[x,4.4],.05,.1,.2,brass);cube(g,x,.14,4.24,.34,.28,.3,'#31485e');cube(g,x,.3,4.24,.2,.05,.2,'#ffb454',false)}
   stick(g,[7.8,4.3],[7.8,8.6],.04,.08,.14,coral);stick(g,[9.6,4.3],[10.6,8.7],.04,.08,.14,blue)
  }
+ if(r.id===22){
+  // 地面饋線電纜槽：總覽牆 → 中央走道 → 調度台／告警牆，交會處接線盒＋狀態燈
+  stick(g,[4.9,2.6],[4.9,7.8],.045,.09,.16,'#59d8ff');stick(g,[4.9,7.8],[16.2,7.8],.045,.09,.16,'#5cf2a0')
+  stick(g,[12.35,6.1],[12.35,7.8],.04,.08,.14,coral);stick(g,[16.2,5.6],[16.2,7.8],.04,.08,.14,blue)
+  stick(g,[13.18,2.9],[13.18,7.8],.035,.07,.12,'#ffb454')
+  for(let x of [4.9,7,10,12.35,16.2]){cube(g,x,.14,7.8,.34,.28,.3,'#31485e');cube(g,x,.3,7.8,.2,.05,.2,'#ffb454',false)}
+  // 負載沙盤黃色警戒框地面標線
+  stick(g,[4.85,4.35],[9.15,4.35],.03,.06,.1,brass);stick(g,[4.85,6.85],[9.15,6.85],.03,.06,.1,brass)
+  stick(g,[4.85,4.35],[4.85,6.85],.03,.06,.1,brass);stick(g,[9.15,4.35],[9.15,6.85],.03,.06,.1,brass)
+  // 變壓器實體（原創）：油箱、散熱鰭片、套管、狀態燈
+  let tr=group(g,10.3,0,11.3)
+  cube(tr,0,.62,0,1.5,1.24,1.05,'#3d5a73');cube(tr,0,1.3,0,1.62,.12,1.17,ink)
+  for(let i=-3;i<=3;i++){cube(tr,i*.2,.62,.58,.07,.95,.12,'#31485e');cube(tr,i*.2,.62,-.58,.07,.95,.12,'#31485e')}
+  for(let i=-1;i<=1;i++){tube(tr,i*.45,1.62,0,.09,.55,stone);ball(tr,i*.45,1.93,0,.11,.11,.11,brass)}
+  cube(tr,0,.98,.545,1.1,.07,.03,'#5cf2a0',false)
+  // 開關櫃列：三櫃即時讀數屏＋頂燈帶
+  for(let i=0;i<3;i++){let x=6.2+i*.95
+   cube(g,x,.95,11.55,.85,1.9,.55,'#31485e')
+   let sc=mesh(g,quadG,gridPanelMat({k:'SW'+(i+1),n:'開關櫃'}),x,1.05,11.845,.78,1.5)
+   cube(g,x,1.95,11.55,.82,.07,.09,'#5cf2a0',false)}
+ }
+ if(r.id===23){
+  // 地面電纜槽：機組列 → 中央走道 → 升壓變壓器，交會處接線盒＋狀態燈
+  stick(g,[10,8.3],[18.2,8.3],.045,.09,.16,'#ffb454');stick(g,[11.8,8.3],[11.8,10.2],.04,.08,.14,coral)
+  stick(g,[15.7,8.3],[15.7,9.4],.035,.07,.12,blue)
+  for(let x of [10,11.8,14.6,16.4,18.2]){cube(g,x,.14,8.3,.34,.28,.3,'#31485e');cube(g,x,.3,8.3,.2,.05,.2,'#ffb454',false)}
+  // 機組列警戒框地面標線（右下空地）
+  stick(g,[13.6,5.75],[19.1,5.75],.03,.06,.1,brass);stick(g,[13.6,8.05],[19.1,8.05],.03,.06,.1,brass)
+  stick(g,[13.6,5.75],[13.6,8.05],.03,.06,.1,brass);stick(g,[19.1,5.75],[19.1,8.05],.03,.06,.1,brass)
+  // 三座發電機組（原創）：汽輪機筒身、發電機端罩、冷卻塔、控制櫃、即時出力屏
+  ;['G1','G2','G3'].forEach((gn,i)=>{let x=14.6+i*1.8
+   let u=group(g,x,0,7.35)
+   cube(u,0,.18,0,1.5,.36,1.05,'#31485e')
+   let tb=tube(u,-.18,.72,0,.34,1.05,'#3d5a73');tb.rotation.z=pi/2
+   for(let j=-2;j<=2;j++)cube(u,-.18+j*.2,.72,0,.05,.78,.78,'#31485e')
+   cube(u,.52,.66,0,.42,.92,.8,'#46688a');cube(u,.52,1.16,0,.46,.08,.84,ink)
+   cube(u,0,1.02,.545,1.2,.07,.03,'#5cf2a0',false)
+   let ct=group(g,x,0,6.25)
+   tube(ct,0,.55,0,.52,1.1,'#5b7d99');tube(ct,0,1.16,0,.6,.14,'#31485e');tube(ct,0,.1,0,.58,.2,ink)
+   cube(ct,0,.86,.53,.7,.06,.03,'#59d8ff',false)
+   cube(g,x,.95,9.55,.8,1.9,.5,'#31485e')
+   mesh(g,quadG,genPanelMat({k:gn,n:'機組控制櫃'}),x,1.05,9.815,.74,1.5)
+   cube(g,x,1.95,9.55,.78,.07,.09,'#5cf2a0',false)})
+  // 升壓變壓器實體（原創）：油箱、散熱鰭片、套管、狀態燈
+  let tr=group(g,11.8,0,10.75)
+  cube(tr,0,.62,0,1.5,1.24,1.05,'#3d5a73');cube(tr,0,1.3,0,1.62,.12,1.17,ink)
+  for(let i=-3;i<=3;i++){cube(tr,i*.2,.62,.58,.07,.95,.12,'#31485e');cube(tr,i*.2,.62,-.58,.07,.95,.12,'#31485e')}
+  for(let i=-1;i<=1;i++){tube(tr,i*.45,1.62,0,.09,.55,stone);ball(tr,i*.45,1.93,0,.11,.11,.11,brass)}
+  cube(tr,0,.98,.545,1.1,.07,.03,'#ffb454',false)
+ }
  batch(g);batch(ceiling);ceiling.visible=false
 }
 function fixture(p,t){
@@ -149,7 +289,7 @@ function fixture(p,t){
  legs();B(0,.66,0,w-.05,.105,d-.065,accent);B(0,.747,0,w,.087,d,s==='bench'?metal:wood)
  if(s==='desk'||s==='deck'||s==='scope'){
  let m=Math.min(1.21,w*.76);B(0,.9,-d*.2,.071,.31,.079,ink)
- ;(z.id===21?powerScreen:panel)(g,0,1.19,-d*.2,m,Math.min(.625,m*.65),t)
+ ;(z.id===21?powerScreen:z.id===22?gridScreen:z.id===23?genScreen:panel)(g,0,1.19,-d*.2,m,Math.min(.625,m*.65),t)
  B(0,.806,d*.16,w*.54,.034,.16,black)
  for(let i=0;i<7;i++)B((i-3)*w*.068,.827,d*.16,.023,.016,.11,stone)
  L(-w*.38,.887,d*.25,.11,.185,milk);L(-w*.38,.985,d*.25,.083,.01,'#7d4e39')
@@ -158,7 +298,10 @@ function fixture(p,t){
  }else if(s==='piano'){
  B(0,.84,0,w,.12,d,black);for(let i=0;i<28;i++){B((i-13.5)*w/29,.91,.04,w/31,.044,d*.59,milk);if(![2,6].includes(i%7))B((i-13)*w/29,.94,-.08,w/54,.094,d*.4,black)}h=.97
  }else if(s==='sink'){B(-w*.12,.8,0,w*.55,.036,d*.64,stone);B(-w*.12,.82,0,w*.49,.024,d*.57,ink);L(0,.99,-d*.35,.054,.4,stone);B(0,1.18,-d*.21,.044,.065,d*.28,stone);L(w*.31,.95,0,.22,.3,milk)}
- else if(s==='map'){B(0,.82,0,w*.85,.08,d*.84,ink);for(let i=0;i<14;i++)B((rnd()-.5)*w*.68,.96,(rnd()-.5)*d*.6,.09,.3*rnd()+.18,.105,i%4?glass:brass)}
+ else if(s==='map'){B(0,.82,0,w*.85,.08,d*.84,ink)
+ if(z.id===22||z.id===23){let sc=mesh(g,quadG,z.id===22?gridPanelMat(t):genPanelMat(t),0,.875,0,w*.88,d*.86);sc.rotation.x=-pi/2
+  for(let k of[-1,1])for(let q of[-1,1])B(k*w*.46,.9,q*d*.46,.09,.16,.09,'#ffb454')}
+ else for(let i=0;i<14;i++)B((rnd()-.5)*w*.68,.96,(rnd()-.5)*d*.6,.09,.3*rnd()+.18,.105,i%4?glass:brass)}
  else{for(let j=-1;j<=1;j+=2){B(.21*j*w,.804,-j*.19*d,.29*w,.021,.23*d,milk);B(.21*j*w,.825,-j*.19*d,.23*w,.02,.05,accent)}
  if(s==='bench'){B(0,.936,-d*.24,.6*w,.29,.25*d,ink);for(let i=-1;i<=1;i++)L(i*w*.18,1.112,-d*.24,.11,.092,coral)}}
  }else if(s==='sofa'||s==='bed'){
@@ -175,7 +318,7 @@ function fixture(p,t){
  let islib=z.id===4&&(/^B0/.test(t.n)||t.k==='02'),flip=w<d&&s!=='cart'
  if(flip){g.rotation.y+=pi/2;[w,d]=[d,w]}
  B(0,.12,0,w*.94,.18,d*.86,ink);B(0,h,0,w,.06,d,wood)
- if(z.id===21){B(0,h-.1,d*.52,w*.92,.055,.03,'#5cf2a0');for(let i=0;i<Math.max(2,Math.round(w*2));i++)B((i/(Math.max(2,Math.round(w*2))-1)-.5)*w*.8,h*.62,d*.52,.16,.3,.04,[glass,brass,coral,blue][i%4])}
+ if(z.id===21||z.id===22||z.id===23){B(0,h-.1,d*.52,w*.92,.055,.03,'#5cf2a0');for(let i=0;i<Math.max(2,Math.round(w*2));i++)B((i/(Math.max(2,Math.round(w*2))-1)-.5)*w*.8,h*.62,d*.52,.16,.3,.04,[glass,brass,coral,blue][i%4])}
  for(let k of [-1,1])B(k*(w/2-.032),h/2,0,.06,h,d,accent)
  if(s==='shelf'||islib||s==='cart'){
  let rows=islib?5:s==='cart'?2:3
@@ -196,13 +339,13 @@ function fixture(p,t){
  h=s==='access'?1.57:2.07
  B(0,.1,0,w,.18,d,ink);B(0,h*.51,-d*.15,w*.97,h*.93,.12,accent)
  if(s==='curve'||s==='baffle'){B(0,h/2,0,w*.96,h,.1,milk);B(0,.09,.08,w,.1,d,milk)}
- else {(z.id===21?powerScreen:panel)(g,0,h*.62,.05,w*.93,Math.min(1.32,w*.66),t);B(0,h+.01,0,w,.055,d*.85,brass)}
+ else {(z.id===21?powerScreen:z.id===22?gridScreen:z.id===23?genScreen:panel)(g,0,h*.62,.05,w*.93,Math.min(1.32,w*.66),t);B(0,h+.01,0,w,.055,d*.85,brass)}
  }else if(s==='speaker'||s==='power'||s==='rack'){
  h=s==='speaker'?1.25:s==='rack'?2.12:1.65
  if(d>w*1.45&&s!=='speaker'){g.rotation.y+=pi/2;[w,d]=[d,w]}
- B(0,h*.5,0,w,h,d,(z.id===12||z.id===21)?'#31485e':ink);let cols=Math.max(1,Math.round(w/.76))
- if((z.id===12||z.id===21)&&(s==='rack'||s==='power')){
-  let pm=z.id===21?powerPanelMat(t):rackPanelMat(t)
+ B(0,h*.5,0,w,h,d,(z.id===12||z.id===21||z.id===22||z.id===23)?'#31485e':ink);let cols=Math.max(1,Math.round(w/.76))
+ if((z.id===12||z.id===21||z.id===22||z.id===23)&&(s==='rack'||s==='power')){
+  let pm=z.id===21?powerPanelMat(t):z.id===22?gridPanelMat(t):z.id===23?genPanelMat(t):rackPanelMat(t)
   mesh(g,quadG,pm,0,h*.52,d/2+.016,w*.97,h*.9)
   let back=mesh(g,quadG,pm,0,h*.52,-d/2-.016,w*.97,h*.9);back.rotation.y=pi
   let bar=cube(g,0,h+.045,0,w*.96,.07,.09,'#5cf2a0',false);bar.userData.live=true
@@ -210,8 +353,8 @@ function fixture(p,t){
  }
  for(let i=0;i<cols;i++){let c=(i-(cols-1)/2)*w/cols,u=w/cols
  B(c,h*.5,d*.495,u*.935,h*.94,.025,s==='power'?metal:black)
- if(s==='power'&&z.id!==12&&z.id!==21){B(c,1.24,d*.52,u*.75,.43,.07,accent);B(c,1.27,d*.56,u*.49,.19,.058,ink);for(let l=0;l<5;l++)B(c,.25+l*.065,d*.53,u*.56,.032,.03,stone);L(c, .84,d*.55,.117,.09,coral).rotation.x=pi/2}
- else if(s==='rack'&&z.id!==12&&z.id!==21){for(let l=0;l<13;l++){B(c,.18+l*.141,d*.506,u*.79,.08,.06,stone);B(c-u*.23,.18+l*.141,d*.54,u*.21,.025,.04,l%5?glass:coral)}}
+ if(s==='power'&&z.id!==12&&z.id!==21&&z.id!==22&&z.id!==23){B(c,1.24,d*.52,u*.75,.43,.07,accent);B(c,1.27,d*.56,u*.49,.19,.058,ink);for(let l=0;l<5;l++)B(c,.25+l*.065,d*.53,u*.56,.032,.03,stone);L(c, .84,d*.55,.117,.09,coral).rotation.x=pi/2}
+ else if(s==='rack'&&z.id!==12&&z.id!==21&&z.id!==22&&z.id!==23){for(let l=0;l<13;l++){B(c,.18+l*.141,d*.506,u*.79,.08,.06,stone);B(c-u*.23,.18+l*.141,d*.54,u*.21,.025,.04,l%5?glass:coral)}}
  else for(let l of [.37,.89])L(c,l,d*.52,.33,.08,stone).rotation.x=pi/2}
  }else if(s==='roller'||s==='coil'){
  h=.79;legs();B(0,.56,0,w,.27,d,accent);let n=Math.round(d*7)+1;for(let j=0;j<n;j++){let v=L(0,.739,(j-(n-1)/2)*d/n,.112,w*.93,metal);v.rotation.z=pi/2}

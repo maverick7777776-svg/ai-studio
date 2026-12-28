@@ -104,6 +104,8 @@ function use(t){
  if(z.id===16&&['01','02','03','04','05','N04','N05'].includes(t.k))return fiberLab(t)
  if(z.id===12&&SERVER[t.k])return serverRoom(t)
  if(z.id===21&&POWER21[t.k])return powerStation(t)
+ if(z.id===22&&GRID22[t.k])return gridStation(t)
+ if(z.id===23&&GEN23[t.k])return genStation(t)
  if(t.type==='top'){
   if(t.k==='M07')return schedule()
   if(t.k==='M05')return exits()
@@ -259,6 +261,113 @@ function powerStation(t){
  spec.fields.forEach(([k])=>$('pi-'+k).oninput=upd);upd()
  let liveEl=$('powerLive');liveEl.textContent=powerLiveText()
  clearInterval(powerTimer);powerTimer=setInterval(()=>{let el=$('powerLive');if(!el){clearInterval(powerTimer);return}el.textContent=powerLiveText()},1000)
+}
+
+// 22 區域電網可操作工位（總覽→沙盤→調度→告警→派報→一線圖；確定性園區模型示意、未查證，不當正式依據）
+const GRID22={
+ '01':{title:'輸電總覽',formula:'公式：備轉容量＝供電能力−區域需求；備轉率＝備轉容量÷區域需求。白話：備轉就是留著應付突發的餘裕，太薄的話一台機組跳掉就可能要限電。',
+  fields:[['demand','區域需求',20,480,'MW',300,5],['cap','供電能力',300,700,'MW',520,5]],
+  calc:v=>{let reserve=v.cap-v.demand,rate=v.demand?reserve/v.demand*100:0;return{out:'備轉容量 '+reserve.toFixed(0)+' MW · 備轉率 '+rate.toFixed(0)+'%',ok:reserve>=0&&rate>=10,msg:reserve<0?'需求超過供電能力，先啟動轉供或降載情境':rate<10?'備轉率不到一成，尖峰風險高，先保留原值並提出替代情境':'備轉餘裕足夠，可記錄驗收'}}},
+ '02':{title:'負載沙盤',formula:'公式：總負載＝四分區相加；最大分區占比＝最大分區÷總負載。白話：沙盤先看哪一區最重，單區佔太高代表瓶頸集中在那一區，要先分流。',
+  fields:[['a','北分區負載',10,200,'MW',95,1],['b','東分區負載',10,200,'MW',82,1],['c','南分區負載',10,200,'MW',70,1],['d','西分區負載',10,200,'MW',58,1]],
+  calc:v=>{let total=v.a+v.b+v.c+v.d,max=Math.max(v.a,v.b,v.c,v.d),share=total?max/total*100:0;return{out:'總負載 '+total.toFixed(0)+' MW · 最大分區占比 '+share.toFixed(0)+'%',ok:share<=40&&total<=520,msg:total>520?'總負載超過模型供電能力 520 MW，先標記瓶頸分區':share>40?'單一分區占比過高，先規劃轉供分流':'分區負載均衡，可記錄驗收'}}},
+ '03':{title:'區域調度',formula:'公式：調度餘裕＝供電能力＋轉供支援−區域需求；餘裕率＝調度餘裕÷區域需求。白話：自己發的加上鄰區支援，扣掉需求還剩多少，就是調度能喘息的空間。',
+  fields:[['cap','供電能力',200,700,'MW',460,5],['support','轉供支援',0,200,'MW',60,5],['demand','區域需求',20,600,'MW',380,5]],
+  calc:v=>{let margin=v.cap+v.support-v.demand,rate=v.demand?margin/v.demand*100:0;return{out:'調度餘裕 '+margin.toFixed(0)+' MW · 餘裕率 '+rate.toFixed(0)+'%',ok:margin>=0&&rate>=10,msg:margin<0?'供需缺口 '+Math.abs(margin).toFixed(0)+' MW，先加轉供或降載再派報':rate<10?'餘裕率不到一成，尖峰前先預留支援':'調度餘裕足夠，可記錄驗收'}}},
+ '04':{title:'饋線告警',formula:'公式：饋線負載率＝饋線負載÷饋線容量；超過告警門檻就告警。白話：饋線像水管，流量逼近管徑上限就要先分流，不要等跳脫才處理。',
+  fields:[['load','饋線負載',10,300,'MW',118,1],['cap','饋線容量',50,400,'MW',150,5],['threshold','告警門檻',50,100,'%',85,1]],
+  calc:v=>{let rate=v.cap?v.load/v.cap*100:0;return{out:'饋線負載率 '+rate.toFixed(0)+'%（門檻 '+v.threshold+'%）',ok:rate<v.threshold,msg:rate>=100?'饋線超容量，立即轉供分流':rate>=v.threshold?'已達告警門檻，查異常時間軸並預備分流':'饋線負載正常，可記錄驗收'}}},
+ '05':{title:'復盤派報',formula:'公式：派報完成率＝已派報÷事件總數；未派報＝事件總數−已派報。白話：異常路徑要全部送查核，漏派一件，復盤就少一塊拼圖。',
+  fields:[['events','事件總數',1,60,'件',18,1],['sent','已派報',0,60,'件',16,1],['avg','平均處理',1,120,'分',24,1]],
+  calc:v=>{let left=Math.max(0,v.events-v.sent),rate=v.events?Math.min(100,v.sent/v.events*100):0;return{out:'派報完成率 '+rate.toFixed(0)+'% · 未派報 '+left+' 件 · 平均處理 '+v.avg+' 分',ok:left===0&&v.avg<=30,msg:v.sent>v.events?'已派報超過事件總數，先核對數字':left>0?'還有 '+left+' 件未派報，先補送查核':v.avg>30?'平均處理太久，檢討派報流程':'派報完成，可記錄驗收'}}},
+ '07':{title:'一線圖終端',formula:'公式：節點連接率＝（節點總數−未連接節點）÷節點總數；每條饋線平均節點＝節點總數÷饋線數。白話：一線圖要每個節點都接得上饋線，孤島節點代表圖資或現場有一邊錯了。',
+  fields:[['nodes','節點總數',4,120,'個',48,1],['feeders','饋線數',1,24,'條',8,1],['orphan','未連接節點',0,30,'個',0,1]],
+  calc:v=>{let rate=v.nodes?Math.max(0,(v.nodes-v.orphan)/v.nodes*100):0,avg=v.feeders?v.nodes/v.feeders:0;return{out:'節點連接率 '+rate.toFixed(0)+'% · 每條饋線平均 '+avg.toFixed(1)+' 個節點',ok:v.orphan===0,msg:v.orphan>0?'有 '+v.orphan+' 個孤島節點，先核對節點與饋線關係':'節點全連接，可記錄驗收'}}}}
+let gridTimer=0
+function gridLiveText(){let m=gridModel(clock);return '即時讀數 '+m.at+'：需求 '+m.demand.toFixed(0)+' MW · 頻率 '+m.freq.toFixed(2)+' Hz · 匯流排 '+m.volt.toFixed(1)+' kV · 備轉 '+m.reserve.toFixed(0)+' MW（'+m.reserveRate.toFixed(0)+'%）· '+m.feeders.map(f=>f.name+' '+f.load.toFixed(0)+'/'+f.cap+' MW').join(' · ')+'（園區模型示意、未查證，不當正式依據）'}
+function gridStation(t){
+ let spec=GRID22[t.k];if(!spec)return details(t)
+ S.extra.grid22=S.extra.grid22||{}
+ let saved=S.extra.grid22[t.k]||{},vals={}
+ spec.fields.forEach(([k,,,,,def])=>vals[k]=saved[k]??def)
+ let crew=roster.slice(1).find(a=>a.role===t.role)
+ let hist=(S.extra.grid22Hist||[]).slice(0,8).map(r=>tile('22-'+r.k+' '+r.name,(r.ok?'✓ ':'✗ ')+r.result+' · D'+r.day+' '+r.at,()=>gridStation(z.items.find(x=>x.k===r.k)))).join('')
+ show('22 區域電網站 / '+t.k+' · 園區模型示意',spec.title,
+  para(t.act+'。流程：讀數 → 試算 → 驗收記錄。調整滑桿即時計算；所有數值為園區模型示意、未查證，不當正式依據。')
+  +'<div id="gridLive" class="flag" role="status"></div>'
+  +small('已操作 '+mem(t)+' 次 · 全園工位進度 '+operatedStations()+'/'+stationTotal+(crew?' · 當班角色：'+crew.name+'（'+crew.role+'）· '+crew.pose:''))
+  +small(spec.formula)
+  +spec.fields.map(([k,label,min,max,unit,,step])=>'<label>'+label+'　<span id="gv-'+k+'"></span><input id="gi-'+k+'" type="range" min="'+min+'" max="'+max+'" step="'+(step||'any')+'" value="'+vals[k]+'" aria-label="'+label+'"></label>').join('')
+  +'<div id="gridOut" class="flag" role="status"></div>'
+  +row(btn('記錄並連動角色',()=>{
+   spec.fields.forEach(([k])=>vals[k]=+$('gi-'+k).value)
+   let r=spec.calc(vals)
+   S.extra.grid22[t.k]={...vals,result:r.out,ok:r.ok,day:S.day,at:timeString()}
+   S.extra.grid22Hist=[{k:t.k,name:spec.title,result:r.out,ok:r.ok,day:S.day,at:timeString()},...(S.extra.grid22Hist||[])].slice(0,24)
+   S.extra['data22-'+t.k]={n:(S.extra['data22-'+t.k]?.n||0)+1,held:!r.ok}
+   if(crew){crew.say=clock+3;crew.gesture=r.ok?'交談':'揮手'}
+   tick(t);log('22-'+t.k+' '+spec.title+'：'+r.out+(r.ok?'（驗收）':'（待處理）'));save();tone();updateHud();gridStation(t)
+  },'on'),+t.k<=5?btn('S1 現場工單',()=>stationD('22'+t.k)):'',btn('回工位清單',()=>worklist(1)))
+  +row(...Object.keys(GRID22).map(k=>btn(k+' '+GRID22[k].title,()=>gridStation(z.items.find(x=>x.k===k)),k===t.k?'on':'')))
+  +(hist?h2('本電網站記錄歷史（重新整理仍保留）')+hist:small('尚無記錄：按下「記錄並連動角色」後會出現在這裡。')))
+ const upd=()=>{spec.fields.forEach(([k,,,,unit])=>{vals[k]=+$('gi-'+k).value;$('gv-'+k).textContent=(Math.round(vals[k]*100)/100)+' '+unit});let r=spec.calc(vals);$('gridOut').textContent=r.out+' — '+r.msg}
+ spec.fields.forEach(([k])=>$('gi-'+k).oninput=upd);upd()
+ let liveEl=$('gridLive');liveEl.textContent=gridLiveText()
+ clearInterval(gridTimer);gridTimer=setInterval(()=>{let el=$('gridLive');if(!el){clearInterval(gridTimer);return}el.textContent=gridLiveText()},1000)
+}
+
+// 23 發電調度可操作工位（可用→預測→平衡→備轉→送出→交班；確定性園區模型示意、未查證，不當正式依據）
+// 口徑：三機組容量合計 520 MW＝22 供電能力；總出力＝22 區域需求＋運轉備轉
+const GEN23={
+ '01':{title:'機組可用',formula:'公式：可用容量＝機組總容量−檢修停機；可用率＝可用容量÷機組總容量。白話：先扣掉不能發的，剩下的才是今天真的能調度的家底。',
+  fields:[['cap','機組總容量',200,700,'MW',520,5],['outage','檢修停機',0,300,'MW',60,5]],
+  calc:v=>{let avail=Math.max(0,v.cap-v.outage),rate=v.cap?avail/v.cap*100:0;return{out:'可用容量 '+avail.toFixed(0)+' MW · 可用率 '+rate.toFixed(0)+'%',ok:rate>=80,msg:v.outage>v.cap?'檢修停機超過總容量，先核對數字':rate<80?'可用率不到八成，尖峰前先確認替代機組':'機組可用充足，可記錄驗收'}}},
+ '02':{title:'發電預測',formula:'公式：預測誤差＝預測出力−實際出力；誤差率＝誤差÷實際出力。白話：預測不是猜中就好，要看差多少、偏哪邊，下一輪才修正得準。',
+  fields:[['forecast','預測出力',50,600,'MW',355,5],['actual','實際出力',50,600,'MW',342,5]],
+  calc:v=>{let err=v.forecast-v.actual,rate=v.actual?err/v.actual*100:0;return{out:'預測誤差 '+(err>=0?'+':'')+err.toFixed(0)+' MW · 誤差率 '+(rate>=0?'+':'')+rate.toFixed(1)+'%',ok:Math.abs(rate)<=5,msg:Math.abs(rate)>5?'誤差率超過 5%，回頭查天氣與負載假設':'預測在模型容許帶，可記錄驗收'}}},
+ '03':{title:'供需平衡',formula:'公式：平衡餘裕＝總出力−區域需求；餘裕率＝平衡餘裕÷區域需求。白話：發的要比用的多一截，多出來的就是運轉備轉，太薄就撐不住突發。',
+  fields:[['output','總出力',50,650,'MW',395,5],['demand','區域需求',50,600,'MW',342,5]],
+  calc:v=>{let margin=v.output-v.demand,rate=v.demand?margin/v.demand*100:0;return{out:'平衡餘裕 '+margin.toFixed(0)+' MW · 餘裕率 '+rate.toFixed(0)+'%',ok:margin>=0&&rate>=10,msg:margin<0?'出力不足以覆蓋需求，先升載或啟動備用機組':rate<10?'餘裕率不到一成，備轉太薄，先保留升載空間':'供需平衡且備轉足夠，可記錄驗收'}}},
+ '04':{title:'備轉沙盤',formula:'公式：備轉率＝運轉備轉÷區域需求；最大機組跳脫後餘裕＝運轉備轉−最大機組出力。白話：備轉要夠接住最大一台突然跳掉，接不住就可能要限電。',
+  fields:[['reserve','運轉備轉',0,300,'MW',53,1],['demand','區域需求',50,600,'MW',342,5],['largest','最大機組出力',20,300,'MW',190,5]],
+  calc:v=>{let rate=v.demand?v.reserve/v.demand*100:0,after=v.reserve-v.largest;return{out:'備轉率 '+rate.toFixed(0)+'% · 最大機組跳脫後餘裕 '+after.toFixed(0)+' MW',ok:rate>=10,msg:rate<10?'備轉率不到一成，先升載或降需求情境':'備轉率足夠（跳脫情境另看餘裕正負），可記錄驗收'}}},
+ '05':{title:'送出記錄',formula:'公式：升降載所需時間＝出力變化量÷升降載率；送出完成率＝已送出指令÷指令總數。白話：指令送出不等于機組到位，要算爬升要多久、漏送幾道。',
+  fields:[['delta','出力變化量',0,200,'MW',45,1],['ramp','升降載率',1,30,'MW/分',6,1],['sent','已送出指令',0,40,'道',12,1],['total','指令總數',1,40,'道',12,1]],
+  calc:v=>{let mins=v.ramp?v.delta/v.ramp:0,rate=v.total?Math.min(100,v.sent/v.total*100):0;return{out:'升降載約需 '+mins.toFixed(1)+' 分鐘 · 送出完成率 '+rate.toFixed(0)+'%',ok:v.sent>=v.total&&mins<=15,msg:v.sent>v.total?'已送出超過指令總數，先核對數字':v.sent<v.total?'還有 '+(v.total-v.sent)+' 道指令未送出，先補送':mins>15?'爬升太慢，提前下令或分機組並行升載':'指令送出且爬升時間足夠，可記錄驗收'}}},
+ '07':{title:'交班講評',formula:'公式：交班完成率＝已確認項目÷交班項目總數；未確認＝總數−已確認。白話：交班漏一項，下一班就少一塊拼圖，機組狀態與備轉都要逐項點交。',
+  fields:[['items','交班項目總數',1,40,'項',14,1],['done','已確認項目',0,40,'項',14,1],['avg','平均確認',1,30,'分',6,1]],
+  calc:v=>{let left=Math.max(0,v.items-v.done),rate=v.items?Math.min(100,v.done/v.items*100):0;return{out:'交班完成率 '+rate.toFixed(0)+'% · 未確認 '+left+' 項 · 平均確認 '+v.avg+' 分',ok:left===0,msg:v.done>v.items?'已確認超過項目總數，先核對數字':left>0?'還有 '+left+' 項未確認，先逐項點交再交班':'交班項目全確認，可記錄驗收'}}}}
+let genTimer=0
+function genLiveText(){let m=genModel(clock);return '即時讀數 '+m.at+'：總出力 '+m.total.toFixed(0)+' MW（22 需求 '+m.demand.toFixed(0)+'＋運轉備轉 '+m.reserve.toFixed(0)+'）· 頻率 '+m.freq.toFixed(2)+' Hz · 升降載 '+(m.ramp>=0?'+':'')+m.ramp.toFixed(1)+' MW/分 · '+m.units.map(u=>u.name+' '+u.out.toFixed(0)+'/'+u.cap+' MW').join(' · ')+'（園區模型示意、未查證，不當正式依據）'}
+function genStation(t){
+ let spec=GEN23[t.k];if(!spec)return details(t)
+ S.extra.gen23=S.extra.gen23||{}
+ let saved=S.extra.gen23[t.k]||{},vals={}
+ spec.fields.forEach(([k,,,,,def])=>vals[k]=saved[k]??def)
+ let crew=roster.slice(1).find(a=>a.role===t.role)
+ let hist=(S.extra.gen23Hist||[]).slice(0,8).map(r=>tile('23-'+r.k+' '+r.name,(r.ok?'✓ ':'✗ ')+r.result+' · D'+r.day+' '+r.at,()=>genStation(z.items.find(x=>x.k===r.k)))).join('')
+ show('23 發電調度站 / '+t.k+' · 園區模型示意',spec.title,
+  para(t.act+'。流程：讀數 → 試算 → 驗收記錄。調整滑桿即時計算；所有數值為園區模型示意、未查證，不當正式依據。')
+  +'<div id="genLive" class="flag" role="status"></div>'
+  +small('已操作 '+mem(t)+' 次 · 全園工位進度 '+operatedStations()+'/'+stationTotal+(crew?' · 當班角色：'+crew.name+'（'+crew.role+'）· '+crew.pose:''))
+  +small(spec.formula)
+  +spec.fields.map(([k,label,min,max,unit,,step])=>'<label>'+label+'　<span id="gv23-'+k+'"></span><input id="gi23-'+k+'" type="range" min="'+min+'" max="'+max+'" step="'+(step||'any')+'" value="'+vals[k]+'" aria-label="'+label+'"></label>').join('')
+  +'<div id="genOut" class="flag" role="status"></div>'
+  +row(btn('記錄並連動角色',()=>{
+   spec.fields.forEach(([k])=>vals[k]=+$('gi23-'+k).value)
+   let r=spec.calc(vals)
+   S.extra.gen23[t.k]={...vals,result:r.out,ok:r.ok,day:S.day,at:timeString()}
+   S.extra.gen23Hist=[{k:t.k,name:spec.title,result:r.out,ok:r.ok,day:S.day,at:timeString()},...(S.extra.gen23Hist||[])].slice(0,24)
+   S.extra['data23-'+t.k]={n:(S.extra['data23-'+t.k]?.n||0)+1,held:!r.ok}
+   if(crew){crew.say=clock+3;crew.gesture=r.ok?'交談':'揮手'}
+   tick(t);log('23-'+t.k+' '+spec.title+'：'+r.out+(r.ok?'（驗收）':'（待處理）'));save();tone();updateHud();genStation(t)
+  },'on'),+t.k<=5?btn('S1 現場工單',()=>stationD('23'+t.k)):'',btn('回工位清單',()=>worklist(1)))
+  +row(...Object.keys(GEN23).map(k=>btn(k+' '+GEN23[k].title,()=>genStation(z.items.find(x=>x.k===k)),k===t.k?'on':'')))
+  +(hist?h2('本發電調度站記錄歷史（重新整理仍保留）')+hist:small('尚無記錄：按下「記錄並連動角色」後會出現在這裡。')))
+ const upd=()=>{spec.fields.forEach(([k,,,,unit])=>{vals[k]=+$('gi23-'+k).value;$('gv23-'+k).textContent=(Math.round(vals[k]*100)/100)+' '+unit});let r=spec.calc(vals);$('genOut').textContent=r.out+' — '+r.msg}
+ spec.fields.forEach(([k])=>$('gi23-'+k).oninput=upd);upd()
+ let liveEl=$('genLive');liveEl.textContent=genLiveText()
+ clearInterval(genTimer);genTimer=setInterval(()=>{let el=$('genLive');if(!el){clearInterval(genTimer);return}el.textContent=genLiveText()},1000)
 }
 
 function details(t){

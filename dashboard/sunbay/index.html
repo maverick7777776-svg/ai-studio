@@ -421,6 +421,96 @@ function powerScreen(p,x,y,b,w,h,t){
  cube(p,x,y,b-.04,w+.064,h+.061,.078,'#31485e')
  return mesh(p,quadG,powerPanelMat(t),x,y,b+.004,w,h)
 }
+// 22 區域電網即時讀數（確定性園區模型示意、未查證，不當正式依據）：需求依園區時間/時段變化
+function gridModel(sec=0){
+ let mins=S.time,h=mins/60,curve=.58+.42*Math.sin((h-8)/24*2*pi)
+ let demand=Math.max(90,150+230*Math.max(.15,curve)+6*Math.sin(sec*.8)+3*Math.sin(sec*2.3+1))
+ let cap=520,reserve=cap-demand,freq=60+.045*Math.sin(sec*.6)+.02*Math.sin(mins/31),volt=161+1.6*Math.sin(sec*.4+2)
+ let shares=[.31,.27,.23,.19].map((s,i)=>s+.02*Math.sin(mins/(41+i*13)+i)),sum=shares.reduce((a,b)=>a+b,0)
+ let feeders=shares.map((s,i)=>({name:'F'+(i+1),load:demand*s/sum,cap:[150,140,120,110][i]}))
+ let peak=demand*(1.08+.05*Math.sin((h-14)/24*2*pi))
+ return {demand,cap,reserve,reserveRate:reserve/demand*100,freq,volt,feeders,peak,at:timeString()}
+}
+function gridPanelMat(t){
+ let seed=hash(t.k+t.n)
+ let draw=(c,W,H,time)=>{
+  let m=gridModel(time),tickN=Math.floor(time*2)
+  c.fillStyle='#101f38';c.fillRect(0,0,W,H)
+  c.fillStyle='#1c3358';c.fillRect(0,0,W,52)
+  print(c,'22-'+t.k+'  '+t.n,18,27,26,'#aee9d8',400)
+  for(let led=0;led<3;led++){let on=((seed+led*7+tickN*(led+1))%4)!==0;c.fillStyle=!on?'#33506e':led===2?'#ffb454':'#5cf2a0';c.beginPath();c.arc(448+led*24,26,7,0,7);c.fill()}
+  // 電網拓撲：來源節點 → 四條饋線節點（原創示意圖）
+  c.strokeStyle='#3f6d94';c.lineWidth=3
+  let sx=123,sy=92
+  m.feeders.forEach((f,i)=>{let x=42+i*54;c.beginPath();c.moveTo(sx,sy+16);c.lineTo(x,196);c.stroke()})
+  c.fillStyle='#ffb454';c.beginPath();c.arc(sx,sy,17,0,7);c.fill()
+  print(c,'來源',sx-24,sy+6,20,'#20180a',60)
+  m.feeders.forEach((f,i)=>{let x=42+i*54,hot=f.load/f.cap>.85
+   c.fillStyle=hot?'#ff8a5c':'#59d8ff';c.beginPath();c.arc(x,212,15,0,7);c.fill()
+   print(c,f.name,x-13,218,19,'#0d1c2c',40);print(c,Math.round(f.load)+'',x-16,248,18,milk,44)})
+  print(c,'饋線負載 MW',62,272,18,'#9fd8e8',140)
+  let rows=[['區域需求',m.demand.toFixed(0)+' MW'],['頻率',m.freq.toFixed(2)+' Hz'],['匯流排電壓',m.volt.toFixed(1)+' kV'],['備轉容量',m.reserve.toFixed(0)+' MW · '+m.reserveRate.toFixed(0)+'%'],['尖峰預估',m.peak.toFixed(0)+' MW']]
+  rows.forEach(([k,v],i)=>{let y=88+i*42;c.fillStyle=i%2?'#18334f':'#1e4066';c.fillRect(244,y-20,250,38);print(c,k,254,y,21,'#9fd8e8',110);print(c,v,366,y,22,'#fff3cf',122)})
+  m.feeders.forEach((f,i)=>{
+   let y=312+i*30;print(c,f.name+' '+f.load.toFixed(0)+' / '+f.cap+' MW',18,y,20,milk,170)
+   c.fillStyle='#0d1c2c';c.fillRect(196,y-14,298,17);c.fillStyle=f.load/f.cap>.85?'#ff8a5c':'#5cf2a0';c.fillRect(196,y-14,298*Math.min(1,f.load/f.cap),17)
+  })
+  print(c,m.at+' · 園區模型示意、未查證',18,428,19,'#ffd98a',470)
+ }
+ let m=painting(512,440,c=>draw(c,512,440,0))
+ rackScreens.push({m,draw,seed})
+ return m
+}
+function gridScreen(p,x,y,b,w,h,t){
+ cube(p,x,y,b-.04,w+.064,h+.061,.078,'#31485e')
+ return mesh(p,quadG,gridPanelMat(t),x,y,b+.004,w,h)
+}
+
+// 23 發電調度即時出力（確定性園區模型示意、未查證，不當正式依據）：沿用 22 gridModel，
+// 三機組容量合計 520 MW＝22 供電能力；總出力＝22 區域需求＋運轉備轉，口徑一致
+function genModel(sec=0){
+ let g=gridModel(sec)
+ let reserve=Math.min(g.reserve,Math.max(36,g.demand*.14+4*Math.sin(sec*.5)))
+ let total=g.demand+reserve
+ let shares=[.55+.03*Math.sin(sec*.3),.32+.02*Math.sin(sec*.42+2),.13]
+ let sum=shares.reduce((a,b)=>a+b,0),caps=[220,180,120],names=['G1 複循環','G2 燃氣','G3 水力儲能']
+ let units=shares.map((sh,i)=>{let out=Math.min(caps[i],total*sh/sum);return{name:names[i],out,cap:caps[i],rate:out/caps[i]*100,ramp:2.4*Math.sin(sec*.45+i*2.1)}})
+ let ramp=units.reduce((a,u)=>a+u.ramp,0)
+ return {demand:g.demand,reserve,total,cap:520,freq:g.freq,volt:g.volt,units,ramp,at:g.at}
+}
+function genPanelMat(t){
+ let seed=hash(t.k+t.n)
+ let draw=(c,W,H,time)=>{
+  let m=genModel(time),tickN=Math.floor(time*2)
+  c.fillStyle='#101f38';c.fillRect(0,0,W,H)
+  c.fillStyle='#1c3358';c.fillRect(0,0,W,52)
+  print(c,'23-'+t.k+'  '+t.n,18,27,26,'#aee9d8',400)
+  for(let led=0;led<3;led++){let on=((seed+led*7+tickN*(led+1))%4)!==0;c.fillStyle=!on?'#33506e':led===2?'#ffb454':'#5cf2a0';c.beginPath();c.arc(448+led*24,26,7,0,7);c.fill()}
+  // 出力流向：三機組 → 匯流排 → 22 區域電網（原創示意圖）
+  c.strokeStyle='#3f6d94';c.lineWidth=3
+  m.units.forEach((u,i)=>{let x=52+i*72;c.beginPath();c.moveTo(x,128);c.lineTo(124,196);c.stroke()})
+  m.units.forEach((u,i)=>{let x=52+i*72
+   c.fillStyle=u.rate>85?'#ff8a5c':'#ffb454';c.beginPath();c.arc(x,104,24,0,7);c.fill()
+   print(c,'G'+(i+1),x-14,112,22,'#20180a',44);print(c,Math.round(u.out)+'',x-16,152,19,milk,44)})
+  print(c,'機組出力 MW',62,176,18,'#9fd8e8',140)
+  c.fillStyle='#59d8ff';c.beginPath();c.arc(124,212,17,0,7);c.fill()
+  print(c,'匯流排→22',62,252,18,'#9fd8e8',150)
+  let rows=[['總出力',m.total.toFixed(0)+' MW'],['22 區域需求',m.demand.toFixed(0)+' MW'],['運轉備轉',m.reserve.toFixed(0)+' MW'],['頻率',m.freq.toFixed(2)+' Hz'],['升降載',(m.ramp>=0?'+':'')+m.ramp.toFixed(1)+' MW/分']]
+  rows.forEach(([k,v],i)=>{let y=88+i*42;c.fillStyle=i%2?'#18334f':'#1e4066';c.fillRect(244,y-20,250,38);print(c,k,254,y,21,'#9fd8e8',110);print(c,v,366,y,22,'#fff3cf',122)})
+  m.units.forEach((u,i)=>{
+   let y=312+i*30;print(c,u.name+' '+u.out.toFixed(0)+' / '+u.cap+' MW',18,y,20,milk,190)
+   c.fillStyle='#0d1c2c';c.fillRect(216,y-14,278,17);c.fillStyle=u.rate>85?'#ff8a5c':'#5cf2a0';c.fillRect(216,y-14,278*Math.min(1,u.out/u.cap),17)
+  })
+  print(c,m.at+' · 園區模型示意、未查證',18,428,19,'#ffd98a',470)
+ }
+ let m=painting(512,440,c=>draw(c,512,440,0))
+ rackScreens.push({m,draw,seed})
+ return m
+}
+function genScreen(p,x,y,b,w,h,t){
+ cube(p,x,y,b-.04,w+.064,h+.061,.078,'#31485e')
+ return mesh(p,quadG,genPanelMat(t),x,y,b+.004,w,h)
+}
 
 const towards={S:0,N:pi,E:pi/2,W:-pi/2}
 function inside(r){
@@ -496,6 +586,56 @@ function inside(r){
   for(let x of [2.65,6.05,9.6,12.6]){stick(g,[x,3.9],[x,4.4],.05,.1,.2,brass);cube(g,x,.14,4.24,.34,.28,.3,'#31485e');cube(g,x,.3,4.24,.2,.05,.2,'#ffb454',false)}
   stick(g,[7.8,4.3],[7.8,8.6],.04,.08,.14,coral);stick(g,[9.6,4.3],[10.6,8.7],.04,.08,.14,blue)
  }
+ if(r.id===22){
+  // 地面饋線電纜槽：總覽牆 → 中央走道 → 調度台／告警牆，交會處接線盒＋狀態燈
+  stick(g,[4.9,2.6],[4.9,7.8],.045,.09,.16,'#59d8ff');stick(g,[4.9,7.8],[16.2,7.8],.045,.09,.16,'#5cf2a0')
+  stick(g,[12.35,6.1],[12.35,7.8],.04,.08,.14,coral);stick(g,[16.2,5.6],[16.2,7.8],.04,.08,.14,blue)
+  stick(g,[13.18,2.9],[13.18,7.8],.035,.07,.12,'#ffb454')
+  for(let x of [4.9,7,10,12.35,16.2]){cube(g,x,.14,7.8,.34,.28,.3,'#31485e');cube(g,x,.3,7.8,.2,.05,.2,'#ffb454',false)}
+  // 負載沙盤黃色警戒框地面標線
+  stick(g,[4.85,4.35],[9.15,4.35],.03,.06,.1,brass);stick(g,[4.85,6.85],[9.15,6.85],.03,.06,.1,brass)
+  stick(g,[4.85,4.35],[4.85,6.85],.03,.06,.1,brass);stick(g,[9.15,4.35],[9.15,6.85],.03,.06,.1,brass)
+  // 變壓器實體（原創）：油箱、散熱鰭片、套管、狀態燈
+  let tr=group(g,10.3,0,11.3)
+  cube(tr,0,.62,0,1.5,1.24,1.05,'#3d5a73');cube(tr,0,1.3,0,1.62,.12,1.17,ink)
+  for(let i=-3;i<=3;i++){cube(tr,i*.2,.62,.58,.07,.95,.12,'#31485e');cube(tr,i*.2,.62,-.58,.07,.95,.12,'#31485e')}
+  for(let i=-1;i<=1;i++){tube(tr,i*.45,1.62,0,.09,.55,stone);ball(tr,i*.45,1.93,0,.11,.11,.11,brass)}
+  cube(tr,0,.98,.545,1.1,.07,.03,'#5cf2a0',false)
+  // 開關櫃列：三櫃即時讀數屏＋頂燈帶
+  for(let i=0;i<3;i++){let x=6.2+i*.95
+   cube(g,x,.95,11.55,.85,1.9,.55,'#31485e')
+   let sc=mesh(g,quadG,gridPanelMat({k:'SW'+(i+1),n:'開關櫃'}),x,1.05,11.845,.78,1.5)
+   cube(g,x,1.95,11.55,.82,.07,.09,'#5cf2a0',false)}
+ }
+ if(r.id===23){
+  // 地面電纜槽：機組列 → 中央走道 → 升壓變壓器，交會處接線盒＋狀態燈
+  stick(g,[10,8.3],[18.2,8.3],.045,.09,.16,'#ffb454');stick(g,[11.8,8.3],[11.8,10.2],.04,.08,.14,coral)
+  stick(g,[15.7,8.3],[15.7,9.4],.035,.07,.12,blue)
+  for(let x of [10,11.8,14.6,16.4,18.2]){cube(g,x,.14,8.3,.34,.28,.3,'#31485e');cube(g,x,.3,8.3,.2,.05,.2,'#ffb454',false)}
+  // 機組列警戒框地面標線（右下空地）
+  stick(g,[13.6,5.75],[19.1,5.75],.03,.06,.1,brass);stick(g,[13.6,8.05],[19.1,8.05],.03,.06,.1,brass)
+  stick(g,[13.6,5.75],[13.6,8.05],.03,.06,.1,brass);stick(g,[19.1,5.75],[19.1,8.05],.03,.06,.1,brass)
+  // 三座發電機組（原創）：汽輪機筒身、發電機端罩、冷卻塔、控制櫃、即時出力屏
+  ;['G1','G2','G3'].forEach((gn,i)=>{let x=14.6+i*1.8
+   let u=group(g,x,0,7.35)
+   cube(u,0,.18,0,1.5,.36,1.05,'#31485e')
+   let tb=tube(u,-.18,.72,0,.34,1.05,'#3d5a73');tb.rotation.z=pi/2
+   for(let j=-2;j<=2;j++)cube(u,-.18+j*.2,.72,0,.05,.78,.78,'#31485e')
+   cube(u,.52,.66,0,.42,.92,.8,'#46688a');cube(u,.52,1.16,0,.46,.08,.84,ink)
+   cube(u,0,1.02,.545,1.2,.07,.03,'#5cf2a0',false)
+   let ct=group(g,x,0,6.25)
+   tube(ct,0,.55,0,.52,1.1,'#5b7d99');tube(ct,0,1.16,0,.6,.14,'#31485e');tube(ct,0,.1,0,.58,.2,ink)
+   cube(ct,0,.86,.53,.7,.06,.03,'#59d8ff',false)
+   cube(g,x,.95,9.55,.8,1.9,.5,'#31485e')
+   mesh(g,quadG,genPanelMat({k:gn,n:'機組控制櫃'}),x,1.05,9.815,.74,1.5)
+   cube(g,x,1.95,9.55,.78,.07,.09,'#5cf2a0',false)})
+  // 升壓變壓器實體（原創）：油箱、散熱鰭片、套管、狀態燈
+  let tr=group(g,11.8,0,10.75)
+  cube(tr,0,.62,0,1.5,1.24,1.05,'#3d5a73');cube(tr,0,1.3,0,1.62,.12,1.17,ink)
+  for(let i=-3;i<=3;i++){cube(tr,i*.2,.62,.58,.07,.95,.12,'#31485e');cube(tr,i*.2,.62,-.58,.07,.95,.12,'#31485e')}
+  for(let i=-1;i<=1;i++){tube(tr,i*.45,1.62,0,.09,.55,stone);ball(tr,i*.45,1.93,0,.11,.11,.11,brass)}
+  cube(tr,0,.98,.545,1.1,.07,.03,'#ffb454',false)
+ }
  batch(g);batch(ceiling);ceiling.visible=false
 }
 function fixture(p,t){
@@ -507,7 +647,7 @@ function fixture(p,t){
  legs();B(0,.66,0,w-.05,.105,d-.065,accent);B(0,.747,0,w,.087,d,s==='bench'?metal:wood)
  if(s==='desk'||s==='deck'||s==='scope'){
  let m=Math.min(1.21,w*.76);B(0,.9,-d*.2,.071,.31,.079,ink)
- ;(z.id===21?powerScreen:panel)(g,0,1.19,-d*.2,m,Math.min(.625,m*.65),t)
+ ;(z.id===21?powerScreen:z.id===22?gridScreen:z.id===23?genScreen:panel)(g,0,1.19,-d*.2,m,Math.min(.625,m*.65),t)
  B(0,.806,d*.16,w*.54,.034,.16,black)
  for(let i=0;i<7;i++)B((i-3)*w*.068,.827,d*.16,.023,.016,.11,stone)
  L(-w*.38,.887,d*.25,.11,.185,milk);L(-w*.38,.985,d*.25,.083,.01,'#7d4e39')
@@ -516,7 +656,10 @@ function fixture(p,t){
  }else if(s==='piano'){
  B(0,.84,0,w,.12,d,black);for(let i=0;i<28;i++){B((i-13.5)*w/29,.91,.04,w/31,.044,d*.59,milk);if(![2,6].includes(i%7))B((i-13)*w/29,.94,-.08,w/54,.094,d*.4,black)}h=.97
  }else if(s==='sink'){B(-w*.12,.8,0,w*.55,.036,d*.64,stone);B(-w*.12,.82,0,w*.49,.024,d*.57,ink);L(0,.99,-d*.35,.054,.4,stone);B(0,1.18,-d*.21,.044,.065,d*.28,stone);L(w*.31,.95,0,.22,.3,milk)}
- else if(s==='map'){B(0,.82,0,w*.85,.08,d*.84,ink);for(let i=0;i<14;i++)B((rnd()-.5)*w*.68,.96,(rnd()-.5)*d*.6,.09,.3*rnd()+.18,.105,i%4?glass:brass)}
+ else if(s==='map'){B(0,.82,0,w*.85,.08,d*.84,ink)
+ if(z.id===22||z.id===23){let sc=mesh(g,quadG,z.id===22?gridPanelMat(t):genPanelMat(t),0,.875,0,w*.88,d*.86);sc.rotation.x=-pi/2
+  for(let k of[-1,1])for(let q of[-1,1])B(k*w*.46,.9,q*d*.46,.09,.16,.09,'#ffb454')}
+ else for(let i=0;i<14;i++)B((rnd()-.5)*w*.68,.96,(rnd()-.5)*d*.6,.09,.3*rnd()+.18,.105,i%4?glass:brass)}
  else{for(let j=-1;j<=1;j+=2){B(.21*j*w,.804,-j*.19*d,.29*w,.021,.23*d,milk);B(.21*j*w,.825,-j*.19*d,.23*w,.02,.05,accent)}
  if(s==='bench'){B(0,.936,-d*.24,.6*w,.29,.25*d,ink);for(let i=-1;i<=1;i++)L(i*w*.18,1.112,-d*.24,.11,.092,coral)}}
  }else if(s==='sofa'||s==='bed'){
@@ -533,7 +676,7 @@ function fixture(p,t){
  let islib=z.id===4&&(/^B0/.test(t.n)||t.k==='02'),flip=w<d&&s!=='cart'
  if(flip){g.rotation.y+=pi/2;[w,d]=[d,w]}
  B(0,.12,0,w*.94,.18,d*.86,ink);B(0,h,0,w,.06,d,wood)
- if(z.id===21){B(0,h-.1,d*.52,w*.92,.055,.03,'#5cf2a0');for(let i=0;i<Math.max(2,Math.round(w*2));i++)B((i/(Math.max(2,Math.round(w*2))-1)-.5)*w*.8,h*.62,d*.52,.16,.3,.04,[glass,brass,coral,blue][i%4])}
+ if(z.id===21||z.id===22||z.id===23){B(0,h-.1,d*.52,w*.92,.055,.03,'#5cf2a0');for(let i=0;i<Math.max(2,Math.round(w*2));i++)B((i/(Math.max(2,Math.round(w*2))-1)-.5)*w*.8,h*.62,d*.52,.16,.3,.04,[glass,brass,coral,blue][i%4])}
  for(let k of [-1,1])B(k*(w/2-.032),h/2,0,.06,h,d,accent)
  if(s==='shelf'||islib||s==='cart'){
  let rows=islib?5:s==='cart'?2:3
@@ -554,13 +697,13 @@ function fixture(p,t){
  h=s==='access'?1.57:2.07
  B(0,.1,0,w,.18,d,ink);B(0,h*.51,-d*.15,w*.97,h*.93,.12,accent)
  if(s==='curve'||s==='baffle'){B(0,h/2,0,w*.96,h,.1,milk);B(0,.09,.08,w,.1,d,milk)}
- else {(z.id===21?powerScreen:panel)(g,0,h*.62,.05,w*.93,Math.min(1.32,w*.66),t);B(0,h+.01,0,w,.055,d*.85,brass)}
+ else {(z.id===21?powerScreen:z.id===22?gridScreen:z.id===23?genScreen:panel)(g,0,h*.62,.05,w*.93,Math.min(1.32,w*.66),t);B(0,h+.01,0,w,.055,d*.85,brass)}
  }else if(s==='speaker'||s==='power'||s==='rack'){
  h=s==='speaker'?1.25:s==='rack'?2.12:1.65
  if(d>w*1.45&&s!=='speaker'){g.rotation.y+=pi/2;[w,d]=[d,w]}
- B(0,h*.5,0,w,h,d,(z.id===12||z.id===21)?'#31485e':ink);let cols=Math.max(1,Math.round(w/.76))
- if((z.id===12||z.id===21)&&(s==='rack'||s==='power')){
-  let pm=z.id===21?powerPanelMat(t):rackPanelMat(t)
+ B(0,h*.5,0,w,h,d,(z.id===12||z.id===21||z.id===22||z.id===23)?'#31485e':ink);let cols=Math.max(1,Math.round(w/.76))
+ if((z.id===12||z.id===21||z.id===22||z.id===23)&&(s==='rack'||s==='power')){
+  let pm=z.id===21?powerPanelMat(t):z.id===22?gridPanelMat(t):z.id===23?genPanelMat(t):rackPanelMat(t)
   mesh(g,quadG,pm,0,h*.52,d/2+.016,w*.97,h*.9)
   let back=mesh(g,quadG,pm,0,h*.52,-d/2-.016,w*.97,h*.9);back.rotation.y=pi
   let bar=cube(g,0,h+.045,0,w*.96,.07,.09,'#5cf2a0',false);bar.userData.live=true
@@ -568,8 +711,8 @@ function fixture(p,t){
  }
  for(let i=0;i<cols;i++){let c=(i-(cols-1)/2)*w/cols,u=w/cols
  B(c,h*.5,d*.495,u*.935,h*.94,.025,s==='power'?metal:black)
- if(s==='power'&&z.id!==12&&z.id!==21){B(c,1.24,d*.52,u*.75,.43,.07,accent);B(c,1.27,d*.56,u*.49,.19,.058,ink);for(let l=0;l<5;l++)B(c,.25+l*.065,d*.53,u*.56,.032,.03,stone);L(c, .84,d*.55,.117,.09,coral).rotation.x=pi/2}
- else if(s==='rack'&&z.id!==12&&z.id!==21){for(let l=0;l<13;l++){B(c,.18+l*.141,d*.506,u*.79,.08,.06,stone);B(c-u*.23,.18+l*.141,d*.54,u*.21,.025,.04,l%5?glass:coral)}}
+ if(s==='power'&&z.id!==12&&z.id!==21&&z.id!==22&&z.id!==23){B(c,1.24,d*.52,u*.75,.43,.07,accent);B(c,1.27,d*.56,u*.49,.19,.058,ink);for(let l=0;l<5;l++)B(c,.25+l*.065,d*.53,u*.56,.032,.03,stone);L(c, .84,d*.55,.117,.09,coral).rotation.x=pi/2}
+ else if(s==='rack'&&z.id!==12&&z.id!==21&&z.id!==22&&z.id!==23){for(let l=0;l<13;l++){B(c,.18+l*.141,d*.506,u*.79,.08,.06,stone);B(c-u*.23,.18+l*.141,d*.54,u*.21,.025,.04,l%5?glass:coral)}}
  else for(let l of [.37,.89])L(c,l,d*.52,.33,.08,stone).rotation.x=pi/2}
  }else if(s==='roller'||s==='coil'){
  h=.79;legs();B(0,.56,0,w,.27,d,accent);let n=Math.round(d*7)+1;for(let j=0;j<n;j++){let v=L(0,.739,(j-(n-1)/2)*d/n,.112,w*.93,metal);v.rotation.z=pi/2}
@@ -671,11 +814,13 @@ function newCrowd(){
  for(let t of [...options,...candidates]){
   if(occupied.some(p=>dist(t.op,p)<1.24)||dist(player.p,t.op)<1.02||z.doors.some(d=>dist(t.op,d)<1.09))continue
   let member=cast.filter(c=>c.id&&c.home===z.id)[ix]||cast[z.id*2-1+ix],p=nav.snap(t.op)
-  // 12 機房／21 供電站：當班角色站到走道面對設備，身體與名牌對齊、不被桌櫃遮住（修幽靈名牌）
+  // 12 機房／21 供電站／22 區域電網：當班角色站到走道面對設備，身體與名牌對齊、不被桌櫃遮住（修幽靈名牌）
   if(z.id===12)p=t.k==='01'?[6.35,10.85]:t.k==='05'?[14.35,9.15]:p
   if(z.id===21)p=ix===0?[4.7,5.35]:[10.9,5.15]
-  let a=skinActor(member,p,z.id===12?.5:z.id===21?pi+.35:towards[t.side]+pi)
-  a.station=t;a.job=(z.id===12||z.id===21)?'維修':['sink','bench'].includes(t.type)?(z.id===9||z.id===7?'沖煮':'維修'):t.type==='piano'?'演奏':z.id===6?'開會':z.id===3?'看盤':'工作'
+  if(z.id===22)p=ix===0?[7,7.95]:[11.2,7.8]
+  if(z.id===23)p=ix===0?[10,8.05]:[4.75,6.35]
+  let a=skinActor(member,p,z.id===12?.5:z.id===21?pi+.35:z.id===22||z.id===23?pi:towards[t.side]+pi)
+  a.station=t;a.job=(z.id===12||z.id===21||z.id===22||z.id===23)?'維修':['sink','bench'].includes(t.type)?(z.id===9||z.id===7?'沖煮':'維修'):t.type==='piano'?'演奏':z.id===6?'開會':z.id===3?'看盤':'工作'
   if(!['沖煮','維修'].includes(a.job)){let c=group(world);seat(c,p[0],p[1],a.yaw,z.tint);batch(c)}
   occupied.push(p);roster.push(a)
   if(++ix===2)break
@@ -690,6 +835,10 @@ function newCrowd(){
 function patrol(r,i){
  // 21 巡行走中央走道，身體可見、名牌貼著人，不穿進機櫃
  if(r.id===21)return i%2?[[13.2,5.15],[9.6,5.35],[6.05,5.15],[2.65,5.35],[6.05,5.6],[9.6,5.6]]:[[2.65,5.35],[6.05,5.15],[9.6,5.35],[13.2,5.15],[9.6,5.6],[6.05,5.6]]
+ // 23 巡行走中央電纜槽走道，身體可見、名牌貼著人，不穿機組列與平衡桌
+ if(r.id===23)return i%2?[[13,8.15],[10.5,8.15],[7,8.15],[3.5,8.15],[7,7.9],[10.5,7.9]]:[[3.5,8.15],[7,8.15],[10.5,8.15],[13,8.15],[10.5,7.9],[7,7.9]]
+ // 22 巡行走中央電纜槽走道，身體可見、名牌貼著人，不穿沙盤與調度台
+ if(r.id===22)return i%2?[[15.3,7.8],[11,8.15],[7,8.15],[3,7.8],[7,7.55],[11,7.55]]:[[3,7.8],[7,8.15],[11,8.15],[15.3,7.8],[11,7.55],[7,7.55]]
  if(!r.id)return [[[-10,15],[1,9],[10,12],[-6,18]],[[10,18],[-2,15],[-9,11],[3,10]],[[8,23],[1,20],[-7,27],[0,32]],[[17,12],[13,22],[19,24],[26,17]]][i%4]
  let p=r.items.filter(t=>t.op);return [0,1,2,3,4].map((x)=>p[(i*4+x*(i+2)+1)%p.length].op)
 }
@@ -1437,6 +1586,8 @@ function use(t){
  if(z.id===16&&['01','02','03','04','05','N04','N05'].includes(t.k))return fiberLab(t)
  if(z.id===12&&SERVER[t.k])return serverRoom(t)
  if(z.id===21&&POWER21[t.k])return powerStation(t)
+ if(z.id===22&&GRID22[t.k])return gridStation(t)
+ if(z.id===23&&GEN23[t.k])return genStation(t)
  if(t.type==='top'){
   if(t.k==='M07')return schedule()
   if(t.k==='M05')return exits()
@@ -1592,6 +1743,113 @@ function powerStation(t){
  spec.fields.forEach(([k])=>$('pi-'+k).oninput=upd);upd()
  let liveEl=$('powerLive');liveEl.textContent=powerLiveText()
  clearInterval(powerTimer);powerTimer=setInterval(()=>{let el=$('powerLive');if(!el){clearInterval(powerTimer);return}el.textContent=powerLiveText()},1000)
+}
+
+// 22 區域電網可操作工位（總覽→沙盤→調度→告警→派報→一線圖；確定性園區模型示意、未查證，不當正式依據）
+const GRID22={
+ '01':{title:'輸電總覽',formula:'公式：備轉容量＝供電能力−區域需求；備轉率＝備轉容量÷區域需求。白話：備轉就是留著應付突發的餘裕，太薄的話一台機組跳掉就可能要限電。',
+  fields:[['demand','區域需求',20,480,'MW',300,5],['cap','供電能力',300,700,'MW',520,5]],
+  calc:v=>{let reserve=v.cap-v.demand,rate=v.demand?reserve/v.demand*100:0;return{out:'備轉容量 '+reserve.toFixed(0)+' MW · 備轉率 '+rate.toFixed(0)+'%',ok:reserve>=0&&rate>=10,msg:reserve<0?'需求超過供電能力，先啟動轉供或降載情境':rate<10?'備轉率不到一成，尖峰風險高，先保留原值並提出替代情境':'備轉餘裕足夠，可記錄驗收'}}},
+ '02':{title:'負載沙盤',formula:'公式：總負載＝四分區相加；最大分區占比＝最大分區÷總負載。白話：沙盤先看哪一區最重，單區佔太高代表瓶頸集中在那一區，要先分流。',
+  fields:[['a','北分區負載',10,200,'MW',95,1],['b','東分區負載',10,200,'MW',82,1],['c','南分區負載',10,200,'MW',70,1],['d','西分區負載',10,200,'MW',58,1]],
+  calc:v=>{let total=v.a+v.b+v.c+v.d,max=Math.max(v.a,v.b,v.c,v.d),share=total?max/total*100:0;return{out:'總負載 '+total.toFixed(0)+' MW · 最大分區占比 '+share.toFixed(0)+'%',ok:share<=40&&total<=520,msg:total>520?'總負載超過模型供電能力 520 MW，先標記瓶頸分區':share>40?'單一分區占比過高，先規劃轉供分流':'分區負載均衡，可記錄驗收'}}},
+ '03':{title:'區域調度',formula:'公式：調度餘裕＝供電能力＋轉供支援−區域需求；餘裕率＝調度餘裕÷區域需求。白話：自己發的加上鄰區支援，扣掉需求還剩多少，就是調度能喘息的空間。',
+  fields:[['cap','供電能力',200,700,'MW',460,5],['support','轉供支援',0,200,'MW',60,5],['demand','區域需求',20,600,'MW',380,5]],
+  calc:v=>{let margin=v.cap+v.support-v.demand,rate=v.demand?margin/v.demand*100:0;return{out:'調度餘裕 '+margin.toFixed(0)+' MW · 餘裕率 '+rate.toFixed(0)+'%',ok:margin>=0&&rate>=10,msg:margin<0?'供需缺口 '+Math.abs(margin).toFixed(0)+' MW，先加轉供或降載再派報':rate<10?'餘裕率不到一成，尖峰前先預留支援':'調度餘裕足夠，可記錄驗收'}}},
+ '04':{title:'饋線告警',formula:'公式：饋線負載率＝饋線負載÷饋線容量；超過告警門檻就告警。白話：饋線像水管，流量逼近管徑上限就要先分流，不要等跳脫才處理。',
+  fields:[['load','饋線負載',10,300,'MW',118,1],['cap','饋線容量',50,400,'MW',150,5],['threshold','告警門檻',50,100,'%',85,1]],
+  calc:v=>{let rate=v.cap?v.load/v.cap*100:0;return{out:'饋線負載率 '+rate.toFixed(0)+'%（門檻 '+v.threshold+'%）',ok:rate<v.threshold,msg:rate>=100?'饋線超容量，立即轉供分流':rate>=v.threshold?'已達告警門檻，查異常時間軸並預備分流':'饋線負載正常，可記錄驗收'}}},
+ '05':{title:'復盤派報',formula:'公式：派報完成率＝已派報÷事件總數；未派報＝事件總數−已派報。白話：異常路徑要全部送查核，漏派一件，復盤就少一塊拼圖。',
+  fields:[['events','事件總數',1,60,'件',18,1],['sent','已派報',0,60,'件',16,1],['avg','平均處理',1,120,'分',24,1]],
+  calc:v=>{let left=Math.max(0,v.events-v.sent),rate=v.events?Math.min(100,v.sent/v.events*100):0;return{out:'派報完成率 '+rate.toFixed(0)+'% · 未派報 '+left+' 件 · 平均處理 '+v.avg+' 分',ok:left===0&&v.avg<=30,msg:v.sent>v.events?'已派報超過事件總數，先核對數字':left>0?'還有 '+left+' 件未派報，先補送查核':v.avg>30?'平均處理太久，檢討派報流程':'派報完成，可記錄驗收'}}},
+ '07':{title:'一線圖終端',formula:'公式：節點連接率＝（節點總數−未連接節點）÷節點總數；每條饋線平均節點＝節點總數÷饋線數。白話：一線圖要每個節點都接得上饋線，孤島節點代表圖資或現場有一邊錯了。',
+  fields:[['nodes','節點總數',4,120,'個',48,1],['feeders','饋線數',1,24,'條',8,1],['orphan','未連接節點',0,30,'個',0,1]],
+  calc:v=>{let rate=v.nodes?Math.max(0,(v.nodes-v.orphan)/v.nodes*100):0,avg=v.feeders?v.nodes/v.feeders:0;return{out:'節點連接率 '+rate.toFixed(0)+'% · 每條饋線平均 '+avg.toFixed(1)+' 個節點',ok:v.orphan===0,msg:v.orphan>0?'有 '+v.orphan+' 個孤島節點，先核對節點與饋線關係':'節點全連接，可記錄驗收'}}}}
+let gridTimer=0
+function gridLiveText(){let m=gridModel(clock);return '即時讀數 '+m.at+'：需求 '+m.demand.toFixed(0)+' MW · 頻率 '+m.freq.toFixed(2)+' Hz · 匯流排 '+m.volt.toFixed(1)+' kV · 備轉 '+m.reserve.toFixed(0)+' MW（'+m.reserveRate.toFixed(0)+'%）· '+m.feeders.map(f=>f.name+' '+f.load.toFixed(0)+'/'+f.cap+' MW').join(' · ')+'（園區模型示意、未查證，不當正式依據）'}
+function gridStation(t){
+ let spec=GRID22[t.k];if(!spec)return details(t)
+ S.extra.grid22=S.extra.grid22||{}
+ let saved=S.extra.grid22[t.k]||{},vals={}
+ spec.fields.forEach(([k,,,,,def])=>vals[k]=saved[k]??def)
+ let crew=roster.slice(1).find(a=>a.role===t.role)
+ let hist=(S.extra.grid22Hist||[]).slice(0,8).map(r=>tile('22-'+r.k+' '+r.name,(r.ok?'✓ ':'✗ ')+r.result+' · D'+r.day+' '+r.at,()=>gridStation(z.items.find(x=>x.k===r.k)))).join('')
+ show('22 區域電網站 / '+t.k+' · 園區模型示意',spec.title,
+  para(t.act+'。流程：讀數 → 試算 → 驗收記錄。調整滑桿即時計算；所有數值為園區模型示意、未查證，不當正式依據。')
+  +'<div id="gridLive" class="flag" role="status"></div>'
+  +small('已操作 '+mem(t)+' 次 · 全園工位進度 '+operatedStations()+'/'+stationTotal+(crew?' · 當班角色：'+crew.name+'（'+crew.role+'）· '+crew.pose:''))
+  +small(spec.formula)
+  +spec.fields.map(([k,label,min,max,unit,,step])=>'<label>'+label+'　<span id="gv-'+k+'"></span><input id="gi-'+k+'" type="range" min="'+min+'" max="'+max+'" step="'+(step||'any')+'" value="'+vals[k]+'" aria-label="'+label+'"></label>').join('')
+  +'<div id="gridOut" class="flag" role="status"></div>'
+  +row(btn('記錄並連動角色',()=>{
+   spec.fields.forEach(([k])=>vals[k]=+$('gi-'+k).value)
+   let r=spec.calc(vals)
+   S.extra.grid22[t.k]={...vals,result:r.out,ok:r.ok,day:S.day,at:timeString()}
+   S.extra.grid22Hist=[{k:t.k,name:spec.title,result:r.out,ok:r.ok,day:S.day,at:timeString()},...(S.extra.grid22Hist||[])].slice(0,24)
+   S.extra['data22-'+t.k]={n:(S.extra['data22-'+t.k]?.n||0)+1,held:!r.ok}
+   if(crew){crew.say=clock+3;crew.gesture=r.ok?'交談':'揮手'}
+   tick(t);log('22-'+t.k+' '+spec.title+'：'+r.out+(r.ok?'（驗收）':'（待處理）'));save();tone();updateHud();gridStation(t)
+  },'on'),+t.k<=5?btn('S1 現場工單',()=>stationD('22'+t.k)):'',btn('回工位清單',()=>worklist(1)))
+  +row(...Object.keys(GRID22).map(k=>btn(k+' '+GRID22[k].title,()=>gridStation(z.items.find(x=>x.k===k)),k===t.k?'on':'')))
+  +(hist?h2('本電網站記錄歷史（重新整理仍保留）')+hist:small('尚無記錄：按下「記錄並連動角色」後會出現在這裡。')))
+ const upd=()=>{spec.fields.forEach(([k,,,,unit])=>{vals[k]=+$('gi-'+k).value;$('gv-'+k).textContent=(Math.round(vals[k]*100)/100)+' '+unit});let r=spec.calc(vals);$('gridOut').textContent=r.out+' — '+r.msg}
+ spec.fields.forEach(([k])=>$('gi-'+k).oninput=upd);upd()
+ let liveEl=$('gridLive');liveEl.textContent=gridLiveText()
+ clearInterval(gridTimer);gridTimer=setInterval(()=>{let el=$('gridLive');if(!el){clearInterval(gridTimer);return}el.textContent=gridLiveText()},1000)
+}
+
+// 23 發電調度可操作工位（可用→預測→平衡→備轉→送出→交班；確定性園區模型示意、未查證，不當正式依據）
+// 口徑：三機組容量合計 520 MW＝22 供電能力；總出力＝22 區域需求＋運轉備轉
+const GEN23={
+ '01':{title:'機組可用',formula:'公式：可用容量＝機組總容量−檢修停機；可用率＝可用容量÷機組總容量。白話：先扣掉不能發的，剩下的才是今天真的能調度的家底。',
+  fields:[['cap','機組總容量',200,700,'MW',520,5],['outage','檢修停機',0,300,'MW',60,5]],
+  calc:v=>{let avail=Math.max(0,v.cap-v.outage),rate=v.cap?avail/v.cap*100:0;return{out:'可用容量 '+avail.toFixed(0)+' MW · 可用率 '+rate.toFixed(0)+'%',ok:rate>=80,msg:v.outage>v.cap?'檢修停機超過總容量，先核對數字':rate<80?'可用率不到八成，尖峰前先確認替代機組':'機組可用充足，可記錄驗收'}}},
+ '02':{title:'發電預測',formula:'公式：預測誤差＝預測出力−實際出力；誤差率＝誤差÷實際出力。白話：預測不是猜中就好，要看差多少、偏哪邊，下一輪才修正得準。',
+  fields:[['forecast','預測出力',50,600,'MW',355,5],['actual','實際出力',50,600,'MW',342,5]],
+  calc:v=>{let err=v.forecast-v.actual,rate=v.actual?err/v.actual*100:0;return{out:'預測誤差 '+(err>=0?'+':'')+err.toFixed(0)+' MW · 誤差率 '+(rate>=0?'+':'')+rate.toFixed(1)+'%',ok:Math.abs(rate)<=5,msg:Math.abs(rate)>5?'誤差率超過 5%，回頭查天氣與負載假設':'預測在模型容許帶，可記錄驗收'}}},
+ '03':{title:'供需平衡',formula:'公式：平衡餘裕＝總出力−區域需求；餘裕率＝平衡餘裕÷區域需求。白話：發的要比用的多一截，多出來的就是運轉備轉，太薄就撐不住突發。',
+  fields:[['output','總出力',50,650,'MW',395,5],['demand','區域需求',50,600,'MW',342,5]],
+  calc:v=>{let margin=v.output-v.demand,rate=v.demand?margin/v.demand*100:0;return{out:'平衡餘裕 '+margin.toFixed(0)+' MW · 餘裕率 '+rate.toFixed(0)+'%',ok:margin>=0&&rate>=10,msg:margin<0?'出力不足以覆蓋需求，先升載或啟動備用機組':rate<10?'餘裕率不到一成，備轉太薄，先保留升載空間':'供需平衡且備轉足夠，可記錄驗收'}}},
+ '04':{title:'備轉沙盤',formula:'公式：備轉率＝運轉備轉÷區域需求；最大機組跳脫後餘裕＝運轉備轉−最大機組出力。白話：備轉要夠接住最大一台突然跳掉，接不住就可能要限電。',
+  fields:[['reserve','運轉備轉',0,300,'MW',53,1],['demand','區域需求',50,600,'MW',342,5],['largest','最大機組出力',20,300,'MW',190,5]],
+  calc:v=>{let rate=v.demand?v.reserve/v.demand*100:0,after=v.reserve-v.largest;return{out:'備轉率 '+rate.toFixed(0)+'% · 最大機組跳脫後餘裕 '+after.toFixed(0)+' MW',ok:rate>=10,msg:rate<10?'備轉率不到一成，先升載或降需求情境':'備轉率足夠（跳脫情境另看餘裕正負），可記錄驗收'}}},
+ '05':{title:'送出記錄',formula:'公式：升降載所需時間＝出力變化量÷升降載率；送出完成率＝已送出指令÷指令總數。白話：指令送出不等于機組到位，要算爬升要多久、漏送幾道。',
+  fields:[['delta','出力變化量',0,200,'MW',45,1],['ramp','升降載率',1,30,'MW/分',6,1],['sent','已送出指令',0,40,'道',12,1],['total','指令總數',1,40,'道',12,1]],
+  calc:v=>{let mins=v.ramp?v.delta/v.ramp:0,rate=v.total?Math.min(100,v.sent/v.total*100):0;return{out:'升降載約需 '+mins.toFixed(1)+' 分鐘 · 送出完成率 '+rate.toFixed(0)+'%',ok:v.sent>=v.total&&mins<=15,msg:v.sent>v.total?'已送出超過指令總數，先核對數字':v.sent<v.total?'還有 '+(v.total-v.sent)+' 道指令未送出，先補送':mins>15?'爬升太慢，提前下令或分機組並行升載':'指令送出且爬升時間足夠，可記錄驗收'}}},
+ '07':{title:'交班講評',formula:'公式：交班完成率＝已確認項目÷交班項目總數；未確認＝總數−已確認。白話：交班漏一項，下一班就少一塊拼圖，機組狀態與備轉都要逐項點交。',
+  fields:[['items','交班項目總數',1,40,'項',14,1],['done','已確認項目',0,40,'項',14,1],['avg','平均確認',1,30,'分',6,1]],
+  calc:v=>{let left=Math.max(0,v.items-v.done),rate=v.items?Math.min(100,v.done/v.items*100):0;return{out:'交班完成率 '+rate.toFixed(0)+'% · 未確認 '+left+' 項 · 平均確認 '+v.avg+' 分',ok:left===0,msg:v.done>v.items?'已確認超過項目總數，先核對數字':left>0?'還有 '+left+' 項未確認，先逐項點交再交班':'交班項目全確認，可記錄驗收'}}}}
+let genTimer=0
+function genLiveText(){let m=genModel(clock);return '即時讀數 '+m.at+'：總出力 '+m.total.toFixed(0)+' MW（22 需求 '+m.demand.toFixed(0)+'＋運轉備轉 '+m.reserve.toFixed(0)+'）· 頻率 '+m.freq.toFixed(2)+' Hz · 升降載 '+(m.ramp>=0?'+':'')+m.ramp.toFixed(1)+' MW/分 · '+m.units.map(u=>u.name+' '+u.out.toFixed(0)+'/'+u.cap+' MW').join(' · ')+'（園區模型示意、未查證，不當正式依據）'}
+function genStation(t){
+ let spec=GEN23[t.k];if(!spec)return details(t)
+ S.extra.gen23=S.extra.gen23||{}
+ let saved=S.extra.gen23[t.k]||{},vals={}
+ spec.fields.forEach(([k,,,,,def])=>vals[k]=saved[k]??def)
+ let crew=roster.slice(1).find(a=>a.role===t.role)
+ let hist=(S.extra.gen23Hist||[]).slice(0,8).map(r=>tile('23-'+r.k+' '+r.name,(r.ok?'✓ ':'✗ ')+r.result+' · D'+r.day+' '+r.at,()=>genStation(z.items.find(x=>x.k===r.k)))).join('')
+ show('23 發電調度站 / '+t.k+' · 園區模型示意',spec.title,
+  para(t.act+'。流程：讀數 → 試算 → 驗收記錄。調整滑桿即時計算；所有數值為園區模型示意、未查證，不當正式依據。')
+  +'<div id="genLive" class="flag" role="status"></div>'
+  +small('已操作 '+mem(t)+' 次 · 全園工位進度 '+operatedStations()+'/'+stationTotal+(crew?' · 當班角色：'+crew.name+'（'+crew.role+'）· '+crew.pose:''))
+  +small(spec.formula)
+  +spec.fields.map(([k,label,min,max,unit,,step])=>'<label>'+label+'　<span id="gv23-'+k+'"></span><input id="gi23-'+k+'" type="range" min="'+min+'" max="'+max+'" step="'+(step||'any')+'" value="'+vals[k]+'" aria-label="'+label+'"></label>').join('')
+  +'<div id="genOut" class="flag" role="status"></div>'
+  +row(btn('記錄並連動角色',()=>{
+   spec.fields.forEach(([k])=>vals[k]=+$('gi23-'+k).value)
+   let r=spec.calc(vals)
+   S.extra.gen23[t.k]={...vals,result:r.out,ok:r.ok,day:S.day,at:timeString()}
+   S.extra.gen23Hist=[{k:t.k,name:spec.title,result:r.out,ok:r.ok,day:S.day,at:timeString()},...(S.extra.gen23Hist||[])].slice(0,24)
+   S.extra['data23-'+t.k]={n:(S.extra['data23-'+t.k]?.n||0)+1,held:!r.ok}
+   if(crew){crew.say=clock+3;crew.gesture=r.ok?'交談':'揮手'}
+   tick(t);log('23-'+t.k+' '+spec.title+'：'+r.out+(r.ok?'（驗收）':'（待處理）'));save();tone();updateHud();genStation(t)
+  },'on'),+t.k<=5?btn('S1 現場工單',()=>stationD('23'+t.k)):'',btn('回工位清單',()=>worklist(1)))
+  +row(...Object.keys(GEN23).map(k=>btn(k+' '+GEN23[k].title,()=>genStation(z.items.find(x=>x.k===k)),k===t.k?'on':'')))
+  +(hist?h2('本發電調度站記錄歷史（重新整理仍保留）')+hist:small('尚無記錄：按下「記錄並連動角色」後會出現在這裡。')))
+ const upd=()=>{spec.fields.forEach(([k,,,,unit])=>{vals[k]=+$('gi23-'+k).value;$('gv23-'+k).textContent=(Math.round(vals[k]*100)/100)+' '+unit});let r=spec.calc(vals);$('genOut').textContent=r.out+' — '+r.msg}
+ spec.fields.forEach(([k])=>$('gi23-'+k).oninput=upd);upd()
+ let liveEl=$('genLive');liveEl.textContent=genLiveText()
+ clearInterval(genTimer);genTimer=setInterval(()=>{let el=$('genLive');if(!el){clearInterval(genTimer);return}el.textContent=genLiveText()},1000)
 }
 
 function details(t){
@@ -2272,4 +2530,4 @@ function boot(){try{
  }catch(e){if($('loading'))$('loading').textContent='無法開啟 3D。請使用支援 WebGL 的瀏覽器。'+e.message;throw e}}
 boot()
 
-})();</script><script src="assets/original-building.js?v=20261226-daily"></script></body></html>
+})();</script><script src="assets/original-building.js?v=20261228-daily"></script></body></html>
