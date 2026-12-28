@@ -387,11 +387,68 @@ def S_gapfade2(b, T, c):
     """L22：開高 ≥3% 後在 VWAP 下二次破低（確認兩根）→ 空。"""
     return S_confirm2(b, T, c, gap_only=True)
 
+def S_gapclose(b, T, c, both=False):
+    """演練心得 L26（12/14 第 5、6 局）：開高 ≥2.5% 後走弱，在 VWAP 下以 ≥1.5 倍量收破昨收（缺口回補完），
+    接著兩根都收在昨收下、VWAP 下才空；停損 VWAP 外一檔（run_trade 補到 ≥0.45 ATR）。09:20～12:30。
+    L28：空單往跌停方向只要求離跌停 ≥1R。both：鏡像（開低 ≥2.5% 後帶量站回昨收、VWAP 上做多，離漲停 ≥2R）。"""
+    pc = c['f']['prev_close']; atr = c['f']['atr']; g = (b[0]['o'] / pc - 1) * 100
+    if g >= 2.5: d = -1
+    elif both and g <= -2.5: d = 1
+    else: return []
+    pend = None
+    for i in range(1, len(b)):
+        x = b[i]
+        if x['m'] > 210: break
+        if pend is not None:
+            if (x['c'] - pc) * d <= 0 or (x['c'] - T[i]['vwap']) * d <= 0: pend = None
+            elif i - pend == 2:
+                v = T[i]['vwap']; risk = max(abs(x['c'] - v), 0.45 * atr)
+                room = (x['c'] - pc * 0.9) if d < 0 else (pc * 1.1 - x['c'])
+                if room >= risk * (1 if d < 0 else 2): return [(i, d, v - d * tick(v), '開高走低帶量破昨收＋兩根確認' if d < 0 else '開低走高帶量站回昨收＋兩根確認')]
+                return []
+            continue
+        if x['m'] < 20: continue
+        if all((y['c'] - pc) * d < 0 for y in b[:i]) and T[i]['bar_rel'] >= 1.5 and (x['c'] - pc) * d > 0 and (x['c'] - T[i]['vwap']) * d > 0:
+            pend = i
+        elif any((y['c'] - pc) * d >= 0 for y in b[:i]):
+            return []
+    return []
+
+def S_gapclose2(b, T, c):
+    """L26 鏡像也做。"""
+    return S_gapclose(b, T, c, both=True)
+
+def S_gapdown_or(b, T, c, both=False):
+    """演練心得 L30（12/15 盤中紙上 2618）：開低 ≥2% 後一直在 VWAP 下，15 分後收破開盤區間低、
+    且連兩根收在區間低下與 VWAP 下才空（不要求放量）；停損開盤區間低與 VWAP 較高者外一檔（run_trade 補到 ≥0.45 ATR）。09:15～10:30。
+    both：鏡像（開高 ≥2% 一直在 VWAP 上、連兩根收在開盤區間高上 → 多）。"""
+    gap = (b[0]['o'] / c['f']['prev_close'] - 1) * 100
+    d = -1 if gap <= -2 else (1 if (both and gap >= 2) else 0)
+    if not d: return []
+    OR = [x for x in b if x['m'] < 15]
+    if len(OR) < 2: return []
+    lvl = min(x['l'] for x in OR) if d < 0 else max(x['h'] for x in OR)
+    cnt = 0
+    for i, x in enumerate(b):
+        if x['m'] < 15: continue
+        if x['m'] > 90: break
+        if (x['c'] - lvl) * d > 0 and (x['c'] - T[i]['vwap']) * d > 0:
+            cnt += 1
+            if cnt == 2:
+                ref = max(lvl, T[i]['vwap']) if d < 0 else min(lvl, T[i]['vwap'])
+                return [(i, d, ref - d * tick(ref), '開低走低破開盤區間連兩根' if d < 0 else '開高走高過開盤區間連兩根')]
+        else:
+            cnt = 0
+    return []
+
+def S_gapdown_or2(b, T, c):
+    return S_gapdown_or(b, T, c, both=True)
+
 STRATS = dict(learn1=S_learn1, note13=S_note13, orb=S_orb, vwap=S_vwap, gapgo=S_gapgo, gapfade=S_gapfade, box=S_box, fakeout=S_fakeout,
               pullback=S_pullback, flush=S_flush, late=S_late, squeeze=S_squeeze, squeeze_liq=S_squeeze_liq, retest=S_retest, lhbreak=S_lhbreak,
-              confirm2=S_confirm2, gapfade2=S_gapfade2)
+              confirm2=S_confirm2, gapfade2=S_gapfade2, gapclose=S_gapclose, gapclose2=S_gapclose2, gapdown_or=S_gapdown_or, gapdown_or2=S_gapdown_or2)
 NAMES = dict(learn1='演練心得1：量縮假突破反向', note13='量序筆記：開盤 13 分鐘多空', orb='開盤區間突破', vwap='VWAP 回測', gapgo='跳空續攻', gapfade='跳空回補／收復', box='盤中箱型突破',
-             fakeout='假突破反手', pullback='強勢股第一次拉回', flush='開盤急殺反彈', late='尾盤強勢', squeeze='演練心得 L7：量縮窄幅後帶量突破', squeeze_liq='L7＋L11：同上但前 30 分成交 ≥300 張', retest='演練心得 L10：破底／過高後回測再進', lhbreak='演練心得 L15：高點遞降＋帶量破底（鏡像）', confirm2='演練心得 L21：破點後連兩根確認才進', gapfade2='演練心得 L22：開高走低二次破低空', random='隨機對照組')
+             fakeout='假突破反手', pullback='強勢股第一次拉回', flush='開盤急殺反彈', late='尾盤強勢', squeeze='演練心得 L7：量縮窄幅後帶量突破', squeeze_liq='L7＋L11：同上但前 30 分成交 ≥300 張', retest='演練心得 L10：破底／過高後回測再進', lhbreak='演練心得 L15：高點遞降＋帶量破底（鏡像）', confirm2='演練心得 L21：破點後連兩根確認才進', gapfade2='演練心得 L22：開高走低二次破低空', gapclose='演練心得 L26：開高走低帶量破昨收兩根確認空', gapclose2='L26＋鏡像（開低走高站回昨收做多）', gapdown_or='演練心得 L30：開低 ≥2% 破開盤區間低連兩根空（不要求放量）', gapdown_or2='L30＋鏡像', random='隨機對照組')
 
 # ============================================================ 執行
 def run_trade(b, T, sig, f, cfg):
@@ -423,7 +480,7 @@ def run_trade(b, T, sig, f, cfg):
             if be and mfe >= be[0]:
                 ns = rt(entry + d * (tick(entry) if be[1] == 'tight' else cost_px + tick(entry)), d < 0)
                 if (ns - stop) * d > 0: stop = ns
-            if cfg.get('fail_back') and (px['c'] - lvl) * d < 0 and j - 1 > i + 1:
+            if cfg.get('fail_back') and (px['c'] - lvl) * d < -cfg.get('fail_back_atr', 0) * f['atr'] and j - 1 > i + 1 and (not cfg.get('fail_back_vol') or T[j - 1]['bar_rel'] >= cfg['fail_back_vol']):
                 ex, rs = rt(x['o'] - d * sl * tick(x['o']), d < 0), '突破點被收回'; break
             if cfg.get('stall') and (b[j - 1]['m'] - b[i + 1]['m']) >= cfg['stall'] and mfe < 0.5:
                 ex, rs = rt(x['o'] - d * sl * tick(x['o']), d < 0), '沒延伸'; break
@@ -460,7 +517,7 @@ def prepare(data, days):
         if not cands: continue
         S = {}
         for r in cands:
-            b = data[r['sym']]['days'][day]
+            b = data[r['sym']]['days'].get(day) or []  # 1 分 K 有缺天（Yahoo 只留約 30 天）
             if len(b) < 30: continue
             f = daily_features(data[r['sym']]['daily'], day); S[r['sym']] = (b, tape(b, f), f, r)
         # 寬度：候選股中收盤在 VWAP 上的比例（同一分鐘）
