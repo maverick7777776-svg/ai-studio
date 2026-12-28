@@ -1,0 +1,2022 @@
+{
+ "date": "2026-12-09",
+ "prevDay": "2026-12-08",
+ "market": "台股上市櫃",
+ "universe": "前一交易日成交值前 200 名普通股",
+ "stocks": {
+  "2330": {
+   "name": "台積電",
+   "market": "上市",
+   "industry": "L24",
+   "industryName": "半導體",
+   "prevClose": 2130.0,
+   "prevValue": 83293082252.0,
+   "bars": 265,
+   "estOuterPct": 76.3
+  },
+  "2454": {
+   "name": "聯發科",
+   "market": "上市",
+   "industry": "L24",
+   "industryName": "半導體",
+   "prevClose": 3775.0,
+   "prevValue": 32635913065.0,
+   "bars": 263,
+   "estOuterPct": 55.7
+  },
+  "3037": {
+   "name": "欣興",
+   "market": "上市",
+   "industry": "L28",
+   "industryName": "電子零組件",
+   "prevClose": 677.0,
+   "prevValue": 21789823406.0,
+   "bars": 264,
+   "estOuterPct": 58.6
+  },
+  "3105": {
+   "name": "穩懋",
+   "market": "上櫃",
+   "industry": "O24",
+   "industryName": "半導體",
+   "prevClose": 578.0,
+   "prevValue": 18629019245.0,
+   "bars": 265,
+   "estOuterPct": 56.0
+  },
+  "2383": {
+   "name": "台光電",
+   "market": "上市",
+   "industry": "L28",
+   "industryName": "電子零組件",
+   "prevClose": 3980.0,
+   "prevValue": 18470003525.0,
+   "bars": 248,
+   "estOuterPct": 85.9
+  },
+  "2308": {
+   "name": "台達電",
+   "market": "上市",
+   "industry": "L28",
+   "industryName": "電子零組件",
+   "prevClose": 1075.0,
+   "prevValue": 16405155245.0,
+   "bars": 261,
+   "estOuterPct": 67.6
+  },
+  "3529": {
+   "name": "力旺",
+   "market": "上櫃",
+   "industry": "O24",
+   "industryName": "半導體",
+   "prevClose": 2950.0,
+   "prevValue": 16227163855.0,
+   "bars": 131,
+   "estOuterPct": 83.3
+  },
+  "3661": {
+   "name": "世芯-KY",
+   "market": "上市",
+   "industry": "L24",
+   "industryName": "半導體",
+   "prevClose": 4150.0,
+   "prevValue": 15417392185.0,
+   "bars": 239,
+   "estOuterPct": 50.9
+  },
+  "1303": {
+   "name": "南亞",
+   "market": "上市",
+   "industry": "L03",
+   "industryName": "塑膠",
+   "prevClose": 233.5,
+   "prevValue": 14799957382.0,
+   "bars": 264,
+   "estOuterPct": 60.0
+  },
+  "3443": {
+   "name": "創意",
+   "market": "上市",
+   "industry": "L24",
+   "industryName": "半導體",
+   "prevClose": 6390.0,
+   "prevValue": 14525689065.0,
+   "bars": 257,
+   "estOuterPct": 72.9
+  },
+  "2327": {
+   "name": "國巨*",
+   "market": "上市",
+   "industry": "L28",
+   "industryName": "電子零組件",
+   "prevClose": 358.0,
+   "prevValue": 14155628885.0,
+   "bars": 264,
+   "estOuterPct": 57.7
+  },
+  "2408": {
+   "name": "南亞科",
+   "market": "上市",
+   "industry": "L24",
+   "industryName": "半導體",
+   "prevClose": 328.5,
+   "prevValue": 11392417280.0,
+   "bars": 265,
+   "estOuterPct": 51.3
+  },
+  "3189": {
+   "name": "景碩",
+   "market": "上市",
+   "industry": "L24",
+   "industryName": "半導體",
+   "prevClose": 500.0,
+   "prevValue": 11367661958.0,
+   "bars": 265,
+   "estOuterPct": 32.7
+  },
+  "6274": {
+   "name": "台燿",
+   "market": "上櫃",
+   "industry": "O28",
+   "industryName": "電子零組件",
+   "prevClose": 693.0,
+   "prevValue": 11068595612.0,
+   "bars": 265,
+   "estOuterPct": 65.4
+  },
+  "2368": {
+   "name": "金像電",
+   "market": "上市",
+   "industry": "L28",
+   "industryName": "電子零組件",
+   "prevClose": 787.0,
+   "prevValue": 9933884156.0,
+   "bars": 264,
+   "estOuterPct": 51.4
+  },
+  "3711": {
+   "name": "日月光投控",
+   "market": "上市",
+   "industry": "L24",
+   "industryName": "半導體",
+   "prevClose": 538.0,
+   "prevValue": 8875051330.0,
+   "bars": 265,
+   "estOuterPct": 63.7
+  },
+  "3017": {
+   "name": "奇鋐",
+   "market": "上市",
+   "industry": "L25",
+   "industryName": "電腦週邊",
+   "prevClose": 2615.0,
+   "prevValue": 8800007085.0,
+   "bars": 264,
+   "estOuterPct": 58.1
+  },
+  "8046": {
+   "name": "南電",
+   "market": "上市",
+   "industry": "L28",
+   "industryName": "電子零組件",
+   "prevClose": 663.0,
+   "prevValue": 7717234605.0,
+   "bars": 264,
+   "estOuterPct": 59.4
+  },
+  "2355": {
+   "name": "敬鵬",
+   "market": "上市",
+   "industry": "L28",
+   "industryName": "電子零組件",
+   "prevClose": 67.6,
+   "prevValue": 7670128202.0,
+   "bars": 264,
+   "estOuterPct": 52.0
+  },
+  "2344": {
+   "name": "華邦電",
+   "market": "上市",
+   "industry": "L24",
+   "industryName": "半導體",
+   "prevClose": 111.0,
+   "prevValue": 7606768585.0,
+   "bars": 265,
+   "estOuterPct": 68.8
+  },
+  "3665": {
+   "name": "貿聯-KY",
+   "market": "上市",
+   "industry": "L31",
+   "industryName": "其他電子",
+   "prevClose": 1440.0,
+   "prevValue": 7403958720.0,
+   "bars": 201,
+   "estOuterPct": 65.8
+  },
+  "3081": {
+   "name": "聯亞",
+   "market": "上櫃",
+   "industry": "O27",
+   "industryName": "通信網路",
+   "prevClose": 1655.0,
+   "prevValue": 7370125530.0,
+   "bars": 250,
+   "estOuterPct": 61.4
+  },
+  "1815": {
+   "name": "富喬",
+   "market": "上櫃",
+   "industry": "O28",
+   "industryName": "電子零組件",
+   "prevClose": 113.5,
+   "prevValue": 6815328709.0,
+   "bars": 265,
+   "estOuterPct": 61.9
+  },
+  "2317": {
+   "name": "鴻海",
+   "market": "上市",
+   "industry": "L31",
+   "industryName": "其他電子",
+   "prevClose": 217.0,
+   "prevValue": 6743116769.0,
+   "bars": 265,
+   "estOuterPct": 64.9
+  },
+  "2303": {
+   "name": "聯電",
+   "market": "上市",
+   "industry": "L24",
+   "industryName": "半導體",
+   "prevClose": 88.9,
+   "prevValue": 6717731540.0,
+   "bars": 265,
+   "estOuterPct": 53.3
+  },
+  "1802": {
+   "name": "台玻",
+   "market": "上市",
+   "industry": "L08",
+   "industryName": "玻璃陶瓷",
+   "prevClose": 58.4,
+   "prevValue": 6651673742.0,
+   "bars": 265,
+   "estOuterPct": 59.2
+  },
+  "8299": {
+   "name": "群聯",
+   "market": "上櫃",
+   "industry": "O24",
+   "industryName": "半導體",
+   "prevClose": 1660.0,
+   "prevValue": 5949054615.0,
+   "bars": 209,
+   "estOuterPct": 55.8
+  },
+  "3008": {
+   "name": "大立光",
+   "market": "上市",
+   "industry": "L26",
+   "industryName": "光電",
+   "prevClose": 4230.0,
+   "prevValue": 5745481415.0,
+   "bars": 210,
+   "estOuterPct": 80.5
+  },
+  "2345": {
+   "name": "智邦",
+   "market": "上市",
+   "industry": "L27",
+   "industryName": "通信網路",
+   "prevClose": 1510.0,
+   "prevValue": 5502745290.0,
+   "bars": 259,
+   "estOuterPct": 63.0
+  },
+  "3491": {
+   "name": "昇達科",
+   "market": "上櫃",
+   "industry": "O27",
+   "industryName": "通信網路",
+   "prevClose": 1615.0,
+   "prevValue": 5435671220.0,
+   "bars": 217,
+   "estOuterPct": 56.5
+  },
+  "6669": {
+   "name": "緯穎",
+   "market": "上市",
+   "industry": "L25",
+   "industryName": "電腦週邊",
+   "prevClose": 1505.0,
+   "prevValue": 5370957385.0,
+   "bars": 232,
+   "estOuterPct": 61.0
+  },
+  "3026": {
+   "name": "禾伸堂",
+   "market": "上市",
+   "industry": "L28",
+   "industryName": "電子零組件",
+   "prevClose": 394.0,
+   "prevValue": 5341216440.0,
+   "bars": 261,
+   "estOuterPct": 71.4
+  },
+  "2492": {
+   "name": "華新科",
+   "market": "上市",
+   "industry": "L28",
+   "industryName": "電子零組件",
+   "prevClose": 231.0,
+   "prevValue": 5331828531.0,
+   "bars": 264,
+   "estOuterPct": 52.1
+  },
+  "4958": {
+   "name": "臻鼎-KY",
+   "market": "上市",
+   "industry": "L28",
+   "industryName": "電子零組件",
+   "prevClose": 366.0,
+   "prevValue": 5225342391.0,
+   "bars": 265,
+   "estOuterPct": 53.6
+  },
+  "6223": {
+   "name": "旺矽",
+   "market": "上櫃",
+   "industry": "O24",
+   "industryName": "半導體",
+   "prevClose": 4225.0,
+   "prevValue": 5168132055.0,
+   "bars": 229,
+   "estOuterPct": 79.3
+  },
+  "2449": {
+   "name": "京元電子",
+   "market": "上市",
+   "industry": "L24",
+   "industryName": "半導體",
+   "prevClose": 176.5,
+   "prevValue": 4799044334.0,
+   "bars": 265,
+   "estOuterPct": 64.0
+  },
+  "5274": {
+   "name": "信驊",
+   "market": "上櫃",
+   "industry": "O24",
+   "industryName": "半導體",
+   "prevClose": 11215.0,
+   "prevValue": 4632756435.0,
+   "bars": 91,
+   "estOuterPct": 51.3
+  },
+  "6245": {
+   "name": "立端",
+   "market": "上櫃",
+   "industry": "O27",
+   "industryName": "通信網路",
+   "prevClose": 113.0,
+   "prevValue": 4580876864.0,
+   "bars": 265,
+   "estOuterPct": 67.3
+  },
+  "8358": {
+   "name": "金居",
+   "market": "上櫃",
+   "industry": "O28",
+   "industryName": "電子零組件",
+   "prevClose": 290.5,
+   "prevValue": 4478298724.0,
+   "bars": 262,
+   "estOuterPct": 51.7
+  },
+  "6446": {
+   "name": "藥華藥",
+   "market": "上市",
+   "industry": "L22",
+   "industryName": "生技醫療",
+   "prevClose": 1315.0,
+   "prevValue": 4296446985.0,
+   "bars": 194,
+   "estOuterPct": 62.6
+  },
+  "6488": {
+   "name": "環球晶",
+   "market": "上櫃",
+   "industry": "O24",
+   "industryName": "半導體",
+   "prevClose": 541.0,
+   "prevValue": 3855980750.0,
+   "bars": 249,
+   "estOuterPct": 88.1
+  },
+  "3324": {
+   "name": "雙鴻",
+   "market": "上櫃",
+   "industry": "O31",
+   "industryName": "其他電子",
+   "prevClose": 859.0,
+   "prevValue": 3824418602.0,
+   "bars": 265,
+   "estOuterPct": 44.8
+  },
+  "2360": {
+   "name": "致茂",
+   "market": "上市",
+   "industry": "L31",
+   "industryName": "其他電子",
+   "prevClose": 1145.0,
+   "prevValue": 3665608920.0,
+   "bars": 248,
+   "estOuterPct": 77.4
+  },
+  "3715": {
+   "name": "定穎投控",
+   "market": "上市",
+   "industry": "L28",
+   "industryName": "電子零組件",
+   "prevClose": 144.5,
+   "prevValue": 3523311717.0,
+   "bars": 263,
+   "estOuterPct": 63.9
+  },
+  "6805": {
+   "name": "富世達",
+   "market": "上市",
+   "industry": "L28",
+   "industryName": "電子零組件",
+   "prevClose": 1620.0,
+   "prevValue": 3348640445.0,
+   "bars": 250,
+   "estOuterPct": 66.3
+  },
+  "2455": {
+   "name": "全新",
+   "market": "上市",
+   "industry": "L27",
+   "industryName": "通信網路",
+   "prevClose": 332.5,
+   "prevValue": 3334421167.0,
+   "bars": 264,
+   "estOuterPct": 56.3
+  },
+  "3653": {
+   "name": "健策",
+   "market": "上市",
+   "industry": "L28",
+   "industryName": "電子零組件",
+   "prevClose": 4880.0,
+   "prevValue": 3255231295.0,
+   "bars": 121,
+   "estOuterPct": 57.8
+  },
+  "3374": {
+   "name": "精材",
+   "market": "上櫃",
+   "industry": "O24",
+   "industryName": "半導體",
+   "prevClose": 316.5,
+   "prevValue": 3056566739.0,
+   "bars": 253,
+   "estOuterPct": 57.4
+  },
+  "6285": {
+   "name": "啟碁",
+   "market": "上市",
+   "industry": "L27",
+   "industryName": "通信網路",
+   "prevClose": 202.0,
+   "prevValue": 2955216885.0,
+   "bars": 262,
+   "estOuterPct": 67.8
+  },
+  "4979": {
+   "name": "華星光",
+   "market": "上櫃",
+   "industry": "O27",
+   "industryName": "通信網路",
+   "prevClose": 315.0,
+   "prevValue": 2915981134.0,
+   "bars": 264,
+   "estOuterPct": 62.2
+  },
+  "3167": {
+   "name": "大量",
+   "market": "上市",
+   "industry": "L05",
+   "industryName": "電機機械",
+   "prevClose": 632.0,
+   "prevValue": 2893739190.0,
+   "bars": 257,
+   "estOuterPct": 52.0
+  },
+  "6672": {
+   "name": "騰輝電子-KY",
+   "market": "上市",
+   "industry": "L28",
+   "industryName": "電子零組件",
+   "prevClose": 398.5,
+   "prevValue": 2816904674.0,
+   "bars": 259,
+   "estOuterPct": 48.2
+  },
+  "3481": {
+   "name": "群創",
+   "market": "上市",
+   "industry": "L26",
+   "industryName": "光電",
+   "prevClose": 34.05,
+   "prevValue": 2731108226.0,
+   "bars": 265,
+   "estOuterPct": 58.0
+  },
+  "4916": {
+   "name": "事欣科",
+   "market": "上市",
+   "industry": "L25",
+   "industryName": "電腦週邊",
+   "prevClose": 107.5,
+   "prevValue": 2655334203.0,
+   "bars": 264,
+   "estOuterPct": 66.3
+  },
+  "2313": {
+   "name": "華通",
+   "market": "上市",
+   "industry": "L28",
+   "industryName": "電子零組件",
+   "prevClose": 224.0,
+   "prevValue": 2645154125.0,
+   "bars": 133,
+   "estOuterPct": 62.4
+  },
+  "2412": {
+   "name": "中華電",
+   "market": "上市",
+   "industry": "L27",
+   "industryName": "通信網路",
+   "prevClose": 164.5,
+   "prevValue": 2566701875.0,
+   "bars": 262,
+   "estOuterPct": 79.9
+  },
+  "2379": {
+   "name": "瑞昱",
+   "market": "上市",
+   "industry": "L24",
+   "industryName": "半導體",
+   "prevClose": 724.0,
+   "prevValue": 2530800001.0,
+   "bars": 216,
+   "estOuterPct": 53.9
+  },
+  "3406": {
+   "name": "玉晶光",
+   "market": "上市",
+   "industry": "L26",
+   "industryName": "光電",
+   "prevClose": 692.0,
+   "prevValue": 2522171846.0,
+   "bars": 241,
+   "estOuterPct": 52.4
+  },
+  "2059": {
+   "name": "川湖",
+   "market": "上市",
+   "industry": "L28",
+   "industryName": "電子零組件",
+   "prevClose": 6545.0,
+   "prevValue": 2449550410.0,
+   "bars": 109,
+   "estOuterPct": 52.4
+  },
+  "2395": {
+   "name": "研華",
+   "market": "上市",
+   "industry": "L25",
+   "industryName": "電腦週邊",
+   "prevClose": 654.0,
+   "prevValue": 2424318939.0,
+   "bars": 263,
+   "estOuterPct": 59.3
+  },
+  "3231": {
+   "name": "緯創",
+   "market": "上市",
+   "industry": "L25",
+   "industryName": "電腦週邊",
+   "prevClose": 159.0,
+   "prevValue": 2423033824.0,
+   "bars": 265,
+   "estOuterPct": 62.8
+  },
+  "7765": {
+   "name": "中華資安",
+   "market": "上市",
+   "industry": "L36",
+   "industryName": "數位雲端",
+   "prevClose": 366.0,
+   "prevValue": 2404916718.0,
+   "bars": 260,
+   "estOuterPct": 86.0
+  },
+  "6442": {
+   "name": "光聖",
+   "market": "上市",
+   "industry": "L27",
+   "industryName": "通信網路",
+   "prevClose": 990.0,
+   "prevValue": 2379412362.0,
+   "bars": 232,
+   "estOuterPct": 75.1
+  },
+  "2891": {
+   "name": "中信金",
+   "market": "上市",
+   "industry": "L17",
+   "industryName": "金融保險",
+   "prevClose": 61.7,
+   "prevValue": 2360994047.0,
+   "bars": 265,
+   "estOuterPct": 63.5
+  },
+  "2301": {
+   "name": "光寶科",
+   "market": "上市",
+   "industry": "L25",
+   "industryName": "電腦週邊",
+   "prevClose": 210.0,
+   "prevValue": 2299479970.0,
+   "bars": 246,
+   "estOuterPct": 69.5
+  },
+  "6213": {
+   "name": "聯茂",
+   "market": "上市",
+   "industry": "L28",
+   "industryName": "電子零組件",
+   "prevClose": 514.0,
+   "prevValue": 2193561067.0,
+   "bars": 133,
+   "estOuterPct": 26.5
+  },
+  "6770": {
+   "name": "力積電",
+   "market": "上市",
+   "industry": "L24",
+   "industryName": "半導體",
+   "prevClose": 51.2,
+   "prevValue": 2190625243.0,
+   "bars": 265,
+   "estOuterPct": 49.9
+  },
+  "2881": {
+   "name": "富邦金",
+   "market": "上市",
+   "industry": "L17",
+   "industryName": "金融保險",
+   "prevClose": 125.5,
+   "prevValue": 2144421382.0,
+   "bars": 264,
+   "estOuterPct": 75.1
+  },
+  "2603": {
+   "name": "長榮",
+   "market": "上市",
+   "industry": "L15",
+   "industryName": "航運",
+   "prevClose": 259.5,
+   "prevValue": 2040049896.0,
+   "bars": 254,
+   "estOuterPct": 70.1
+  },
+  "3163": {
+   "name": "波若威",
+   "market": "上櫃",
+   "industry": "O27",
+   "industryName": "通信網路",
+   "prevClose": 397.5,
+   "prevValue": 2025807116.0,
+   "bars": 260,
+   "estOuterPct": 58.6
+  },
+  "2464": {
+   "name": "盟立",
+   "market": "上市",
+   "industry": "L31",
+   "industryName": "其他電子",
+   "prevClose": 168.5,
+   "prevValue": 2009794945.0,
+   "bars": 258,
+   "estOuterPct": 60.7
+  },
+  "2409": {
+   "name": "友達",
+   "market": "上市",
+   "industry": "L26",
+   "industryName": "光電",
+   "prevClose": 24.75,
+   "prevValue": 1928136233.0,
+   "bars": 265,
+   "estOuterPct": 56.9
+  },
+  "2892": {
+   "name": "第一金",
+   "market": "上市",
+   "industry": "L17",
+   "industryName": "金融保險",
+   "prevClose": 36.15,
+   "prevValue": 1906483438.0,
+   "bars": 265,
+   "estOuterPct": 62.7
+  },
+  "7769": {
+   "name": "鴻勁",
+   "market": "上市",
+   "industry": "L24",
+   "industryName": "半導體",
+   "prevClose": 3020.0,
+   "prevValue": 1899761200.0,
+   "bars": 198,
+   "estOuterPct": 75.0
+  },
+  "6199": {
+   "name": "天品",
+   "market": "上櫃",
+   "industry": "O20",
+   "industryName": "其他",
+   "prevClose": 181.0,
+   "prevValue": 1895630016.0,
+   "bars": 178,
+   "estOuterPct": 87.7
+  },
+  "2357": {
+   "name": "華碩",
+   "market": "上市",
+   "industry": "L25",
+   "industryName": "電腦週邊",
+   "prevClose": 768.0,
+   "prevValue": 1891355740.0,
+   "bars": 206,
+   "estOuterPct": 71.0
+  },
+  "3029": {
+   "name": "零壹",
+   "market": "上市",
+   "industry": "L30",
+   "industryName": "資訊服務",
+   "prevClose": 151.5,
+   "prevValue": 1854594376.0,
+   "bars": 260,
+   "estOuterPct": 53.2
+  },
+  "2466": {
+   "name": "冠西電",
+   "market": "上市",
+   "industry": "L26",
+   "industryName": "光電",
+   "prevClose": 395.0,
+   "prevValue": 1845655823.0,
+   "bars": 211,
+   "estOuterPct": 29.9
+  },
+  "2382": {
+   "name": "廣達",
+   "market": "上市",
+   "industry": "L25",
+   "industryName": "電腦週邊",
+   "prevClose": 266.5,
+   "prevValue": 1814686288.0,
+   "bars": 265,
+   "estOuterPct": 68.2
+  },
+  "2337": {
+   "name": "旺宏",
+   "market": "上市",
+   "industry": "L24",
+   "industryName": "半導體",
+   "prevClose": 67.3,
+   "prevValue": 1782605431.0,
+   "bars": 264,
+   "estOuterPct": 50.2
+  },
+  "2049": {
+   "name": "上銀",
+   "market": "上市",
+   "industry": "L05",
+   "industryName": "電機機械",
+   "prevClose": 311.5,
+   "prevValue": 1704861285.0,
+   "bars": 232,
+   "estOuterPct": 51.4
+  },
+  "1476": {
+   "name": "儒鴻",
+   "market": "上市",
+   "industry": "L04",
+   "industryName": "紡織",
+   "prevClose": 401.5,
+   "prevValue": 1681185297.0,
+   "bars": 219,
+   "estOuterPct": 63.5
+  },
+  "2468": {
+   "name": "華經",
+   "market": "上市",
+   "industry": "L30",
+   "industryName": "資訊服務",
+   "prevClose": 68.1,
+   "prevValue": 1669850898.0,
+   "bars": 263,
+   "estOuterPct": 51.7
+  },
+  "6526": {
+   "name": "達發",
+   "market": "上市",
+   "industry": "L24",
+   "industryName": "半導體",
+   "prevClose": 730.0,
+   "prevValue": 1631169920.0,
+   "bars": 209,
+   "estOuterPct": 48.5
+  },
+  "6147": {
+   "name": "頎邦",
+   "market": "上櫃",
+   "industry": "O24",
+   "industryName": "半導體",
+   "prevClose": 128.5,
+   "prevValue": 1603404107.0,
+   "bars": 264,
+   "estOuterPct": 65.6
+  },
+  "6510": {
+   "name": "精測",
+   "market": "上櫃",
+   "industry": "O24",
+   "industryName": "半導體",
+   "prevClose": 2345.0,
+   "prevValue": 1476061655.0,
+   "bars": 147,
+   "estOuterPct": 30.9
+  },
+  "6531": {
+   "name": "愛普*",
+   "market": "上市",
+   "industry": "L24",
+   "industryName": "半導體",
+   "prevClose": 503.0,
+   "prevValue": 1451567742.0,
+   "bars": 227,
+   "estOuterPct": 44.1
+  },
+  "4576": {
+   "name": "大銀微系統",
+   "market": "上市",
+   "industry": "L05",
+   "industryName": "電機機械",
+   "prevClose": 232.5,
+   "prevValue": 1441525794.0,
+   "bars": 250,
+   "estOuterPct": 61.8
+  },
+  "2890": {
+   "name": "永豐金",
+   "market": "上市",
+   "industry": "L17",
+   "industryName": "金融保險",
+   "prevClose": 37.35,
+   "prevValue": 1421376450.0,
+   "bars": 265,
+   "estOuterPct": 58.5
+  },
+  "6690": {
+   "name": "安碁資訊",
+   "market": "上櫃",
+   "industry": "O36",
+   "industryName": "數位雲端",
+   "prevClose": 295.0,
+   "prevValue": 1418230580.0,
+   "bars": 124,
+   "estOuterPct": 84.9
+  },
+  "1560": {
+   "name": "中砂",
+   "market": "上市",
+   "industry": "L05",
+   "industryName": "電機機械",
+   "prevClose": 700.0,
+   "prevValue": 1417007806.0,
+   "bars": 219,
+   "estOuterPct": 66.8
+  },
+  "6456": {
+   "name": "GIS-KY",
+   "market": "上市",
+   "industry": "L26",
+   "industryName": "光電",
+   "prevClose": 63.6,
+   "prevValue": 1403919587.0,
+   "bars": 257,
+   "estOuterPct": 54.2
+  },
+  "3450": {
+   "name": "聯鈞",
+   "market": "上市",
+   "industry": "L24",
+   "industryName": "半導體",
+   "prevClose": 290.0,
+   "prevValue": 1400828918.0,
+   "bars": 236,
+   "estOuterPct": 48.1
+  },
+  "2882": {
+   "name": "國泰金",
+   "market": "上市",
+   "industry": "L17",
+   "industryName": "金融保險",
+   "prevClose": 95.3,
+   "prevValue": 1396086938.0,
+   "bars": 265,
+   "estOuterPct": 57.7
+  },
+  "6515": {
+   "name": "穎崴",
+   "market": "上市",
+   "industry": "L24",
+   "industryName": "半導體",
+   "prevClose": 3485.0,
+   "prevValue": 1342368860.0,
+   "bars": 143,
+   "estOuterPct": 31.7
+  },
+  "2615": {
+   "name": "萬海",
+   "market": "上市",
+   "industry": "L15",
+   "industryName": "航運",
+   "prevClose": 102.5,
+   "prevValue": 1332029721.0,
+   "bars": 255,
+   "estOuterPct": 60.5
+  },
+  "6239": {
+   "name": "力成",
+   "market": "上市",
+   "industry": "L24",
+   "industryName": "半導體",
+   "prevClose": 205.5,
+   "prevValue": 1307905623.0,
+   "bars": 241,
+   "estOuterPct": 36.0
+  },
+  "5490": {
+   "name": "同亨",
+   "market": "上櫃",
+   "industry": "O25",
+   "industryName": "電腦週邊",
+   "prevClose": 36.4,
+   "prevValue": 1288943562.0,
+   "bars": 265,
+   "estOuterPct": 62.5
+  },
+  "3035": {
+   "name": "智原",
+   "market": "上市",
+   "industry": "L24",
+   "industryName": "半導體",
+   "prevClose": 178.0,
+   "prevValue": 1209405703.0,
+   "bars": 248,
+   "estOuterPct": 65.9
+  },
+  "6187": {
+   "name": "萬潤",
+   "market": "上櫃",
+   "industry": "O24",
+   "industryName": "半導體",
+   "prevClose": 751.0,
+   "prevValue": 1189240902.0,
+   "bars": 231,
+   "estOuterPct": 62.1
+  },
+  "4919": {
+   "name": "新唐",
+   "market": "上市",
+   "industry": "L24",
+   "industryName": "半導體",
+   "prevClose": 103.0,
+   "prevValue": 1168417403.0,
+   "bars": 250,
+   "estOuterPct": 67.7
+  },
+  "2885": {
+   "name": "元大金",
+   "market": "上市",
+   "industry": "L17",
+   "industryName": "金融保險",
+   "prevClose": 61.8,
+   "prevValue": 1165511121.0,
+   "bars": 265,
+   "estOuterPct": 62.1
+  },
+  "2618": {
+   "name": "長榮航",
+   "market": "上市",
+   "industry": "L15",
+   "industryName": "航運",
+   "prevClose": 44.25,
+   "prevValue": 1154199189.0,
+   "bars": 265,
+   "estOuterPct": 64.1
+  },
+  "6533": {
+   "name": "晶心科",
+   "market": "上市",
+   "industry": "L24",
+   "industryName": "半導體",
+   "prevClose": 232.0,
+   "prevValue": 1148719200.0,
+   "bars": 218,
+   "estOuterPct": 53.7
+  },
+  "3044": {
+   "name": "健鼎",
+   "market": "上市",
+   "industry": "L28",
+   "industryName": "電子零組件",
+   "prevClose": 485.5,
+   "prevValue": 1148181318.0,
+   "bars": 196,
+   "estOuterPct": 87.2
+  },
+  "8099": {
+   "name": "大世科",
+   "market": "上櫃",
+   "industry": "O30",
+   "industryName": "資訊服務",
+   "prevClose": 200.5,
+   "prevValue": 1143483511.0,
+   "bars": 256,
+   "estOuterPct": 52.2
+  },
+  "3006": {
+   "name": "晶豪科",
+   "market": "上市",
+   "industry": "L24",
+   "industryName": "半導體",
+   "prevClose": 200.0,
+   "prevValue": 1137959403.0,
+   "bars": 235,
+   "estOuterPct": 66.3
+  },
+  "8021": {
+   "name": "尖點",
+   "market": "上市",
+   "industry": "L31",
+   "industryName": "其他電子",
+   "prevClose": 268.5,
+   "prevValue": 1122801220.0,
+   "bars": 239,
+   "estOuterPct": 67.1
+  },
+  "6278": {
+   "name": "台表科",
+   "market": "上市",
+   "industry": "L26",
+   "industryName": "光電",
+   "prevClose": 179.0,
+   "prevValue": 1113902687.0,
+   "bars": 248,
+   "estOuterPct": 77.0
+  },
+  "2886": {
+   "name": "兆豐金",
+   "market": "上市",
+   "industry": "L17",
+   "industryName": "金融保險",
+   "prevClose": 45.5,
+   "prevValue": 1090059607.0,
+   "bars": 265,
+   "estOuterPct": 25.7
+  },
+  "5289": {
+   "name": "宜鼎",
+   "market": "上櫃",
+   "industry": "O25",
+   "industryName": "電腦週邊",
+   "prevClose": 805.0,
+   "prevValue": 1084379917.0,
+   "bars": 168,
+   "estOuterPct": 69.4
+  },
+  "2376": {
+   "name": "技嘉",
+   "market": "上市",
+   "industry": "L25",
+   "industryName": "電腦週邊",
+   "prevClose": 248.0,
+   "prevValue": 1079533801.0,
+   "bars": 245,
+   "estOuterPct": 70.1
+  },
+  "1477": {
+   "name": "聚陽",
+   "market": "上市",
+   "industry": "L04",
+   "industryName": "紡織",
+   "prevClose": 274.0,
+   "prevValue": 1071056430.0,
+   "bars": 253,
+   "estOuterPct": 53.9
+  },
+  "3605": {
+   "name": "宏致",
+   "market": "上市",
+   "industry": "L28",
+   "industryName": "電子零組件",
+   "prevClose": 111.5,
+   "prevValue": 1057249849.0,
+   "bars": 243,
+   "estOuterPct": 57.9
+  },
+  "6173": {
+   "name": "信昌電",
+   "market": "上櫃",
+   "industry": "O28",
+   "industryName": "電子零組件",
+   "prevClose": 159.5,
+   "prevValue": 1051897832.0,
+   "bars": 248,
+   "estOuterPct": 76.8
+  },
+  "2887": {
+   "name": "台新新光金",
+   "market": "上市",
+   "industry": "L17",
+   "industryName": "金融保險",
+   "prevClose": 32.0,
+   "prevValue": 1011628200.0,
+   "bars": 265,
+   "estOuterPct": 67.0
+  },
+  "8069": {
+   "name": "元太",
+   "market": "上櫃",
+   "industry": "O26",
+   "industryName": "光電",
+   "prevClose": 127.0,
+   "prevValue": 1000022515.0,
+   "bars": 265,
+   "estOuterPct": 79.8
+  },
+  "3293": {
+   "name": "鈊象",
+   "market": "上櫃",
+   "industry": "O32",
+   "industryName": "文化創意",
+   "prevClose": 817.0,
+   "prevValue": 986637892.0,
+   "bars": 214,
+   "estOuterPct": 71.4
+  },
+  "3704": {
+   "name": "合勤控",
+   "market": "上市",
+   "industry": "L27",
+   "industryName": "通信網路",
+   "prevClose": 40.5,
+   "prevValue": 953967852.0,
+   "bars": 263,
+   "estOuterPct": 54.2
+  },
+  "2413": {
+   "name": "環科",
+   "market": "上市",
+   "industry": "L28",
+   "industryName": "電子零組件",
+   "prevClose": 58.0,
+   "prevValue": 944458172.0,
+   "bars": 256,
+   "estOuterPct": 58.9
+  },
+  "6415": {
+   "name": "矽力*-KY",
+   "market": "上市",
+   "industry": "L24",
+   "industryName": "半導體",
+   "prevClose": 312.0,
+   "prevValue": 942057750.0,
+   "bars": 222,
+   "estOuterPct": 51.6
+  },
+  "3264": {
+   "name": "欣銓",
+   "market": "上櫃",
+   "industry": "O24",
+   "industryName": "半導體",
+   "prevClose": 158.0,
+   "prevValue": 913520751.0,
+   "bars": 238,
+   "estOuterPct": 60.1
+  },
+  "3045": {
+   "name": "台灣大",
+   "market": "上市",
+   "industry": "L27",
+   "industryName": "通信網路",
+   "prevClose": 123.5,
+   "prevValue": 900960309.0,
+   "bars": 199,
+   "estOuterPct": 89.4
+  },
+  "8039": {
+   "name": "台虹",
+   "market": "上市",
+   "industry": "L28",
+   "industryName": "電子零組件",
+   "prevClose": 150.0,
+   "prevValue": 899074251.0,
+   "bars": 236,
+   "estOuterPct": 79.9
+  },
+  "6257": {
+   "name": "矽格",
+   "market": "上市",
+   "industry": "L24",
+   "industryName": "半導體",
+   "prevClose": 151.0,
+   "prevValue": 886640941.0,
+   "bars": 232,
+   "estOuterPct": 34.6
+  },
+  "1301": {
+   "name": "台塑",
+   "market": "上市",
+   "industry": "L03",
+   "industryName": "塑膠",
+   "prevClose": 60.5,
+   "prevValue": 882892158.0,
+   "bars": 265,
+   "estOuterPct": 76.4
+  },
+  "7750": {
+   "name": "新代",
+   "market": "上市",
+   "industry": "L05",
+   "industryName": "電機機械",
+   "prevClose": 1225.0,
+   "prevValue": 878892910.0,
+   "bars": 140,
+   "estOuterPct": 86.8
+  },
+  "6919": {
+   "name": "康霈*",
+   "market": "上市",
+   "industry": "L22",
+   "industryName": "生技醫療",
+   "prevClose": 75.9,
+   "prevValue": 860557430.0,
+   "bars": 262,
+   "estOuterPct": 62.3
+  },
+  "2471": {
+   "name": "資通",
+   "market": "上市",
+   "industry": "L30",
+   "industryName": "資訊服務",
+   "prevClose": 73.9,
+   "prevValue": 845593208.0,
+   "bars": 263,
+   "estOuterPct": 54.3
+  },
+  "3260": {
+   "name": "威剛",
+   "market": "上櫃",
+   "industry": "O24",
+   "industryName": "半導體",
+   "prevClose": 272.0,
+   "prevValue": 843197685.0,
+   "bars": 225,
+   "estOuterPct": 82.7
+  },
+  "3701": {
+   "name": "大眾控",
+   "market": "上市",
+   "industry": "L25",
+   "industryName": "電腦週邊",
+   "prevClose": 64.1,
+   "prevValue": 841072644.0,
+   "bars": 264,
+   "estOuterPct": 29.1
+  },
+  "2404": {
+   "name": "漢唐",
+   "market": "上市",
+   "industry": "L31",
+   "industryName": "其他電子",
+   "prevClose": 977.0,
+   "prevValue": 832888015.0,
+   "bars": 259,
+   "estOuterPct": 58.4
+  },
+  "9933": {
+   "name": "中鼎",
+   "market": "上市",
+   "industry": "L20",
+   "industryName": "其他",
+   "prevClose": 60.0,
+   "prevValue": 815405836.0,
+   "bars": 258,
+   "estOuterPct": 55.6
+  },
+  "6505": {
+   "name": "台塑化",
+   "market": "上市",
+   "industry": "L23",
+   "industryName": "油電燃氣",
+   "prevClose": 85.2,
+   "prevValue": 796654940.0,
+   "bars": 262,
+   "estOuterPct": 47.1
+  },
+  "4991": {
+   "name": "環宇-KY",
+   "market": "上櫃",
+   "industry": "O24",
+   "industryName": "半導體",
+   "prevClose": 259.5,
+   "prevValue": 788710466.0,
+   "bars": 237,
+   "estOuterPct": 85.1
+  },
+  "3533": {
+   "name": "嘉澤",
+   "market": "上市",
+   "industry": "L28",
+   "industryName": "電子零組件",
+   "prevClose": 1530.0,
+   "prevValue": 786683090.0,
+   "bars": 108,
+   "estOuterPct": 49.3
+  },
+  "3034": {
+   "name": "聯詠",
+   "market": "上市",
+   "industry": "L24",
+   "industryName": "半導體",
+   "prevClose": 450.5,
+   "prevValue": 786259212.0,
+   "bars": 169,
+   "estOuterPct": 80.2
+  },
+  "6834": {
+   "name": "天二科技",
+   "market": "上市",
+   "industry": "L28",
+   "industryName": "電子零組件",
+   "prevClose": 97.5,
+   "prevValue": 782601277.0,
+   "bars": 259,
+   "estOuterPct": 34.8
+  },
+  "6190": {
+   "name": "萬泰科",
+   "market": "上櫃",
+   "industry": "O27",
+   "industryName": "通信網路",
+   "prevClose": 68.4,
+   "prevValue": 781252167.0,
+   "bars": 260,
+   "estOuterPct": 69.4
+  },
+  "3036": {
+   "name": "文曄",
+   "market": "上市",
+   "industry": "L29",
+   "industryName": "電子通路",
+   "prevClose": 163.0,
+   "prevValue": 766013578.0,
+   "bars": 255,
+   "estOuterPct": 81.6
+  },
+  "2367": {
+   "name": "燿華",
+   "market": "上市",
+   "industry": "L28",
+   "industryName": "電子零組件",
+   "prevClose": 39.7,
+   "prevValue": 764167069.0,
+   "bars": 264,
+   "estOuterPct": 27.4
+  },
+  "7799": {
+   "name": "禾榮科",
+   "market": "上市",
+   "industry": "L22",
+   "industryName": "生技醫療",
+   "prevClose": 477.0,
+   "prevValue": 762873328.0,
+   "bars": 138,
+   "estOuterPct": 68.9
+  },
+  "2884": {
+   "name": "玉山金",
+   "market": "上市",
+   "industry": "L17",
+   "industryName": "金融保險",
+   "prevClose": 38.5,
+   "prevValue": 761295730.0,
+   "bars": 265,
+   "estOuterPct": 66.1
+  },
+  "6182": {
+   "name": "合晶",
+   "market": "上櫃",
+   "industry": "O24",
+   "industryName": "半導體",
+   "prevClose": 63.4,
+   "prevValue": 759871947.0,
+   "bars": 258,
+   "estOuterPct": 56.9
+  },
+  "7856": {
+   "name": "漢測",
+   "market": "上櫃",
+   "industry": "O24",
+   "industryName": "半導體",
+   "prevClose": 1670.0,
+   "prevValue": 758599420.0,
+   "bars": 119,
+   "estOuterPct": 43.7
+  },
+  "8996": {
+   "name": "高力",
+   "market": "上市",
+   "industry": "L05",
+   "industryName": "電機機械",
+   "prevClose": 1205.0,
+   "prevValue": 754474335.0,
+   "bars": 115,
+   "estOuterPct": 70.2
+  },
+  "6140": {
+   "name": "訊達",
+   "market": "上櫃",
+   "industry": "O30",
+   "industryName": "資訊服務",
+   "prevClose": 41.5,
+   "prevValue": 747495749.0,
+   "bars": 262,
+   "estOuterPct": 53.9
+  },
+  "5475": {
+   "name": "德宏",
+   "market": "上櫃",
+   "industry": "O28",
+   "industryName": "電子零組件",
+   "prevClose": 145.0,
+   "prevValue": 730334140.0,
+   "bars": 239,
+   "estOuterPct": 57.7
+  },
+  "8227": {
+   "name": "巨有科技",
+   "market": "上櫃",
+   "industry": "O24",
+   "industryName": "半導體",
+   "prevClose": 189.5,
+   "prevValue": 697014787.0,
+   "bars": 213,
+   "estOuterPct": 52.3
+  },
+  "2883": {
+   "name": "凱基金",
+   "market": "上市",
+   "industry": "L17",
+   "industryName": "金融保險",
+   "prevClose": 29.25,
+   "prevValue": 695312909.0,
+   "bars": 265,
+   "estOuterPct": 63.0
+  },
+  "6139": {
+   "name": "亞翔",
+   "market": "上市",
+   "industry": "L31",
+   "industryName": "其他電子",
+   "prevClose": 579.0,
+   "prevValue": 694048118.0,
+   "bars": 175,
+   "estOuterPct": 55.1
+  },
+  "2377": {
+   "name": "微星",
+   "market": "上市",
+   "industry": "L25",
+   "industryName": "電腦週邊",
+   "prevClose": 130.5,
+   "prevValue": 688831904.0,
+   "bars": 200,
+   "estOuterPct": 77.8
+  },
+  "3363": {
+   "name": "上詮",
+   "market": "上櫃",
+   "industry": "O27",
+   "industryName": "通信網路",
+   "prevClose": 273.5,
+   "prevValue": 673302255.0,
+   "bars": 240,
+   "estOuterPct": 75.9
+  },
+  "9945": {
+   "name": "潤泰新",
+   "market": "上市",
+   "industry": "L20",
+   "industryName": "其他",
+   "prevClose": 25.45,
+   "prevValue": 660780292.0,
+   "bars": 209,
+   "estOuterPct": 77.3
+  },
+  "2609": {
+   "name": "陽明",
+   "market": "上市",
+   "industry": "L15",
+   "industryName": "航運",
+   "prevClose": 58.1,
+   "prevValue": 646462531.0,
+   "bars": 261,
+   "estOuterPct": 61.4
+  },
+  "2465": {
+   "name": "麗臺",
+   "market": "上市",
+   "industry": "L25",
+   "industryName": "電腦週邊",
+   "prevClose": 123.0,
+   "prevValue": 643479287.0,
+   "bars": 252,
+   "estOuterPct": 74.6
+  },
+  "3532": {
+   "name": "台勝科",
+   "market": "上市",
+   "industry": "L24",
+   "industryName": "半導體",
+   "prevClose": 184.5,
+   "prevValue": 642606956.0,
+   "bars": 246,
+   "estOuterPct": 77.8
+  },
+  "5871": {
+   "name": "中租-KY",
+   "market": "上市",
+   "industry": "L20",
+   "industryName": "其他",
+   "prevClose": 94.1,
+   "prevValue": 637804959.0,
+   "bars": 262,
+   "estOuterPct": 58.6
+  },
+  "2880": {
+   "name": "華南金",
+   "market": "上市",
+   "industry": "L17",
+   "industryName": "金融保險",
+   "prevClose": 42.2,
+   "prevValue": 630304121.0,
+   "bars": 262,
+   "estOuterPct": 65.4
+  },
+  "6271": {
+   "name": "同欣電",
+   "market": "上市",
+   "industry": "L24",
+   "industryName": "半導體",
+   "prevClose": 203.0,
+   "prevValue": 624422136.0,
+   "bars": 259,
+   "estOuterPct": 59.6
+  },
+  "5347": {
+   "name": "世界",
+   "market": "上櫃",
+   "industry": "O24",
+   "industryName": "半導體",
+   "prevClose": 117.5,
+   "prevValue": 619009642.0,
+   "bars": 252,
+   "estOuterPct": 81.4
+  },
+  "2324": {
+   "name": "仁寶",
+   "market": "上市",
+   "industry": "L25",
+   "industryName": "電腦週邊",
+   "prevClose": 25.55,
+   "prevValue": 599539037.0,
+   "bars": 265,
+   "estOuterPct": 64.7
+  },
+  "3624": {
+   "name": "光頡",
+   "market": "上櫃",
+   "industry": "O28",
+   "industryName": "電子零組件",
+   "prevClose": 93.2,
+   "prevValue": 597287614.0,
+   "bars": 241,
+   "estOuterPct": 85.7
+  },
+  "2359": {
+   "name": "所羅門",
+   "market": "上市",
+   "industry": "L31",
+   "industryName": "其他電子",
+   "prevClose": 95.3,
+   "prevValue": 594167537.0,
+   "bars": 236,
+   "estOuterPct": 23.3
+  },
+  "1216": {
+   "name": "統一",
+   "market": "上市",
+   "industry": "L02",
+   "industryName": "食品",
+   "prevClose": 77.8,
+   "prevValue": 585337319.0,
+   "bars": 250,
+   "estOuterPct": 64.4
+  },
+  "1590": {
+   "name": "亞德客-KY",
+   "market": "上市",
+   "industry": "L05",
+   "industryName": "電機機械",
+   "prevClose": 975.0,
+   "prevValue": 581990456.0,
+   "bars": 142,
+   "estOuterPct": 55.5
+  },
+  "2356": {
+   "name": "英業達",
+   "market": "上市",
+   "industry": "L25",
+   "industryName": "電腦週邊",
+   "prevClose": 41.1,
+   "prevValue": 573549382.0,
+   "bars": 265,
+   "estOuterPct": 65.2
+  },
+  "6691": {
+   "name": "洋基工程",
+   "market": "上市",
+   "industry": "L31",
+   "industryName": "其他電子",
+   "prevClose": 588.0,
+   "prevValue": 572226320.0,
+   "bars": 183,
+   "estOuterPct": 29.7
+  },
+  "2484": {
+   "name": "希華",
+   "market": "上市",
+   "industry": "L28",
+   "industryName": "電子零組件",
+   "prevClose": 59.7,
+   "prevValue": 570482120.0,
+   "bars": 256,
+   "estOuterPct": 47.5
+  },
+  "1326": {
+   "name": "台化",
+   "market": "上市",
+   "industry": "L03",
+   "industryName": "塑膠",
+   "prevClose": 61.8,
+   "prevValue": 563636883.0,
+   "bars": 264,
+   "estOuterPct": 61.4
+  },
+  "2316": {
+   "name": "楠梓電",
+   "market": "上市",
+   "industry": "L28",
+   "industryName": "電子零組件",
+   "prevClose": 121.5,
+   "prevValue": 558034638.0,
+   "bars": 254,
+   "estOuterPct": 67.0
+  },
+  "3693": {
+   "name": "營邦",
+   "market": "上櫃",
+   "industry": "O25",
+   "industryName": "電腦週邊",
+   "prevClose": 481.0,
+   "prevValue": 541572596.0,
+   "bars": 161,
+   "estOuterPct": 67.2
+  },
+  "2312": {
+   "name": "金寶",
+   "market": "上市",
+   "industry": "L31",
+   "industryName": "其他電子",
+   "prevClose": 24.35,
+   "prevValue": 536151409.0,
+   "bars": 264,
+   "estOuterPct": 64.0
+  },
+  "2481": {
+   "name": "強茂",
+   "market": "上市",
+   "industry": "L24",
+   "industryName": "半導體",
+   "prevClose": 93.1,
+   "prevValue": 533116478.0,
+   "bars": 243,
+   "estOuterPct": 53.7
+  },
+  "8155": {
+   "name": "博智",
+   "market": "上櫃",
+   "industry": "O28",
+   "industryName": "電子零組件",
+   "prevClose": 176.0,
+   "prevValue": 526001032.0,
+   "bars": 188,
+   "estOuterPct": 46.1
+  },
+  "1519": {
+   "name": "華城",
+   "market": "上市",
+   "industry": "L05",
+   "industryName": "電機機械",
+   "prevClose": 509.0,
+   "prevValue": 525269959.0,
+   "bars": 169,
+   "estOuterPct": 72.6
+  },
+  "4904": {
+   "name": "遠傳",
+   "market": "上市",
+   "industry": "L27",
+   "industryName": "通信網路",
+   "prevClose": 104.5,
+   "prevValue": 518364296.0,
+   "bars": 206,
+   "estOuterPct": 70.4
+  },
+  "3706": {
+   "name": "神達",
+   "market": "上市",
+   "industry": "L25",
+   "industryName": "電腦週邊",
+   "prevClose": 60.5,
+   "prevValue": 500886404.0,
+   "bars": 260,
+   "estOuterPct": 70.0
+  },
+  "6944": {
+   "name": "兆聯實業",
+   "market": "上市",
+   "industry": "L35",
+   "industryName": "綠能環保",
+   "prevClose": 573.0,
+   "prevValue": 499858715.0,
+   "bars": 126,
+   "estOuterPct": 60.6
+  },
+  "6426": {
+   "name": "統新",
+   "market": "上市",
+   "industry": "L27",
+   "industryName": "通信網路",
+   "prevClose": 260.0,
+   "prevValue": 491476860.0,
+   "bars": 236,
+   "estOuterPct": 57.9
+  },
+  "5351": {
+   "name": "鈺創",
+   "market": "上櫃",
+   "industry": "O24",
+   "industryName": "半導體",
+   "prevClose": 91.6,
+   "prevValue": 485806807.0,
+   "bars": 253,
+   "estOuterPct": 45.9
+  },
+  "8150": {
+   "name": "南茂",
+   "market": "上市",
+   "industry": "L24",
+   "industryName": "半導體",
+   "prevClose": 69.6,
+   "prevValue": 476020400.0,
+   "bars": 260,
+   "estOuterPct": 54.5
+  },
+  "5434": {
+   "name": "崇越",
+   "market": "上市",
+   "industry": "L29",
+   "industryName": "電子通路",
+   "prevClose": 438.0,
+   "prevValue": 475735798.0,
+   "bars": 188,
+   "estOuterPct": 56.7
+  },
+  "3042": {
+   "name": "晶技",
+   "market": "上市",
+   "industry": "L28",
+   "industryName": "電子零組件",
+   "prevClose": 126.5,
+   "prevValue": 470249749.0,
+   "bars": 260,
+   "estOuterPct": 44.1
+  },
+  "4938": {
+   "name": "和碩",
+   "market": "上市",
+   "industry": "L25",
+   "industryName": "電腦週邊",
+   "prevClose": 84.3,
+   "prevValue": 466311080.0,
+   "bars": 220,
+   "estOuterPct": 71.5
+  },
+  "2254": {
+   "name": "巨鎧精密-創",
+   "market": "上市",
+   "industry": "L12",
+   "industryName": "汽車",
+   "prevClose": 120.0,
+   "prevValue": 464487824.0,
+   "bars": 137,
+   "estOuterPct": 76.6
+  },
+  "3702": {
+   "name": "大聯大",
+   "market": "上市",
+   "industry": "L29",
+   "industryName": "電子通路",
+   "prevClose": 78.5,
+   "prevValue": 461870146.0,
+   "bars": 265,
+   "estOuterPct": 68.2
+  },
+  "1785": {
+   "name": "光洋科",
+   "market": "上櫃",
+   "industry": "O31",
+   "industryName": "其他電子",
+   "prevClose": 82.0,
+   "prevValue": 460532658.0,
+   "bars": 240,
+   "estOuterPct": 33.8
+  },
+  "6538": {
+   "name": "倉和",
+   "market": "上櫃",
+   "industry": "O28",
+   "industryName": "電子零組件",
+   "prevClose": 198.0,
+   "prevValue": 449614395.0,
+   "bars": 217,
+   "estOuterPct": 79.9
+  },
+  "5483": {
+   "name": "中美晶",
+   "market": "上櫃",
+   "industry": "O24",
+   "industryName": "半導體",
+   "prevClose": 143.0,
+   "prevValue": 438647705.0,
+   "bars": 220,
+   "estOuterPct": 65.9
+  },
+  "6150": {
+   "name": "撼訊",
+   "market": "上櫃",
+   "industry": "O25",
+   "industryName": "電腦週邊",
+   "prevClose": 83.7,
+   "prevValue": 438052558.0,
+   "bars": 216,
+   "estOuterPct": 27.3
+  },
+  "2610": {
+   "name": "華航",
+   "market": "上市",
+   "industry": "L15",
+   "industryName": "航運",
+   "prevClose": 21.15,
+   "prevValue": 437927317.0,
+   "bars": 263,
+   "estOuterPct": 57.5
+  },
+  "3689": {
+   "name": "湧德",
+   "market": "上櫃",
+   "industry": "O28",
+   "industryName": "電子零組件",
+   "prevClose": 95.3,
+   "prevValue": 434003455.0,
+   "bars": 154,
+   "estOuterPct": 54.3
+  },
+  "7610": {
+   "name": "聯友金屬-創",
+   "market": "上市",
+   "industry": "L35",
+   "industryName": "綠能環保",
+   "prevClose": 743.0,
+   "prevValue": 420362643.0,
+   "bars": 133,
+   "estOuterPct": 31.0
+  },
+  "5269": {
+   "name": "祥碩",
+   "market": "上市",
+   "industry": "L24",
+   "industryName": "半導體",
+   "prevClose": 1155.0,
+   "prevValue": 412615265.0,
+   "bars": 81,
+   "estOuterPct": 57.0
+  },
+  "3498": {
+   "name": "陽程",
+   "market": "上櫃",
+   "industry": "O31",
+   "industryName": "其他電子",
+   "prevClose": 165.5,
+   "prevValue": 408143252.0,
+   "bars": 220,
+   "estOuterPct": 66.4
+  },
+  "6451": {
+   "name": "訊芯-KY",
+   "market": "上市",
+   "industry": "L24",
+   "industryName": "半導體",
+   "prevClose": 223.0,
+   "prevValue": 405645414.0,
+   "bars": 238,
+   "estOuterPct": 47.3
+  },
+  "6196": {
+   "name": "帆宣",
+   "market": "上市",
+   "industry": "L31",
+   "industryName": "其他電子",
+   "prevClose": 347.0,
+   "prevValue": 389309642.0,
+   "bars": 162,
+   "estOuterPct": 76.8
+  },
+  "6416": {
+   "name": "瑞祺電通",
+   "market": "上市",
+   "industry": "L27",
+   "industryName": "通信網路",
+   "prevClose": 125.5,
+   "prevValue": 386996492.0,
+   "bars": 213,
+   "estOuterPct": 61.3
+  },
+  "6925": {
+   "name": "意藍",
+   "market": "上櫃",
+   "industry": "O36",
+   "industryName": "數位雲端",
+   "prevClose": 115.0,
+   "prevValue": 381768032.0,
+   "bars": 250,
+   "estOuterPct": 63.6
+  }
+ },
+ "missing": [],
+ "indexPrevClose": 38976.80859375,
+ "rows": 46543,
+ "sources": {
+  "分時": "Yahoo Finance 1 分 K",
+  "股票池與前收": "證交所 MI_INDEX、櫃買 dailyQuotes",
+  "產業別": "證交所 t187ap03_L、櫃買 mopsfin_t187ap03_O"
+ },
+ "limits": [
+  "09:00 第一根不含開盤集合競價量；13:25–13:30 收盤集合競價不在內",
+  "內外盤為 tick rule 估算，非交易所逐筆",
+  "五檔與逐筆歷史沒有（雲端抓不到 mis.twse，要盤中從 Quan 電腦抓）"
+ ],
+ "crawledAt": "2026-12-13T09:07+08:00"
+}
