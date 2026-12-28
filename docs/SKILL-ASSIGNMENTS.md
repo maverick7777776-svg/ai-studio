@@ -124,3 +124,11 @@ Quan 要求「大型專案開發與深度效能重構做成 skill 並進行排�
 | 技能 | 做什麼 | 分給誰 |
 |---|---|---|
 | deep-refactor（`skills/engineering/deep-refactor/`） | 先量基準、訂數字目標，改完用同一把尺再量；排程每週日 03:11 接續一輪 | 鑄樁匠（builder，重構與除錯）、疾風測（perf-tester，量測與驗收）、繪界師（architect，依賴圖與分層）、描舷師（ux，介面與操作）、展圖匠（frontend，前端、3D 場景與互動） |
+
+## 2026-12-28 新增：3D 動畫驗證清單（skills/design/anim-3d-verify）
+
+Quan 給了 Threads 上 mr_blackbear 分享的 92 項標題（原文沒有附技能檔），要求「安裝好、自行檢修」。檢查方法和通過標準是我們自己寫的，附兩支工具：把會動的網頁一格一格拍下來、量閃爍／閃光安全／空白格／鏡頭長度／亮暗／音量。
+
+| 技能 | 做什麼 | 分給誰 |
+|---|---|---|
+| anim-3d-verify（`skills/design/anim-3d-verify/`） | 3D 動畫、3D 網頁場景、AI 影片交件前逐項自檢自修 | 映霧師（video）、彩圖師（artist）、掌光人（lighting-artist，光影）、踩霧匠（tester，量測與驗收） |
