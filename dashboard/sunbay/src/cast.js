@@ -63,11 +63,13 @@ function newCrowd(){
  for(let t of [...options,...candidates]){
   if(occupied.some(p=>dist(t.op,p)<1.24)||dist(player.p,t.op)<1.02||z.doors.some(d=>dist(t.op,d)<1.09))continue
   let member=cast.filter(c=>c.id&&c.home===z.id)[ix]||cast[z.id*2-1+ix],p=nav.snap(t.op)
-  // 12 機房／21 供電站：當班角色站到走道面對設備，身體與名牌對齊、不被桌櫃遮住（修幽靈名牌）
+  // 12 機房／21 供電站／22 區域電網：當班角色站到走道面對設備，身體與名牌對齊、不被桌櫃遮住（修幽靈名牌）
   if(z.id===12)p=t.k==='01'?[6.35,10.85]:t.k==='05'?[14.35,9.15]:p
   if(z.id===21)p=ix===0?[4.7,5.35]:[10.9,5.15]
-  let a=skinActor(member,p,z.id===12?.5:z.id===21?pi+.35:towards[t.side]+pi)
-  a.station=t;a.job=(z.id===12||z.id===21)?'維修':['sink','bench'].includes(t.type)?(z.id===9||z.id===7?'沖煮':'維修'):t.type==='piano'?'演奏':z.id===6?'開會':z.id===3?'看盤':'工作'
+  if(z.id===22)p=ix===0?[7,7.95]:[11.2,7.8]
+  if(z.id===23)p=ix===0?[10,8.05]:[4.75,6.35]
+  let a=skinActor(member,p,z.id===12?.5:z.id===21?pi+.35:z.id===22||z.id===23?pi:towards[t.side]+pi)
+  a.station=t;a.job=(z.id===12||z.id===21||z.id===22||z.id===23)?'維修':['sink','bench'].includes(t.type)?(z.id===9||z.id===7?'沖煮':'維修'):t.type==='piano'?'演奏':z.id===6?'開會':z.id===3?'看盤':'工作'
   if(!['沖煮','維修'].includes(a.job)){let c=group(world);seat(c,p[0],p[1],a.yaw,z.tint);batch(c)}
   occupied.push(p);roster.push(a)
   if(++ix===2)break
@@ -82,6 +84,10 @@ function newCrowd(){
 function patrol(r,i){
  // 21 巡行走中央走道，身體可見、名牌貼著人，不穿進機櫃
  if(r.id===21)return i%2?[[13.2,5.15],[9.6,5.35],[6.05,5.15],[2.65,5.35],[6.05,5.6],[9.6,5.6]]:[[2.65,5.35],[6.05,5.15],[9.6,5.35],[13.2,5.15],[9.6,5.6],[6.05,5.6]]
+ // 23 巡行走中央電纜槽走道，身體可見、名牌貼著人，不穿機組列與平衡桌
+ if(r.id===23)return i%2?[[13,8.15],[10.5,8.15],[7,8.15],[3.5,8.15],[7,7.9],[10.5,7.9]]:[[3.5,8.15],[7,8.15],[10.5,8.15],[13,8.15],[10.5,7.9],[7,7.9]]
+ // 22 巡行走中央電纜槽走道，身體可見、名牌貼著人，不穿沙盤與調度台
+ if(r.id===22)return i%2?[[15.3,7.8],[11,8.15],[7,8.15],[3,7.8],[7,7.55],[11,7.55]]:[[3,7.8],[7,8.15],[11,8.15],[15.3,7.8],[11,7.55],[7,7.55]]
  if(!r.id)return [[[-10,15],[1,9],[10,12],[-6,18]],[[10,18],[-2,15],[-9,11],[3,10]],[[8,23],[1,20],[-7,27],[0,32]],[[17,12],[13,22],[19,24],[26,17]]][i%4]
  let p=r.items.filter(t=>t.op);return [0,1,2,3,4].map((x)=>p[(i*4+x*(i+2)+1)%p.length].op)
 }
