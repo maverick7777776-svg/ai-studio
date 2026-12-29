@@ -1,4 +1,4 @@
-const tickerNames={'2330':'台積電','2454':'聯發科','2317':'鴻海','2603':'長榮','2395':'研華','8234':'新漢','2359':'所羅門','0050':'元大台灣50'}
+const tickerNames={'2330':'台積電','2317':'鴻海','2454':'聯發科','3045':'台灣大','3293':'鈊象','2451':'創見','3260':'威剛','6505':'台塑化'}
 function prices(code){
  let a=market[code]?.data||[]
  let b=a.map(([d,...q])=>[String(+d.slice(0,3)+1911)+d.slice(3).replaceAll('/','-'),...q.map(s=>Number(s.replaceAll(',','')))]).reverse()
@@ -8,7 +8,7 @@ function kline(code=stock,p=period){
  stock=code;period=p;let data=prices(code).slice(-p);barNum=data.length-1
  show('03   /   歷史行情','金融街日 K',row(select('stock',Object.keys(tickerNames).map(k=>[k,k+' '+tickerNames[k]]),code),... [5,10,20].map(j=>btn(j+' 日',()=>kline(code,j),j===period?'on':'')))+
  (data.length?'<canvas id="chart" width="840" height="540" tabindex="0" aria-label="方向鍵移動十字線"></canvas><b id="read"></b><input type="range" id="cursor" aria-label="交易日" min="0" max="'+barNum+'" value="'+barNum+'">':para('待核／無資料，停用圖表'))+
- para('來源　聚財網 • 2026-12-21 快照／12-22 核工作區，外站待複核。金額為元，成交量按原表列值。點圖、拖曳或用方向鍵查價。')+row(link('開啟來源',market[code]?.url||'#'),btn('保存證據卡',()=>{S.extra.price=[code,...data[barNum]];log('行情證據 '+code+' '+data[barNum].join(' / '));note('已存入研究日誌')},'on'),btn('比對標的',()=>{comp=Object.keys(market)[(Object.keys(market).indexOf(code)+1)%8];compare()}))+'<div id="compare"></div>')
+ para('持股 8 檔（2026-12-28 更新）・來源 FinMind 日 K 快照至 2026-12-24 收盤，非盤中即時。金額為元，成交量為張。點圖、拖曳或用方向鍵查價。')+row(link('開啟來源',market[code]?.url||'#'),btn('保存證據卡',()=>{S.extra.price=[code,...data[barNum]];log('行情證據 '+code+' '+data[barNum].join(' / '));note('已存入研究日誌')},'on'),btn('比對標的',()=>{comp=Object.keys(market)[(Object.keys(market).indexOf(code)+1)%8];compare()}))+'<div id="compare"></div>')
  $('stock').onchange=e=>kline(e.target.value,p)
  if(!data.length){$('content').querySelectorAll('button').forEach(v=>{if(['保存證據卡','比對標的'].includes(v.innerText))v.disabled=true});return}
  let can=$('chart'),c=can.getContext('2d'),max=Math.max(...data.map(a=>a[2])),min=Math.min(...data.map(a=>a[3])),volume=Math.max(1,...data.map(a=>a[5])),step=690/data.length
